@@ -841,7 +841,14 @@ Names are never written back into the stored row. Callers without ViewAuditLog a
 
 ## 19. R11/R12 addendum: ALV-N030-C02, MFA QR enrolment and Deployment Administrator MFA enforcement (U-050, owner order 2026-11-25)
 
-**Status: Stage 1 (19.1-19.4a, slices 1-3) APPROVED FOR IMPLEMENTATION at R12 (`.alveara/reviews/ACCT/BRIEFING-R12.md`). The R13 dependency-boundary amendment (19.1a, 19.1c) is PROPOSED and awaits review; slice 1 is paused until it is decided. Stage 2 (19.5, 19.6, slices 4-6) is NOT authorized until the Stage 1 handoff is independently approved.**
+**Status: Stage 1 (19.1-19.4a, slices 1-3) APPROVED FOR IMPLEMENTATION at R12 (`.alveara/reviews/ACCT/BRIEFING-R12.md`). The dependency-boundary amendment (19.1a, 19.1c) was CHANGES_REQUIRED at R13 (`.alveara/reviews/ACCT/BRIEFING-R13.md`) and is PROPOSED again at R14; slice 1 is paused until it is decided. Stage 2 (19.5, 19.6, slices 4-6) is NOT authorized until the Stage 1 handoff is independently approved.**
+
+**R14 changes** (review `.alveara/reviews/ACCT/BRIEFING-R13.md`, CHANGES_REQUIRED; the dependency decision itself was accepted in principle):
+- **CR-1:** two statements now describe the same four-package graph as the table:
+  - 19.1 D1 no longer says QRCoder has "no further dependencies";
+  - the opening of 19.1a now separates the **two direct references** from the **four-package approved restore graph**, states that ZXing.Net adds no transitive package, and makes the stop rule apply to anything outside those four.
+
+  The table, 19.1c and S53 are unchanged.
 
 **R13 changes** (records only). The 19.1a stop rule fired during slice 1 on 2026-11-25, and the owner chose to accept the packages below:
 - **What happened:** adding QRCoder `1.9.0` to `Alveara.Api` and restoring brought in two packages the R12 table did not list: `System.Drawing.Common` `6.0.0` and its dependency `Microsoft.Win32.SystemEvents` `6.0.0`. QRCoder's `lib/net6.0` asset declares them for its image renderers.
@@ -863,7 +870,7 @@ Names are never written back into the stored row. Callers without ViewAuditLog a
 The owner's order (18.6a, BRIEFING-R10) is that C02 completes before ALV-N027, in two controlled stages. Section 18 (C01, COMPLETE) is not reopened.
 
 ### 19.1 Owner decisions (2026-11-25, this round)
-- **D1, QR generation:** on the **server**, with the .NET package **QRCoder** (MIT licence, no further dependencies).
+- **D1, QR generation:** on the **server**, with the .NET package **QRCoder** (MIT licence). It brings in two transitive packages, `System.Drawing.Common` and `Microsoft.Win32.SystemEvents`, both approved at R13 and kept unused (19.1a, 19.1c).
   - The server returns the `otpauth://` link and a ready SVG picture.
   - It is generated locally; never by an online QR service.
   - No change to the client's packages.
@@ -872,7 +879,11 @@ The owner's order (18.6a, BRIEFING-R10) is that C02 completes before ALV-N027, i
   - Tests decode the generated QR and enrol with the decoded secret.
 - **Both are deliberate dependency adds** (CLAUDE.md "Dependencies").
 
-**19.1a Pinned packages (CR-2).** Exactly two packages are added. No third package is added; if a restore brings in any package not listed here, implementation stops and it is disclosed for review.
+**19.1a Pinned packages (CR-2; R13; R14).**
+- **Direct references:** exactly **two** `PackageReference` entries are added: QRCoder `1.9.0` to `Alveara.Api`, and ZXing.Net `0.16.11` to `Alveara.Api.Tests`.
+- **The approved new restore graph** contains exactly **four** packages: those two, plus `System.Drawing.Common` `6.0.0` and `Microsoft.Win32.SystemEvents` `6.0.0`, which come in transitively through QRCoder.
+- **ZXing.Net** brings in no transitive package in the observed restore graph.
+- **Stop rule:** any package or version outside these four stops implementation and is disclosed for review.
 
 | NuGet package | Version (exact) | Licence | Project that references it | Ships? | Expected transitive packages and runtime assets |
 |---|---|---|---|---|---|

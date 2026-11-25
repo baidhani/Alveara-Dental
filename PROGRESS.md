@@ -3892,3 +3892,10 @@
   - What changed: 19.1a adds System.Drawing.Common 6.0.0 and Microsoft.Win32.SystemEvents 6.0.0 (QRCoder transitive, MIT); new 19.1c keeps System.Drawing unused; S53 extended; slice 1 paused (csproj edits reverted, no code)
   - Verification: documents only; vulnerable check clean on the restore; awaiting review R13
   - Notes: owner chose option 1 (accept the packages)
+
+- [x] ALV-N030-C02 brief R14 proposed (BRIEFING-R13 CR-1)
+  - Date: 2026-11-25
+  - Session: CC-20261123-q4vn
+  - What changed: 19.1 D1 and the 19.1a opening now state two direct references and a four-package approved restore graph (QRCoder, ZXing.Net, System.Drawing.Common, Microsoft.Win32.SystemEvents); stop rule applies outside those four
+  - Verification: documents only; awaiting review R14
+  - Notes: slice 1 stays paused
