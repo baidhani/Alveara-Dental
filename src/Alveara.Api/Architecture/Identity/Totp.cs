@@ -22,6 +22,10 @@ public static class Totp
     private const int StepSeconds = 30;
     private const int Digits = 6;
 
+    /// <summary>ALV-N030-C02: the code length and step, exposed so the provisioning link (<see cref="MfaProvisioning"/>) describes exactly what is verified.</summary>
+    public const int CodeDigits = Digits;
+    public const int CodeStepSeconds = StepSeconds;
+
     /// <summary>A fresh random 160-bit secret, the size RFC 4226 recommends for HMAC-SHA1.</summary>
     public static byte[] GenerateSecret() => KeyGeneration.GenerateRandomKey(20);
 

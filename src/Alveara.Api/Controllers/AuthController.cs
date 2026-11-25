@@ -37,7 +37,7 @@ public record AdminUserSummary(Guid Id, string Username, string Role, bool IsDis
 [ApiController]
 [Route("api/auth")]
 public class AuthController(AccountService accountService, AlveraDbContext db, IEffectivePermissions permissions, IPracticeClock clock,
-    ILogger<Alveara.Api.Architecture.Auditing.AuditSessionStore> sessionLogger) : ControllerBase
+    ILogger<Alveara.Api.Architecture.Auditing.AuditSessionStore> sessionLogger, ILogger<AuthController> logger) : ControllerBase
 {
     [HttpPost("login")]
     [EnableRateLimiting("AuthAttempts")]
@@ -196,7 +196,24 @@ public class AuthController(AccountService accountService, AlveraDbContext db, I
         try
         {
             var (secret, recoveryCodes) = await accountService.BeginMfaEnrollmentAsync(userId, request?.CurrentPassword, cancellationToken);
-            return Ok(new { base32Secret = secret, recoveryCodes });
+            // ALV-N030-C02 Stage 1 (19.3): additive fields - the provisioning link and its locally generated QR picture. Never logged or audited;
+            // no-store so no cache keeps the secret.
+            var username = await db.UserAccounts.AsNoTracking().Where(u => u.Id == userId).Select(u => u.Username).SingleAsync(cancellationToken);
+            var otpauthUri = MfaProvisioning.BuildUri(username, secret);
+            string qrSvg;
+            try
+            {
+                qrSvg = MfaProvisioning.BuildQrSvg(otpauthUri);
+            }
+            catch (QrGenerationException ex)
+            {
+                // The class and the account id only; the link holds the secret and is never logged.
+                logger.LogError("{Event} {ErrorClass} for account {AccountId}: {InnerClass}", "mfa_qr_generation_failed", "QrGenerationError", userId, ex.InnerException?.GetType().Name);
+                Response.Headers.CacheControl = "no-store";
+                return StatusCode(StatusCodes.Status500InternalServerError, new { error = "qr_generation_failed" });
+            }
+            Response.Headers.CacheControl = "no-store";
+            return Ok(new { base32Secret = secret, otpauthUri, qrSvg, recoveryCodes });
         }
         catch (CurrentPasswordRequiredToReplaceMfaException)
         {

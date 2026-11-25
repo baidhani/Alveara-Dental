@@ -3906,3 +3906,10 @@
   - What changed: brief status line records R14 approval; Stage 1 resumes
   - Verification: review .alveara/reviews/ACCT/BRIEFING-R14.md
   - Notes: documents only
+
+- [x] ALV-N030-C02 Stage 1 slice 1: server QR provisioning
+  - Date: 2026-11-25
+  - Session: CC-20261123-q4vn
+  - What changed: QRCoder 1.9.0 (Alveara.Api) and ZXing.Net 0.16.11 (tests only), restore graph = the four approved packages; MfaProvisioning (otpauth link, QR SVG via SvgQRCode with string colours); Totp.CodeDigits/CodeStepSeconds; mfa/enroll returns otpauthUri + qrSvg with no-store, QrGenerationError path; tests QrSvgTestReader, MfaProvisioningTests (S41, S42a, S42b, S44, S53 source), MfaEnrollmentQrApiTests (S43-S46)
+  - Verification: MfaProvisioningTests + MfaEnrollmentQrApiTests 25/26 first run (36 s): S53 source scan caught the word System.Drawing in a doc comment of MfaProvisioning.cs (no usage); comment reworded, test unchanged; MfaProvisioningTests rerun 23/23
+  - Notes: brief named RGBLuminanceSource - used with Gray8
