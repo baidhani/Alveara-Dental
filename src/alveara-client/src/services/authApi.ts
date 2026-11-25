@@ -93,6 +93,10 @@ export interface ConcurrencyConflictProblem {
 
 export interface MfaEnrollmentResult {
   base32Secret: string;
+  /** ALV-N030-C02: the otpauth:// provisioning link (holds the secret; never stored or logged). */
+  otpauthUri: string;
+  /** ALV-N030-C02: the server-generated QR picture of otpauthUri, as SVG text (shapes only). */
+  qrSvg: string;
   recoveryCodes: string[];
 }
 

@@ -8,6 +8,7 @@ import { LoadingState, ErrorState } from "../components/StatePatterns";
 import { useAuth } from "../contexts/AuthContext";
 import { ApiError, confirmMfa, enrollMfa, getMyPermissions } from "../services/authApi";
 import type { MfaEnrollmentResult } from "../services/authApi";
+import { accountFromLink, copyableKey, groupKey, svgDataUrl } from "./mfaProvisioningDisplay";
 import "./LoginPage.css";
 import "./MfaSettingsPage.css";
 
@@ -33,6 +34,7 @@ export function MfaSettingsPage() {
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [copyMessage, setCopyMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const { refresh } = useAuth();
 
   useEffect(() => {
@@ -60,6 +62,7 @@ export function MfaSettingsPage() {
     setError(null);
     try {
       const enrollment = await enrollMfa(passwordOverride);
+      setCopyMessage(null);
       setState({ kind: "enrolling", enrollment });
     } catch (err) {
       if (err instanceof ApiError && err.code === "current_password_required") {
@@ -71,6 +74,17 @@ export function MfaSettingsPage() {
       }
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  // ALV-N030-C02: never silent - either "Key copied" or an explicit instruction to copy by hand (clipboard blocked or unavailable).
+  async function handleCopyKey(base32: string) {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("clipboard unavailable");
+      await navigator.clipboard.writeText(copyableKey(base32));
+      setCopyMessage({ ok: true, text: "Key copied" });
+    } catch {
+      setCopyMessage({ ok: false, text: "Could not copy. Select the key and copy it yourself." });
     }
   }
 
@@ -146,12 +160,43 @@ export function MfaSettingsPage() {
       {state.kind === "enrolling" && (
         <div className="alv-mfa-enroll">
           <p>
-            Scan this into your authenticator app, or enter the code manually. Your existing factor
-            (if any) stays active until you confirm below.
+            Scan this QR code with your authenticator app. If you cannot scan it, type the key below.
+            Your existing factor (if any) stays active until you confirm below.
           </p>
+          <img
+            className="alv-mfa-enroll__qr"
+            data-testid="mfa-qr"
+            src={svgDataUrl(state.enrollment.qrSvg)}
+            alt="QR code for your authenticator app"
+            width={200}
+            height={200}
+          />
+          {(() => {
+            const who = accountFromLink(state.enrollment.otpauthUri);
+            return who ? (
+              <dl className="alv-mfa-enroll__account" data-testid="mfa-account">
+                <dt>Issuer</dt>
+                <dd>{who.issuer}</dd>
+                <dt>Account</dt>
+                <dd>{who.account}</dd>
+              </dl>
+            ) : null;
+          })()}
           <p className="alv-mfa-enroll__secret" data-testid="mfa-secret">
-            {state.enrollment.base32Secret}
+            {groupKey(state.enrollment.base32Secret)}
           </p>
+          <Button variant="secondary" onClick={() => handleCopyKey(state.enrollment.base32Secret)}>
+            Copy key
+          </Button>
+          {copyMessage && (
+            <p
+              className={copyMessage.ok ? "alv-mfa-enroll__copy-ok" : "alv-mfa-enroll__copy-failed"}
+              role={copyMessage.ok ? "status" : "alert"}
+              data-testid="mfa-copy-message"
+            >
+              {copyMessage.text}
+            </p>
+          )}
           <p>Save these one-time recovery codes somewhere safe - each works once if you lose access to the app:</p>
           <ul className="alv-mfa-enroll__codes" data-testid="mfa-recovery-codes">
             {state.enrollment.recoveryCodes.map((rc) => (

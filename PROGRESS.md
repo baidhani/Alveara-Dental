@@ -3913,3 +3913,10 @@
   - What changed: QRCoder 1.9.0 (Alveara.Api) and ZXing.Net 0.16.11 (tests only), restore graph = the four approved packages; MfaProvisioning (otpauth link, QR SVG via SvgQRCode with string colours); Totp.CodeDigits/CodeStepSeconds; mfa/enroll returns otpauthUri + qrSvg with no-store, QrGenerationError path; tests QrSvgTestReader, MfaProvisioningTests (S41, S42a, S42b, S44, S53 source), MfaEnrollmentQrApiTests (S43-S46)
   - Verification: MfaProvisioningTests + MfaEnrollmentQrApiTests 25/26 first run (36 s): S53 source scan caught the word System.Drawing in a doc comment of MfaProvisioning.cs (no usage); comment reworded, test unchanged; MfaProvisioningTests rerun 23/23
   - Notes: brief named RGBLuminanceSource - used with Gray8
+
+- [x] ALV-N030-C02 Stage 1 slice 2: MFA page with the QR
+  - Date: 2026-11-25
+  - Session: CC-20261123-q4vn
+  - What changed: MfaSettingsPage shows the QR (<img> from an SVG data URL, alt text), corrected wording, issuer/account, key grouped in fours, Copy key with explicit success/failure; mfaProvisioningDisplay helpers; authApi type fields; MfaSettingsPage.test (S47); real-backend spec mfa-qr-enrolment (S48) + playwright.mfa-qr.config.ts + e2e/support/totp.ts; spec added to the mocked ignore list
+  - Verification: vitest MfaSettingsPage 6/9 first run - the three Copy tests stubbed navigator.clipboard before userEvent.setup(), which installs its own clipboard; test now installs the stub after setup; rerun 9/9 (2 s); S48 SetUp 1/1 (59 s total), walkthrough DB dropped; tsc app 0, oxlint clean
+  - Notes: screenshots taken before and after enrolment only (no QR or key in them)
