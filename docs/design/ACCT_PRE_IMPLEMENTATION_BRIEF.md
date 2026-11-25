@@ -841,7 +841,17 @@ Names are never written back into the stored row. Callers without ViewAuditLog a
 
 ## 19. R11/R12 addendum: ALV-N030-C02, MFA QR enrolment and Deployment Administrator MFA enforcement (U-050, owner order 2026-11-25)
 
-**Status: Stage 1 (19.1-19.4a, slices 1-3) APPROVED FOR IMPLEMENTATION at R12 (`.alveara/reviews/ACCT/BRIEFING-R12.md`). Stage 2 (19.5, 19.6, slices 4-6) is NOT authorized until the Stage 1 handoff is independently approved.**
+**Status: Stage 1 (19.1-19.4a, slices 1-3) APPROVED FOR IMPLEMENTATION at R12 (`.alveara/reviews/ACCT/BRIEFING-R12.md`). The R13 dependency-boundary amendment (19.1a, 19.1c) is PROPOSED and awaits review; slice 1 is paused until it is decided. Stage 2 (19.5, 19.6, slices 4-6) is NOT authorized until the Stage 1 handoff is independently approved.**
+
+**R13 changes** (records only). The 19.1a stop rule fired during slice 1 on 2026-11-25, and the owner chose to accept the packages below:
+- **What happened:** adding QRCoder `1.9.0` to `Alveara.Api` and restoring brought in two packages the R12 table did not list: `System.Drawing.Common` `6.0.0` and its dependency `Microsoft.Win32.SystemEvents` `6.0.0`. QRCoder's `lib/net6.0` asset declares them for its image renderers.
+- **What was done:** as 19.1a requires, implementation stopped and both project files were reverted. No code was written or committed.
+- **What changes in section 19:**
+  - 19.1a lists both as approved transitive packages, with their licences and the vulnerability result;
+  - 19.1c (new) states how they are kept unused;
+  - S53 gains the checks that prove it.
+
+  Nothing else in section 19 changes.
 
 **R12 changes** (review `.alveara/reviews/ACCT/BRIEFING-R11.md`, CHANGES_REQUIRED; its "Decisions confirmed" stand: R11-Q1 yes, R11-Q2 yes, the dependency choices in principle, only the targeted MFA walkthrough is mandatory):
 - **CR-1, the real identity endpoint and the frozen allowlist:** 19.5 items 4 and 5 now use `GET /api/auth/permissions` (there is no `/api/auth/me`), freeze the five allowed authenticated actions exactly, and state the anonymous-endpoint rule. Proof: S49 (rewritten) and S52 (rewritten), both on the real endpoints.
@@ -866,8 +876,21 @@ The owner's order (18.6a, BRIEFING-R10) is that C02 completes before ALV-N027, i
 
 | NuGet package | Version (exact) | Licence | Project that references it | Ships? | Expected transitive packages and runtime assets |
 |---|---|---|---|---|---|
-| `QRCoder` | `1.9.0` | MIT | `src/Alveara.Api/Alveara.Api.csproj` | yes | none on .NET 10 (managed only); SVG output is `SvgQRCode`, which needs no System.Drawing |
+| `QRCoder` | `1.9.0` | MIT | `src/Alveara.Api/Alveara.Api.csproj` | yes | `System.Drawing.Common` `6.0.0` (R13); runtime asset `lib/net6.0/QRCoder.dll` |
+| `System.Drawing.Common` (transitive, R13) | `6.0.0` | MIT (Microsoft) | none directly; via QRCoder, and so also in `Alveara.Api.Tests` through its project reference | yes (via QRCoder) | `Microsoft.Win32.SystemEvents` `6.0.0`; runtime assets `lib/net6.0` plus `runtimes/win` and `runtimes/unix` variants |
+| `Microsoft.Win32.SystemEvents` (transitive, R13) | `6.0.0` | MIT (Microsoft) | none directly; via `System.Drawing.Common` | yes (via QRCoder) | none; runtime assets `lib/net6.0` plus a `runtimes/win` variant |
 | `ZXing.Net` | `0.16.11` | Apache-2.0 | `src/Alveara.Api.Tests/Alveara.Api.Tests.csproj` only | no | none (the core package; no `ZXing.Net.Bindings.*` package) |
+
+**R13 evidence already gathered** (a restore on 2026-11-25, since reverted):
+- `ZXing.Net` 0.16.11 brought in nothing else (runtime asset `lib/net9.0/zxing.dll`).
+- `dotnet list package --vulnerable --include-transitive` on `Alveara.Api`, with QRCoder present, reported no vulnerable packages.
+- Licences, read from the nuspec files in the NuGet cache: QRCoder, `System.Drawing.Common` and `Microsoft.Win32.SystemEvents` are MIT; ZXing.Net is Apache-2.0.
+
+**19.1c Keeping System.Drawing unused (R13).**
+- **What the product calls:** only QRCoder's `QRCodeGenerator` (to build the matrix) and `SvgQRCode.GetGraphic` with **string** colours (`"#000000"`, `"#ffffff"`).
+- **What it never calls:** any overload that takes a `System.Drawing.Color`, a bitmap or a logo, or `QRCode`, `ArtQRCode` or any other renderer that draws through System.Drawing.
+- **Enforced by a test:** no product file adds `using System.Drawing` or references a type from it. A test (S53) scans `src/Alveara.Api` for that namespace and fails if it appears.
+- **Platforms:** `System.Drawing.Common` 6.0.0 is supported on Windows. On other platforms it throws only when its drawing types are used, which the product never does. The product ships on Windows (ALV-N013), and SVG generation is plain string building, so neither platform path is exercised.
 
 The "expected" column is checked, not assumed. After restore, `obj/project.assets.json` of both projects is compared with the table, and any difference stops the slice (S53).
 
@@ -918,7 +941,7 @@ The "expected" column is checked, not assumed. After restore, `obj/project.asset
 | S46 | replacing a factor still needs the current password, and the old factor works until confirmation, now with the new fields present | no regression in the enrolment rules |
 | S47 | `MfaSettingsPage.test.tsx`: the picture and its alternative text, the corrected text, the key in fours, the Copy success and failure messages, the copied value without spaces | the screen |
 | S48 | a targeted real-backend browser spec: sign in, start enrolment, see the QR, read the key from the page, compute a code with a test helper, confirm, sign out, sign in with a code | the real screen against the real server |
-| S53 | dependency evidence, kept in the Stage 1 package: `dotnet list package --vulnerable --include-transitive` for `Alveara.Api` and for `Alveara.Api.Tests` (both clean); `dotnet list package --include-transitive` for both, compared with the 19.1a table; the licence files of QRCoder 1.9.0 (MIT) and ZXing.Net 0.16.11 (Apache-2.0, with its NOTICE if present) from the NuGet cache; a check that the published API build contains `QRCoder.dll` and no `zxing.dll` | the dependency boundary is exactly what was approved |
+| S53 | dependency evidence, kept in the Stage 1 package: `dotnet list package --vulnerable --include-transitive` for `Alveara.Api` and for `Alveara.Api.Tests` (both clean); `dotnet list package --include-transitive` for both, compared with the 19.1a table; the licence files of QRCoder 1.9.0 (MIT) and ZXing.Net 0.16.11 (Apache-2.0, with its NOTICE if present) from the NuGet cache; a check that the published API build contains `QRCoder.dll` and no `zxing.dll`. (R13) Also: the restore graph of each project matches the 19.1a table exactly, the two transitive packages included and nothing more; the published build's only new files are `QRCoder.dll`, `System.Drawing.Common.dll` and `Microsoft.Win32.SystemEvents.dll`; there is no `System.Drawing` usage in `src/Alveara.Api` (19.1c); and S42b and S43 pass, so the SVG path works without any drawing call | the dependency boundary is exactly what was approved |
 
 **Required walkthrough (gate, BRIEFING-R10).** The owner does a short targeted walkthrough:
 1. scan the QR with a real phone authenticator;

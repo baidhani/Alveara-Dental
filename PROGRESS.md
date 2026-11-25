@@ -3885,3 +3885,10 @@
   - What changed: brief status lines record R12 APPROVED_FOR_STAGE_1_IMPLEMENTATION; Stage 2 not authorized
   - Verification: review .alveara/reviews/ACCT/BRIEFING-R12.md
   - Notes: documents only
+
+- [x] ALV-N030-C02 brief R13 proposed (dependency boundary: QRCoder transitive packages)
+  - Date: 2026-11-25
+  - Session: CC-20261123-q4vn
+  - What changed: 19.1a adds System.Drawing.Common 6.0.0 and Microsoft.Win32.SystemEvents 6.0.0 (QRCoder transitive, MIT); new 19.1c keeps System.Drawing unused; S53 extended; slice 1 paused (csproj edits reverted, no code)
+  - Verification: documents only; vulnerable check clean on the restore; awaiting review R13
+  - Notes: owner chose option 1 (accept the packages)
