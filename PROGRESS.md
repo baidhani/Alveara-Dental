@@ -3899,3 +3899,10 @@
   - What changed: 19.1 D1 and the 19.1a opening now state two direct references and a four-package approved restore graph (QRCoder, ZXing.Net, System.Drawing.Common, Microsoft.Win32.SystemEvents); stop rule applies outside those four
   - Verification: documents only; awaiting review R14
   - Notes: slice 1 stays paused
+
+- [x] ALV-N030-C02 dependency boundary approved (BRIEFING-R14)
+  - Date: 2026-11-25
+  - Session: CC-20261123-q4vn
+  - What changed: brief status line records R14 approval; Stage 1 resumes
+  - Verification: review .alveara/reviews/ACCT/BRIEFING-R14.md
+  - Notes: documents only

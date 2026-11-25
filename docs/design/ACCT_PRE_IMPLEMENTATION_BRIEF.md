@@ -841,7 +841,7 @@ Names are never written back into the stored row. Callers without ViewAuditLog a
 
 ## 19. R11/R12 addendum: ALV-N030-C02, MFA QR enrolment and Deployment Administrator MFA enforcement (U-050, owner order 2026-11-25)
 
-**Status: Stage 1 (19.1-19.4a, slices 1-3) APPROVED FOR IMPLEMENTATION at R12 (`.alveara/reviews/ACCT/BRIEFING-R12.md`). The dependency-boundary amendment (19.1a, 19.1c) was CHANGES_REQUIRED at R13 (`.alveara/reviews/ACCT/BRIEFING-R13.md`) and is PROPOSED again at R14; slice 1 is paused until it is decided. Stage 2 (19.5, 19.6, slices 4-6) is NOT authorized until the Stage 1 handoff is independently approved.**
+**Status: Stage 1 (19.1-19.4a, slices 1-3) APPROVED FOR IMPLEMENTATION at R12 (`.alveara/reviews/ACCT/BRIEFING-R12.md`). The dependency-boundary amendment (19.1a, 19.1c) was CHANGES_REQUIRED at R13 and APPROVED at R14 (`.alveara/reviews/ACCT/BRIEFING-R14.md`); Stage 1 resumes within the four-package boundary. Stage 2 (19.5, 19.6, slices 4-6) is NOT authorized until the Stage 1 handoff is independently approved.**
 
 **R14 changes** (review `.alveara/reviews/ACCT/BRIEFING-R13.md`, CHANGES_REQUIRED; the dependency decision itself was accepted in principle):
 - **CR-1:** two statements now describe the same four-package graph as the table:
