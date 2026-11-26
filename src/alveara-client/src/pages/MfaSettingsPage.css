@@ -51,3 +51,18 @@
 .alv-mfa-enroll__copy-failed {
   color: var(--color-danger, inherit);
 }
+
+/* ALV-N030-C02 (R17): first-screen guidance. */
+.alv-mfa-help {
+  margin: 0 0 var(--space-4);
+}
+
+.alv-mfa-help__heading {
+  font-size: var(--font-size-lg);
+  margin: 0 0 var(--space-2);
+}
+
+.alv-mfa-help__steps {
+  padding-left: var(--space-5, 1.5rem);
+  margin: var(--space-2) 0 0;
+}

@@ -125,9 +125,22 @@ export function MfaSettingsPage() {
       )}
 
       {state.kind === "idle" && (
-        <Button variant="primary" onClick={() => handleBeginEnrollment()} disabled={submitting}>
-          Set up an authenticator app
-        </Button>
+        <>
+          {/* ALV-N030-C02 (brief 19.3 item 6, R17): static first-screen guidance. App names are plain text: free apps only, no links or logos. */}
+          <section className="alv-mfa-help" aria-labelledby="mfa-help-heading" data-testid="mfa-help">
+            <h2 id="mfa-help-heading" className="alv-mfa-help__heading">How it works</h2>
+            <p>After you set this up, signing in needs your password and a 6-digit code from an app on your phone.</p>
+            <p>Free authenticator apps that work with DentalKeep include Microsoft Authenticator, Google Authenticator and 2FAS.</p>
+            <ol className="alv-mfa-help__steps">
+              <li>Install an authenticator app on your phone.</li>
+              <li>Click &quot;Set up an authenticator app&quot; and scan the QR code that appears.</li>
+              <li>Type the 6-digit code the app shows and click Confirm, then keep the recovery codes somewhere safe.</li>
+            </ol>
+          </section>
+          <Button variant="primary" onClick={() => handleBeginEnrollment()} disabled={submitting}>
+            Set up an authenticator app
+          </Button>
+        </>
       )}
 
       {state.kind === "step-up-required" && (

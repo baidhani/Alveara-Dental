@@ -83,6 +83,35 @@ describe("MfaSettingsPage", () => {
     await waitFor(() => expect(screen.getByTestId("mfa-secret")).toHaveTextContent("SECR ETKE Y"));
   });
 
+  // ---------- S54 (ALV-N030-C02, brief 19.3 item 6, R17) ----------
+
+  it("S54: the first screen explains MFA, names only the free apps, lists the three steps, and has no links", async () => {
+    stubApi(() => jsonResponse(enrollment()));
+    renderPage();
+    const button = await screen.findByRole("button", { name: "Set up an authenticator app" });
+    const help = screen.getByTestId("mfa-help");
+
+    expect(screen.getByRole("heading", { name: "How it works" })).toBeInTheDocument();
+    expect(help).toHaveTextContent("After you set this up, signing in needs your password and a 6-digit code from an app on your phone.");
+    expect(help).toHaveTextContent("Free authenticator apps that work with DentalKeep include Microsoft Authenticator, Google Authenticator and 2FAS.");
+    const steps = Array.from(help.querySelectorAll("ol > li")).map((li) => li.textContent);
+    expect(steps).toEqual([
+      "Install an authenticator app on your phone.",
+      'Click "Set up an authenticator app" and scan the QR code that appears.',
+      "Type the 6-digit code the app shows and click Confirm, then keep the recovery codes somewhere safe.",
+    ]);
+    for (const banned of ["1Password", "Authy", "trial", "subscription"]) expect(help.textContent).not.toMatch(new RegExp(banned, "i"));
+    expect(help.querySelector("a")).toBeNull();
+    expect(button).toBeInTheDocument();
+  });
+
+  it("S54: the guidance leaves once enrolment starts and the QR screen takes over", async () => {
+    stubApi(() => jsonResponse(enrollment()));
+    await startEnrollment();
+    expect(screen.queryByTestId("mfa-help")).not.toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "QR code for your authenticator app" })).toBeInTheDocument();
+  });
+
   // ---------- S47 (ALV-N030-C02) ----------
 
   it("S47: shows the QR picture with its alternative text, the corrected wording, and the issuer and account", async () => {
