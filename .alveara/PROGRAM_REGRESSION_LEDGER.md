@@ -217,4 +217,5 @@ Each package appends one section: implementation SHA, changed subsystems, the ex
 - **Changed subsystems:** MFA provisioning (otpauth link, local QR SVG via QRCoder, `mfa/enroll` additive fields, `no-store`, QR failure path); the MFA enrolment screen (QR image, key in fours, Copy key, first-screen guidance); four new packages (19.1a).
 - **Accepted focused evidence and its limits:** `.alveara/handoffs/ALV-N030-C02/R01-evidence/TEST_RESULTS.md` (server 26/26, vitest 11/11, S48 1/1, S53) and the owner's real-phone walkthrough on `23435be`. No broad backend, full client, mocked-browser, repository, chain or leak-count result is claimed.
 - **Deferred to ALV-N028:** rows C02-1 to C02-4 above, plus every earlier row (unchanged, including C01-7).
+- **Stage 1 approved (`.alveara/reviews/ALV-N030-C02/R01.md`, APPROVED_PENDING_STAGE_2):** on `23435be` (evidence `8f5dc46`). The published `runtimes/` copies of the approved packages are accepted; ALV-N013 must inventory them. Stage 2 authorized; C02 not COMPLETE.
 - **fullRegression:** `DEFERRED_TO_ALV-N028`. **Not release-certified.**

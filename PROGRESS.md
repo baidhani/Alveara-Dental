@@ -3940,3 +3940,10 @@
   - What changed: .alveara/handoffs/ALV-N030-C02/R01.md and R01-evidence (tests, acceptance, S53 dependency evidence, S48 screenshots, privacy-safe walkthrough record); ledger section and rows C02-1 to C02-4; EXECUTION_STATUS record (AWAITING_REVIEW)
   - Verification: S53 evidence on 23435be (no vulnerable packages; restore graph = four approved packages); handoff ZIP built and validated
   - Notes: publish adds three runtimes/ copies of the approved packages, disclosed; Stage 2 not started
+
+- [x] ALV-N030-C02 Stage 1 approved (R01, APPROVED_PENDING_STAGE_2)
+  - Date: 2026-11-26
+  - Session: CC-20261123-q4vn
+  - What changed: EXECUTION_STATUS review fields and stage 2 IN_PROGRESS; ledger note
+  - Verification: review .alveara/reviews/ALV-N030-C02/R01.md
+  - Notes: S48 screenshot 01 shows Loading..., not the guidance (reviewer correction); records only
