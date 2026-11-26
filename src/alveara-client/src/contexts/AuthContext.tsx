@@ -100,6 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         practiceTimeZoneId: zone,
         // ALV-N030: the forced-change flag and the account facts the dashboard notices and the staff screen read
         mustChangePassword: result.mustChangePassword,
+        mustEnrollMfa: result.mustEnrollMfa,   // ALV-N030-C02: the MFA enrolment gate's flag (presentation only; the server enforces)
         accountKind: result.accountKind,
         isPracticeOwner: result.isPracticeOwner,
         practiceOwnerExists: result.practiceOwnerExists,

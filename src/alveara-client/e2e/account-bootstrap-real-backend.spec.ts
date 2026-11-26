@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { test, expect } from "@playwright/test";
+import { completeRequiredEnrolment } from "./support/mfaEnrolment";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import { createAccount } from "./support/testAccounts";
 
@@ -118,6 +119,7 @@ test("S14-b first-run setup: the installer's token on the setup page creates the
   await expect(deploy.getByText("Setup is complete.")).toBeVisible();
 
   await signIn(deploy, DEPLOY.username, DEPLOY.password);
+  await completeRequiredEnrolment(deploy);                                                        // ALV-N030-C02 Stage 2: the new Deployment Administrator enrols MFA first
   await expect(deploy.getByRole("heading", { name: "Dashboard" })).toBeVisible();
   await expect(deploy.getByText(/No Practice Owner has been created yet\. This deployment account is intended to create the first Practice Owner\./)).toBeVisible();
   await shot(deploy, "03-deployment-administrator-notice.png");

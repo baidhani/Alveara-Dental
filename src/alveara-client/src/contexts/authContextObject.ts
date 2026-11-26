@@ -10,6 +10,8 @@ export type AuthState =
       practiceTimeZoneId: string | null;
       /** ALV-N030: the account must choose its own password first (temporary password); every route but the change page sends it there. */
       mustChangePassword?: boolean;
+      /** ALV-N030-C02: the account must set up MFA first; every route but the enrolment page sends it there. */
+      mustEnrollMfa?: boolean;
       /** ALV-N030: "Staff" or "DeploymentAdministrator" (the account-only first-run administrator). */
       accountKind?: string;
       /** ALV-N030: this account's staff member is the Practice Owner; and whether the practice has one at all. */

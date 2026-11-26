@@ -10,6 +10,8 @@ import { totpCode } from "./support/totp";
 // start enrolment, the QR is visible, read the key from the page, compute a code (standing in for a phone), confirm, sign out, sign in with a code.
 // The real phone scan is the owner's separate walkthrough (19.4a step 3). Screenshots never show the QR or the key: they are taken before enrolment
 // starts and after it is confirmed.
+// ALV-N030-C02 Stage 2, S52 (brief 19.6): the recovered Deployment Administrator is now required to enrol. After sign-in the real permissions call sends
+// it to /enroll-mfa with the notice; a deep link to another page lands there too; after confirming, Continue opens the dashboard.
 
 test.describe.configure({ mode: "serial" });
 
@@ -44,7 +46,7 @@ async function signInPassword(page: Page) {
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
-test("S48 enrol with the QR on the MFA page, then sign in with a code", async ({ page, browser }) => {
+test("S48/S52 a recovered Deployment Administrator must enrol with the QR, then signs in with a code", async ({ page, browser }) => {
   // A Deployment Administrator from the product's own console recovery (no MFA yet).
   const token = issueRecoveryToken();
   await page.goto("/recovery");
@@ -56,11 +58,19 @@ test("S48 enrol with the QR on the MFA page, then sign in with a code", async ({
   await expect(page.getByText(new RegExp(`The Deployment Administrator "${USER.username}" was created`))).toBeVisible();
 
   await signInPassword(page);
-  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
-
-  await page.goto("/settings/mfa");
+  // S52: the required enrolment page, from the real permissions call (mustEnrollMfa), with the notice; never the dashboard.
+  const notice = "Your Deployment Administrator account must set up multi-factor authentication before you continue.";
+  await expect(page).toHaveURL(/\/enroll-mfa$/);
+  await expect(page.getByTestId("mfa-required-notice")).toHaveText(notice);
+  await page.goto("/patients");                                                     // a deep link cannot get past it
+  await expect(page).toHaveURL(/\/enroll-mfa$/);
+  await expect(page.getByTestId("mfa-required-notice")).toBeVisible();
+  // Screenshot only once the page has loaded (the button and the R17 guidance are on screen), never while it still says "Loading...".
+  const start = page.getByRole("button", { name: "Set up an authenticator app" });
+  await expect(start).toBeVisible();
+  await expect(page.getByRole("heading", { name: "How it works" })).toBeVisible();
   await shot(page, "01-mfa-page-before.png");
-  await page.getByRole("button", { name: "Set up an authenticator app" }).click();
+  await start.click();
 
   // The QR: an <img> from an SVG data URL, actually rendered (non-zero natural size), with its alternative text.
   const qr = page.getByRole("img", { name: "QR code for your authenticator app" });
@@ -77,7 +87,10 @@ test("S48 enrol with the QR on the MFA page, then sign in with a code", async ({
   await page.getByLabel("Enter the current code from your authenticator app").fill(totpCode(shown));
   await page.getByRole("button", { name: "Confirm" }).click();
   await expect(page.getByText("MFA is now active on your account.")).toBeVisible();
+  await expect(page.getByTestId("mfa-required-notice")).toHaveCount(0);
   await shot(page, "02-mfa-confirmed.png");
+  await page.getByRole("button", { name: "Continue" }).click();                    // S52: a normal page now loads
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
 
   // Sign out (a fresh browser context), then sign in: the password is not enough; a code completes it.
   const next = await (await browser.newContext()).newPage();

@@ -42,6 +42,9 @@ export interface MyPermissions {
   practiceTimeZoneId?: string | null;
   /** ALV-N030: the account must choose its own password before anything else (the server refuses other routes until it does). */
   mustChangePassword?: boolean;
+  /** ALV-N030-C02 (brief 19.5 item 5): a newly created or recovered Deployment Administrator must set up MFA before anything else (the server refuses
+   *  other routes with 403 mfa_enrollment_required until it does). Absent from older servers. */
+  mustEnrollMfa?: boolean;
   /** ALV-N030: "Staff" or "DeploymentAdministrator". */
   accountKind?: string;
   /** ALV-N030: this account's staff member is the Practice Owner. */

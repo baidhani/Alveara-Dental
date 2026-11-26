@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { PageHeader } from "../components/PageHeader";
 import { FormField } from "../components/FormField";
 import { Button } from "../components/Button";
@@ -28,14 +28,22 @@ type PageState =
  * until the confirmation code below is submitted, and leaving this page without confirming costs
  * nothing.
  */
-export function MfaSettingsPage() {
+/** ALV-N030-C02 (brief 19.5 item 5): the notice for a Deployment Administrator the server requires to enrol (exact wording from the brief). */
+export const MFA_REQUIRED_NOTICE = "Your Deployment Administrator account must set up multi-factor authentication before you continue.";
+
+/**
+ * `standalone`: rendered at /enroll-mfa, outside the app shell (the required enrolment). It then offers Sign out, and Continue once MFA is confirmed.
+ */
+export function MfaSettingsPage({ standalone = false }: { standalone?: boolean } = {}) {
   const [state, setState] = useState<PageState>({ kind: "loading" });
   const [currentPassword, setCurrentPassword] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [copyMessage, setCopyMessage] = useState<{ ok: boolean; text: string } | null>(null);
-  const { refresh } = useAuth();
+  const { state: auth, refresh, logout } = useAuth();
+  const navigate = useNavigate();
+  const required = auth.kind === "signed-in" && auth.mustEnrollMfa === true;
 
   useEffect(() => {
     (async () => {
@@ -113,6 +121,12 @@ export function MfaSettingsPage() {
         title="Multi-factor authentication"
         description="Add or replace the authenticator app used to sign in. No network access is required to use it."
       />
+
+      {required && (
+        <div className="alv-login__banner alv-login__banner--warning" role="status" data-testid="mfa-required-notice">
+          {MFA_REQUIRED_NOTICE}
+        </div>
+      )}
 
       {state.kind === "loading" && <LoadingState label="Loading…" />}
       {state.kind === "signed-out" && <Navigate to="/login?reason=expired" replace />}
@@ -238,6 +252,17 @@ export function MfaSettingsPage() {
         <div className="alv-login__banner alv-login__banner--success">
           MFA is now active on your account.
         </div>
+      )}
+
+      {standalone && state.kind === "confirmed" && !required && (
+        <Button variant="primary" onClick={() => navigate("/", { replace: true })}>
+          Continue
+        </Button>
+      )}
+      {standalone && state.kind !== "confirmed" && (
+        <Button type="button" onClick={() => void logout()} disabled={submitting}>
+          Sign out
+        </Button>
       )}
     </div>
   );

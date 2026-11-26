@@ -33,6 +33,11 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   if (state.mustChangePassword) {
     return <Navigate to="/change-password" replace />;
   }
+  // ALV-N030-C02 (brief 19.5 item 5): a newly created or recovered Deployment Administrator sets up MFA before anything else. Presentation only; the server
+  // refuses every other signed-in route (403 mfa_enrollment_required) until enrolment is confirmed.
+  if (state.mustEnrollMfa) {
+    return <Navigate to="/enroll-mfa" replace />;
+  }
   return <>{children}</>;
 }
 

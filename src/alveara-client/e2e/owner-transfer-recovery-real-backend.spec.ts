@@ -4,12 +4,15 @@ import path from "node:path";
 import { test, expect } from "@playwright/test";
 import type { Browser, Page } from "@playwright/test";
 import { createAccount } from "./support/testAccounts";
+import { completeRequiredEnrolment } from "./support/mfaEnrolment";
+import { totpCode } from "./support/totp";
 
 // ALV-N030-C01 (brief 18.11, R08-4; review R10): the targeted transfer and recovery walkthrough in a real browser against the real application (ChainHost under
 // Test on a fresh, set-up AlveraWalk_* database with no Deployment Administrator - an upgraded installation). The recovery token comes from the product's own
 // installer command (`Alveara.Api recovery issue-token`), never from a fixture, and is typed into the recovery page; it never appears in a URL.
 // 1. Recovery creates the Deployment Administrator (R1). 2. The Deployment Administrator transfers ownership A -> B; A's open session ends.
 // 3. A disables the Deployment Administrator; a new recovery token and the recovery page reset it (R2), and it signs in with the new password.
+// ALV-N030-C02 Stage 2: after each recovery the Deployment Administrator must enrol MFA before the dashboard; the transfer then also asks for its code.
 
 test.describe.configure({ mode: "serial" });
 
@@ -46,11 +49,22 @@ function shot(page: Page, name: string) {
 }
 
 async function signIn(page: Page, username: string, password: string) {
+  await passwordStep(page, username, password);
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+}
+
+async function passwordStep(page: Page, username: string, password: string) {
   await page.goto("/login");
   await page.getByLabel("Username").fill(username);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+}
+
+/** ALV-N030-C02 Stage 2: a created or recovered Deployment Administrator signs in, then must enrol MFA; the key is kept for the transfer step-up. */
+let deployKey = "";
+async function signInAndEnrol(page: Page, username: string, password: string) {
+  await passwordStep(page, username, password);
+  deployKey = await completeRequiredEnrolment(page);
 }
 
 async function recover(page: Page, token: string, username: string, password: string) {
@@ -85,7 +99,7 @@ test("C01-a recovery creates the Deployment Administrator on an installation tha
   await expect(deploy.getByText(new RegExp(`The Deployment Administrator "${DEPLOY.username}" was created`))).toBeVisible();
   expect(deploy.url()).not.toContain(token);
   await shot(deploy, "01-recovery-created.png");
-  await signIn(deploy, DEPLOY.username, DEPLOY.first);
+  await signInAndEnrol(deploy, DEPLOY.username, DEPLOY.first);
 });
 
 test("C01-b the Deployment Administrator transfers ownership; the former owner's session ends", async () => {
@@ -106,6 +120,7 @@ test("C01-b the Deployment Administrator transfers ownership; the former owner's
   await dialog.getByLabel("New Practice Owner").selectOption({ label: ownerB });
   await dialog.getByLabel(/^Reason/).fill("Walkthrough: the practice changed hands.");
   await dialog.getByLabel(/^Your password/).fill(DEPLOY.first);
+  await dialog.getByLabel(/^Authenticator code/).fill(totpCode(deployKey));                      // ALV-N030-C02: the Deployment Administrator now has MFA (C01 step-up)
   await dialog.getByLabel(/I am transferring the Practice Owner designation/).check();
   await shot(deploy, "02-transfer-dialog.png");
   await dialog.getByRole("button", { name: "Transfer" }).click();
@@ -129,7 +144,7 @@ test("C01-c a console token resets a disabled Deployment Administrator, who then
     await recover(page, token, DEPLOY.username, DEPLOY.second);
     await expect(page.getByText(/was reset: the new password is set, the account is enabled, and two-factor authentication is off/)).toBeVisible();
     await shot(page, "04-recovery-reset.png");
-    await signIn(page, DEPLOY.username, DEPLOY.second);
+    await signInAndEnrol(page, DEPLOY.username, DEPLOY.second);                                     // recovery turned MFA off: enrol again (ALV-N030-C02)
   } finally {
     await page.context().close();
   }
