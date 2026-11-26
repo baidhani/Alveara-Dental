@@ -174,6 +174,7 @@ public static class AuditEventTypes
     public const string TemporaryPasswordIssued = "TemporaryPasswordIssued";
     public const string PasswordChanged = "PasswordChanged";
     public const string PasswordChangeRequiredRefusal = "PasswordChangeRequiredRefusal";
+    public const string MfaEnrollmentRequiredRefusal = "MfaEnrollmentRequiredRefusal";   // ALV-N030-C02 (brief 19.5 item 4): one row per session
     public const string PracticeOwnerDesignated = "PracticeOwnerDesignated";
     public const string PracticeOwnerTransferred = "PracticeOwnerTransferred";
     public const string PracticeOwnerInvariantViolation = "PracticeOwnerInvariantViolation";   // ALV-N030-C01 (brief 18.7): written by OwnerInvariantAudit only   // ALV-N030-C01 (brief 18.5); details hold ids only

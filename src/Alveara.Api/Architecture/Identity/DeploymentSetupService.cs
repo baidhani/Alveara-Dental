@@ -86,6 +86,7 @@ public class DeploymentSetupService(AlveraDbContext db, IPracticeClock clock)
         {
             Id = Guid.NewGuid(), Username = name, PasswordHash = Pbkdf2PasswordHasher.Hash(password!), Role = Role.Admin, IsDisabled = false,
             AccountKind = AccountKind.DeploymentAdministrator, MustChangePassword = false, CreatedAtUtc = now,
+            MustEnrollMfa = true,   // ALV-N030-C02 (brief 19.5 item 2): a newly created Deployment Administrator must enrol MFA before anything else
         };
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         try

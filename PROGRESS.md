@@ -3947,3 +3947,10 @@
   - What changed: EXECUTION_STATUS review fields and stage 2 IN_PROGRESS; ledger note
   - Verification: review .alveara/reviews/ALV-N030-C02/R01.md
   - Notes: S48 screenshot 01 shows Loading..., not the guidance (reviewer correction); records only
+
+- [x] ALV-N030-C02 Stage 2 slice 4: MustEnrollMfa and the MFA enrolment gate (server)
+  - Date: 2026-11-26
+  - Session: CC-20261123-q4vn
+  - What changed: UserAccount.MustEnrollMfa + migration AddMustEnrollMfa (existing rows 0); set by setup-create, recovery-create, recovery-reset; cleared in the confirm update; MfaEnrollmentGateMiddleware (403 mfa_enrollment_required, one audit row per session) after the password gate; AllowedWhileMfaEnrollmentRequired on exactly permissions, csrf-token, mfa/enroll, mfa/confirm, logout; permissions returns mustEnrollMfa; tests MfaEnrollmentGateTests (S39, S49, S50), MustEnrollMfaMigrationTests (S51), inventory 37->38
+  - Verification: new group 10/11 first run (46 s): the test expected 200 from add-staff, which answers 201 Created (test fault, expectation corrected); MfaEnrollmentGateTests rerun 5/5 (39 s); MustEnrollMfaMigrationTests + RealMigrationInventoryTests passed in the first run; neighbours PasswordChangeGate, DeploymentRecovery, DeploymentSetup*, AccountServiceMfa, MfaEnrollmentQrApi 61/61 (4 m 24 s; estimated 2-3 min, under the 5-minute rule); no new test database left
+  - Notes: AccountService.cs (already over the 500-line ceiling) gains 2 lines

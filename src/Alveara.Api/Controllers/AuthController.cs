@@ -90,6 +90,7 @@ public class AuthController(AccountService accountService, AlveraDbContext db, I
 
     [HttpPost("logout")]
     [AllowedWhilePasswordChangeRequired]
+    [AllowedWhileMfaEnrollmentRequired]
     [Authorize]
     [RequireCsrfToken]
     public async Task<IActionResult> Logout(CancellationToken cancellationToken)
@@ -114,6 +115,7 @@ public class AuthController(AccountService accountService, AlveraDbContext db, I
     /// <summary>Issues (and cookie-sets) a CSRF token pair the client echoes back in the X-CSRF-Token header.</summary>
     [HttpGet("csrf-token")]
     [AllowedWhilePasswordChangeRequired]
+    [AllowedWhileMfaEnrollmentRequired]
     public IActionResult GetCsrfToken([FromServices] IAntiforgery antiforgery)
     {
         var tokens = antiforgery.GetAndStoreTokens(HttpContext);
@@ -128,6 +130,7 @@ public class AuthController(AccountService accountService, AlveraDbContext db, I
     /// actually expires rather than only reacting after the fact.</summary>
     [HttpGet("permissions")]
     [AllowedWhilePasswordChangeRequired]
+    [AllowedWhileMfaEnrollmentRequired]
     [Authorize]
     public async Task<IActionResult> MyPermissions()
     {
@@ -142,6 +145,7 @@ public class AuthController(AccountService accountService, AlveraDbContext db, I
         var me = await db.UserAccounts.AsNoTracking().Where(u => u.Id == myId).Select(u => new
         {
             u.MustChangePassword,
+            u.MustEnrollMfa,
             u.AccountKind,
             IsPracticeOwner = db.PracticeOwnerDesignations.Any(d => d.EndedAtUtc == null && d.StaffProfile!.UserAccountId == u.Id),
             PracticeOwnerExists = db.PracticeOwnerDesignations.Any(d => d.EndedAtUtc == null),
@@ -158,6 +162,7 @@ public class AuthController(AccountService accountService, AlveraDbContext db, I
             practiceTimeZoneId = clock.PracticeTimeZoneIanaId,
             // ALV-N030: the client's identity call is this route (whoami is Administrator-only), so the forced-change and account-kind facts ride here
             mustChangePassword = me.MustChangePassword,
+            mustEnrollMfa = me.MustEnrollMfa,   // ALV-N030-C02 (brief 19.5 item 5): presentation only; MfaEnrollmentGateMiddleware is the control
             accountKind = me.AccountKind.ToString(),
             isPracticeOwner = me.IsPracticeOwner,
             practiceOwnerExists = me.PracticeOwnerExists,
@@ -187,6 +192,7 @@ public class AuthController(AccountService accountService, AlveraDbContext db, I
     // ---------- MFA enrollment (self-service, for the current authenticated user) ----------
 
     [HttpPost("mfa/enroll")]
+    [AllowedWhileMfaEnrollmentRequired]
     [Authorize]
     [RequireCsrfToken]
     [EnableRateLimiting("AuthAttempts")]
@@ -230,6 +236,7 @@ public class AuthController(AccountService accountService, AlveraDbContext db, I
     }
 
     [HttpPost("mfa/confirm")]
+    [AllowedWhileMfaEnrollmentRequired]
     [Authorize]
     [RequireCsrfToken]
     public async Task<IActionResult> ConfirmMfa([FromBody] ConfirmMfaRequest request, CancellationToken cancellationToken)

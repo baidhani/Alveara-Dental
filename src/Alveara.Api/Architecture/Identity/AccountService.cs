@@ -555,6 +555,7 @@ public class AccountService(AlveraDbContext db, IDataProtectionProvider dataProt
                 .SetProperty(u => u.MfaSecretProtected, u => u.PendingMfaSecretProtected)
                 .SetProperty(u => u.PendingMfaSecretProtected, (string?)null)
                 .SetProperty(u => u.MfaEnabled, true)
+                .SetProperty(u => u.MustEnrollMfa, false)   // ALV-N030-C02 (brief 19.5 item 3): cleared with the activation, in the same guarded update
                 .SetProperty(u => u.SecurityStamp, Guid.NewGuid()), cancellationToken);
         if (rows == 0)
         {
@@ -696,6 +697,7 @@ public class AccountService(AlveraDbContext db, IDataProtectionProvider dataProt
         account.MfaEnabled = false;
         account.MfaSecretProtected = null;
         account.PendingMfaSecretProtected = null;
+        account.MustEnrollMfa = true;   // ALV-N030-C02 (brief 19.5 item 2): recovery turned MFA off, so the recovered Deployment Administrator must enrol again
         BumpSecurityStamp(account);
         var revoked = await db.MfaRecoveryCodes.Where(c => c.UserAccountId == accountId).ExecuteDeleteAsync(cancellationToken);
         await AuditSessionStore.RevokeOpenAsync(db, account.Id, null, DateTimeOffset.UtcNow, cancellationToken);

@@ -90,6 +90,7 @@ public class DeploymentRecoveryService(AlveraDbContext db, AccountService accoun
                 {
                     Id = Guid.NewGuid(), Username = name, PasswordHash = Pbkdf2PasswordHasher.Hash(newPassword!), Role = Role.Admin, IsDisabled = false,
                     AccountKind = AccountKind.DeploymentAdministrator, MustChangePassword = false, CreatedAtUtc = now,
+                    MustEnrollMfa = true,   // ALV-N030-C02 (brief 19.5 item 2)
                 };
                 db.UserAccounts.Add(account);
                 method = DeploymentAdministratorRecoveryMethod.Created;

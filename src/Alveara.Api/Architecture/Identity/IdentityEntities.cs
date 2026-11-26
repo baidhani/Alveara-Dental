@@ -63,6 +63,11 @@ public class UserAccount
     /// <summary>ALV-N030: set only when ALV-N030 issues a temporary password (Add staff member, legacy login). While it is set the server refuses every request but
     /// the password-change, sign-out and session-bootstrap routes. Cleared by a successful password change or a completed password reset; never set by a reset.</summary>
     public bool MustChangePassword { get; set; }
+
+    /// <summary>ALV-N030-C02 (brief 19.5): set only when first-run setup creates, or console recovery creates or resets, the Deployment Administrator. While it is
+    /// set the server refuses every signed-in request except the five marked <see cref="AllowedWhileMfaEnrollmentRequiredAttribute"/>. Cleared in the same update
+    /// that activates a confirmed MFA factor. Existing accounts keep the default (false): nothing is forced on an account that existed before.</summary>
+    public bool MustEnrollMfa { get; set; }
 }
 
 /// <summary>ALV-N030: the kind of a login account. Stored as a tinyint; values are append-only.</summary>

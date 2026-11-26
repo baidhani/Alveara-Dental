@@ -182,6 +182,7 @@ public class AlveraDbContext(DbContextOptions<AlveraDbContext> options) : DbCont
             // ALV-N030: the account kind (tinyint) and the forced-password-change flag; at most one Deployment Administrator
             e.Property(u => u.AccountKind).HasConversion<byte>().HasDefaultValue(AccountKind.Staff);
             e.Property(u => u.MustChangePassword).HasDefaultValue(false);
+            e.Property(u => u.MustEnrollMfa).HasDefaultValue(false);   // ALV-N030-C02: existing rows get 0 (brief 19.5 item 1)
             e.HasIndex(u => u.AccountKind).IsUnique().HasFilter("[AccountKind] = 1").HasDatabaseName("UX_UserAccounts_OneDeploymentAdministrator");
         });
 
