@@ -43,23 +43,8 @@ public sealed class PasswordChangeGateMiddleware(RequestDelegate next, ILogger<P
         await next(context);
     }
 
-    private async Task RecordOncePerSessionAsync(HttpContext context)
-    {
-        if (!Guid.TryParse(context.User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)) return;
-        var sid = SessionCookies.SessionIdOf(context.User);
-        try
-        {
-            var db = context.RequestServices.GetRequiredService<AlveraDbContext>();
-            // Keyed on the session id (or the account, for a cookie from before session ids existed): at most one row per session in the normal case.
-            var key = sid ?? userId;
-            if (await db.AuditLogEntries.AnyAsync(a => a.EventType == AuditEventTypes.PasswordChangeRequiredRefusal && a.TargetUserAccountId == key, context.RequestAborted)) return;
-            AuditService.Record(db, AuditEventTypes.PasswordChangeRequiredRefusal, entityType: sid is null ? "UserAccount" : "AuditSession", key, userId,
-                "A request was refused because the account must change its password first.");
-            await db.SaveChangesAsync(context.RequestAborted);
-        }
-        catch (Exception ex) when (ex is DbUpdateException or InvalidOperationException or Microsoft.Data.SqlClient.SqlException)
-        {
-            logger.LogWarning("password_change_gate_audit_failed {ErrorClass}", ex.GetType().Name);
-        }
-    }
+    // Exactly one row per session, also under concurrent requests (R02-01): see GateRefusalAudit.
+    private Task RecordOncePerSessionAsync(HttpContext context) =>
+        GateRefusalAudit.RecordOncePerSessionAsync(context, AuditEventTypes.PasswordChangeRequiredRefusal,
+            "A request was refused because the account must change its password first.", logger, "password_change_gate_audit_failed");
 }

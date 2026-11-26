@@ -261,4 +261,25 @@ public class PasswordChangeGateTests : IAsyncLifetime
         var recovered = await SignInAsync("lost.temp", NewPassword);
         Assert.NotEqual(HttpStatusCode.Forbidden, (await recovered.GetAsync("/api/patients")).StatusCode);
     }
+
+    /// <summary>ALV-N030-C02 R02-01 (finding 5): the password gate shares the concurrency-safe once-per-session audit.</summary>
+    [Fact]
+    public async Task R02_01_concurrent_requests_of_one_forced_session_are_all_refused_and_audited_exactly_once()
+    {
+        await SeedAccountAsync("forced.concurrent", mustChange: true);
+        Task<int> Rows() => WithDbAsync(db => db.AuditLogEntries.CountAsync(a => a.EventType == AuditEventTypes.PasswordChangeRequiredRefusal));
+        for (var round = 0; round < 10; round++)
+        {
+            var client = await SignInAsync("forced.concurrent");
+            var before = await Rows();
+            foreach (var response in await MfaEnrollmentGateTests.ReleaseTogetherAsync(client, "/api/patients"))
+            {
+                Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+                Assert.Equal("password_change_required", (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("error").GetString());
+            }
+            Assert.Equal(before + 1, await Rows());
+        }
+        Assert.Equal(10, await Rows());
+        Assert.DoesNotContain(_logs.Entries, e => e.Message.Contains("password_change_gate_audit_failed"));
+    }
 }

@@ -3967,3 +3967,10 @@
   - What changed: .alveara/handoffs/ALV-N030-C02/R02.md and R02-evidence (TEST_RESULTS, ACCEPTANCE_EVIDENCE S39/S49-S52, DEMO_EVIDENCE + s52 screenshots, CHANGED_FILES, NEXT_STORY_IMPACT, LEDGER_DIFF); ledger rows C02-5 to C02-7 and the Stage 2 line in the C02 section
   - Verification: Stage 2 server group rerun on 04c7756 11/11 (2 m 05 s with build); test-project build 0 errors, no warning in a Stage 2 file; screenshots checked (no QR, key or codes)
   - Notes: discloses a Stage 1 correction (pre-existing CS8631 in MfaProvisioningTests.cs, missed by the R01 warning check)
+
+- [x] ALV-N030-C02 R02-01: concurrency-safe once-per-session gate refusal audit (both gates)
+  - Date: 2026-11-26
+  - Session: CC-20261123-q4vn
+  - What changed: review R02 CHANGES_REQUIRED recorded (EXECUTION_STATUS); new GateRefusalAudit (transaction + sp_getapplock per event type and session key, READCOMMITTEDLOCK re-check, insert once; lock timeout/DB error logged, request still 403); MfaEnrollmentGate and PasswordChangeGate (same race, review point 5) call it; tests: 10 rounds x 8 concurrent same-session requests for each gate, and a lock-held failure-path test (still 403, failure logged)
+  - Verification: MfaEnrollmentGateTests + PasswordChangeGateTests + AuditLogImmutabilityTests 20/20 (1 m 45 s; 2 m 45 s with build); negative control with the old gate code: both concurrent tests fail (6 and 4 rows for one session), fix restored; first run 19/20: the lock-held test's own setup composed SingleAsync over a DECLARE/EXEC batch (test fault, read with ToListAsync); no warnings in touched files; no leftover DB
+  - Notes: no migration, no unique index; audit log stays insert-only

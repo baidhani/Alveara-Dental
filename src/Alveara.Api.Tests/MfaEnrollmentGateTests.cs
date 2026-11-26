@@ -268,4 +268,56 @@ public class MfaEnrollmentGateTests : IAsyncLifetime
         Assert.False(await FlagAsync(id));
         Assert.Equal(1, await WithDbAsync(db => db.AuditLogEntries.CountAsync(a => a.EventType == AuditEventTypes.MfaEnabled && a.TargetUserAccountId == id)));
     }
+
+    // ---------- R02-01: one refusal row per session under concurrency ----------
+
+    private const int ConcurrentRequests = 8;
+    private const int Rounds = 10;
+
+    /// <summary>Releases <see cref="ConcurrentRequests"/> protected requests of one session at the same moment and returns every response.</summary>
+    internal static async Task<HttpResponseMessage[]> ReleaseTogetherAsync(HttpClient client, string url)
+    {
+        var start = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var requests = Enumerable.Range(0, ConcurrentRequests).Select(async _ => { await start.Task; return await client.GetAsync(url); }).ToArray();
+        start.SetResult();
+        return await Task.WhenAll(requests);
+    }
+
+    [Fact]
+    public async Task R02_01_concurrent_requests_of_one_gated_session_are_all_refused_and_audited_exactly_once()
+    {
+        await RecoverAsync("deploy.concurrent");
+        for (var round = 0; round < Rounds; round++)
+        {
+            var client = await SignInAsync("deploy.concurrent");                       // a new session each round
+            var before = await RefusalRowsAsync();
+            var responses = await ReleaseTogetherAsync(client, "/api/auth/users");
+            foreach (var response in responses) await AssertGatedAsync(response);
+            Assert.Equal(before + 1, await RefusalRowsAsync());                       // exactly one row for this session
+        }
+        Assert.Equal(Rounds, await RefusalRowsAsync());
+        Assert.DoesNotContain(_logs.Entries, e => e.Message.Contains("mfa_enrollment_gate_audit_failed"));
+    }
+
+    [Fact]
+    public async Task R02_01_when_the_audit_lock_cannot_be_had_the_request_is_still_refused_and_the_failure_is_logged()
+    {
+        await RecoverAsync("deploy.locked");
+        var client = await SignInAsync("deploy.locked");
+        await AssertGatedAsync(await client.GetAsync("/api/auth/users"));
+        var sessionKey = await WithDbAsync(db => db.AuditLogEntries.Where(a => a.EventType == AuditEventTypes.MfaEnrollmentRequiredRefusal).Select(a => a.TargetUserAccountId).SingleAsync());
+
+        // Another connection holds this session's lock, so the gate's audit step times out.
+        await using var holder = _fixture.CreateContext();
+        await using var held = await holder.Database.BeginTransactionAsync();
+        var resource = $"alveara.gate-refusal:{AuditEventTypes.MfaEnrollmentRequiredRefusal}:{sessionKey:N}";
+        // ToListAsync, not SingleAsync: EF cannot compose a query over a DECLARE/EXEC batch.
+        Assert.Equal(0, (await holder.Database.SqlQuery<int>(
+            $"DECLARE @r int; EXEC @r = sp_getapplock @Resource = {resource}, @LockMode = N'Exclusive', @LockOwner = N'Transaction', @LockTimeout = 0; SELECT @r AS [Value]").ToListAsync()).Single());
+
+        await AssertGatedAsync(await client.GetAsync("/api/auth/users"));                // still 403 mfa_enrollment_required
+        Assert.Contains(_logs.Entries, e => e.Message.Contains("mfa_enrollment_gate_audit_failed") && e.Message.Contains("LockTimeoutException"));
+        await held.RollbackAsync();
+        Assert.Equal(1, await RefusalRowsAsync());
+    }
 }
