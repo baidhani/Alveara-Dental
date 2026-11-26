@@ -841,7 +841,14 @@ Names are never written back into the stored row. Callers without ViewAuditLog a
 
 ## 19. R11/R12 addendum: ALV-N030-C02, MFA QR enrolment and Deployment Administrator MFA enforcement (U-050, owner order 2026-11-25)
 
-**Status: Stage 1 (19.1-19.4a, slices 1-3) APPROVED FOR IMPLEMENTATION at R12 (`.alveara/reviews/ACCT/BRIEFING-R12.md`). The dependency-boundary amendment (19.1a, 19.1c) was CHANGES_REQUIRED at R13 and APPROVED at R14 (`.alveara/reviews/ACCT/BRIEFING-R14.md`); Stage 1 resumes within the four-package boundary. Stage 2 (19.5, 19.6, slices 4-6) is NOT authorized until the Stage 1 handoff is independently approved.**
+**Status: Stage 1 (19.1-19.4a, slices 1-3) APPROVED FOR IMPLEMENTATION at R12 (`.alveara/reviews/ACCT/BRIEFING-R12.md`). The dependency-boundary amendment (19.1a, 19.1c) was CHANGES_REQUIRED at R13 and APPROVED at R14 (`.alveara/reviews/ACCT/BRIEFING-R14.md`); Stage 1 resumes within the four-package boundary. **R15 (proposed): first-screen guidance, 19.3 item 6 and S54.** Stage 2 (19.5, 19.6, slices 4-6) is NOT authorized until the Stage 1 handoff is independently approved.**
+
+**R15 changes** (owner walkthrough feedback, 2026-11-25). The owner's real-phone walkthrough on `d7b8170` (Microsoft Authenticator) passed all three steps. The owner noted that the first MFA screen is empty apart from the button and gives no guidance, and chose to add guidance inside Stage 1:
+- 19.3 item 6 (new): static help text on the first screen;
+- 19.4: S54 (new);
+- 19.4a step 2 includes S54. Because the walkthrough must be on the handoff commit, step 3 is repeated on the new commit (the owner re-checks the first screen and the three walkthrough steps) before the handoff is built.
+
+Nothing else in section 19 changes; the dependency boundary (19.1a) is untouched.
 
 **R14 changes** (review `.alveara/reviews/ACCT/BRIEFING-R13.md`, CHANGES_REQUIRED; the dependency decision itself was accepted in principle):
 - **CR-1:** two statements now describe the same four-package graph as the table:
@@ -939,6 +946,11 @@ The "expected" column is checked, not assumed. After restore, `obj/project.asset
    - **the key** shown grouped in fours, with the account name and issuer beside it for manual entry. The grouping is display only: the copied value has no spaces;
    - **a Copy key control** (`navigator.clipboard.writeText`). On success it says "Key copied". On failure it says "Could not copy. Select the key and copy it yourself." It never fails silently;
    - **the code field and the confirmation flow** are unchanged.
+6. **(R15) Guidance on the first screen.** Before enrolment starts (the `idle` state), the page shows, above the "Set up an authenticator app" button, static help text in a section headed "How it works":
+   - one sentence on what MFA does: "After you set this up, signing in needs your password and a 6-digit code from an app on your phone.";
+   - examples of free authenticator apps, named as text only (no links, no logos, no endorsement): Microsoft Authenticator, Google Authenticator, Authy, 1Password;
+   - three numbered steps: (1) install an authenticator app on your phone; (2) click "Set up an authenticator app" and scan the QR code that appears; (3) type the 6-digit code the app shows and click Confirm, then keep the recovery codes somewhere safe.
+   - The text is static client markup. No server change, no new request, no stored state, no package. The step-up (`step-up-required`) and enrolling screens are unchanged.
 
 ### 19.4 Stage 1 proof
 | # | Test | Proves |
@@ -951,6 +963,7 @@ The "expected" column is checked, not assumed. After restore, `obj/project.asset
 | S45 | a captured log and the audit rows from S43 contain neither the secret nor the link | secret hygiene |
 | S46 | replacing a factor still needs the current password, and the old factor works until confirmation, now with the new fields present | no regression in the enrolment rules |
 | S47 | `MfaSettingsPage.test.tsx`: the picture and its alternative text, the corrected text, the key in fours, the Copy success and failure messages, the copied value without spaces | the screen |
+| S54 | (R15) `MfaSettingsPage.test.tsx`: in the idle state the "How it works" heading, the MFA sentence, the four app names and the three ordered steps are shown, together with the button; once enrolment starts, the help section is gone and the QR screen is shown; the help text contains no link | the first-screen guidance |
 | S48 | a targeted real-backend browser spec: sign in, start enrolment, see the QR, read the key from the page, compute a code with a test helper, confirm, sign out, sign in with a code | the real screen against the real server |
 | S53 | dependency evidence, kept in the Stage 1 package: `dotnet list package --vulnerable --include-transitive` for `Alveara.Api` and for `Alveara.Api.Tests` (both clean); `dotnet list package --include-transitive` for both, compared with the 19.1a table; the licence files of QRCoder 1.9.0 (MIT) and ZXing.Net 0.16.11 (Apache-2.0, with its NOTICE if present) from the NuGet cache; a check that the published API build contains `QRCoder.dll` and no `zxing.dll`. (R13) Also: the restore graph of each project matches the 19.1a table exactly, the two transitive packages included and nothing more; the published build's only new files are `QRCoder.dll`, `System.Drawing.Common.dll` and `Microsoft.Win32.SystemEvents.dll`; there is no `System.Drawing` usage in `src/Alveara.Api` (19.1c); and S42b and S43 pass, so the SVG path works without any drawing call | the dependency boundary is exactly what was approved |
 
@@ -961,7 +974,7 @@ The "expected" column is checked, not assumed. After restore, `obj/project.asset
 
 ### 19.4a Stage 1 sequence (CR-3, frozen)
 1. Implement Stage 1 only (slices 1 and 2).
-2. Pass S41 to S48 and S53, plus the focused static checks (`dotnet build` with no new warnings in the touched files, client `tsc -p tsconfig.app.json`, lint of the touched files).
+2. Pass S41 to S48, S53 and S54 (R15), plus the focused static checks (`dotnet build` with no new warnings in the touched files, client `tsc -p tsconfig.app.json`, lint of the touched files).
 3. The owner performs the walkthrough above, on the same implementation commit.
 4. Build **one** immutable Stage 1 handoff containing the automated evidence and a **privacy-safe walkthrough record**: date, authenticator app name, and pass or fail for each of the three steps. It contains **no** QR image, secret, provisioning link, recovery code, screenshot showing any of them, or phone identifier. If the walkthrough fails, its fix is a new Stage 1 commit, and steps 2 and 3 are repeated on it before the handoff is built.
 5. Independent Stage 1 approval.
