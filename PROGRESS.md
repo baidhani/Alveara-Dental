@@ -3920,3 +3920,23 @@
   - What changed: MfaSettingsPage shows the QR (<img> from an SVG data URL, alt text), corrected wording, issuer/account, key grouped in fours, Copy key with explicit success/failure; mfaProvisioningDisplay helpers; authApi type fields; MfaSettingsPage.test (S47); real-backend spec mfa-qr-enrolment (S48) + playwright.mfa-qr.config.ts + e2e/support/totp.ts; spec added to the mocked ignore list
   - Verification: vitest MfaSettingsPage 6/9 first run - the three Copy tests stubbed navigator.clipboard before userEvent.setup(), which installs its own clipboard; test now installs the stub after setup; rerun 9/9 (2 s); S48 SetUp 1/1 (59 s total), walkthrough DB dropped; tsc app 0, oxlint clean
   - Notes: screenshots taken before and after enrolment only (no QR or key in them)
+
+- [x] ALV-N030-C02 brief R15-R17: first-screen MFA guidance
+  - Date: 2026-11-26
+  - Session: CC-20261123-q4vn
+  - What changed: brief 19.3 item 6 and S54 (help text before enrolment); R15 proposal, R16 free-apps-only correction (1Password removed), R17 owner swap of Authy for 2FAS
+  - Verification: reviews .alveara/reviews/ACCT/BRIEFING-R15.md (CHANGES_REQUIRED), BRIEFING-R16.md and BRIEFING-R17.md (APPROVED)
+  - Notes: documents only; came from the owner's walkthrough feedback
+
+- [x] ALV-N030-C02 Stage 1 slice 3: first-screen MFA guidance
+  - Date: 2026-11-26
+  - Session: CC-20261123-q4vn
+  - What changed: MfaSettingsPage idle state shows "How it works" (what MFA does, free apps Microsoft Authenticator, Google Authenticator and 2FAS, three steps); CSS; S54 tests (commit 23435be)
+  - Verification: vitest MfaSettingsPage 11/11, tsc and oxlint clean; on 23435be also MFA server tests 26/26 and S48 1/1; owner real-phone walkthrough passed (Microsoft Authenticator)
+
+- [x] ALV-N030-C02 Stage 1 handoff R01 (awaiting review)
+  - Date: 2026-11-26
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/handoffs/ALV-N030-C02/R01.md and R01-evidence (tests, acceptance, S53 dependency evidence, S48 screenshots, privacy-safe walkthrough record); ledger section and rows C02-1 to C02-4; EXECUTION_STATUS record (AWAITING_REVIEW)
+  - Verification: S53 evidence on 23435be (no vulnerable packages; restore graph = four approved packages); handoff ZIP built and validated
+  - Notes: publish adds three runtimes/ copies of the approved packages, disclosed; Stage 2 not started

@@ -1,0 +1,89 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+Project 'Alveara.Api.Tests' has the following package references
+   [net10.0]: 
+   Top-level Package                              Requested   Resolved
+   > coverlet.collector                           6.0.4       6.0.4   
+   > Microsoft.AspNetCore.Mvc.Testing             10.0.12     10.0.12 
+   > Microsoft.EntityFrameworkCore.SqlServer      10.0.12     10.0.12 
+   > Microsoft.NET.Test.Sdk                       17.14.1     17.14.1 
+   > PdfPig                                       0.1.16      0.1.16  
+   > xunit                                        2.9.3       2.9.3   
+   > xunit.runner.visualstudio                    3.1.4       3.1.4   
+   > ZXing.Net                                    0.16.11     0.16.11 
+
+   Transitive Package                                             Resolved
+   > BouncyCastle.Cryptography                                    2.7.0   
+   > Microsoft.AspNetCore.OpenApi                                 10.0.12 
+   > Microsoft.AspNetCore.TestHost                                10.0.12 
+   > Microsoft.Bcl.Cryptography                                   9.0.18  
+   > Microsoft.CodeCoverage                                       17.14.1 
+   > Microsoft.Data.SqlClient                                     7.1.0   
+   > Microsoft.Data.SqlClient.Extensions.Abstractions             7.1.0   
+   > Microsoft.Data.SqlClient.Internal.Logging                    7.1.0   
+   > Microsoft.Data.SqlClient.SNI.runtime                         7.1.0   
+   > Microsoft.EntityFrameworkCore                                10.0.12 
+   > Microsoft.EntityFrameworkCore.Abstractions                   10.0.12 
+   > Microsoft.EntityFrameworkCore.Analyzers                      10.0.12 
+   > Microsoft.EntityFrameworkCore.Relational                     10.0.12 
+   > Microsoft.Extensions.Caching.Abstractions                    10.0.12 
+   > Microsoft.Extensions.Caching.Memory                          10.0.12 
+   > Microsoft.Extensions.Configuration                           10.0.12 
+   > Microsoft.Extensions.Configuration.Abstractions              10.0.12 
+   > Microsoft.Extensions.Configuration.Binder                    10.0.12 
+   > Microsoft.Extensions.Configuration.CommandLine               10.0.12 
+   > Microsoft.Extensions.Configuration.EnvironmentVariables      10.0.12 
+   > Microsoft.Extensions.Configuration.FileExtensions            10.0.12 
+   > Microsoft.Extensions.Configuration.Json                      10.0.12 
+   > Microsoft.Extensions.Configuration.UserSecrets               10.0.12 
+   > Microsoft.Extensions.DependencyInjection                     10.0.12 
+   > Microsoft.Extensions.DependencyInjection.Abstractions        10.0.12 
+   > Microsoft.Extensions.DependencyModel                         10.0.12 
+   > Microsoft.Extensions.Diagnostics                             10.0.12 
+   > Microsoft.Extensions.Diagnostics.Abstractions                10.0.12 
+   > Microsoft.Extensions.FileProviders.Abstractions              10.0.12 
+   > Microsoft.Extensions.FileProviders.Physical                  10.0.12 
+   > Microsoft.Extensions.FileSystemGlobbing                      10.0.12 
+   > Microsoft.Extensions.Hosting                                 10.0.12 
+   > Microsoft.Extensions.Hosting.Abstractions                    10.0.12 
+   > Microsoft.Extensions.Logging                                 10.0.12 
+   > Microsoft.Extensions.Logging.Abstractions                    10.0.12 
+   > Microsoft.Extensions.Logging.Configuration                   10.0.12 
+   > Microsoft.Extensions.Logging.Console                         10.0.12 
+   > Microsoft.Extensions.Logging.Debug                           10.0.12 
+   > Microsoft.Extensions.Logging.EventLog                        10.0.12 
+   > Microsoft.Extensions.Logging.EventSource                     10.0.12 
+   > Microsoft.Extensions.Options                                 10.0.12 
+   > Microsoft.Extensions.Options.ConfigurationExtensions         10.0.12 
+   > Microsoft.Extensions.Primitives                              10.0.12 
+   > Microsoft.IdentityModel.Abstractions                         8.16.0  
+   > Microsoft.IdentityModel.JsonWebTokens                        8.16.0  
+   > Microsoft.IdentityModel.Logging                              8.16.0  
+   > Microsoft.IdentityModel.Protocols                            8.16.0  
+   > Microsoft.IdentityModel.Protocols.OpenIdConnect              8.16.0  
+   > Microsoft.IdentityModel.Tokens                               8.16.0  
+   > Microsoft.OpenApi                                            2.12.0  
+   > Microsoft.SqlServer.Server                                   1.0.0   
+   > Microsoft.TestPlatform.ObjectModel                           17.14.1 
+   > Microsoft.TestPlatform.TestHost                              17.14.1 
+   > Microsoft.Win32.SystemEvents                                 6.0.0   
+   > Newtonsoft.Json                                              13.0.3  
+   > Otp.NET                                                      1.4.1   
+   > QRCoder                                                      1.9.0   
+   > SkiaSharp                                                    4.156.0 
+   > SkiaSharp.NativeAssets.macOS                                 4.156.0 
+   > SkiaSharp.NativeAssets.Win32                                 4.156.0 
+   > System.Configuration.ConfigurationManager                    9.0.18  
+   > System.Diagnostics.EventLog                                  10.0.12 
+   > System.Drawing.Common                                        6.0.0   
+   > System.IdentityModel.Tokens.Jwt                              8.16.0  
+   > System.Security.Cryptography.Pkcs                            9.0.21  
+   > System.Security.Cryptography.ProtectedData                   9.0.18  
+   > System.Threading.RateLimiting                                9.0.18  
+   > xunit.abstractions                                           2.0.3   
+   > xunit.analyzers                                              1.18.0  
+   > xunit.assert                                                 2.9.3   
+   > xunit.core                                                   2.9.3   
+   > xunit.extensibility.core                                     2.9.3   
+   > xunit.extensibility.execution                                2.9.3   
+

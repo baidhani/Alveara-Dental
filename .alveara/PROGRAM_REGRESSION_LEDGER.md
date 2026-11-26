@@ -72,6 +72,10 @@ Each package appends one section: implementation SHA, changed subsystems, the ex
 | C01-5. Real-backend walkthroughs: `owner-transfer-recovery-real-backend` and S14 (`account-bootstrap-real-backend`, Fresh and SetUp) in the consolidated run; every other walkthrough and the chain after C01, especially those that check out a visit (the checkout rule now needs Admin, Dentist or Hygienist linked to the active booked provider), change staff roles or disable logins, or read the audit log | ALV-N030-C01 | only owner transfer/recovery 3/3 and S14 Fresh 4/4, SetUp 1/1; the others and the chain not run |
 | C01-6. Repository checks (`node --test tests/*.test.mjs`) and leak accounting after C01 | ALV-N030-C01 | not run; the slice 5 run leaked one test database, dropped and disclosed |
 | C01-7. **ALV-N028 Step-0 / preflight (before the regression contract is frozen):** add the parent **ALV-N030** section and obligation rows to this ledger from its approved R02 evidence (`.alveara/handoffs/ALV-N030/`, review `.alveara/reviews/ALV-N030/R02.md`), as a documents-only control repair: setup mode, account creation, the forced password change, the test-support host, the readiness probe and the installed supervisor. The C01 rows do not cover them. | ALV-N030 (recorded at ALV-N030-C01 closure, review R02) | not yet in this ledger |
+| C02-1. Full backend suite after C02: also `MfaProvisioningTests`, `MfaEnrollmentQrApiTests` (new) and every class that enrols, confirms, replaces or verifies MFA (`AccountServiceMfaTests`, `AuthController` tests) | ALV-N030-C02 | focused only on `23435be` (R01 `TEST_RESULTS.md`: 26/26); never in a broad run |
+| C02-2. Client: full vitest, build, lint and `tsc`, and the full mocked Playwright suite, over `MfaSettingsPage` (QR, Copy key, first-screen guidance), `mfaProvisioningDisplay`, `authApi` | ALV-N030-C02 | focused vitest 11/11, `tsc` and oxlint of the touched files only |
+| C02-3. Real-backend walkthroughs: `mfa-qr-enrolment-real-backend` (S48) in the consolidated run, and every walkthrough that enrols or signs in with MFA | ALV-N030-C02 | S48 1/1 only |
+| C02-4. Package and publish checks on the release build: `dotnet list package --vulnerable --include-transitive` (QRCoder 1.9.0, ZXing.Net 0.16.11 tests only, System.Drawing.Common 6.0.0, Microsoft.Win32.SystemEvents 6.0.0), the published file inventory including the `runtimes/` copies (ALV-N013 installer), and repository checks (`node --test tests/*.test.mjs`) | ALV-N030-C02 | S53 on `23435be` only; repository checks not run |
 
 ## ALV-N019 (item 56): PKG-01, PKG-15, DentalKeep brand migration
 
@@ -203,4 +207,14 @@ Each package appends one section: implementation SHA, changed subsystems, the ex
 - **Accepted focused evidence and its limits:** `.alveara/handoffs/ALV-N030-C01/R01-evidence/TEST_RESULTS.md` (server groups per slice, vitest 24/24 and 59/59, browser S14 Fresh 4/4, SetUp 1/1, owner transfer/recovery 3/3). Each run covered only the touched classes or specs; one run overran the 5-minute rule (5 m 24 s) and three first-run failures were test faults fixed and rerun, all disclosed. No broad backend, full client, mocked-browser, repository, chain or leak-count result is claimed. No mandatory MFA in C01 (ALV-N030-C02).
 - **Deferred to ALV-N028:** rows C01-1 to C01-6 above, plus every earlier row (unchanged).
 - **Approved (`.alveara/reviews/ALV-N030-C01/R02.md`):** ALV-N030-C01 COMPLETE, 17/17 focused acceptance on `1d952d9` (evidence `2276314`). Rows C01-1 to C01-6 stay owed to ALV-N028; row C01-7 records the parent ALV-N030 ledger omission as an ALV-N028 Step-0 obligation.
+- **fullRegression:** `DEFERRED_TO_ALV-N028`. **Not release-certified.**
+
+## ALV-N030-C02 (item 63a-C02): MFA QR enrolment (Stage 1); Deployment Administrator MFA enforcement (Stage 2, not started)
+
+> Added with the Stage 1 handoff R01 (session CC-20261123-q4vn). Derived only from the R01 evidence.
+
+- **Implementation SHA (R01, Stage 1):** `23435be7e90bde47e99308644bb0d9b8f29b904c` (slices `173391c`, `d7b8170`, `23435be`; base `e9718ba`, brief section 19 Stage 1 approved at R12, boundary at R14, guidance at R17).
+- **Changed subsystems:** MFA provisioning (otpauth link, local QR SVG via QRCoder, `mfa/enroll` additive fields, `no-store`, QR failure path); the MFA enrolment screen (QR image, key in fours, Copy key, first-screen guidance); four new packages (19.1a).
+- **Accepted focused evidence and its limits:** `.alveara/handoffs/ALV-N030-C02/R01-evidence/TEST_RESULTS.md` (server 26/26, vitest 11/11, S48 1/1, S53) and the owner's real-phone walkthrough on `23435be`. No broad backend, full client, mocked-browser, repository, chain or leak-count result is claimed.
+- **Deferred to ALV-N028:** rows C02-1 to C02-4 above, plus every earlier row (unchanged, including C01-7).
 - **fullRegression:** `DEFERRED_TO_ALV-N028`. **Not release-certified.**
