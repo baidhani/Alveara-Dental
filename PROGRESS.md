@@ -3960,3 +3960,10 @@
   - Session: CC-20261123-q4vn
   - What changed: permissions/auth state carry mustEnrollMfa; RequireAuth sends a flagged user to the standalone /enroll-mfa route (outside the shell, like /change-password); MfaSettingsPage standalone shows the required notice, Sign out, and Continue once confirmed; new MfaEnrollmentRequired.test.tsx; S48 spec extended to S52 (redirect, deep link bounces back, Continue to dashboard; screenshot 01 waits for the guidance, fixing the R01 correction); shared e2e helper support/mfaEnrolment.ts; account-bootstrap S14-b and owner-transfer C01-a/c now enrol the Deployment Administrator (deliberate expectation change from Stage 2)
   - Verification: tsc clean, oxlint no new warnings; vitest 18 files 69/69 (16 s); walkthroughs on fresh DBs: mfa-qr 1/1 (1 m 41 s with build), owner-transfer 3/3 (37 s), account-bootstrap Fresh 4 passed 1 state-skipped (41 s, one planned restart), SetUp 1 passed 4 state-skipped (28 s); all DBs dropped
+
+- [x] ALV-N030-C02 Stage 2 handoff R02: evidence and ledger rows
+  - Date: 2026-11-26
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/handoffs/ALV-N030-C02/R02.md and R02-evidence (TEST_RESULTS, ACCEPTANCE_EVIDENCE S39/S49-S52, DEMO_EVIDENCE + s52 screenshots, CHANGED_FILES, NEXT_STORY_IMPACT, LEDGER_DIFF); ledger rows C02-5 to C02-7 and the Stage 2 line in the C02 section
+  - Verification: Stage 2 server group rerun on 04c7756 11/11 (2 m 05 s with build); test-project build 0 errors, no warning in a Stage 2 file; screenshots checked (no QR, key or codes)
+  - Notes: discloses a Stage 1 correction (pre-existing CS8631 in MfaProvisioningTests.cs, missed by the R01 warning check)
