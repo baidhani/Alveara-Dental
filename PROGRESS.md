@@ -3987,3 +3987,10 @@
   - What changed: EXECUTION_STATUS C02 -> COMPLETE (R03 approved; implementation 71e4673, evidence 2139c5b, package 873C3FDF...FA40); ledger approval line; review file R03 committed
   - Verification: independent review .alveara/reviews/ALV-N030-C02/R03.md APPROVED (reviewer rerun 20/20)
   - Notes: rows C02-1 to C02-7 and C01-7 owed to ALV-N028; not release-certified; not pushed; ALV-N027 next on owner's Go
+
+- [x] ALV-N027 pre-implementation brief R1 and owner routing of U-041..U-053 (documents only)
+  - Date: 2026-11-26
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N027_PRE_IMPLEMENTATION_BRIEF.md (6 slices, 70 register rows + 22 assigned U findings each mapped to one slice and acceptance id); decision-record addendum; UNASSIGNED_FINDINGS statuses for U-041, U-043..U-048, U-051..U-053
+  - Verification: register reconciliation script (70 PKG-13/14 rows, all mapped); no code, no test run
+  - Notes: awaiting independent brief review; no implementation before approval; U-048 and U-051 recorded as separate stories (ids to be assigned in the plan); not pushed

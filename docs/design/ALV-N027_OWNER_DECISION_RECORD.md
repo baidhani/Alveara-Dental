@@ -49,3 +49,29 @@ Recorded 2026-11-23 (session CC-20261123-q4vn) from the owner's answers to `docs
 
 ## Next (owner)
 Before implementation, a detailed pre-implementation brief for ALV-N027. It covers the raw finding entries and exact scope boundaries, and has a separate security design section for PD-04, which now lives in the ACCT story's own brief. Both briefs go to independent review. No code before approval.
+
+## Addendum 2026-11-26: findings logged after the first rulings (owner)
+Recorded in session CC-20261123-q4vn from the owner's ruling of 2026-11-26. The wording follows the owner's ruling.
+
+| Finding | Ruling |
+|---|---|
+| U-043 | ALV-N027. Fix the false availability banner at its source and test the behaviour in setup mode. |
+| U-044 | ALV-N027, as part of the shared dark-theme and accessibility work. |
+| U-045 | ALV-N027, resolved by the real dashboard (N27-9). |
+| U-046 | ALV-N027. A clear "Add Practice Owner" action that uses the already approved owner-creation workflow. No second ownership mechanism. |
+| U-052 | ALV-N027. MFA-page visual spacing only. MFA behaviour does not change. |
+| U-053 | **Block self-disable.** No signed-in account may disable itself, whatever its role:<br>• the server enforces it;<br>• the client shows a disabled control with an explanation;<br>• the refused attempt is audited without sensitive data.<br>Another authorized account may still disable it, subject to the existing Deployment Administrator and Practice Owner protections. |
+| U-047 | ALV-N027. **Not** word-word-1234, because that does not automatically match the strength of the current random password. Use a cryptographically generated, speech-friendly grouped value from an ambiguity-free alphabet: four groups of four characters, such as `K7MP-V4TX-9RDC-W6HN`. With a 32-character alphabet that is about 80 bits. The existing temporary-password handling, forced change, secret hygiene and one-time display rules are kept. |
+| U-048 | Its own separately designed **staff-profile story**, recorded here so it does not stay unassigned. It depends on the setup-wizard story: the wizard's Practice Owner step collects the same profile fields, so the two are designed together or staff profile first (agent's reading; to confirm when that story is briefed). Story id: to be assigned in the plan. |
+| U-051 | Its own **security story** for administrator-assisted staff MFA recovery and reset. It is scheduled **after ALV-N027 and before ALV-N028** and the final release regression, so that the final regression covers the finished recovery design. Recovery codes stay the current method until that story closes. Story id: to be assigned in the plan. |
+| U-041 | ALV-N028, as pre-existing walkthrough and test debt. |
+
+**Updated sequence:** ALV-N027 → staff MFA recovery story (U-051) → ALV-N028.
+
+The staff-profile story (U-048) and the setup-wizard story are later design stories. The owner places them.
+
+**Instruction (owner):**
+- About six coherent implementation slices.
+- Each finding maps to exactly one slice and one acceptance test.
+- No implementation code before the brief is independently approved.
+- Focused runs stay bounded, and no slice runs a broad regression unless one is independently required.
