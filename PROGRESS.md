@@ -3974,3 +3974,9 @@
   - What changed: review R02 CHANGES_REQUIRED recorded (EXECUTION_STATUS); new GateRefusalAudit (transaction + sp_getapplock per event type and session key, READCOMMITTEDLOCK re-check, insert once; lock timeout/DB error logged, request still 403); MfaEnrollmentGate and PasswordChangeGate (same race, review point 5) call it; tests: 10 rounds x 8 concurrent same-session requests for each gate, and a lock-held failure-path test (still 403, failure logged)
   - Verification: MfaEnrollmentGateTests + PasswordChangeGateTests + AuditLogImmutabilityTests 20/20 (1 m 45 s; 2 m 45 s with build); negative control with the old gate code: both concurrent tests fail (6 and 4 rows for one session), fix restored; first run 19/20: the lock-held test's own setup composed SingleAsync over a DECLARE/EXEC batch (test fault, read with ToListAsync); no warnings in touched files; no leftover DB
   - Notes: no migration, no unique index; audit log stays insert-only
+
+- [x] ALV-N030-C02 R03 handoff: R02-01 correction evidence
+  - Date: 2026-11-26
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/handoffs/ALV-N030-C02/R03.md and R03-evidence (TEST_RESULTS incl. negative control, ACCEPTANCE_EVIDENCE R02-01 items 1-5, CHANGED_FILES, NEXT_STORY_IMPACT, LEDGER_DIFF); ledger C02-5 and R03 line; review file .alveara/reviews/ALV-N030-C02/R02.md committed
+  - Verification: evidence derived from the 71e4673 runs (20/20; negative control 6 and 4 rows on old code)
