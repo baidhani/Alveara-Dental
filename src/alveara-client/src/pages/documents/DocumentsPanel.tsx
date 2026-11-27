@@ -4,9 +4,10 @@ import { ConcurrencyConflictBanner } from "../../components/ConcurrencyConflictB
 import { EmptyState, ErrorState, LoadingState } from "../../components/StatePatterns";
 import { ApiError, isConcurrencyConflict } from "../../services/authApi";
 import type { ConcurrencyConflictProblem } from "../../services/authApi";
-import { checkAvailability, contentUrl, listCategories, listDocumentEncounters, listLibrary, problemsOf, reactivateDocument } from "../../services/documentsApi";
+import { contentUrl, listCategories, listDocumentEncounters, listLibrary, problemsOf, reactivateDocument } from "../../services/documentsApi";
 import type { CategoryView, DocumentLibrary, EncounterChoice, LibraryFilter } from "../../services/documentsApi";
 import type { PatientDetail } from "../../services/patientsApi";
+import { documentProblemMessage, downloadDocument, openDocument } from "../../services/documentContent";
 import { DocumentDetailsPanel } from "./DocumentDetailsPanel";
 import { DocumentEditForm } from "./DocumentEditForm";
 import { DocumentFilters } from "./DocumentFilters";
@@ -82,23 +83,17 @@ export function DocumentsPanel({ patient, canImport, canManage }: { patient: Pat
   }
 
   /**
-   * ALV-N026 (F-131): opens a document in a new tab only after the server says its file can be opened. The tab is opened at once (so the browser does not block it) and closed again if the check fails; the reason
-   * is then shown here, naming who can help, instead of a raw error page.
+   * ALV-N026 (F-131), ALV-N027 (U-023): opening and downloading both go through the one content path (services/documentContent), which handles the real content response.
+   * A file lost at any point, or any other refusal, is explained here, naming who can help; the browser never shows a raw error page.
    */
   async function openChecked(id: string, title: string) {
     setMessage(null); setError(null);
-    const tab = window.open("", "_blank");
-    if (tab) tab.opener = null;
-    try {
-      await checkAvailability(id);
-      if (tab) tab.location.href = contentUrl(id); else window.location.assign(contentUrl(id));
-    } catch (err) {
-      tab?.close();
-      const code = err instanceof ApiError ? err.code : null;
-      setError(code === "file_missing" ? `${title} cannot be opened: its file is missing from storage. The record is intact. Ask the practice administrator to check document storage.`
-        : code === "file_corrupt" ? `${title} cannot be opened: its file is damaged. The record is intact. Ask the practice administrator to check document storage.`
-        : err instanceof ApiError ? err.message : "Could not reach the server, so the document was not opened. Check your connection and try again.");
-    }
+    try { await openDocument(id, title); } catch (err) { setError(documentProblemMessage(title, err, "opened")); }
+  }
+
+  async function downloadChecked(id: string, title: string) {
+    setMessage(null); setError(null);
+    try { await downloadDocument(id, title); } catch (err) { setError(documentProblemMessage(title, err, "downloaded")); }
   }
 
   const filtered = Object.values(filter).some((v) => v !== undefined && v !== null && v !== "");
@@ -112,6 +107,7 @@ export function DocumentsPanel({ patient, canImport, canManage }: { patient: Pat
     onPreview: (id) => open(setPreviewing, id),
     onDetails: (id) => open(setDetails, id),
     onOpen: (id, title) => void openChecked(id, title),
+    onDownload: (id, title) => void downloadChecked(id, title),
   };
 
   return (

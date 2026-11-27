@@ -357,7 +357,7 @@ test("PERMISSIONS (ALV-N026 PD-24): the dentist reads clinical documents and may
   await gotoDocuments(dentist);
   await expect(importForm(dentist)).toBeVisible();                                                           // ImportDocuments (ALV-N026: the dentist imports)
   await expect(dentist.getByRole("button", { name: /^Edit / })).toHaveCount(0);                               // but has no ManageDocuments
-  await expect(rowOf(dentist, "bitewing.png").getByRole("link", { name: "Download bitewing.png" })).toBeVisible();
+  await expect(rowOf(dentist, "bitewing.png").getByRole("button", { name: "Download bitewing.png" })).toBeVisible();
 
   const front = sessions.FrontDesk.page;
   await gotoDocuments(front);

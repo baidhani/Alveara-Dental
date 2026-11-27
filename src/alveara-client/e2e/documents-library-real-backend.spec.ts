@@ -328,8 +328,44 @@ test("MISSING OR DAMAGED, AS STAFF SEE IT (ALV-N026 R02): opening an unchecked f
   const storageWords = /alvera-data|walkthrough-|Test-Data|[A-Za-z]:\\|\\Storage|\.blob|SqlException|stack trace|"error":/i;
   const row = (name: string) => rowOf(page, name);
   const noFileActions = async (name: string) => {
-    for (const action of ["Open", "Preview", "Download"]) await expect(row(name).getByRole(action === "Download" ? "link" : "button", { name: `${action} ${name}` })).toHaveCount(0);
+    for (const action of ["Open", "Preview", "Download"]) await expect(row(name).getByRole("button", { name: `${action} ${name}` })).toHaveCount(0);
   };
+
+  // 0. ALV-N027 (U-023, BR-2): the file disappears AFTER the availability check passed and BEFORE the content request reaches the server - the real failure path. The route hook moves the
+  //    file away at the moment the browser sends the content request, then lets that request through unchanged to the real server, whose 409 file_missing must be explained in the app.
+  {
+    const pdf = blobFile("plain.pdf");
+    const away = `${pdf}.raced`;
+    let availabilityPassed = 0;
+    page.on("response", (r) => { if (/\/api\/documents\/[^/]+\/availability$/.test(r.url()) && r.status() === 204) availabilityPassed++; });
+    await page.route(/\/api\/documents\/[^/]+\/content/, async (route) => { if (existsSync(pdf)) renameSync(pdf, away); await route.continue(); });
+    try {
+      await gotoDocuments(page);
+      const tabsBefore = page.context().pages().length;
+      const served = page.waitForResponse(/\/api\/documents\/[^/]+\/content/);
+      await row("plain.pdf").getByRole("button", { name: "Open plain.pdf" }).click();
+      expect((await served).status()).toBe(409);
+      await expect(page.getByText("plain.pdf cannot be opened: its file is missing from storage. The record is intact. Ask the practice administrator to check document storage.")).toBeVisible();
+      await expect.poll(() => page.context().pages().length).toBe(tabsBefore);                              // the blank tab is closed, nothing raw left open
+      renameSync(away, pdf);
+
+      const servedDownload = page.waitForResponse(/\/api\/documents\/[^/]+\/content\?download=true/);
+      await row("plain.pdf").getByRole("button", { name: "Download plain.pdf" }).click();
+      expect((await servedDownload).status()).toBe(409);
+      await expect(page.getByText("plain.pdf cannot be downloaded: its file is missing from storage. The record is intact. Ask the practice administrator to check document storage.")).toBeVisible();
+      expect(availabilityPassed).toBe(2);                                                                    // both pre-checks passed: the loss was found only in the content response
+      expect(page.url()).toMatch(/\/patients\//);                                                          // still in the app, no raw page
+      expect(await page.locator("main").innerText()).not.toMatch(storageWords);
+      await shot(page, "07a-content-race-explained.png");
+    } finally {
+      await page.unroute(/\/api\/documents\/[^/]+\/content/);
+      if (existsSync(away)) renameSync(away, pdf);
+    }
+    // with the file back, Download really saves it
+    const download = page.waitForEvent("download");
+    await row("plain.pdf").getByRole("button", { name: "Download plain.pdf" }).click();
+    expect((await download).suggestedFilename()).toBe("plain.pdf");
+  }
 
   // 1. a file that disappears after its last check: the row still offers Open, and Open checks first, so the problem is explained in the app, not in a raw error tab
   const pdfFile = blobFile("plain.pdf");
@@ -387,8 +423,8 @@ test("MISSING OR DAMAGED, AS STAFF SEE IT (ALV-N026 R02): opening an unchecked f
   await expect(page.getByText("No file needs attention")).toBeVisible();
   await gotoDocuments(page);
   await expect(row("plain.pdf").getByRole("button", { name: "Open plain.pdf" })).toBeVisible();
-  await expect(row("tooth16.png").getByRole("link", { name: "Download tooth16.png" })).toBeVisible();
-  evidence.missingOrDamagedAsSeen = { uncheckedOpenExplained: true, missingNoActions: true, damagedNoActions: true, restored: true };
+  await expect(row("tooth16.png").getByRole("button", { name: "Download tooth16.png" })).toBeVisible();
+  evidence.missingOrDamagedAsSeen = { contentRaceExplained: true, uncheckedOpenExplained: true, missingNoActions: true, damagedNoActions: true, restored: true };
 });
 
 test("UNREFERENCED FILES: a stray file is listed once it is old, a fresh one is never listed, removal needs a selection and a confirmation, and is logged", async () => {

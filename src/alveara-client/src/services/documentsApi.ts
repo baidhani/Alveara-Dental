@@ -6,7 +6,8 @@
  * - A document may name an encounter of the patient and one tooth or one oral region (never both); an edit states all of them and a field left empty is cleared.
  * - A document is never deleted: it is made inactive with a reason (hidden from the library by default) and can be made active again. The reason is kept in the status history.
  * - Every refusal carries a stable `error` code and, for wrong details, `problems` naming each field.
- * - A file is opened or downloaded by plain navigation to `contentUrl` (the session cookie authorizes it); the server decides whether a type may be shown in the browser, never this client. A thumbnail is
+ * - A file is opened or downloaded only through `documentContent.ts` (ALV-N027, U-023), which fetches `contentUrl` and handles the real response; the server decides whether a type may be shown in the
+ *   browser, never this client. The in-page picture preview still loads `contentUrl` as an image source. A thumbnail is
  *   `thumbnailUrl` (PNG and JPEG up to 5 MB; opening it is not logged, an explicit open is).
  * - The storage check and the review of files nothing points to are the `Storage` functions; they need the storage permission.
  * - Nothing here ever receives or builds a storage path.

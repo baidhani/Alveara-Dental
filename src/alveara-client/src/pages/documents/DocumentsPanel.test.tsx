@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { axe } from "jest-axe";
 import { DocumentsPanel } from "./DocumentsPanel";
-import { categories, docOf, entryOf, json, patient, signedForm, stub } from "./documentsTestHarness";
+import { categories, docOf, entryOf, fileResponse, json, patient, signedForm, stub } from "./documentsTestHarness";
 
 /**
  * STORY-010: the Documents tab against a scripted API. The rules (types, sizes, duplicates, logging) are proven by the backend tests; what is proven here is the screen: who gets the import form and the edit
@@ -51,7 +51,7 @@ describe("the library", () => {
     expect(within(rows[1]).getByText("Signed form")).toBeInTheDocument();
     expect(within(rows[1]).getByRole("link", { name: "View form Privacy notice" })).toHaveAttribute("href", "/patients/p1/forms/f1");
     expect(within(rows[1]).queryByRole("button", { name: /Edit/ })).toBeNull();
-    expect(within(rows[1]).queryByRole("link", { name: /Download/ })).toBeNull();
+    expect(within(rows[1]).queryByRole("button", { name: /Download/ })).toBeNull();
   });
 
   it("marks a voided signed form and a document added as a duplicate with words", async () => {
@@ -105,7 +105,7 @@ describe("the library", () => {
     await open(false);
     expect(screen.queryByRole("form", { name: "Import a document" })).toBeNull();
     expect(screen.queryByRole("button", { name: /Edit/ })).toBeNull();
-    expect(screen.getByRole("link", { name: "Download bitewing.png" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Download bitewing.png" })).toBeInTheDocument();
   });
 
   it("ALV-N026: gives staff who may import but not manage the import form and no edit or inactivate buttons", async () => {
@@ -131,6 +131,9 @@ describe("the library", () => {
 });
 
 describe("opening and downloading", () => {
+  Object.defineProperty(URL, "createObjectURL", { configurable: true, writable: true, value: vi.fn(() => "blob:doc") });
+  Object.defineProperty(URL, "revokeObjectURL", { configurable: true, writable: true, value: vi.fn() });
+
   it("offers Open only for the types the server lets the browser show, and Download for all", async () => {
     stub({ entries: [
       entryOf(docOf({ id: "d-png", originalFileName: "a.png", detectedType: "png" })), entryOf(docOf({ id: "d-pdf", originalFileName: "b.pdf", detectedType: "pdf" })),
@@ -141,8 +144,9 @@ describe("opening and downloading", () => {
     expect(screen.getByRole("button", { name: "Open b.pdf" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Open c.tif" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Open d.txt" })).toBeNull();
-    expect(screen.getByRole("link", { name: "Download c.tif" })).toHaveAttribute("href", "/api/documents/d-tif/content?download=true");
-    expect(screen.getByRole("link", { name: "Download d.txt" })).toHaveAttribute("href", "/api/documents/d-txt/content?download=true");
+    expect(screen.getByRole("button", { name: "Download c.tif" })).toBeInTheDocument();      // ALV-N027 (U-023): a button through the one content path, no plain link
+    expect(screen.getByRole("button", { name: "Download d.txt" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Download/ })).toBeNull();
   });
 
   it("ALV-N026 (F-131): opens a file only after the server says it can be opened, in a tab with no opener", async () => {
@@ -152,8 +156,9 @@ describe("opening and downloading", () => {
     try {
       await open();
       await userEvent.setup().click(screen.getByRole("button", { name: "Open b.pdf" }));
-      await waitFor(() => expect(tab.location.href).toBe("/api/documents/d-pdf/content"));
+      await waitFor(() => expect(tab.location.href).toBe("blob:doc"));                            // ALV-N027 (U-023): the fetched content, never a navigation to the API
       expect(tab.opener).toBeNull();
+      expect(api.calls.some((c) => c.url.endsWith("/api/documents/d-pdf/content"))).toBe(true);
       expect(api.calls.some((c) => c.url.endsWith("/api/documents/d-pdf/availability"))).toBe(true);
       expect(tab.close).not.toHaveBeenCalled();
     } finally { windowOpen.mockRestore(); }
@@ -172,6 +177,49 @@ describe("opening and downloading", () => {
     } finally { windowOpen.mockRestore(); }
   });
 
+  it("ALV-N027 (U-023): a file lost after the check is explained in the app on Open, and the tab is closed with nothing loaded into it", async () => {
+    stub({ entries: [entryOf(docOf({ id: "d-pdf", originalFileName: "b.pdf", detectedType: "pdf" }))], content: () => json({ error: "file_missing", message: "The stored file could not be found at C:\\store\\x." }, 409) });
+    const tab = { opener: {} as unknown, location: { href: "" }, close: vi.fn() };
+    const windowOpen = vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
+    try {
+      await open();
+      await userEvent.setup().click(screen.getByRole("button", { name: "Open b.pdf" }));
+      const alert = await screen.findByRole("alert");
+      expect(alert).toHaveTextContent(/b\.pdf cannot be opened: its file is missing from storage\. The record is intact\./);
+      expect(alert).not.toHaveTextContent(/store\\|\{|"error"/);
+      expect(tab.close).toHaveBeenCalled();
+      expect(tab.location.href).toBe("");
+    } finally { windowOpen.mockRestore(); }
+  });
+
+  it("ALV-N027 (U-023): Download saves the fetched file under the server's name, and a damaged file is explained in the app", async () => {
+    const api = stub({ entries: [entryOf(docOf({ id: "d-txt", originalFileName: "d.txt", detectedType: "other" }))], content: () => fileResponse("application/octet-stream", "d copy.txt") });
+    const saved: string[] = [];
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) { saved.push(this.download); });
+    try {
+      const user = userEvent.setup();
+      await open();
+      await user.click(screen.getByRole("button", { name: "Download d.txt" }));
+      await waitFor(() => expect(saved).toEqual(["d copy.txt"]));
+      expect(api.calls.some((c) => c.url.endsWith("/api/documents/d-txt/content?download=true"))).toBe(true);
+      api.script.content = () => json({ error: "file_corrupt", message: "Hash mismatch." }, 409);
+      await user.click(screen.getByRole("button", { name: "Download d.txt" }));
+      expect(await screen.findByRole("alert")).toHaveTextContent(/d\.txt cannot be downloaded: its file is damaged\. The record is intact\./);
+      expect(saved).toHaveLength(1);
+    } finally { click.mockRestore(); }
+  });
+
+  it("ALV-N027 (U-023): a refusal without a readable body and a network failure each give a plain in-app message", async () => {
+    const api = stub({ entries: [entryOf(docOf({ id: "d-txt", originalFileName: "d.txt", detectedType: "other" }))], content: () => new Response("<html>oops</html>", { status: 500 }) });
+    const user = userEvent.setup();
+    await open();
+    await user.click(screen.getByRole("button", { name: "Download d.txt" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("d.txt could not be downloaded. Try again; if it keeps failing, ask the practice administrator to check document storage.");
+    api.script.content = () => { throw new TypeError("Failed to fetch"); };
+    await user.click(screen.getByRole("button", { name: "Download d.txt" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Could not reach the server, so the document was not downloaded."));
+  });
+
   it("ALV-N026 (F-130): offers no Open, Preview or Download for a file found missing or damaged, and says why", async () => {
     stub({ entries: [
       entryOf(docOf({ id: "d-gone", originalFileName: "gone.pdf", detectedType: "pdf", integrityStatus: "Missing" })),
@@ -181,7 +229,7 @@ describe("opening and downloading", () => {
     for (const name of ["gone.pdf", "bad.png"]) {
       expect(screen.queryByRole("button", { name: `Open ${name}` })).toBeNull();
       expect(screen.queryByRole("button", { name: `Preview ${name}` })).toBeNull();
-      expect(screen.queryByRole("link", { name: `Download ${name}` })).toBeNull();
+      expect(screen.queryByRole("button", { name: `Download ${name}` })).toBeNull();
       expect(screen.getByRole("button", { name: `Details ${name}` })).toBeInTheDocument();
     }
     expect(screen.getByText(/The file is missing, so it cannot be opened\. Ask the practice administrator/)).toBeInTheDocument();

@@ -117,7 +117,7 @@ describe("the thumbnail view", () => {
     await user.click(screen.getByRole("radio", { name: "Thumbnails" }));
     const card = within(screen.getByRole("list", { name: "Document thumbnails" }));
     expect(card.getByRole("button", { name: "Open a.png" })).toBeInTheDocument();          // ALV-N026 (F-131): a button that checks the file first, under "More" for a picture
-    expect(card.getByRole("link", { name: "Download a.png" })).toBeInTheDocument();
+    expect(card.getByRole("button", { name: "Download a.png" })).toBeInTheDocument();
     expect(card.getByRole("button", { name: "Edit a.png" })).toBeInTheDocument();
   });
 });

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Button } from "../../components/Button";
-import { THUMBNAIL_MAX_BYTES, THUMBNAIL_TYPES, contentUrl, thumbnailUrl } from "../../services/documentsApi";
+import { THUMBNAIL_MAX_BYTES, THUMBNAIL_TYPES, thumbnailUrl } from "../../services/documentsApi";
 import type { DocumentView, LibraryEntry } from "../../services/documentsApi";
 import type { EncounterChoice } from "../../services/documentsApi";
 import { REGION_LABELS } from "../diagnosis/diagnosisStructureRules";
@@ -16,6 +16,8 @@ export interface EntryHandlers {
   onDetails: (id: string) => void;
   /** ALV-N026 (F-131): opens a document after checking the file can be opened; a failure is shown in the app. */
   onOpen: (id: string, title: string) => void;
+  /** ALV-N027 (U-023): downloads through the same content path; a failure is shown in the app, never as a raw page. */
+  onDownload: (id: string, title: string) => void;
 }
 
 const damaged = (d: DocumentView | null) => d?.integrityStatus === "Missing" || d?.integrityStatus === "Corrupt";
@@ -59,7 +61,7 @@ export function EntryDescription({ document }: { document: DocumentView | null }
 
 /**
  * ALV-N026 (F-130, F-131, F-171): the row's actions. The everyday ones stay in the row - Open (or Preview for a picture), Download and Details - and the changes (Edit, Inactivate or Reactivate) are under "More".
- * A file found missing or damaged offers no Open, Preview or Download, and says why; Open checks the file first, so a problem found then is explained in the app instead of a raw error page.
+ * A file found missing or damaged offers no Open, Preview or Download, and says why; Open and Download go through one content path, so a problem found at any point is explained in the app instead of a raw error page.
  */
 export function EntryActions({ entry, patientId, handlers }: { entry: LibraryEntry; patientId: string; handlers: EntryHandlers }) {
   if (entry.kind === "SignedForm") return <Link to={`/patients/${patientId}/forms/${entry.patientFormId}`} aria-label={`View form ${entry.title}`}>View form</Link>;
@@ -74,7 +76,7 @@ export function EntryActions({ entry, patientId, handlers }: { entry: LibraryEnt
       )}
       {!unusable && isPicture && <Button type="button" onClick={() => handlers.onPreview(entry.id)} aria-label={`Preview ${entry.title}`}>Preview</Button>}
       {!unusable && !isPicture && INLINE_TYPES.has(entry.detectedType) && <Button type="button" onClick={() => handlers.onOpen(entry.id, entry.title)} aria-label={`Open ${entry.title}`}>Open</Button>}
-      {!unusable && <a href={contentUrl(entry.id, true)} aria-label={`Download ${entry.title}`}>Download</a>}
+      {!unusable && <Button type="button" onClick={() => handlers.onDownload(entry.id, entry.title)} aria-label={`Download ${entry.title}`}>Download</Button>}
       <Button type="button" onClick={() => handlers.onDetails(entry.id)} aria-label={`Details ${entry.title}`}>Details</Button>
       {(handlers.canEdit || (!unusable && isPicture)) && (
         <details className="alv-documents__more">
