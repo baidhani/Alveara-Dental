@@ -148,3 +148,4 @@ The staff-profile story (U-048) and the setup-wizard story are later design stor
 - **Menu naming (owner, 2026-11-27, later the same day):**
   - The stand-alone entry reads **"Patients"** (not "Find a patient").
   - The patient group is renamed **"Patient management"**. The owner offered "Patient management" or "Patient administration"; the agent chose "Patient management" because ADMINISTRATION is already a group name. The owner's message said "4"; the agent read it as the patient group (item 3), since that is the heading that clashed.
+- **Menu naming, final (owner, 2026-11-27):** the patient group is named **"Patient records"**. It replaces "Patient management".
