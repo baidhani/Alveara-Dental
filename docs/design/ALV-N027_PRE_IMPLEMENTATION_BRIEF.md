@@ -422,6 +422,14 @@ N27-S2-01 to S2-13 are as in revision 1:
     - Every entry keeps its existing permission rule.
     - A group with no visible entry is not shown.
     - This table is the source for the table-driven per-role menu test.
+  - **Collapsible groups (owner 2026-11-27, option A, remembered per browser) (ask the owner before rejecting):**
+    - each group heading is a button with an arrow and `aria-expanded`, operable by keyboard;
+    - all groups are open by default;
+    - the group holding the current page is always open, whatever was saved;
+    - Dashboard and Patients sit above the groups and never collapse;
+    - the collapsed set is remembered in browser storage keyed by user id; not on the server, not audited. Storage read or write failures are caught and logged, and the menu falls back to all open;
+    - on phones (F-161) the groups behave the same inside the folded menu.
+    - **C tests:** collapse and expand by click and by keyboard; `aria-expanded` follows; the current page's group cannot stay closed; the state survives a reload for the same user and is not applied to another user; unavailable storage gives all groups open.
 - **N27-S3-06, F-022, F-031, F-159 and O-G1b:** a table-driven menu-per-role test against the matrix (chain row 1.07), plus a server check that a non-administrator cannot read the System Status administrator sections.
 - **N27-S3-07, O-G1a:** no user-facing message names a permission code.
 - **N27-S3-08, F-158 (decided here, BR-8):** no existing provider list is open to report viewers. The only list is `GET /api/config/providers`, under ManagePracticeConfiguration, and the appointment endpoints have no provider list.

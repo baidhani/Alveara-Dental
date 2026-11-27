@@ -4008,3 +4008,10 @@
   - What changed: brief R3 (ALV-N026 fidelity rule replaces byte-identical reprint; frozen D-05 menu; cleanup script limited to AlveraDev and disposable patterns; guarantor view name/MRN/balance; U-047 risk accepted by owner, deterministic RNG test; open questions closed); decision-record addendum 3
   - Verification: section 0a maps every R02 item; no code, no test run
   - Notes: awaiting review R03; not pushed
+
+- [x] ALV-N027 brief revision 3: collapsible side-menu groups (owner decision; documents only)
+  - Date: 2026-11-27
+  - Session: CC-20261123-q4vn
+  - What changed: N27-S3-05 adds collapsible groups (option A, remembered per browser keyed by user, current group always open) with client tests; decision-record entry
+  - Verification: owner chose A and per browser in chat; no code, no test run
+  - Notes: awaiting review R03; not pushed
