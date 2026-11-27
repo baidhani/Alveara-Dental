@@ -40,8 +40,20 @@
 | BR2-2 | The D-05 menu groups are frozen with the owner's changes: Patients stands alone, the patient group is "Patient records", and Reports goes into a group. The tab-layout preference has no audit; question closed | N27-S3-05; section 5.4; section 13 |
 | BR2-3 | The cleanup script's delete path accepts only `AlveraDev` or the documented disposable patterns | Section 7 |
 | BR2-4 | The guarantor view shows name, **MRN** and balance, never an internal id | N27-S4-03 |
-| U-047 owner note | The owner keeps Word-Word-NN with random digits and **explicitly accepts the documented ~26.6-bit risk** (2026-11-27). A day-of-birth variant was considered and declined. The probabilistic test is replaced by an injectable random source | N27-S1-04 |
+| U-047 owner note | *(superseded by Amendment A1, section 0b: Adjective-Noun-NNN, ~27.97 bits.)* The owner keeps Word-Word-NN with random digits and **explicitly accepts the documented ~26.6-bit risk** (2026-11-27). A day-of-birth variant was considered and declined. The probabilistic test is replaced by an injectable random source | N27-S1-04 |
 | Specialty source | Recorded with source and as-of date; the open question is closed (accepted at R02) | Section 6 |
+
+## 0b. Amendment A1 (2026-11-27, after BRIEFING-R03 approval): U-047 phrase format (ask the owner before rejecting)
+- **Why:** BRIEFING-R03 approved revision 3 (control 4: a change of a product rule is amended and reviewed before it is implemented). While reviewing the
+  word list, the owner asked for passwords that read as a phrase. Only N27-S1-04 changes; every other approved point stands.
+- **Owner decision (2026-11-27), option D of four offered:** **Adjective-Noun-NNN**, e.g. `Silver-Harbor-427`.
+  - Options offered: A 1,024 × 1,024 adjectives × nouns + 2 digits (26.6 bits; not enough natural adjectives); B 512 × 2,048 + 2 digits (26.6 bits; rarer nouns);
+    C 256 × 1,024 + 2 digits (24.6 bits, below the accepted level); **D 256 × 1,024 + 3 digits (~27.97 bits)**.
+  - A special character was also considered and declined: a fixed one adds no strength, and a random one is hard to read out and type.
+- **Effect:** strength rises from ~26.6 to **~27.97 bits** (256 × 1,024 × 1,000 = 2^27.97), so it stays above the level the owner accepted in
+  BRIEFING-R02. The length becomes 13 to 17 characters. Everything else in N27-S1-04 is unchanged: the expiry, its migration and refusal, one-time
+  display, the forced change, no logging, and the deterministic-source tests.
+- **Status:** awaiting independent review of this amendment. The generator is not written until it is approved; the two lists are produced for that review.
 
 ## 1. Gates before code
 1. This brief is independently approved. Tagged points that the reviewer wants changed go to the owner first.
@@ -344,17 +356,19 @@ Grouping follows **who can see the tab** (owner instruction to group by permissi
   - **Client:** the account's own Disable control is disabled, with the visible text "You cannot disable your own account." connected by `aria-describedby`.
   - **U tests:** an administrator, the Deployment Administrator and the Practice Owner are each refused, the account stays enabled, and there is one audit row; a second administrator can still disable the first; the existing refusals are unchanged.
   - **C test:** the own row is disabled with the explanation.
-- **N27-S1-04, U-047 (ask the owner before rejecting; replaces revision 1's 4x4 design, which the owner rejected):** the temporary password is **Word-Word-NN**: two capitalised words from a frozen list, then two digits, joined by hyphens, e.g. `Maple-River-42`. The owner's goals are as short as possible, memorable, and easy to read and write over the phone.
-  - **Word list:** `TemporaryPasswordWords` (a versioned resource) of **1,024** common English words. Each is 4 to 6 letters, lowercase in the file, US spelling. There are no homophones, no offensive or medical terms, no confusable pairs, and no word that is a prefix of another.
-    - The list is produced as the slice's **first commit and shown to the owner before any test**.
-    - A test pins its size and its rules.
-  - **Generation:** `RandomNumberGenerator` picks each word and digit.
-  - **Strength:** 1,024² × 100 is about **26.6 bits**, lower than today's value. **The owner explicitly accepts this documented risk (2026-11-27, BRIEFING-R02 owner note)**, including that the lockout does not protect against offline guessing of a stolen hash. The digits are random; a day-of-birth variant was considered and declined (ask the owner before rejecting). Mitigations:
+- **N27-S1-04, U-047 (ask the owner before rejecting; Amendment A1, section 0b; replaces revision 3's Word-Word-NN, which replaced revision 1's 4x4):** the temporary password is **Adjective-Noun-NNN**: a capitalised adjective, a capitalised noun, then three digits, joined by hyphens, e.g. `Silver-Harbor-427`. It always reads as a phrase. The owner's goals are as short as possible, memorable, and easy to read and write over the phone.
+  - **Two lists** (versioned resources, lowercase in the files, US spelling, 4 to 6 letters each):
+    - `TemporaryPasswordAdjectives.v1.txt`: **256** everyday describing words that read naturally before any noun in the second list (colours, textures, sizes, weather, calm moods);
+    - `TemporaryPasswordNouns.v1.txt`: **1,024** concrete, everyday things.
+    - **Rules for both:** no homophones; no offensive, sensitive or medical terms; easy to spell when heard (no silent letters, foreign spellings or competing spellings); no confusable pair within a list; no word in either list is a prefix of another word in either list; no word appears in both lists.
+    - They are built by `scripts/dev/BuildTemporaryPasswordWords.py` from candidates written by the agent (no dictionary is available offline), are **shown to the owner before any test**, and a test pins their sizes and rules.
+  - **Generation:** `RandomNumberGenerator` picks the adjective, the noun and each digit independently.
+  - **Strength:** 256 × 1,024 × 1,000 is about **27.97 bits**, still lower than today's value but above the ~26.6 bits **the owner explicitly accepted (2026-11-27, BRIEFING-R02 owner note)**, including that the lockout does not protect against offline guessing of a stolen hash. The digits are random; a day-of-birth variant was considered and declined (ask the owner before rejecting). Mitigations:
     - the existing lockout after 5 failed attempts for 15 minutes;
     - a forced change at first sign-in;
     - one-time display;
     - the new 10-day expiry.
-  - **Length:** 12 to 16 characters, so the existing 12-character minimum is met.
+  - **Length:** 13 to 17 characters, so the existing 12-character minimum is met.
   - **Case:** sign-in compares exactly, as for any password. The value is displayed exactly as it must be typed.
   - **Expiry (ask the owner before rejecting): 240 hours (10 days).**
     - **Storage:** one migration adds `UserAccounts.TemporaryPasswordExpiresAtUtc` (nullable). It is set whenever a temporary password is issued (staff creation, "Issue password reset") and cleared when the password is changed.
@@ -362,8 +376,8 @@ Grouping follows **who can see the tab** (owner instruction to group by permissi
     - **Not affected:** Deployment Administrator console recovery keeps its own token rules.
   - **Unchanged:** one-time display, forced change, and no logging of the value.
   - **U tests:**
-    - format and word-list membership;
-    - deterministic mapping: an injectable random source (a fake in tests) proves that index n selects word n and digit d (no probabilistic sampling test);
+    - format and membership: the first word in the adjective list, the second in the noun list, three digits;
+    - deterministic mapping: an injectable random source (a fake in tests) proves that index a selects adjective a, index n selects noun n and each digit d is used as given (no probabilistic sampling test);
     - the policy accepts every generated value;
     - first sign-in then forced change;
     - expiry at 240 h ±1 s using the test clock;

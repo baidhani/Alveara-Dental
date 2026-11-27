@@ -1,22 +1,25 @@
 """
-ALV-N027 (U-047, N27-S1-04): builds the frozen word list for Word-Word-NN temporary passwords.
+ALV-N027 (U-047, N27-S1-04, Amendment A1): builds the two frozen lists for Adjective-Noun-NNN temporary passwords (e.g. Silver-Harbor-427).
 
-Run once by a developer; its output (src/Alveara.Api/Architecture/Identity/TemporaryPasswordWords.v1.txt) is committed and versioned, and is never
-regenerated at runtime. Deterministic: the same candidates always give the same list. Rules (pinned again by a .NET test on the committed file):
+Run once by a developer; its outputs (src/Alveara.Api/Architecture/Identity/TemporaryPasswordAdjectives.v1.txt and TemporaryPasswordNouns.v1.txt)
+are committed and versioned, and are never regenerated at runtime. Deterministic: the same candidates always give the same lists. The candidates were
+written by the agent (no dictionary is available offline). Rules (pinned again by a .NET test on the committed files):
   1. 4 to 6 letters, a-z only, stored lowercase, US spelling;
-  2. no homophones (a word that sounds like another English word is dropped: HOMOPHONES below);
+  2. no homophones (HOMOPHONES below);
   3. no offensive, sensitive or medical term (BLOCKED below);
-  3a. easy to spell when heard over the phone: no silent letters, foreign spellings or words with a competing spelling (HARD_TO_SPELL below);
-  4. no confusable pair: two words of the same length that differ in exactly one position, where the two letters sound alike over the phone
-     (CONFUSABLE groups), keep only the alphabetically first;
-  5. no word that is a prefix of another (the longer word is dropped);
-  6. exactly 1,024 words: the alphabetically first 1,024 survivors.
+  3a. easy to spell when heard over the phone: no silent letters, foreign spellings or competing spellings (HARD_TO_SPELL below);
+  4. no word in both lists (a word written as an adjective candidate is removed from the nouns);
+  5. no confusable pair within a list: same length, differing in exactly one position where the two letters sound alike over the phone
+     (CONFUSABLE groups); the alphabetically first is kept;
+  6. no word in either list is a prefix of another word in either list: within one list the longer word is dropped; between the lists the noun is
+     dropped (nouns are plentiful, natural adjectives are not);
+  7. exact sizes, 256 adjectives and 1,024 nouns: when more survive, the kept words are spread evenly across the alphabetical order.
 Usage: python scripts/dev/BuildTemporaryPasswordWords.py [--check]   (--check only prints counts; nothing is written)
 """
 import sys
 from pathlib import Path
 
-CANDIDATES = """
+NOUN_CANDIDATES = """
 acorn actor adobe agent alarm album alley alpine amber ample anchor angle ankle annex apple apron arcade arch arena argue armor arrow aspen atlas attic audio august autumn avenue award
 bacon badge bagel baker balcony ballad bamboo banjo banner barber barley barn barrel basil basin basket batch beacon beagle beaker beaver bench beret berry bicycle bingo birch bison blanket blazer blend blimp blink bliss block bloom blossom blue bluff board boat bobcat bonnet bonus booth border bottle boulder bounce bowl bowtie brain branch brand brass brave bread breeze brick bridge brief bright brisk broad brook broom brush bubble bucket buckle budget buffalo bugle bundle bunny burger butter button buzzer
 cabin cable cactus cadet cake calm camel camera camp canal candle candy canoe canvas canyon cape caramel carbon cargo carpet carrot carton castle catalog cedar cellar cement census cereal chalk chance chapel charm chart chase cheer cherry chess chief chime chimney chip choice chorus cider cinema circle circus citrus city civic clam clap clay clever cliff climb clock cloud clover coach coast cobalt cocoa coconut comet comic compass condor cookie copper coral cork corner cotton couch cougar country cousin cover coyote crab cradle craft crane crate crayon cream credit creek crest cricket crisp crown cruise crumb crystal cube cupid curtain cushion cycle cymbal
@@ -69,6 +72,48 @@ yeast yeti yonder
 zany zealot zesty zinnia
 """.split()
 
+
+# Amendment A1: more everyday nouns.
+NOUN_CANDIDATES += """
+anthem awning bakery ballet bangle barge baton beam bell belt blouse bobbin bolt book boot brace bridle broth buffet bunk cage card cart case cash cask
+chair chef chick clamp clerk clip cloth club coat coil cola colt cook crib cuff dice dish doll door drape drill fawn fern film fish foal glue goal golf
+gong hoop horn hose hive jeep kale king lamb leash lift line link lock loom mask mast mill mitt moth mouse nail pipe plate plug pool pump rack rice
+sack salt sand shed sheep ship silo sink skirt slide sloop soap soup spool stage stall stem step stew stork stump swing tape tile tree vase vest vine
+wall wand well wick wing wire wren yard almond alcove banana basin beetle blender bobsled bonnet bracket buckle cabinet candle canoe carpet
+chapter cherry cobble coupon crayon dinghy domino easel fabric ferry fiddle gallon garden goblet hammock helmet kettle ladder lantern locket magnet
+mitten muffin napkin needle noodle paddle parcel pebble pencil pickle pillow pitcher pocket puddle pulley quiver rocket saddle shovel sled spindle
+sprout tablet teapot thimble ticket tinsel toffee trolley trumpet tunnel wagon walnut whistle widget window
+""".split()
+
+ADJ_CANDIDATES = """
+able active agile airy alert alpine amber ample arctic artful atomic avid awake aware
+balmy basic bold bouncy brave breezy brief bright brisk broad bronze brown bubbly busy boxy brassy
+calm candid caring casual cheery chilly civic classy clean clear clever cloudy cool cosmic cozy crafty crisp cubic curly cute chunky comfy
+dainty dapper daring deep dewy direct divine dreamy dusty dandy deluxe dotted downy
+eager early earthy easy elated elite epic equal even exact extra
+famous fancy fast fiery final fine firm first flat fleet fluffy flying focal fond formal frank free fresh frosty frugal full funny fuzzy frisky foamy frilly
+gentle giant gifted glad glossy golden good grand green grassy gray gilded glassy
+handy happy hardy hazy hearty hidden high hilly honest humble husky hefty hollow humid
+icy ideal inner ivory inky
+jade jolly joyful jumbo jazzy
+keen kind kingly
+large lavish leafy lean level light lively local lofty long loud loyal lucky lunar lush lacy limber
+magic major marine mellow merry mighty mild minty misty mobile modern modest mossy milky minor muddy
+narrow neat nimble noble normal novel nutty nifty
+oaken olive open orange outer
+pastel peachy pearly perky petite placid plush polar polite posh prime proper proud pure purple peppy plucky plump puffy
+quick quiet quirky quaint
+rapid rare ready regal rich ripe robust rocky rosy round royal ruby rugged rural rustic rainy
+safe sandy savvy scenic secret serene shady sharp shiny short silent silky silver simple sleek slim smart smooth snowy snug social soft solar solid sonic
+sound spare speedy spicy spry stable starry steady steep still stormy stout strong sturdy subtle sugary sunny super superb sure swift salty shaggy sleepy
+snappy spotty sunlit silken smoky spiky swanky
+tall tame tangy teal tender thick tidy tiny tough trim true trusty twin tawny toasty tricky tufted twisty tidal trendy
+ultra upbeat urban useful
+valid vast velvet violet vital vivid
+warm wavy wide wild windy wise witty wooden worthy wintry woven waxy wiry woody
+young zany zesty zippy
+""".split()
+
 # 2. Homophones (and near-homophones) of other English words: these may be misheard or mistyped when read over the phone.
 HOMOPHONES = set("""
 bear bare sail sale pair pear road rode mail male hair hare tail tale flour flower knight night plain plane meat meet week weak rain reign right write piece peace wood would
@@ -85,13 +130,13 @@ BLOCKED = set("""
 bigot midget ogre pagan vermin zealot pope bloke hippie gamble casino pistol rifle dagger zealot savage nurse pill fever virus kidney retina pupil molar sinew muscle
 heart blood bone skin lung nerve tooth gums ache rash scar wound cure drug cough sick dose remedy pauper madam damsel tipsy whimsy pamper ghost goblin witch voodoo
 lawyer sermon gospel mosque chapel temple parish holy pedant irony satire heist bandit rogue rascal vermin hiccup knuckle colonel brandy grim deadly death grave tomb
-coffin funeral bullet sword knife spear lasso javelin pulse tonic elixir fungus native tribe turban nation kimono
+coffin funeral bullet sword knife spear lasso javelin pulse tonic elixir fungus native tribe turban nation kimono chest mole fist muddy spotty
 """.split())
 
 # 3a. Silent letters, foreign spellings, or a competing spelling: hard to write down correctly from a phone call.
 HARD_TO_SPELL = set("""
 genre fjord gnome knob knack knoll kudos yacht rhyme rhino wharf quiche sachet chalet bouquet beret ascot debut cello schema gauge plaid guava llama aisle
-hummus kebab donut yogurt omelet pajama nougat fondue chorus cymbal scenic scone wasabi biscuit gnaw ghost lichen tsunami
+hummus kebab donut yogurt tire chili cafe shoe fort wheel omelet pajama nougat fondue chorus cymbal scenic scone wasabi biscuit gnaw ghost lichen tsunami
 """.split())
 
 # 4. Letters that sound alike over the phone.
@@ -106,23 +151,37 @@ def confusable(a: str, b: str) -> bool:
     x, y = diffs[0]
     return any(x in g and y in g for g in CONFUSABLE)
 
-def build() -> list[str]:
-    words = sorted({w for w in CANDIDATES if w.isascii() and w.isalpha() and w.islower() and 4 <= len(w) <= 6})
-    words = [w for w in words if w not in HOMOPHONES and w not in BLOCKED and w not in HARD_TO_SPELL]
+def clean(words) -> list[str]:
+    out = sorted({w for w in words if w.isascii() and w.isalpha() and w.islower() and 4 <= len(w) <= 6})
+    return [w for w in out if w not in HOMOPHONES and w not in BLOCKED and w not in HARD_TO_SPELL]
+
+def no_confusables(words: list[str]) -> list[str]:
     kept: list[str] = []
     for w in words:                                          # alphabetical: the first of a confusable pair is kept
         if not any(confusable(w, k) for k in kept):
             kept.append(w)
-    kept = [w for w in kept if not any(o != w and w.startswith(o) for o in kept)]   # drop a word that extends another
     return kept
 
+def spread(words: list[str], size: int) -> list[str]:
+    if len(words) < size:
+        sys.exit(f"only {len(words)} words survive for a list of {size}; add candidates")
+    return [words[(i * len(words)) // size] for i in range(size)]
+
+def build() -> tuple[list[str], list[str]]:
+    adjectives = no_confusables(clean(ADJ_CANDIDATES))
+    nouns = no_confusables([w for w in clean(NOUN_CANDIDATES) if w not in set(adjectives)])
+    adjectives = [a for a in adjectives if not any(o != a and a.startswith(o) for o in adjectives)]      # within the adjectives: drop the longer
+    nouns = [n for n in nouns if not any(n.startswith(a) or a.startswith(n) for a in adjectives)]         # between the lists: drop the noun
+    nouns = [n for n in nouns if not any(o != n and n.startswith(o) for o in nouns)]                     # within the nouns: drop the longer
+    return adjectives, nouns
+
 if __name__ == "__main__":
-    result = build()
-    print(f"survivors: {len(result)}")
+    adjectives, nouns = build()
+    print(f"survivors: {len(adjectives)} adjectives, {len(nouns)} nouns")
     if "--check" in sys.argv:
         sys.exit(0)
-    if len(result) < 1024:
-        sys.exit(f"only {len(result)} words survive the rules; add candidates")
-    out = Path(__file__).resolve().parents[2] / "src" / "Alveara.Api" / "Architecture" / "Identity" / "TemporaryPasswordWords.v1.txt"
-    out.write_text("\n".join(result[:1024]) + "\n", encoding="utf-8", newline="\n")
-    print(f"wrote {out}")
+    adjectives, nouns = spread(adjectives, 256), spread(nouns, 1024)
+    folder = Path(__file__).resolve().parents[2] / "src" / "Alveara.Api" / "Architecture" / "Identity"
+    (folder / "TemporaryPasswordAdjectives.v1.txt").write_text("\n".join(adjectives) + "\n", encoding="utf-8", newline="\n")
+    (folder / "TemporaryPasswordNouns.v1.txt").write_text("\n".join(nouns) + "\n", encoding="utf-8", newline="\n")
+    print("wrote both lists to", folder)

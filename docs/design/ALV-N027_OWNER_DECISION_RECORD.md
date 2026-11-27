@@ -150,3 +150,10 @@ The staff-profile story (U-048) and the setup-wizard story are later design stor
   - The patient group is renamed **"Patient management"**. The owner offered "Patient management" or "Patient administration"; the agent chose "Patient management" because ADMINISTRATION is already a group name. The owner's message said "4"; the agent read it as the patient group (item 3), since that is the heading that clashed.
 - **Menu naming, final (owner, 2026-11-27):** the patient group is named **"Patient records"**. It replaces "Patient management".
 - **Collapsible menu groups (owner, 2026-11-27):** option A. Groups collapse and expand; all open by default; the current page's group is always open; Dashboard and Patients never collapse; the state is remembered **per browser** (keyed by user), not on the server. Alternatives declined: B (always expanded), C (accordion). Recorded in brief revision 3, N27-S3-05.
+
+## Addendum 2026-11-27 (4): U-047 phrase format (owner; Amendment A1)
+- **Request:** while reviewing the 1,024-word list, the owner asked whether the words could come from two groups so that any word from the first and any from the second form a phrase with meaning. The agent confirmed it is a known technique (adjective + noun).
+- **Options offered:** A 1,024 × 1,024 + 2 digits (26.6 bits); B 512 × 2,048 + 2 digits (26.6 bits); C 256 × 1,024 + 2 digits (24.6 bits); D 256 × 1,024 + 3 digits (~27.97 bits).
+- **Special character:** the owner asked about 256 × 1,024 + 2 digits + a special character. The agent advised against it: a fixed symbol adds no strength; a random one from 8 adds 3 bits (~27.6) but is hard to name, find and type over the phone.
+- **Decision: D, `Adjective-Noun-NNN`** (e.g. `Silver-Harbor-427`), ~27.97 bits, 13 to 17 characters. Recorded in the brief as Amendment A1 (section 0b and N27-S1-04), for independent review before the generator is written.
+

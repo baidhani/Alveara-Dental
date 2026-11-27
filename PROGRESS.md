@@ -4029,3 +4029,10 @@
   - What changed: wip commits 02250d9 (U-023 one client content path), 82e07c1 (U-043 health in every startup mode), 091770c (U-053 no self-disable for any role), b4bba77 (U-052 MFA spacing; F-018 Back to users), 1cafaf0 (U-047 word list v1 for owner review)
   - Verification: tsc (client) and dotnet build pass; NO test run yet (slice code is shown to the owner first)
   - Notes: remaining: U-047 generation, expiry migration and sign-in refusal; F-016 closure note; then the focused runs; not pushed
+
+- [x] ALV-N027 brief Amendment A1: U-047 Adjective-Noun-NNN (owner option D) and its two word lists (documents and resources; generator not written)
+  - Date: 2026-11-27
+  - Session: CC-20261123-q4vn
+  - What changed: brief section 0b and N27-S1-04 (256 adjectives x 1,024 nouns x 3 digits, ~27.97 bits, 13-17 chars); decision-record addendum 4; builder script rewritten for two lists; TemporaryPasswordAdjectives.v1.txt (256) and TemporaryPasswordNouns.v1.txt (1,024) replace TemporaryPasswordWords.v1.txt
+  - Verification: builder rule checks pass (sizes, no overlap, no prefix across both lists, 4-6 letters); no test run
+  - Notes: awaiting independent review of Amendment A1 before the generator is written; not pushed
