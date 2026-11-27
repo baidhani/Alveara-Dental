@@ -4022,3 +4022,10 @@
   - What changed: the three independent briefing review files committed; R03 approves revision 3 and authorizes implementation slice by slice under eight controls
   - Verification: BRIEFING-R03.md "Decision: APPROVED"; no code, no test run
   - Notes: implementation waits for the owner's Go; U-023 slice first; not pushed
+
+- [ ] ALV-N027 slice 1 (accounts and safety), in progress
+  - Date: 2026-11-27
+  - Session: CC-20261123-q4vn
+  - What changed: wip commits 02250d9 (U-023 one client content path), 82e07c1 (U-043 health in every startup mode), 091770c (U-053 no self-disable for any role), b4bba77 (U-052 MFA spacing; F-018 Back to users), 1cafaf0 (U-047 word list v1 for owner review)
+  - Verification: tsc (client) and dotnet build pass; NO test run yet (slice code is shown to the owner first)
+  - Notes: remaining: U-047 generation, expiry migration and sign-in refusal; F-016 closure note; then the focused runs; not pushed
