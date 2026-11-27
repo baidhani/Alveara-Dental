@@ -914,12 +914,16 @@ public class AccountService(AlveraDbContext db, IDataProtectionProvider dataProt
             ?? throw new AccountNotFoundException(id);
 
     /// <summary>
-    /// When the acting account is not an administrator, applies the target rules (<see cref="AccountTargetRules"/>); throws <see cref="AccountTargetNotAllowedException"/> when one fails. Returns the note appended to
+    /// Refuses any self-disable first (ALV-N027, U-053, every role). Then, when the acting account is not an administrator, applies the target rules (<see cref="AccountTargetRules"/>); throws <see cref="AccountTargetNotAllowedException"/> when one fails. Returns the note appended to
     /// the audit entry of an allowed action by a non-administrator (the actor's role), or an empty string. An actor that is not an account (a test or a job passing an unknown id) is not restricted here: every
     /// request that reaches this method has an authenticated, existing account behind it.
     /// </summary>
     private async Task<string> ApplyTargetRulesAsync(Guid actorId, UserAccount target, AccountAction action, CancellationToken ct)
     {
+        // ALV-N027 (U-053): no signed-in account may disable itself, whatever its role - checked BEFORE the administrator shortcut, so an administrator, the
+        // Deployment Administrator and the Practice Owner are refused too. Same rule code, status and refusal audit as the non-administrator rule. Another
+        // authorized account can still disable it, under the last-administrator, Deployment Administrator and Practice Owner rules.
+        if (action == AccountAction.Disable && actorId == target.Id) throw new AccountTargetNotAllowedException(AccountTargetRules.SelfDisable);
         var actor = await db.UserAccounts.AsNoTracking().SingleOrDefaultAsync(u => u.Id == actorId, ct);
         if (actor is null || actor.Role == Role.Admin) return "";
         var effective = permissions ?? throw new InvalidOperationException("The effective-permission service is required when a non-administrator administers accounts.");

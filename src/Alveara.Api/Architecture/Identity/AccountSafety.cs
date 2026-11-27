@@ -61,7 +61,7 @@ public enum AccountAction { SetEnabled, Disable, SetSessionTimeout, RevokeSessio
 /// <summary>
 /// ALV-N017 target rules (docs/design/ADMIN_GRANTABLE_PERMISSIONS_PROPOSAL.md section 3.3A), applied inside the account operations whenever the acting account is not an administrator. Let A be the actor's role,
 /// T the target's role and Eff(R) the full effective permission set of role R. (1) A non-administrator may never act on an administrator account. (2) The action is allowed only if Eff(T) is a subset of Eff(A). (3)
-/// A holder cannot disable their own account. Administrators are not restricted here (the last-administrator guard still applies to them). A refusal changes nothing and is audited with the actor, the target and
+/// A holder cannot disable their own account (since ALV-N027, U-053, AccountService refuses self-disable for every role before these rules run). Administrators are not restricted here (the last-administrator guard still applies to them). A refusal changes nothing and is audited with the actor, the target and
 /// the rule that failed (ids and the rule code only).
 /// </summary>
 public static class AccountTargetRules

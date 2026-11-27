@@ -72,7 +72,8 @@ public class AccountSafetyTests : SafetyTestBase
     {
         var admin = await NewUserAsync(Role.Admin);
         await using (var db = Fixture.CreateContext()) await Assert.ThrowsAsync<LastAdminException>(() => Service(db).ChangeRoleAsync(admin, Role.Dentist, admin));
-        await using (var db = Fixture.CreateContext()) await Assert.ThrowsAsync<LastAdminException>(() => Service(db).SetAccountEnabledAsync(admin, false, admin));
+        // ALV-N027 (U-053): a self-disable is now refused as self_disable before this guard is reached, so the guard is proven with another actor (a job id)
+        await using (var db = Fixture.CreateContext()) await Assert.ThrowsAsync<LastAdminException>(() => Service(db).SetAccountEnabledAsync(admin, false, Guid.NewGuid()));
         Assert.Equal((Role.Admin, false), await StateAsync(admin));
         var refusals = await AuditAsync(AuditEventTypes.AccountActionRefused);
         Assert.Equal(2, refusals.Count);
@@ -88,7 +89,7 @@ public class AccountSafetyTests : SafetyTestBase
         var b = await NewUserAsync(Role.Admin);
         await using (var db = Fixture.CreateContext()) await Service(db).ChangeRoleAsync(a, Role.Dentist, b);
         Assert.Equal(1, await AvailableAdminsAsync());
-        await using (var db = Fixture.CreateContext()) await Assert.ThrowsAsync<LastAdminException>(() => Service(db).SetAccountEnabledAsync(b, false, b));
+        await using (var db = Fixture.CreateContext()) await Assert.ThrowsAsync<LastAdminException>(() => Service(db).SetAccountEnabledAsync(b, false, Guid.NewGuid()));   // ALV-N027 (U-053): another actor (a job id); b on itself is now self_disable
         await using (var db = Fixture.CreateContext()) await Service(db).SetAccountEnabledAsync(a, true, b);      // enabling or re-roling a non-administrator is unaffected
         Assert.Equal(1, await AvailableAdminsAsync());
     }

@@ -285,9 +285,39 @@ public class PracticeOwnerInvariantTests : IAsyncLifetime
             var db = scope.ServiceProvider.GetRequiredService<AlveraDbContext>();
             var accounts = scope.ServiceProvider.GetRequiredService<AccountService>();
             await using var tx = await db.Database.BeginTransactionAsync();
-            await Assert.ThrowsAsync<OwnerTransferRequiredException>(() => accounts.DisableForStaffInactivationAsync(owner, owner, "Owner", CancellationToken.None));
+            await Assert.ThrowsAsync<OwnerTransferRequiredException>(() => accounts.DisableForStaffInactivationAsync(owner, Guid.NewGuid(), "Owner", CancellationToken.None)   /* ALV-N027: another actor; owner-on-owner is now self_disable */);
             await tx.RollbackAsync();
         }
         Assert.False(await WithDbAsync(db => db.UserAccounts.Where(u => u.Id == owner).Select(u => u.IsDisabled).SingleAsync()));
+    }
+
+    // ---------- ALV-N027 (U-053): no account may disable itself, whatever its role ----------
+
+    [Fact]
+    public async Task U053_an_administrator_the_deployment_administrator_and_the_practice_owner_each_cannot_disable_themselves()
+    {
+        var (deploy, admin, owner, _) = await WithOwnerAsync();
+        foreach (var (username, id) in new[] { ("admin.inv", admin), ("deploy.inv", deploy), ("owner.inv", owner) })
+        {
+            var session = await SignInAsync(username);
+            var refused = await session.SendAsync(HttpMethod.Put, $"/api/auth/{id}/enabled", new SetEnabledRequest(false));
+            Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+            var body = await JsonAsync(refused);
+            Assert.Equal(("account_target_not_allowed", AccountTargetRules.SelfDisable), (body.GetProperty("error").GetString(), body.GetProperty("rule").GetString()));
+            Assert.False(await WithDbAsync(db => db.UserAccounts.Where(u => u.Id == id).Select(u => u.IsDisabled).SingleAsync()));
+        }
+        // one refusal row per attempt, holding ids and the rule only
+        var refusals = await WithDbAsync(db => db.AuditLogEntries.Where(a => a.EventType == AuditEventTypes.AccountActionRefused && a.Details.Contains(AccountTargetRules.SelfDisable)).ToListAsync());
+        Assert.Equal(3, refusals.Count);
+        Assert.Equal(new[] { admin, deploy, owner }.OrderBy(g => g), refusals.Select(r => r.PerformedByUserAccountId!.Value).OrderBy(g => g));
+        Assert.All(refusals, r => Assert.Equal(r.PerformedByUserAccountId, r.TargetUserAccountId));
+        Assert.Empty(await WithDbAsync(db => db.AuditLogEntries.Where(a => a.EventType == AuditEventTypes.AccountDisabled).ToListAsync()));
+
+        // another administrator can still disable the first administrator; the existing owner rule still refuses disabling the owner
+        var second = await SignInAsync("deploy.inv");
+        Assert.Equal(HttpStatusCode.OK, (await second.SendAsync(HttpMethod.Put, $"/api/auth/{admin}/enabled", new SetEnabledRequest(false))).StatusCode);
+        Assert.True(await WithDbAsync(db => db.UserAccounts.Where(u => u.Id == admin).Select(u => u.IsDisabled).SingleAsync()));
+        var onOwner = await second.SendAsync(HttpMethod.Put, $"/api/auth/{owner}/enabled", new SetEnabledRequest(false));
+        Assert.Equal((HttpStatusCode.Conflict, PracticeOwnerGuard.TransferRequired), (onOwner.StatusCode, (await JsonAsync(onOwner)).GetProperty("error").GetString()));
     }
 }

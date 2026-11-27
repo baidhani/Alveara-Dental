@@ -17,7 +17,7 @@ import {
 import type { AdminUserSummary } from "../services/authApi";
 import { getPracticeOwner } from "../services/accountsApi";
 import { TransferPracticeOwnerDialog } from "./TransferPracticeOwnerDialog";
-import { OWNER_PROTECTED } from "./configuration/PeopleTabs";
+import { OWNER_PROTECTED, SELF_DISABLE } from "./configuration/PeopleTabs";
 import { accountLabels } from "./accountLabels";
 import "./AdminUsersPage.css";
 
@@ -42,6 +42,8 @@ export function AdminUsersPage() {
   const { hasPermission, state: auth, refresh: refreshIdentity } = useAuth();
   // ALV-N030-C01 (brief 18.8): only the Deployment Administrator transfers the Practice Owner designation; the server checks the account kind regardless
   const isDeploymentAdministrator = auth.kind === "signed-in" && auth.accountKind === "DeploymentAdministrator";
+  // ALV-N027 (U-053): the signed-in account's own row (usernames are unique); its Disable control is off, the server refuses regardless
+  const isSelf = (user: AdminUserSummary) => auth.kind === "signed-in" && user.username === auth.username;
   const [transferOpen, setTransferOpen] = useState(false);
   const [ownerKey, setOwnerKey] = useState(0);
   // ALV-N030: the Practice Owner's staff name, for the label (only a Manage users holder may read it; others see no owner label)
@@ -207,11 +209,13 @@ export function AdminUsersPage() {
                 </td>
                 <td className="alv-admin-users__actions">
                   {canManageStatus && (
-                    <Button variant="secondary" onClick={() => handleToggleEnabled(user)} disabled={isOwner(user) && !user.isDisabled}
-                      title={isOwner(user) && !user.isDisabled ? OWNER_PROTECTED : undefined}>
+                    <Button variant="secondary" onClick={() => handleToggleEnabled(user)} disabled={(isOwner(user) || isSelf(user)) && !user.isDisabled}
+                      title={isOwner(user) && !user.isDisabled ? OWNER_PROTECTED : undefined}
+                      aria-describedby={isSelf(user) && !user.isDisabled ? `alv-self-disable-${user.id}` : undefined}>
                       {user.isDisabled ? "Enable" : "Disable"}
                     </Button>
                   )}
+                  {canManageStatus && isSelf(user) && !user.isDisabled && <span id={`alv-self-disable-${user.id}`} className="alv-form-field__hint">{SELF_DISABLE}</span>}
                   {isOwner(user) && <span className="alv-form-field__hint">{OWNER_PROTECTED}</span>}
                   {canIssueResets && (
                     <Button variant="secondary" onClick={() => handleIssueReset(user.id)}>

@@ -78,4 +78,17 @@ describe("AdminUserDetailPage", () => {
     await waitFor(() => expect(screen.getByText("User not found")).toBeInTheDocument());
     vi.unstubAllGlobals();
   });
+
+  it("ALV-N027 (U-053): on the signed-in account's own details its Disable is off and says why", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockImplementation((url: string) => {
+      const u = String(url);
+      if (u.includes("/api/auth/permissions")) return Promise.resolve(jsonResponse(signedInSession({ username: "front-desk-1", role: "Admin", permissions: ["ManageUsers", "ManageAccountStatus"] })));
+      return Promise.resolve(jsonResponse([user]));
+    }));
+    renderPage();
+    const disable = await screen.findByRole("button", { name: "Disable" });
+    await waitFor(() => expect(disable).toBeDisabled());
+    expect(disable).toHaveAccessibleDescription("You cannot disable your own account.");
+    vi.unstubAllGlobals();
+  });
 });

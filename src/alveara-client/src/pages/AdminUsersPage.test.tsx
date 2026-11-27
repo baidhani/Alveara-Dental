@@ -125,4 +125,22 @@ describe("AdminUsersPage linked staff profile (ALV-N020, F-021)", () => {
     expect(screen.getByText("None")).toBeInTheDocument();
     vi.unstubAllGlobals();
   });
+
+  it("ALV-N027 (U-053): the signed-in account's own Disable is off and says why; every other account keeps its Disable", async () => {
+    const row = (id: string, username: string) => ({ id, username, role: "Admin", isDisabled: false, mfaEnabled: false, sessionTimeoutMinutes: 30, createdAtUtc: new Date().toISOString(), linkedStaffDisplayName: null, linkedStaffIsActive: null });
+    vi.stubGlobal("fetch", vi.fn().mockImplementation((url: string) => {
+      if (String(url).includes("/api/auth/permissions")) return Promise.resolve(jsonResponse(signedInSession({ username: "me.admin", role: "Admin", permissions: ["ManageUsers", "ManageAccountStatus"] })));
+      if (String(url).includes("/api/auth/users")) return Promise.resolve(jsonResponse([row("1", "me.admin"), row("2", "other.admin")]));
+      return Promise.resolve(jsonResponse({}));
+    }));
+    renderPage();
+    await waitFor(() => expect(screen.getByText("other.admin")).toBeInTheDocument());
+    const [own, other] = screen.getAllByRole("button", { name: "Disable" });
+    expect(own).toBeDisabled();
+    expect(own).toHaveAccessibleDescription("You cannot disable your own account.");
+    expect(screen.getByText("You cannot disable your own account.")).toBeVisible();
+    expect(other).toBeEnabled();
+    expect(other).not.toHaveAttribute("aria-describedby");
+    vi.unstubAllGlobals();
+  });
 });

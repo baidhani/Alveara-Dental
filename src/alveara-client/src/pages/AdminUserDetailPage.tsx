@@ -20,7 +20,7 @@ import {
 import type { AdminUserSummary } from "../services/authApi";
 import { PresentationAdministratorControl } from "./PresentationAdministratorControl";
 import { getPracticeOwner } from "../services/accountsApi";
-import { OWNER_PROTECTED } from "./configuration/PeopleTabs";
+import { OWNER_PROTECTED, SELF_DISABLE } from "./configuration/PeopleTabs";
 import "./AdminUsersPage.css";
 import { showInstant } from "../time/practiceTime";
 
@@ -54,7 +54,7 @@ export function AdminUserDetailPage() {
   });
   const [timeoutInput, setTimeoutInput] = useState("");
   const { notify } = useNotifications();
-  const { hasPermission } = useAuth();
+  const { hasPermission, state: auth } = useAuth();
   // ALV-N030-C01 (brief 18.8, E3/E5): the owner's role and enabled state are locked here too; the server refuses regardless
   const [ownerName, setOwnerName] = useState<string | null>(null);
   const canReadOwner = hasPermission("ManageUsers");
@@ -67,6 +67,8 @@ export function AdminUserDetailPage() {
     return () => { cancelled = true; };
   }, [canReadOwner]);
   const isOwner = state.kind === "loaded" && ownerName !== null && state.user.linkedStaffDisplayName === ownerName;
+  // ALV-N027 (U-053): this is the signed-in account itself (usernames are unique); it cannot be disabled here, and the server refuses regardless
+  const isSelf = state.kind === "loaded" && auth.kind === "signed-in" && state.user.username === auth.username;
 
   const load = useCallback(async () => {
     setState({ kind: "loading" });
@@ -195,10 +197,12 @@ export function AdminUserDetailPage() {
 
           <div className="alv-admin-users__actions">
             {canManageStatus && (
-              <Button variant="secondary" onClick={() => handleToggleEnabled(state.user.isDisabled)} disabled={isOwner && !state.user.isDisabled}>
+              <Button variant="secondary" onClick={() => handleToggleEnabled(state.user.isDisabled)} disabled={(isOwner || isSelf) && !state.user.isDisabled}
+                aria-describedby={isSelf && !state.user.isDisabled ? "alv-self-disable" : undefined}>
                 {state.user.isDisabled ? "Enable" : "Disable"}
               </Button>
             )}
+            {canManageStatus && isSelf && !state.user.isDisabled && <p id="alv-self-disable" className="alv-form-field__hint">{SELF_DISABLE}</p>}
             {isOwner && <p className="alv-form-field__hint">{OWNER_PROTECTED}</p>}
             {canIssueResets && (
               <Button variant="secondary" onClick={handleIssueReset}>

@@ -23,6 +23,8 @@ const PERMISSION = "ManagePracticeConfiguration";
 /** Stable codes from "Add staff member", in the screen's own words. */
 /** ALV-N030-C01 (brief 18.8): shown beside the owner's disabled Inactivate button. */
 export const OWNER_PROTECTED = "This person is the Practice Owner. Transfer the Practice Owner designation first.";
+/** ALV-N027 (U-053): shown beside the signed-in account's own Disable control; the server refuses a self-disable for every role regardless. */
+export const SELF_DISABLE = "You cannot disable your own account.";
 
 const ADD_ERRORS: Record<string, string> = {
   staff_name_taken: "A staff member with that display name already exists.",
