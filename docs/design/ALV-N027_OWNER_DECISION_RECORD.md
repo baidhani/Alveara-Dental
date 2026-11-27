@@ -75,3 +75,64 @@ The staff-profile story (U-048) and the setup-wizard story are later design stor
 - Each finding maps to exactly one slice and one acceptance test.
 - No implementation code before the brief is independently approved.
 - Focused runs stay bounded, and no slice runs a broad regression unless one is independently required.
+
+## Addendum 2026-11-26 (2): answers to brief review BRIEFING-R01 (owner)
+- **U-047 (replaces the earlier ruling):** the 4x4 grouped design is rejected. The owner wants the temporary password as short as possible, human-memorable, and easy to read and write over the phone.
+  - **Format:** Word-Word-NN, two short common words plus two digits, e.g. `Maple-River-42`, drawn from a frozen curated word list.
+  - **Expiry:** a temporary password that is not used within **240 hours (10 days)** expires.
+  - **Unchanged:** forced change at first sign-in, one-time display, secret hygiene, and the existing 5-attempt / 15-minute lockout.
+- **D-10:** included in ALV-N027. It is a read-only guarantor account view with the Billing permission only, in a dedicated billing-presentation slice together with D-09 (billing sub-tabs) and F-193 (payment-method settings move out of the patient Billing tab).
+- **Tab grouping (BR-3):** pending. The owner asked to see the original walkthrough wording (D-07, 2026-11-08) before deciding.
+- **F-216 (owner's words, condensed):**
+  - **Preflight:** before the unique index is applied, the upgrade preflight checks for duplicate baseline keys. If any exist, it stops before any schema change. The message names the duplicate key values and the record ids, with a display limit plus the total count.
+  - **Backstop:** the migration has its own database-level duplicate check and fails transactionally with a stable error code.
+  - **Nothing automatic:** nothing is deleted, hidden, renamed or retired automatically. Throwaway test databases are recreated.
+  - **Cleanup script:** a separate, explicitly dev-only cleanup and report script. It reports only by default and needs an explicit option before it deletes.
+  - **AlveraDev:** never modified automatically. The owner reviews its report, backs it up if needed, and runs the cleanup explicitly.
+  - **After cleanup:** an ordinary unique index, with no legacy column and no bypass.
+  - **Tests:**
+    1. a clean upgrade succeeds;
+    2. a database with duplicates refuses the upgrade, with no partial schema change and no data loss;
+    3. the diagnostic names the duplicates;
+    4. after the explicit cleanup, the upgrade succeeds;
+    5. concurrent or direct-SQL duplicates are refused by the database.
+- **Workspace grouping (BR-3), in progress (2026-11-27):**
+  - **Structure:** the owner accepted the agent's security-aligned structure as "very promising":
+    - 7 top-level tabs, one level of sub-tabs;
+    - each group has a single set of viewers;
+    - prescriptions and the composer stay as two sub-tabs (D-04 merge remains a later story, per N27-1).
+  - **Tab 2:** named **"Visits"**, the owner's pick "for now" (alternatives considered: Care coordination, Visits & Orders). Sub-tabs: Appointments (new, F-083), Follow-ups, Referrals & labs.
+  - **Mitigation the agent proposed:** a tab hint "Appointments, follow-ups, referrals & labs", and the referral/lab notices link directly to the sub-tab.
+  - **Remaining names not yet confirmed:** the other top-level names and the chart sub-tab labels.
+- **Workspace grouping (BR-3), names final for now (2026-11-27, owner).** These supersede "Visits" above. Labels are cheap to rename later. No extra tab: an 8th tab is considered only after a full walkthrough.
+
+  **Top-level tabs:** Patient · Visits & Orders · Clinical · Tooth chart · Prescriptions · Documents & forms · Billing.
+
+  | Tab | Sub-tabs |
+  |---|---|
+  | Patient | Summary (new) · Details · Household & guarantor · Record history (was "History") |
+  | Visits & Orders | Appointments (new, F-083) · Follow-ups · Referrals & labs |
+  | Clinical | Safety · Clinical notes (was "Clinical") · Diagnoses · Treatment plan |
+  | Tooth chart | Odontogram · Periodontal |
+  | Prescriptions | Prescriptions · Write a prescription (the composer until the D-04 story) |
+  | Documents & forms | Documents · Forms |
+  | Billing | D-09 sub-tabs + Guarantor account (D-10) |
+
+  - Viewers follow the default permissions as analysed. A group with nothing visible disappears.
+  - Still open: the Summary contents, the safety marker on Clinical, and tab counts (proposed as a later story).
+- **Workspace tab layout selector (owner addition, 2026-11-27).**
+  - **Control:** a "Tab layout" dropdown on the patient workspace tab bar, offering "Grouped" (the default, the grouping above) and "All tabs" (every visible tab at top level, no grouping). The dropdown is chosen over a checkbox because a third grouping may be added later.
+  - **Layouts are data:** one tab list with its permissions, plus a small group-and-order table per layout. A future layout is a new table.
+  - **Tab addresses do not depend on the layout:** bookmarks, notices, links and F5 work in every layout.
+  - **No security change:** a layout only arranges the tabs that the role's permissions already allow. A test covers every role in every layout.
+  - **Stored per user account on the server** (owner: "per user account"), so it follows the person across shared workstations.
+    - **Agent proposal for the brief:** one forward migration adds a per-user preference store (`TabLayout`, allowed values validated on the server).
+    - **Read:** delivered with `GET /api/auth/permissions`.
+    - **Write:** a CSRF-protected self-only endpoint. A user can change only their own preference.
+    - **Unknown or missing value:** "Grouped".
+    - **No audit of this cosmetic preference:** agent proposal, for review.
+  - **Theme:** stays per browser. Moving it into the same store is a possible later step, not in ALV-N027 (scope lock).
+- **Open items closed (2026-11-27, owner):**
+  1. **Patient → Summary sub-tab:** not added in ALV-N027. No finding requires it, and the patient header already shows the key context. The Patient tab therefore opens on Details. Whether to add it is reconsidered after the full walkthrough. Agent recommendation; the owner asked "do we need it, and why", answer pending.
+  2. **Safety marker on the Clinical tab:** dropped, because it would duplicate the patient-header safety strip (`SafetyStrip`, shown to roles holding ViewClinicalDocumentation, with its "Open safety details" link), which is already visible on every workspace tab.
+  3. **Tab counts and balance:** a deferred story, after all current in-hand work is finished.

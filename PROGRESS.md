@@ -3994,3 +3994,10 @@
   - What changed: docs/design/ALV-N027_PRE_IMPLEMENTATION_BRIEF.md (6 slices, 70 register rows + 22 assigned U findings each mapped to one slice and acceptance id); decision-record addendum; UNASSIGNED_FINDINGS statuses for U-041, U-043..U-048, U-051..U-053
   - Verification: register reconciliation script (70 PKG-13/14 rows, all mapped); no code, no test run
   - Notes: awaiting independent brief review; no implementation before approval; U-048 and U-051 recorded as separate stories (ids to be assigned in the plan); not pushed
+
+- [x] ALV-N027 pre-implementation brief revision 2 (answers BRIEFING-R01 BR-1..BR-8) and owner decisions of 2026-11-26/27 (documents only)
+  - Date: 2026-11-27
+  - Session: CC-20261123-q4vn
+  - What changed: brief R2 (8 slices; workspace grouping and per-user tab-layout selector; billing slice D-09/D-10/F-193; frozen specialty catalogue; F-216 preflight model; date-format read path; Word-Word-NN temporary password with 240 h expiry; owner points tagged "ask the owner before rejecting"); decision-record addenda
+  - Verification: every register row and assigned finding mapped (section 4); no code, no test run
+  - Notes: awaiting independent review R02; BR-3 premise corrected (the cited grouping was not an owner ruling); not pushed

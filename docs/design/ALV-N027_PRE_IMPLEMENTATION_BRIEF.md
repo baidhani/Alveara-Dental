@@ -1,378 +1,503 @@
-# ALV-N027 pre-implementation brief (revision 1): messaging, follow-ups, reports, navigation, configuration and onboarding
+# ALV-N027 pre-implementation brief (revision 2): messaging, follow-ups, reports, navigation, configuration, billing presentation and onboarding
 
-**Story:** ALV-N027, plan item 64 (R05 PKG-13 and PKG-14). **Session:** `CC-20261123-q4vn`. **Date:** 2026-11-26.
-**Base:** `c636667` (origin/main `959b457`). ALV-N030, ALV-N030-C01 and ALV-N030-C02 are COMPLETE.
+**Story:** ALV-N027, plan item 64 (R05 PKG-13 and PKG-14). **Session:** `CC-20261123-q4vn`. **Date:** 2026-11-27.
+
+**Base:** `f08fbe6`, plus the uncommitted decision-record addenda, which are committed with this revision. origin/main is `959b457`.
+
+**Prior round:** `.alveara/reviews/ALV-N027/BRIEFING-R01.md` (CHANGES_REQUIRED, BR-1 to BR-8). Section 0 maps each BR item to where it is answered.
 
 **Sources:**
-- Finding survey: `docs/design/ALV-N027_FINDING_SURVEY.md` (`48330fd`), read-only, at `173a4dd`.
-- Owner decision record: `docs/design/ALV-N027_OWNER_DECISION_RECORD.md` (`d459025`), plus its addendum of 2026-11-26.
-- Plan text: `docs/design/MANUAL_E2E_STABILIZATION_PLAN_R05.md`, lines 436-515.
-- Register: the 70 rows of `docs/stabilization/DISPOSITION_REGISTER.json` with `homePackage` PKG-13 (24 rows) or PKG-14 (46 rows). They were reconciled on 2026-11-26: every row appears in section 3.
-- Walkthrough findings: `docs/stabilization/UNASSIGNED_FINDINGS.md`, rows the owner assigned to ALV-N027.
+- `docs/design/ALV-N027_FINDING_SURVEY.md`;
+- `docs/design/ALV-N027_OWNER_DECISION_RECORD.md`, with all of its addenda (2026-11-26 and 2026-11-27);
+- R05 plan lines 436-515;
+- the 70 PKG-13/14 rows of `docs/stabilization/DISPOSITION_REGISTER.json`;
+- `docs/stabilization/UNASSIGNED_FINDINGS.md`;
+- the ALV-N024 owner decision record (F-193).
 
-**Review route:**
-- Focused proof per slice. `fullRegression: DEFERRED_TO_ALV-N028`; not release-certified.
-- Two-stage review only if a slice's change risk independently requires a broad regression (section 8 names the one candidate).
-- No implementation code is written before this brief is independently approved.
+> **Marking rule (owner instruction, 2026-11-27).**
+> - **What is marked:** every point the owner selected, wanted or changed carries the tag **(ask the owner before rejecting)**.
+> - **How the reviewer should treat it:** the reviewer may raise concerns about any tagged point, but must route a rejection or a material change of a tagged point to the owner rather than decide it in the review.
+> - **Untagged points:** these are agent design, open to the reviewer's normal ruling.
 
-## 0. Gates before code
-1. This brief is independently approved.
-2. Each slice starts with its "verify first" items (section 4). A verify step that contradicts this brief stops the slice; the brief is corrected and the change is disclosed before code.
-3. The code of each slice is shown to the owner before its focused test run (standing rule). Runs over 5 minutes need the owner's approval.
-4. The PDF templates are SHA-pinned (ALV-N026). Slice 6 changes printed dates, so it must re-pin them, and it discloses each changed pin.
+## 0. Review answers (BR-1 to BR-8)
+| Item | Answer | Where |
+|---|---|---|
+| BR-1 | D-09, D-10 and the F-193 move are restored, in a dedicated billing-presentation slice. D-10 is included by the owner | Slice 4; section 3 |
+| BR-2 | U-023 goes through one client-controlled content path that handles the **actual content response**. The browser test damages the file between the pre-check and the content request | Slice 1, N27-S1-01 |
+| BR-3 | **Correction of the premise:** the grouping "Clinical, Charting, Plans & Rx, Admin & Billing" is not an owner ruling. It appears in no repository document, and the owner's recorded note D-07 (v6 log line 1197, 2026-11-08) says something different. The owner has now decided a complete grouping, frozen in section 5 with every tab, label, order, address, redirect and role | Section 5; slice 3 |
+| BR-4 | The specialty catalogue is frozen, with stable codes, source, matching, retirement and custom rules | Section 6 |
+| BR-5 | F-216 follows the owner's preflight-and-refuse model: an ordinary unique index, no legacy bypass, and a dev-only cleanup script | Slice 7, section 7 |
+| BR-6 | The date-format read path, storage, permission, refresh and value classes are defined. Baselines and date format are split into **separate slices** (7 and 8); each migration stays independently testable | Slice 8; section 8 |
+| BR-7 | Accepted: the full mocked Playwright UI suite runs once on the final tree (frontend regression), with the owner's approval if it is over 5 minutes, together with the real-browser visual matrix | Section 10 |
+| BR-8 | Every observation row has a fixed ruling. F-158's endpoint is decided in this brief (a new narrow read endpoint), not in a handoff | Slice 6, N27-S6-06; slice 3, N27-S3-08 |
 
-## 1. Scope rulings already made (owner)
-- **In scope:** PKG-13 groups A and B; PKG-14 groups A (residue), B, C, D and E; owner-assigned U findings: U-010, U-013, U-014, U-021, U-023 (**first**), U-024 to U-031, U-034, U-035, U-043, U-044, U-045, U-046, U-047, U-052, U-053.
-- **Out of scope:**
-  - D-04 (prescription workflow unification) and E-01 (tooth drawings): N27-1, both separate stories.
-  - U-033 (server folder browsing): needs its own security design.
-  - U-009, U-012: later design stories.
-  - U-018, U-019, U-041: ALV-N028.
-  - U-032: its own data-source story.
-  - U-048: the staff-profile story.
-  - U-051: the staff MFA recovery story, scheduled after ALV-N027 and before ALV-N028.
-- **Already delivered by ALV-N030 and its companions:** F-016 / PD-04 (in-app staff accounts, forced change, the register endpoint's off switch, Practice Owner, Deployment Administrator). Its only residue here is F-018.
-- **Fixed rules carried in:**
-  - PD-31: providers are Dentist and Hygienist; specialty is a standard coded list plus "Other / custom".
-  - PD-34: "Deactivate / Inactive / Reactivate" in user-facing text only.
-  - PD-37: MM/DD/YYYY (default), YYYY-MM-DD and DD/MM/YYYY; print always uses "14 Mar 1985"; a practice setting.
-  - N27-2 to N27-9 as recorded.
-  - Messages never become clinical documentation (plan acceptance).
+## 1. Gates before code
+1. This brief is independently approved. Tagged points that the reviewer wants changed go to the owner first.
+2. Each slice starts with its "verify first" items. A verify result that contradicts this brief stops the slice; the brief is amended and reviewed before code (BR-8). This includes any need for a new endpoint not named here.
+3. The owner sees each slice's code before its focused run. Runs over 5 minutes need the owner's approval.
+4. Changing a PDF template changes its reviewed SHA pin. Slice 8 discloses each pin change.
 
-## 2. Cross-cutting rules for every slice
-- **Wording, not identifiers:** PD-34 and the other wording changes touch user-facing text only. API codes, audit event names, enum values and database values are unchanged.
-- **Audit:** every new refusal or setting change writes an audit row that holds ids and rule codes only, never a password, temporary password, MFA secret, message body or note text.
-- **Migrations:** forward only; one per slice at most; each names its rollback test and joins `RealMigrationInventory` if it calls the real migrator.
-- **External calls:** none are added. The story is local-only.
-- **Errors:** no empty `catch`. Client fetch failures show a message (U-021 removes one silent catch).
-- **Accessibility:** every new control has an accessible name. Every visual slice is checked in a real browser at 1280 px and 390 px, and at 200 % zoom, in both themes. A pure CSS change cannot be proven by unit tests alone (lesson from ALV-N023).
+## 2. Scope
+- **In scope:**
+  - PKG-13 groups A and B, and PKG-14 groups A (residue) to E;
+  - D-09, D-10 and F-193 (BR-1);
+  - the owner additions: the workspace grouping and the tab-layout selector;
+  - the owner-assigned U findings: U-010, U-013, U-014, U-021, U-023 (**first**, ask the owner before rejecting), U-024 to U-031, U-034, U-035, U-043, U-044, U-045, U-046, U-047, U-052 and U-053.
+- **Out of scope (owner rulings):**
+  - D-04 (prescription merge) and E-01 (tooth drawings), each a later story (N27-1) (ask the owner before rejecting);
+  - U-033 (server folder browsing), which needs its own security design;
+  - U-009 and U-012;
+  - U-018, U-019 and U-041, which go to ALV-N028;
+  - U-032;
+  - U-048, a staff-profile story (ask the owner before rejecting);
+  - U-051, a staff MFA recovery story after ALV-N027 and before ALV-N028 (ask the owner before rejecting);
+  - a Patient → Summary sub-tab, reconsidered after the walkthrough (ask the owner before rejecting);
+  - a safety marker on the Clinical tab, dropped because the header safety strip already shows it (ask the owner before rejecting);
+  - tab counts and balances, a deferred story after all current work (ask the owner before rejecting);
+  - moving the theme preference to the server (scope lock).
+- **Already delivered:** F-016 / PD-04 by ALV-N030 and its companions. The only residue is F-018.
 
-## 3. Finding-to-slice map (every register row and every assigned U finding; each has exactly one slice and one acceptance id)
-Verdict words as in the survey.
-- **Proof** gives the kind of test:
-  - **U**: server unit or integration test;
-  - **C**: client component test (vitest);
-  - **B**: real-browser check (Playwright or a recorded owner walkthrough step);
-  - **W**: walkthrough recheck only (no code change expected).
+## 3. Cross-cutting rules
+- **Wording:** wording changes touch user-facing text only. API codes, audit event names, enum and database values stay unchanged (PD-34) (ask the owner before rejecting).
+- **Audit rows:** they hold ids, rule codes and setting values only, never a password, temporary password, MFA secret, message body or note text.
+- **Migrations:**
+  - forward only, **one per slice, and only where the slice needs it**;
+  - each has a rollback test and joins `RealMigrationInventory` when it calls the real migrator;
+  - new guards start at **51312**.
+- **No external calls** are added. **No empty catch.**
+- **Visual changes:** checked in a real browser at 1280 px and 390 px, at 200 % zoom, in both themes.
 
-| Finding | Verdict | Slice | Acceptance id | Proof |
-|---|---|---|---|---|
-| U-023 | CONFIRMED (owner: first) | 1 | N27-S1-01 | U + C + B |
-| U-043 | CONFIRMED | 1 | N27-S1-02 | U + C |
-| U-053 | CONFIRMED | 1 | N27-S1-03 | U + C |
-| U-047 | CONFIRMED | 1 | N27-S1-04 | U |
-| U-052 | CONFIRMED | 1 | N27-S1-05 | C + B |
-| F-018 | CONFIRMED | 1 | N27-S1-06 | C |
-| F-016 | delivered by ALV-N030 | 1 | N27-S1-07 (register closure note, no code) | none (cites ALV-N030 approval) |
-| F-096, F-176, F-194, D-01 | CONFIRMED / DECISION made | 2 | N27-S2-01 | C + B |
-| F-139, F-167, F-168 | CONFIRMED | 2 | N27-S2-02 | C + B |
-| U-044 | CONFIRMED | 2 | N27-S2-03 | B (contrast measured) |
-| U-028 | CONFIRMED | 2 | N27-S2-04 | B |
-| U-035 | CONFIRMED | 2 | N27-S2-05 | C + B |
-| U-013, U-014 | CONFIRMED | 2 | N27-S2-06 | B |
-| F-075 | CONFIRMED | 2 | N27-S2-07 | C |
-| F-019 | CONFIRMED | 2 | N27-S2-08 | C |
-| F-020 | CONFIRMED | 2 | N27-S2-09 | C |
-| D-02 | DECISION made (N27-8) | 2 | N27-S2-10 | C + B |
-| F-213, F-215 | CONFIRMED | 2 | N27-S2-11 | C + B |
-| F-161 | CONFIRMED | 2 | N27-S2-12 | B (390 px, 200 %) |
-| F-162, F-163 | NOT_REPRODUCED | 2 | N27-S2-13 | B recheck; fixed only if reproduced |
-| F-008, U-045 | CONFIRMED / DECISION made (N27-9) | 3 | N27-S3-01 | C + B |
-| U-046 | CONFIRMED | 3 | N27-S3-02 | C + B |
-| F-034 | DECISION made (N27-6) | 3 | N27-S3-03 | C |
-| F-035 | CONFIRMED | 3 | N27-S3-04 | C |
-| D-05 | DECISION made (N27-8) | 3 | N27-S3-05 | C |
-| F-022, F-031, F-159, O-G1b | ADDRESSED / PARTLY | 3 | N27-S3-06 | C (menu per role, table-driven) + U (System Status API for non-admin) |
-| O-G1a | NOT YET CHECKED | 3 | N27-S3-07 | C |
-| F-158 | CONFIRMED | 3 | N27-S3-08 | U + C |
-| D-07 | DECISION made (N27-8) | 3 | N27-S3-09 | C + B |
-| D-08 | DECISION made (N27-8) | 3 | N27-S3-10 | C |
-| F-083 | CONFIRMED | 3 | N27-S3-11 | C |
-| F-200 | CONFIRMED | 3 | N27-S3-12 | C |
-| F-160 | CONFIRMED | 3 | N27-S3-13 | C |
-| U-034 | owner ruling | 3 | N27-S3-14 | C |
-| U-024 | CONFIRMED | 3 | N27-S3-15 | C |
-| U-029 | CONFIRMED | 3 | N27-S3-16 | U |
-| U-030 | CONFIRMED | 3 | N27-S3-17 | C |
-| U-031 | CONFIRMED | 3 | N27-S3-18 | C |
-| F-134, Q-5bv | CONFIRMED / ANSWERED | 4 | N27-S4-01 | C |
-| F-169 | DECISION made (N27-2) | 4 | N27-S4-02 | U + C |
-| F-140 | CONFIRMED | 4 | N27-S4-03 | C |
-| F-141 | CONFIRMED | 4 | N27-S4-04 | C + B |
-| F-142 | DECISION made (N27-3) | 4 | N27-S4-05 | U + C |
-| Q-5bw | DECISION made (N27-5) | 4 | N27-S4-06 | U (optional subject kept, asserted) |
-| Q-5by | ANSWERED | 4 | N27-S4-07 | U (existing behaviour asserted) |
-| F-143 | CONFIRMED (3 places) | 4 | N27-S4-08 | U |
-| F-132 | CONFIRMED | 4 | N27-S4-09 | U + C |
-| F-135 | CONFIRMED | 4 | N27-S4-10 | U + C |
-| F-136 | CONFIRMED | 4 | N27-S4-11 | U + C |
-| Q-5bo | DECISION made (N27-4) | 4 | N27-S4-12 | U |
-| Q-5bx | ANSWERED | 4 | N27-S4-13 | C (help text) |
-| Q-5br | CONFIRMED | 4 | N27-S4-14 | U |
-| Q-5bt | ANSWERED by code | 4 | N27-S4-15 | W |
-| Q-5bu | ANSWERED (by design) | 4 | N27-S4-16 | none: recorded as answered; a sliding session is a security-posture change outside this story |
-| F-023, F-024 | DECISION made (PD-31) | 5 | N27-S5-01 | U + C |
-| F-025, O-E6a, O-E6b | CONFIRMED | 5 | N27-S5-02 | C |
-| F-026 | DECISION made (N27-7) | 5 | N27-S5-03 | U + C |
-| F-027 | CONFIRMED | 5 | N27-S5-04 | C |
-| F-028 | CONFIRMED | 5 | N27-S5-05 | U |
-| O-E7a, O-E8a, O-E8c, O-E9a, O-E10a | OBSERVATION | 5 | N27-S5-06 | C, or a recorded "no change" ruling per row |
-| O-E8b | OBSERVATION (= Q-5bu) | 5 | N27-S5-07 | none: cross-reference to N27-S4-16 |
-| PD-34 | DECISION made | 5 | N27-S5-08 | C (text sweep) + U (identifiers unchanged) |
-| U-025, U-026 | CONFIRMED | 5 | N27-S5-09 | C |
-| U-027 | owner: presentation only, MRG-1 stands | 5 | N27-S5-10 | C + U (merge result unchanged) |
-| U-021 | CONFIRMED | 5 | N27-S5-11 | C |
-| U-010 | CONFIRMED | 5 | N27-S5-12 | build (warning count) + U |
-| F-216 | CONFIRMED | 6 | N27-S6-01 | U |
-| F-217 | CONFIRMED | 6 | N27-S6-02 | U |
-| F-157 | NOT_REPRODUCED | 6 | N27-S6-03 | W re-measure; budget test only if reproduced |
-| Q-5ce | ANSWERED | 6 | N27-S6-04 | C |
-| case 12.02 | NOT YET CHECKED | 6 | N27-S6-05 | U |
-| PD-37 (PKG-14 E) | DECISION made | 6 | N27-S6-06 | U + C + print test |
-| D-04, E-01 | out of scope (N27-1) | none | N27-X-01 | register note, no code |
+## 4. Finding-to-slice map
+Each finding or plan requirement has exactly one slice and one acceptance id.
+
+**Proof codes:**
+- **U:** a server test.
+- **C:** a client component test.
+- **B:** a real-browser check.
+- **W:** a walkthrough recheck.
+
+| Finding | Slice | Acceptance id | Proof |
+|---|---|---|---|
+| U-023 | 1 | N27-S1-01 | U + C + B |
+| U-043 | 1 | N27-S1-02 | U + C |
+| U-053 | 1 | N27-S1-03 | U + C |
+| U-047 | 1 | N27-S1-04 | U |
+| U-052 | 1 | N27-S1-05 | C + B |
+| F-018 | 1 | N27-S1-06 | C |
+| F-016 | 1 | N27-S1-07 (closure note) | none |
+| F-096, F-176, F-194, D-01 | 2 | N27-S2-01 | C + B |
+| F-139, F-167, F-168 | 2 | N27-S2-02 | C + B |
+| U-044 | 2 | N27-S2-03 | B |
+| U-028 | 2 | N27-S2-04 | B |
+| U-035 | 2 | N27-S2-05 | C + B |
+| U-013, U-014 | 2 | N27-S2-06 | B |
+| F-075 | 2 | N27-S2-07 | C |
+| F-019 | 2 | N27-S2-08 | C |
+| F-020 | 2 | N27-S2-09 | C |
+| D-02 | 2 | N27-S2-10 | C + B |
+| F-213, F-215 | 2 | N27-S2-11 | C + B |
+| F-161 | 2 | N27-S2-12 | B |
+| F-162, F-163 | 2 | N27-S2-13 | B recheck |
+| F-008, U-045 | 3 | N27-S3-01 | C + B |
+| U-046 | 3 | N27-S3-02 | C + U |
+| F-034 | 3 | N27-S3-03 | C |
+| F-035 | 3 | N27-S3-04 | C |
+| D-05 | 3 | N27-S3-05 | C |
+| F-022, F-031, F-159, O-G1b | 3 | N27-S3-06 | C + U |
+| O-G1a | 3 | N27-S3-07 | C |
+| F-158 | 3 | N27-S3-08 | U + C |
+| D-07 + owner grouping | 3 | N27-S3-09 | C (every role × every layout) + B |
+| Tab-layout selector (owner) | 3 | N27-S3-10 | U + C |
+| D-08 | 3 | N27-S3-11 | C |
+| F-083 | 3 | N27-S3-12 | U + C |
+| F-200 | 3 | N27-S3-13 | C |
+| F-160 | 3 | N27-S3-14 | C |
+| U-034 | 3 | N27-S3-15 | C |
+| U-024 | 3 | N27-S3-16 | C |
+| U-029 | 3 | N27-S3-17 | U |
+| U-030 | 3 | N27-S3-18 | C |
+| U-031 | 3 | N27-S3-19 | C |
+| D-09 | 4 | N27-S4-01 | C + B |
+| F-193 residue | 4 | N27-S4-02 | U + C |
+| D-10 | 4 | N27-S4-03 | U + C |
+| F-134, Q-5bv | 5 | N27-S5-01 | C |
+| F-169 | 5 | N27-S5-02 | U + C |
+| F-140 | 5 | N27-S5-03 | C |
+| F-141 | 5 | N27-S5-04 | C + B |
+| F-142 | 5 | N27-S5-05 | U + C |
+| Q-5bw | 5 | N27-S5-06 | U |
+| Q-5by | 5 | N27-S5-07 | U |
+| F-143 | 5 | N27-S5-08 | U |
+| F-132 | 5 | N27-S5-09 | U + C |
+| F-135 | 5 | N27-S5-10 | U + C |
+| F-136 | 5 | N27-S5-11 | U + C |
+| Q-5bo | 5 | N27-S5-12 | U |
+| Q-5bx | 5 | N27-S5-13 | C |
+| Q-5br | 5 | N27-S5-14 | U |
+| Q-5bt | 5 | N27-S5-15 | W |
+| Q-5bu | 5 | N27-S5-16 | none (answered; a sliding session is out of scope) |
+| F-023, F-024 | 6 | N27-S6-01 | U + C |
+| F-025, O-E6a, O-E6b | 6 | N27-S6-02 | C |
+| F-026 | 6 | N27-S6-03 | U + C |
+| F-027 | 6 | N27-S6-04 | C |
+| F-028 | 6 | N27-S6-05 | U |
+| O-E7a, O-E8a, O-E8c, O-E9a, O-E10a | 6 | N27-S6-06 | per-row ruling (section 9) |
+| O-E8b | 6 | N27-S6-07 | none (= Q-5bu) |
+| PD-34 | 6 | N27-S6-08 | C + U |
+| U-025, U-026 | 6 | N27-S6-09 | C |
+| U-027 | 6 | N27-S6-10 | C + U |
+| U-021 | 6 | N27-S6-11 | C |
+| U-010 | 6 | N27-S6-12 | build + U |
+| F-216 | 7 | N27-S7-01 | U (5 owner tests) |
+| F-217 | 7 | N27-S7-02 | U |
+| F-157 | 7 | N27-S7-03 | W |
+| Q-5ce | 7 | N27-S7-04 | C |
+| case 12.02 | 7 | N27-S7-05 | U |
+| PD-37 | 8 | N27-S8-01 | U + C + print |
+| D-04, E-01 | none | N27-X-01 | register note |
 
 **Count check:**
-- All 70 register rows appear above: every F, D, E, Q and O id of PKG-13 and PKG-14. F-016 has a closure note.
-- All 22 assigned U findings appear above.
-- Case 12.02 and PD-37 have their own rows.
+- All 70 register rows are mapped.
+- So are 22 assigned U findings, D-09, D-10, F-193, case 12.02, PD-37 and the two owner additions.
 
-## 4. Slices (one pattern at a time; each is committed as wip, its code is shown before its run, and each ends with a focused run)
+## 5. Patient workspace grouping (BR-3; frozen)
+The grouping, the names and the decision against an extra tab (an eighth tab is considered only after a full walkthrough) are owner decisions (ask the owner before rejecting).
 
-### Slice 1: accounts and safety corrections (U-023 first)
-**Verify first:**
-- `DocumentEntries.tsx:77` and the picture's "Open in a new tab" path.
-- `StartupModeMiddleware` allow-list.
-- `AccountService` disable path and `AccountTargetRules`.
-- `StaffMemberService.GenerateTemporaryPassword`.
-- The MFA page markup.
+### 5.1 Security basis
+Grouping follows **who can see the tab** (owner instruction to group by permission). Default viewers are read from `PermissionMatrix.cs` and `patientWorkspaceTabs.ts`:
+- **The workspace itself:** opening a patient needs ViewPatientRecords, which every role holds except Unassigned.
+- **Hiding is not the control:** a tab hidden from a role is also refused by the server.
+- **Viewers by group:** every group has one set of default viewers, so no role sees a half-empty group.
 
-- **N27-S1-01 (U-023):** a download or open of a document whose file is missing never shows raw JSON.
-  - Every download and open path goes through the existing pre-check that the Open button uses. A 409 `file_missing` shows the existing "file is missing" message in the page.
-  - The server's response stays unchanged, and it is still audited as today.
-  - Tests:
-    - C: plain Download and "Open in a new tab" both pre-check;
-    - U: the 409 body holds no path or exception text;
-    - B: one browser check with a removed file.
-- **N27-S1-02 (U-043):** `GET /api/health` passes `StartupModeMiddleware` in every mode (Setup, InstallationIncomplete, UpgradeRequired, Normal).
-  - It returns the same minimal body as today, with no mode detail and no data.
-  - The client's connection check then reads a running server as reachable. No client special-casing of 503 bodies is added (fix at the source, owner ruling).
-  - Tests:
-    - U: health is 200 in each mode, and every other non-allow-listed `/api` route is still 503;
-    - C: the setup page with a healthy server shows no unavailable banner;
-    - C: with the server unreachable, the banner still shows.
-- **N27-S1-03 (U-053):** no signed-in account may disable itself, whatever its role.
-  - **Server:** the self check moves ahead of the administrator shortcut in `ApplyTargetRulesAsync`. When `actorId == target.Id` and the action is Disable, the server throws `AccountTargetNotAllowedException("self_disable")` for every role. The existing refusal path then refuses with the existing status and code, changes nothing, and writes the existing refusal audit row (actor id, target id, rule code `self_disable`; no other data).
-  - **Other accounts:** another authorized account can still disable it, subject to the existing last-administrator, Deployment Administrator and Practice Owner protections, which are unchanged.
-  - **Client:** on the signed-in account's own row, Disable is disabled with the visible text "You cannot disable your own account." It is associated with the control by `aria-describedby`.
-  - Tests:
-    - U: an administrator, the Deployment Administrator and the Practice Owner each disabling themselves are refused, the account stays enabled, and exactly one audit row holds only ids and the rule;
-    - U: a second administrator disabling the first still succeeds, and the existing owner and last-admin refusals are unchanged;
-    - C: the own-row control is disabled with the explanation, and other rows are unaffected.
-- **N27-S1-04 (U-047):** `GenerateTemporaryPassword` returns four groups of four characters joined by `-`.
-  - The characters come from the 32-character alphabet `23456789ABCDEFGHJKLMNPQRSTUVWXYZ` (no 0/O, 1/I/L), each chosen by `RandomNumberGenerator.GetInt32(32)`. That is 16 × 5 = **80 bits**.
-  - **Disclosure:** the current 16-character, 57-symbol value is about 93 bits. The owner accepted 80 bits explicitly.
-  - Unchanged: the hyphens are part of the password as typed; one-time display, forced change at first sign-in, no logging, and the existing password policy (19 characters ≥ 12).
-  - Tests:
-    - U: the format regex, alphabet membership, 10 000 samples with no repeat and every symbol used;
-    - U: the generated value passes the password policy and signs in once, then the forced change applies;
-    - U: no log line contains it (the existing secret-hygiene test is extended).
-- **N27-S1-05 (U-052):** spacing only on the Multi-factor authentication page: below the amber notice, between the two buttons, and below the success message.
-  - It uses existing spacing tokens, with no change to text, order, routes or calls.
-  - Tests: C, the existing MFA page tests pass unchanged; B, one browser screenshot comparison at 1280 px (the gap is measured, not eyeballed).
-- **N27-S1-06 (F-018):** a "Back to users" link on the User details page.
-- **N27-S1-07 (F-016):** the register row is closed against ALV-N030's approval. No code.
+### 5.2 Grouped layout (default)
+| Order | Top tab | Sub-tabs, in order (address unchanged) | Default viewers |
+|---|---|---|---|
+| 1 | **Patient** | Details (`""`) · Household & guarantor (`household`) · Record history (`history`, label was "History") | all 7 roles |
+| 2 | **Visits & Orders** | Appointments (`appointments`, new, F-083) · Follow-ups (`follow-ups`) · Referrals & labs (`external-cases`) | all except Billing |
+| 3 | **Clinical** | Safety (`safety`) · Clinical notes (`clinical`, label was "Clinical") · Diagnoses (`diagnoses`) · Treatment plan (`treatment-plan`) | Admin, Dentist, Hygienist, Assistant |
+| 4 | **Tooth chart** | Odontogram (`odontogram`) · Periodontal (`periodontal`) | same 4 clinical roles |
+| 5 | **Prescriptions** | Prescriptions (`prescriptions`) · Write a prescription (`prescription-composer`, label was "Prescription composer"; merged later by the D-04 story) | same 4 clinical roles |
+| 6 | **Documents & forms** | Documents (`documents`) · Forms (`forms`) | all 7 roles (clinical documents inside only with ViewClinicalDocumentation, unchanged) |
+| 7 | **Billing** | D-09 billing sub-tabs and Guarantor account (slice 4) | Admin, Dentist, Office Manager, Front Desk, Billing |
 
-**Focused run:** the account, startup-mode, staff-member, MFA-gate, document-download and audit-immutability groups, with their client tests. Expected under 5 minutes, using the measured durations of those groups.
+- **Role view:**
+  - Admin and Dentist see 7 top tabs.
+  - Hygienist and Assistant see 6.
+  - Office Manager and Front Desk see 4: Patient, Visits & Orders, Documents & forms, Billing.
+  - Billing sees 3: Patient, Documents & forms, Billing.
+- **Appointments' permission:** the new Appointments sub-tab requires **ViewSchedule**, the permission the scheduler already uses.
 
-### Slice 2: shared visual foundation (one global change, then page checks)
-**Verify first:**
-- `styles/global.css`, the shared `Button` and `FormField`, and `ConfigEntityPanel`.
-- Count the raw `<button>` and `<input>` uses again (survey: 59 and 81 files).
+### 5.3 Behaviour
+- **Addresses:** every tab keeps its existing `/patients/:id/<path>` address, so links, notices, the safety strip's "Open safety details" and bookmarks work. There are no renamed paths and therefore no redirects, except a top-tab address. Opening a top tab opens its **first visible** sub-tab.
+- **Refresh:** F5 stays on the same sub-tab.
+- **Sub-tab memory:** the last sub-tab used in each group is remembered per patient, in session storage. This is a convenience only, and a missing value falls back to the first visible sub-tab.
+- **Empty groups:** a group with no visible sub-tab is not shown, including under practice-changed permissions.
+- **Style:** the D-02 tab pattern from slice 2, with ARIA `tablist` semantics on both rows.
+- **Prescriptions tab:** its accessible name and hover hint are "Prescriptions".
+- **Visits & Orders hint:** "Appointments, follow-ups, referrals & labs".
 
-- **N27-S2-01:** themed base styles for `input`, `select`, `textarea` and `button` in `global.css`, from tokens, in both themes. Raw controls then match the shared ones without a per-page edit.
-- **N27-S2-02:** notification toggles get spacing and a theme-aware style; the urgent banner colours come from tokens (F-139, F-167, F-168).
-- **N27-S2-03 (U-044):** link colour token; links on the dark background meet WCAG AA 4.5:1, measured in the browser.
-- **N27-S2-04 (U-028):** a styled file input with spacing.
-- **N27-S2-05 (U-035):**
-  - empty status boxes are not rendered;
-  - the export result is a message, not button-styled;
-  - the "Open the existing patient" link uses the link token.
-- **N27-S2-06 (U-013, U-014):** define the missing `alv-dx__field` style; money inputs get a bounded width (U-014 (a)). U-014 (b) is verified in this slice and fixed in the same pattern.
-- **N27-S2-07 (F-075):** one busy pattern: the shared Button `busy` state (disabled with a spinner and an accessible "working" name) and a list-reload indicator.
-- **N27-S2-08 (F-019):** read-only styling for `FormField` (no editable affordance; `aria-readonly`).
-- **N27-S2-09 (F-020):** opening `ConfigEntityPanel`'s add or edit form scrolls it into view and focuses its first field.
-- **N27-S2-10 (D-02):** one tab component pattern with a visible shape and selected state, and `role=tablist` semantics. Adopting it on every page happens in slice 3.
-- **N27-S2-11 (F-213, F-215):** the permission matrix gets a sticky header and caption, and only non-default cells are marked.
-- **N27-S2-12 (F-161):** a collapsible menu below a declared breakpoint; no horizontal page scroll at 390 px or 200 % zoom.
-- **N27-S2-13 (F-162, F-163):** rechecked at real widths and recorded; fixed only if they reproduce.
+### 5.4 Tab-layout selector (owner addition) (ask the owner before rejecting)
+- **Control:** a "Tab layout" dropdown at the right end of the workspace tab bar.
+  - **Grouped:** the default, section 5.2.
+  - **All tabs:** every visible tab at top level, in the 5.2 order, Billing keeping its own sub-tabs.
+  - A dropdown, not a checkbox, because a third layout may come later.
+- **Layouts are data:** one tab list with its permissions, plus a group-and-order table per layout. A future layout is a new table, with no new screens or rules.
+- **Security:** a layout only arranges tabs that the permission filter already allows. A test asserts, for **every default role × every layout**, the exact visible set, and that it equals the permission-filtered set.
+- **Storage:** per **user account** on the server, so it follows the person across shared workstations (ask the owner before rejecting).
+  - **Table:** one forward migration adds `UserPreferences` (`UserAccountId` PK/FK, `WorkspaceTabLayout nvarchar(32) NOT NULL DEFAULT 'Grouped'`, a `CHECK` constraint over the allowed values, and `UpdatedAtUtc`).
+  - **Read:** `GET /api/auth/permissions` gains `workspaceTabLayout`. The value is missing for an older server, and a missing or unknown value means "Grouped".
+  - **Write:** `PUT /api/auth/preferences/workspace-tab-layout`. It is CSRF-protected and authenticated, and it only acts on the caller's own account. The id comes from the session, never from the body, and the value is validated against the allow-list (400 otherwise).
+  - **Allowed while a gate applies?** No: it is not added to either gate's allow-list.
+  - **Audit:** none (a cosmetic preference with no sensitive data); for the reviewer to confirm.
+  - **Concurrency:** last write wins, and it is idempotent.
+- **Theme:** stays per browser (scope lock).
+
+## 6. Specialty catalogue (BR-4; PD-31) (ask the owner before rejecting: the PD-31 rules)
+- **Source:** the ADA National Commission on Recognition of Dental Specialties and Certifying Boards list of recognized dental specialties.
+  - **As of:** 12 specialties since 2020: Dental Anesthesiology recognized 2019; Oral Medicine and Orofacial Pain 2020.
+  - **Plus:** the owner's General Dentistry and Dental Hygiene.
+  - **Check before coding:** the as-of list was compiled from the agent's knowledge. The owner or the reviewer confirms it against ada.org before slice 6 starts, and any difference is a brief amendment, never a coding-time change.
+- **Catalogue version 1** (code: label). Codes are fixed strings, never derived from labels.
+
+| Code | Display label |
+|---|---|
+| `GEN` | General Dentistry |
+| `HYG` | Dental Hygiene |
+| `ANES` | Dental Anesthesiology |
+| `DPH` | Dental Public Health |
+| `ENDO` | Endodontics |
+| `OMFP` | Oral and Maxillofacial Pathology |
+| `OMFR` | Oral and Maxillofacial Radiology |
+| `OMFS` | Oral and Maxillofacial Surgery |
+| `OMED` | Oral Medicine |
+| `OFP` | Orofacial Pain |
+| `ORTH` | Orthodontics and Dentofacial Orthopedics |
+| `PED` | Pediatric Dentistry |
+| `PERIO` | Periodontics |
+| `PROS` | Prosthodontics |
+| `CUSTOM` | Other / custom specialty (requires text) |
+
+- **Storage:** the catalogue lives in code, as one versioned constant with a test that pins the exact table above. Providers store `SpecialtyCode` (`nvarchar(16)`) and `SpecialtyCustomText` (`nvarchar(100)`, required if and only if the code is `CUSTOM`, enforced by a `CHECK` constraint).
+- **Legacy matching (migration):**
+  - **Normalization:** trim, collapse internal whitespace, compare case-insensitively.
+  - **Matches:** against each label and this frozen alias list: "General dentist" and "General" → GEN; "Hygiene" and "Hygienist" → HYG; "Oral surgery" and "Oral surgeon" → OMFS; "Orthodontics" → ORTH; "Pediatric", "Paediatric dentistry" and "Pedodontics" → PED; "Endodontist" → ENDO; "Periodontist" → PERIO; "Prosthodontist" → PROS.
+  - **Anything else:** becomes `CUSTOM` with the original text.
+  - **Report:** the migration reports counts per code.
+- **Retire or rename:** a code is never deleted or reused.
+  - A renamed specialty changes the label only.
+  - A retired code stays valid in storage, shows as "<label> (retired)", and is no longer offered for selection.
+  - Either change needs a new catalogue version through a reviewed brief.
+- **Custom text:** trimmed, 2 to 100 characters.
+  - Text equal (normalized) to a standard label or alias is stored as that standard code.
+  - It is displayed as "Custom: <text>".
+- **Provider eligibility:** only Dentist and Hygienist accounts may be providers (server 400 with a field error).
+  - Existing providers of other roles are **not** removed. They are listed in the migration report and shown "Needs review" in configuration, so that no schedule breaks silently.
+
+## 7. F-216 baseline uniqueness (BR-5; the owner's model) (ask the owner before rejecting)
+- **Key:** `(NameKey, PeriodFrom, PeriodTo)`.
+  - `NameKey` is a persisted computed column `UPPER(LTRIM(RTRIM(Name)))`. Baselines have no other filters (`SetBaselineInput` is name, from and to). The time zone is the practice's and is not part of the key.
+  - Adding the column is an `ALTER TABLE`, which the existing `TR_ReportBaselines_Guard` (UPDATE/DELETE) does not block. This is verified first.
+- **Preflight (upgrade):** before any schema change, the upgrade preflight runs a read-only query for duplicate keys.
+  - If there are any, the upgrade stops with the stable code `report_baseline_duplicates`.
+  - It lists up to 20 groups (key values and baseline ids) plus the total count.
+  - It changes nothing.
+- **Backstop (migration):** inside its transaction, the migration repeats the check. On duplicates it executes `THROW 51312, 'Duplicate report baselines exist; run the duplicate report.', 1`, so it rolls back with no partial schema change. Otherwise it adds `NameKey` and the ordinary unique index `UX_ReportBaselines_NameKey_Period`.
+- **No bypass:** no legacy column and no exception path. Nothing is deleted, hidden, renamed or retired automatically.
+- **Service:** before inserting, it checks in a transaction (`READCOMMITTEDLOCK`). A unique-index violation (SQL 2601/2627) from a race or direct SQL is translated to 409 `baseline_exists` with the readable message "A baseline with this name and period already exists." The existing Idempotency-Key replay still returns the original.
+- **Dev-only cleanup script** (`scripts/dev/ReportBaselineDuplicates.ps1`):
+  - **Default:** report-only.
+  - **Deleting:** requires `-Delete` **and** `-ConfirmDatabase <name>` matching the connected database. It refuses any database whose name does not start with `Alvera` and prints a backup reminder.
+  - **Disclosed:** the table is append-only, so deleting must disable `TR_ReportBaselines_Guard` inside one transaction, delete the duplicate metrics and baselines (keeping the oldest per key), and re-enable the trigger. If anything fails, it rolls back.
+  - **Never run automatically.** The agent never runs it with `-Delete` on any database; **AlveraDev is reviewed and cleaned only by the owner.**
+- **Tests (the owner's five):**
+  1. a clean database upgrades;
+  2. a database with duplicates refuses, with no schema change and no data loss (row counts and schema compared before and after);
+  3. the diagnostic names the duplicate keys and ids;
+  4. after the explicit cleanup, the upgrade succeeds;
+  5. concurrent requests and a direct-SQL insert of a duplicate are refused by the database.
+
+## 8. Date-format architecture (BR-6; PD-37) (ask the owner before rejecting: the options, default and print form)
+- **Values:** `MDY` → MM/DD/YYYY (**default**), `YMD` → YYYY-MM-DD, `DMY` → DD/MM/YYYY. A practice setting, never a guess from the browser locale.
+- **Storage:** a new column `PracticeSettings.DateFormat` (`nvarchar(8) NOT NULL DEFAULT 'MDY'`, with a `CHECK` constraint).
+  - The migration's column default backfills the singleton row.
+  - First-run setup needs no change, because a new row gets the default.
+- **Write:** the existing practice-settings update, under **ManagePracticeConfiguration** (unchanged). It is audited as `PracticeDateFormatChanged`, holding the old and new value only.
+- **Read path (reviewer recommendation adopted):**
+  - `GET /api/auth/permissions` gains `practiceDateFormat`, beside `practiceTimeZoneId`, so every signed-in client receives it with no per-page call.
+  - The server is the authority. A missing or unknown value means MDY.
+  - `AuthContext` exposes it. The shared formatter reads it from context, and it refreshes whenever the identity call reloads: sign-in, focus refresh, or after the settings page saves.
+- **Value classes:**
+  - **Date-only** (birth dates, due dates and similar `DateOnly` values): format only, never a time-zone conversion (PKG-04 rule).
+  - **Instants:** converted to the practice zone, then the date part is formatted with the setting and the time part with the existing time format.
+  - **Times and durations:** unchanged.
+- **Conversion:** the 21 direct client callers are converted. A guard test fails on any new direct date formatting (`toLocaleDateString`, `toLocaleString` or `Intl.DateTimeFormat` for dates) in `src/` outside the formatter module.
+- **Print:** always the unambiguous form "14 Mar 1985", whatever the setting. Templates expected to change: `prescription/p2`, `receipt/v4`, `statement/v4`, `treatment-plan-copy/v2`, `clinical-record-copy/v1`.
+  - Each changes as a **new template version** (p3, v5, v5, v3, v2). Old versions are kept for reprint fidelity, following the ALV-N026 versioning rule. Each new SHA pin is disclosed.
+  - `financial-legacy/v1` and `selftest/v1` are unchanged unless verify-first finds a date in them.
+
+## 9. Observation rulings (BR-8)
+**Source of the row descriptions:** the survey's one-line summary (v6 log lines 130-140), in that order. Slice 6 checks each row's raw text first. If the raw text describes something else, the slice stops and the brief is amended (BR-8: the agent does not choose scope while coding).
+
+| Row | Ruling | Proof |
+|---|---|---|
+| O-E7a (three practice names shown in different places) | **Correction:** every surface reads the one practice name from `PracticeSettings.Name` | C |
+| O-E8a (help text that stays after it is no longer relevant) | **Correction:** the help text is shown only while its condition applies | C |
+| O-E8c (CDT wording) | **Correction:** "CDT code" wording made consistent across the procedure catalogue | C |
+| O-E9a (registration requirements unclear) | **Correction:** the required fields are marked and listed at the top of Register patient | C |
+| O-E10a (fee-history time) | **Accepted as designed:** fee history shows the practice-zone time of the change, as stated. Verified in slice 6 and recorded | verification note |
+| O-E8b | Same as Q-5bu, answered; out of scope | none |
+
+## 10. Slices (each committed as wip; the code is shown before the run; the estimate is stated before each focused run)
+
+### Slice 1: accounts and safety (U-023 first) (migration: temporary-password expiry)
+- **N27-S1-01, U-023 (BR-2) (ask the owner before rejecting: "never raw JSON"):** every document download and open goes through one client function. It handles the **actual content response**:
+  1. **New tab:** for an open in a new tab, a blank same-origin tab is opened synchronously, so the popup is allowed.
+  2. **Fetch:** the content is fetched through the authenticated client.
+  3. **Success:** a successful response becomes an object URL, which is downloaded or loaded into that tab.
+  4. **Failure:** on `file_missing`, `file_corrupt` or another approved storage error, the tab is closed and the in-app message is shown.
+  5. **Never shown:** a raw API body, a storage path or an exception text.
+  - **Unchanged:** the server's JSON stays for API callers.
+  - **B test:** the file is removed **after** the metadata and pre-check step and **before** the content request, which proves the real failure path.
+- **N27-S1-02, U-043 (ask the owner before rejecting: fix at the source):** `GET /api/health` passes `StartupModeMiddleware` in every mode, with its existing constant body.
+  - **U tests:** health is 200 in Setup, InstallationIncomplete, UpgradeRequired and Normal; every other non-allow-listed `/api` route is still 503.
+  - **C tests:** no banner on the setup page with a healthy server; the banner still shows when the server is unreachable.
+- **N27-S1-03, U-053 (ask the owner before rejecting):** no signed-in account may disable itself, whatever its role.
+  - **Server:** the self check runs before the administrator shortcut in `ApplyTargetRulesAsync`. The refusal is the existing `self_disable` rule, with the existing status and code, and the existing refusal audit row (ids and rule only).
+  - **Others unaffected:** other authorized accounts can still disable it, under the existing last-admin, Deployment Administrator and Practice Owner rules.
+  - **Client:** the account's own Disable control is disabled, with the visible text "You cannot disable your own account." connected by `aria-describedby`.
+  - **U tests:** an administrator, the Deployment Administrator and the Practice Owner are each refused, the account stays enabled, and there is one audit row; a second administrator can still disable the first; the existing refusals are unchanged.
+  - **C test:** the own row is disabled with the explanation.
+- **N27-S1-04, U-047 (ask the owner before rejecting; replaces revision 1's 4x4 design, which the owner rejected):** the temporary password is **Word-Word-NN**: two capitalised words from a frozen list, then two digits, joined by hyphens, e.g. `Maple-River-42`. The owner's goals are as short as possible, memorable, and easy to read and write over the phone.
+  - **Word list:** `TemporaryPasswordWords` (a versioned resource) of **1,024** common English words. Each is 4 to 6 letters, lowercase in the file, US spelling. There are no homophones, no offensive or medical terms, no confusable pairs, and no word that is a prefix of another.
+    - The list is produced as the slice's **first commit and shown to the owner before any test**.
+    - A test pins its size and its rules.
+  - **Generation:** `RandomNumberGenerator` picks each word and digit.
+  - **Strength:** 1,024² × 100 is about **26.6 bits**, lower than today's value. This is the owner's explicit choice, with these mitigations:
+    - the existing lockout after 5 failed attempts for 15 minutes;
+    - a forced change at first sign-in;
+    - one-time display;
+    - the new 10-day expiry.
+  - **Length:** 12 to 16 characters, so the existing 12-character minimum is met.
+  - **Case:** sign-in compares exactly, as for any password. The value is displayed exactly as it must be typed.
+  - **Expiry (ask the owner before rejecting): 240 hours (10 days).**
+    - **Storage:** one migration adds `UserAccounts.TemporaryPasswordExpiresAtUtc` (nullable). It is set whenever a temporary password is issued (staff creation, "Issue password reset") and cleared when the password is changed.
+    - **Sign-in after expiry:** refused with the code `temporary_password_expired` and the message "This temporary password has expired. Ask an administrator to issue a new one." It is audited and counts as a failed attempt.
+    - **Not affected:** Deployment Administrator console recovery keeps its own token rules.
+  - **Unchanged:** one-time display, forced change, and no logging of the value.
+  - **U tests:**
+    - format and word-list membership;
+    - sampling statistics (every word and digit reachable);
+    - the policy accepts every generated value;
+    - first sign-in then forced change;
+    - expiry at 240 h ±1 s using the test clock;
+    - a reissue resets the expiry;
+    - no log line contains the value.
+- **N27-S1-05, U-052 (ask the owner before rejecting: spacing only):** spacing below the amber notice, between the two buttons and below the success message, using existing tokens.
+  - **Not changed:** text, order, routes and calls.
+  - **Proof:** the existing MFA tests pass unchanged, and the gaps are measured in a browser.
+- **N27-S1-06, F-018:** "Back to users" on User details.
+- **N27-S1-07, F-016:** register closure note citing ALV-N030's approval.
+
+### Slice 2: shared visual foundation
+N27-S2-01 to S2-13 are as in revision 1:
+- global themed `input`, `select`, `textarea` and `button`;
+- notification toggles and banner tokens;
+- link contrast to WCAG AA, measured (U-044);
+- file input (U-028);
+- empty boxes and message styling (U-035);
+- `alv-dx__field` and bounded money inputs (U-013, U-014);
+- the busy pattern (F-075);
+- read-only fields (F-019);
+- form scroll and focus (F-020);
+- the tab pattern (D-02), used by section 5;
+- the permission-matrix header (F-213, F-215);
+- the narrow-width menu (F-161);
+- the recheck of F-162 and F-163, fixed only if they reproduce.
 
 **Proof:**
-- C: the shared component tests.
-- B: one Playwright visual pass of about 10 named pages at 1280 px and 390 px in both themes, with axe and no new violations.
-- The page list is fixed in the slice's first commit.
+- C tests.
+- The real-browser matrix: about 10 named pages, fixed in the first commit, in both themes, at 1280 px, 390 px and 200 % zoom, with contrast values and axe.
+- **BR-7:** the full mocked Playwright UI suite **once on the final tree** (section 12).
 
-**Focused run:** client vitest plus that Playwright pass. Its time is estimated before the run; if over 5 minutes, the owner is asked.
+### Slice 3: navigation, dashboard and workspace structure (migration: `UserPreferences`)
+- **N27-S3-01, F-008 and U-045:** a real dashboard replaces the ALV-N001 placeholder.
+  - **Widgets** (by permission, N27-9) (ask the owner before rejecting): today's schedule, my follow-ups due, unread messages, alerts, and the administrators' setup notices.
+  - **Test:** no widget calls an endpoint its viewer lacks, asserted per role.
+- **N27-S3-02, U-046 (ask the owner before rejecting: no second ownership mechanism):** an "Add Practice Owner" button opens the existing owner-creation form and posts to the **existing** ALV-N030-C01 endpoint.
+  - **C test:** the existing client call is used.
+  - **U proof:** the existing owner-creation tests are rerun unchanged.
+- **N27-S3-03, F-034:** the patient bar is hidden on administration, report and registration routes (N27-6).
+- **N27-S3-04, F-035:** Register patient shows no previously selected patient.
+- **N27-S3-05, D-05:** the side menu is grouped.
+  - **Proposed groups:** Daily work (Calendar, Visit board, Schedule, Work queue, My follow-ups, Messages, Notifications); Patients (Find, Register, Duplicates, Import a patient, Export patient data); Reports; Practice setup (Practice configuration, Procedures & fees, Recall settings, Outside parties); Administration (Security administration, Permission matrix, Audit log, System status, Backup, Data import).
+  - **Owner approval needed:** the groups are shown to the owner in the first commit before tests. Entries still obey permissions.
+- **N27-S3-06, F-022, F-031, F-159 and O-G1b:** a table-driven menu-per-role test against the matrix (chain row 1.07), plus a server check that a non-administrator cannot read the System Status administrator sections.
+- **N27-S3-07, O-G1a:** no user-facing message names a permission code.
+- **N27-S3-08, F-158 (decided here, BR-8):** no existing provider list is open to report viewers. The only list is `GET /api/config/providers`, under ManagePracticeConfiguration, and the appointment endpoints have no provider list.
+  - **New endpoint:** `GET /api/reports/providers` with `[RequireAnyPermission(ViewOperationalReports, ViewClinicalReports, ViewFinancialReports)]`, returning `id`, `displayName` and `isActive` only.
+  - **U tests:** each report permission gives 200; a role without one gets 403; the body has exactly those three fields.
+  - **C test:** the filter loads.
+- **N27-S3-09, D-07 and the owner grouping:** section 5.2 and 5.3 exactly.
+  - **C tests:** the visible tab table for **every default role × both layouts**; a group with nothing visible disappears; every existing address opens the right sub-tab; F5 holds the sub-tab.
+  - **Existing specs:** `shell.spec.ts` and the specs that click tab names get selector or text updates only, each listed.
+- **N27-S3-10, the tab-layout selector:** section 5.4.
+  - **U tests:** own-account only; validation; a missing value means Grouped; the migration rollback.
+  - **C tests:** the dropdown switches layout, the choice persists through the server, and an older server means Grouped.
+- **N27-S3-11, D-08:** create forms open from "Add …" buttons.
+- **N27-S3-12, F-083:** the Appointments sub-tab.
+  - **New endpoint:** `GET /api/patients/{id}/appointments` under **ViewSchedule**. It lists the patient's appointments, paged, newest upcoming first, with the same fields as the existing appointment list.
+  - **Rebook link:** opens the scheduler pre-filled with the patient.
+  - **Test:** a role without ViewSchedule gets 403.
+- **N27-S3-13, F-200:** "Go to …" links. **N27-S3-14, F-160:** "Not found" with no Retry.
+- **N27-S3-15, U-034 (ask the owner before rejecting):**
+  - the Clinical record copy moves to Clinical → Clinical notes;
+  - Export patient file and Download readable record move to a labelled "Patient file and exports" section in Patient → Details.
+- **N27-S3-16, U-024:** MRN only, no internal id.
+- **N27-S3-17, U-029:** audit rows show resolved names (ALV-N025 rule), with the id only as a fallback.
+- **N27-S3-18, U-030:** the manager's matrix shows only their editable part as editable.
+- **N27-S3-19, U-031:** the badge names its case.
 
-### Slice 3: navigation, dashboard, menus and workspace structure
-**Verify first:**
-- `DashboardPage.tsx`, `PatientHeader.tsx` and `moduleRegistry.ts`.
-- The approved owner-creation call (ALV-N030-C01 / U-046 single owner-creation call).
-- `ReportsHubPage.tsx:59` and `ConfigurationController.cs:250`.
+### Slice 4: billing presentation (BR-1) (no migration)
+- **N27-S4-01, D-09:** Billing gets sub-tabs. These are arranged from the existing `BillingPanel` components without changing behaviour:
+  1. **Account:** balance, responsibility panel, aging, payment, apply and adjustment forms, and the account history (ledger) with its correction forms.
+  2. **Procedures to bill:** `BillableProcedures`.
+  3. **Statements & receipts:** `BillingDocuments`.
+  4. **Timeline:** `BillingTimeline`.
+  5. **Guarantor account:** see N27-S4-03.
+  - **Permissions:** the existing ones (`canWrite` = ManageBilling, `canPay` = CollectPayments) are unchanged, on the same components.
+  - **Addresses:** sub-tab addresses are under `billing/…`; the plain `billing` opens Account.
+- **N27-S4-02, F-193 residue (ask the owner before rejecting: the ALV-N024 ruling):** `PaymentMethodsSettings` leaves every patient's Billing tab.
+  - **Where it goes:** a **"Billing settings"** page in the Practice setup menu group.
+  - **Permission:** still **ManageBilling** (the permission that edits it today). The server endpoints are unchanged, so no role gains or loses access.
+  - **C test:** it is absent from the patient Billing tab and present on the page.
+  - **U test:** the existing payment-method permission tests are unchanged.
+- **N27-S4-03, D-10 (ask the owner before rejecting: included in ALV-N027):** a **read-only** Guarantor account sub-tab.
+  - **Content:** built on the existing `GuarantorSummaryView` (guarantor, currency, total owed, and each dependent account with its balance), plus links to each dependent patient's Billing.
+  - **When it shows:** when the patient is a guarantor or has one. For a dependent, it shows the guarantor's summary.
+  - **Permission:** **ViewBilling**.
+  - **Least-privilege rule:** a dependent account appears only as name, account and balance. It never shows clinical data and never links outside Billing. The existing server rules for the summary are verified first and reused.
+  - **No write actions.**
+  - **U test:** a role without ViewBilling gets 403.
+  - **C tests:** the guarantor case, the dependent case, and no guarantor (the sub-tab is hidden).
 
-- **N27-S3-01 (F-008, U-045):** a real dashboard replaces the ALV-N001 placeholder and its subtitle.
-  - Widgets, each shown only with its permission (N27-9): today's schedule, my follow-ups due, unread messages, alerts, and for administrators the Practice Owner / setup notices.
-  - No widget makes a call its viewer is not allowed to make. The test asserts that per role.
-- **N27-S3-02 (U-046):** the Practice Owner notice has a button "Add Practice Owner".
-  - It opens the existing owner-creation form and submits through the **already approved owner-creation endpoint** (ALV-N030-C01). No new endpoint, no new permission, no second ownership mechanism.
-  - Tests: C, the button calls the existing client function; U, an existing owner-creation test is re-run unchanged as proof that nothing new exists server-side.
-- **N27-S3-03 (F-034):** the patient bar is hidden on administration, report and registration routes, by a route-context flag.
-- **N27-S3-04 (F-035):** Register patient never shows a previously selected patient.
-- **N27-S3-05 (D-05):** a grouped menu from `moduleRegistry` groups. The groups are proposed in the slice's first commit and shown to the owner before tests. Menu entries still obey permissions.
-- **N27-S3-06 (F-022, F-031, F-159, O-G1b):** a table-driven menu-per-role test against the permission matrix (chain row 1.07), plus a server check that a non-administrator cannot read System Status administrator sections.
-- **N27-S3-07 (O-G1a):** no user-facing message names an internal permission code. Find, reword and test.
-- **N27-S3-08 (F-158):** the Schedule report loads providers for any role allowed to view that report.
-  - Through the existing scheduling provider list, if verify-first shows it exposes only display data under a report or scheduling permission. Otherwise through a new read-only endpoint, permission-gated, that returns ids and display names only.
-  - Tests: U, permitted 200 and unpermitted 403; C, the filter.
-- **N27-S3-09 (D-07):** workspace tabs grouped (Diagnoses and Treatment plan under Clinical), using the slice 2 tab pattern. Existing tab URLs keep working or redirect.
-- **N27-S3-10 (D-08):** create forms open from an "Add …" button rather than being shown blank.
-- **N27-S3-11 (F-083):** a workspace Appointments tab (the patient's appointments, with a rebook link to the scheduler).
-- **N27-S3-12 (F-200):** "Go to …" links where a tab tells the user to use another tab.
-- **N27-S3-13 (F-160):** a not-found id shows "Not found" with no Retry.
-- **N27-S3-14 (U-034):**
-  - the Clinical record copy moves to the Clinical tab;
-  - Export patient file and Download readable record move to a labelled "Patient file and exports" section in Details.
-- **N27-S3-15 (U-024):** the import success panel shows the MRN and not the internal Patient ID.
-- **N27-S3-16 (U-029):** audit rows show a resolved name (the ALV-N025 naming rule) instead of "EntityType guid", with the id only as a fallback.
-- **N27-S3-17 (U-030):** the manager's matrix view shows only the part they can change as editable and labels the rest read-only.
-- **N27-S3-18 (U-031):** the badge names its case.
+### Slice 5: messaging, notifications and follow-ups
+N27-S5-01 to S5-16 are as revision 1's slice 4 (F-134 to Q-5bu), unchanged. The owner rulings N27-2 to N27-5 are tagged (ask the owner before rejecting).
+- **F-136:** the timeline reads the existing `RecallPlanChanged` audit rows (field names only), with no migration. If verify-first finds them unreadable in the timeline's permission scope, the slice stops for a brief amendment.
 
-**Existing specs affected:** `shell.spec.ts` (dashboard text) and specs that click renamed tabs. Their updates are selector or text only, each listed.
+### Slice 6: practice configuration, wording and merge presentation (migration: provider specialty)
+- **N27-S6-01:** section 6 (PD-31).
+- **N27-S6-02 to S6-05:** as revision 1 (F-025, F-026 (N27-7, ask the owner before rejecting), F-027, F-028).
+- **N27-S6-06:** section 9.
+- **N27-S6-07:** O-E8b.
+- **N27-S6-08, PD-34:** "Deactivate", "Inactive" and "Reactivate" in user-facing text (ask the owner before rejecting). A U test pins the identifiers as unchanged.
+- **N27-S6-09, U-025 and U-026.**
+- **N27-S6-10, U-027:** presentation only; MRG-1 stands (ask the owner before rejecting). A U test asserts the merge request and result are identical for the same choices.
+- **N27-S6-11, U-021:** a visible header-load failure.
+- **N27-S6-12, U-010:** an explicit null check plus a U test.
 
-**Focused run:** client tests, the touched server tests, and the affected Playwright specs. The estimate is stated first.
+### Slice 7: reports and measurement (migration: baseline uniqueness)
+- **N27-S7-01:** section 7.
+- **N27-S7-02, F-217:** "Your baseline period must end before the period you are comparing it to."
+- **N27-S7-03, F-157:** a re-measure in the walkthrough. A budget test is added only if it reproduces.
+- **N27-S7-04, Q-5ce:** "notes at least 7 days old", plus an explained "Not available".
+- **N27-S7-05, case 12.02:** a reconciliation test over a fixed seeded period.
 
-### Slice 4: messaging, notifications and follow-ups (PKG-13 A)
-**Verify first:**
-- `NotificationBell.tsx` and `NotificationsPage.tsx`.
-- `MessageService.cs` and `MessagesPage.tsx`.
-- `ImportIntakeService.cs:137`, `ExportHistoryService.cs:40` and `AuthController.cs:307`.
-- `FollowUpsPanel.tsx`, `PatientRecallCard.tsx` and `RecallAdminService.cs`.
-- `FollowUpService.WorkQueue.cs:80` and `ExternalCaseService.cs:103,127`.
+### Slice 8: date-format setting (migration: `PracticeSettings.DateFormat`)
+- **N27-S8-01:** section 8.
+- **U tests:** the setting's validation, permission and audit; the identity call carries the value; the migration backfill and rollback.
+- **C tests:** the formatter for every format × each value class; the guard test; refresh after save.
+- **Print test:** each new template version renders "14 Mar 1985", and the old versions still reprint byte-identically.
 
-- **N27-S4-01 (F-134, Q-5bv):** after the page's own actions, the bell and the banner refresh at once, through a shared refresh signal. Polling stays at 60 s.
-- **N27-S4-02 (F-169, N27-2):** a Show hidden view and Unhide, reversible and audited (ids only), plus a confirmation on Clear history. Nothing is deleted.
-- **N27-S4-03 (F-140):** Reply pre-fills To with the original sender. There is no Reply all (survey recommendation, unchanged).
-- **N27-S4-04 (F-141):** the thread reads as a conversation:
-  - own messages are aligned on one side;
-  - each message shows its sender and time;
-  - plain text only. It stays a message, never clinical documentation.
-- **N27-S4-05 (F-142, N27-3):** Sent rows name the recipients (up to 3, then "+k") and who has read the message. The data comes from the existing read records.
-- **N27-S4-06 (Q-5bw, N27-5):** the subject stays optional; a test asserts it.
-- **N27-S4-07 (Q-5by):** the existing behaviour (one `MessageReceived` notice per recipient) is asserted.
-- **N27-S4-08 (F-143):** all three places use the shared actor-name rule (`ClinicalNames.ResolveAsync`: display name, else username). "Unknown staff member" appears only for a missing account.
-- **N27-S4-09 (F-132):** system-created follow-up tasks appear under Closed and All, or carry an explanation. The exact filter is identified in verify-first.
-- **N27-S4-10 (F-135):** removing the opt-out clears the stored reason, on the server and in the client.
-- **N27-S4-11 (F-136):** recall-plan changes show in the Follow-ups timeline.
-  - They are read from the existing `RecallPlanChanged` audit rows (field names only, no values), so there is **no migration**.
-  - If verify-first shows that the audit rows cannot be read safely in the timeline's permission scope, the slice stops and the brief is corrected.
-- **N27-S4-12 (Q-5bo, N27-4):** completing a task marks its own due notice read, in the same transaction. It is idempotent: a repeated completion changes nothing.
-- **N27-S4-13 (Q-5bx):** help text: "one reminder per task and due time".
-- **N27-S4-14 (Q-5br):** the lab-case "Edited" history names the changed fields, never their values.
-- **N27-S4-15 (Q-5bt):** recheck in the walkthrough.
-- **N27-S4-16 (Q-5bu):** recorded as answered.
-
-**Focused run:** notification, message, follow-up, recall and external-case groups, plus client tests. Real-backend specs (notifications, follow-ups, work-queue, external-cases) only within the 5-minute rule, otherwise with the owner's approval.
-
-### Slice 5: practice configuration, wording and merge presentation
-**Verify first:**
-- The provider and staff-profile model.
-- `AvailabilityTab.tsx`, `SchedulingPreviewTab.tsx`, `ProcedureCatalogPage` and `ProcedureCatalogService.cs:133`.
-- Every user-facing "Inactivate", by grep.
-- The merge review page.
-- `UnscheduledTreatmentJobs.cs:121`.
-
-- **N27-S5-01 (F-023, F-024, PD-31):**
-  - **Who may be a provider:** only staff whose account role is Dentist or Hygienist can be marked provider. The server enforces this (400 with a field error); the client offers it only for those roles.
-  - **Specialty:** a searchable standard list. Choosing a value stores a stable code; "Other" requires free text and is labelled "Custom".
-  - **Migration:** one forward migration adds `SpecialtyCode` and `SpecialtyCustomText`. Existing free-text values map to a code only on an exact case-insensitive name match, otherwise to Custom, and the count of each is reported. Rollback test included.
-  - **Existing providers:** existing provider flags on other roles are **not** removed by the migration. They are listed in the migration report and shown as "needs review" in configuration (no silent change to scheduling). This is an assumption; see section 9.
-- **N27-S5-02 (F-025, O-E6a, O-E6b):** the window row error clears on change, revert and save; Save is disabled for an invalid row.
-- **N27-S5-03 (F-026, N27-7):** the Scheduling preview shows blocked time from the existing blocked-time data. Read-only, no new write path.
-- **N27-S5-04 (F-027):** "Add a procedure" moves to the top.
-- **N27-S5-05 (F-028):** the duplicate-code message uses the code system's display name.
-- **N27-S5-06 (O-E7a, O-E8a, O-E8c, O-E9a, O-E10a):** each is fixed where cheap, or recorded with a reason in the evidence. Nothing is left silent.
-- **N27-S5-07 (O-E8b):** cross-reference to Q-5bu.
-- **N27-S5-08 (PD-34):** a sweep of user-facing text: "Inactivate" becomes "Deactivate" on buttons and messages, "Inactive" is the status label, and "Reactivate" is the reverse action.
-  - A U test asserts that the API codes, audit event names and enum values are byte-identical.
-  - A C test asserts the visible words.
-- **N27-S5-09 (U-025, U-026):**
-  - the duplicate-pair actions say where a merge happens;
-  - the swap control's label and help text match what it does;
-  - the different-person checkbox is out of the red warning.
-- **N27-S5-10 (U-027):** one field table with a radio per record, presentation only. The U test asserts the merge request sent and the result are identical to today's for the same choices (MRG-1).
-- **N27-S5-11 (U-021):** the practice-header fetch failure shows "The practice header could not be loaded" on the preview. No silent catch.
-- **N27-S5-12 (U-010):** CS8604 is resolved by an explicit null check with defined behaviour (a task without a source key is not the same episode), plus a U test.
-
-**Focused run:** configuration, provider, procedure-catalogue, merge, recall-job and migration groups, plus client tests.
-
-### Slice 6: reports, measurement and the date-format setting
-**Verify first:**
-- `MeasurementBaselineService.cs:23-89` and `MeasurementComparisonService.cs:22`.
-- `MetricDefinitions.cs:29-45`.
-- The 21 client files that format dates directly.
-- The Typst templates and their pins.
-
-- **N27-S6-01 (F-216):** a second baseline with the same name, period and filters returns 409 with a readable message.
-  - Enforced in a transaction with a re-check, plus a filtered unique index in one forward migration.
-  - Existing duplicates are kept (append-only reporting history) and counted in the migration report. The index is filtered or keyed so that they do not fail it. **The verify step decides how, and it is disclosed.**
-- **N27-S6-02 (F-217):** the overlap message reads "Your baseline period must end before the period you are comparing it to."
-- **N27-S6-03 (F-157):** re-measured once in the walkthrough. A latency budget test is added only if it reproduces.
-- **N27-S6-04 (Q-5ce):** the metric says "notes at least 7 days old", and "Not available" explains why.
-- **N27-S6-05 (case 12.02):** a reconciliation test: report totals equal the sum of the transactions that produced them, for a fixed seeded period.
-- **N27-S6-06 (PD-37):**
-  - **Setting:** a practice setting `DateFormat` (MM/DD/YYYY default, YYYY-MM-DD, DD/MM/YYYY), stored by one migration with a default row. It is changed only with practice-configuration permission and audited (old and new value; not sensitive).
-  - **Screens:** every screen formats dates through the one shared formatter. The 21 direct callers are converted, and a guard test fails on any new direct `toLocaleDateString` / `toLocaleString` / `Intl.DateTimeFormat` date use in `src/` outside the formatter.
-  - **Print:** every printed material uses the unambiguous form "14 Mar 1985", whatever the setting. The affected Typst templates are changed and **re-pinned**, with each pin change disclosed.
-  - **Date-only values** keep the PKG-04 correctness rules (no time-zone shift).
-
-**Focused run:** measurement, reports, formatter, setting, PDF-template pin and time-culture guard groups, plus client tests.
-
-## 5. Permissions and audit summary
-- **New permissions:** none. F-158 uses an existing report or scheduling permission (decided in verify-first and disclosed).
+## 11. Permissions, audit and endpoints summary
+- **New permissions:** none.
+- **New endpoints:**
+  - `GET /api/reports/providers` (any report permission);
+  - `GET /api/patients/{id}/appointments` (ViewSchedule);
+  - `PUT /api/auth/preferences/workspace-tab-layout` (self only).
+- **Changed responses:** `GET /api/auth/permissions` gains `workspaceTabLayout` and `practiceDateFormat` (additive).
 - **Audit:**
-  - **Reused:** the account-target refusal row (U-053, rule `self_disable`), extended to administrators.
-  - **New:** notification unhidden (F-169), date-format changed (PD-37).
-  - **Unchanged:** the recall-plan audit, now read by the timeline. Everything else.
+  - **Reused:** account-target refusal (`self_disable`), extended to every role.
+  - **New:** `TemporaryPasswordExpired` sign-in refusal; notification unhidden (F-169); `PracticeDateFormatChanged`.
+  - **None:** the tab-layout preference.
+- **Migrations:** one each in slices 1 (temporary-password expiry), 3 (`UserPreferences`), 6 (provider specialty), 7 (baseline uniqueness) and 8 (date format). Slices 2, 4 and 5 have none.
 
-## 6. Schema (forward migrations only)
-| Slice | Migration | Rollback test |
-|---|---|---|
-| 5 | Provider specialty code plus custom text (PD-31) | yes, added to `RealMigrationInventory` if it uses the real migrator |
-| 6 | Baseline uniqueness (F-216) | yes |
-| 6 | Practice date-format setting (PD-37) | yes |
+## 12. Tests and review route
+- **Focused proof:** every acceptance id has the tests named above, with a failure path where one exists. The focused runs are estimated first. The owner approves any run over 5 minutes, any chain run and any broad run.
+- **Frontend breadth (BR-7):** after slice 8, on the final tree, one run of the **complete mocked Playwright UI suite**, plus the real-browser visual matrix.
+  - This is frontend regression only.
+  - If it is estimated over 5 minutes, the owner approves it first. It runs **once**, never per slice.
+- **Backend breadth:** the broad backend regression stays deferred to ALV-N028. Not release-certified.
+- **Owner walkthrough:** one at the end, on a throwaway database (never AlveraDev), with a step-by-step guide.
+- **Review:** a single review after slice 8, unless the reviewer asks for staged review.
 
-No other slice changes the schema. F-169 uses the existing hidden flag. If verify-first finds it missing, the slice stops and the brief is corrected.
+## 13. Open questions
+1. Specialty as-of list: confirm it against ada.org (section 6).
+2. Tab-layout preference without audit: confirm (section 5.4).
+3. The D-05 menu groups: the owner approves them in slice 3's first commit (proposal in N27-S3-05).
 
-## 7. Tests: shape and limits
-- Every acceptance id has at least one test named in section 4, plus a failure path where one exists: a refusal, an unreachable server, an invalid input, or a duplicate.
-- Each slice's focused run is estimated before it starts. Runs of 5 minutes or less proceed; anything longer, or any chain or broad run, needs the owner's approval.
-- No slice runs a broad regression unless section 8 is triggered.
-- **Walkthrough:** one owner walkthrough at the end of the story covers the B and W items not proven by Playwright. It gets a step-by-step guide on a throwaway database. AlveraDev is never used.
-
-## 8. Change risk and the review route
-- **Default:** focused proof per slice; a single review after slice 6; broad regression deferred to ALV-N028.
-- **One candidate for an independently required broader run:** slice 2's global base styles touch every page.
-  - **Mitigation:** the declared visual page pass.
-  - **The reviewer decides** whether that is enough, or whether slice 2 needs the full Playwright UI suite. If it does, it is run once on the final tree with the owner's approval, never per slice.
-
-## 9. Open questions for the reviewer and owner
-1. **D-09 and D-10** (billing sub-tabs, the guarantor account view) are named in the R05 PKG-14 group C text but are **not** register rows for PKG-14.
-   - **Recommendation:** out of ALV-N027, recorded as a later billing-presentation item unless the owner assigns them.
-2. **PD-31 existing providers** of other roles: listed for review rather than removed (N27-S5-01).
-   - **Recommendation:** keep this, because removing them could silently break existing schedules.
-3. **F-158 endpoint choice:** decided in verify-first, with the existing endpoint preferred.
-
-## 10. Assumptions (logged; 4 of the 5 allowed)
-1. U-043: health passing in every mode exposes no data, because its body is a constant status.
-2. U-053: "disable" means the Disable action only. Self role change and self session revoke are unchanged (the owner ruled on disable).
-3. U-047: hyphens are typed as part of the password. Stripping them would lower the effective entropy only if users omitted them, and they are shown grouped.
-4. F-136: the audit rows are a sufficient source for the timeline; this is verified first and stops the slice if not.
+## 14. Assumptions (logged; 5 of 5)
+1. The health body is constant, so passing it in every mode exposes nothing (U-043).
+2. "Disable" means the Disable action only; a self role change and self session revoke are unchanged (U-053).
+3. Adding the computed column and index does not trip the append-only UPDATE/DELETE guard (verified first, F-216).
+4. `GuarantorSummaryView`'s existing server rules are least-privilege as described (verified first, D-10).
+5. The old print-template versions stay in place for reprints (ALV-N026 versioning).
