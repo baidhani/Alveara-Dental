@@ -66,3 +66,13 @@
   padding-left: var(--space-5, 1.5rem);
   margin: var(--space-2) 0 0;
 }
+
+/* ALV-N027 (U-052): spacing only, existing tokens. A gap below each notice (so the amber notice no longer touches "How it works" and the green success
+   message no longer touches Continue), and between two buttons that sit side by side ("Set up an authenticator app" and "Sign out"). */
+.alv-mfa-page > .alv-login__banner {
+  margin-bottom: var(--space-4);
+}
+
+.alv-mfa-page > .alv-button + .alv-button {
+  margin-left: var(--space-3);
+}

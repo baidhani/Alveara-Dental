@@ -116,7 +116,7 @@ export function MfaSettingsPage({ standalone = false }: { standalone?: boolean }
   }
 
   return (
-    <div className="alv-login">
+    <div className="alv-login alv-mfa-page">
       <PageHeader
         title="Multi-factor authentication"
         description="Add or replace the authenticator app used to sign in. No network access is required to use it."

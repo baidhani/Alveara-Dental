@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { PageHeader } from "../components/PageHeader";
+import { SafeLink } from "../components/SafeLink";
 import { LoadingState, ErrorState } from "../components/StatePatterns";
 import { PermissionDenied } from "../components/PermissionDenied";
 import { FormField } from "../components/FormField";
@@ -155,7 +156,8 @@ export function AdminUserDetailPage() {
 
   return (
     <>
-      <PageHeader title="User details" />
+      {/* ALV-N027 (F-018): a way back to the list in every state (loaded, not found, refused) */}
+      <PageHeader title="User details" actions={<SafeLink to="/admin/users" className="alv-workspace__link">Back to users</SafeLink>} />
 
       {state.kind === "loading" && <LoadingState label="Loading user…" />}
       {state.kind === "permission-denied" && <PermissionDenied requiredPermission="ManageUsers" />}

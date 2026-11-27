@@ -91,4 +91,15 @@ describe("AdminUserDetailPage", () => {
     expect(disable).toHaveAccessibleDescription("You cannot disable your own account.");
     vi.unstubAllGlobals();
   });
+
+  it("ALV-N027 (F-018): offers Back to users, also when the user is not found", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockImplementation((url: string) => {
+      if (String(url).includes("/api/auth/permissions")) return Promise.resolve(jsonResponse(signedInSession({ role: "Admin", permissions: ["ManageUsers"] })));
+      return Promise.resolve(jsonResponse([]));
+    }));
+    renderPage();
+    expect(await screen.findByText("User not found")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back to users" })).toHaveAttribute("href", "/admin/users");
+    vi.unstubAllGlobals();
+  });
 });
