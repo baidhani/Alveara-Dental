@@ -4015,3 +4015,10 @@
   - What changed: N27-S3-05 adds collapsible groups (option A, remembered per browser keyed by user, current group always open) with client tests; decision-record entry
   - Verification: owner chose A and per browser in chat; no code, no test run
   - Notes: awaiting review R03; not pushed
+
+- [x] ALV-N027 brief review decisions recorded (BRIEFING-R01, R02, R03; R03 APPROVED; documents only)
+  - Date: 2026-11-27
+  - Session: CC-20261123-q4vn
+  - What changed: the three independent briefing review files committed; R03 approves revision 3 and authorizes implementation slice by slice under eight controls
+  - Verification: BRIEFING-R03.md "Decision: APPROVED"; no code, no test run
+  - Notes: implementation waits for the owner's Go; U-023 slice first; not pushed
