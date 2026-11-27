@@ -220,6 +220,12 @@ public class StartupModeTests : IAsyncLifetime
             Assert.Contains("client-shell", await html.Content.ReadAsStringAsync());
         }
 
+        // ALV-N027 (U-043): liveness answers in every mode with its constant body, so the client shows no "server unavailable" banner on the setup screens
+        var health = await client.GetAsync("/api/health");
+        Assert.Equal((HttpStatusCode.OK, "{\"status\":\"ok\"}"), (health.StatusCode, await health.Content.ReadAsStringAsync()));
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, (await client.PostAsync("/api/health", null)).StatusCode);   // only the GET is let through
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, (await client.GetAsync("/api/health-extra")).StatusCode);   // exact path, not a prefix
+
         var status = await client.GetAsync("/api/setup/status");
         Assert.Equal("no-store", status.Headers.CacheControl?.ToString());
         var expected = error switch
@@ -254,6 +260,8 @@ public class StartupModeTests : IAsyncLifetime
         var status = await client.GetAsync("/api/setup/status");
         Assert.Equal((HttpStatusCode.OK, "{\"mode\":\"normal\",\"setupAvailable\":false}"), (status.StatusCode, await status.Content.ReadAsStringAsync()));
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/patients")).StatusCode);   // ordinary behaviour: sign-in required, not 503
+        var health = await client.GetAsync("/api/health");                                                  // ALV-N027 (U-043): unchanged in Normal mode
+        Assert.Equal((HttpStatusCode.OK, "{\"status\":\"ok\"}"), (health.StatusCode, await health.Content.ReadAsStringAsync()));
     }
 
     // ---------- S20: the controlled restart, in a real process ----------

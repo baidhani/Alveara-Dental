@@ -2,7 +2,8 @@ namespace Alveara.Api.Architecture.Startup;
 
 /// <summary>
 /// ALV-N030 (brief 16.2, 16.2a): in every mode but <see cref="StartupMode.Normal"/>, an <c>/api</c> route answers 503 with only <c>{ error }</c>, except
-/// <c>GET /api/setup/status</c> (all modes) and, in <see cref="StartupMode.Setup"/>, <c>POST /api/setup/deployment-administrator</c> and
+/// <c>GET /api/setup/status</c> and <c>GET /api/health</c> (all modes; ALV-N027 U-043: health is process liveness with a constant body and no database
+/// access, so the client's "local server unavailable" banner stays truthful on the setup screens) and, in <see cref="StartupMode.Setup"/>, <c>POST /api/setup/deployment-administrator</c> and
 /// <c>GET /api/auth/csrf-token</c>. Everything outside <c>/api</c> (the client files and the single-page-app fallback) passes in every mode, so the browser
 /// can always load the app and show the right screen.
 /// </summary>
@@ -23,6 +24,7 @@ public sealed class StartupModeMiddleware(RequestDelegate next, StartupModeState
     private bool Allowed(HttpRequest request)
     {
         if (HttpMethods.IsGet(request.Method) && request.Path.Equals("/api/setup/status", StringComparison.OrdinalIgnoreCase)) return true;
+        if (HttpMethods.IsGet(request.Method) && request.Path.Equals("/api/health", StringComparison.OrdinalIgnoreCase)) return true;   // ALV-N027 (U-043)
         if (state.Mode != StartupMode.Setup) return false;
         return (HttpMethods.IsPost(request.Method) && request.Path.Equals("/api/setup/deployment-administrator", StringComparison.OrdinalIgnoreCase))
             || (HttpMethods.IsGet(request.Method) && request.Path.Equals("/api/auth/csrf-token", StringComparison.OrdinalIgnoreCase));
