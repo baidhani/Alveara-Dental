@@ -4001,3 +4001,10 @@
   - What changed: brief R2 (8 slices; workspace grouping and per-user tab-layout selector; billing slice D-09/D-10/F-193; frozen specialty catalogue; F-216 preflight model; date-format read path; Word-Word-NN temporary password with 240 h expiry; owner points tagged "ask the owner before rejecting"); decision-record addenda
   - Verification: every register row and assigned finding mapped (section 4); no code, no test run
   - Notes: awaiting independent review R02; BR-3 premise corrected (the cited grouping was not an owner ruling); not pushed
+
+- [x] ALV-N027 pre-implementation brief revision 3 (answers BRIEFING-R02 BR2-1..BR2-4 and the U-047 owner note; documents only)
+  - Date: 2026-11-27
+  - Session: CC-20261123-q4vn
+  - What changed: brief R3 (ALV-N026 fidelity rule replaces byte-identical reprint; frozen D-05 menu; cleanup script limited to AlveraDev and disposable patterns; guarantor view name/MRN/balance; U-047 risk accepted by owner, deterministic RNG test; open questions closed); decision-record addendum 3
+  - Verification: section 0a maps every R02 item; no code, no test run
+  - Notes: awaiting review R03; not pushed

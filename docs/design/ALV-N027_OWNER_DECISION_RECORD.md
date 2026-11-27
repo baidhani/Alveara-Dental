@@ -136,3 +136,12 @@ The staff-profile story (U-048) and the setup-wizard story are later design stor
   1. **Patient → Summary sub-tab:** not added in ALV-N027. No finding requires it, and the patient header already shows the key context. The Patient tab therefore opens on Details. Whether to add it is reconsidered after the full walkthrough. Agent recommendation; the owner asked "do we need it, and why", answer pending.
   2. **Safety marker on the Clinical tab:** dropped, because it would duplicate the patient-header safety strip (`SafetyStrip`, shown to roles holding ViewClinicalDocumentation, with its "Open safety details" link), which is already visible on every workspace tab.
   3. **Tab counts and balance:** a deferred story, after all current in-hand work is finished.
+
+## Addendum 2026-11-27 (3): answers to BRIEFING-R02 (owner)
+- **U-047, the owner note routed by the reviewer:** the format stays **Word-Word-NN with random digits** (option A). The owner **explicitly accepts the documented ~26.6-bit risk**, including that the lockout does not protect against offline guessing of a stolen hash.
+  - **Day-of-birth variant:** the owner first proposed making the digits the day of birth. The agent advised against it: staff accounts hold no date of birth, it would be guessable and weaker, and it would put personal data in a credential. The owner then chose A.
+- **D-05 side menu (frozen):** the agent's proposal, with two owner changes:
+  - **Find a patient** stands alone, as the most-used item;
+  - **Reports** must sit in a group. The agent placed it in Daily work.
+
+  Full table in brief revision 3, N27-S3-05.

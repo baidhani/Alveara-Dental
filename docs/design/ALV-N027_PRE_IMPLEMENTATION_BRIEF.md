@@ -1,10 +1,12 @@
-# ALV-N027 pre-implementation brief (revision 2): messaging, follow-ups, reports, navigation, configuration, billing presentation and onboarding
+# ALV-N027 pre-implementation brief (revision 3): messaging, follow-ups, reports, navigation, configuration, billing presentation and onboarding
 
 **Story:** ALV-N027, plan item 64 (R05 PKG-13 and PKG-14). **Session:** `CC-20261123-q4vn`. **Date:** 2026-11-27.
 
 **Base:** `f08fbe6`, plus the uncommitted decision-record addenda, which are committed with this revision. origin/main is `959b457`.
 
-**Prior round:** `.alveara/reviews/ALV-N027/BRIEFING-R01.md` (CHANGES_REQUIRED, BR-1 to BR-8). Section 0 maps each BR item to where it is answered.
+**Prior rounds:**
+- `.alveara/reviews/ALV-N027/BRIEFING-R01.md` (CHANGES_REQUIRED, BR-1 to BR-8), answered by revision 2.
+- `.alveara/reviews/ALV-N027/BRIEFING-R02.md` (CHANGES_REQUIRED, BR2-1 to BR2-4 and the U-047 owner note), answered by **revision 3**. Revision 3 changes only those points (section 0a).
 
 **Sources:**
 - `docs/design/ALV-N027_FINDING_SURVEY.md`;
@@ -30,6 +32,16 @@
 | BR-6 | The date-format read path, storage, permission, refresh and value classes are defined. Baselines and date format are split into **separate slices** (7 and 8); each migration stays independently testable | Slice 8; section 8 |
 | BR-7 | Accepted: the full mocked Playwright UI suite runs once on the final tree (frontend regression), with the owner's approval if it is over 5 minutes, together with the real-browser visual matrix | Section 10 |
 | BR-8 | Every observation row has a fixed ruling. F-158's endpoint is decided in this brief (a new narrow read endpoint), not in a handoff | Slice 6, N27-S6-06; slice 3, N27-S3-08 |
+
+## 0a. Revision 3 answers (BRIEFING-R02)
+| Item | Answer | Where |
+|---|---|---|
+| BR2-1 | The byte-identical reprint requirement is removed and replaced by the ALV-N026 fidelity rule (`docs/design/ALV-N026_PDF_OUTPUT_FIDELITY_REQUIREMENT_DECISION.md`) | Slice 8, print test |
+| BR2-2 | The D-05 menu groups are frozen with the owner's changes: Find a patient stands alone, and Reports goes into a group. The tab-layout preference has no audit; question closed | N27-S3-05; section 5.4; section 13 |
+| BR2-3 | The cleanup script's delete path accepts only `AlveraDev` or the documented disposable patterns | Section 7 |
+| BR2-4 | The guarantor view shows name, **MRN** and balance, never an internal id | N27-S4-03 |
+| U-047 owner note | The owner keeps Word-Word-NN with random digits and **explicitly accepts the documented ~26.6-bit risk** (2026-11-27). A day-of-birth variant was considered and declined. The probabilistic test is replaced by an injectable random source | N27-S1-04 |
+| Specialty source | Recorded with source and as-of date; the open question is closed (accepted at R02) | Section 6 |
 
 ## 1. Gates before code
 1. This brief is independently approved. Tagged points that the reviewer wants changed go to the owner first.
@@ -208,7 +220,7 @@ Grouping follows **who can see the tab** (owner instruction to group by permissi
   - **Read:** `GET /api/auth/permissions` gains `workspaceTabLayout`. The value is missing for an older server, and a missing or unknown value means "Grouped".
   - **Write:** `PUT /api/auth/preferences/workspace-tab-layout`. It is CSRF-protected and authenticated, and it only acts on the caller's own account. The id comes from the session, never from the body, and the value is validated against the allow-list (400 otherwise).
   - **Allowed while a gate applies?** No: it is not added to either gate's allow-list.
-  - **Audit:** none (a cosmetic preference with no sensitive data); for the reviewer to confirm.
+  - **Audit:** none. It is a self-only cosmetic preference with no patient, clinical, financial or security-policy data (accepted at BRIEFING-R02).
   - **Concurrency:** last write wins, and it is idempotent.
 - **Theme:** stays per browser (scope lock).
 
@@ -216,7 +228,7 @@ Grouping follows **who can see the tab** (owner instruction to group by permissi
 - **Source:** the ADA National Commission on Recognition of Dental Specialties and Certifying Boards list of recognized dental specialties.
   - **As of:** 12 specialties since 2020: Dental Anesthesiology recognized 2019; Oral Medicine and Orofacial Pain 2020.
   - **Plus:** the owner's General Dentistry and Dental Hygiene.
-  - **Check before coding:** the as-of list was compiled from the agent's knowledge. The owner or the reviewer confirms it against ada.org before slice 6 starts, and any difference is a brief amendment, never a coding-time change.
+  - **Source recorded:** the National Commission on Recognition of Dental Specialties and Certifying Boards (ADA), recognized dental specialties, published on ada.org ("Recognized Dental Specialties"; the reviewer confirmed the list at R02). The list is as accepted at BRIEFING-R02 (2026-11-27). Any later change to the catalogue is a new catalogue version through a reviewed brief, never a coding-time edit.
 - **Catalogue version 1** (code: label). Codes are fixed strings, never derived from labels.
 
 | Code | Display label |
@@ -266,7 +278,12 @@ Grouping follows **who can see the tab** (owner instruction to group by permissi
 - **Service:** before inserting, it checks in a transaction (`READCOMMITTEDLOCK`). A unique-index violation (SQL 2601/2627) from a race or direct SQL is translated to 409 `baseline_exists` with the readable message "A baseline with this name and period already exists." The existing Idempotency-Key replay still returns the original.
 - **Dev-only cleanup script** (`scripts/dev/ReportBaselineDuplicates.ps1`):
   - **Default:** report-only.
-  - **Deleting:** requires `-Delete` **and** `-ConfirmDatabase <name>` matching the connected database. It refuses any database whose name does not start with `Alvera` and prints a backup reminder.
+  - **Deleting:** requires `-Delete` **and** `-ConfirmDatabase <name>` matching the connected database. It refuses the delete path unless the database name is **exactly** `AlveraDev`, or matches one of the documented disposable patterns:
+    - `^AlveraTest_[0-9a-f]{32}$`: the per-test databases;
+    - `^AlveraManual[A-Za-z0-9]+$`: throwaway walkthrough databases such as `AlveraManualN030`.
+
+    Any other name, including any future production name, is refused. It prints a backup reminder before deleting.
+  - **Trigger safety:** the guard trigger is re-enabled on every exit path (`try/finally`, inside the transaction), and the script verifies afterwards that it is enabled.
   - **Disclosed:** the table is append-only, so deleting must disable `TR_ReportBaselines_Guard` inside one transaction, delete the duplicate metrics and baselines (keeping the oldest per key), and re-enable the trigger. If anything fails, it rolls back.
   - **Never run automatically.** The agent never runs it with `-Delete` on any database; **AlveraDev is reviewed and cleaned only by the owner.**
 - **Tests (the owner's five):**
@@ -332,7 +349,7 @@ Grouping follows **who can see the tab** (owner instruction to group by permissi
     - The list is produced as the slice's **first commit and shown to the owner before any test**.
     - A test pins its size and its rules.
   - **Generation:** `RandomNumberGenerator` picks each word and digit.
-  - **Strength:** 1,024² × 100 is about **26.6 bits**, lower than today's value. This is the owner's explicit choice, with these mitigations:
+  - **Strength:** 1,024² × 100 is about **26.6 bits**, lower than today's value. **The owner explicitly accepts this documented risk (2026-11-27, BRIEFING-R02 owner note)**, including that the lockout does not protect against offline guessing of a stolen hash. The digits are random; a day-of-birth variant was considered and declined (ask the owner before rejecting). Mitigations:
     - the existing lockout after 5 failed attempts for 15 minutes;
     - a forced change at first sign-in;
     - one-time display;
@@ -346,7 +363,7 @@ Grouping follows **who can see the tab** (owner instruction to group by permissi
   - **Unchanged:** one-time display, forced change, and no logging of the value.
   - **U tests:**
     - format and word-list membership;
-    - sampling statistics (every word and digit reachable);
+    - deterministic mapping: an injectable random source (a fake in tests) proves that index n selects word n and digit d (no probabilistic sampling test);
     - the policy accepts every generated value;
     - first sign-in then forced change;
     - expiry at 240 h ±1 s using the test clock;
@@ -389,8 +406,22 @@ N27-S2-01 to S2-13 are as in revision 1:
 - **N27-S3-03, F-034:** the patient bar is hidden on administration, report and registration routes (N27-6).
 - **N27-S3-04, F-035:** Register patient shows no previously selected patient.
 - **N27-S3-05, D-05:** the side menu is grouped.
-  - **Proposed groups:** Daily work (Calendar, Visit board, Schedule, Work queue, My follow-ups, Messages, Notifications); Patients (Find, Register, Duplicates, Import a patient, Export patient data); Reports; Practice setup (Practice configuration, Procedures & fees, Recall settings, Outside parties); Administration (Security administration, Permission matrix, Audit log, System status, Backup, Data import).
-  - **Owner approval needed:** the groups are shown to the owner in the first commit before tests. Entries still obey permissions.
+  - **Frozen menu (owner-approved 2026-11-27) (ask the owner before rejecting).** In this order; group headings in capitals:
+    1. Dashboard (stand-alone).
+    2. **Find a patient** (stand-alone; today labelled "Patients"; the owner's choice as the most-used item).
+    3. **PATIENTS:** Register patient · Duplicate patients · Import a patient · Export patient data.
+    4. **SCHEDULE:** Calendar · Visit board · Schedule.
+    5. **DAILY WORK:** Work queue · My follow-ups · Referrals & labs · Messages · Reports.
+    6. **PRACTICE SETUP:** Practice configuration · Procedures & fees · Billing settings (new, F-193) · Patient registration settings · Form templates · Recall settings · Outside parties · Document settings.
+    7. **ADMINISTRATION:** Security administration · Permission matrix · Audit log · Notification history · Data import · Document storage · Backup & recovery · System status.
+    8. **MY ACCOUNT:** Multi-factor authentication.
+
+    Notes:
+    - Reports joins Daily work (the owner required Reports to be inside a group; the agent placed it in Daily work).
+    - Component Showcase stays development-build only.
+    - Every entry keeps its existing permission rule.
+    - A group with no visible entry is not shown.
+    - This table is the source for the table-driven per-role menu test.
 - **N27-S3-06, F-022, F-031, F-159 and O-G1b:** a table-driven menu-per-role test against the matrix (chain row 1.07), plus a server check that a non-administrator cannot read the System Status administrator sections.
 - **N27-S3-07, O-G1a:** no user-facing message names a permission code.
 - **N27-S3-08, F-158 (decided here, BR-8):** no existing provider list is open to report viewers. The only list is `GET /api/config/providers`, under ManagePracticeConfiguration, and the appointment endpoints have no provider list.
@@ -435,7 +466,7 @@ N27-S2-01 to S2-13 are as in revision 1:
   - **Content:** built on the existing `GuarantorSummaryView` (guarantor, currency, total owed, and each dependent account with its balance), plus links to each dependent patient's Billing.
   - **When it shows:** when the patient is a guarantor or has one. For a dependent, it shows the guarantor's summary.
   - **Permission:** **ViewBilling**.
-  - **Least-privilege rule:** a dependent account appears only as name, account and balance. It never shows clinical data and never links outside Billing. The existing server rules for the summary are verified first and reused.
+  - **Least-privilege rule:** a dependent appears only as **name, MRN and balance**. No database GUID or internal patient id is rendered as text; the internal id is used only in link routes, as the application already does. It never shows clinical data and never links outside Billing. The existing server rules for the summary are verified first and reused.
   - **No write actions.**
   - **U test:** a role without ViewBilling gets 403.
   - **C tests:** the guarantor case, the dependent case, and no guarantor (the sub-tab is hidden).
@@ -466,7 +497,12 @@ N27-S5-01 to S5-16 are as revision 1's slice 4 (F-134 to Q-5bu), unchanged. The 
 - **N27-S8-01:** section 8.
 - **U tests:** the setting's validation, permission and audit; the identity call carries the value; the migration backfill and rollback.
 - **C tests:** the formatter for every format × each value class; the guard test; refresh after save.
-- **Print test:** each new template version renders "14 Mar 1985", and the old versions still reprint byte-identically.
+- **Print test:** each new template version renders "14 Mar 1985", and old documents follow the ALV-N026 fidelity rule (`ALV-N026_PDF_OUTPUT_FIDELITY_REQUIREMENT_DECISION.md`):
+  - the recorded historical template version is retained and used;
+  - historically accurate values are reconstructed from controlled immutable or versioned source records;
+  - the tests assert the required values, calculations, dates, warnings and rendered text and layout;
+  - when historical source data cannot be reconstructed and verified, the output is refused with `integrity_mismatch` (or the applicable explicit failure);
+  - **no PDF byte comparison and no prior-hash match**: a byte-only difference in a regenerated old PDF is not a failure.
 
 ## 11. Permissions, audit and endpoints summary
 - **New permissions:** none.
@@ -491,9 +527,7 @@ N27-S5-01 to S5-16 are as revision 1's slice 4 (F-134 to Q-5bu), unchanged. The 
 - **Review:** a single review after slice 8, unless the reviewer asks for staged review.
 
 ## 13. Open questions
-1. Specialty as-of list: confirm it against ada.org (section 6).
-2. Tab-layout preference without audit: confirm (section 5.4).
-3. The D-05 menu groups: the owner approves them in slice 3's first commit (proposal in N27-S3-05).
+None. The specialty source is recorded (section 6), the tab-layout audit is closed (section 5.4), and the D-05 menu is frozen (N27-S3-05).
 
 ## 14. Assumptions (logged; 5 of 5)
 1. The health body is constant, so passing it in every mode exposes nothing (U-043).
