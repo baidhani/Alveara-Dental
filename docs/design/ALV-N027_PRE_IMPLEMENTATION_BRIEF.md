@@ -37,7 +37,7 @@
 | Item | Answer | Where |
 |---|---|---|
 | BR2-1 | The byte-identical reprint requirement is removed and replaced by the ALV-N026 fidelity rule (`docs/design/ALV-N026_PDF_OUTPUT_FIDELITY_REQUIREMENT_DECISION.md`) | Slice 8, print test |
-| BR2-2 | The D-05 menu groups are frozen with the owner's changes: Find a patient stands alone, and Reports goes into a group. The tab-layout preference has no audit; question closed | N27-S3-05; section 5.4; section 13 |
+| BR2-2 | The D-05 menu groups are frozen with the owner's changes: Patients stands alone, the patient group is "Patient management", and Reports goes into a group. The tab-layout preference has no audit; question closed | N27-S3-05; section 5.4; section 13 |
 | BR2-3 | The cleanup script's delete path accepts only `AlveraDev` or the documented disposable patterns | Section 7 |
 | BR2-4 | The guarantor view shows name, **MRN** and balance, never an internal id | N27-S4-03 |
 | U-047 owner note | The owner keeps Word-Word-NN with random digits and **explicitly accepts the documented ~26.6-bit risk** (2026-11-27). A day-of-birth variant was considered and declined. The probabilistic test is replaced by an injectable random source | N27-S1-04 |
@@ -408,8 +408,8 @@ N27-S2-01 to S2-13 are as in revision 1:
 - **N27-S3-05, D-05:** the side menu is grouped.
   - **Frozen menu (owner-approved 2026-11-27) (ask the owner before rejecting).** In this order; group headings in capitals:
     1. Dashboard (stand-alone).
-    2. **Find a patient** (stand-alone; today labelled "Patients"; the owner's choice as the most-used item).
-    3. **PATIENTS:** Register patient · Duplicate patients · Import a patient · Export patient data.
+    2. **Patients** (stand-alone; the existing label kept, owner 2026-11-27; the most-used item).
+    3. **PATIENT MANAGEMENT:** Register patient · Duplicate patients · Import a patient · Export patient data.
     4. **SCHEDULE:** Calendar · Visit board · Schedule.
     5. **DAILY WORK:** Work queue · My follow-ups · Referrals & labs · Messages · Reports.
     6. **PRACTICE SETUP:** Practice configuration · Procedures & fees · Billing settings (new, F-193) · Patient registration settings · Form templates · Recall settings · Outside parties · Document settings.
