@@ -298,7 +298,7 @@ test("ROLES: the dentist and hygienist can chart; the assistant can only read; f
     expect((await api(page, "get", `/api/patients/${ids.bo}/periodontal/charts`)).status, `${role} read`).toBe(403);
     expect((await saveViaApi(page, `${role}-1`, [site("31", "B", 2, 0, false)], "bo")).status, `${role} save`).toBe(403);
     await page.goto(`/patients/${ids.bo}`);
-    await expect(page.getByRole("link", { name: "Periodontal" })).toHaveCount(0);
+    await expect(page.getByRole("tab", { name: "Periodontal" })).toHaveCount(0);
   }
   const anon = await admin.context().browser()!.newContext();
   const anonPage = await anon.newPage();

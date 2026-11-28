@@ -385,7 +385,7 @@ test("ROLES: the hygienist charts; the assistant only reads; front desk and bill
     expect((await api(page, "get", `${P("bo")}/session`)).status, `${role} read`).toBe(403);
     expect((await api(page, "post", `${P("bo")}/sessions`)).status, `${role} start`).toBe(403);
     await page.goto(`/patients/${ids.bo}`);
-    await expect(page.getByRole("link", { name: "Periodontal" })).toHaveCount(0);
+    await expect(page.getByRole("tab", { name: "Periodontal" })).toHaveCount(0);
   }
   const anon = await admin.context().browser()!.newContext();
   const anonPage = await anon.newPage();

@@ -48,8 +48,8 @@ describe("patient header and workspace", () => {
     expect(within(header()).getByText("555-010-0100")).toBeInTheDocument();
     expect(await screen.findByLabelText("First name *")).toHaveValue("Ann");
 
-    const tabs = within(screen.getByRole("navigation", { name: "Patient workspace sections" })).getAllByRole("link").map((l) => l.textContent);
-    expect(tabs).toEqual(["Details", "Household & guarantor", "History"]); // no placeholder tabs for modules that do not exist
+    const tabs = within(screen.getByRole("navigation", { name: "Patient workspace sections" })).getAllByRole("tab").map((l) => l.textContent);   // ALV-N027: tablist semantics
+    expect(tabs).toEqual(["Patient", "Details", "Household & guarantor", "Record history"]); // ALV-N027 (D-07): the Patient group and its sub-tabs; no placeholder tabs
     // nothing invented: the header carries no balance, diagnosis, alert or unsigned-work counts
     expect(header().textContent).not.toMatch(/balance|diagnos|alert|unsigned|allerg/i);
   });

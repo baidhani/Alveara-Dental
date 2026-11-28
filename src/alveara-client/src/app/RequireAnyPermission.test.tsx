@@ -18,6 +18,6 @@ describe("RequireAnyPermission", () => {
     render(<RequireAnyPermission permissions={["ManageUsers", "ManageAccountStatus", "RevokeSessions"]} shown="ManageUsers"><p>Accounts</p></RequireAnyPermission>);
     expect(screen.queryByText("Accounts")).toBeNull();
     expect(screen.getByText(/don't have permission/i)).toBeInTheDocument();
-    expect(screen.getByText(/"ManageUsers"/)).toBeInTheDocument();
+    expect(screen.getByText(/"Manage users"/)).toBeInTheDocument();                                      // ALV-N027 (O-G1a): in words, never the code
   });
 });

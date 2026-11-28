@@ -197,3 +197,9 @@ export const updateAppointmentNotes = (id: string, notes: string, rowVersion: st
 
 // STORY-011's check-in / start-treatment / complete helpers were removed in ALV-N021 A2: the client moves a visit through visitsApi.moveVisit only
 // (the legacy routes still exist on the server for older callers and run the same policy).
+
+/** ALV-N027 (N27-S3-12, F-083): one page of a patient's appointments, upcoming soonest first, then past most recent first. */
+export interface PatientAppointmentsPage { items: Appointment[]; page: number; pageSize: number; total: number }
+export function listPatientAppointments(patientId: string, page = 1, pageSize = 25, signal?: AbortSignal): Promise<PatientAppointmentsPage> {
+  return request<PatientAppointmentsPage>(`/api/patients/${patientId}/appointments?page=${page}&pageSize=${pageSize}`, { signal });
+}

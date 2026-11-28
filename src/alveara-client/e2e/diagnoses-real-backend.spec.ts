@@ -354,7 +354,7 @@ test("ROLES: the dentist and hygienist can record; the assistant can only read; 
     expect((await api(page, "get", D("bo"))).status, `${role} read`).toBe(403);
     expect((await api(page, "post", D("bo"), entry("bo", `${role}-1`))).status, `${role} write`).toBe(403);
     await page.goto(`/patients/${ids.bo}`);
-    await expect(page.getByRole("link", { name: "Diagnoses" })).toHaveCount(0);
+    await expect(page.getByRole("tab", { name: "Diagnoses" })).toHaveCount(0);
   }
   const anon = await admin.context().browser()!.newContext();
   const anonPage = await anon.newPage();

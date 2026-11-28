@@ -1,6 +1,8 @@
-import { useLayoutEffect } from "react";
-import { NavLink, Outlet, useOutletContext, useParams } from "react-router-dom";
-import { patientWorkspaceTabs } from "../app/patientWorkspaceTabs";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { Link, Outlet, useLocation, useOutletContext, useParams } from "react-router-dom";
+import { WORKSPACE_TAB_LAYOUTS, arrangeWorkspace, firstOrRememberedPath, groupOfPath, layoutOrDefault, rememberSubTab, visibleWorkspaceTabs } from "../app/workspaceLayouts";
+import type { WorkspaceTabLayout } from "../app/workspaceLayouts";
+import { saveWorkspaceTabLayout } from "../services/authApi";
 import { Button } from "../components/Button";
 import { PageHeader } from "../components/PageHeader";
 import { ErrorState, LoadingState } from "../components/StatePatterns";
@@ -37,6 +39,9 @@ interface WorkspaceOutlet {
   reload: () => void;
 }
 
+/** The workspace's patient and reload, for a tab rendered inside it. */
+export const usePatientWorkspace = () => useOutletContext<WorkspaceOutlet>();
+
 /**
  * ALV-003-C01: the persistent patient workspace (/patients/:patientId/...). It makes the URL's patient THE patient in context
  * (the shared header in the shell shows the same one) and renders the workspace tabs from `patientWorkspaceTabs` - the extension
@@ -52,6 +57,33 @@ export function PatientWorkspacePage() {
   const { patientId = "" } = useParams();
   const { state, selectPatient, reload } = usePatientContext();
   const { hasPermission } = useAuth();
+  // ALV-N027 (brief 5.4): the account's layout (server-held); "Grouped" when unknown. Changing it saves to the server; a failed save says so and keeps the old one.
+  const { state: auth } = useAuth();
+  const [layout, setLayout] = useState<WorkspaceTabLayout>(layoutOrDefault(auth.kind === "signed-in" ? auth.workspaceTabLayout : undefined));
+  const [savingLayout, setSavingLayout] = useState(false);
+  const [layoutError, setLayoutError] = useState<string | null>(null);
+  async function changeLayout(next: WorkspaceTabLayout) {
+    const previous = layout;
+    setLayout(next);
+    setSavingLayout(true);
+    setLayoutError(null);
+    try {
+      await saveWorkspaceTabLayout(next);
+    } catch (err) {
+      console.warn("Saving the workspace tab layout failed", err);
+      setLayout(previous);
+      setLayoutError("The tab layout could not be saved. Try again.");
+    } finally {
+      setSavingLayout(false);
+    }
+  }
+  const groups = arrangeWorkspace(layout, visibleWorkspaceTabs(hasPermission));
+  const { pathname } = useLocation();
+  const subPath = pathname.replace(new RegExp(`^/patients/${patientId}/?`), "").split("/")[0] ?? "";
+  useEffect(() => {
+    const g = groupOfPath(groups, subPath);
+    if (g) rememberSubTab(patientId, g.id, subPath);                                                  // 5.3: the last sub-tab used in each group, per patient
+  }, [groups, patientId, subPath]);
 
   useLayoutEffect(() => {
     if (patientId) selectPatient(patientId);
@@ -77,34 +109,55 @@ export function PatientWorkspacePage() {
   }
 
   const patient = state.patient;
-  const tabs = patientWorkspaceTabs.filter((t) => !t.requiredPermission || hasPermission(t.requiredPermission));
+  const base = `/patients/${patient.id}`;
+  const linkTo = (path: string) => (path ? `${base}/${path}` : base);
+  const current = groupOfPath(groups, subPath);
 
   return (
     <div key={patient.id}>
       <PageHeader
         title="Patient workspace"
         description="Everything about this patient in one place. The patient shown above stays selected while you move between sections."
-        actions={!patient.mergedAtUtc && (hasPermission("ExportPatientData") || hasPermission("ExportPatientReadableRecord")) ? (
-          <>
-            {hasPermission("ExportPatientData") && <ExportPatientButton patientId={patient.id} />}
-            {hasPermission("ExportPatientReadableRecord") && <DownloadReadableRecordButton patientId={patient.id} />}
-            {hasPermission("ExportPatientReadableRecord") && <ClinicalRecordCopyButton patientId={patient.id} />}
-          </>
-        ) : undefined}
       />
       <MergeHistoryBanner patientId={patient.id} />
-      <nav className="alv-workspace__tabs alv-tabs" aria-label="Patient workspace sections">
-        {tabs.map((tab) => (
-          <NavLink
-            key={tab.id}
-            to={tab.path ? `/patients/${patient.id}/${tab.path}` : `/patients/${patient.id}`}
-            end={tab.path === ""}
-            className={({ isActive }) => `alv-tab alv-workspace__tab${isActive ? " alv-workspace__tab--active" : ""}`}
-          >
-            {tab.label}
-          </NavLink>
-        ))}
-      </nav>
+      {/* ALV-N027 (D-07, brief 5.2-5.4): the top row is the layout's groups (or every tab, in "All tabs"); the second row is the current group's sub-tabs.
+          Each tab keeps its own address, so links, bookmarks and a refresh land on the same sub-tab. */}
+      <div className="alv-workspace__tabbar">
+        <nav aria-label="Patient workspace sections">
+          <div className="alv-workspace__tabs alv-tabs" role="tablist" aria-label="Patient workspace sections">
+            {groups.map((g) => {
+              const selected = g === current;
+              return (
+                <Link key={g.id} role="tab" aria-selected={selected} aria-current={selected ? "page" : undefined} title={g.hint}
+                  className={`alv-tab alv-workspace__tab${selected ? " alv-workspace__tab--active" : ""}`}
+                  to={linkTo(firstOrRememberedPath(patient.id, g))}>
+                  {g.label}
+                </Link>
+              );
+            })}
+          </div>
+          {current && current.tabs.length > 1 && (
+            <div className="alv-workspace__subtabs alv-tabs" role="tablist" aria-label={`${current.label} sections`}>
+              {current.tabs.map((t) => {
+                const selected = t.path === subPath;
+                return (
+                  <Link key={t.id} role="tab" aria-selected={selected} aria-current={selected ? "page" : undefined}
+                    className={`alv-tab alv-workspace__tab${selected ? " alv-workspace__tab--active" : ""}`} to={linkTo(t.path)}>
+                    {t.label}
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </nav>
+        <label className="alv-workspace__layout">
+          Tab layout{" "}
+          <select value={layout} onChange={(e) => void changeLayout(layoutOrDefault(e.target.value))} disabled={savingLayout}>
+            {WORKSPACE_TAB_LAYOUTS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
+          </select>
+        </label>
+      </div>
+      {layoutError && <p className="alv-fu-error" role="alert">{layoutError}</p>}
       <Outlet context={{ patient, reload } satisfies WorkspaceOutlet} />
     </div>
   );
@@ -112,7 +165,21 @@ export function PatientWorkspacePage() {
 
 export function PatientDetailsTab() {
   const { patient, reload } = useOutletContext<WorkspaceOutlet>();
-  return <PatientDetailsPanel patient={patient} onChanged={reload} />;
+  const { hasPermission } = useAuth();
+  const canExport = !patient.mergedAtUtc && (hasPermission("ExportPatientData") || hasPermission("ExportPatientReadableRecord"));
+  return (
+    <>
+      <PatientDetailsPanel patient={patient} onChanged={reload} />
+      {/* ALV-N027 (U-034): the patient's file and exports sit with the patient's details, not above every tab; permissions unchanged */}
+      {canExport && (
+        <section className="alv-workspace__exports" aria-labelledby="alv-exports-title">
+          <h2 id="alv-exports-title" className="alv-workspace__section-title">Patient file and exports</h2>
+          {hasPermission("ExportPatientData") && <ExportPatientButton patientId={patient.id} />}
+          {hasPermission("ExportPatientReadableRecord") && <DownloadReadableRecordButton patientId={patient.id} />}
+        </section>
+      )}
+    </>
+  );
 }
 
 export function PatientHouseholdTab() {
@@ -139,7 +206,14 @@ export function PatientFormTab() {
 
 export function PatientClinicalTab() {
   const { patient } = useOutletContext<WorkspaceOutlet>();
-  return <PatientClinicalPanel patient={patient} />;
+  const { hasPermission } = useAuth();
+  return (
+    <>
+      {/* ALV-N027 (U-034): the clinical record copy (PDF) sits with the clinical notes; permission unchanged */}
+      {!patient.mergedAtUtc && hasPermission("ExportPatientReadableRecord") && <div className="alv-fu-actions"><ClinicalRecordCopyButton patientId={patient.id} /></div>}
+      <PatientClinicalPanel patient={patient} />
+    </>
+  );
 }
 
 export function PatientSafetyTab() {

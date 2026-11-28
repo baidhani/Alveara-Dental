@@ -320,7 +320,7 @@ test("READ-ONLY: a hygienist reads the prescriptions and the safety panel, has n
 
   const front = sessions.FrontDesk.page;
   await front.goto(`/patients/${ids.ann}`);
-  await expect(front.getByRole("link", { name: "Prescriptions" })).toHaveCount(0);
+  await expect(front.getByRole("tab", { name: "Prescriptions" })).toHaveCount(0);
   expect((await api(front, "get", `/api/patients/${ids.ann}/prescriptions`)).status).toBe(403);
   expect((await api(front, "post", `/api/patients/${ids.ann}/prescriptions`, body)).status).toBe(403);
   evidence.readOnly = { hygienistWrite: 403, frontDeskRead: 403 };

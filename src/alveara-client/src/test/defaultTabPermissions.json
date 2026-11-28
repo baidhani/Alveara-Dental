@@ -1,0 +1,13 @@
+{
+  "description": "ALV-N027 (brief 5.2): the default role permissions that decide which patient-workspace tabs show. Checked against the server's default matrix by DefaultTabPermissionsFixtureTests, so this copy cannot drift.",
+  "permissions": ["ViewSignedForms", "ViewDocuments", "ViewClinicalDocumentation", "ViewPrescriptions", "ViewSchedule", "ViewFollowUps", "ViewExternalCases", "ViewBilling"],
+  "roles": {
+    "Admin": ["ViewSignedForms", "ViewDocuments", "ViewClinicalDocumentation", "ViewPrescriptions", "ViewSchedule", "ViewFollowUps", "ViewExternalCases", "ViewBilling"],
+    "Dentist": ["ViewSignedForms", "ViewDocuments", "ViewClinicalDocumentation", "ViewPrescriptions", "ViewSchedule", "ViewFollowUps", "ViewExternalCases", "ViewBilling"],
+    "Hygienist": ["ViewSignedForms", "ViewDocuments", "ViewClinicalDocumentation", "ViewPrescriptions", "ViewSchedule", "ViewFollowUps", "ViewExternalCases"],
+    "Assistant": ["ViewSignedForms", "ViewDocuments", "ViewClinicalDocumentation", "ViewPrescriptions", "ViewSchedule", "ViewFollowUps", "ViewExternalCases"],
+    "FrontDesk": ["ViewSignedForms", "ViewDocuments", "ViewSchedule", "ViewFollowUps", "ViewExternalCases", "ViewBilling"],
+    "Billing": ["ViewSignedForms", "ViewDocuments", "ViewBilling"],
+    "OfficeManager": ["ViewSignedForms", "ViewDocuments", "ViewSchedule", "ViewFollowUps", "ViewExternalCases", "ViewBilling"]
+  }
+}

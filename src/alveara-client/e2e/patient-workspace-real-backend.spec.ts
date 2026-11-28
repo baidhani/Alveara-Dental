@@ -187,16 +187,16 @@ test("WORKSPACE: the header shows the identity and every screen keeps it; edits 
   await expect(header(desk)).toContainText("DOB 1980-01-01");
   await expect(header(desk)).toContainText("555-010-0001");
   await expect(desk.getByLabel("First name *")).toHaveValue("Mia");
-  await desk.getByRole("link", { name: "History" }).click();
+  await desk.getByRole("tab", { name: "Record history" }).click();
   await expect(header(desk)).toContainText("Mia Lee"); // the patient stays in context across tabs
-  await desk.getByRole("link", { name: "Details" }).click();
+  await desk.getByRole("tab", { name: "Details" }).click();
 
   await desk.getByLabel("City *").fill("Dallas");
   await desk.getByRole("button", { name: "Save changes" }).click();
   await expect(desk.getByLabel("City *")).toHaveValue("Dallas");
   await expect(desk.getByText("Unsaved changes")).toHaveCount(0);
 
-  await desk.getByRole("link", { name: "History" }).click();
+  await desk.getByRole("tab", { name: "Record history" }).click();
   const row = desk.getByRole("row").filter({ hasText: "City" });
   await expect(row).toContainText("Austin");
   await expect(row).toContainText("Dallas");

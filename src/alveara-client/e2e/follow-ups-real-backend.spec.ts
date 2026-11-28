@@ -229,7 +229,7 @@ test("STALE: a change made from an out-of-date screen is explained, stores nothi
 test("ROLES: billing sees nothing, and revoking the manage permission removes the buttons on the next request", async () => {
   const billing = sessions.Billing.page;
   await billing.goto(`/patients/${ids.ann}`);
-  await expect(billing.getByRole("link", { name: "Follow-ups" })).toHaveCount(0);                               // no tab
+  await expect(billing.getByRole("tab", { name: "Follow-ups" })).toHaveCount(0);                               // no tab
   expect((await api(billing, "get", `/api/patients/${ids.ann}/follow-ups`)).status).toBe(403);
   expect((await api(billing, "get", "/api/follow-ups/mine")).body).toEqual({ error: "permission_denied", required: "ViewFollowUps" });
   await billing.goto(followUpsUrl());

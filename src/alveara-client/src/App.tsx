@@ -29,6 +29,7 @@ import { PatientRegistrationSettingsPage } from "./pages/PatientRegistrationSett
 import { PatientSearchPage } from "./pages/PatientSearchPage";
 import { DemographicReviewPage } from "./pages/DemographicReviewPage";
 import { PatientClinicalTab, PatientDetailsTab, PatientSafetyTab, PatientOdontogramTab, PatientPerioTab, PatientDiagnosesTab, PatientPrescriptionsTab, PatientPrescriptionComposerTab, PatientFollowUpsTab, PatientExternalCasesTab, PatientTreatmentPlanTab, PatientBillingTab, PatientEncounterTab, PatientDocumentsTab, PatientFormTab, PatientFormsTab, PatientHistoryTab, PatientHouseholdTab, PatientWorkspacePage } from "./pages/PatientWorkspacePage";
+import { PatientAppointmentsTab } from "./pages/appointments/PatientAppointmentsTab";
 import { FormTemplatesPage } from "./pages/forms/FormTemplatesPage";
 import { LegacyPatientTemplatesRedirect, PracticeTemplatesPage } from "./pages/clinical/notes/PracticeTemplatesPage";
 import { SchedulePage } from "./pages/scheduling/SchedulePage";
@@ -278,6 +279,7 @@ function createAppRouter() {
             <Route path="diagnoses" element={<RequirePermission permission="ViewClinicalDocumentation"><PatientDiagnosesTab /></RequirePermission>} />
             <Route path="prescriptions" element={<RequirePermission permission="ViewPrescriptions"><PatientPrescriptionsTab /></RequirePermission>} />
             <Route path="prescription-composer" element={<RequirePermission permission="ViewPrescriptions"><PatientPrescriptionComposerTab /></RequirePermission>} />
+            <Route path="appointments" element={<RequirePermission permission="ViewSchedule"><PatientAppointmentsTab /></RequirePermission>} />{/* ALV-N027 (F-083) */}
             <Route path="follow-ups" element={<RequirePermission permission="ViewFollowUps"><PatientFollowUpsTab /></RequirePermission>} />
             <Route path="external-cases" element={<RequirePermission permission="ViewExternalCases"><PatientExternalCasesTab /></RequirePermission>} />
             <Route path="treatment-plan" element={<RequirePermission permission="ViewClinicalDocumentation"><PatientTreatmentPlanTab /></RequirePermission>} />

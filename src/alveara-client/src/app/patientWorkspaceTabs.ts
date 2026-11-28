@@ -18,13 +18,13 @@ export interface PatientWorkspaceTab {
 export const patientWorkspaceTabs: PatientWorkspaceTab[] = [
   { id: "details", label: "Details", path: "" },
   { id: "household", label: "Household & guarantor", path: "household" },
-  { id: "history", label: "History", path: "history" },
+  { id: "history", label: "Record history", path: "history" },                                  // ALV-N027 (5.2): was "History"
   // ALV-N010: forms and consents (shown only to roles that may view them).
   { id: "forms", label: "Forms", path: "forms", requiredPermission: "ViewSignedForms" },
   // STORY-010: imported documents (radiographs, photos, letters and so on) and signed forms in one library; the staff who work with a patient's file read it, only the administrator and office manager import and edit.
   { id: "documents", label: "Documents", path: "documents", requiredPermission: "ViewDocuments" },
   // STORY-005: clinical documentation (medical and dental history, allergies, medications); shown only to roles that may read it - not to front desk or billing.
-  { id: "clinical", label: "Clinical", path: "clinical", requiredPermission: "ViewClinicalDocumentation" },
+  { id: "clinical", label: "Clinical notes", path: "clinical", requiredPermission: "ViewClinicalDocumentation" },   // ALV-N027 (5.2): was "Clinical"
   // ALV-N011: patient safety - alerts, allergies and medications as a safety view, and clearances; the same roles that read clinical documentation.
   { id: "safety", label: "Safety", path: "safety", requiredPermission: "ViewClinicalDocumentation" },
   // STORY-006: the odontogram (tooth chart); the same roles that read clinical documentation.
@@ -38,7 +38,9 @@ export const patientWorkspaceTabs: PatientWorkspaceTab[] = [
   // STORY-016: prescriptions (allergy check and structural dose check, logged with who and when); the same roles that read clinical documentation read them, only dentists and administrators prescribe.
   { id: "prescriptions", label: "Prescriptions", path: "prescriptions", requiredPermission: "ViewPrescriptions" },
   // ALV-016-C01: the prescription workflow (drafts, finalization with the allergy and medication lists acknowledged, amendment, cancellation, print); the same roles read it, only dentists and administrators change it.
-  { id: "prescription-composer", label: "Prescription composer", path: "prescription-composer", requiredPermission: "ViewPrescriptions" },
+  { id: "prescription-composer", label: "Write a prescription", path: "prescription-composer", requiredPermission: "ViewPrescriptions" },   // ALV-N027 (5.2): was "Prescription composer"
+  // ALV-N027 (N27-S3-12, F-083): the patient's appointments; the permission the scheduler already uses.
+  { id: "appointments", label: "Appointments", path: "appointments", requiredPermission: "ViewSchedule" },
   // STORY-009: follow-up tasks (recall intervals, reminders and completion history); everyone who may view them reads the list, those who may manage them also change it.
   { id: "follow-ups", label: "Follow-ups", path: "follow-ups", requiredPermission: "ViewFollowUps" },
   // ALV-009-C02: referrals and dental laboratory cases (with their timeline); everyone who may view them reads, those who may manage them start and change them.

@@ -263,7 +263,7 @@ test("a hygienist can read the plan but is offered no way to change it, and neve
 test("billing has no treatment plan tab and is refused at the address and the API", async () => {
   const page = sessions.Billing.page;
   await page.goto(`/patients/${patientId}/details`);
-  await expect(page.getByRole("link", { name: "Treatment plan" })).toHaveCount(0);
+  await expect(page.getByRole("tab", { name: "Treatment plan" })).toHaveCount(0);
   await page.goto(`/patients/${patientId}/treatment-plan`);
   await expect(page.getByText(/permission/i).first()).toBeVisible();
   expect((await api(page, "get", `/api/patients/${patientId}/treatment-plans`)).status).toBe(403);

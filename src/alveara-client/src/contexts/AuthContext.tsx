@@ -93,6 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setState({
         kind: "signed-in",
         userId: result.userId,                                                                     // ALV-N027 (D-05); undefined from an older server
+        workspaceTabLayout: result.workspaceTabLayout,                                             // ALV-N027 (N27-S3-10); undefined means Grouped
         username: result.username,
         role: result.role,
         // ALV-N020-C01: account-scoped permissions join the role's for showing and hiding UI; the server enforces each one separately.

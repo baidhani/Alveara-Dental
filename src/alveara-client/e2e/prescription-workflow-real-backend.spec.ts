@@ -506,7 +506,7 @@ test("READ-ONLY: a hygienist reads and prints but cannot change anything and is 
 
   const front = sessions.FrontDesk.page;
   await front.goto(`/patients/${ids.ann}`);
-  await expect(front.getByRole("link", { name: "Prescription composer" })).toHaveCount(0);
+  await expect(front.getByRole("tab", { name: "Write a prescription" })).toHaveCount(0);
   expect((await api(front, "get", `/api/patients/${ids.ann}/prescription-records`)).status).toBe(403);
   expect((await api(front, "post", `/api/patients/${ids.ann}/prescription-drafts`, draft)).status).toBe(403);
   evidence.readOnly = { hygienistWrite: 403, frontDeskRead: 403 };

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Button } from "../../components/Button";
 import { FormField } from "../../components/FormField";
 import { PageHeader } from "../../components/PageHeader";
@@ -12,6 +12,7 @@ import { ApiError } from "../../services/authApi";
 import { getSchedulingSnapshot } from "../../services/configApi";
 import type { SchedulingSnapshot } from "../../services/configApi";
 import type { PatientSummary } from "../../services/patientsApi";
+import { getPatient } from "../../services/patientsApi";
 import {
   dateOf, listAppointments, newScheduleKey, scheduleAppointment, timeOf,
 } from "../../services/schedulingApi";
@@ -50,6 +51,18 @@ export function SchedulePage() {
   const canBook = hasPermission("ManageAppointments");
   const [load, setLoad] = useState<Load>({ kind: "loading" });
   const [patient, setPatient] = useState<PatientSummary | null>(null);
+  // ALV-N027 (N27-S3-12, F-083): "Book another appointment" from a patient's Appointments tab opens this page with ?patient=<id> already chosen
+  const [params] = useSearchParams();
+  const preset = params.get("patient");
+  useEffect(() => {
+    if (!preset) return;
+    const controller = new AbortController();
+    getPatient(preset, controller.signal)
+      .then((p) => { if (!controller.signal.aborted) setPatient({ id: p.id, firstName: p.firstName, middleName: p.middleName ?? null, lastName: p.lastName, dateOfBirth: p.dateOfBirth,
+        age: p.age, sex: p.sex ?? null, phone: p.phone, city: p.city, state: p.state, isActive: p.isActive, mrn: p.mrn }); })
+      .catch((err) => { if (!controller.signal.aborted) console.warn("Loading the patient to book for failed; choose the patient instead", err); });
+    return () => controller.abort();
+  }, [preset]);
   const [providerId, setProviderId] = useState("");
   const [operatoryId, setOperatoryId] = useState("");
   const [typeId, setTypeId] = useState("");

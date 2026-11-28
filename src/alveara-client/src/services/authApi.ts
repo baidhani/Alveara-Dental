@@ -46,6 +46,8 @@ export interface MyPermissions {
   practiceTimeZoneId?: string | null;
   /** ALV-N030: the account must choose its own password before anything else (the server refuses other routes until it does). */
   mustChangePassword?: boolean;
+  /** ALV-N027 (N27-S3-10): the account's patient-workspace tab layout ("Grouped" | "AllTabs"); absent from older servers, which means Grouped. */
+  workspaceTabLayout?: string;
   /** ALV-N030-C02 (brief 19.5 item 5): a newly created or recovered Deployment Administrator must set up MFA before anything else (the server refuses
    *  other routes with 403 mfa_enrollment_required until it does). Absent from older servers. */
   mustEnrollMfa?: boolean;
@@ -266,6 +268,11 @@ export async function setEnabled(userId: string, enabled: boolean): Promise<void
 
 export async function issuePasswordReset(userId: string): Promise<{ token: string }> {
   return requestWithCsrf<{ userId: string; token: string }>(`/api/auth/${userId}/reset-password`, "POST");
+}
+
+/** ALV-N027 (N27-S3-10): saves the signed-in account's own workspace tab layout (the server takes the account from the session). */
+export async function saveWorkspaceTabLayout(layout: string): Promise<{ workspaceTabLayout: string }> {
+  return requestWithCsrf<{ workspaceTabLayout: string }>("/api/auth/preferences/workspace-tab-layout", "PUT", { layout });
 }
 
 /** ALV-N027 (Amendment A2): a new temporary password for an account still awaiting its first password change. Shown once; never stored in the browser. */
