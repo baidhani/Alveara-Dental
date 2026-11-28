@@ -69,7 +69,7 @@
      - `TemporaryPasswordAdjectives.v1.txt`: `1a63bf01825a7b68fe753b4b2aca72cb40e53bccbe2ba3bde91cf8bcffce9029`
      - `TemporaryPasswordNouns.v1.txt`: `4124c12826480df95c88548bf5fbffb2d1aa116e0d37376ba34626c5ee5a36c2`
   7. The owner saw and approved both complete lists before this resubmission. No generator code has been written.
-- **Status:** awaiting independent review of R02. The generator is not written until it is approved.
+- **Status: APPROVED** (`.alveara/reviews/ALV-N027/AMENDMENT-A1-R02.md`, 2026-11-27). N27-S1-04 may be implemented with the frozen lists above; any list change needs a new version, new hashes, owner approval and review.
 
 ## 1. Gates before code
 1. This brief is independently approved. Tagged points that the reviewer wants changed go to the owner first.
