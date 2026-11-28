@@ -26,7 +26,8 @@ export const OWNER_PROTECTED = "This person is the Practice Owner. Transfer the 
 /** ALV-N027 (U-053): shown beside the signed-in account's own Disable control; the server refuses a self-disable for every role regardless. */
 export const SELF_DISABLE = "You cannot disable your own account.";
 
-const ADD_ERRORS: Record<string, string> = {
+/** Also used by the dashboard's Add Practice Owner panel (ALV-N027 S3-02), which calls the same endpoint. */
+export const ADD_STAFF_ERRORS: Record<string, string> = {
   staff_name_taken: "A staff member with that display name already exists.",
   username_taken: "That username is already in use.",
   username_required: "Enter a username.",
@@ -121,7 +122,7 @@ export function StaffTab({ onDirtyChange }: TabProps) {
         try {
           created = await addStaffMember(v.displayName.trim(), v.jobTitle.trim(), v.username.trim(), v.role, v.practiceOwner === "true");
         } catch (err) {
-          throw err instanceof ApiError && ADD_ERRORS[err.code] ? new ApiError(err.status, err.code, ADD_ERRORS[err.code], err.body) : err;
+          throw err instanceof ApiError && ADD_STAFF_ERRORS[err.code] ? new ApiError(err.status, err.code, ADD_STAFF_ERRORS[err.code], err.body) : err;
         }
         if (!created.temporaryPassword) {
           notify("warning", "This staff member was already added. If the temporary password was lost, reissue it in Security Administration.");

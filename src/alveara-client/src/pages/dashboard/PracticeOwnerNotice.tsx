@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "../../components/Button";
 import { useAuth } from "../../contexts/AuthContext";
@@ -7,6 +7,7 @@ import { designatePracticeOwner } from "../../services/accountsApi";
 import { listStaff } from "../../services/configApi";
 import { listUsers } from "../../services/authApi";
 import type { StaffRecord } from "../../services/configApi";
+import { AddPracticeOwnerPanel } from "./AddPracticeOwnerPanel";
 import "./PracticeOwnerNotice.css";
 
 /** The Deployment Administrator's notice while no Practice Owner exists (brief section 9; wording approved by the owner 2026-11-24). */
@@ -49,14 +50,7 @@ export function PracticeOwnerNotice() {
     );
   }
   if (state.kind !== "signed-in" || state.practiceOwnerExists !== false || !hasPermission("ManageUsers")) return null;
-  if (state.accountKind === "DeploymentAdministrator") {
-    return (
-      <section className="alv-dashboard-notice" role="region" aria-label="Practice Owner">
-        <p>{DEPLOYMENT_ADMINISTRATOR_NOTICE}</p>
-        <Link to="/admin/configuration">Open Practice Configuration (Staff, Add staff member)</Link>
-      </section>
-    );
-  }
+  if (state.accountKind === "DeploymentAdministrator") return <DeploymentAdministratorNotice canAdd={hasPermission("ManagePracticeConfiguration")} onDone={refresh} />;
   return <DesignateOwner onDone={refresh} />;
 }
 
@@ -137,6 +131,24 @@ function DesignateOwner({ onDone }: { onDone: () => Promise<void> }) {
           {staff && staff.length > 0 && <Button variant="primary" onClick={() => void designate()} disabled={busy || !chosen || !confirmed}>Designate</Button>}
         </div>
       )}
+    </section>
+  );
+}
+
+/**
+ * ALV-N027 S3-02 (U-046): the Deployment Administrator's notice. The approved paragraph is unchanged; the old navigation link is replaced by an "Add Practice Owner" button that
+ * opens the slide-in panel on the dashboard. The button shows only to a viewer holding both permissions the endpoint requires (ManageUsers, checked by the caller of this
+ * notice, and ManagePracticeConfiguration); the Staff tab's "Make this person the Practice Owner" box stays as the fallback.
+ */
+function DeploymentAdministratorNotice({ canAdd, onDone }: { canAdd: boolean; onDone: () => Promise<void> }) {
+  const [open, setOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const close = useCallback(() => { setOpen(false); buttonRef.current?.focus(); }, []);
+  return (
+    <section className="alv-dashboard-notice" role="region" aria-label="Practice Owner">
+      <p>{DEPLOYMENT_ADMINISTRATOR_NOTICE}</p>
+      {canAdd && <Button ref={buttonRef} variant="primary" onClick={() => setOpen(true)} aria-haspopup="dialog">Add Practice Owner</Button>}
+      {open && <AddPracticeOwnerPanel onClose={close} onDone={async () => { setOpen(false); await onDone(); }} />}
     </section>
   );
 }
