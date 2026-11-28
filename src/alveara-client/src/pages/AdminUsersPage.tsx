@@ -154,84 +154,86 @@ export function AdminUsersPage() {
       )}
 
       {state.kind === "loaded" && state.users.length > 0 && (
+        <div className="alv-table-scroll" role="region" aria-label="User accounts (table)" tabIndex={0}>{/* ALV-N027: scrolls inside, never the page */}
         <table className="alv-admin-users">
-          <thead>
-            <tr>
-              <th>Username</th>
-              <th>Role</th>
-              <th>Status</th>
-              <th>MFA</th>
-              <th>Staff profile</th>
-              <th>Details</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {state.users.map((user) => (
-              <tr key={user.id}>
-                <td>
-                  {user.username}
-                  {accountLabels(user, ownerName).map((label) => (
-                    <span key={label} className="alv-account-label">{label}</span>
-                  ))}
-                </td>
-                <td>
-                  {canManageRoles ? (
-                    <select
-                      aria-label={`Role for ${user.username}`}
-                      value={user.role}
-                      disabled={isOwner(user) && user.role === "Admin"}
-                      title={isOwner(user) && user.role === "Admin" ? "Practice Owner: must stay Administrator. Transfer the Practice Owner designation first." : undefined}
-                      onChange={(e) => handleRoleChange(user.id, e.target.value)}
-                    >
-                      {!ROLES.includes(user.role) && <option value={user.role}>{user.role}</option>}
-                      {ROLES.map((role) => (
-                        <option key={role} value={role}>
-                          {role}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    user.role
-                  )}
-                </td>
-                <td>
-                  <span className={`alv-status-badge${user.isDisabled ? " alv-status-badge--disabled" : " alv-status-badge--enabled"}`}>
-                    {user.isDisabled ? "Disabled" : "Enabled"}
-                  </span>
-                </td>
-                <td>{user.mfaEnabled ? "Enabled" : "Not enabled"}</td>
-                <td>{user.linkedStaffDisplayName ? `${user.linkedStaffDisplayName}${user.linkedStaffIsActive === false ? " (inactive)" : ""}` : "None"}</td>
-                <td>
-                  <Link to={`/admin/users/${user.id}`} state={{ user }}>
-                    View
-                  </Link>
-                </td>
-                <td className="alv-admin-users__actions">
-                  {canManageStatus && (
-                    <Button variant="secondary" onClick={() => handleToggleEnabled(user)} disabled={(isOwner(user) || isSelf(user)) && !user.isDisabled}
-                      title={isOwner(user) && !user.isDisabled ? OWNER_PROTECTED : undefined}
-                      aria-describedby={isSelf(user) && !user.isDisabled ? `alv-self-disable-${user.id}` : undefined}>
-                      {user.isDisabled ? "Enable" : "Disable"}
-                    </Button>
-                  )}
-                  {canManageStatus && isSelf(user) && !user.isDisabled && <span id={`alv-self-disable-${user.id}`} className="alv-form-field__hint">{SELF_DISABLE}</span>}
-                  {isOwner(user) && <span className="alv-form-field__hint">{OWNER_PROTECTED}</span>}
-                  {canIssueResets && (
-                    <Button variant="secondary" onClick={() => handleIssueReset(user.id)}>
-                      Issue password reset
-                    </Button>
-                  )}
-                  {canRevokeSessions && (
-                    <Button variant="danger" onClick={() => handleRevokeSessions(user.id)}>
-                      Revoke sessions
-                    </Button>
-                  )}
-                </td>
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>MFA</th>
+                <th>Staff profile</th>
+                <th>Details</th>
+                <th>Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {state.users.map((user) => (
+                <tr key={user.id}>
+                  <td>
+                    {user.username}
+                    {accountLabels(user, ownerName).map((label) => (
+                      <span key={label} className="alv-account-label">{label}</span>
+                    ))}
+                  </td>
+                  <td>
+                    {canManageRoles ? (
+                      <select
+                        aria-label={`Role for ${user.username}`}
+                        value={user.role}
+                        disabled={isOwner(user) && user.role === "Admin"}
+                        title={isOwner(user) && user.role === "Admin" ? "Practice Owner: must stay Administrator. Transfer the Practice Owner designation first." : undefined}
+                        onChange={(e) => handleRoleChange(user.id, e.target.value)}
+                      >
+                        {!ROLES.includes(user.role) && <option value={user.role}>{user.role}</option>}
+                        {ROLES.map((role) => (
+                          <option key={role} value={role}>
+                            {role}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      user.role
+                    )}
+                  </td>
+                  <td>
+                    <span className={`alv-status-badge${user.isDisabled ? " alv-status-badge--disabled" : " alv-status-badge--enabled"}`}>
+                      {user.isDisabled ? "Disabled" : "Enabled"}
+                    </span>
+                  </td>
+                  <td>{user.mfaEnabled ? "Enabled" : "Not enabled"}</td>
+                  <td>{user.linkedStaffDisplayName ? `${user.linkedStaffDisplayName}${user.linkedStaffIsActive === false ? " (inactive)" : ""}` : "None"}</td>
+                  <td>
+                    <Link to={`/admin/users/${user.id}`} state={{ user }}>
+                      View
+                    </Link>
+                  </td>
+                  <td className="alv-admin-users__actions">
+                    {canManageStatus && (
+                      <Button variant="secondary" onClick={() => handleToggleEnabled(user)} disabled={(isOwner(user) || isSelf(user)) && !user.isDisabled}
+                        title={isOwner(user) && !user.isDisabled ? OWNER_PROTECTED : undefined}
+                        aria-describedby={isSelf(user) && !user.isDisabled ? `alv-self-disable-${user.id}` : undefined}>
+                        {user.isDisabled ? "Enable" : "Disable"}
+                      </Button>
+                    )}
+                    {canManageStatus && isSelf(user) && !user.isDisabled && <span id={`alv-self-disable-${user.id}`} className="alv-form-field__hint">{SELF_DISABLE}</span>}
+                    {isOwner(user) && <span className="alv-form-field__hint">{OWNER_PROTECTED}</span>}
+                    {canIssueResets && (
+                      <Button variant="secondary" onClick={() => handleIssueReset(user.id)}>
+                        Issue password reset
+                      </Button>
+                    )}
+                    {canRevokeSessions && (
+                      <Button variant="danger" onClick={() => handleRevokeSessions(user.id)}>
+                        Revoke sessions
+                      </Button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   );
