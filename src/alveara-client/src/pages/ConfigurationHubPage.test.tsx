@@ -1,3 +1,4 @@
+import { MemoryRouter } from "react-router-dom";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -48,7 +49,7 @@ function renderHub() {
   return render(
     <NotificationProvider>
       <AuthProvider>
-        <ConfigurationHubPage />
+        <MemoryRouter><ConfigurationHubPage /></MemoryRouter>
       </AuthProvider>
     </NotificationProvider>
   );
@@ -753,5 +754,20 @@ describe("validateWindows", () => {
     expect(errors[1]).toMatch(/end after it starts/);
     expect(errors[3]).toMatch(/Overlaps another Wednesday window/);
     expect(errors[2]).toBeUndefined();
+  });
+});
+
+describe("ALV-N027 (F-200): a configuration tab can be opened by its address", () => {
+  it("opens the tab named in ?tab=, and an unknown name falls back to Practice", async () => {
+    stubApi();
+    const { unmount } = render(
+      <NotificationProvider><AuthProvider><MemoryRouter initialEntries={["/admin/configuration?tab=providers"]}><ConfigurationHubPage /></MemoryRouter></AuthProvider></NotificationProvider>
+    );
+    expect(screen.getByRole("tab", { name: "Providers" })).toHaveAttribute("aria-selected", "true");
+    unmount();
+    render(
+      <NotificationProvider><AuthProvider><MemoryRouter initialEntries={["/admin/configuration?tab=nonsense"]}><ConfigurationHubPage /></MemoryRouter></AuthProvider></NotificationProvider>
+    );
+    expect(screen.getByRole("tab", { name: "Practice" })).toHaveAttribute("aria-selected", "true");
   });
 });

@@ -17,11 +17,12 @@ export function LoadingState({ label = "Loading…" }: { label?: string }) {
   );
 }
 
-export function EmptyState({ title, description }: { title: string; description?: string }) {
+export function EmptyState({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
   return (
     <div className="alv-state alv-state--empty">
       <p className="alv-state__title">{title}</p>
       {description && <p className="alv-state__description">{description}</p>}
+      {action && <p className="alv-state__description">{action}</p>}{/* ALV-N027 (F-200): e.g. a "Go to ..." link */}
     </div>
   );
 }

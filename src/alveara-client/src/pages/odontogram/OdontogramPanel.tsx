@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { SafeLink } from "../../components/SafeLink";
 import { ConcurrencyConflictBanner } from "../../components/ConcurrencyConflictBanner";
 import { ErrorState, LoadingState } from "../../components/StatePatterns";
 import { ApiError, isConcurrencyConflict } from "../../services/authApi";
@@ -145,7 +146,7 @@ export function OdontogramPanel({ patient, numbering = DEFAULT_NUMBERING, canWri
       </ul>
 
       <p className="alv-clinical__meta" data-testid="plan-complete-explained">
-        Planned and Completed here are states of a finding on this chart. They do not create a treatment plan or record a completed procedure; those are made on the Treatment plan tab.
+        Planned and Completed here are states of a finding on this chart. They do not create a treatment plan or record a completed procedure; those are made on the Treatment plan tab. <SafeLink to={`/patients/${patient.id}/treatment-plan`}>Go to Treatment plan</SafeLink>{/* ALV-N027 (F-200) */}
       </p>{/* ALV-N022 A3 (F-095): explain only, no connection is built */}
       {findings.length === 0 && <p className="alv-clinical__meta">No findings are recorded on any tooth.</p>}
 

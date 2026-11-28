@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { SafeLink } from "../../components/SafeLink";
 import type { FormEvent } from "react";
 import { Button } from "../../components/Button";
 import { ConcurrencyConflictBanner } from "../../components/ConcurrencyConflictBanner";
@@ -290,7 +291,8 @@ export function AvailabilityTab({ onDirtyChange }: { onDirtyChange: (dirty: bool
     return <ErrorState title="Could not load providers" action={<Button onClick={loadProviders}>Retry</Button>} />;
   }
   if (providersState.providers.length === 0) {
-    return <EmptyState title="No active providers yet" description="Add a provider on the Providers tab, then set their working hours here." />;
+    return <EmptyState title="No active providers yet" description="Add a provider on the Providers tab, then set their working hours here."
+      action={<SafeLink to="/admin/configuration?tab=providers">Go to Providers</SafeLink>} />;   // ALV-N027 (F-200)
   }
 
   const editorReady = providerId !== "" && loadedFor === providerId && !scheduleLoading && !scheduleFailed;

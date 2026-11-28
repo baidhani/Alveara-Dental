@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { PageHeader } from "../components/PageHeader";
 import { confirmDiscard } from "../hooks/useUnsavedChangesWarning";
 import { PracticeTab } from "./configuration/PracticeTab";
@@ -31,17 +32,20 @@ type TabId = (typeof TABS)[number]["id"];
  * before discarding them.
  */
 export function ConfigurationHubPage() {
-  const [active, setActive] = useState<TabId>("practice");
+  // ALV-N027 (F-200): the open tab is part of the address (?tab=providers), so a "Go to ..." link can open it and a refresh keeps it
+  const [params, setParams] = useSearchParams();
   const [dirty, setDirty] = useState(false);
   const onDirtyChange = useCallback((value: boolean) => setDirty(value), []);
   const { hasPermission } = useAuth();
   const tabs = TABS.filter((t) => t.id !== "sign-in-screen" || hasPermission("ManageLoginPresentation"));
+  const requested = params.get("tab");
+  const active: TabId = tabs.find((t) => t.id === requested)?.id ?? "practice";
 
   function selectTab(id: TabId) {
     if (id === active) return;
     if (!confirmDiscard(dirty)) return;
     setDirty(false);
-    setActive(id);
+    setParams(id === "practice" ? {} : { tab: id }, { replace: true });
   }
 
   return (

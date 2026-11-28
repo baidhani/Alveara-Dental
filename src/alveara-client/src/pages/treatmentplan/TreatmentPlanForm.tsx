@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from "react";
+import { SafeLink } from "../../components/SafeLink";
 import { ApiError, isConcurrencyConflict } from "../../services/authApi";
 import { isNetworkFailure, newKey } from "../../services/clinicalApi";
 import type { Diagnosis } from "../../services/diagnosisApi";
@@ -83,7 +84,7 @@ export function TreatmentPlanForm({ patientId, diagnoses, procedures, onSaved }:
         {errors.title && <span id={`${uid}-title-problem`} className="alv-tp__error">{errors.title}</span>}
       </label>
       {diagnoses.length === 0
-        ? <p className="alv-clinical__meta" role="note">This patient has no current diagnosis. A treatment plan proposes procedures for a diagnosis, so record one in the Diagnoses tab first.</p>
+        ? <p className="alv-clinical__meta" role="note">This patient has no current diagnosis. A treatment plan proposes procedures for a diagnosis, so record one in the Diagnoses tab first. <SafeLink to={`/patients/${patientId}/diagnoses`}>Go to Diagnoses</SafeLink></p>
         : <TreatmentPlanItemFields idBase={`${uid}-item`} diagnoses={diagnoses} procedures={procedures} value={item} onChange={(v) => { setItem(v); setMessage(null); }} errors={errors} prefix="items[0]." />}
       {rest.length > 0 && <ul className="alv-tp__error">{rest.map((m) => <li key={m}>{m}</li>)}</ul>}
       <p className="alv-clinical__meta">The fee is the practice's catalog fee today. It is an estimate for the practice, not an insurance estimate.</p>

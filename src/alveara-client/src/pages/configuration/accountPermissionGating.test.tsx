@@ -1,3 +1,4 @@
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { ConfigurationHubPage } from "../ConfigurationHubPage";
@@ -40,7 +41,7 @@ describe("account-scoped permissions on the client (ALV-N020-C01)", () => {
     [[], false],
   ])("the Sign-in screen tab is offered only to the holder (%j -> %s)", async (accountPermissions, shown) => {
     stub(accountPermissions);
-    render(<AuthProvider><NotificationProvider><ConfigurationHubPage /></NotificationProvider></AuthProvider>);
+    render(<AuthProvider><NotificationProvider><MemoryRouter><ConfigurationHubPage /></MemoryRouter></NotificationProvider></AuthProvider>);
     await screen.findByRole("tab", { name: "Practice" });
     await waitFor(() => expect(screen.queryByRole("tab", { name: "Sign-in screen" }) !== null).toBe(shown));
   });

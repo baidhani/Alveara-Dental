@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { SafeLink } from "../../components/SafeLink";
 import { ConcurrencyConflictBanner } from "../../components/ConcurrencyConflictBanner";
 import { ErrorState, LoadingState } from "../../components/StatePatterns";
 import { listEncounters } from "../../services/clinicalApi";
@@ -71,7 +72,7 @@ export function DiagnosesPanel({ patient, numbering = DEFAULT_NUMBERING, canWrit
 
       {canWrite && (encounters.length > 0
         ? <DiagnosisForm patientId={patient.id} numbering={numbering} encounters={encounters} onSaved={saved} onConflict={() => setConflict(true)} />
-        : <p className="alv-clinical__meta" role="note">This patient has no encounter yet, and a diagnosis is recorded for an encounter. Start an encounter in the Clinical tab first.</p>)}
+        : <p className="alv-clinical__meta" role="note">This patient has no encounter yet, and a diagnosis is recorded for an encounter. Start an encounter in Clinical notes first. <SafeLink to={`/patients/${patient.id}/clinical`}>Go to Clinical notes</SafeLink></p>)}{/* ALV-N027 (F-200) */}
 
       <h3>Diagnoses on record</h3>
       <label className="alv-dx__showall"><input type="checkbox" checked={showWithdrawn} onChange={(e) => toggleWithdrawn(e.target.checked)} /> Show withdrawn diagnoses</label>
