@@ -77,7 +77,16 @@ async function check(cell: Cell, label: string, opts: { allowSidewaysScroll?: bo
   expect(blocking.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`), `${key}: critical/serious axe violations`).toEqual([]);
   const overflow = await cell.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   record(`${key}/sideways-overflow-px`, overflow);
-  if (!opts.allowSidewaysScroll) expect(overflow, `${key}: the page scrolls sideways`).toBeLessThanOrEqual(1);
+  if (overflow > 1) {
+    // name the outermost elements that stick out past the window, so a failure says what to fix
+    const culprits = await cell.page.evaluate(() => {
+      const w = document.documentElement.clientWidth;
+      const out = Array.from(document.querySelectorAll("body *")).filter((el) => el.getBoundingClientRect().right > w + 1);
+      return out.filter((el) => !out.includes(el.parentElement!)).slice(0, 6).map((el) => `${el.tagName.toLowerCase()}.${(el.getAttribute("class") ?? "").split(" ").join(".")} right=${Math.round(el.getBoundingClientRect().right)}`);
+    });
+    record(`${key}/overflow-culprits`, culprits);
+    if (!opts.allowSidewaysScroll) expect(overflow, `${key}: the page scrolls sideways; outermost culprits: ${culprits.join("; ")}`).toBeLessThanOrEqual(1);
+  }
   await cell.page.screenshot({ path: path.join(OUT, `${label}-${cell.vp.name}-${cell.theme}.png`), fullPage: true });
 }
 
