@@ -244,6 +244,14 @@ describe("ALV-N018 delegation screens", () => {
     expect(call.headers["Idempotency-Key"]).toBeTruthy();
   });
 
+  it("ALV-N027 (U-030): shows the office manager only the Who may import documents card, not the read-only matrix", async () => {
+    perms = new Set(["ViewPermissionMatrix", "ImportDocuments"]);
+    s.my = [{ permission: "ImportDocuments", targets: [{ role: "Dentist", allowed: false, enabledUsers: 3 }] }];
+    const { container } = render(<PermissionMatrixPage />);
+    expect(await screen.findByRole("heading", { name: "Who may import documents" })).toBeTruthy();
+    await waitFor(() => expect(container.querySelector(".alv-permission-matrix-scroll")).toBeNull());
+  });
+
   it("shows the office manager the Who may import documents card and sends the change as a delegated grant", async () => {
     perms = new Set(["ViewPermissionMatrix", "ImportDocuments"]);
     s.my = [{ permission: "ImportDocuments", targets: [{ role: "Dentist", allowed: false, enabledUsers: 3 }, { role: "Billing", allowed: true, enabledUsers: 1 }] }];

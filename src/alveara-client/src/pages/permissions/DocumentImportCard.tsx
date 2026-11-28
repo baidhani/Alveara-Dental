@@ -12,7 +12,7 @@ const TITLES: Record<string, string> = { ImportDocuments: "Who may import docume
  * enabled accounts a change affects. A change needs a written reason and a confirmation and takes effect on the next request; the server decides what the caller may touch (a role outside the delegation, or a permission the
  * caller does not hold, is refused), so a card that shows nothing means the caller has no delegation. Renders nothing for a caller without one.
  */
-export function DocumentImportCard({ onChanged }: { onChanged?: () => void }) {
+export function DocumentImportCard({ onChanged, onDelegationsKnown }: { onChanged?: () => void; onDelegationsKnown?: (has: boolean) => void }) {
   const [data, setData] = useState<MyDelegations | null>(null);
   const [failed, setFailed] = useState(false);
   const [pending, setPending] = useState<{ permission: string; role: string; allowed: boolean; users: number } | null>(null);
@@ -24,8 +24,16 @@ export function DocumentImportCard({ onChanged }: { onChanged?: () => void }) {
   const key = useRef(newPolicyKey());
 
   const load = useCallback(async () => {
-    try { setData(await getMyDelegations()); setFailed(false); } catch { setFailed(true); }
-  }, []);
+    try {
+      const loaded = await getMyDelegations();
+      setData(loaded); setFailed(false);
+      onDelegationsKnown?.(loaded.delegations.length > 0);                                       // ALV-N027 (U-030): the page shows the delegate only this card
+    } catch (err) {
+      console.warn("Reading the caller's delegations failed", err);
+      setFailed(true);
+      onDelegationsKnown?.(false);
+    }
+  }, [onDelegationsKnown]);
   useEffect(() => { void load(); }, [load]);
 
   async function submit(e: FormEvent) {

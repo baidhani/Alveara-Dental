@@ -35,6 +35,10 @@ export const MATRIX_REFRESH_MS = 25_000;
 export function PermissionMatrixPage() {
   const { hasPermission } = useAuth();
   const canEdit = hasPermission("ManagePermissionGrants");
+  // ALV-N027 (U-030, owner 2026-11-23): a delegate who cannot edit the matrix (the office manager) sees only their own part - the "Who may import documents"
+  // card - not the whole read-only matrix they cannot act on. The server's checks are unchanged.
+  const [isDelegate, setIsDelegate] = useState(false);
+  const onDelegationsKnown = useCallback((has: boolean) => setIsDelegate(has), []);
   const [state, setState] = useState<PageState>({ kind: "loading" });
   const [selected, setSelected] = useState<CellRef | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -77,7 +81,7 @@ export function PermissionMatrixPage() {
       {state.kind === "loaded" && (
         <>
           {message && <p role="status">{message}</p>}
-          <DocumentImportCard onChanged={() => void load(true)} />
+          <DocumentImportCard onChanged={() => void load(true)} onDelegationsKnown={onDelegationsKnown} />
           {state.policy ? (
             <>
               <p className="alv-policy-polling">Changes made by an administrator apply from the next request and show here within about {MATRIX_REFRESH_MS / 1000} seconds. Policy version {state.policy.version}.</p>
@@ -89,7 +93,7 @@ export function PermissionMatrixPage() {
               <PolicyHealthPanel health={state.policy.health} onRepaired={changed} />
               <DelegationAdminPanel refreshKey={refreshKey} onSaved={changed} />
             </>
-          ) : (
+          ) : isDelegate ? null : (
             <div className="alv-permission-matrix-scroll">
               <table className="alv-permission-matrix">
                 <thead>
