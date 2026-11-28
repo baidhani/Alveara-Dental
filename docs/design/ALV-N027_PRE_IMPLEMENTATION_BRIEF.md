@@ -71,6 +71,15 @@
   7. The owner saw and approved both complete lists before this resubmission. No generator code has been written.
 - **Status: APPROVED** (`.alveara/reviews/ALV-N027/AMENDMENT-A1-R02.md`, 2026-11-27). N27-S1-04 may be implemented with the frozen lists above; any list change needs a new version, new hashes, owner approval and review.
 
+## 0c. Amendment A2 (2026-11-27): temporary-password reissue and reset-token separation (ask the owner before rejecting)
+- **Why the approved brief stopped:** verify-first showed that the existing **Issue password reset** action does not issue a temporary password. It creates a one-hour, single-use reset token, and the account holder chooses a permanent password. The brief incorrectly treated that action as temporary-password reissue and named a reissue test without defining a product path.
+- **Owner decision:** build the missing operation correctly. Preserve the existing reset-token recovery and add a distinct **Reissue temporary password** operation for an account whose initial password change is still pending.
+- **Two separate lifecycles:** 
+  1. **Onboarding credential:** account creation or onboarding reissue produces `Adjective-Noun-NNN`, expires after 240 hours and requires a first-use password change.
+  2. **Established-account recovery:** Issue password reset produces the existing one-hour token; successful use sets a permanent password and does not create another temporary password.
+- **State boundary:** reissue is allowed only while `MustChangePassword = true`; expiry does not end that onboarding state. Once `MustChangePassword = false`, reissue is refused and reset-token recovery is the only administrator-assisted password recovery.
+- **Status: APPROVED** (`.alveara/reviews/ALV-N027/AMENDMENT-A2-R01.md`, 2026-11-27). Amendment A1's approved generator and frozen lists are unchanged. The reissue lifecycle may now be implemented exactly as specified in N27-S1-04.
+
 ## 1. Gates before code
 1. This brief is independently approved. Tagged points that the reviewer wants changed go to the owner first.
 2. Each slice starts with its "verify first" items. A verify result that contradicts this brief stops the slice; the brief is amended and reviewed before code (BR-8). This includes any need for a new endpoint not named here.
@@ -388,18 +397,43 @@ Grouping follows **who can see the tab** (owner instruction to group by permissi
   - **Length:** 13 to 18 characters, so the existing 12-character minimum is met.
   - **Case:** sign-in compares exactly, as for any password. The value is displayed exactly as it must be typed.
   - **Expiry (ask the owner before rejecting): 240 hours (10 days).**
-    - **Storage:** one migration adds `UserAccounts.TemporaryPasswordExpiresAtUtc` (nullable). It is set whenever a temporary password is issued (staff creation, "Issue password reset") and cleared when the password is changed.
-    - **Sign-in after expiry:** refused with the code `temporary_password_expired` and the message "This temporary password has expired. Ask an administrator to issue a new one." It is audited and counts as a failed attempt.
+    - **Storage:** one migration adds `UserAccounts.TemporaryPasswordExpiresAtUtc` (nullable). It is set whenever a temporary password is actually issued: Add staff member, Create a login for a legacy staff profile, and the new Reissue temporary password action. It is not set or extended by Issue password reset.
+    - **Migration backfill:** an existing account with `MustChangePassword = true` receives a 240-hour grace period from the migration time; every other existing account receives `NULL`. Down removes the column. No live installation exists, but the upgrade behavior is deterministic and tested.
+    - **Sign-in after expiry:** after the supplied password verifies, an onboarding account whose expiry is at or before the practice clock's current instant is refused with `temporary_password_expired` and the message "This temporary password has expired. Ask an administrator to reissue it or issue a password reset." The refusal is audited and counts as a failed attempt. The response does not disclose the state to a caller who did not supply the correct credential.
+    - **Successful permanent-password paths:** the required first-use password change and successful token-based password reset each clear `TemporaryPasswordExpiresAtUtc` in the same transaction that clears `MustChangePassword`.
     - **Not affected:** Deployment Administrator console recovery keeps its own token rules.
+  - **Reissue temporary password (Amendment A2; onboarding only):**
+    - **Endpoint:** `POST /api/auth/{userId}/temporary-password/reissue`, authenticated, CSRF-protected and protected by the existing `IssuePasswordResets` permission.
+    - **Eligibility:** the target must exist, be enabled, have `MustChangePassword = true`, and not be the Deployment Administrator. Otherwise it refuses without changing credentials: `temporary_password_not_pending`, `account_disabled`, or `deployment_account_recovery_required` as applicable.
+    - **Target safety:** reissue is an account-target action and uses the existing role/permission coverage rules rather than bypassing them for a non-administrator. Existing protected-account rules remain in force.
+    - **Atomic result under an update lock:** replace the password hash with a newly generated approved `Adjective-Noun-NNN`; keep `MustChangePassword = true`; set `TemporaryPasswordExpiresAtUtc` to the current instant plus 240 hours; clear failed attempts and lockout; rotate the security stamp; revoke all open sessions; and invalidate every outstanding password-reset token for the target.
+    - **Concurrency:** reissues serialize on the target row. If two are requested, the later committed reissue is authoritative and only its credential works.
+    - **Secret handling:** return the generated password and expiry once with `Cache-Control: no-store`; never store the raw value, include it in a URL, log it, or place it in audit details.
+    - **Audit:** one `TemporaryPasswordReissued` event records actor id, target account id and time only. Refusals use the existing PHI-free account-action refusal convention and stable rule code.
+    - **Client:** Security Administration → User details shows the onboarding state and expiry. While eligible it offers **Reissue temporary password**, with confirmation and the existing one-time credential panel. The one-time panel for both creation and reissue shows the exact expiry in the practice time zone and states that the value cannot be viewed again. The existing **Issue password reset** action remains available and clearly says that it issues a one-hour token for choosing a permanent password. Reissue is hidden or disabled with an explanation when the account has completed onboarding, is disabled, or is the Deployment Administrator.
+  - **Reset-token path remains distinct:**
+    - Issue password reset continues to create the existing one-hour, single-use token. Issuing the token does not alter `MustChangePassword`, the password hash or `TemporaryPasswordExpiresAtUtc`.
+    - Successful token use sets the chosen permanent password, clears failed attempts/lockout, clears `MustChangePassword` and `TemporaryPasswordExpiresAtUtc`, rotates the security stamp, revokes open sessions and consumes the token, following the existing audit rules.
+    - An invalid, expired or unused reset token never clears or extends the temporary-password expiry.
   - **Unchanged:** one-time display, forced change, and no logging of the value.
   - **U tests:**
     - format and membership: the first word in the adjective list, the second in the noun list, three digits;
     - deterministic mapping: an injectable random source (a fake in tests) proves that index a selects adjective a, index n selects noun n and each digit d is used as given (no probabilistic sampling test);
     - the policy accepts every generated value;
-    - first sign-in then forced change;
-    - expiry at 240 h ±1 s using the test clock;
-    - a reissue resets the expiry;
-    - no log line contains the value.
+    - both creation paths set expiry to the injected current instant plus 240 hours;
+    - an existing pending account receives the migration grace period and an established account receives `NULL`;
+    - first sign-in then forced change clears the expiry;
+    - the temporary credential works at 240 h minus 1 second and is refused at 240 h and 240 h plus 1 second using the test clock;
+    - a correct expired credential gets `temporary_password_expired`, while an incorrect credential remains the generic login failure;
+    - an eligible reissue invalidates the old temporary password, returns one new value once, keeps forced change, and resets expiry to reissue time plus 240 hours;
+    - an established, disabled or Deployment Administrator account is refused with the named stable code and no credential/state change;
+    - permission, CSRF and non-administrator account-target coverage are enforced;
+    - reissue rotates the security stamp, revokes sessions, invalidates outstanding reset tokens and clears lockout;
+    - concurrent reissues leave only the latest committed credential valid;
+    - issuing a one-hour reset token alone does not clear or extend an expired temporary credential;
+    - successful reset-token completion clears the onboarding expiry and forced-change state, and the selected permanent password signs in normally;
+    - invalid, expired and unused reset tokens do not clear the expiry; and
+    - no response after the one-time panel, log line or audit detail contains either temporary password.
 - **N27-S1-05, U-052 (ask the owner before rejecting: spacing only):** spacing below the amber notice, between the two buttons and below the success message, using existing tokens.
   - **Not changed:** text, order, routes and calls.
   - **Proof:** the existing MFA tests pass unchanged, and the gaps are measured in a browser.
@@ -546,13 +580,14 @@ N27-S5-01 to S5-16 are as revision 1's slice 4 (F-134 to Q-5bu), unchanged. The 
 ## 11. Permissions, audit and endpoints summary
 - **New permissions:** none.
 - **New endpoints:**
+  - `POST /api/auth/{userId}/temporary-password/reissue` (IssuePasswordResets; onboarding-pending targets only);
   - `GET /api/reports/providers` (any report permission);
   - `GET /api/patients/{id}/appointments` (ViewSchedule);
   - `PUT /api/auth/preferences/workspace-tab-layout` (self only).
-- **Changed responses:** `GET /api/auth/permissions` gains `workspaceTabLayout` and `practiceDateFormat` (additive).
+- **Changed responses:** `GET /api/auth/permissions` gains `workspaceTabLayout` and `practiceDateFormat` (additive). Security Administration's account summary/detail gains nullable `temporaryPasswordExpiresAtUtc` so it can show pending/expired onboarding state without inferring it in the browser.
 - **Audit:**
   - **Reused:** account-target refusal (`self_disable`), extended to every role.
-  - **New:** `TemporaryPasswordExpired` sign-in refusal; notification unhidden (F-169); `PracticeDateFormatChanged`.
+  - **New:** `TemporaryPasswordExpired` sign-in refusal; `TemporaryPasswordReissued`; notification unhidden (F-169); `PracticeDateFormatChanged`.
   - **None:** the tab-layout preference.
 - **Migrations:** one each in slices 1 (temporary-password expiry), 3 (`UserPreferences`), 6 (provider specialty), 7 (baseline uniqueness) and 8 (date format). Slices 2, 4 and 5 have none.
 

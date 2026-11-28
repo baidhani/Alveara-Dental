@@ -163,3 +163,12 @@ The staff-profile story (U-048) and the setup-wizard story are later design stor
 - **Nouns, 7 letters allowed:** fewer than 1,024 familiar 4-to-6-letter nouns pass every rule. The owner allowed 7-letter nouns **on one condition: only very common, very well-known words, nothing strange, odd or forgotten.** The longest password becomes 18 characters; strength is unchanged.
 - **Noun list:** the owner approved the complete 1,024-word list. To reach exactly 1,024 the agent dropped "bracer", one of the 77 words it had flagged as weak.
 - Recorded in the brief, section 0b (R02 resubmission), with the SHA-256 of both lists.
+
+## Addendum 2026-11-27 (6): U-047 temporary-password reissue lifecycle (owner; Amendment A2)
+- **Correction:** the current product issues an `Adjective-Noun-NNN` temporary password only when an account is created. Its existing **Issue password reset** action instead creates a one-hour, single-use reset token that lets the account holder choose a permanent password. The two mechanisms have different purposes and neither replaces the other.
+- **Owner decision:** add a separate **Reissue temporary password** action for an account that is still awaiting its initial required password change (`MustChangePassword = true`). It is available before or after the original temporary password expires.
+- **Reissue result:** the old temporary password stops working immediately; a new `Adjective-Noun-NNN` value is displayed once; its expiry becomes 240 hours from the reissue; the forced-change requirement remains; outstanding reset tokens and open sessions for the target are invalidated; and no secret is logged or audited.
+- **Established accounts:** once the account holder has chosen a permanent password (`MustChangePassword = false`), temporary-password reissue is refused. Later recovery uses the existing one-hour reset token.
+- **Reset path preserved:** issuing a reset token alone does not clear or extend the temporary-password expiry. Successfully completing the reset clears `MustChangePassword` and `TemporaryPasswordExpiresAtUtc` and leaves a permanent password.
+- **Deployment Administrator:** the new action does not apply; its console-token recovery remains the only recovery path.
+- **Owner intent:** the application must not preserve a missing onboarding operation merely because the current code does not yet contain it. Amendment A2 adds the operation as part of U-047.

@@ -4057,3 +4057,10 @@
   - What changed: brief section 0b status set to APPROVED; AMENDMENT-A1-R02.md committed
   - Verification: reviewer decision file AMENDMENT-A1-R02.md (APPROVED); list hashes match the approved values
   - Notes: N27-S1-04 generator may now be implemented; not pushed
+
+- [x] ALV-N027 Amendment A2 (temporary-password reissue lifecycle) recorded: owner's brief section 0c, N27-S1-04 changes and addendum 6 committed with the APPROVED review
+  - Date: 2026-11-27
+  - Session: CC-20261123-q4vn
+  - What changed: committed the owner-written brief 0c / N27-S1-04 / section 11 edits, decision-record addendum 6 and AMENDMENT-A2-R01.md (APPROVED)
+  - Verification: reviewer decision file AMENDMENT-A2-R01.md (APPROVED); diff read in full before commit
+  - Notes: text authored by the owner, not by this session; not pushed
