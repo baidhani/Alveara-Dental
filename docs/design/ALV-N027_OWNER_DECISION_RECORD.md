@@ -157,3 +157,9 @@ The staff-profile story (U-048) and the setup-wizard story are later design stor
 - **Special character:** the owner asked about 256 × 1,024 + 2 digits + a special character. The agent advised against it: a fixed symbol adds no strength; a random one from 8 adds 3 bits (~27.6) but is hard to name, find and type over the phone.
 - **Decision: D, `Adjective-Noun-NNN`** (e.g. `Silver-Harbor-427`), ~27.97 bits, 13 to 17 characters. Recorded in the brief as Amendment A1 (section 0b and N27-S1-04), for independent review before the generator is written.
 
+
+## Addendum 2026-11-27 (5): U-047 word lists after AMENDMENT-A1-R01 (owner)
+- **Adjectives:** the owner reviewed all 256 and struck 43 (oaken, tufted, swanky, ... fond, kingly, focal, cubic, limber, twisty, inky, waxy), approving each replacement.
+- **Nouns, 7 letters allowed:** fewer than 1,024 familiar 4-to-6-letter nouns pass every rule. The owner allowed 7-letter nouns **on one condition: only very common, very well-known words, nothing strange, odd or forgotten.** The longest password becomes 18 characters; strength is unchanged.
+- **Noun list:** the owner approved the complete 1,024-word list. To reach exactly 1,024 the agent dropped "bracer", one of the 77 words it had flagged as weak.
+- Recorded in the brief, section 0b (R02 resubmission), with the SHA-256 of both lists.

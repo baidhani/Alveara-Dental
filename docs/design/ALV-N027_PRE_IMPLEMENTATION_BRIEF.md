@@ -51,9 +51,25 @@
     C 256 × 1,024 + 2 digits (24.6 bits, below the accepted level); **D 256 × 1,024 + 3 digits (~27.97 bits)**.
   - A special character was also considered and declined: a fixed one adds no strength, and a random one is hard to read out and type.
 - **Effect:** strength rises from ~26.6 to **~27.97 bits** (256 × 1,024 × 1,000 = 2^27.97), so it stays above the level the owner accepted in
-  BRIEFING-R02. The length becomes 13 to 17 characters. Everything else in N27-S1-04 is unchanged: the expiry, its migration and refusal, one-time
+  BRIEFING-R02. The length becomes 13 to 18 characters (R02: nouns may have 7 letters). Everything else in N27-S1-04 is unchanged: the expiry, its migration and refusal, one-time
   display, the forced change, no logging, and the deterministic-source tests.
-- **Status:** awaiting independent review of this amendment. The generator is not written until it is approved; the two lists are produced for that review.
+- **R01 (2026-11-27): CHANGES_REQUIRED** (`.alveara/reviews/ALV-N027/AMENDMENT-A1-R01.md`). The format and strength were accepted; the vocabulary was not:
+  the lists held non-nouns, silent letters, hard spellings and anatomical terms, and the builder's comments claimed more than it checked.
+- **R02 resubmission (2026-11-27), answering R01 points 1 to 7:**
+  1. Format and strength unchanged (256 × 1,024 × 1,000, ~27.97 bits).
+  2. Both lists were curated by hand. Every noun was re-reviewed (about 300 removed); the 256 adjectives were reviewed word by word by the owner, who struck 43.
+     **Owner decision (2026-11-27):** nouns may have **7 letters**, on the condition that only very common, very well-known words are used (nothing strange, odd or
+     forgotten). There were not enough familiar 4-to-6-letter nouns that pass every rule; 218 of the 1,024 nouns have 7 letters. The owner approved the final noun list.
+  3. Every R01 example is gone, and the same review covered the complete lists. The R01 examples and the owner's struck adjectives are now in a fixed rejected set
+     that the checker enforces, so they cannot return.
+  4. The claim is narrowed: the output is **a grammatical adjective-noun phrase made of familiar spoken words**. It is not claimed that every pairing reads naturally.
+  5. The builder is replaced by `scripts/dev/CheckTemporaryPasswordWords.py`, which states which rules it proves (mechanical) and which were reviewed by a person;
+     the lists are now hand-maintained and never regenerated. The .NET test pins the same mechanical rules and the hashes below.
+  6. **Frozen list hashes (SHA-256 of the committed files, LF line endings):**
+     - `TemporaryPasswordAdjectives.v1.txt`: `1a63bf01825a7b68fe753b4b2aca72cb40e53bccbe2ba3bde91cf8bcffce9029`
+     - `TemporaryPasswordNouns.v1.txt`: `4124c12826480df95c88548bf5fbffb2d1aa116e0d37376ba34626c5ee5a36c2`
+  7. The owner saw and approved both complete lists before this resubmission. No generator code has been written.
+- **Status:** awaiting independent review of R02. The generator is not written until it is approved.
 
 ## 1. Gates before code
 1. This brief is independently approved. Tagged points that the reviewer wants changed go to the owner first.
@@ -356,19 +372,20 @@ Grouping follows **who can see the tab** (owner instruction to group by permissi
   - **Client:** the account's own Disable control is disabled, with the visible text "You cannot disable your own account." connected by `aria-describedby`.
   - **U tests:** an administrator, the Deployment Administrator and the Practice Owner are each refused, the account stays enabled, and there is one audit row; a second administrator can still disable the first; the existing refusals are unchanged.
   - **C test:** the own row is disabled with the explanation.
-- **N27-S1-04, U-047 (ask the owner before rejecting; Amendment A1, section 0b; replaces revision 3's Word-Word-NN, which replaced revision 1's 4x4):** the temporary password is **Adjective-Noun-NNN**: a capitalised adjective, a capitalised noun, then three digits, joined by hyphens, e.g. `Silver-Harbor-427`. It always reads as a phrase. The owner's goals are as short as possible, memorable, and easy to read and write over the phone.
-  - **Two lists** (versioned resources, lowercase in the files, US spelling, 4 to 6 letters each):
-    - `TemporaryPasswordAdjectives.v1.txt`: **256** everyday describing words that read naturally before any noun in the second list (colours, textures, sizes, weather, calm moods);
-    - `TemporaryPasswordNouns.v1.txt`: **1,024** concrete, everyday things.
-    - **Rules for both:** no homophones; no offensive, sensitive or medical terms; easy to spell when heard (no silent letters, foreign spellings or competing spellings); no confusable pair within a list; no word in either list is a prefix of another word in either list; no word appears in both lists.
-    - They are built by `scripts/dev/BuildTemporaryPasswordWords.py` from candidates written by the agent (no dictionary is available offline), are **shown to the owner before any test**, and a test pins their sizes and rules.
+- **N27-S1-04, U-047 (ask the owner before rejecting; Amendment A1, section 0b; replaces revision 3's Word-Word-NN, which replaced revision 1's 4x4):** the temporary password is **Adjective-Noun-NNN**: a capitalised adjective, a capitalised noun, then three digits, joined by hyphens, e.g. `Silver-Harbor-427`. It is a grammatical adjective-noun phrase made of familiar spoken words (not every pairing is claimed to read naturally). The owner's goals are as short as possible, memorable, and easy to read and write over the phone.
+  - **Two lists** (hand-maintained versioned resources, lowercase in the files, US spelling, frozen by the hashes in section 0b):
+    - `TemporaryPasswordAdjectives.v1.txt`: **256** familiar describing words, 4 to 6 letters;
+    - `TemporaryPasswordNouns.v1.txt`: **1,024** ordinary, concrete, very common nouns, 4 to 7 letters.
+    - **Mechanically proven** (by `scripts/dev/CheckTemporaryPasswordWords.py` and the .NET test): sizes; a-z lowercase, sorted, unique, LF; lengths; no word in both lists; no word in either list is a prefix of another; no confusable pair within a list; no word in the fixed rejected sets (homophones, blocked terms, hard spellings, words rejected in review); the SHA-256 of each file equals the recorded hash.
+    - **Reviewed by a person** (the agent and the owner, word by word): correct adjective/noun class, everyday vocabulary, pronunciation and ease of spelling when heard, no offensive, sensitive or medical terms beyond the fixed sets.
+    - A change to either list is a new version (v2) with a new review and owner approval.
   - **Generation:** `RandomNumberGenerator` picks the adjective, the noun and each digit independently.
   - **Strength:** 256 × 1,024 × 1,000 is about **27.97 bits**, still lower than today's value but above the ~26.6 bits **the owner explicitly accepted (2026-11-27, BRIEFING-R02 owner note)**, including that the lockout does not protect against offline guessing of a stolen hash. The digits are random; a day-of-birth variant was considered and declined (ask the owner before rejecting). Mitigations:
     - the existing lockout after 5 failed attempts for 15 minutes;
     - a forced change at first sign-in;
     - one-time display;
     - the new 10-day expiry.
-  - **Length:** 13 to 17 characters, so the existing 12-character minimum is met.
+  - **Length:** 13 to 18 characters, so the existing 12-character minimum is met.
   - **Case:** sign-in compares exactly, as for any password. The value is displayed exactly as it must be typed.
   - **Expiry (ask the owner before rejecting): 240 hours (10 days).**
     - **Storage:** one migration adds `UserAccounts.TemporaryPasswordExpiresAtUtc` (nullable). It is set whenever a temporary password is issued (staff creation, "Issue password reset") and cleared when the password is changed.
