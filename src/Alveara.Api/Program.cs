@@ -220,6 +220,7 @@ builder.Services.AddScoped<Alveara.Api.Architecture.Completion.CompletedProcedur
 builder.Services.AddScoped<Alveara.Api.Architecture.Treatment.DiagnosisReconciliationService>();
 builder.Services.AddScoped<Alveara.Api.Architecture.Safety.ClearanceService>();
 builder.Services.AddScoped<Alveara.Api.Architecture.Scheduling.AppointmentScheduler>();
+builder.Services.AddScoped<Alveara.Api.Architecture.Scheduling.PatientAppointmentsReader>();   // ALV-N027 (F-083)
 builder.Services.AddScoped<Alveara.Api.Architecture.Scheduling.AppointmentManager>();
 builder.Services.AddScoped<Alveara.Api.Architecture.Scheduling.AppointmentFlowService>();
 builder.Services.AddScoped<Alveara.Api.Architecture.Scheduling.VisitAssignmentService>();
