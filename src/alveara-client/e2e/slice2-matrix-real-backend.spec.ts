@@ -325,6 +325,7 @@ test("8 Billing: money boxes bounded and refused on save (U-014); the receipt re
     await amount.fill("");
 
     // the receipt was issued once in setup (a payment has one receipt); each page opens its replacement form
+    await cell.page.getByRole("button", { name: /^Receipt for payment/ }).first().click();          // opens the issued receipt and its actions
     const replace = cell.page.getByRole("button", { name: /Issue a replacement for receipt/ }).first();
     await expect(replace).toBeVisible();
     {
