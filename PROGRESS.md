@@ -4049,4 +4049,4 @@
   - Session: CC-20261123-q4vn
   - What changed: noun list rebuilt by hand (1,024; 4-7 letters on the owner's decision); BuildTemporaryPasswordWords.py replaced by CheckTemporaryPasswordWords.py (proven vs human-reviewed rules, REJECTED_IN_REVIEW set, SHA-256); brief 0b and N27-S1-04 (claim narrowed, 13-18 chars, hashes); decision-record addendum 5; R02 request file; R01 review committed
   - Verification: checker passes on both lists (exit 0) and fails on a broken copy (2 problems); owner approved both lists; no test run
-  - Notes: awaiting independent review R02 before the generator is written; not pushed
+  - Notes: awaiting independent review R02 before the generator is written; .gitattributes pins the two lists as -text so their hashes survive checkout; not pushed

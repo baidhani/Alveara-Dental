@@ -1,3 +1,5 @@
 # ALV-N026 S4: PDF templates and their manifest are pinned by SHA-256 of their exact bytes; never convert their line endings.
 src/Alveara.Api/Pdf/Templates/** -text
 build/pdf-engine.manifest.json -text
+# ALV-N027 (U-047): the temporary-password word lists are pinned by SHA-256 of their exact bytes (LF); never convert their line endings.
+src/Alveara.Api/Architecture/Identity/TemporaryPassword*.v1.txt -text
