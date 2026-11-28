@@ -377,7 +377,7 @@ test("9 Permission matrix: header stays in view; only non-default cells marked (
 test("10 Security Administration: Users list and User details buttons (S2-01, F-075)", async () => {
   for (const cell of cells) {
     await cell.page.goto("/admin/users");
-    await expect(cell.page.getByRole("heading", { name: /users/i }).first()).toBeVisible();
+    await expect(cell.page.getByRole("heading", { name: "Security administration" })).toBeVisible();
     await check(cell, "10-users");
     await expectContrast(cell, "10-users", "a list button", "main button");
     await cell.page.locator("main a[href^='/admin/users/']").first().click();
