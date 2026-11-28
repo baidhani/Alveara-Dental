@@ -3,8 +3,9 @@ import { Navigate, NavLink, useParams, useSearchParams } from "react-router-dom"
 import { EmptyState } from "../../components/StatePatterns";
 import { PageHeader } from "../../components/PageHeader";
 import { useAuth } from "../../contexts/AuthContext";
-import { listLocations, listProviders } from "../../services/configApi";
-import type { LocationRecord, ProviderRecord } from "../../services/configApi";
+import { listLocations } from "../../services/configApi";
+import { listReportProviders } from "../../services/reportsApi";
+import type { LocationRecord } from "../../services/configApi";
 import { BalancesView } from "./BalancesView";
 import { CancellationsView } from "./CancellationsView";
 import { CollectionsView } from "./CollectionsView";
@@ -46,7 +47,7 @@ export function ReportsHubPage() {
   const { hasPermission } = useAuth();
   const { reportId } = useParams();
   const [search, setSearch] = useSearchParams();
-  const [providers, setProviders] = useState<ProviderRecord[] | null | undefined>(undefined);
+  const [providers, setProviders] = useState<{ id: string; displayName: string }[] | null | undefined>(undefined);
   const [locations, setLocations] = useState<LocationRecord[] | null>(null);
   const available = REPORTS.filter((r) => hasPermission(r.permission));
   const current = available.find((r) => r.id === reportId) ?? null;
@@ -54,12 +55,16 @@ export function ReportsHubPage() {
   // A filter the report cannot honestly apply is dropped before the report is asked for (the server would refuse it), though it stays in the address for the reports that can use it.
   const query: ReportQuery = { ...asked, providerIds: current?.providerFilter ? asked.providerIds : [], locationId: current?.locationFilter ? asked.locationId : null };
 
+  const anyReport = available.length > 0;
   useEffect(() => {
     const controller = new AbortController();
-    listProviders(false).then((p) => { if (!controller.signal.aborted) setProviders(p); }).catch(() => { if (!controller.signal.aborted) setProviders(null); });
+    // ALV-N027 (F-158): the report-viewer list, asked for only by someone who may see a report (it is refused otherwise); active providers only, as before
+    if (!anyReport) return () => controller.abort();
+    listReportProviders(controller.signal).then((p) => { if (!controller.signal.aborted) setProviders(p.filter((x) => x.isActive)); })
+      .catch((err) => { if (!controller.signal.aborted) { console.warn("Loading the report providers failed", err); setProviders(null); } });
     listLocations(false).then((l) => { if (!controller.signal.aborted) setLocations(l); }).catch(() => { if (!controller.signal.aborted) setLocations(null); });
     return () => controller.abort();
-  }, []);
+  }, [anyReport]);
 
   if (available.length === 0) return <EmptyState title="No reports are available to you" description="Reports are shown to the roles that may see them. Ask an administrator if you need one." />;
   if (!reportId) return <Navigate to={`/reports/${available[0].id}?${search.toString() || searchFromQuery(query).toString()}`} replace />;

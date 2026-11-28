@@ -298,3 +298,9 @@ export function reportErrorMessage(e: unknown): string {
 }
 
 export const wasCancelled = (e: unknown) => e instanceof DOMException && e.name === "AbortError";
+
+/** ALV-N027 (N27-S3-08, F-158): a provider as the report filters offer it. */
+export interface ReportProvider { id: string; displayName: string; isActive: boolean }
+
+/** ALV-N027 (F-158): the report-viewer provider list (any report permission); the practice-configuration list needs a permission report viewers do not hold. */
+export const listReportProviders = (signal?: AbortSignal) => request<ReportProvider[]>("/api/reports/providers", { signal });

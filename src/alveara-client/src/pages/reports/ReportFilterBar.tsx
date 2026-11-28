@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button } from "../../components/Button";
-import type { LocationRecord, ProviderRecord } from "../../services/configApi";
+import type { LocationRecord } from "../../services/configApi";
 import type { ReportQuery } from "../../services/reportsApi";
 import { PRESETS, isDate } from "./reportFormat";
 import type { ReportDef } from "./reportCatalog";
@@ -9,7 +9,7 @@ interface Props {
   report: ReportDef;
   query: ReportQuery;
   /** undefined while the list is loading, null when it could not be loaded. */
-  providers: ProviderRecord[] | null | undefined;
+  providers: { id: string; displayName: string }[] | null | undefined;
   locations: LocationRecord[] | null;
   onApply: (q: ReportQuery) => void;
 }

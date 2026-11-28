@@ -109,7 +109,7 @@ describe("the filter bar", () => {
   });
 
   it("says when the list of providers could not be loaded and still shows the report", async () => {
-    server.reply = (c) => (c.path === "/api/config/providers" ? refusal(403, "forbidden") : null);
+    server.reply = (c) => (c.path === "/api/reports/providers" ? refusal(403, "forbidden") : null);
     renderHub();
     expect(await screen.findByText("The list of providers could not be loaded, so this report cannot be narrowed by provider.")).toBeInTheDocument();
     expect(await screen.findByRole("table", { name: "Appointments by day" })).toBeInTheDocument();

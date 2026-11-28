@@ -238,7 +238,7 @@ export class FakeReportServer {
 
   private answer(c: Call): Response {
     switch (c.path) {
-      case "/api/config/providers": return json(this.providers);
+      case "/api/reports/providers": return json(this.providers.map((p) => ({ ...p, isActive: true })));
       case "/api/config/locations": return json(this.locations);
       case "/api/reports/schedule": return this.envelope(c, "schedule", this.schedule);
       case "/api/reports/patient-flow": return this.envelope(c, "patient-flow", this.flow);
