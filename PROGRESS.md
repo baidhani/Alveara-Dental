@@ -4085,3 +4085,10 @@
   - What changed: none (run only); confirms the updated auth and account-bootstrap specs
   - Verification: Invoke-RealBackendWalkthrough auth (SetUp): 13 passed, 87 s; account-bootstrap (Fresh): 4 passed, 1 skipped by design (S14-a is the upgrade-state case), 38 s; throwaway AlveraWalk_* databases, AlveraDev untouched; owner-approved
   - Notes: the single proxy ECONNREFUSED in S14-b is the planned server restart after setup; not pushed
+
+- [ ] ALV-N027 slice 2 (shared visual foundation), in progress
+  - Date: 2026-11-27
+  - Session: CC-20261123-q4vn
+  - What changed: first commit - the fixed 10-page real-browser matrix (docs/design/ALV-N027_SLICE2_VISUAL_MATRIX.md); owner decision U-014 refuse-on-save (decision record addendum 7)
+  - Verification: documents only; no test run
+  - Notes: not pushed

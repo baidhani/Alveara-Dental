@@ -172,3 +172,7 @@ The staff-profile story (U-048) and the setup-wizard story are later design stor
 - **Reset path preserved:** issuing a reset token alone does not clear or extend the temporary-password expiry. Successfully completing the reset clears `MustChangePassword` and `TemporaryPasswordExpiresAtUtc` and leaves a permanent password.
 - **Deployment Administrator:** the new action does not apply; its console-token recovery remains the only recovery path.
 - **Owner intent:** the application must not preserve a missing onboarding operation merely because the current code does not yet contain it. Amendment A2 adds the operation as part of U-047.
+
+## Addendum 2026-11-27 (7): U-014 money boxes (owner)
+- **Question:** the 11 billing money boxes accept letters; block invalid characters while typing, or refuse on save?
+- **Decision: refuse on save.** Typing is never blocked. On save, a box that is not dollars and cents (digits, at most two decimal places) shows "Enter an amount in dollars and cents, like 25.00" beside it and nothing is sent. The server check stays.
