@@ -4071,3 +4071,10 @@
   - What changed: TemporaryPasswordGenerator (frozen lists embedded, SHA-256 pinned, injectable random); UserAccounts.TemporaryPasswordExpiresAtUtc + migration AddTemporaryPasswordExpiry (grace backfill); LoginAsync refuses a correct expired temporary password (temporary_password_expired, counts as a failure); first-use change and completed reset clear the expiry; POST /api/auth/{id}/temporary-password/reissue (AccountService.TemporaryPassword.cs); creation/reissue responses carry the expiry; client User details shows initial password setup and offers Reissue with confirmation, the one-time panel shows the expiry, sign-in explains expiry; F-016 register note
   - Verification: server and test projects build; client tsc -p tsconfig.app.json passes; no test run yet (focused runs to be shown to the owner first)
   - Notes: AccountService grows by about 20 lines only (reissue in its own partial file; grandfathered size). Not pushed
+
+- [x] ALV-N027 slice 1: U-047 / Amendment A2 focused proof (server 23/23, client 51/51), with one defect fixed
+  - Date: 2026-11-27
+  - Session: CC-20261123-q4vn
+  - What changed: reissue re-reads the locked account row before writing (a stale tracked copy made the failed-count clear a no-op; found by the reissue test)
+  - Verification: dotnet test --filter TemporaryPassword + the two creation tests: 23 passed, 1 m 16 s (first run 22/23, 1 m 17 s, the defect above); vitest AdminUserDetailPage/loginOutcome/AccountBootstrap: 51 passed, 5.4 s. Route: focused, owner-approved; estimate 5-8 min, actual about 1.5 min each
+  - Notes: real-backend browser specs (auth, account-bootstrap) not yet run; not pushed

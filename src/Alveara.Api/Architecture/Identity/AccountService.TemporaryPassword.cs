@@ -41,6 +41,9 @@ public partial class AccountService
         try
         {
             var account = await LoadLockedAsync(targetUserAccountId, cancellationToken);
+            // The context may already track an older copy of this row (identity resolution returns it, with stale values): re-read it under the lock, so the
+            // rules and the writes below see the row as stored (otherwise "clear the failed count" can match the stale copy and save nothing).
+            await db.Entry(account).ReloadAsync(cancellationToken);
             if (account.AccountKind == AccountKind.DeploymentAdministrator)
                 throw new TemporaryPasswordReissueRefusedException(DeploymentAccountRecoveryRequired,
                     "The Deployment Administrator is recovered from the server console, not by a temporary password.");
