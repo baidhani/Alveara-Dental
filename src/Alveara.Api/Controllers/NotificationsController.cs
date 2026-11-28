@@ -81,8 +81,8 @@ public class NotificationsController(NotificationService notifications, MessageS
     });
 
     [HttpGet("messages")]
-    public Task<IActionResult> ListMessages([FromQuery] string? box, [FromQuery] int? page, [FromQuery] int? pageSize, CancellationToken ct) =>
-        Run(async () => Ok(await messages.ListAsync(Actor, box, page, pageSize, ct)));
+    public Task<IActionResult> ListMessages([FromQuery] string? box, [FromQuery] int? page, [FromQuery] int? pageSize, [FromQuery] bool? unread, CancellationToken ct) =>
+        Run(async () => Ok(await messages.ListAsync(Actor, box, page, pageSize, ct, unreadOnly: unread == true)));
 
     [HttpGet("messages/recipients")]
     [RequirePermission(Permission.SendMessages)]

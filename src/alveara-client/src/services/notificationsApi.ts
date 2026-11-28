@@ -49,7 +49,13 @@ export const clearHistory = () => requestWithCsrf<{ changed: number }>("/api/not
 export const notificationPatientLink = (id: string) => request<{ path: string }>(`/api/notifications/${id}/patient-link`);
 export const messagePatientLink = (id: string) => request<{ path: string }>(`/api/messages/${id}/patient-link`);
 
-export const listMessages = (box: "inbox" | "sent", page = 1) => request<Paged<MessageListItem>>(`/api/messages?box=${box}&page=${page}`);
+/** ALV-N027 Amendment A3 R02 (CR-2): `unread` (inbox only) makes `total` the exact unread count; without options the request is exactly as before. */
+export interface ListMessagesOptions { unread?: boolean; pageSize?: number; signal?: AbortSignal }
+export const listMessages = (box: "inbox" | "sent", page = 1, options: ListMessagesOptions = {}) =>
+  request<Paged<MessageListItem>>(
+    `/api/messages?box=${box}${options.unread ? "&unread=true" : ""}&page=${page}${options.pageSize ? `&pageSize=${options.pageSize}` : ""}`,
+    options.signal ? { signal: options.signal } : undefined,
+  );
 export const getMessage = (id: string) => request<MessageView>(`/api/messages/${id}`);
 export const getThread = (threadId: string) => request<MessageView[]>(`/api/messages/threads/${threadId}`);
 export const findRecipients = (search: string) => request<RecipientChoice[]>(`/api/messages/recipients?search=${encodeURIComponent(search)}`);

@@ -4155,3 +4155,10 @@
   - What changed: brief section 0d and the S3-01 bullet point to docs/design/ALV-N027_AMENDMENT_A3_R02_S3-01_DASHBOARD.md; decision record addendum 9; amendment drafts R01/R02, owner decision 01 and reviews A3-R01 (CHANGES_REQUIRED) and A3-R02 (ACCEPTED) committed
   - Verification: AMENDMENT-A3-R02 ACCEPTED (.alveara/reviews/ALV-N027/AMENDMENT-A3-R02.md); documents only, no test run
   - Notes: S3-01 only; S3-02, S3-06, S3-11 not authorized by it. Not pushed
+
+- [x] ALV-N027 S3-01: the real dashboard (F-008, U-045; Amendment A3 R02) and the exact unread-inbox filter on GET /api/messages
+  - Date: 2026-11-28
+  - Session: CC-20261123-q4vn
+  - What changed: DashboardPage shows Today's schedule (ViewSchedule), My follow-ups due (ViewFollowUps), Unread messages (exact total via the new optional unread=true, inbox only, filtered before count and paging) and the unchanged Practice Owner notice; the placeholder is removed; no safety, notification-summary or backup request; no total from a capped list; today = sessionToday(), none when the zone is unknown
+  - Verification: dotnet test ~MessageUnreadFilterTests|~NotificationApiTests 30/30 passed (2 m 32 s); vitest DashboardPage + OwnerAdministration + Notifications 35/35 passed (2.2 s); tsc -p tsconfig.app.json clean
+  - Notes: first client run failed 1 test on my own ambiguous query ("Urgent" matched the priority marker and a subject), fixed in the test, not the product. Not tested: the 10 s timeout itself, the layout in a real browser. T-C3's due-today task is due 1 minute after the test starts, so it can flip within a minute of practice midnight. Code shown to the owner before the runs. Not pushed

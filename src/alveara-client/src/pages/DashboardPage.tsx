@@ -1,23 +1,27 @@
 import { PageHeader } from "../components/PageHeader";
-import { EmptyState } from "../components/StatePatterns";
+import { useAuth } from "../contexts/AuthContext";
+import { sessionToday } from "../time/practiceTime";
 import { PracticeOwnerNotice } from "./dashboard/PracticeOwnerNotice";
+import { MyFollowUpsWidget, TodayScheduleWidget, UnreadMessagesWidget } from "./dashboard/DashboardWidgets";
+import "./dashboard/Dashboard.css";
 
 /**
- * Placeholder primary workspace region. No feature story has shipped yet,
- * so this shows an honest empty state rather than sample dashboard data.
+ * ALV-N027 S3-01 (F-008, U-045; Amendment A3 R02): the real dashboard. Each widget renders only for a viewer who holds its permission, so it never calls an endpoint its viewer
+ * lacks: Today's schedule (ViewSchedule), My follow-ups due (ViewFollowUps), Unread messages (every signed-in user). The Practice Owner notice is the existing conditional setup
+ * notice, unchanged. There is no safety, generic-notification or backup widget (owner decision 01). "Today" is the practice day, never the browser's.
  */
 export function DashboardPage() {
+  const { hasPermission } = useAuth();
+  const today = sessionToday();
   return (
     <>
-      <PageHeader
-        title="Dashboard"
-        description="The primary workspace region. Real content arrives with later feature stories."
-      />
+      <PageHeader title="Dashboard" />
       <PracticeOwnerNotice />
-      <EmptyState
-        title="Nothing to show yet"
-        description="No feature modules have been built on top of this shell yet. This is the correct state for ALV-N001 — not a bug."
-      />
+      <div className="alv-dashboard-grid">
+        {hasPermission("ViewSchedule") && <TodayScheduleWidget today={today} />}
+        {hasPermission("ViewFollowUps") && <MyFollowUpsWidget today={today} />}
+        <UnreadMessagesWidget />
+      </div>
     </>
   );
 }

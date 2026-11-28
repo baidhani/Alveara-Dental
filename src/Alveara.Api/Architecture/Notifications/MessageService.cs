@@ -144,14 +144,22 @@ public class MessageService(AlveraDbContext db, IPracticeClock clock)
         return views;
     }
 
-    public async Task<MessagePage> ListAsync(Guid userId, string? box, int? page, int? pageSize, CancellationToken ct)
+    /// <summary>
+    /// The caller's inbox or sent list, newest first. ALV-N027 Amendment A3 (S3-01): <paramref name="unreadOnly"/> keeps only the inbox messages the caller has not read (the same per-recipient
+    /// notification read state <see cref="MessageListItem.IsUnread"/> reports) and is applied BEFORE the count and the paging, so <c>Total</c> is the exact unread count. It applies to the inbox only.
+    /// </summary>
+    public async Task<MessagePage> ListAsync(Guid userId, string? box, int? page, int? pageSize, CancellationToken ct, bool unreadOnly = false)
     {
         if (box is not (Inbox or Sent))
             throw new NotificationException("invalid_box", "Ask for the inbox or the sent list.", 400, [new NotificationProblem("box", "invalid_box", "Ask for the inbox or the sent list.")]);
+        if (unreadOnly && box != Inbox)
+            throw new NotificationException("invalid_box", "Unread applies to the inbox only.", 400, [new NotificationProblem("box", "unread_inbox_only", "Unread applies to the inbox only.")]);
         var (p, size) = NotificationService.Paging(page, pageSize);
         var q = box == Inbox
             ? db.Messages.AsNoTracking().Where(m => db.MessageRecipients.Any(r => r.MessageId == m.Id && r.RecipientUserId == userId))
             : db.Messages.AsNoTracking().Where(m => m.SenderUserId == userId);
+        if (unreadOnly)
+            q = q.Where(m => db.Notifications.Any(n => n.RecipientUserId == userId && n.MessageId == m.Id && n.ReadAtUtc == null));
         var total = await q.CountAsync(ct);
         var rows = await q.OrderByDescending(m => m.CreatedAtUtc).ThenBy(m => m.Id).Skip((p - 1) * size).Take(size).ToListAsync(ct);
         var ids = rows.Select(r => r.Id).ToList();

@@ -1,0 +1,23 @@
+/* ALV-N027 S3-01: the dashboard widgets - calm bordered panels in the theme's tokens (light and dark); one column on a phone, more as the width allows. */
+.alv-dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-4);
+}
+.alv-dashboard-widget {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  padding: var(--space-3) var(--space-4);
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  min-width: 0;
+}
+.alv-dashboard-widget__title { font-size: 1.05rem; margin: 0; }
+.alv-dashboard-widget__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+.alv-dashboard-widget__list li { overflow-wrap: anywhere; }
+.alv-dashboard-widget__muted { color: var(--color-text-muted); }
+.alv-dashboard-widget__priority { font-weight: 600; color: var(--color-danger); }
+.alv-dashboard-widget p { margin: 0; }
