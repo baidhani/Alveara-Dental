@@ -180,3 +180,8 @@ The staff-profile story (U-048) and the setup-wizard story are later design stor
 ## Addendum 2026-11-28 (8): S3-12 patient appointments order (owner)
 - **Question:** the brief said "newest upcoming first", which is unclear for future appointments; the code (b74a97a) lists upcoming appointments soonest first, then past ones most recent first. Keep the code or change it?
 - **Decision: soonest upcoming first** (then past, most recent first). The code stands; the brief's N27-S3-12 wording is corrected. The Rebook link is the existing "Book another appointment" link (`/schedule?patient=<id>`).
+
+## Addendum 2026-11-28 (9): S3-01 dashboard content (owner; Amendment A3)
+- **"Alerts" (N27-9):** the owner first ruled that it means patient-safety alerts waiting for review, not notification-inbox items or backup status. After AMENDMENT-A3-R01 (CHANGES_REQUIRED), the owner removed the safety widget altogether (`docs/design/ALV-N027_AMENDMENT_A3_OWNER_DECISION_01.md`): patient-safety information stays in the patient's own safety panel; no replacement widget.
+- **Dashboard:** today's schedule (ViewSchedule), my follow-ups due (ViewFollowUps), unread messages (exact count via a new optional `unread=true` filter on `GET /api/messages`), and the existing conditional setup notices. No capped list length is shown as a total; "today" is the practice day, never the browser's.
+- Recorded in the brief as Amendment A3 (section 0d); **AMENDMENT-A3-R02 ACCEPTED** for S3-01 only.

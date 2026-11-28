@@ -80,6 +80,13 @@
 - **State boundary:** reissue is allowed only while `MustChangePassword = true`; expiry does not end that onboarding state. Once `MustChangePassword = false`, reissue is refused and reset-token recovery is the only administrator-assisted password recovery.
 - **Status: APPROVED** (`.alveara/reviews/ALV-N027/AMENDMENT-A2-R01.md`, 2026-11-27). Amendment A1's approved generator and frozen lists are unchanged. The reissue lifecycle may now be implemented exactly as specified in N27-S1-04.
 
+## 0d. Amendment A3 (2026-11-28): S3-01 dashboard content (ask the owner before rejecting)
+- **Specification:** `docs/design/ALV-N027_AMENDMENT_A3_R02_S3-01_DASHBOARD.md` (R02) is the S3-01 contract. It supersedes the R01 draft `docs/design/ALV-N027_AMENDMENT_A3_S3-01_DASHBOARD.md`.
+- **Owner decision:** `docs/design/ALV-N027_AMENDMENT_A3_OWNER_DECISION_01.md` removes the dashboard safety-alert widget. Patient-safety information stays in the patient's own safety panel.
+- **Widgets:** today's schedule, my follow-ups due, unread messages and the conditional setup notices. There is no safety, generic-notification or backup widget.
+- **Server change:** an optional `unread=true` filter on `GET /api/messages` (inbox only), applied before the count and the paging.
+- **Status: ACCEPTED** (`.alveara/reviews/ALV-N027/AMENDMENT-A3-R02.md`, 2026-11-28), for S3-01 only. R01 was CHANGES_REQUIRED (`.alveara/reviews/ALV-N027/AMENDMENT-A3-R01.md`).
+
 ## 1. Gates before code
 1. This brief is independently approved. Tagged points that the reviewer wants changed go to the owner first.
 2. Each slice starts with its "verify first" items. A verify result that contradicts this brief stops the slice; the brief is amended and reviewed before code (BR-8). This includes any need for a new endpoint not named here.
@@ -462,7 +469,7 @@ N27-S2-01 to S2-13 are as in revision 1:
 - **BR-7:** the full mocked Playwright UI suite **once on the final tree** (section 12).
 
 ### Slice 3: navigation, dashboard and workspace structure (migration: `UserPreferences`)
-- **N27-S3-01, F-008 and U-045:** a real dashboard replaces the ALV-N001 placeholder.
+- **N27-S3-01, F-008 and U-045:** a real dashboard replaces the ALV-N001 placeholder. **Amendment A3 (section 0d) replaces the widget list and the test below.**
   - **Widgets** (by permission, N27-9) (ask the owner before rejecting): today's schedule, my follow-ups due, unread messages, alerts, and the administrators' setup notices.
   - **Test:** no widget calls an endpoint its viewer lacks, asserted per role.
 - **N27-S3-02, U-046 (ask the owner before rejecting: no second ownership mechanism):** an "Add Practice Owner" button opens the existing owner-creation form and posts to the **existing** ALV-N030-C01 endpoint.

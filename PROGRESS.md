@@ -4148,3 +4148,10 @@
   - What changed: decision record addendum 8; brief N27-S3-12 wording "newest upcoming first" corrected to match the code (b74a97a)
   - Verification: documents only, no test run; owner decision in chat 2026-11-28
   - Notes: not pushed
+
+- [x] ALV-N027 S3-01: Amendment A3 recorded (dashboard content; safety widget removed by the owner; R02 accepted)
+  - Date: 2026-11-28
+  - Session: CC-20261123-q4vn
+  - What changed: brief section 0d and the S3-01 bullet point to docs/design/ALV-N027_AMENDMENT_A3_R02_S3-01_DASHBOARD.md; decision record addendum 9; amendment drafts R01/R02, owner decision 01 and reviews A3-R01 (CHANGES_REQUIRED) and A3-R02 (ACCEPTED) committed
+  - Verification: AMENDMENT-A3-R02 ACCEPTED (.alveara/reviews/ALV-N027/AMENDMENT-A3-R02.md); documents only, no test run
+  - Notes: S3-01 only; S3-02, S3-06, S3-11 not authorized by it. Not pushed
