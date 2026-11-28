@@ -138,6 +138,9 @@ test.beforeAll(async ({ browser }: { browser: Browser }) => {
   await pay.getByLabel("How it was received").selectOption("Cash");
   await pay.getByRole("button", { name: "Record payment" }).click();
   await expect(admin.getByText(/Payment of \$50\.00 recorded/)).toBeVisible();
+  await admin.getByRole("button", { name: /^Receipt for payment/ }).first().click();
+  await admin.getByRole("button", { name: "Issue this receipt" }).click();
+  await expect(admin.getByText(/Receipt \d+ issued\./)).toBeVisible();
 
   const sender = `sender-${stamp}`;
   expect((await createAccount(admin.request, { username: sender, password: ADMIN_PASSWORD, role: "Admin" })).ok()).toBeTruthy();
@@ -321,11 +324,10 @@ test("8 Billing: money boxes bounded and refused on save (U-014); the receipt re
     await check(cell, "08-billing-refused");
     await amount.fill("");
 
-    await cell.page.getByRole("button", { name: /^Receipt for payment/ }).first().click();
-    await cell.page.getByRole("button", { name: "Issue this receipt" }).click();
-    await expect(cell.page.getByText(/Receipt \d+ issued\./)).toBeVisible();
+    // the receipt was issued once in setup (a payment has one receipt); each page opens its replacement form
     const replace = cell.page.getByRole("button", { name: /Issue a replacement for receipt/ }).first();
-    if (await replace.count()) {
+    await expect(replace).toBeVisible();
+    {
       await replace.click();
       const field = cell.page.locator(".alv-dx__field");
       await expect(field).toBeVisible();
@@ -333,7 +335,7 @@ test("8 Billing: money boxes bounded and refused on save (U-014); the receipt re
       record(`08-billing/${cell.vp.name}/${cell.theme}/reason-label-gap-px`, gap);
       expect(gap).toBeGreaterThanOrEqual(2);
       await check(cell, "08-billing-replacement");
-    } else record(`08-billing/${cell.vp.name}/${cell.theme}/replacement`, "no replacement offered");
+    }
   }
 });
 
