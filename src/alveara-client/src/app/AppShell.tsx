@@ -12,6 +12,7 @@ import { confirmDiscard } from "../hooks/useUnsavedChangesWarning";
 import { PatientContextProvider } from "../contexts/PatientContext";
 import { PatientRequirementsProvider } from "../contexts/PatientRequirementsContext";
 import { PatientHeader } from "./PatientHeader";
+import { showsPatientBar } from "./patientBarRoutes";
 import { NotificationBell } from "../components/NotificationBell";
 import "./AppShell.css";
 
@@ -180,7 +181,7 @@ export function AppShell() {
         {isAdmin && <BackupAlertBanner />}
 
         {/* ALV-003-C01: the shared patient identity header (the placeholder this region held until patients existed). */}
-        <PatientHeader />
+        {showsPatientBar(pathname) && <PatientHeader />}
 
         <main id="alv-main-content" className="alv-shell__content" tabIndex={-1}>
           <Outlet />
