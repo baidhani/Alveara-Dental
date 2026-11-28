@@ -4036,3 +4036,10 @@
   - What changed: brief section 0b and N27-S1-04 (256 adjectives x 1,024 nouns x 3 digits, ~27.97 bits, 13-17 chars); decision-record addendum 4; builder script rewritten for two lists; TemporaryPasswordAdjectives.v1.txt (256) and TemporaryPasswordNouns.v1.txt (1,024) replace TemporaryPasswordWords.v1.txt
   - Verification: builder rule checks pass (sizes, no overlap, no prefix across both lists, 4-6 letters); no test run
   - Notes: awaiting independent review of Amendment A1 before the generator is written; not pushed
+
+- [x] ALV-N027 U-047 adjective list: owner's review applied (43 words struck, 43 owner-approved replacements)
+  - Date: 2026-11-27
+  - Session: CC-20261123-q4vn
+  - What changed: builder gains rule 6a (OWNER_STRUCK, OWNER_NOT_CHOSEN, OWNER_CHOSEN, applied after the noun filtering); TemporaryPasswordAdjectives.v1.txt regenerated (still 256); nouns byte-identical
+  - Verification: builder rule checks pass (sizes, uniqueness, no overlap, no prefix across both lists, no confusables, no homophone/blocked/hard words, all chosen present, none struck); noun file compared unchanged; no test run
+  - Notes: Amendment A1 still awaits independent review; not pushed

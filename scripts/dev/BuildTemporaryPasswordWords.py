@@ -13,6 +13,8 @@ written by the agent (no dictionary is available offline). Rules (pinned again b
      (CONFUSABLE groups); the alphabetically first is kept;
   6. no word in either list is a prefix of another word in either list: within one list the longer word is dropped; between the lists the noun is
      dropped (nouns are plentiful, natural adjectives are not);
+  6a. the owner's review (2026-11-27): OWNER_STRUCK adjectives are removed and the spares not chosen (OWNER_NOT_CHOSEN) are removed; OWNER_CHOSEN records the replacements, AFTER the noun filtering, so the
+      nouns are unaffected;
   7. exact sizes, 256 adjectives and 1,024 nouns: when more survive, the kept words are spread evenly across the alphabetical order.
 Usage: python scripts/dev/BuildTemporaryPasswordWords.py [--check]   (--check only prints counts; nothing is written)
 """
@@ -151,6 +153,19 @@ def confusable(a: str, b: str) -> bool:
     x, y = diffs[0]
     return any(x in g and y in g for g in CONFUSABLE)
 
+# Owner review of the adjectives (2026-11-27): words struck, and the spares chosen to replace them.
+OWNER_STRUCK = set("""
+oaken tufted swanky spry tawny peppy zany dapper frisky nifty placid gilded wiry dewy perky frilly dainty lacy sunlit stout regal quaint fleet witty
+upbeat plump lavish nimble avid jolly alpine serene lush candid ample fond kingly focal cubic limber twisty inky waxy
+""".split())
+OWNER_CHOSEN = set("""
+balmy hollow clean crisp dusty fiery foamy giant golden handy hefty leafy cheery mighty misty narrow pearly pure quiet rocky rugged sandy smooth soft
+stormy sugary swift teal tidy wide woven zippy comfy open sleepy wise kind ready busy free loyal stable useful
+""".split())
+OWNER_NOT_CHOSEN = set("""
+alert artful brassy brisk dandy direct elated exact first frugal ideal jazzy lively major normal plucky posh shaggy silken spare tricky twin vital
+""".split())
+
 def clean(words) -> list[str]:
     out = sorted({w for w in words if w.isascii() and w.isalpha() and w.islower() and 4 <= len(w) <= 6})
     return [w for w in out if w not in HOMOPHONES and w not in BLOCKED and w not in HARD_TO_SPELL]
@@ -173,6 +188,7 @@ def build() -> tuple[list[str], list[str]]:
     adjectives = [a for a in adjectives if not any(o != a and a.startswith(o) for o in adjectives)]      # within the adjectives: drop the longer
     nouns = [n for n in nouns if not any(n.startswith(a) or a.startswith(n) for a in adjectives)]         # between the lists: drop the noun
     nouns = [n for n in nouns if not any(o != n and n.startswith(o) for o in nouns)]                     # within the nouns: drop the longer
+    adjectives = [a for a in adjectives if a not in OWNER_STRUCK and a not in OWNER_NOT_CHOSEN]                                       # rule 6a, after the nouns
     return adjectives, nouns
 
 if __name__ == "__main__":
