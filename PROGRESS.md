@@ -4078,3 +4078,10 @@
   - What changed: reissue re-reads the locked account row before writing (a stale tracked copy made the failed-count clear a no-op; found by the reissue test)
   - Verification: dotnet test --filter TemporaryPassword + the two creation tests: 23 passed, 1 m 16 s (first run 22/23, 1 m 17 s, the defect above); vitest AdminUserDetailPage/loginOutcome/AccountBootstrap: 51 passed, 5.4 s. Route: focused, owner-approved; estimate 5-8 min, actual about 1.5 min each
   - Notes: real-backend browser specs (auth, account-bootstrap) not yet run; not pushed
+
+- [x] ALV-N027 slice 1: real-backend browser checks for the new temporary-password format
+  - Date: 2026-11-27
+  - Session: CC-20261123-q4vn
+  - What changed: none (run only); confirms the updated auth and account-bootstrap specs
+  - Verification: Invoke-RealBackendWalkthrough auth (SetUp): 13 passed, 87 s; account-bootstrap (Fresh): 4 passed, 1 skipped by design (S14-a is the upgrade-state case), 38 s; throwaway AlveraWalk_* databases, AlveraDev untouched; owner-approved
+  - Notes: the single proxy ECONNREFUSED in S14-b is the planned server restart after setup; not pushed
