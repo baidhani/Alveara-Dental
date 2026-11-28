@@ -176,3 +176,7 @@ The staff-profile story (U-048) and the setup-wizard story are later design stor
 ## Addendum 2026-11-27 (7): U-014 money boxes (owner)
 - **Question:** the 11 billing money boxes accept letters; block invalid characters while typing, or refuse on save?
 - **Decision: refuse on save.** Typing is never blocked. On save, a box that is not dollars and cents (digits, at most two decimal places) shows "Enter an amount in dollars and cents, like 25.00" beside it and nothing is sent. The server check stays.
+
+## Addendum 2026-11-28 (8): S3-12 patient appointments order (owner)
+- **Question:** the brief said "newest upcoming first", which is unclear for future appointments; the code (b74a97a) lists upcoming appointments soonest first, then past ones most recent first. Keep the code or change it?
+- **Decision: soonest upcoming first** (then past, most recent first). The code stands; the brief's N27-S3-12 wording is corrected. The Rebook link is the existing "Book another appointment" link (`/schedule?patient=<id>`).

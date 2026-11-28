@@ -4141,3 +4141,10 @@
   - What changed: UNASSIGNED_FINDINGS.md status cells of U-013, U-014, U-023, U-024, U-028..U-031, U-034, U-035, U-043, U-044, U-047, U-052, U-053 say "FIXED in ALV-N027 (code, not yet story-approved)" with the commit; DISPOSITION_REGISTER D-01b and D-02b notes (D-01a/D-02a are older, untouched)
   - Verification: register re-parsed as JSON; documents only, no test run
   - Notes: not pushed
+
+- [x] ALV-N027 S3-12 order: owner decision recorded (soonest upcoming first)
+  - Date: 2026-11-28
+  - Session: CC-20261123-q4vn
+  - What changed: decision record addendum 8; brief N27-S3-12 wording "newest upcoming first" corrected to match the code (b74a97a)
+  - Verification: documents only, no test run; owner decision in chat 2026-11-28
+  - Notes: not pushed

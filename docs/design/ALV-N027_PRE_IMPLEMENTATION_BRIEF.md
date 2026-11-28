@@ -509,7 +509,7 @@ N27-S2-01 to S2-13 are as in revision 1:
   - **C tests:** the dropdown switches layout, the choice persists through the server, and an older server means Grouped.
 - **N27-S3-11, D-08:** create forms open from "Add …" buttons.
 - **N27-S3-12, F-083:** the Appointments sub-tab.
-  - **New endpoint:** `GET /api/patients/{id}/appointments` under **ViewSchedule**. It lists the patient's appointments, paged, newest upcoming first, with the same fields as the existing appointment list.
+  - **New endpoint:** `GET /api/patients/{id}/appointments` under **ViewSchedule**. It lists the patient's appointments, paged, upcoming first with the soonest at the top, then past ones with the most recent at the top (owner, 2026-11-28; decision record addendum 8), with the same fields as the existing appointment list.
   - **Rebook link:** opens the scheduler pre-filled with the patient.
   - **Test:** a role without ViewSchedule gets 403.
 - **N27-S3-13, F-200:** "Go to …" links. **N27-S3-14, F-160:** "Not found" with no Retry.
