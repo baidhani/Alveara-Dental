@@ -171,6 +171,7 @@ public class AlveraDbContext(DbContextOptions<AlveraDbContext> options) : DbCont
     public DbSet<Architecture.Reporting.ReportBaselineMetric> ReportBaselineMetrics => Set<Architecture.Reporting.ReportBaselineMetric>();
     public DbSet<Architecture.Permissions.PermissionPolicyState> PermissionPolicyStates => Set<Architecture.Permissions.PermissionPolicyState>();
     public DbSet<Architecture.Clinical.DiagnosisVersion> DiagnosisVersions => Set<Architecture.Clinical.DiagnosisVersion>();
+    public DbSet<UserPreference> UserPreferences => Set<UserPreference>();                                                     // ALV-N027 (N27-S3-10)
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -184,6 +185,15 @@ public class AlveraDbContext(DbContextOptions<AlveraDbContext> options) : DbCont
             e.Property(u => u.MustChangePassword).HasDefaultValue(false);
             e.Property(u => u.MustEnrollMfa).HasDefaultValue(false);   // ALV-N030-C02: existing rows get 0 (brief 19.5 item 1)
             e.HasIndex(u => u.AccountKind).IsUnique().HasFilter("[AccountKind] = 1").HasDatabaseName("UX_UserAccounts_OneDeploymentAdministrator");
+        });
+
+        // ALV-N027 (N27-S3-10, brief 5.4): one row per account; the layout is from an allow-list, enforced by a CHECK as well
+        modelBuilder.Entity<UserPreference>(e =>
+        {
+            e.HasKey(p => p.UserAccountId);
+            e.HasOne<UserAccount>().WithOne().HasForeignKey<UserPreference>(p => p.UserAccountId).OnDelete(DeleteBehavior.Cascade);
+            e.Property(p => p.WorkspaceTabLayout).HasMaxLength(32).HasDefaultValue(WorkspaceTabLayouts.Grouped);
+            e.ToTable(t => t.HasCheckConstraint("CK_UserPreferences_WorkspaceTabLayout", "[WorkspaceTabLayout] IN (N'Grouped', N'AllTabs')"));
         });
 
         // ALV-N030: first-run setup tokens (hash only) and the Practice Owner designation

@@ -22,6 +22,7 @@ public record ChangeRoleRequest(string Role);
 public record SetEnabledRequest(bool Enabled);
 public record ChangePasswordRequest(string? CurrentPassword, string? NewPassword);
 public record CompleteResetRequest(Guid UserId, string Token, string NewPassword);
+public record WorkspaceTabLayoutRequest(string? Layout);   // ALV-N027 (N27-S3-10)
 public record AccountResponse(Guid Id, string Username, string Role);
 /// <summary>ALV-N020 (F-021): <see cref="LinkedStaffDisplayName"/> and <see cref="LinkedStaffIsActive"/> name the staff profile linked to the account, when there is one.</summary>
 public record AdminUserSummary(Guid Id, string Username, string Role, bool IsDisabled, bool MfaEnabled, int SessionTimeoutMinutes, DateTimeOffset CreatedAtUtc,
@@ -175,7 +176,28 @@ public class AuthController(AccountService accountService, AlveraDbContext db, I
             // ALV-N030-C01 (brief 18.7): none | valid | degraded - the dashboard tells an Administrator how to fix a degraded owner
             practiceOwnerStatus = ownerStatus.Status,
             practiceOwnerProblems = ownerStatus.Problems,
+            // ALV-N027 (N27-S3-10, brief 5.4): the account's workspace tab layout; a missing row reads as Grouped
+            workspaceTabLayout = await HttpContext.RequestServices.GetRequiredService<UserPreferenceService>().WorkspaceTabLayoutAsync(myId, HttpContext.RequestAborted),
         });
+    }
+
+    /// <summary>ALV-N027 (N27-S3-10, brief 5.4): the caller sets their OWN workspace tab layout - the account comes from the session, never the body. Allow-listed (400
+    /// <c>invalid_layout</c>); last write wins; idempotent; not audited (self-only cosmetic preference). Not allowed while a forced-change or MFA gate applies.</summary>
+    [HttpPut("preferences/workspace-tab-layout")]
+    [Authorize]
+    [RequireCsrfToken]
+    public async Task<IActionResult> SetWorkspaceTabLayout([FromBody] WorkspaceTabLayoutRequest request, CancellationToken cancellationToken)
+    {
+        var me = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        try
+        {
+            var layout = await HttpContext.RequestServices.GetRequiredService<UserPreferenceService>().SetWorkspaceTabLayoutAsync(me, request.Layout, clock.UtcNow, cancellationToken);
+            return Ok(new { workspaceTabLayout = layout });
+        }
+        catch (InvalidWorkspaceTabLayoutException ex)
+        {
+            return BadRequest(new { error = "invalid_layout", message = ex.Message, allowed = WorkspaceTabLayouts.All.Order() });
+        }
     }
 
     /// <summary>The full role -> permission matrix, for the security-administration UI's

@@ -4755,6 +4755,29 @@ namespace Alveara.Api.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
+            modelBuilder.Entity("Alveara.Api.Architecture.Identity.UserPreference", b =>
+                {
+                    b.Property<Guid>("UserAccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("WorkspaceTabLayout")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasDefaultValue("Grouped");
+
+                    b.HasKey("UserAccountId");
+
+                    b.ToTable("UserPreferences", t =>
+                        {
+                            t.HasCheckConstraint("CK_UserPreferences_WorkspaceTabLayout", "[WorkspaceTabLayout] IN (N'Grouped', N'AllTabs')");
+                        });
+                });
+
             modelBuilder.Entity("Alveara.Api.Architecture.Imports.ImportBatch", b =>
                 {
                     b.Property<Guid>("Id")
@@ -10353,6 +10376,15 @@ namespace Alveara.Api.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("UserAccount");
+                });
+
+            modelBuilder.Entity("Alveara.Api.Architecture.Identity.UserPreference", b =>
+                {
+                    b.HasOne("Alveara.Api.Architecture.Identity.UserAccount", null)
+                        .WithOne()
+                        .HasForeignKey("Alveara.Api.Architecture.Identity.UserPreference", "UserAccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Alveara.Api.Architecture.Imports.ImportBatch", b =>
