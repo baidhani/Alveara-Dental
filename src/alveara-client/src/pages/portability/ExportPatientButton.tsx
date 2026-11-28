@@ -26,9 +26,12 @@ export function ExportPatientButton({ patientId }: { patientId: string }) {
   };
 
   return (
-    <div className="alv-fu-actions">
-      <Button onClick={run} disabled={busy}>{busy ? "Exporting…" : "Export patient file"}</Button>
-      <p className="alv-clinical__status" role="status" aria-live="polite">{saved ? `Saved ${saved}. The export was logged.` : ""}</p>
+    <div className="alv-portability-export">
+      <div className="alv-fu-actions">
+        <Button onClick={run} disabled={busy}>{busy ? "Exporting…" : "Export patient file"}</Button>
+      </div>
+      {/* ALV-N027 (U-035): a status line under the button, not a box beside it; it draws nothing while it has nothing to say */}
+      <p className="alv-status-line" role="status" aria-live="polite">{saved ? `Saved ${saved}. The export was logged.` : ""}</p>
       {error && <p role="alert" className="alv-fu-error">{error}</p>}
     </div>
   );

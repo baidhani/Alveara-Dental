@@ -198,3 +198,21 @@ describe("the import page", () => {
     expect(screen.getByRole("button", { name: "Import patient" })).toBeEnabled();
   });
 });
+
+describe("ALV-N027 (U-035): status messages are lines, not empty boxes", () => {
+  it("the export status line is empty and boxless until there is something to say, and sits under the button row, not in it", () => {
+    render(<ExportPatientButton patientId="p1" />);
+    const status = screen.getByRole("status");
+    expect(status).toHaveClass("alv-status-line");
+    expect(status).not.toHaveClass("alv-clinical__status");
+    expect(status).toBeEmptyDOMElement();
+    expect(status.closest(".alv-fu-actions")).toBeNull();
+  });
+
+  it("the import page's status line is a line too", () => {
+    render(<MemoryRouter><PatientImportPage /></MemoryRouter>);
+    const status = screen.getByRole("status");
+    expect(status).toHaveClass("alv-status-line");
+    expect(status).toBeEmptyDOMElement();
+  });
+});

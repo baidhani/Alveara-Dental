@@ -66,3 +66,8 @@ textarea {
   white-space: nowrap;
   border: 0;
 }
+
+/* ALV-N027 (U-035): a one-line status message (a live region). Plain text in the success colour, no box; empty, it takes no space, but stays in the page
+   so a screen reader still hears the message when it arrives. */
+.alv-status-line { margin: var(--space-2) 0 0; color: var(--color-success-text); font-weight: var(--font-weight-medium); }
+.alv-status-line:empty { margin: 0; }

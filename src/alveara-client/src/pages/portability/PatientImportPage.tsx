@@ -70,7 +70,7 @@ export function PatientImportPage() {
         </div>
       </section>
 
-      <p className="alv-clinical__status" role="status" aria-live="polite">
+      <p className="alv-status-line" role="status" aria-live="polite">
         {done ? (done.created ? "The patient was imported." : "This file was imported before. The patient it created is shown; nothing new was created.") : ""}
       </p>
       {done && <p><SafeLink to={`/patients/${done.patientId}`}>Open the patient</SafeLink></p>}
