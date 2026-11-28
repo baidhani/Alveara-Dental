@@ -4092,3 +4092,10 @@
   - What changed: first commit - the fixed 10-page real-browser matrix (docs/design/ALV-N027_SLICE2_VISUAL_MATRIX.md); owner decision U-014 refuse-on-save (decision record addendum 7)
   - Verification: documents only; no test run
   - Notes: not pushed
+
+- [ ] ALV-N027 slice 2: S2-01..S2-12 code and C tests written; browser matrix not yet run
+  - Date: 2026-11-27
+  - Session: CC-20261123-q4vn
+  - What changed: controls.css (themed base controls, the btn-* class names mapped onto tokens, link token, file input, aria-busy), tabs.css (one tab pattern on four tab sets), banner tokens; money boxes refused on save and bounded (moneyInput.ts), alv-dx__field; status lines (U-035); read-only fields; config form scroll/focus; Button busy; permission matrix sticky header and non-default marks; narrow-width Menu button (AppShell)
+  - Verification: focused vitest groups as each item landed: contrast 9/9, billing 103/103, portability 13/13, components 63 (with portability/contrast), permission matrix 18/18, shell group 60/62 with the 2 failures in MfaEnrollmentRequired.test.tsx shown to be pre-existing and flaky (U-054); tsc passes
+  - Notes: F-162/F-163 recheck and the 10-page real-browser matrix are next; not pushed

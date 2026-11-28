@@ -1,6 +1,6 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { BackupAlertBanner } from "./BackupAlertBanner";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePersistedTheme } from "./useAppTheme";
 import { useServerConnection } from "../contexts/connectionStatusContext";
 import { moduleRegistry } from "./moduleRegistry";
@@ -27,6 +27,10 @@ export function AppShell() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const unsaved = useUnsavedChangesRegistry();
+  // ALV-N027 (F-161): at narrow widths (phones, 200 % zoom) the menu, bell, account and theme controls fold behind one Menu button, so the page starts
+  // near the top. Wide screens ignore this state (the stylesheet always shows the sidebar there). Any navigation closes it.
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => setMenuOpen(false), [pathname]);
 
   // ALV-N020 (F-037): another person is now signed in in this browser (found by revalidation, e.g. a sign-in in another tab): never stay on the previous
   // person's page. The patient in context clears itself on the same signal (PatientContextProvider).
@@ -56,14 +60,19 @@ export function AppShell() {
         Skip to main content
       </a>
 
-      <aside className="alv-shell__sidebar">
+      <aside className={`alv-shell__sidebar${menuOpen ? " alv-shell__sidebar--open" : ""}`}>
         <div className="alv-shell__brand">
           <div className="alv-shell__brand-mark">AD</div>
           <div className="alv-shell__brand-text">
             DentalKeep
             <small>Application</small>
           </div>
+          <button type="button" className="alv-shell__menu-toggle" aria-expanded={menuOpen} aria-controls="alv-shell-menu" onClick={() => setMenuOpen((o) => !o)}>
+            {menuOpen ? "Close menu" : "Menu"}
+          </button>
         </div>
+
+        <div id="alv-shell-menu" className="alv-shell__menu">
 
         <nav className="alv-shell__nav" aria-label="Primary navigation">
           {visibleModules.map((mod) =>
@@ -112,6 +121,7 @@ export function AppShell() {
           >
             {theme === "light" ? "☀ Light" : "🌙 Dark"}
           </button>
+        </div>
         </div>
       </aside>
 

@@ -220,6 +220,24 @@
   margin: 0 auto;
 }
 
+/* ALV-N027 (F-161): the Menu button exists only at narrow widths (see the media query below). */
+.alv-shell__menu { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.alv-shell__menu-toggle {
+  display: none;
+  margin-left: auto;
+  align-items: center;
+  min-height: var(--density-control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--sidebar-text-muted);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--sidebar-text);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+.alv-shell__menu-toggle:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
+
 .alv-shell__content:focus {
   outline: none;
 }
@@ -242,6 +260,11 @@
     flex-wrap: wrap;
     overflow-y: visible;
   }
+
+  /* ALV-N027 (F-161): a slim top bar - brand and a Menu button; the menu, bell, account and theme controls open below it on demand. */
+  .alv-shell__brand { padding: var(--space-2) var(--space-4); }
+  .alv-shell__menu-toggle { display: inline-flex; }
+  .alv-shell__sidebar:not(.alv-shell__sidebar--open) .alv-shell__menu { display: none; }
 
   .alv-shell__content {
     padding: var(--space-4);
