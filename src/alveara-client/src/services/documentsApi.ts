@@ -42,6 +42,8 @@ export interface DocumentView {
   integrityCheckedAtUtc: string | null;
   /** ALV-N026 (Q-5bs): how many referral or lab cases link the document; null when the signed-in user may not read cases. */
   linkedCaseCount?: number | null;
+  /** ALV-N027 (U-031): the cases that link it, named (kind, party, status); null where the caller may not read cases, absent from older servers. */
+  linkedCases?: { caseId: string; kind: "Referral" | "Lab"; partyName: string; status: string }[] | null;
 }
 
 export interface LibraryEntry {

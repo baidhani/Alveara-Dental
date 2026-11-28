@@ -250,6 +250,17 @@ describe("opening and downloading", () => {
     expect(screen.getByText("Linked to 2 cases")).toBeInTheDocument();
     expect(screen.getByText(/PDFs open in your browser's own viewer/)).toBeInTheDocument();
   });
+
+  it("ALV-N027 (U-031): names each linked case and links to it", async () => {
+    stub({ entries: [entryOf(docOf({ linkedCaseCount: 2, linkedCases: [
+      { caseId: "r1", kind: "Referral", partyName: "Dr. Orth", status: "Sent" },
+      { caseId: "l1", kind: "Lab", partyName: "Acme Dental Lab", status: "Received" },
+    ] }))] });
+    await open();
+    expect(screen.getByRole("link", { name: "Linked to referral: Dr. Orth (Sent)" })).toHaveAttribute("href", "/external-cases/referrals/r1");
+    expect(screen.getByRole("link", { name: "Linked to lab case: Acme Dental Lab (Received)" })).toHaveAttribute("href", "/external-cases/lab-cases/l1");
+    expect(screen.queryByText("Linked to 2 cases")).toBeNull();
+  });
 });
 
 describe("importing", () => {

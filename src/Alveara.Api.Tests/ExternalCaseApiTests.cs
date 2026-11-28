@@ -328,6 +328,28 @@ public class ExternalCaseApiTests : IAsyncLifetime
         Assert.Equal(((int?)null, (int?)null), (CountOf(byBilling, linked.Id), CountOf(byBilling, alone.Id)));
     }
 
+    /// <summary>ALV-N027 (U-031): the library also names each linked case - kind, party and status, no clinical text - under the same read rule as the count.</summary>
+    [Fact]
+    public async Task The_library_names_the_cases_that_link_a_document_only_to_staff_who_may_read_cases()
+    {
+        var c = await ReferralAsync();
+        var linked = await DocumentAsync(_ann, DocumentCategorySeeds.InsuranceCard); var alone = await DocumentAsync(_ann, DocumentCategorySeeds.Identification);
+        Assert.Equal(HttpStatusCode.OK, (await _dentist.SendAsync(HttpMethod.Put, $"/api/referrals/{Str(c, "id")}/documents/{linked.Id}")).Status);
+
+        JsonElement CasesOf(JsonElement body, Guid id) =>
+            body.GetProperty("entries").EnumerateArray().Single(e => Str(e, "id") == id.ToString()).GetProperty("document").GetProperty("linkedCases");
+        var byDentist = (await _dentist.SendAsync(HttpMethod.Get, $"/api/patients/{_ann}/documents")).Body;
+        var label = CasesOf(byDentist, linked.Id).EnumerateArray().Single();
+        Assert.Equal(Str(c, "id"), Str(label, "caseId"));
+        Assert.Equal("Referral", Str(label, "kind"));
+        Assert.False(string.IsNullOrEmpty(Str(label, "partyName")));
+        Assert.Equal(Str(c, "status"), Str(label, "status"));
+        Assert.Equal(new[] { "caseId", "kind", "partyName", "status" }, label.EnumerateObject().Select(p => p.Name).OrderBy(n => n, StringComparer.Ordinal).ToArray());   // no clinical text
+        Assert.Empty(CasesOf(byDentist, alone.Id).EnumerateArray());
+        var byBilling = (await _billing.SendAsync(HttpMethod.Get, $"/api/patients/{_ann}/documents")).Body;                      // Billing does not read cases
+        Assert.Equal(JsonValueKind.Null, CasesOf(byBilling, linked.Id).ValueKind);
+    }
+
     [Fact]
     public async Task A_document_is_linked_not_copied_shown_in_the_case_and_flagged_when_it_goes_bad()
     {

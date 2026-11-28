@@ -32,7 +32,13 @@ export function EntryBadges({ entry }: { entry: LibraryEntry }) {
       {entry.isInactive && <span className="alv-documents__badge">Inactive</span>}
       {d?.integrityStatus === "Missing" && <span className="alv-documents__badge alv-documents__badge--void" title={d.integrityCheckedAtUtc ? `Checked ${formatDateTime(d.integrityCheckedAtUtc)}` : undefined}>File missing</span>}
       {d?.integrityStatus === "Corrupt" && <span className="alv-documents__badge alv-documents__badge--void" title={d.integrityCheckedAtUtc ? `Checked ${formatDateTime(d.integrityCheckedAtUtc)}` : undefined}>File damaged</span>}
-      {(d?.linkedCaseCount ?? 0) > 0 && <span className="alv-documents__badge">{d!.linkedCaseCount === 1 ? "Linked to a case" : `Linked to ${d!.linkedCaseCount} cases`}</span>}
+      {/* ALV-N027 (U-031): the badge names each case and links to it; an older server without names keeps the count */}
+      {d?.linkedCases && d.linkedCases.length > 0
+        ? d.linkedCases.map((c) => (
+          <Link key={c.caseId} className="alv-documents__badge" to={`/external-cases/${c.kind === "Lab" ? "lab-cases" : "referrals"}/${c.caseId}`}>
+            Linked to {c.kind === "Lab" ? "lab case" : "referral"}: {c.partyName} ({c.status})
+          </Link>))
+        : (d?.linkedCaseCount ?? 0) > 0 && <span className="alv-documents__badge">{d!.linkedCaseCount === 1 ? "Linked to a case" : `Linked to ${d!.linkedCaseCount} cases`}</span>}
     </>
   );
 }
