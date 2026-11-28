@@ -32,7 +32,7 @@ describe("AuditLogPage (ALV-002-C01)", () => {
 
     await waitFor(() => expect(screen.getByText("RoleChanged")).toBeInTheDocument());
     expect(screen.getByText(/Role changed from Assistant to Hygienist/)).toBeInTheDocument();
-    expect(screen.getByText("UserAccount")).toBeInTheDocument();
+    expect(screen.getByText("User account")).toBeInTheDocument();
     vi.unstubAllGlobals();
   });
 

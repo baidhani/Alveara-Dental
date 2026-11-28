@@ -4113,3 +4113,10 @@
   - What changed: S3-05 (D-05) the frozen grouped menu (moduleRegistry groups and order, sentence-case labels) with collapsible groups remembered per account in this browser (menuGroups.ts); GET /api/auth/permissions gains userId (additive); tests updated for the renamed menu labels only (link-role lookups, 7 unit files and 5 browser specs)
   - Verification: vitest menu groups 8/8, shell and routing groups 84/86 (the 2 failures are U-054); dotnet test AuthControllerMfaConfirmSessionTests 2/2 with the userId assertion; tsc passes
   - Notes: "Billing settings" (F-193) is added to PRACTICE SETUP with its page in slice 4; not pushed
+
+- [ ] ALV-N027 slice 3, continued: S3-03/04, S3-07, S3-13, S3-14, S3-16, S3-17, S3-18, S3-19 done
+  - Date: 2026-11-28
+  - Session: CC-20261123-q4vn
+  - What changed: patient bar hidden on administration, report and registration pages (F-034, F-035); permission-denied message in words (O-G1a); Go to links and ?tab= configuration addresses (F-200); import batch Not found without Retry (F-160); MRN only on registration success (U-024); staff-profile audit rows named, row kinds in words (U-029); a delegate sees only their card (U-030); document case badge names and links each case (U-031, server adds LinkedCases)
+  - Verification: focused vitest groups per item (configuration 361/361 with diagnoses, odontogram, treatment plan, safety; imports 42/42; documents 102/102; permission page 17/17; audit page 19/19); dotnet test ExternalCaseApiTests.The_library 2/2, AuditLogApiTests 4/4; tsc passes
+  - Notes: assumption logged - U-029 billing-account rows keep the id only, because the ALV-N025 rule forbids patient names in the audit log (owner may override); not pushed

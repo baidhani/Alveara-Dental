@@ -84,6 +84,24 @@ public class AuditLogApiTests : IAsyncLifetime
         Assert.Equal(ClinicalNames.Fallback, ClinicalNames.Name(names, unknown));                                // only an id that is no account at all
     }
 
+    /// <summary>ALV-N027 (U-029): a row about a staff profile names the staff member; a row about a billing account (a patient's) still names nobody.</summary>
+    [Fact]
+    public async Task A_staff_profile_row_names_the_staff_member_and_a_billing_account_row_names_no_patient()
+    {
+        await using var db = _fixture.CreateContext();
+        var profile = await db.StaffProfiles.AsNoTracking().FirstAsync();
+        db.AuditLogEntries.Add(new AuditLogEntry { Id = Guid.NewGuid(), EventType = "U029Probe", EntityType = "StaffProfile", TargetUserAccountId = profile.Id, PerformedByUserAccountId = _admin.UserId, Details = "probe", TimestampUtc = DateTimeOffset.UtcNow });
+        db.AuditLogEntries.Add(new AuditLogEntry { Id = Guid.NewGuid(), EventType = "U029Probe", EntityType = "BillingAccount", TargetUserAccountId = _patient, PerformedByUserAccountId = _admin.UserId, Details = "probe", TimestampUtc = DateTimeOffset.UtcNow });
+        await db.SaveChangesAsync();
+
+        var rows = await AuditAsync(_admin, "&eventType=U029Probe");
+        var staffRow = rows.Single(r => r.GetProperty("entityType").GetString() == "StaffProfile");
+        Assert.Equal(profile.DisplayName, staffRow.GetProperty("targetName").GetString());
+        var accountRow = rows.Single(r => r.GetProperty("entityType").GetString() == "BillingAccount");
+        Assert.Equal(JsonValueKind.Null, accountRow.GetProperty("targetName").ValueKind);
+        foreach (var leak in new[] { "Rivera", "Ann" }) Assert.DoesNotContain(leak, accountRow.GetRawText());
+    }
+
     [Fact]
     public async Task A_patient_edit_row_names_its_fields_and_carries_only_an_opaque_history_reference_and_the_people_are_named()
     {

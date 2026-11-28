@@ -27,6 +27,13 @@ const dayBound = (day: string, end: boolean) => (day ? new Date(`${day}T${end ? 
  * event type and date range; a patient edit names its fields and, for a viewer who may see patients, links to that patient's History, where the old and new values live
  * (F-041). A viewer without ViewPatientRecords gets no link - and the History route and API refuse them anyway (BR-02).
  */
+/** ALV-N027 (U-029): what a row is about, in words ("StaffProfile" reads "Staff profile"; a row with no kind is about an account). */
+export function kindInWords(entityType: string | null | undefined): string {
+  if (!entityType) return "Account";
+  const spaced = entityType.replace(/([a-z0-9])([A-Z])/g, "$1 $2");
+  return spaced.charAt(0) + spaced.slice(1).toLowerCase();
+}
+
 export function AuditLogPage() {
   // read without requiring a provider: no auth context means no patient access, so no History link (the safe default)
   const canSeePatients = useContext(AuthContext)?.hasPermission("ViewPatientRecords") ?? false;
@@ -120,7 +127,7 @@ export function AuditLogPage() {
                   <td>{showInstant(entry.timestampUtc)}</td>
                   <td>{entry.eventType}</td>
                   <td>
-                    {entry.entityType ?? "Account"}{" "}
+                    {kindInWords(entry.entityType)}{" "}
                     {entry.targetName
                       ? <span title={entry.targetUserAccountId}>{entry.targetName}</span>
                       : <span className="alv-audit-log__id">{entry.targetUserAccountId}</span>}

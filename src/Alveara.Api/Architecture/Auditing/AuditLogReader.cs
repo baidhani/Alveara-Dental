@@ -39,12 +39,17 @@ public sealed class AuditLogReader(AlveraDbContext db)
         var accountTargets = entries.Where(IsAccountRow).Select(e => (Guid?)e.TargetUserAccountId);
         var names = await ClinicalNames.ResolveAsync(db, entries.Select(e => e.PerformedByUserAccountId).Concat(accountTargets), ct);
         var staffNames = await OwnerStaffNamesAsync(entries, ct);
+        // ALV-N027 (U-029): a row about a staff profile names the staff member (a staff name, never a patient's - the ALV-N025 rule); other kinds keep the id
+        var profileIds = entries.Where(e => e.EntityType == "StaffProfile").Select(e => e.TargetUserAccountId).Distinct().ToList();
+        var profileNames = profileIds.Count == 0 ? new Dictionary<Guid, string>()
+            : await db.StaffProfiles.AsNoTracking().Where(s => profileIds.Contains(s.Id)).ToDictionaryAsync(s => s.Id, s => s.DisplayName, ct);
         string? Staff(Guid? id) => id is { } g && staffNames.TryGetValue(g, out var n) ? n : null;
         return entries.Select(e =>
         {
             var owner = OwnerEvents.Contains(e.EventType);
             return new AuditLogEntryView(e.Id, e.EventType, e.TargetUserAccountId, e.PerformedByUserAccountId, e.Details, e.TimestampUtc, e.EntityType, e.Reason,
-                e.CorrelationId, ClinicalNames.Name(names, e.PerformedByUserAccountId), IsAccountRow(e) ? ClinicalNames.Name(names, e.TargetUserAccountId) : null,
+                e.CorrelationId, ClinicalNames.Name(names, e.PerformedByUserAccountId), IsAccountRow(e) ? ClinicalNames.Name(names, e.TargetUserAccountId)
+                    : e.EntityType == "StaffProfile" && profileNames.TryGetValue(e.TargetUserAccountId, out var staffName) ? staffName : null,
                 e.EventType == PatientUpdated ? e.CorrelationId : null,
                 owner ? Staff(e.TargetUserAccountId) : null,
                 owner ? Staff(DetailId(e.Details, "formerOwnerStaffProfileId")) : null,
