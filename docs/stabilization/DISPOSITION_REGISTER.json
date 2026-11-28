@@ -253,7 +253,7 @@
       "homePackage": "PKG-14",
       "rawLine": 27,
       "excerpt": "Time zone and Currency cannot be changed and look like ordinary editable boxes (same styling as the editable fields; only small grey hint te...",
-      "note": "observed in the manual pass; verify in code first",
+      "note": "observed in the manual pass; verify in code first; ALV-N027 (2026-11-28): fixed 46c8766 (read-only field style)",
       "canonicalOf": null
     },
     {
@@ -265,7 +265,7 @@
       "homePackage": "PKG-14",
       "rawLine": 28,
       "excerpt": "Clicking \"Add location\" (top right of the Location section) appears to do nothing: the Add form opens BELOW the list, off the visible screen...",
-      "note": "observed in the manual pass; verify in code first",
+      "note": "observed in the manual pass; verify in code first; ALV-N027 (2026-11-28): fixed 46c8766 (form scrolled into view, first field focused)",
       "canonicalOf": null
     },
     {
@@ -433,7 +433,7 @@
       "homePackage": "PKG-14",
       "rawLine": 151,
       "excerpt": "the always-visible patient bar at the top (patient name, DOB and age, sex, phone, plus links \"Open workspace\" and \"Close patient\") is not co...",
-      "note": "patient bar behavior",
+      "note": "patient bar behavior; ALV-N027 (2026-11-28): fixed dde9677 (patient bar hidden on admin, report and registration pages)",
       "canonicalOf": null
     },
     {
@@ -445,7 +445,7 @@
       "homePackage": "PKG-14",
       "rawLine": 152,
       "excerpt": "on the Register patient page the bar still shows \"Alice Anderson DOB 1985-03-14 (41 y) Female 555-010-0101\" while the user is typing a DIFFE...",
-      "note": "observed in the manual pass; verify in code first",
+      "note": "observed in the manual pass; verify in code first; ALV-N027 (2026-11-28): fixed dde9677",
       "canonicalOf": null
     },
     {
@@ -925,7 +925,7 @@
       "homePackage": "PKG-14",
       "rawLine": 291,
       "excerpt": "changing a filter (and, per the tester, many other actions across the app) gives NO busy or progress indicator. There is a short delay, the ...",
-      "note": "observed in the manual pass; verify in code first. Further instance (owner, 2026-11-12, after the pass): Practice configuration > Staff, ticking 'Show inactive' reloads the list with no busy indicator; the old rows stay until the new list arrives. Code: src/components/ConfigEntityPanel.tsx (shared by every configuration tab) reloads on the checkbox without a loading state. Not a new raw id; the shared progress pattern for F-075 (PKG-14 Group C, ALV-N027) must cover it.",
+      "note": "observed in the manual pass; verify in code first. Further instance (owner, 2026-11-12, after the pass): Practice configuration > Staff, ticking 'Show inactive' reloads the list with no busy indicator; the old rows stay until the new list arrives. Code: src/components/ConfigEntityPanel.tsx (shared by every configuration tab) reloads on the checkbox without a loading state. Not a new raw id; the shared progress pattern for F-075 (PKG-14 Group C, ALV-N027) must cover it.; ALV-N027 (2026-11-28): fixed 46c8766 (Button busy, aria-busy regions)",
       "canonicalOf": null
     },
     {
@@ -1021,7 +1021,7 @@
       "homePackage": "PKG-14",
       "rawLine": 331,
       "excerpt": "the patient workspace (tabs Details, Household & guarantor, History, Forms, Documents, Clinical, Safety, Odontogram, Periodontal, Diagnoses,...",
-      "note": "observed in the manual pass; verify in code first",
+      "note": "observed in the manual pass; verify in code first; ALV-N027 (2026-11-28): fixed b74a97a and ada1c91 (endpoint and Appointments sub-tab)",
       "canonicalOf": null
     },
     {
@@ -1177,7 +1177,7 @@
       "homePackage": "PKG-14",
       "rawLine": 436,
       "excerpt": "dark theme: on the Treatment plan tab the \"Plan title\" box and the \"Review old diagnosis references\" button are bright white inside the dark...",
-      "note": "observed in the manual pass; verify in code first",
+      "note": "observed in the manual pass; verify in code first; ALV-N027 (2026-11-28): fixed 3463033 (themed base controls, btn-* mapping)",
       "canonicalOf": null
     },
     {
@@ -1681,7 +1681,7 @@
       "homePackage": "PKG-13",
       "rawLine": 895,
       "excerpt": "Notifications page design. The Unread / History tabs and the notice buttons (Open patient, Mark read, Hide) touch each other with no spacing...",
-      "note": "observed in the manual pass; verify in code first",
+      "note": "observed in the manual pass; verify in code first; ALV-N027 (2026-11-28): fixed 3463033 (one tab pattern; buttons never touch)",
       "canonicalOf": null
     },
     {
@@ -1909,7 +1909,7 @@
       "homePackage": "PKG-14",
       "rawLine": 1064,
       "excerpt": "on the Schedule report for frontdesk1 the filter area says \"The list of providers could not be loaded, so this report cannot be narrowed by ...",
-      "note": "observed in the manual pass; verify in code first",
+      "note": "observed in the manual pass; verify in code first; ALV-N027 (2026-11-28): fixed 79dac50 (GET /api/reports/providers)",
       "canonicalOf": null
     },
     {
@@ -1933,7 +1933,7 @@
       "homePackage": "PKG-14",
       "rawLine": 1075,
       "excerpt": "says \"could not load\", not \"not found\". Retry is pointless for an id that does not exist. Two messages say the same thing.",
-      "note": "observed in the manual pass; verify in code first",
+      "note": "observed in the manual pass; verify in code first; ALV-N027 (2026-11-28): fixed f73bc79 (import batch Not found, no Retry)",
       "canonicalOf": null
     },
     {
@@ -1945,7 +1945,7 @@
       "homePackage": "PKG-14",
       "rawLine": 1079,
       "excerpt": "on phones and at 200% zoom the full menu (14 entries, 4 to 5 rows), the sign-out row, the theme button and the patient banner sit above the ...",
-      "note": "observed in the manual pass; verify in code first",
+      "note": "observed in the manual pass; verify in code first; ALV-N027 (2026-11-28): fixed in slice 2 (narrow Menu button)",
       "canonicalOf": null
     },
     {
@@ -1957,7 +1957,7 @@
       "homePackage": "PKG-14",
       "rawLine": 1080,
       "excerpt": "on Patients at 390 the page appears about 444 px wide (the menu panel stops short of the right edge of the full-page capture), so the table ...",
-      "note": "recheck at real width",
+      "note": "recheck at real width; ALV-N027 (2026-11-28): REPRODUCED in the slice 2 matrix (Patients 55 px too wide at 390); fixed 5dfe4a1",
       "canonicalOf": null
     },
     {
@@ -1969,7 +1969,7 @@
       "homePackage": "PKG-14",
       "rawLine": 1081,
       "excerpt": "at desktop height the side menu scrolls inside itself. In the Register screen the first entry (Dashboard) was out of view, and in the error ...",
-      "note": "unconfirmed",
+      "note": "unconfirmed; ALV-N027 (2026-11-28): re-measured in the slice 2 matrix: not reproduced (menu not scrolled, Dashboard in view)",
       "canonicalOf": null
     },
     {
@@ -2017,7 +2017,7 @@
       "homePackage": "PKG-13",
       "rawLine": 1109,
       "excerpt": "the Unread and History toggles (and \"New prescription draft\" on the composer) render as plain light-grey default buttons on the dark page, a...",
-      "note": "observed in the manual pass; verify in code first",
+      "note": "observed in the manual pass; verify in code first; ALV-N027 (2026-11-28): fixed 3463033",
       "canonicalOf": null
     },
     {
@@ -2029,7 +2029,7 @@
       "homePackage": "PKG-13",
       "rawLine": 1110,
       "excerpt": "the urgent notice has sat unread since 11/5, and the pink box, light on a dark page, is the loudest thing on every screen. Readable (dark re...",
-      "note": "observed in the manual pass; verify in code first",
+      "note": "observed in the manual pass; verify in code first; ALV-N027 (2026-11-28): fixed 3463033 (banner tokens)",
       "canonicalOf": null
     },
     {
@@ -2125,7 +2125,7 @@
       "homePackage": "PKG-14",
       "rawLine": 1143,
       "excerpt": "the Billing tab uses default light form controls (white Amount, Note, Reason and Why boxes, grey method select, grey Reverse, Correct, Refun...",
-      "note": "observed in the manual pass; verify in code first",
+      "note": "observed in the manual pass; verify in code first; ALV-N027 (2026-11-28): fixed 3463033",
       "canonicalOf": null
     },
     {
@@ -2341,7 +2341,7 @@
       "homePackage": "PKG-14",
       "rawLine": 1227,
       "excerpt": "\"Preview a statement\", \"Show the timeline\", \"Add method\" and \"Stop using Zelle\" are light grey default-looking buttons in the dark theme, an...",
-      "note": "observed in the manual pass; verify in code first",
+      "note": "observed in the manual pass; verify in code first; ALV-N027 (2026-11-28): fixed 3463033",
       "canonicalOf": null
     },
     {
@@ -2413,7 +2413,7 @@
       "homePackage": "PKG-14",
       "rawLine": 1246,
       "excerpt": "each tab only tells the user to go to another tab; no link or button (\"Go to Clinical\"). Add a link in each message. The chain is easy to mi...",
-      "note": "observed in the manual pass; verify in code first",
+      "note": "observed in the manual pass; verify in code first; ALV-N027 (2026-11-28): fixed cda57b8 (Go to links, ?tab=)",
       "canonicalOf": null
     },
     {
@@ -2557,7 +2557,7 @@
       "homePackage": "PKG-14",
       "rawLine": 1288,
       "excerpt": "the matrix needs sideways scrolling and the header row and caption scroll away or are cut off (caption reads \"Permission matrix: which permi...",
-      "note": "observed in the manual pass; verify in code first",
+      "note": "observed in the manual pass; verify in code first; ALV-N027 (2026-11-28): fixed f696533 and e884ca7 (sticky header; the box contains its hidden text)",
       "canonicalOf": null
     },
     {
@@ -2581,7 +2581,7 @@
       "homePackage": "PKG-14",
       "rawLine": 1290,
       "excerpt": "every cell repeats the \"default\" tag and a Change button, 63 rows x 8 columns of identical controls; hard to see what is non-default. Recomm...",
-      "note": "observed in the manual pass; verify in code first",
+      "note": "observed in the manual pass; verify in code first; ALV-N027 (2026-11-28): fixed f696533 (only non-default cells marked)",
       "canonicalOf": null
     },
     {
@@ -2749,7 +2749,7 @@
       "homePackage": "PKG-14",
       "rawLine": 945,
       "excerpt": "menu review. Import a patient (JSON file exported from Alveara, up to 256 KB, one patient), Data import (CSV from another system: patients, ...",
-      "note": "design note from the owner",
+      "note": "design note from the owner; ALV-N027 (2026-11-28): fixed d119965 (frozen grouped collapsible menu)",
       "canonicalOf": null
     },
     {
@@ -2773,7 +2773,7 @@
       "homePackage": "PKG-14",
       "rawLine": 1197,
       "excerpt": "group the patient workspace tabs. (a) Under Clinical, make Diagnoses and Treatment plan sub-tabs; other clinical tabs may move there at the ...",
-      "note": "design note from the owner",
+      "note": "design note from the owner; ALV-N027 (2026-11-28): fixed ada1c91 (grouped workspace, Tab layout)",
       "canonicalOf": null
     },
     {
@@ -4165,7 +4165,7 @@
       "homePackage": "PKG-14",
       "rawLine": 142,
       "excerpt": "low): the message names the internal permission code. Finding F-031 (medium, release polish): \"Component Showcase\" (a developer pa...",
-      "note": "",
+      "note": "; ALV-N027 (2026-11-28): fixed 78be778 (permission in words)",
       "canonicalOf": null
     },
     {
