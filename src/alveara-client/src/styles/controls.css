@@ -100,3 +100,6 @@
 
 /* Buttons that sit next to each other never touch (F-139, F-167). */
 :where(.btn + .btn, .alv-button + .alv-button, [role="tablist"] > button + button) { margin-left: var(--space-2); }
+
+/* ALV-N027 (F-075): a list or region that is reloading (aria-busy="true") dims and shows the progress cursor; its content stays readable. */
+:where([aria-busy="true"]:not(button)) { opacity: 0.6; cursor: progress; transition: opacity 0.12s ease; }

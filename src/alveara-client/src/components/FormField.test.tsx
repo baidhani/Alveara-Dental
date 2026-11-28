@@ -41,3 +41,19 @@ describe("FormField — validation/error failure path", () => {
     }
   });
 });
+
+describe("ALV-N027 (F-019): read-only fields", () => {
+  it("are marked read-only and carry the field class the read-only style targets", async () => {
+    const { render, screen } = await import("@testing-library/react");
+    const { FormField } = await import("./FormField");
+    render(<FormField label="Time zone" value="America/Chicago" readOnly />);
+    const input = screen.getByLabelText("Time zone");
+    expect(input).toHaveAttribute("readonly");
+    expect(input).toHaveClass("alv-form-field__input");
+  });
+  it("the stylesheet gives them a distinct, non-editable look", async () => {
+    const { readFileSync } = await import("node:fs");
+    const css = readFileSync(`${process.cwd()}/src/components/FormField.css`, "utf-8");
+    expect(css).toMatch(/\.alv-form-field__input:read-only:not\(:disabled\)\s*\{[^}]*border-style:\s*dashed[^}]*\}/);
+  });
+});

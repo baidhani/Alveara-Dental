@@ -50,3 +50,16 @@
   background: var(--color-danger);
   color: var(--color-text-inverse);
 }
+
+/* ALV-N027 (F-075): the busy pattern. A busy button stays fully readable (not the faded disabled look) and shows the progress cursor. */
+.alv-button--busy:disabled { opacity: 1; cursor: progress; }
+.alv-button__spinner {
+  inline-size: 0.9em;
+  block-size: 0.9em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: alv-spin 0.8s linear infinite;
+}
+@keyframes alv-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .alv-button__spinner { animation: none; border-right-color: currentColor; opacity: 0.6; } }

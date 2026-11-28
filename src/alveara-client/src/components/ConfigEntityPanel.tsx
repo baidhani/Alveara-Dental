@@ -93,6 +93,16 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
    * after the submitted snapshot can be overwritten by its response.
    */
   const formSession = useRef(0);
+  // ALV-N027 (F-020): each time the form opens (Add, or Edit on any row) it is brought into view and its first field is focused - it opens below the list,
+  // where it used to be out of sight. openCount changes on every open, so opening it again from another row repeats this.
+  const formRef = useRef<HTMLFormElement>(null);
+  const [openCount, setOpenCount] = useState(0);
+  useEffect(() => {
+    const form = formRef.current;
+    if (openCount === 0 || !form) return;
+    if (typeof form.scrollIntoView === "function") form.scrollIntoView({ block: "start", behavior: "auto" });
+    form.querySelector<HTMLElement>("input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled])")?.focus();
+  }, [openCount]);
 
   const dirty = formOpen && JSON.stringify(values) !== JSON.stringify(initialValues);
   useUnsavedChangesWarning(dirty);
@@ -127,6 +137,7 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
     setConflict(null);
     setReloadError(null);
     setFormOpen(true);
+    setOpenCount((n) => n + 1);
   }
 
   function closeForm() {
@@ -335,7 +346,7 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
       )}
 
       {formOpen && (
-        <form className="alv-config-panel__form" onSubmit={handleSubmit} noValidate aria-label={title}>
+        <form ref={formRef} className="alv-config-panel__form" onSubmit={handleSubmit} noValidate aria-label={title}>
           <h2 className="alv-config-panel__form-title">{title}</h2>
           {conflict && <ConcurrencyConflictBanner problem={conflict} onReload={reloadAfterConflict} />}
           {conflict && reloadError && (
@@ -415,7 +426,7 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
             </p>
           )}
           <div className="alv-config-panel__form-actions">
-            <Button type="submit" variant="primary" disabled={saving}>
+            <Button type="submit" variant="primary" busy={saving}>
               {saving ? "Saving…" : editing ? "Save changes" : `Add ${noun}`}
             </Button>
             <Button type="button" onClick={closeForm} disabled={saving}>

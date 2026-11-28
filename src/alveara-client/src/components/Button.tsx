@@ -8,12 +8,20 @@ export type ButtonVariant = "primary" | "secondary" | "danger";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
+  /** ALV-N027 (F-075): the action this button started is running. The button is disabled, announced as busy and shows a small spinner (still, when the
+   *  user prefers reduced motion) before its label, so a second press cannot start it twice and the wait is visible. */
+  busy?: boolean;
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ variant = "secondary", className, ...rest }, ref) => {
-    const classes = ["alv-button", `alv-button--${variant}`, className].filter(Boolean).join(" ");
-    return <button ref={ref} className={classes} {...rest} />;
+  ({ variant = "secondary", className, busy = false, disabled, children, ...rest }, ref) => {
+    const classes = ["alv-button", `alv-button--${variant}`, busy ? "alv-button--busy" : null, className].filter(Boolean).join(" ");
+    return (
+      <button ref={ref} className={classes} disabled={disabled || busy} aria-busy={busy || undefined} {...rest}>
+        {busy && <span className="alv-button__spinner" aria-hidden="true" />}
+        {children}
+      </button>
+    );
   }
 );
 

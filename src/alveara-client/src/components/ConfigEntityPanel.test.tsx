@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ConfigEntityPanel } from "./ConfigEntityPanel";
 import { validateFields } from "./validateFields";
@@ -299,5 +299,42 @@ describe("validateFields", () => {
     const withCreateOnly: ConfigField[] = [{ name: "owner", label: "Owner", type: "select", required: true, createOnly: true }, ...fields];
     expect(validateFields(withCreateOnly, { name: "ok", minutes: "30" }, false)).toEqual({});
     expect(validateFields(withCreateOnly, { name: "ok", minutes: "30" }, true).owner).toBe("Owner is required.");
+  });
+});
+
+describe("ALV-N027 (F-020, F-075): the opened form is brought into view and saving shows the busy pattern", () => {
+  it("Add and Edit scroll the form into view and focus its first field, every time it opens", async () => {
+    const scrolled = vi.fn();
+    const original = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = scrolled;
+    try {
+      setup();
+      const ue = userEvent.setup();
+      await ue.click(await screen.findByRole("button", { name: "Add appointment type" }));
+      expect(scrolled).toHaveBeenCalledTimes(1);
+      expect(screen.getByLabelText(/^Name/)).toHaveFocus();
+      await ue.click(screen.getByRole("button", { name: "Cancel" }));
+      await ue.click(screen.getByRole("button", { name: "Edit Exam" }));
+      expect(scrolled).toHaveBeenCalledTimes(2);
+      expect(screen.getByLabelText(/^Name/)).toHaveFocus();
+    } finally {
+      HTMLElement.prototype.scrollIntoView = original;
+    }
+  });
+
+  it("the submit button is busy (disabled, announced, spinner) while saving", async () => {
+    let finish: (v: unknown) => void = () => undefined;
+    setup({ create: vi.fn().mockImplementation(() => new Promise((r) => { finish = r; })) });
+    const ue = userEvent.setup();
+    await ue.click(await screen.findByRole("button", { name: "Add appointment type" }));
+    await ue.type(screen.getByLabelText(/^Name/), "Clean");
+    await ue.type(screen.getByLabelText(/^Minutes/), "30");
+    const form = screen.getByRole("form", { name: "Add appointment type" });
+    await ue.click(within(form).getByRole("button", { name: /Add appointment type/ }));
+    const busy = within(form).getByRole("button", { name: /Saving/ });
+    expect(busy).toBeDisabled();
+    expect(busy).toHaveAttribute("aria-busy", "true");
+    expect(busy.querySelector(".alv-button__spinner")).not.toBeNull();
+    await act(async () => finish({}));
   });
 });

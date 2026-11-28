@@ -20,6 +20,14 @@
   color: var(--color-text);
 }
 
+/* ALV-N027 (F-019): a read-only field must not look editable - no box fill, a dashed edge, the default cursor. Its text keeps full contrast. */
+.alv-form-field__input:read-only:not(:disabled) {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--color-border);
+  cursor: default;
+}
+
 .alv-form-field__input--error {
   border-color: var(--color-danger);
 }
