@@ -4099,3 +4099,10 @@
   - What changed: controls.css (themed base controls, the btn-* class names mapped onto tokens, link token, file input, aria-busy), tabs.css (one tab pattern on four tab sets), banner tokens; money boxes refused on save and bounded (moneyInput.ts), alv-dx__field; status lines (U-035); read-only fields; config form scroll/focus; Button busy; permission matrix sticky header and non-default marks; narrow-width Menu button (AppShell)
   - Verification: focused vitest groups as each item landed: contrast 9/9, billing 103/103, portability 13/13, components 63 (with portability/contrast), permission matrix 18/18, shell group 60/62 with the 2 failures in MfaEnrollmentRequired.test.tsx shown to be pre-existing and flaky (U-054); tsc passes
   - Notes: F-162/F-163 recheck and the 10-page real-browser matrix are next; not pushed
+
+- [x] ALV-N027 slice 2 (shared visual foundation): S2-01..S2-13 built and proven in the real-browser matrix
+  - Date: 2026-11-28
+  - Session: CC-20261123-q4vn
+  - What changed: the matrix found and this slice fixed four real layout defects - F-162 reproduced (Patients 55 px too wide at 390), the permission page 436 px too wide at 1280 (visually-hidden text escaping the scroll box), its four panel tables 85 px too wide at 390, and the Users table 405 px too wide at 390; each wide table now scrolls in its own labelled region. F-163 did not reproduce (menu not scrolled, Dashboard in view)
+  - Verification: Invoke-RealBackendWalkthrough playwright.slice2-matrix.config.ts: 10/10 passed, 151 s, on a throwaway database (AlveraDev untouched); 84 page states (10 pages x 2 themes x 1280/390/200 %), 0 critical/serious axe violations, 66 measured contrasts all >= 5.54:1; evidence .alveara/evidence/ALV-N027/slice2-matrix-evidence.json. Nine earlier runs failed: five on spec mistakes (labels, one receipt per payment), four on the real defects above. Owner-approved route
+  - Notes: the full mocked Playwright UI suite stays for the final tree (BR-7); U-054 (flaky MFA client test) logged; not pushed

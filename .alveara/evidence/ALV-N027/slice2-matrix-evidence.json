@@ -1,0 +1,568 @@
+{
+  "measurements": {
+    "01-sign-in/1280/light/sideways-overflow-px": 0,
+    "01-sign-in/1280/light/username box text": 16.46,
+    "01-sign-in/1280/dark/sideways-overflow-px": 0,
+    "01-sign-in/1280/dark/username box text": 13.12,
+    "01-sign-in/390/light/sideways-overflow-px": 0,
+    "01-sign-in/390/light/username box text": 16.46,
+    "01-sign-in/390/dark/sideways-overflow-px": 0,
+    "01-sign-in/390/dark/username box text": 13.12,
+    "01-sign-in/zoom200/light/sideways-overflow-px": 0,
+    "01-sign-in/zoom200/light/username box text": 16.46,
+    "01-sign-in/zoom200/dark/sideways-overflow-px": 0,
+    "01-sign-in/zoom200/dark/username box text": 13.12,
+    "02-setup-done/1280/light/sideways-overflow-px": 0,
+    "02-setup-done/1280/light/Go to sign in link": 6.91,
+    "02-setup-done/1280/dark/sideways-overflow-px": 0,
+    "02-setup-done/1280/dark/Go to sign in link": 6.9,
+    "02-setup-done/390/light/sideways-overflow-px": 0,
+    "02-setup-done/390/light/Go to sign in link": 6.91,
+    "02-setup-done/390/dark/sideways-overflow-px": 0,
+    "02-setup-done/390/dark/Go to sign in link": 6.9,
+    "02-setup-done/zoom200/light/sideways-overflow-px": 0,
+    "02-setup-done/zoom200/light/Go to sign in link": 6.91,
+    "02-setup-done/zoom200/dark/sideways-overflow-px": 0,
+    "02-setup-done/zoom200/dark/Go to sign in link": 6.9,
+    "03-dashboard/1280/light/sideways-overflow-px": 0,
+    "03-dashboard/1280/light/banner-shown": 1,
+    "03-dashboard/1280/light/banner text": 14.35,
+    "03-dashboard/1280/light/main-top-px": 37,
+    "F-163/light": {
+      "scrollTop": 0,
+      "firstTop": 89,
+      "innerHeight": 800
+    },
+    "03-dashboard/1280/dark/sideways-overflow-px": 0,
+    "03-dashboard/1280/dark/banner-shown": 1,
+    "03-dashboard/1280/dark/banner text": 13.99,
+    "03-dashboard/1280/dark/main-top-px": 37,
+    "F-163/dark": {
+      "scrollTop": 0,
+      "firstTop": 89,
+      "innerHeight": 800
+    },
+    "03-dashboard/390/light/sideways-overflow-px": 0,
+    "03-dashboard/390/light/banner-shown": 1,
+    "03-dashboard/390/light/banner text": 14.35,
+    "03-dashboard/390/light/main-top-px": 94,
+    "03-dashboard/390/dark/sideways-overflow-px": 0,
+    "03-dashboard/390/dark/banner-shown": 1,
+    "03-dashboard/390/dark/banner text": 13.99,
+    "03-dashboard/390/dark/main-top-px": 94,
+    "03-dashboard/zoom200/light/sideways-overflow-px": 0,
+    "03-dashboard/zoom200/light/banner-shown": 1,
+    "03-dashboard/zoom200/light/banner text": 14.35,
+    "03-dashboard/zoom200/light/main-top-px": 94,
+    "03-dashboard/zoom200/dark/sideways-overflow-px": 0,
+    "03-dashboard/zoom200/dark/banner-shown": 1,
+    "03-dashboard/zoom200/dark/banner text": 13.99,
+    "03-dashboard/zoom200/dark/main-top-px": 94,
+    "04-notifications/1280/light/sideways-overflow-px": 0,
+    "04-notifications/1280/light/tab-gap-px": 4,
+    "04-notifications/1280/light/selected tab": 16.46,
+    "04-notifications/1280/light/other tab": 5.54,
+    "04-notifications/1280/dark/sideways-overflow-px": 0,
+    "04-notifications/1280/dark/tab-gap-px": 4,
+    "04-notifications/1280/dark/selected tab": 13.12,
+    "04-notifications/1280/dark/other tab": 5.72,
+    "04-notifications/390/light/sideways-overflow-px": 0,
+    "04-notifications/390/light/tab-gap-px": 4,
+    "04-notifications/390/light/selected tab": 16.46,
+    "04-notifications/390/light/other tab": 5.54,
+    "04-notifications/390/dark/sideways-overflow-px": 0,
+    "04-notifications/390/dark/tab-gap-px": 4,
+    "04-notifications/390/dark/selected tab": 13.12,
+    "04-notifications/390/dark/other tab": 5.72,
+    "04-notifications/zoom200/light/sideways-overflow-px": 0,
+    "04-notifications/zoom200/light/tab-gap-px": 4,
+    "04-notifications/zoom200/light/selected tab": 16.46,
+    "04-notifications/zoom200/light/other tab": 5.54,
+    "04-notifications/zoom200/dark/sideways-overflow-px": 0,
+    "04-notifications/zoom200/dark/tab-gap-px": 4,
+    "04-notifications/zoom200/dark/selected tab": 13.12,
+    "04-notifications/zoom200/dark/other tab": 5.72,
+    "05-configuration/1280/light/sideways-overflow-px": 0,
+    "05-configuration/1280/light/read-only value": 15.21,
+    "05-configuration/1280/light/form-top-px": 565,
+    "05-configuration-add-location/1280/light/sideways-overflow-px": 0,
+    "05-configuration/1280/dark/sideways-overflow-px": 0,
+    "05-configuration/1280/dark/read-only value": 15.46,
+    "05-configuration/1280/dark/form-top-px": 565,
+    "05-configuration-add-location/1280/dark/sideways-overflow-px": 0,
+    "05-configuration/390/light/sideways-overflow-px": 0,
+    "05-configuration/390/light/read-only value": 15.21,
+    "05-configuration/390/light/form-top-px": 618,
+    "05-configuration-add-location/390/light/sideways-overflow-px": 0,
+    "05-configuration/390/dark/sideways-overflow-px": 0,
+    "05-configuration/390/dark/read-only value": 15.46,
+    "05-configuration/390/dark/form-top-px": 618,
+    "05-configuration-add-location/390/dark/sideways-overflow-px": 0,
+    "05-configuration/zoom200/light/sideways-overflow-px": 0,
+    "05-configuration/zoom200/light/read-only value": 15.21,
+    "05-configuration/zoom200/light/form-top-px": 174,
+    "05-configuration-add-location/zoom200/light/sideways-overflow-px": 0,
+    "05-configuration/zoom200/dark/sideways-overflow-px": 0,
+    "05-configuration/zoom200/dark/read-only value": 15.46,
+    "05-configuration/zoom200/dark/form-top-px": 174,
+    "05-configuration-add-location/zoom200/dark/sideways-overflow-px": 0,
+    "06-import/1280/light/sideways-overflow-px": 0,
+    "06-import/1280/light/label-to-file-gap-px": 10,
+    "06-import/1280/light/file button": 16.46,
+    "06-import/1280/dark/sideways-overflow-px": 0,
+    "06-import/1280/dark/label-to-file-gap-px": 10,
+    "06-import/1280/dark/file button": 13.12,
+    "06-import/390/light/sideways-overflow-px": 0,
+    "06-import/390/light/label-to-file-gap-px": 10,
+    "06-import/390/light/file button": 16.46,
+    "06-import/390/dark/sideways-overflow-px": 0,
+    "06-import/390/dark/label-to-file-gap-px": 10,
+    "06-import/390/dark/file button": 13.12,
+    "06-import/zoom200/light/sideways-overflow-px": 0,
+    "06-import/zoom200/light/label-to-file-gap-px": 10,
+    "06-import/zoom200/light/file button": 16.46,
+    "06-import/zoom200/dark/sideways-overflow-px": 0,
+    "06-import/zoom200/dark/label-to-file-gap-px": 10,
+    "06-import/zoom200/dark/file button": 13.12,
+    "07-workspace/1280/light/sideways-overflow-px": 0,
+    "07-workspace/1280/light/current tab": 16.46,
+    "07-workspace/1280/light/other tab": 5.54,
+    "07-workspace/1280/dark/sideways-overflow-px": 0,
+    "07-workspace/1280/dark/current tab": 13.12,
+    "07-workspace/1280/dark/other tab": 5.72,
+    "07-workspace/390/light/sideways-overflow-px": 0,
+    "07-workspace/390/light/current tab": 16.46,
+    "07-workspace/390/light/other tab": 5.54,
+    "F-162/390/light": {
+      "scroll": 390,
+      "client": 390
+    },
+    "07-workspace/390/dark/sideways-overflow-px": 0,
+    "07-workspace/390/dark/current tab": 13.12,
+    "07-workspace/390/dark/other tab": 5.72,
+    "F-162/390/dark": {
+      "scroll": 390,
+      "client": 390
+    },
+    "07-workspace/zoom200/light/sideways-overflow-px": 0,
+    "07-workspace/zoom200/light/current tab": 16.46,
+    "07-workspace/zoom200/light/other tab": 5.54,
+    "F-162/zoom200/light": {
+      "scroll": 640,
+      "client": 640
+    },
+    "07-workspace/zoom200/dark/sideways-overflow-px": 0,
+    "07-workspace/zoom200/dark/current tab": 13.12,
+    "07-workspace/zoom200/dark/other tab": 5.72,
+    "F-162/zoom200/dark": {
+      "scroll": 640,
+      "client": 640
+    },
+    "08-billing/1280/light/sideways-overflow-px": 0,
+    "08-billing/1280/light/amount-width-px": 97,
+    "08-billing-refused/1280/light/sideways-overflow-px": 0,
+    "08-billing/1280/light/reason-label-gap-px": 4,
+    "08-billing-replacement/1280/light/sideways-overflow-px": 0,
+    "08-billing/1280/dark/sideways-overflow-px": 0,
+    "08-billing/1280/dark/amount-width-px": 97,
+    "08-billing-refused/1280/dark/sideways-overflow-px": 0,
+    "08-billing/1280/dark/reason-label-gap-px": 4,
+    "08-billing-replacement/1280/dark/sideways-overflow-px": 0,
+    "08-billing/390/light/sideways-overflow-px": 0,
+    "08-billing/390/light/amount-width-px": 97,
+    "08-billing-refused/390/light/sideways-overflow-px": 0,
+    "08-billing/390/light/reason-label-gap-px": 4,
+    "08-billing-replacement/390/light/sideways-overflow-px": 0,
+    "08-billing/390/dark/sideways-overflow-px": 0,
+    "08-billing/390/dark/amount-width-px": 97,
+    "08-billing-refused/390/dark/sideways-overflow-px": 0,
+    "08-billing/390/dark/reason-label-gap-px": 4,
+    "08-billing-replacement/390/dark/sideways-overflow-px": 0,
+    "08-billing/zoom200/light/sideways-overflow-px": 0,
+    "08-billing/zoom200/light/amount-width-px": 97,
+    "08-billing-refused/zoom200/light/sideways-overflow-px": 0,
+    "08-billing/zoom200/light/reason-label-gap-px": 4,
+    "08-billing-replacement/zoom200/light/sideways-overflow-px": 0,
+    "08-billing/zoom200/dark/sideways-overflow-px": 0,
+    "08-billing/zoom200/dark/amount-width-px": 97,
+    "08-billing-refused/zoom200/dark/sideways-overflow-px": 0,
+    "08-billing/zoom200/dark/reason-label-gap-px": 4,
+    "08-billing-replacement/zoom200/dark/sideways-overflow-px": 0,
+    "09-permissions/1280/light/sideways-overflow-px": 0,
+    "09-permissions/1280/light/header-offset-after-scroll-px": 1,
+    "09-permissions/1280/dark/sideways-overflow-px": 0,
+    "09-permissions/1280/dark/header-offset-after-scroll-px": 1,
+    "09-permissions/390/light/sideways-overflow-px": 0,
+    "09-permissions/390/light/header-offset-after-scroll-px": 1,
+    "09-permissions/390/dark/sideways-overflow-px": 0,
+    "09-permissions/390/dark/header-offset-after-scroll-px": 1,
+    "09-permissions/zoom200/light/sideways-overflow-px": 0,
+    "09-permissions/zoom200/light/header-offset-after-scroll-px": 1,
+    "09-permissions/zoom200/dark/sideways-overflow-px": 0,
+    "09-permissions/zoom200/dark/header-offset-after-scroll-px": 1,
+    "10-users/1280/light/sideways-overflow-px": 0,
+    "10-users/1280/light/a list button": 16.46,
+    "10-user-details/1280/light/sideways-overflow-px": 0,
+    "10-user-details/1280/light/a button": 16.46,
+    "10-users/1280/dark/sideways-overflow-px": 0,
+    "10-users/1280/dark/a list button": 13.12,
+    "10-user-details/1280/dark/sideways-overflow-px": 0,
+    "10-user-details/1280/dark/a button": 13.12,
+    "10-users/390/light/sideways-overflow-px": 0,
+    "10-users/390/light/a list button": 16.46,
+    "10-user-details/390/light/sideways-overflow-px": 0,
+    "10-user-details/390/light/a button": 16.46,
+    "10-users/390/dark/sideways-overflow-px": 0,
+    "10-users/390/dark/a list button": 13.12,
+    "10-user-details/390/dark/sideways-overflow-px": 0,
+    "10-user-details/390/dark/a button": 13.12,
+    "10-users/zoom200/light/sideways-overflow-px": 0,
+    "10-users/zoom200/light/a list button": 16.46,
+    "10-user-details/zoom200/light/sideways-overflow-px": 0,
+    "10-user-details/zoom200/light/a button": 16.46,
+    "10-users/zoom200/dark/sideways-overflow-px": 0,
+    "10-users/zoom200/dark/a list button": 13.12,
+    "10-user-details/zoom200/dark/sideways-overflow-px": 0,
+    "10-user-details/zoom200/dark/a button": 13.12
+  },
+  "axe": {
+    "01-sign-in/1280/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "01-sign-in/1280/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "01-sign-in/390/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "01-sign-in/390/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "01-sign-in/zoom200/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "01-sign-in/zoom200/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "02-setup-done/1280/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "02-setup-done/1280/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "02-setup-done/390/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "02-setup-done/390/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "02-setup-done/zoom200/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "02-setup-done/zoom200/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "03-dashboard/1280/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "03-dashboard/1280/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "03-dashboard/390/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "03-dashboard/390/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "03-dashboard/zoom200/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "03-dashboard/zoom200/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "04-notifications/1280/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "04-notifications/1280/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "04-notifications/390/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "04-notifications/390/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "04-notifications/zoom200/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "04-notifications/zoom200/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "05-configuration/1280/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "05-configuration-add-location/1280/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "05-configuration/1280/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "05-configuration-add-location/1280/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "05-configuration/390/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "05-configuration-add-location/390/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "05-configuration/390/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "05-configuration-add-location/390/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "05-configuration/zoom200/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "05-configuration-add-location/zoom200/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "05-configuration/zoom200/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "05-configuration-add-location/zoom200/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "06-import/1280/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "06-import/1280/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "06-import/390/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "06-import/390/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "06-import/zoom200/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "06-import/zoom200/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "07-workspace/1280/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "07-workspace/1280/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "07-workspace/390/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "07-workspace/390/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "07-workspace/zoom200/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "07-workspace/zoom200/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "08-billing/1280/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "08-billing-refused/1280/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "08-billing-replacement/1280/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "08-billing/1280/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "08-billing-refused/1280/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "08-billing-replacement/1280/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "08-billing/390/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "08-billing-refused/390/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "08-billing-replacement/390/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "08-billing/390/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "08-billing-refused/390/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "08-billing-replacement/390/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "08-billing/zoom200/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "08-billing-refused/zoom200/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "08-billing-replacement/zoom200/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "08-billing/zoom200/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "08-billing-refused/zoom200/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "08-billing-replacement/zoom200/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "09-permissions/1280/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "09-permissions/1280/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "09-permissions/390/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "09-permissions/390/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "09-permissions/zoom200/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "09-permissions/zoom200/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "10-users/1280/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "10-user-details/1280/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "10-users/1280/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "10-user-details/1280/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "10-users/390/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "10-user-details/390/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "10-users/390/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "10-user-details/390/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "10-users/zoom200/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "10-user-details/zoom200/light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "10-users/zoom200/dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "10-user-details/zoom200/dark": {
+      "blocking": 0,
+      "violations": []
+    }
+  },
+  "urgentMessageStatus": 201,
+  "stamp": 1795845794916
+}
