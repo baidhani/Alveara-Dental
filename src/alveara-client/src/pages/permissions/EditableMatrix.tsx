@@ -18,7 +18,10 @@ export function EditableMatrix({ policy, selected, onChange }: { policy: Effecti
   return (
     <div className="alv-permission-matrix-scroll">
       <table className="alv-permission-matrix alv-policy-matrix">
-        <caption>Permission matrix: which permissions each role holds and where each setting comes from</caption>
+        <caption>
+          Permission matrix: which permissions each role holds and where each setting comes from.
+          <span className="alv-policy-sub"> Only settings changed from the role's default are marked (granted or revoked); an unmarked cell is the default.</span>
+        </caption>
         <thead>
           <tr>
             <th scope="col">Permission</th>
@@ -46,11 +49,14 @@ export function EditableMatrix({ policy, selected, onChange }: { policy: Effecti
                 return (
                   <td key={r.role} className={`alv-permission-matrix__cell${isSelected ? " alv-policy-selected" : ""}`} title={title}>
                     <span>{cell.effective ? "Granted" : "Not granted"}</span>
-                    <span className={`alv-policy-source alv-policy-source--${cell.source}`}>{cell.source}</span>
+                    {/* ALV-N027 (F-215): only a changed setting is marked; a default cell says so to a screen reader only */}
+                    {cell.source === "default"
+                      ? <span className="visually-hidden">, default</span>
+                      : <span className={`alv-policy-source alv-policy-source--${cell.source}`}>{cell.source}</span>}
                     {locked ? (
                       <span className="alv-policy-sub">locked</span>
                     ) : (
-                      <Button type="button" onClick={() => onChange({ role: r.role, permission })} disabled={r.health !== "Healthy"} aria-label={`Change ${permission} for ${r.role}`}>Change</Button>
+                      <Button type="button" className="alv-permission-matrix__change" onClick={() => onChange({ role: r.role, permission })} disabled={r.health !== "Healthy"} aria-label={`Change ${permission} for ${r.role}`}>Change</Button>
                     )}
                   </td>
                 );

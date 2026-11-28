@@ -74,6 +74,17 @@ describe("ALV-N018 editable matrix", () => {
     expect(screen.getByText(/locked: Administrator only/)).toBeTruthy();
   });
 
+  it("ALV-N027 (F-215): marks only the cells changed from the default, and says so in the caption", async () => {
+    render(<PermissionMatrixPage />);
+    const table = await screen.findByRole("table", { name: /Permission matrix/ });
+    const marks = Array.from(table.querySelectorAll(".alv-policy-source"));
+    expect(marks.length).toBeGreaterThan(0);
+    expect(marks.every((m) => m.textContent !== "default")).toBe(true);                                 // no visible "default" tag anywhere
+    expect(table.querySelectorAll(".visually-hidden").length).toBeGreaterThan(0);                       // a default cell still says so to a screen reader
+    expect(table.querySelector("caption")!.textContent).toMatch(/an unmarked cell is the default/);
+    expect(screen.getByRole("button", { name: "Change ViewBilling for Dentist" })).toHaveClass("alv-permission-matrix__change");
+  });
+
   it("needs a reason and a confirmation, sends the version seen and an idempotency key, and says it applies to the next request", async () => {
     render(<PermissionMatrixPage />);
     await openEditor("ViewBilling", "Dentist");
