@@ -80,6 +80,9 @@ export function PatientSearchPage() {
         <EmptyState title="No patients found" description={query ? "Check the spelling, try fewer words, or include inactive patients." : "No patients have been registered yet."} />
       )}
       {result.kind === "loaded" && result.rows.length > 0 && (
+        // ALV-N027 (F-162, reproduced at 390 px and 200 %: the six columns made the whole page 55 px wider than the window): the table scrolls inside its own
+        // labelled, keyboard-reachable box, so the page itself never scrolls sideways
+        <div className="alv-table-scroll" role="region" aria-label="Patients, in name order" tabIndex={0}>
         <table className="alv-workspace__table">
           <caption className="alv-workspace__caption">Patients, in name order</caption>
           <thead>
@@ -109,6 +112,7 @@ export function PatientSearchPage() {
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </>
   );

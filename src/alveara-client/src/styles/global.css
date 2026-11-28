@@ -71,3 +71,7 @@ textarea {
    so a screen reader still hears the message when it arrives. */
 .alv-status-line { margin: var(--space-2) 0 0; color: var(--color-success-text); font-weight: var(--font-weight-medium); }
 .alv-status-line:empty { margin: 0; }
+
+/* ALV-N027 (F-162): a wide table scrolls inside this box (role="region", labelled, tabIndex 0), never the page. */
+.alv-table-scroll { max-inline-size: 100%; overflow-x: auto; }
+.alv-table-scroll:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
