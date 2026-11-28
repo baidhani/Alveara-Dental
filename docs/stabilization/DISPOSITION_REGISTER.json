@@ -2689,7 +2689,7 @@
       "homePackage": "PKG-14",
       "rawLine": 456,
       "excerpt": "owner, S3/S4): dark theme: ALL text boxes, drop-downs, textareas and number boxes on the clinical pages are bright white (periodontal grid, ...",
-      "note": "design note from the owner",
+      "note": "design note from the owner; ALV-N027 (2026-11-28): fixed 3463033 (themed base controls)",
       "canonicalOf": null
     },
     {
@@ -2713,7 +2713,7 @@
       "homePackage": "PKG-14",
       "rawLine": 463,
       "excerpt": "owner): workspace tabs (Details ... Billing, two rows) look like plain text: no tab shape, weak active-tab marker, no hover highlight. Needs...",
-      "note": "design note from the owner",
+      "note": "design note from the owner; ALV-N027 (2026-11-28): fixed 3463033 (styles/tabs.css) and ada1c91 (grouped workspace tabs)",
       "canonicalOf": null
     },
     {

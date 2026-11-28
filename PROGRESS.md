@@ -4134,3 +4134,10 @@
   - What changed: disposition register notes for 23 slice 2/3 findings (D-01, D-02 have reused ids and are left for the closure); this audit entry
   - Verification: git audit of the ALV-N027 commits in this chat: 29 code commits did NOT touch PROGRESS.md in the same commit (slice 1: 02250d9, 82e07c1, 091770c, b4bba77, 1cafaf0; slice 2: 3463033, 9fa5279, cce1298, 46c8766, f696533, 0ce2a8c, 5dfe4a1, 63e3550, dce9138, 71786e2, e884ca7, 408ee27, 868a7de, 6e10038; slice 3: dde9677, 78be778, cda57b8, f73bc79, 0c9c868, 4982219, ccf3f57, 79dac50, b74a97a, b5d0e10). Each is covered by a later batch entry tagged with this session, but hard gate 3 (every code commit touches PROGRESS.md) was broken. PROGRESS.md holds 87 entries tagged with this session; the "N changes, N entries, audit clean" lines in the chat were a running counter, not a counted audit
   - Notes: also a control deviation - BRIEFING-R03 requires showing the slice code before its focused runs; done for slice 1, NOT for slices 2 and 3 (focused runs were each under 5 minutes). The next chat shows the owner the slice 3 code before any further run
+
+- [x] ALV-N027 tracking: unassigned-finding statuses and register rows D-01b/D-02b updated with their fixing commits
+  - Date: 2026-11-28
+  - Session: CC-20261123-q4vn
+  - What changed: UNASSIGNED_FINDINGS.md status cells of U-013, U-014, U-023, U-024, U-028..U-031, U-034, U-035, U-043, U-044, U-047, U-052, U-053 say "FIXED in ALV-N027 (code, not yet story-approved)" with the commit; DISPOSITION_REGISTER D-01b and D-02b notes (D-01a/D-02a are older, untouched)
+  - Verification: register re-parsed as JSON; documents only, no test run
+  - Notes: not pushed
