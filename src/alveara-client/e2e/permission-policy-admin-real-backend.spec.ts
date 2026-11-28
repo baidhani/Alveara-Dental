@@ -187,7 +187,7 @@ test("ACCOUNT LIST: a holder of account status sees only the accounts the rules 
   await expect(manager.getByText(names.FrontDesk)).toBeVisible();
   await expect(manager.getByText(names.Admin)).toHaveCount(0);
   await expect(manager.getByText(names.Dentist)).toHaveCount(0);
-  await expect(manager.getByRole("link", { name: "Security Administration" })).toBeVisible();                   // the navigation entry follows the permission
+  await expect(manager.getByRole("link", { name: "Security administration" })).toBeVisible();                   // the navigation entry follows the permission
   await shot(manager, "04-account-list-holder.png");
   const refusal = await api(manager, "put", `/api/auth/${ids.adminId}/enabled`, { enabled: false });
   expect([refusal.status, refusal.body.rule]).toEqual([403, "target_is_admin"]);

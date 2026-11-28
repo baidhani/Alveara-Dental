@@ -94,7 +94,7 @@ test.afterAll(async () => {
 });
 
 test("front desk reaches Register Patient from the nav; the form marks required fields and scans clean in both themes", async () => {
-  await desk.getByRole("link", { name: "Register Patient" }).click();
+  await desk.getByRole("link", { name: "Register patient" }).click();
   await expect(desk.getByRole("heading", { name: "Register patient" })).toBeVisible();
   for (const theme of ["light", "dark"] as const) {
     await setTheme(desk, theme);
@@ -191,7 +191,7 @@ test("a dentist (no RegisterPatients) has no nav link and is denied the page and
   const dentistName = `dentist2-${Date.now()}`;
   await createUser("Dentist", dentistName);
   await signIn(page, dentistName, "front-desk-pass-1!");
-  await expect(page.getByRole("link", { name: "Register Patient" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Register patient" })).toHaveCount(0);
   await page.goto("/patients/register");
   await expect(page.getByText(/don't have permission/i)).toBeVisible();
   const token = await csrf(page);

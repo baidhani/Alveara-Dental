@@ -418,11 +418,11 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
 
     // Real server-derived nav filtering, not a hard-coded client assumption: this account holds
     // neither ManageUsers, ViewPermissionMatrix, nor ViewAuditLog, so none of those links render.
-    await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Security Administration" })).toHaveCount(0);
-    await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Permission Matrix" })).toHaveCount(0);
-    await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Audit Log" })).toHaveCount(0);
-    await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Practice Configuration" })).toHaveCount(0); // ALV-N003
-    await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Backup & Recovery" })).toHaveCount(0); // ALV-N004
+    await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Security administration" })).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Permission matrix" })).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Audit log" })).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Practice configuration" })).toHaveCount(0); // ALV-N003
+    await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Backup & recovery" })).toHaveCount(0); // ALV-N004
 
     // Direct URL to each hidden route is still denied server-authoritatively - the client-side
     // guard shows permission-denied before the page's own protected data fetch even starts, and

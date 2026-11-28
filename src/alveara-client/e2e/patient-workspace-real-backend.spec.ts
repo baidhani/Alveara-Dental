@@ -433,7 +433,7 @@ test("PERMISSIONS: a dentist can find and read patients but has no register or e
   const page = await ctx.newPage();
   await signIn(page, String((evidence.users as Record<string, string>).dentist), "front-desk-pass-1!");
   await expect(page.getByRole("link", { name: "Patients" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Register Patient" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Register patient" })).toHaveCount(0);
 
   await page.goto(`/patients/${ids.cal}`);
   await expect(header(page)).toContainText("Cal Lee");

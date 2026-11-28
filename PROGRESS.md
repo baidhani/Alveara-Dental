@@ -4106,3 +4106,10 @@
   - What changed: the matrix found and this slice fixed four real layout defects - F-162 reproduced (Patients 55 px too wide at 390), the permission page 436 px too wide at 1280 (visually-hidden text escaping the scroll box), its four panel tables 85 px too wide at 390, and the Users table 405 px too wide at 390; each wide table now scrolls in its own labelled region. F-163 did not reproduce (menu not scrolled, Dashboard in view)
   - Verification: Invoke-RealBackendWalkthrough playwright.slice2-matrix.config.ts: 10/10 passed, 151 s, on a throwaway database (AlveraDev untouched); 84 page states (10 pages x 2 themes x 1280/390/200 %), 0 critical/serious axe violations, 66 measured contrasts all >= 5.54:1; evidence .alveara/evidence/ALV-N027/slice2-matrix-evidence.json. Nine earlier runs failed: five on spec mistakes (labels, one receipt per payment), four on the real defects above. Owner-approved route
   - Notes: the full mocked Playwright UI suite stays for the final tree (BR-7); U-054 (flaky MFA client test) logged; not pushed
+
+- [ ] ALV-N027 slice 3 (navigation, dashboard and workspace structure), in progress
+  - Date: 2026-11-28
+  - Session: CC-20261123-q4vn
+  - What changed: S3-05 (D-05) the frozen grouped menu (moduleRegistry groups and order, sentence-case labels) with collapsible groups remembered per account in this browser (menuGroups.ts); GET /api/auth/permissions gains userId (additive); tests updated for the renamed menu labels only (link-role lookups, 7 unit files and 5 browser specs)
+  - Verification: vitest menu groups 8/8, shell and routing groups 84/86 (the 2 failures are U-054); dotnet test AuthControllerMfaConfirmSessionTests 2/2 with the userId assertion; tsc passes
+  - Notes: "Billing settings" (F-193) is added to PRACTICE SETUP with its page in slice 4; not pushed

@@ -157,6 +157,7 @@ public class AuthController(AccountService accountService, AlveraDbContext db, I
         }).SingleAsync(HttpContext.RequestAborted);
         return Ok(new
         {
+            userId = myId,   // ALV-N027 (D-05): the client keys per-user browser conveniences (collapsed menu groups) by account id
             username = User.FindFirstValue(ClaimTypes.Name),
             role = role.ToString(),
             permissions = (await permissions.PermissionsForAsync(role, HttpContext.RequestAborted)).Select(p => p.ToString()).OrderBy(p => p),

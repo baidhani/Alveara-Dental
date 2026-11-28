@@ -35,7 +35,7 @@ describe("Patients routes", () => {
 
     await waitFor(() => expect(screen.getByRole("heading", { name: "Patients" })).toBeInTheDocument());
     expect(screen.getByRole("link", { name: "Patients" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Register Patient" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Register patient" })).not.toBeInTheDocument();
   });
 
   it("a user without ViewPatientRecords gets neither the Patients link nor the page nor a patient workspace URL", async () => {
@@ -66,7 +66,7 @@ describe("Patients routes", () => {
     render(<App />);
 
     await waitFor(() => expect(screen.getByRole("heading", { name: "Register patient" })).toBeInTheDocument());
-    expect(screen.getByRole("link", { name: "Register Patient" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Register patient" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Patients" })).not.toHaveAttribute("aria-current");
   });
 });

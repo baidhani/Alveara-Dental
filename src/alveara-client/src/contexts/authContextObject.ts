@@ -5,7 +5,7 @@ import { createContext, useContext } from "react";
 export type AuthState =
   | { kind: "loading" }
   | { kind: "signed-out" }
-  | { kind: "signed-in"; username: string; role: string; permissions: string[]; sessionExpiresAtUtc: string | null;
+  | { kind: "signed-in"; userId?: string; username: string; role: string; permissions: string[]; sessionExpiresAtUtc: string | null;
       /** ALV-N021 A3: the practice zone from the newest authenticated session response, or null when it is missing or this browser cannot use it. */
       practiceTimeZoneId: string | null;
       /** ALV-N030: the account must choose its own password first (temporary password); every route but the change page sends it there. */

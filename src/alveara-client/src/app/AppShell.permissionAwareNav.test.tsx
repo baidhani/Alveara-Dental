@@ -49,8 +49,8 @@ describe("AppShell — permission-aware navigation (ALV-N009)", () => {
     await waitFor(() => expect(screen.getByText("Dashboard content")).toBeInTheDocument());
 
     expect(screen.getByRole("link", { name: "Dashboard" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Security Administration" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Permission Matrix" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Security administration" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Permission matrix" })).not.toBeInTheDocument();
     vi.unstubAllGlobals();
   });
 
@@ -60,8 +60,8 @@ describe("AppShell — permission-aware navigation (ALV-N009)", () => {
 
     await waitFor(() => expect(screen.getByText("Dashboard content")).toBeInTheDocument());
 
-    expect(screen.getByRole("link", { name: "Security Administration" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Permission Matrix" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Security administration" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Permission matrix" })).toBeInTheDocument();
     vi.unstubAllGlobals();
   });
 
@@ -70,7 +70,7 @@ describe("AppShell — permission-aware navigation (ALV-N009)", () => {
       stubPermissions("OfficeManager", [permission]);
       const { unmount } = renderShell();
       await waitFor(() => expect(screen.getByText("Dashboard content")).toBeInTheDocument());
-      expect(screen.getByRole("link", { name: "Security Administration" })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Security administration" })).toBeInTheDocument();
       unmount();
       vi.unstubAllGlobals();
     }
@@ -80,7 +80,7 @@ describe("AppShell — permission-aware navigation (ALV-N009)", () => {
     stubPermissions("Dentist", ["ViewPatientRecords", "ViewSchedule"]);
     renderShell();
     await waitFor(() => expect(screen.getByText("Dashboard content")).toBeInTheDocument());
-    expect(screen.queryByRole("link", { name: "Security Administration" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Security administration" })).not.toBeInTheDocument();
     vi.unstubAllGlobals();
   });
 
@@ -108,13 +108,13 @@ describe("AppShell - ALV-N026 (D-06): System Status is administrator-only", () =
     stubPermissions("OfficeManager", ["ViewBackupStatus", "ViewAuditLog"]);
     const { unmount } = renderShell();
     await waitFor(() => expect(screen.getByText("Dashboard content")).toBeInTheDocument());
-    expect(screen.queryByRole("link", { name: "System Status" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "System status" })).not.toBeInTheDocument();
     unmount();
     vi.unstubAllGlobals();
 
     stubPermissions("Admin", []);
     renderShell();
-    expect(await screen.findByRole("link", { name: "System Status" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "System status" })).toBeInTheDocument();
     vi.unstubAllGlobals();
   });
 });

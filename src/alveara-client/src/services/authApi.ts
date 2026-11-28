@@ -31,6 +31,8 @@ export interface AdminUserSummary {
 }
 
 export interface MyPermissions {
+  /** ALV-N027 (D-05): the signed-in account's id; absent from older servers. */
+  userId?: string;
   username: string;
   role: string;
   permissions: string[];

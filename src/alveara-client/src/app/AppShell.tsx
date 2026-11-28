@@ -3,7 +3,9 @@ import { BackupAlertBanner } from "./BackupAlertBanner";
 import { useEffect, useRef, useState } from "react";
 import { usePersistedTheme } from "./useAppTheme";
 import { useServerConnection } from "../contexts/connectionStatusContext";
-import { moduleRegistry } from "./moduleRegistry";
+import { MENU_GROUPS, moduleRegistry } from "./moduleRegistry";
+import type { MenuGroupId, ModuleDefinition } from "./moduleRegistry";
+import { currentGroup, isGroupOpen, loadCollapsed, saveCollapsed } from "./menuGroups";
 import { useAuth } from "../contexts/AuthContext";
 import { useUnsavedChangesRegistry } from "../contexts/unsavedChangesStore";
 import { confirmDiscard } from "../hooks/useUnsavedChangesWarning";
@@ -45,6 +47,34 @@ export function AppShell() {
   const visibleModules = moduleRegistry.filter((mod) => (!mod.requiredPermission || hasPermission(mod.requiredPermission)) && (!mod.anyPermission || mod.anyPermission.some((p) => hasPermission(p)))
     && (!mod.requiredRole || (state.kind === "signed-in" && state.role === mod.requiredRole)));
 
+  // ALV-N027 (D-05): the grouped menu. Collapsed groups are per account, in this browser only.
+  const userId = state.kind === "signed-in" ? state.userId : undefined;
+  const [collapsed, setCollapsed] = useState<Set<MenuGroupId>>(() => loadCollapsed(userId));
+  useEffect(() => setCollapsed(loadCollapsed(userId)), [userId]);                                  // another person signed in: their own state, never the last one's
+  const current = currentGroup(visibleModules, pathname);
+  const standalone = visibleModules.filter((m) => !m.group);
+  const groups = MENU_GROUPS.map((g) => ({ ...g, entries: visibleModules.filter((m) => m.group === g.id) })).filter((g) => g.entries.length > 0);
+  function toggleGroup(id: MenuGroupId) {
+    if (id === current && !collapsed.has(id)) return;                                                // the current page's group cannot be closed
+    const next = new Set(collapsed);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    setCollapsed(next);
+    saveCollapsed(userId, next);
+  }
+  const renderLink = (mod: ModuleDefinition) =>
+    mod.activeWhen ? (
+      // An entry with its own notion of "current" (e.g. Patients, which must not light up on /patients/register) is a plain
+      // link whose aria-current follows that rule; NavLink would always treat a path prefix as current.
+      <Link key={mod.id} to={mod.path} aria-current={mod.activeWhen(pathname) ? "page" : undefined}
+        className={`alv-shell__nav-link${mod.activeWhen(pathname) ? " alv-shell__nav-link--active" : ""}`}>
+        {mod.label}
+      </Link>
+    ) : (
+      <NavLink key={mod.id} to={mod.path} end={mod.path === "/"} className={({ isActive }) => `alv-shell__nav-link${isActive ? " alv-shell__nav-link--active" : ""}`}>
+        {mod.label}
+      </NavLink>
+    );
+
   async function handleSignOut() {
     // Signing out discards any open draft, so it asks first like every other voluntary exit.
     if (!confirmDiscard(unsaved?.anyDirty ?? false)) return;
@@ -75,29 +105,23 @@ export function AppShell() {
         <div id="alv-shell-menu" className="alv-shell__menu">
 
         <nav className="alv-shell__nav" aria-label="Primary navigation">
-          {visibleModules.map((mod) =>
-            mod.activeWhen ? (
-              // An entry with its own notion of "current" (e.g. Patients, which must not light up on /patients/register) is a plain
-              // link whose aria-current follows that rule; NavLink would always treat a path prefix as current.
-              <Link
-                key={mod.id}
-                to={mod.path}
-                aria-current={mod.activeWhen(pathname) ? "page" : undefined}
-                className={`alv-shell__nav-link${mod.activeWhen(pathname) ? " alv-shell__nav-link--active" : ""}`}
-              >
-                {mod.label}
-              </Link>
-            ) : (
-              <NavLink
-                key={mod.id}
-                to={mod.path}
-                end={mod.path === "/"}
-                className={({ isActive }) => `alv-shell__nav-link${isActive ? " alv-shell__nav-link--active" : ""}`}
-              >
-                {mod.label}
-              </NavLink>
-            )
-          )}
+          {standalone.map(renderLink)}
+          {/* ALV-N027 (D-05): the frozen groups; each heading is a button that collapses its group (remembered per account in this browser) */}
+          {groups.map((g) => {
+            const open = isGroupOpen(g.id, collapsed, current);
+            return (
+              <div key={g.id} className="alv-shell__nav-group">
+                <button type="button" className="alv-shell__nav-group-toggle" aria-expanded={open} aria-controls={`alv-nav-group-${g.id}`} onClick={() => toggleGroup(g.id)}
+                  title={g.id === current ? "This group holds the current page, so it stays open" : undefined}>
+                  <span className="alv-shell__nav-group-arrow" aria-hidden="true">{open ? "▾" : "▸"}</span>
+                  {g.label}
+                </button>
+                <div id={`alv-nav-group-${g.id}`} className="alv-shell__nav-group-items" hidden={!open}>
+                  {g.entries.map(renderLink)}
+                </div>
+              </div>
+            );
+          })}
         </nav>
 
         <div className="alv-shell__sidebar-footer">

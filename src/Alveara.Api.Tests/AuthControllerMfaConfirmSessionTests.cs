@@ -63,6 +63,8 @@ public class AuthControllerMfaConfirmSessionTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, permissionsResponse.StatusCode);
         var permissionsBody = await permissionsResponse.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
         Assert.Equal(username, permissionsBody.GetProperty("username").GetString());
+        // ALV-N027 (D-05): the session call also names the account id the client keys its per-user menu state by
+        Assert.True(Guid.TryParse(permissionsBody.GetProperty("userId").GetString(), out var userId) && userId != Guid.Empty);
     }
 
     [Fact]

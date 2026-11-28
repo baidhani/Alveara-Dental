@@ -29,7 +29,7 @@ describe("Register Patient route", () => {
     render(<App />);
 
     await waitFor(() => expect(screen.getByRole("heading", { name: "Register patient" })).toBeInTheDocument());
-    expect(screen.getByRole("link", { name: "Register Patient" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Register patient" })).toBeInTheDocument();
     expect(screen.queryByText(/don't have permission/i)).not.toBeInTheDocument();
   });
 
@@ -41,6 +41,6 @@ describe("Register Patient route", () => {
 
     await waitFor(() => expect(screen.getByText(/don't have permission/i)).toBeInTheDocument());
     expect(screen.queryByRole("heading", { name: "Register patient" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Register Patient" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Register patient" })).not.toBeInTheDocument();
   });
 });

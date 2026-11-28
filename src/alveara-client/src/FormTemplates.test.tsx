@@ -43,14 +43,14 @@ describe("form template administration", () => {
 
   it("is reachable from the navigation and its route only with the template permission", async () => {
     open("/admin/form-templates");
-    expect(await screen.findByRole("link", { name: "Form Templates" })).toHaveAttribute("aria-current", "page");
+    expect(await screen.findByRole("link", { name: "Form templates" })).toHaveAttribute("aria-current", "page");
     expect(moduleRegistry.find((m) => m.id === "form-templates")?.requiredPermission).toBe("ManageFormTemplates");
   });
 
   it("without the permission neither the link nor the page is available", async () => {
     server.permissions = ["ViewPatientRecords", "CompleteForms", "ViewSignedForms"];
     open("/admin/form-templates");
-    await waitFor(() => expect(screen.queryByRole("link", { name: "Form Templates" })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("link", { name: "Form templates" })).not.toBeInTheDocument());
     expect(screen.queryByRole("heading", { name: "Form templates" })).not.toBeInTheDocument();
     expect(server.callsToForms("GET", "/api/forms/templates")).toHaveLength(0);
   });

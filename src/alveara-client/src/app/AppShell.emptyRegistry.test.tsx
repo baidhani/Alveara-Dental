@@ -7,7 +7,7 @@ import { AuthProvider } from "../contexts/AuthContext";
 // registry" must not crash the shell. Mocked here rather than temporarily
 // emptying the real registry, so this test is independent of how many real
 // modules exist at any given time.
-vi.mock("./moduleRegistry", () => ({ moduleRegistry: [] }));
+vi.mock("./moduleRegistry", () => ({ moduleRegistry: [], MENU_GROUPS: [] }));   // ALV-N027: the registry also exports the menu groups
 
 describe("AppShell — empty module registry failure path", () => {
   it("renders without crashing and keeps the main content region reachable when there are no modules", async () => {

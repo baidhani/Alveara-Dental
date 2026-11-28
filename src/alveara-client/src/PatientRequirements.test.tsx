@@ -104,7 +104,7 @@ describe("registration requirements settings page", () => {
     expect(server.callsTo("PUT", "/api/patients/registration-settings")[0].body).toEqual({ requireEmail: true, requireSex: false, rowVersion: "" });
     expect(server.callsTo("PUT", "/api/patients/registration-settings")[0].headers["X-CSRF-Token"]).toBe("csrf-1");
 
-    await user.click(screen.getByRole("link", { name: "Register Patient" }));
+    await user.click(screen.getByRole("link", { name: "Register patient" }));
     expect(await screen.findByLabelText("Email *")).toBeRequired(); // the open app learned the new rule
   });
 
@@ -127,13 +127,13 @@ describe("registration requirements settings page", () => {
     server.permissions = ["ViewPatientRecords", "RegisterPatients"];
     open("/admin/patient-registration");
     expect(await screen.findByText(/don't have permission/i)).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Patient Registration Settings" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Patient registration settings" })).not.toBeInTheDocument();
   });
 
   it("shows the nav link to a practice manager and has no detectable accessibility violations", async () => {
     const { container } = open("/admin/patient-registration");
     await screen.findByLabelText("An email address");
-    expect(screen.getByRole("link", { name: "Patient Registration Settings" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Patient registration settings" })).toHaveAttribute("aria-current", "page");
     expect(await axe(container)).toHaveNoViolations();
   });
 

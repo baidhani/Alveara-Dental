@@ -89,7 +89,7 @@ test.describe("System Status page — real browser", () => {
     );
 
     await page.goto("/");
-    await page.getByRole("link", { name: "System Status" }).click();
+    await page.getByRole("link", { name: "System status" }).click();
     await expect(page.getByRole("heading", { name: "System Status" })).toBeVisible();
   });
 });

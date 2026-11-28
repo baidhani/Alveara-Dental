@@ -49,7 +49,7 @@ describe("Direct-URL/deep-link route guards (ALV-N009)", () => {
     // Still inside the shell - nav is visible, just without the forbidden entry - so the caller
     // isn't stranded on a bare error screen with no way back into the app.
     expect(screen.getByRole("navigation", { name: "Primary navigation" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Security Administration" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Security administration" })).not.toBeInTheDocument();
     vi.unstubAllGlobals();
   });
 
@@ -63,7 +63,7 @@ describe("Direct-URL/deep-link route guards (ALV-N009)", () => {
     render(<App />);
 
     await waitFor(() => expect(screen.getByText(/don't have permission/i)).toBeInTheDocument());
-    expect(screen.queryByRole("link", { name: "Audit Log" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Audit log" })).not.toBeInTheDocument();
     vi.unstubAllGlobals();
   });
 
@@ -102,7 +102,7 @@ describe("Direct-URL/deep-link route guards (ALV-N009)", () => {
 
     await waitFor(() => expect(screen.getByRole("heading", { name: "Audit log" })).toBeInTheDocument());
     expect(screen.queryByText(/don't have permission/i)).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Audit Log" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Audit log" })).toBeInTheDocument();
     vi.unstubAllGlobals();
   });
 
@@ -117,7 +117,7 @@ describe("Direct-URL/deep-link route guards (ALV-N009)", () => {
 
     await waitFor(() => expect(screen.getByText(/don't have permission/i)).toBeInTheDocument());
     expect(screen.queryByRole("heading", { name: "Practice configuration" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Practice Configuration" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Practice configuration" })).not.toBeInTheDocument();
     vi.unstubAllGlobals();
   });
 
@@ -142,7 +142,7 @@ describe("Direct-URL/deep-link route guards (ALV-N009)", () => {
 
     await waitFor(() => expect(screen.getByRole("heading", { name: "Practice configuration" })).toBeInTheDocument());
     expect(screen.queryByText(/don't have permission/i)).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Practice Configuration" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Practice configuration" })).toBeInTheDocument();
     vi.unstubAllGlobals();
   });
 
@@ -157,7 +157,7 @@ describe("Direct-URL/deep-link route guards (ALV-N009)", () => {
 
     await waitFor(() => expect(screen.getByText(/don't have permission/i)).toBeInTheDocument());
     expect(screen.queryByRole("heading", { name: "Backup & recovery" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Backup & Recovery" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Backup & recovery" })).not.toBeInTheDocument();
     vi.unstubAllGlobals();
   });
 
@@ -188,7 +188,7 @@ describe("Direct-URL/deep-link route guards (ALV-N009)", () => {
 
     await waitFor(() => expect(screen.getByRole("heading", { name: "Backup & recovery" })).toBeInTheDocument());
     expect(screen.queryByText(/don't have permission/i)).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Backup & Recovery" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Backup & recovery" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Run backup now" })).not.toBeInTheDocument(); // view-only: no management actions
     vi.unstubAllGlobals();
   });

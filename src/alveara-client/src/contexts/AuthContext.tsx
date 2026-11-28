@@ -92,6 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setRenderZone(zone);   // the zone every screen renders instants in (null = "Time unavailable", never the browser zone)
       setState({
         kind: "signed-in",
+        userId: result.userId,                                                                     // ALV-N027 (D-05); undefined from an older server
         username: result.username,
         role: result.role,
         // ALV-N020-C01: account-scoped permissions join the role's for showing and hiding UI; the server enforces each one separately.
