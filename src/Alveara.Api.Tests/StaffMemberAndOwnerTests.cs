@@ -114,7 +114,8 @@ public class StaffMemberAndOwnerTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         var body = await JsonAsync(created);
         var temporary = body.GetProperty("temporaryPassword").GetString()!;
-        Assert.Equal(StaffMemberService.TemporaryPasswordLength, temporary.Length);
+        Assert.Matches(TemporaryPasswordGeneratorTests.Format, temporary);   // ALV-N027 (U-047): Adjective-Noun-NNN
+        Assert.Equal(JsonValueKind.String, body.GetProperty("temporaryPasswordExpiresAtUtc").ValueKind);
         var staffId = body.GetProperty("staffProfileId").GetGuid();
         var accountId = body.GetProperty("userAccountId").GetGuid();
 
@@ -256,7 +257,8 @@ public class StaffMemberAndOwnerTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         var body = await JsonAsync(created);
         var accountId = body.GetProperty("userAccountId").GetGuid();
-        Assert.Equal(StaffMemberService.TemporaryPasswordLength, body.GetProperty("temporaryPassword").GetString()!.Length);
+        Assert.Matches(TemporaryPasswordGeneratorTests.Format, body.GetProperty("temporaryPassword").GetString()!);   // ALV-N027 (U-047)
+        Assert.Equal(JsonValueKind.String, body.GetProperty("temporaryPasswordExpiresAtUtc").ValueKind);
         Assert.Equal(accountId, await WithDbAsync(db => db.StaffProfiles.Where(s => s.Id == legacy).Select(s => s.UserAccountId).SingleAsync()));
         Assert.True(await WithDbAsync(db => db.UserAccounts.Where(u => u.Id == accountId).Select(u => u.MustChangePassword).SingleAsync()));
 

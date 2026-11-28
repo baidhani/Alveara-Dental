@@ -172,6 +172,8 @@ public static class AuditEventTypes
     public const string DeploymentAdministratorAssigned = "DeploymentAdministratorAssigned";   // written only by the upgrade migration (exactly one profile-less Administrator)
     public const string StaffMemberCreated = "StaffMemberCreated";
     public const string TemporaryPasswordIssued = "TemporaryPasswordIssued";
+    public const string TemporaryPasswordExpired = "TemporaryPasswordExpired";     // ALV-N027 (U-047): a correct but expired temporary password was refused
+    public const string TemporaryPasswordReissued = "TemporaryPasswordReissued";   // ALV-N027 (Amendment A2): actor, target and time only; never the value
     public const string PasswordChanged = "PasswordChanged";
     public const string PasswordChangeRequiredRefusal = "PasswordChangeRequiredRefusal";
     public const string MfaEnrollmentRequiredRefusal = "MfaEnrollmentRequiredRefusal";   // ALV-N030-C02 (brief 19.5 item 4): one row per session

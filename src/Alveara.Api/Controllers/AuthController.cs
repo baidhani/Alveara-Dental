@@ -25,7 +25,8 @@ public record CompleteResetRequest(Guid UserId, string Token, string NewPassword
 public record AccountResponse(Guid Id, string Username, string Role);
 /// <summary>ALV-N020 (F-021): <see cref="LinkedStaffDisplayName"/> and <see cref="LinkedStaffIsActive"/> name the staff profile linked to the account, when there is one.</summary>
 public record AdminUserSummary(Guid Id, string Username, string Role, bool IsDisabled, bool MfaEnabled, int SessionTimeoutMinutes, DateTimeOffset CreatedAtUtc,
-    string? LinkedStaffDisplayName = null, bool? LinkedStaffIsActive = null, string AccountKind = "Staff", bool MustChangePassword = false);
+    string? LinkedStaffDisplayName = null, bool? LinkedStaffIsActive = null, string AccountKind = "Staff", bool MustChangePassword = false,
+    DateTimeOffset? TemporaryPasswordExpiresAtUtc = null);   // ALV-N027 (Amendment A2): pending/expired onboarding is shown from the server's value
 
 /// <summary>
 /// STORY-001 + ALV-001-C01: login (with MFA/lockout/disabled; ALV-N030 removed sign-up and the first-admin bootstrap route - first-run setup is SetupController
@@ -64,6 +65,10 @@ public class AuthController(AccountService accountService, AlveraDbContext db, I
         catch (InvalidLoginException)
         {
             return Unauthorized(new { error = "invalid_credentials", message = "Invalid username or password." });
+        }
+        catch (TemporaryPasswordExpiredException ex)   // ALV-N027 (U-047): reached only after the password verified
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new { error = "temporary_password_expired", message = ex.Message });
         }
     }
 
@@ -289,7 +294,7 @@ public class AuthController(AccountService accountService, AlveraDbContext db, I
             .Select(u => new AdminUserSummary(u.Id, u.Username, u.Role.ToString(), u.IsDisabled, u.MfaEnabled, u.SessionTimeoutMinutes, u.CreatedAtUtc,
                 db.StaffProfiles.Where(s => s.UserAccountId == u.Id).Select(s => s.DisplayName).FirstOrDefault(),
                 db.StaffProfiles.Where(s => s.UserAccountId == u.Id).Select(s => (bool?)s.IsActive).FirstOrDefault(),
-                u.AccountKind.ToString(), u.MustChangePassword))   // ALV-N030: Security Administration labels the Deployment Administrator, legacy rows and pending first sign-ins
+                u.AccountKind.ToString(), u.MustChangePassword, u.TemporaryPasswordExpiresAtUtc))   // ALV-N030: Security Administration labels the Deployment Administrator, legacy rows and pending first sign-ins
             .ToListAsync(cancellationToken);
         return Ok(users);
     }
@@ -413,6 +418,35 @@ public class AuthController(AccountService accountService, AlveraDbContext db, I
             var token = await accountService.IssuePasswordResetTokenAsync(userId, performedByUserId, cancellationToken);
             // Returned exactly once, to the admin who requested it — never stored or logged.
             return Ok(new { userId, token });
+        }
+        catch (AccountNotFoundException)
+        {
+            return NotFound(new { error = "account_not_found" });
+        }
+    }
+
+    /// <summary>ALV-N027 (Amendment A2): a new temporary password for an account still awaiting its first password change. Returned once, no-store; the old
+    /// temporary password, open sessions and outstanding reset tokens stop working.</summary>
+    [HttpPost("{userId:guid}/temporary-password/reissue")]
+    [Authorize]
+    [RequirePermission(Permission.IssuePasswordResets)]
+    [RequireCsrfToken]
+    public async Task<IActionResult> ReissueTemporaryPassword(Guid userId, CancellationToken cancellationToken)
+    {
+        Response.Headers.CacheControl = "no-store";
+        var performedByUserId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        try
+        {
+            var r = await accountService.ReissueTemporaryPasswordAsync(userId, performedByUserId, cancellationToken);
+            return Ok(new { userId = r.UserAccountId, temporaryPassword = r.TemporaryPassword, temporaryPasswordExpiresAtUtc = r.ExpiresAtUtc });
+        }
+        catch (TemporaryPasswordReissueRefusedException ex)
+        {
+            return Conflict(new { error = ex.Rule, message = ex.Message });
+        }
+        catch (AccountTargetNotAllowedException ex)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new { error = "account_target_not_allowed", rule = ex.Rule, message = ex.Message });
         }
         catch (AccountNotFoundException)
         {

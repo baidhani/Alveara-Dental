@@ -151,7 +151,7 @@ test("S14-d the Deployment Administrator adds the Practice Owner as a staff memb
   await expect(deploy.getByText(/The Practice Owner signs in with the Administrator role/)).toBeVisible();
   await deploy.getByRole("button", { name: "Add staff member" }).last().click();
   const shown = deploy.getByTestId("temporary-password");
-  await expect(shown).toHaveText(/^.{16}$/);
+  await expect(shown).toHaveText(/^[A-Z][a-z]{3,5}-[A-Z][a-z]{3,6}-[0-9]{3}$/);   // ALV-N027 (U-047): Adjective-Noun-NNN
   temporaryPassword = (await shown.textContent())!.trim();
   await expect(deploy.getByText("Give this password to the person; they must change it when they first sign in.")).toBeVisible();
   await shot(deploy, "04-temporary-password.png");

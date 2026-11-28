@@ -12,13 +12,14 @@ namespace Alveara.Api.Architecture.Identity;
 
 /// <summary>The outcome of "Add staff member" or "Create a login for this legacy staff record". <see cref="TemporaryPassword"/> is set only on the first
 /// call; a replay of the same Idempotency-Key reports <see cref="Replayed"/> and never shows the password again.</summary>
-public sealed record StaffMemberResult(Guid StaffProfileId, Guid UserAccountId, string Username, string Role, string? TemporaryPassword, bool Replayed, bool PracticeOwner = false);
+public sealed record StaffMemberResult(Guid StaffProfileId, Guid UserAccountId, string Username, string Role, string? TemporaryPassword, bool Replayed, bool PracticeOwner = false,
+    DateTimeOffset? TemporaryPasswordExpiresAtUtc = null);   // ALV-N027 (U-047): set with the password, for the one-time panel
 
 /// <summary>
 /// ALV-N030 (brief sections 4 to 6, R01 CR-1): new staff get a staff profile and a login together, in one transaction.
 /// <list type="bullet">
 /// <item><see cref="CreateAsync"/>: profile, account (<see cref="AccountKind.Staff"/>, enabled, <see cref="UserAccount.MustChangePassword"/> set) and the link.
-/// A server-generated 16-character temporary password is returned once, stored only as its PBKDF2 hash, and never logged or audited.</item>
+/// A server-generated Adjective-Noun-NNN temporary password (ALV-N027, U-047; expires after 240 h) is returned once, stored only as its PBKDF2 hash, and never logged or audited.</item>
 /// <item><see cref="CreateLegacyLoginAsync"/>: the same for an existing active profile created before ACCT that has no login. It never links an existing account.</item>
 /// <item>Role rule (ALV-N018 full-subset rule): an Administrator may create any working role; anyone else only a non-Admin role whose effective permissions are
 /// a subset of their own.</item>
@@ -30,9 +31,8 @@ public sealed record StaffMemberResult(Guid StaffProfileId, Guid UserAccountId, 
 /// </summary>
 public class StaffMemberService(AlveraDbContext db, IPracticeClock clock, IEffectivePermissions permissions)
 {
-    public const int TemporaryPasswordLength = 16;
-    // No 0/O, 1/l/I: easy to read aloud and to type from a printout.
-    private const string UnambiguousAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+    /// <summary>ALV-N027 (U-047): a temporary password stops signing in 240 hours (10 days) after it is issued.</summary>
+    public static readonly TimeSpan TemporaryPasswordLifetime = TimeSpan.FromHours(240);
 
     /// <summary>Test hook: runs after the profile is written and before the account is, inside the transaction (S9 fault injection).</summary>
     internal Func<Task>? TestHook_AfterProfileInsert { get; set; }
@@ -40,8 +40,8 @@ public class StaffMemberService(AlveraDbContext db, IPracticeClock clock, IEffec
     /// <summary>Test hook: runs after the account and the link are written and before the owner designation is, inside the transaction (S24 fault injection).</summary>
     internal Func<Task>? TestHook_BeforeDesignation { get; set; }
 
-    public static string GenerateTemporaryPassword() =>
-        new(Enumerable.Range(0, TemporaryPasswordLength).Select(_ => UnambiguousAlphabet[RandomNumberGenerator.GetInt32(UnambiguousAlphabet.Length)]).ToArray());
+    /// <summary>ALV-N027 (U-047): Adjective-Noun-NNN from the frozen lists; see <see cref="TemporaryPasswordGenerator"/>.</summary>
+    public static string GenerateTemporaryPassword() => TemporaryPasswordGenerator.Generate();
 
     internal static Guid DerivedId(string purpose, Guid actor, string key, Guid? scope = null)
     {
@@ -127,7 +127,8 @@ public class StaffMemberService(AlveraDbContext db, IPracticeClock clock, IEffec
             if (await ReplayAsync(staffId, ct) is { } concurrent) return concurrent;   // the same key won a race
             throw new ConfigurationException("staff_member_conflict", "That display name or username was just taken. Check the staff list and try again.", 409);
         }
-        return new StaffMemberResult(staff.Id, account.Id, account.Username, account.Role.ToString(), password, Replayed: false, PracticeOwner: practiceOwner);
+        return new StaffMemberResult(staff.Id, account.Id, account.Username, account.Role.ToString(), password, Replayed: false, PracticeOwner: practiceOwner,
+            TemporaryPasswordExpiresAtUtc: account.TemporaryPasswordExpiresAtUtc);
     }
 
     public async Task<StaffMemberResult> CreateLegacyLoginAsync(Guid staffId, string? username, string? role, string? idempotencyKey, Guid actor, CancellationToken ct)
@@ -169,7 +170,8 @@ public class StaffMemberService(AlveraDbContext db, IPracticeClock clock, IEffec
             if (await ReplayAsync(staffId, ct) is { UserAccountId: var id } concurrent && id == accountId) return concurrent;
             throw new ConfigurationException("username_taken", "That username is already in use.", 409);
         }
-        return new StaffMemberResult(staffId, account.Id, account.Username, account.Role.ToString(), password, Replayed: false);
+        return new StaffMemberResult(staffId, account.Id, account.Username, account.Role.ToString(), password, Replayed: false,
+            TemporaryPasswordExpiresAtUtc: account.TemporaryPasswordExpiresAtUtc);
     }
 
     private async Task<StaffMemberResult?> ReplayAsync(Guid staffId, CancellationToken ct)
@@ -185,6 +187,7 @@ public class StaffMemberService(AlveraDbContext db, IPracticeClock clock, IEffec
     {
         Id = id, Username = username, PasswordHash = Pbkdf2PasswordHasher.Hash(temporaryPassword), Role = role, IsDisabled = false,
         AccountKind = AccountKind.Staff, MustChangePassword = true, CreatedAtUtc = clock.UtcNow,
+        TemporaryPasswordExpiresAtUtc = clock.UtcNow + TemporaryPasswordLifetime,   // ALV-N027 (U-047)
     };
 
     private void AuditCreated(UserAccount account, Guid staffId, Guid actor, string what)

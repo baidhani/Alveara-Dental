@@ -86,6 +86,11 @@ export function LoginPage() {
           This account has been disabled. Contact an administrator.
         </div>
       )}
+      {formState.kind === "temporary-password-expired" && (
+        <div className="alv-login__banner alv-login__banner--danger" role="alert">
+          This temporary password has expired. Ask an administrator to reissue it or issue a password reset.
+        </div>
+      )}
       {formState.kind === "locked-out" && (
         <div className="alv-login__banner alv-login__banner--danger" role="alert">
           This account is temporarily locked after too many failed attempts.

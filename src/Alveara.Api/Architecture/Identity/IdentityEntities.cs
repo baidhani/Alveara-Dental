@@ -64,6 +64,11 @@ public class UserAccount
     /// the password-change, sign-out and session-bootstrap routes. Cleared by a successful password change or a completed password reset; never set by a reset.</summary>
     public bool MustChangePassword { get; set; }
 
+    /// <summary>ALV-N027 (U-047, Amendment A2): when the current temporary password stops signing in. Set to issue time + 240 h by Add staff member, a legacy
+    /// login and Reissue temporary password; never set or extended by Issue password reset. Cleared, together with <see cref="MustChangePassword"/>, by the
+    /// required first-use change and by a completed reset. Expiry does not end onboarding: the account stays pending until one of those succeeds.</summary>
+    public DateTimeOffset? TemporaryPasswordExpiresAtUtc { get; set; }
+
     /// <summary>ALV-N030-C02 (brief 19.5): set only when first-run setup creates, or console recovery creates or resets, the Deployment Administrator. While it is
     /// set the server refuses every signed-in request except the five marked <see cref="AllowedWhileMfaEnrollmentRequiredAttribute"/>. Cleared in the same update
     /// that activates a confirmed MFA factor. Existing accounts keep the default (false): nothing is forced on an account that existed before.</summary>

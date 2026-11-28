@@ -4064,3 +4064,10 @@
   - What changed: committed the owner-written brief 0c / N27-S1-04 / section 11 edits, decision-record addendum 6 and AMENDMENT-A2-R01.md (APPROVED)
   - Verification: reviewer decision file AMENDMENT-A2-R01.md (APPROVED); diff read in full before commit
   - Notes: text authored by the owner, not by this session; not pushed
+
+- [ ] ALV-N027 slice 1: U-047 generator, 240-hour expiry (migration + sign-in refusal), Amendment A2 reissue, F-016 closure note - code written, NOT yet run
+  - Date: 2026-11-27
+  - Session: CC-20261123-q4vn
+  - What changed: TemporaryPasswordGenerator (frozen lists embedded, SHA-256 pinned, injectable random); UserAccounts.TemporaryPasswordExpiresAtUtc + migration AddTemporaryPasswordExpiry (grace backfill); LoginAsync refuses a correct expired temporary password (temporary_password_expired, counts as a failure); first-use change and completed reset clear the expiry; POST /api/auth/{id}/temporary-password/reissue (AccountService.TemporaryPassword.cs); creation/reissue responses carry the expiry; client User details shows initial password setup and offers Reissue with confirmation, the one-time panel shows the expiry, sign-in explains expiry; F-016 register note
+  - Verification: server and test projects build; client tsc -p tsconfig.app.json passes; no test run yet (focused runs to be shown to the owner first)
+  - Notes: AccountService grows by about 20 lines only (reissue in its own partial file; grandfathered size). Not pushed

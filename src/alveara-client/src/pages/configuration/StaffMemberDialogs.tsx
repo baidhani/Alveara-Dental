@@ -4,18 +4,21 @@ import { ApiError } from "../../services/authApi";
 import { createLegacyLogin, WORKING_ROLES } from "../../services/accountsApi";
 import type { StaffMemberCreated } from "../../services/accountsApi";
 import type { StaffRecord } from "../../services/configApi";
+import { showInstant } from "../../time/practiceTime";
 
 /** What the temporary-password panel shows: who it is for, and the password itself (held only in this page's memory). */
 export interface IssuedLogin {
   displayName: string;
   username: string;
   temporaryPassword: string;
+  /** ALV-N027 (U-047): when it stops signing in, from the server; shown in the practice time zone. */
+  expiresAtUtc?: string;
 }
 
 /**
  * ALV-N030 (brief section 9): the temporary password is shown ONCE, in the page, never stored in the browser. "Copy" puts it on the clipboard;
  * "Done" hides it for good. The server never shows it again (a repeated request answers "already created" without it); a lost password is
- * recovered by an administrator's password reset.
+ * replaced from Security Administration (Reissue temporary password, ALV-N027 Amendment A2).
  */
 export function TemporaryPasswordPanel({ issued, onDismiss }: { issued: IssuedLogin; onDismiss: () => void }) {
   const [copied, setCopied] = useState<"yes" | "failed" | null>(null);
@@ -41,7 +44,8 @@ export function TemporaryPasswordPanel({ issued, onDismiss }: { issued: IssuedLo
         <code className="alv-temp-password__value" data-testid="temporary-password">{issued.temporaryPassword}</code>
       </p>
       <p>Give this password to the person; they must change it when they first sign in.</p>
-      <p className="alv-form-field__hint">It is shown only now. If it is lost, issue a password reset in Security Administration.</p>
+      {issued.expiresAtUtc && <p data-testid="temporary-password-expiry">It stops working on {showInstant(issued.expiresAtUtc)}.</p>}
+      <p className="alv-form-field__hint">It is shown only now and cannot be viewed again. If it is lost or stops working, reissue it in Security Administration.</p>
       {copied === "yes" && <p role="status">Copied.</p>}
       {copied === "failed" && <p role="alert">It could not be copied here. Read it out or write it down instead.</p>}
       <div className="alv-config-panel__actions">
@@ -87,8 +91,8 @@ export function LegacyLoginAction({ row, onIssued }: { row: StaffRecord; onIssue
       setOpen(false);
       setUsername("");
       setRole("");
-      if (created.temporaryPassword) await onIssued({ displayName: row.displayName, username: created.username, temporaryPassword: created.temporaryPassword }, created);
-      else setError("This login was already created. If its temporary password was lost, issue a password reset in Security Administration.");
+      if (created.temporaryPassword) await onIssued({ displayName: row.displayName, username: created.username, temporaryPassword: created.temporaryPassword, expiresAtUtc: created.temporaryPasswordExpiresAtUtc }, created);
+      else setError("This login was already created. If its temporary password was lost, reissue it in Security Administration.");
     } catch (err) {
       setError(err instanceof ApiError ? LEGACY_ERRORS[err.code] ?? (err.message || "The login could not be created.") : "The login could not be created.");
     } finally {

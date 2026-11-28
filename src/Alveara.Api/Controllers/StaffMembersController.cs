@@ -44,7 +44,7 @@ public class StaffMembersController(StaffMemberService staffMembers, IEffectiveP
             var r = await action();
             return r.Replayed
                 ? Ok(new { status = "already_created", staffProfileId = r.StaffProfileId, userAccountId = r.UserAccountId, username = r.Username, role = r.Role, practiceOwner = r.PracticeOwner })
-                : StatusCode(StatusCodes.Status201Created, new { staffProfileId = r.StaffProfileId, userAccountId = r.UserAccountId, username = r.Username, role = r.Role, practiceOwner = r.PracticeOwner, temporaryPassword = r.TemporaryPassword });
+                : StatusCode(StatusCodes.Status201Created, new { staffProfileId = r.StaffProfileId, userAccountId = r.UserAccountId, username = r.Username, role = r.Role, practiceOwner = r.PracticeOwner, temporaryPassword = r.TemporaryPassword, temporaryPasswordExpiresAtUtc = r.TemporaryPasswordExpiresAtUtc });
         }
         catch (ConfigurationException ex)
         {

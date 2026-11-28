@@ -70,7 +70,7 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
     });
     expect(added.status()).toBe(201);
     const { temporaryPassword } = await added.json();
-    expect(temporaryPassword).toHaveLength(16);
+    expect(temporaryPassword).toMatch(/^[A-Z][a-z]{3,5}-[A-Z][a-z]{3,6}-[0-9]{3}$/);   // ALV-N027 (U-047): Adjective-Noun-NNN
 
     const newcomer = await browser.newContext();
     try {
@@ -229,7 +229,7 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
     await page.getByLabel("Username").fill(`dr-e2e-${Date.now()}`);
     await page.getByLabel("Role").selectOption("Dentist");
     await page.getByRole("button", { name: "Add staff member" }).last().click();
-    await expect(page.getByTestId("temporary-password")).toHaveText(/^.{16}$/);
+    await expect(page.getByTestId("temporary-password")).toHaveText(/^[A-Z][a-z]{3,5}-[A-Z][a-z]{3,6}-[0-9]{3}$/);
     await page.getByRole("button", { name: "Done, hide the password" }).click();
     await expect(page.getByTestId("temporary-password")).toHaveCount(0);
     await expect(page.getByRole("cell", { name: "Dr. E2E", exact: true })).toBeVisible();

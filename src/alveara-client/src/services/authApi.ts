@@ -26,6 +26,8 @@ export interface AdminUserSummary {
   accountKind?: string;
   /** ALV-N030: the account was given a temporary password and has not chosen its own yet. */
   mustChangePassword?: boolean;
+  /** ALV-N027 (U-047, Amendment A2): when that temporary password stops signing in (ISO 8601); null once the person has chosen their own. */
+  temporaryPasswordExpiresAtUtc?: string | null;
 }
 
 export interface MyPermissions {
@@ -262,6 +264,11 @@ export async function setEnabled(userId: string, enabled: boolean): Promise<void
 
 export async function issuePasswordReset(userId: string): Promise<{ token: string }> {
   return requestWithCsrf<{ userId: string; token: string }>(`/api/auth/${userId}/reset-password`, "POST");
+}
+
+/** ALV-N027 (Amendment A2): a new temporary password for an account still awaiting its first password change. Shown once; never stored in the browser. */
+export async function reissueTemporaryPassword(userId: string): Promise<{ temporaryPassword: string; temporaryPasswordExpiresAtUtc: string }> {
+  return requestWithCsrf<{ userId: string; temporaryPassword: string; temporaryPasswordExpiresAtUtc: string }>(`/api/auth/${userId}/temporary-password/reissue`, "POST");
 }
 
 export async function revokeSessions(userId: string): Promise<void> {

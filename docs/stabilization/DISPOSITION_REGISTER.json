@@ -217,7 +217,7 @@
       "homePackage": "PKG-14",
       "rawLine": 24,
       "excerpt": "There is no screen to create a staff account. The login page has no \"register\" link and Security Administration has no \"add user\"; accounts ...",
-      "note": "onboarding model",
+      "note": "onboarding model; ALV-N027 closure note (N27-S1-07, 2026-11-27): delivered by ALV-N030 (Add staff member and legacy-login create the login with a one-time temporary password; review .alveara/reviews/ALV-N030/R02.md APPROVED); the only residue, F-018 (Back to users), is fixed in ALV-N027 slice 1",
       "canonicalOf": null
     },
     {

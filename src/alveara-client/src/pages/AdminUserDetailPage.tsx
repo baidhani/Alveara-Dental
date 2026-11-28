@@ -14,6 +14,7 @@ import {
   changeRole,
   issuePasswordReset,
   listUsers,
+  reissueTemporaryPassword,
   revokeSessions,
   setEnabled,
   setSessionTimeout,
@@ -24,6 +25,27 @@ import { getPracticeOwner } from "../services/accountsApi";
 import { OWNER_PROTECTED, SELF_DISABLE } from "./configuration/PeopleTabs";
 import "./AdminUsersPage.css";
 import { showInstant } from "../time/practiceTime";
+import { ConfirmInline } from "../components/ConfirmInline";
+import { TemporaryPasswordPanel } from "./configuration/StaffMemberDialogs";
+import type { IssuedLogin } from "./configuration/StaffMemberDialogs";
+
+/** ALV-N027 (Amendment A2): why Reissue is not offered, or null when it is. Mirrors the server's refusals; the server decides regardless. */
+export function reissueUnavailableReason(user: AdminUserSummary): string | null {
+  if (user.accountKind === "DeploymentAdministrator") return "The Deployment Administrator is recovered from the server console.";
+  if (user.isDisabled) return "Enable this account before reissuing its temporary password.";
+  if (!user.mustChangePassword) return "This person has already chosen their own password. Use Issue password reset instead.";
+  return null;
+}
+
+/** ALV-N027 (Amendment A2): the onboarding line on User details, from the server's expiry. */
+export function onboardingStatus(user: AdminUserSummary, nowMs: number = Date.now()): string {
+  if (!user.mustChangePassword) return "Complete";
+  const expires = user.temporaryPasswordExpiresAtUtc;
+  if (!expires) return "Waiting for the first password change";
+  return Date.parse(expires) <= nowMs
+    ? `Temporary password expired on ${showInstant(expires)}`
+    : `Waiting for the first password change; the temporary password stops working on ${showInstant(expires)}`;
+}
 
 const ROLES = ["Dentist", "Hygienist", "Assistant", "FrontDesk", "Billing", "OfficeManager", "Admin"];
 
@@ -54,6 +76,9 @@ export function AdminUserDetailPage() {
     return stateUser ? { kind: "loaded", user: stateUser } : { kind: "loading" };
   });
   const [timeoutInput, setTimeoutInput] = useState("");
+  const [confirmReissue, setConfirmReissue] = useState(false);
+  const [reissuing, setReissuing] = useState(false);
+  const [issued, setIssued] = useState<IssuedLogin | null>(null);   // held only in this page's memory, never stored
   const { notify } = useNotifications();
   const { hasPermission, state: auth } = useAuth();
   // ALV-N030-C01 (brief 18.8, E3/E5): the owner's role and enabled state are locked here too; the server refuses regardless
@@ -126,6 +151,22 @@ export function AdminUserDetailPage() {
     }
   }
 
+  async function handleReissue(confirmed: boolean) {
+    if (!confirmed || !userId || state.kind !== "loaded") { setConfirmReissue(false); return; }
+    setReissuing(true);
+    try {
+      const r = await reissueTemporaryPassword(userId);
+      setIssued({ displayName: state.user.linkedStaffDisplayName ?? state.user.username, username: state.user.username, temporaryPassword: r.temporaryPassword,
+        expiresAtUtc: r.temporaryPasswordExpiresAtUtc });
+      await load();
+    } catch (err) {
+      notify("danger", err instanceof ApiError && err.message ? err.message : "Could not reissue the temporary password.");
+    } finally {
+      setReissuing(false);
+      setConfirmReissue(false);
+    }
+  }
+
   async function handleRevokeSessions() {
     if (!userId) return;
     try {
@@ -191,6 +232,8 @@ export function AdminUserDetailPage() {
                 {state.user.isDisabled ? "Disabled" : "Enabled"}
               </span>
             </dd>
+            <dt>Initial password setup</dt>
+            <dd data-testid="onboarding-status">{onboardingStatus(state.user)}</dd>
             <dt>MFA</dt>
             <dd>{state.user.mfaEnabled ? "Enabled" : "Not enabled"}</dd>
             <dt>Created</dt>
@@ -207,9 +250,21 @@ export function AdminUserDetailPage() {
             {canManageStatus && isSelf && !state.user.isDisabled && <p id="alv-self-disable" className="alv-form-field__hint">{SELF_DISABLE}</p>}
             {isOwner && <p className="alv-form-field__hint">{OWNER_PROTECTED}</p>}
             {canIssueResets && (
-              <Button variant="secondary" onClick={handleIssueReset}>
+              <Button variant="secondary" onClick={() => setConfirmReissue(true)} disabled={reissueUnavailableReason(state.user) !== null || reissuing}
+                aria-describedby={reissueUnavailableReason(state.user) ? "alv-reissue-unavailable" : undefined}>
+                Reissue temporary password
+              </Button>
+            )}
+            {canIssueResets && reissueUnavailableReason(state.user) && (
+              <p id="alv-reissue-unavailable" className="alv-form-field__hint">{reissueUnavailableReason(state.user)}</p>
+            )}
+            {canIssueResets && (
+              <Button variant="secondary" onClick={handleIssueReset} aria-describedby="alv-reset-explained">
                 Issue password reset
               </Button>
+            )}
+            {canIssueResets && (
+              <p id="alv-reset-explained" className="alv-form-field__hint">A password reset gives a one-hour code the person uses to choose their own permanent password.</p>
             )}
             {canRevokeSessions && (
               <Button variant="danger" onClick={handleRevokeSessions}>
@@ -217,6 +272,13 @@ export function AdminUserDetailPage() {
               </Button>
             )}
           </div>
+
+          {confirmReissue && (
+            <ConfirmInline title="Reissue the temporary password?" busy={reissuing}
+              message="The current temporary password stops working at once, the person is signed out everywhere, and any reset code stops working. The new password is shown once."
+              confirmLabel="Reissue" cancelLabel="Cancel" onAnswer={(yes) => void handleReissue(yes)} />
+          )}
+          {issued && <TemporaryPasswordPanel issued={issued} onDismiss={() => setIssued(null)} />}
 
           {canManageStatus && (
             <form onSubmit={handleSetTimeout} style={{ marginTop: "1.5rem", maxWidth: 320 }}>

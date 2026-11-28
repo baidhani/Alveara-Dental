@@ -7,6 +7,7 @@ describe("classifyLoginFailure (ALV-N020, F-014)", () => {
     ["the server's own 401", new ApiError(401, "invalid_credentials", "Invalid username or password."), "invalid-credentials"],
     ["a rate limit", new ApiError(429, "unknown_error", "x"), "rate-limited"],
     ["a disabled account", new ApiError(403, "account_disabled", "x"), "account-disabled"],
+    ["ALV-N027 (U-047): a correct but expired temporary password", new ApiError(403, "temporary_password_expired", "x"), "temporary-password-expired"],
     ["a locked account", new ApiError(423, "account_locked", "x", { lockedUntilUtc: "2026-01-01T00:00:00Z" }), "locked-out"],
     ["a 502 from the proxy (API down)", new ApiError(502, "unknown_error", "x"), "server-unavailable"],
     ["a 503", new ApiError(503, "unknown_error", "x"), "server-unavailable"],

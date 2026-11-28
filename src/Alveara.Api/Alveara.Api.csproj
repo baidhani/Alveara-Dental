@@ -8,6 +8,9 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Architecture\Identity\PermissionRegistry.json" LogicalName="Alveara.Api.PermissionRegistry.json" />
+    <!-- ALV-N027 (U-047): the frozen temporary-password word lists, pinned by SHA-256 in TemporaryPasswordGenerator (and -text in .gitattributes). -->
+    <EmbeddedResource Include="Architecture\Identity\TemporaryPasswordAdjectives.v1.txt" LogicalName="Alveara.Api.TemporaryPasswordAdjectives.v1.txt" />
+    <EmbeddedResource Include="Architecture\Identity\TemporaryPasswordNouns.v1.txt" LogicalName="Alveara.Api.TemporaryPasswordNouns.v1.txt" />
     <!-- ALV-N026 S4: the reviewed PDF engine pins and the approved template versions travel inside the assembly, so they cannot be changed on the server.
          Each template file is listed explicitly ("Alveara.Api.PdfTemplates.<id>.<version>.<file>"): a new template version is a reviewed addition here and in templates.manifest.json. -->
     <EmbeddedResource Include="..\..\build\pdf-engine.manifest.json" LogicalName="Alveara.Api.pdf-engine.manifest.json" />

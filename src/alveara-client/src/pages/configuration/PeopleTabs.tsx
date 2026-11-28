@@ -124,10 +124,10 @@ export function StaffTab({ onDirtyChange }: TabProps) {
           throw err instanceof ApiError && ADD_ERRORS[err.code] ? new ApiError(err.status, err.code, ADD_ERRORS[err.code], err.body) : err;
         }
         if (!created.temporaryPassword) {
-          notify("warning", "This staff member was already added. If the temporary password was lost, issue a password reset in Security Administration.");
+          notify("warning", "This staff member was already added. If the temporary password was lost, reissue it in Security Administration.");
           return created;
         }
-        setIssued({ displayName: v.displayName.trim(), username: created.username, temporaryPassword: created.temporaryPassword });
+        setIssued({ displayName: v.displayName.trim(), username: created.username, temporaryPassword: created.temporaryPassword, expiresAtUtc: created.temporaryPasswordExpiresAtUtc });
         if (created.practiceOwner) {
           // ALV-N030-C01 (brief 18.4): one server call made the person and the designation together, so there is no partial outcome to report
           notify("success", `${v.displayName.trim()} is now the Practice Owner.`);

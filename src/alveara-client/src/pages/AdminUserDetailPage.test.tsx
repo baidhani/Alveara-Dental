@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { AdminUserDetailPage } from "./AdminUserDetailPage";
+import { AdminUserDetailPage, onboardingStatus, reissueUnavailableReason } from "./AdminUserDetailPage";
 import { AuthProvider } from "../contexts/AuthContext";
 import { NotificationProvider } from "../components/Notification";
 import { signedInSession } from "../test/signedInSession";
@@ -101,5 +101,74 @@ describe("AdminUserDetailPage", () => {
     expect(await screen.findByText("User not found")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Back to users" })).toHaveAttribute("href", "/admin/users");
     vi.unstubAllGlobals();
+  });
+
+  describe("ALV-N027 (Amendment A2): Reissue temporary password", () => {
+    const pending = { ...user, mustChangePassword: true, temporaryPasswordExpiresAtUtc: "2026-11-30T09:00:00Z", linkedStaffDisplayName: "Pat Lee" };
+
+    it("confirms, shows the new password once with its expiry, and keeps the reset action separate", async () => {
+      const calls: string[] = [];
+      vi.stubGlobal("fetch", vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+        const u = String(url);
+        if (init?.method === "POST") calls.push(u);
+        if (u.includes("/api/auth/permissions")) return Promise.resolve(jsonResponse(signedInSession({ role: "Admin", permissions: ["ManageUsers", "IssuePasswordResets"] })));
+        if (u.includes("/api/auth/csrf-token")) return Promise.resolve(jsonResponse({ token: "tok" }));
+        if (u.includes("/temporary-password/reissue"))
+          return Promise.resolve(jsonResponse({ userId: user.id, temporaryPassword: "Quiet-Harbor-427", temporaryPasswordExpiresAtUtc: "2026-12-07T09:00:00Z" }));
+        if (u.includes("/api/auth/users")) return Promise.resolve(jsonResponse([pending]));
+        return Promise.resolve(jsonResponse({}));
+      }));
+      renderPage();
+      const ue = userEvent.setup();
+
+      await ue.click(await screen.findByRole("button", { name: "Reissue temporary password" }));
+      expect(calls.some((c) => c.includes("/reissue"))).toBe(false);                          // nothing happens before the confirmation
+      expect(screen.getByRole("alertdialog", { name: "Reissue the temporary password?" })).toBeInTheDocument();
+      await ue.click(screen.getByRole("button", { name: "Reissue" }));
+
+      expect(await screen.findByTestId("temporary-password")).toHaveTextContent("Quiet-Harbor-427");
+      expect(screen.getByTestId("temporary-password-expiry")).toHaveTextContent(/stops working on/);
+      expect(screen.getByText(/cannot be viewed again/)).toBeInTheDocument();
+      expect(calls.filter((c) => c.includes("/temporary-password/reissue"))).toHaveLength(1);
+      expect(calls.some((c) => c.includes("/reset-password"))).toBe(false);                     // reissue never issues a reset code
+      expect(screen.getByText(/one-hour code the person uses to choose their own permanent password/)).toBeInTheDocument();
+
+      await ue.click(screen.getByRole("button", { name: "Done, hide the password" }));
+      expect(screen.queryByText("Quiet-Harbor-427")).not.toBeInTheDocument();
+      vi.unstubAllGlobals();
+    });
+
+    it("Cancel changes nothing", async () => {
+      const posts: string[] = [];
+      vi.stubGlobal("fetch", vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+        const u = String(url);
+        if (init?.method === "POST") posts.push(u);
+        if (u.includes("/api/auth/permissions")) return Promise.resolve(jsonResponse(signedInSession({ role: "Admin", permissions: ["ManageUsers", "IssuePasswordResets"] })));
+        if (u.includes("/api/auth/users")) return Promise.resolve(jsonResponse([pending]));
+        return Promise.resolve(jsonResponse({}));
+      }));
+      renderPage();
+      const ue = userEvent.setup();
+      await ue.click(await screen.findByRole("button", { name: "Reissue temporary password" }));
+      await ue.click(screen.getByRole("button", { name: "Cancel" }));
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+      expect(posts.filter((p) => p.includes("/reissue"))).toHaveLength(0);
+      vi.unstubAllGlobals();
+    });
+
+    it("is off, with the reason, for an established, disabled or Deployment Administrator account", () => {
+      expect(reissueUnavailableReason({ ...user, mustChangePassword: false })).toMatch(/already chosen their own password/);
+      expect(reissueUnavailableReason({ ...pending, isDisabled: true })).toMatch(/Enable this account/);
+      expect(reissueUnavailableReason({ ...pending, accountKind: "DeploymentAdministrator" })).toMatch(/server console/);
+      expect(reissueUnavailableReason(pending)).toBeNull();
+    });
+
+    it("shows pending, expired and complete onboarding from the server's expiry", () => {
+      const before = Date.parse("2026-11-29T09:00:00Z");
+      const after = Date.parse("2026-11-30T09:00:00Z");
+      expect(onboardingStatus(pending, before)).toMatch(/^Waiting for the first password change; the temporary password stops working on /);
+      expect(onboardingStatus(pending, after)).toMatch(/^Temporary password expired on /);                // at the instant: expired, as on the server
+      expect(onboardingStatus({ ...user, mustChangePassword: false })).toBe("Complete");
+    });
   });
 });

@@ -23,6 +23,8 @@ public class InvalidOrExpiredMfaChallengeException() : Exception("Invalid or exp
 public class InvalidMfaCodeException() : Exception("Invalid MFA code.");
 public class MfaNotEnabledException() : Exception("MFA is not enabled for this account.");
 public class InvalidOrExpiredResetTokenException() : Exception("Invalid or expired password reset token.");
+/// <summary>ALV-N027 (U-047): the password was correct, but it is a temporary password past its 240-hour expiry.</summary>
+public class TemporaryPasswordExpiredException() : Exception("This temporary password has expired. Ask an administrator to reissue it or issue a password reset.");
 
 // R02 (review finding ALV-001-C01-R01-01): replacing an already-established MFA factor requires
 // step-up reauthentication (the caller's current password), not just an active session.
@@ -47,7 +49,8 @@ public class MfaChallengeRequiredException(string challengeToken) : Exception("M
 /// touches account or role state writes its audit entry in the same transaction as the change,
 /// so an audit write can never succeed or fail independently of what it documents.
 /// </summary>
-public class AccountService(AlveraDbContext db, IDataProtectionProvider dataProtectionProvider, IEffectivePermissions? permissions = null)
+public partial class AccountService(AlveraDbContext db, IDataProtectionProvider dataProtectionProvider, IEffectivePermissions? permissions = null,
+    Alveara.Api.Architecture.Time.IPracticeClock? clock = null)
 {
     private const int UniqueConstraintViolation = 2627;
     private const int UniqueIndexViolation = 2601;
@@ -56,6 +59,10 @@ public class AccountService(AlveraDbContext db, IDataProtectionProvider dataProt
     private static readonly TimeSpan MfaChallengeLifetime = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan ResetTokenLifetime = TimeSpan.FromHours(1);
     private const int RecoveryCodeCount = 10;
+
+    /// <summary>ALV-N027 (U-047): the instant temporary-password expiry is judged against - the practice clock when one is supplied (production DI and the
+    /// expiry tests), otherwise the system clock (older tests that build the service by hand).</summary>
+    private DateTimeOffset Now => clock?.UtcNow ?? DateTimeOffset.UtcNow;
 
     /// <summary>Public so backup restore validation can prove restored keys decrypt restored MFA secrets (ALV-N004).</summary>
     public const string MfaSecretProtectorPurpose = "Alveara.MfaSecret.v1";
@@ -151,6 +158,18 @@ public class AccountService(AlveraDbContext db, IDataProtectionProvider dataProt
                 throw new AccountLockedOutException(lockoutUntil);
             }
             throw new InvalidLoginException();
+        }
+
+        // ALV-N027 (U-047): a correct but expired temporary password is refused here - only after the password verified, so a wrong guess never learns the
+        // state - and counts as a failed attempt against the same lockout.
+        if (IsTemporaryPasswordExpired(account))
+        {
+            var lockedBecauseExpired = await RecordFailedAuthenticationAttemptAsync(
+                account.Id, username, AuditEventTypes.TemporaryPasswordExpired, "expired temporary password", cancellationToken);
+            await db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            if (lockedBecauseExpired is { } expiredLockoutUntil) throw new AccountLockedOutException(expiredLockoutUntil);
+            throw new TemporaryPasswordExpiredException();
         }
 
         // Correct password: only actually succeeds if the atomic conditional clear affects a row.
@@ -793,6 +812,7 @@ public class AccountService(AlveraDbContext db, IDataProtectionProvider dataProt
         account.FailedLoginAttempts = 0;
         account.LockedOutUntilUtc = null;
         account.MustChangePassword = false;   // ALV-N030 (R01 CR-4): a completed reset clears a forced change - the recovery path for a lost temporary password
+        account.TemporaryPasswordExpiresAtUtc = null;   // ALV-N027 (U-047, Amendment A2): the chosen password is permanent
         BumpSecurityStamp(account);
         await AuditSessionStore.RevokeOpenAsync(db, account.Id, account.Id, DateTimeOffset.UtcNow, cancellationToken);   // ALV-N025 (BR-01): the stamp rotated: open sessions close as Revoked, in this save
         AddAudit(AuditEventTypes.PasswordReset, account.Id, account.Id, "Password reset completed.");
@@ -819,6 +839,7 @@ public class AccountService(AlveraDbContext db, IDataProtectionProvider dataProt
         var wasForced = account.MustChangePassword;
         account.PasswordHash = Pbkdf2PasswordHasher.Hash(newPassword!);
         account.MustChangePassword = false;
+        account.TemporaryPasswordExpiresAtUtc = null;   // ALV-N027 (U-047): the chosen password is permanent
         BumpSecurityStamp(account);
         await AuditSessionStore.RevokeOpenAsync(db, account.Id, account.Id, DateTimeOffset.UtcNow, cancellationToken);
         AddAudit(AuditEventTypes.PasswordChanged, account.Id, account.Id,

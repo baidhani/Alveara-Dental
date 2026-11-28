@@ -40,6 +40,8 @@ export interface StaffMemberCreated {
   /** ALV-N030-C01 (brief 18.4): true when this call also designated the person the Practice Owner (or, on a replay, when they are the owner). */
   practiceOwner?: boolean;
   temporaryPassword?: string;
+  /** ALV-N027 (U-047): when the temporary password stops signing in; set with it. */
+  temporaryPasswordExpiresAtUtc?: string;
 }
 
 async function postWithKey<T>(url: string, body: unknown, idempotencyKey: string): Promise<T> {

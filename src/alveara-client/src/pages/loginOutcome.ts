@@ -6,6 +6,7 @@ export type LoginFormState =
   | { kind: "submitting" }
   | { kind: "invalid-credentials" }
   | { kind: "account-disabled" }
+  | { kind: "temporary-password-expired" }
   | { kind: "locked-out"; lockedUntilUtc?: string }
   | { kind: "rate-limited" }
   | { kind: "server-unavailable" }
@@ -22,6 +23,7 @@ export function classifyLoginFailure(err: unknown): LoginFormState {
   if (err instanceof ApiError) {
     if (err.status === 429) return { kind: "rate-limited" };
     if (err.code === "account_disabled") return { kind: "account-disabled" };
+    if (err.code === "temporary_password_expired") return { kind: "temporary-password-expired" };   // ALV-N027 (U-047): only after the password verified
     if (err.code === "account_locked") return { kind: "locked-out", lockedUntilUtc: err.body.lockedUntilUtc as string | undefined };
     if (isServerUnreachable(err)) return { kind: "server-unavailable" };
     if (err.status >= 500) return { kind: "server-problem" };

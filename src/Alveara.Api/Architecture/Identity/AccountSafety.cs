@@ -56,7 +56,7 @@ public static class AdminAvailabilityGuard
 }
 
 /// <summary>What a non-administrator holder is trying to do to an account.</summary>
-public enum AccountAction { SetEnabled, Disable, SetSessionTimeout, RevokeSessions }
+public enum AccountAction { SetEnabled, Disable, SetSessionTimeout, RevokeSessions, ReissueTemporaryPassword }
 
 /// <summary>
 /// ALV-N017 target rules (docs/design/ADMIN_GRANTABLE_PERMISSIONS_PROPOSAL.md section 3.3A), applied inside the account operations whenever the acting account is not an administrator. Let A be the actor's role,

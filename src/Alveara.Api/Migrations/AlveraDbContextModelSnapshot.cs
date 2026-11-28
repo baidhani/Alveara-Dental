@@ -4730,6 +4730,9 @@ namespace Alveara.Api.Migrations
                     b.Property<int>("SessionTimeoutMinutes")
                         .HasColumnType("int");
 
+                    b.Property<DateTimeOffset?>("TemporaryPasswordExpiresAtUtc")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<string>("Username")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
