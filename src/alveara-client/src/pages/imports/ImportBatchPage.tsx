@@ -20,8 +20,10 @@ import "./imports.css";
  */
 export function ImportBatchPage() {
   const { batchId = "" } = useParams();
-  const { batch, setBatch, failed, reload, refresh, pollExpired } = useImportBatch(batchId);
+  const { batch, setBatch, failed, notFound, reload, refresh, pollExpired } = useImportBatch(batchId);
 
+  // ALV-N027 (F-160): an address that names no batch is "not found" - a Retry would only fail the same way
+  if (notFound && !batch) return <ErrorState title="Batch not found" description="No import batch has this address. It may have been typed wrong or come from an old link." action={<SafeLink to="/admin/data-import">Go to Data import</SafeLink>} />;
   if (failed && !batch) return <ErrorState title="Could not load this batch" description="It may not exist, or you may not be allowed to see it." action={<Button onClick={reload}>Retry</Button>} />;
   if (!batch) return <LoadingState label="Loading the batch…" />;
 

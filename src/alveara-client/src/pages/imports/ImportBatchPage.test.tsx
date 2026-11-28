@@ -374,12 +374,21 @@ describe("what happened", () => {
 });
 
 describe("when the batch cannot be loaded", () => {
-  it("says so and offers a retry, rather than showing an empty batch", async () => {
-    server.reply = (c) => (c.method === "GET" && /\/api\/import-batches\/b1$/.test(c.url) ? refusal(404, "batch_not_found") : null);
+  it("says so and offers a retry when the server fails, rather than showing an empty batch", async () => {
+    server.reply = (c) => (c.method === "GET" && /\/api\/import-batches\/b1$/.test(c.url) ? refusal(500, "unexpected") : null);
     renderPage();
 
     expect(await screen.findByText("Could not load this batch")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
+  });
+
+  it("ALV-N027 (F-160): says Not found with a way back and no pointless Retry when no batch has this address", async () => {
+    server.reply = (c) => (c.method === "GET" && /\/api\/import-batches\/b1$/.test(c.url) ? refusal(404, "batch_not_found") : null);
+    renderPage();
+
+    expect(await screen.findByText("Batch not found")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Go to Data import" })).toHaveAttribute("href", "/admin/data-import");
   });
 });
 

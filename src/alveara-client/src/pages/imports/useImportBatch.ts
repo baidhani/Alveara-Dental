@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { getBatch, wasCancelled } from "../../services/bulkImportApi";
 import type { ImportBatch } from "../../services/bulkImportApi";
+import { ApiError } from "../../services/authApi";
 
 export const POLL_MS = 3_000;
 export const POLL_LIMIT_MS = 10 * 60 * 1000;
@@ -12,6 +13,8 @@ export const POLL_LIMIT_MS = 10 * 60 * 1000;
 export function useImportBatch(id: string) {
   const [batch, setBatch] = useState<ImportBatch | null>(null);
   const [failed, setFailed] = useState(false);
+  const [notFound, setNotFound] = useState(false);                                                   // ALV-N027 (F-160): a 404 is "not found", not a failure to retry
+  const fail = (e: unknown) => { if (wasCancelled(e)) return; setFailed(true); setNotFound(e instanceof ApiError && e.status === 404); };
   const [pollExpired, setPollExpired] = useState(false);
   const [pollRun, setPollRun] = useState(0);
 
@@ -19,16 +22,17 @@ export function useImportBatch(id: string) {
     try {
       setBatch(await getBatch(id, signal));
       setFailed(false);
+      setNotFound(false);
     } catch (e) {
-      if (!wasCancelled(e)) setFailed(true);
+      fail(e);
     }
   }, [id]);
 
   useEffect(() => {
     const controller = new AbortController();
     getBatch(id, controller.signal)
-      .then((loaded) => { setBatch(loaded); setFailed(false); })
-      .catch((e) => { if (!wasCancelled(e)) setFailed(true); });
+      .then((loaded) => { setBatch(loaded); setFailed(false); setNotFound(false); })
+      .catch(fail);
     return () => controller.abort();
   }, [id]);
 
@@ -44,5 +48,5 @@ export function useImportBatch(id: string) {
   }, [committing, reload, pollRun]);
 
   const refresh = () => { setPollExpired(false); setPollRun((n) => n + 1); return reload(); };
-  return { batch, setBatch, failed, reload: () => reload(), refresh, pollExpired: committing && pollExpired };
+  return { batch, setBatch, failed, notFound, reload: () => reload(), refresh, pollExpired: committing && pollExpired };
 }
