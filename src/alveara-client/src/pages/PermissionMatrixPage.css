@@ -1,4 +1,5 @@
 .alv-permission-matrix-scroll {
+  position: relative;                       /* ALV-N027: contains the cells' absolutely positioned screen-reader text, which otherwise widened the page by 436 px */
   overflow: auto;
   max-block-size: 75vh;                     /* ALV-N027 (F-213): the table scrolls inside this box, so its header row and first column stay in view */
   margin-top: var(--space-4);

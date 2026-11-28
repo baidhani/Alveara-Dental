@@ -82,7 +82,12 @@ async function check(cell: Cell, label: string, opts: { allowSidewaysScroll?: bo
     const culprits = await cell.page.evaluate(() => {
       const w = document.documentElement.clientWidth;
       const out = Array.from(document.querySelectorAll("body *")).filter((el) => el.getBoundingClientRect().right > w + 1);
-      return out.filter((el) => !out.includes(el.parentElement!)).slice(0, 6).map((el) => `${el.tagName.toLowerCase()}.${(el.getAttribute("class") ?? "").split(" ").join(".")} right=${Math.round(el.getBoundingClientRect().right)}`);
+      const describe = (el: Element) => `${el.tagName.toLowerCase()}.${(el.getAttribute("class") ?? "").split(" ").join(".")}`;
+      return out.filter((el) => !out.includes(el.parentElement!)).slice(0, 6).map((el) => {
+        const chain: string[] = [];
+        for (let p = el.parentElement, i = 0; p && i < 4; p = p.parentElement, i++) chain.push(`${describe(p)}[overflow-x=${getComputedStyle(p).overflowX},w=${Math.round(p.getBoundingClientRect().width)}]`);
+        return `${describe(el)} right=${Math.round(el.getBoundingClientRect().right)} parents: ${chain.join(" < ")}`;
+      });
     });
     record(`${key}/overflow-culprits`, culprits);
     if (!opts.allowSidewaysScroll) expect(overflow, `${key}: the page scrolls sideways; outermost culprits: ${culprits.join("; ")}`).toBeLessThanOrEqual(1);
