@@ -22,24 +22,26 @@ export function PolicyHistoryPanel({ refreshKey }: { refreshKey: number }) {
       {state.kind === "error" && <ErrorState title="Could not load the change history" />}
       {state.kind === "loaded" && state.page.items.length === 0 && <EmptyState title="No policy changes yet" description="Changes to who holds which permission are listed here, newest first." />}
       {state.kind === "loaded" && state.page.items.length > 0 && (
-        <table className="alv-permission-matrix">
-          <caption>{state.page.total} change{state.page.total === 1 ? "" : "s"}, newest first</caption>
-          <thead><tr><th scope="col">When</th><th scope="col">Change</th><th scope="col">Role</th><th scope="col">Permission</th><th scope="col">Was</th><th scope="col">Now</th><th scope="col">Reason</th><th scope="col">By</th></tr></thead>
-          <tbody>
-            {state.page.items.map((h) => (
-              <tr key={h.id}>
-                <td>{showInstant(h.changedAtUtc)}</td>
-                <td>{h.kind}{h.viaDelegation ? " (delegated)" : ""}</td>
-                <td>{h.role}{h.targetRole ? ` to ${h.targetRole}` : ""}</td>
-                <td>{h.permission}</td>
-                <td>{h.oldEffective ? "granted" : "not granted"}</td>
-                <td>{h.newEffective ? "granted" : "not granted"}</td>
-                <td>{h.reason}</td>
-                <td title={h.changedByUserId}>{h.changedByName ?? h.changedByUserId}</td>{/* ALV-N025 (F-172, F-214): the person, the id in the tooltip */}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="alv-table-scroll" role="region" aria-label="Policy change history (table)" tabIndex={0}>{/* ALV-N027: scrolls inside, never the page */}
+          <table className="alv-permission-matrix">
+            <caption>{state.page.total} change{state.page.total === 1 ? "" : "s"}, newest first</caption>
+            <thead><tr><th scope="col">When</th><th scope="col">Change</th><th scope="col">Role</th><th scope="col">Permission</th><th scope="col">Was</th><th scope="col">Now</th><th scope="col">Reason</th><th scope="col">By</th></tr></thead>
+            <tbody>
+              {state.page.items.map((h) => (
+                <tr key={h.id}>
+                  <td>{showInstant(h.changedAtUtc)}</td>
+                  <td>{h.kind}{h.viaDelegation ? " (delegated)" : ""}</td>
+                  <td>{h.role}{h.targetRole ? ` to ${h.targetRole}` : ""}</td>
+                  <td>{h.permission}</td>
+                  <td>{h.oldEffective ? "granted" : "not granted"}</td>
+                  <td>{h.newEffective ? "granted" : "not granted"}</td>
+                  <td>{h.reason}</td>
+                  <td title={h.changedByUserId}>{h.changedByName ?? h.changedByUserId}</td>{/* ALV-N025 (F-172, F-214): the person, the id in the tooltip */}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );

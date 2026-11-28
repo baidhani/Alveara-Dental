@@ -54,23 +54,25 @@ export function DocumentImportCard({ onChanged }: { onChanged?: () => void }) {
           <h2 id={`alv-deleg-${group.permission}`}>{TITLES[group.permission] ?? `Who may hold ${group.permission}`}</h2>
           <p>You can allow or stop this for the roles below. Each change is recorded with your name and reason and applies from the next request.</p>
           {message && <p role="status">{message}</p>}
-          <table className="alv-permission-matrix">
-            <caption>{TITLES[group.permission] ?? group.permission}</caption>
-            <thead><tr><th scope="col">Role</th><th scope="col">Enabled accounts</th><th scope="col">Allowed now</th><th scope="col">Change</th></tr></thead>
-            <tbody>
-              {group.targets.map((t) => (
-                <tr key={t.role}>
-                  <th scope="row">{t.role}</th>
-                  <td>{t.enabledUsers}</td>
-                  <td>{t.allowed ? "Yes" : "No"}</td>
-                  <td>
-                    <Button type="button" onClick={() => { setPending({ permission: group.permission, role: t.role, allowed: !t.allowed, users: t.enabledUsers }); setError(null); setMessage(null); key.current = newPolicyKey(); }}
-                      aria-label={`${t.allowed ? "Stop" : "Allow"} ${t.role} ${group.permission === "ImportDocuments" ? "importing documents" : group.permission}`}>{t.allowed ? "Stop" : "Allow"}</Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="alv-table-scroll" role="region" aria-label="Who may import documents (table)" tabIndex={0}>{/* ALV-N027: scrolls inside, never the page */}
+            <table className="alv-permission-matrix">
+              <caption>{TITLES[group.permission] ?? group.permission}</caption>
+              <thead><tr><th scope="col">Role</th><th scope="col">Enabled accounts</th><th scope="col">Allowed now</th><th scope="col">Change</th></tr></thead>
+              <tbody>
+                {group.targets.map((t) => (
+                  <tr key={t.role}>
+                    <th scope="row">{t.role}</th>
+                    <td>{t.enabledUsers}</td>
+                    <td>{t.allowed ? "Yes" : "No"}</td>
+                    <td>
+                      <Button type="button" onClick={() => { setPending({ permission: group.permission, role: t.role, allowed: !t.allowed, users: t.enabledUsers }); setError(null); setMessage(null); key.current = newPolicyKey(); }}
+                        aria-label={`${t.allowed ? "Stop" : "Allow"} ${t.role} ${group.permission === "ImportDocuments" ? "importing documents" : group.permission}`}>{t.allowed ? "Stop" : "Allow"}</Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           {pending && pending.permission === group.permission && (
             <form className="alv-policy-editor" onSubmit={submit} aria-labelledby="alv-deleg-form-title" noValidate>
               <h3 id="alv-deleg-form-title">{pending.allowed ? "Allow" : "Stop"} {pending.role}: {pending.permission}</h3>

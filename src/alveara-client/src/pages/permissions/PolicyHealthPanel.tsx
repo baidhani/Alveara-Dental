@@ -39,18 +39,20 @@ export function PolicyHealthPanel({ health, onRepaired }: { health: PolicyHealth
       )}
       {health.stale && <p role="status">The policy store could not be read just now; this is the last verified copy.</p>}
       {health.invalidRows.length > 0 && (
-        <table className="alv-permission-matrix">
-          <caption>Invalid stored rows</caption>
-          <thead><tr><th scope="col">Where</th><th scope="col">Role</th><th scope="col">Permission</th><th scope="col">Effect</th><th scope="col">Why it is invalid</th><th scope="col">Action</th></tr></thead>
-          <tbody>
-            {health.invalidRows.map((r) => (
-              <tr key={r.id}>
-                <td>{r.table}</td><td>{r.role || "(blank)"}</td><td>{r.permission || "(blank)"}</td><td>{r.effect ?? r.targetRole ?? ""}</td><td>{r.reason}</td>
-                <td><Button type="button" onClick={() => { setRepairing(r); setError(null); }} aria-label={`Remove the invalid row for ${r.role} ${r.permission}`}>Remove</Button></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="alv-table-scroll" role="region" aria-label="Invalid policy rows (table)" tabIndex={0}>{/* ALV-N027: scrolls inside, never the page */}
+          <table className="alv-permission-matrix">
+            <caption>Invalid stored rows</caption>
+            <thead><tr><th scope="col">Where</th><th scope="col">Role</th><th scope="col">Permission</th><th scope="col">Effect</th><th scope="col">Why it is invalid</th><th scope="col">Action</th></tr></thead>
+            <tbody>
+              {health.invalidRows.map((r) => (
+                <tr key={r.id}>
+                  <td>{r.table}</td><td>{r.role || "(blank)"}</td><td>{r.permission || "(blank)"}</td><td>{r.effect ?? r.targetRole ?? ""}</td><td>{r.reason}</td>
+                  <td><Button type="button" onClick={() => { setRepairing(r); setError(null); }} aria-label={`Remove the invalid row for ${r.role} ${r.permission}`}>Remove</Button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       {repairing && (
         <form onSubmit={remove} className="alv-policy-editor" aria-labelledby="alv-policy-remove-title" noValidate>

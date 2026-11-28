@@ -55,19 +55,21 @@ export function DelegationAdminPanel({ refreshKey, onSaved }: { refreshKey: numb
     <section aria-labelledby="alv-deleg-admin-title" className="alv-policy-panel">
       <h2 id="alv-deleg-admin-title">Delegation rules</h2>
       <p>Who may grant or revoke which permission for which role. A delegate can only change a permission it holds itself.</p>
-      <table className="alv-permission-matrix">
-        <caption>Delegation rules</caption>
-        <thead><tr><th scope="col">Delegate</th><th scope="col">Permission</th><th scope="col">For role</th><th scope="col">Action</th></tr></thead>
-        <tbody>
-          {rows.length === 0 && <tr><td colSpan={4}>No delegations: nobody may change another role's permissions.</td></tr>}
-          {rows.map((r) => (
-            <tr key={`${r.delegateRole}|${r.permission}|${r.targetRole}`}>
-              <td>{r.delegateRole}</td><td>{r.permission}</td><td>{r.targetRole}</td>
-              <td><Button type="button" onClick={() => edit(rows.filter((x) => !same(x, r)))} aria-label={`Remove the rule: ${r.delegateRole} may change ${r.permission} for ${r.targetRole}`}>Remove</Button></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="alv-table-scroll" role="region" aria-label="Delegation rules (table)" tabIndex={0}>{/* ALV-N027: scrolls inside, never the page */}
+        <table className="alv-permission-matrix">
+          <caption>Delegation rules</caption>
+          <thead><tr><th scope="col">Delegate</th><th scope="col">Permission</th><th scope="col">For role</th><th scope="col">Action</th></tr></thead>
+          <tbody>
+            {rows.length === 0 && <tr><td colSpan={4}>No delegations: nobody may change another role's permissions.</td></tr>}
+            {rows.map((r) => (
+              <tr key={`${r.delegateRole}|${r.permission}|${r.targetRole}`}>
+                <td>{r.delegateRole}</td><td>{r.permission}</td><td>{r.targetRole}</td>
+                <td><Button type="button" onClick={() => edit(rows.filter((x) => !same(x, r)))} aria-label={`Remove the rule: ${r.delegateRole} may change ${r.permission} for ${r.targetRole}`}>Remove</Button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <fieldset className="alv-policy-add">
         <legend>Add a rule</legend>
         <label>Delegate <select value={draft.delegateRole} onChange={(e) => setDraft({ ...draft, delegateRole: e.target.value })}>{table.delegableDelegates.map((r) => <option key={r}>{r}</option>)}</select></label>
