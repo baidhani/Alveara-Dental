@@ -128,7 +128,7 @@ export function PatientRegistrationPage() {
             {registered.firstName} {registered.lastName}, born {registered.dateOfBirth}, is now in the system.
           </p>
           <p className="alv-patient-reg__id">Patient number (MRN): {registered.mrn}</p>
-          <p className="alv-patient-reg__id">Patient ID: {registered.id}</p>
+          {/* ALV-N027 (U-024): the MRN is the patient number staff use; the internal id is not shown */}
           <div className="alv-patient-reg__done-actions">
             <Button variant="primary" onClick={registerAnother} autoFocus>
               Register another patient

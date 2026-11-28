@@ -57,7 +57,8 @@ describe("PatientRegistrationPage", () => {
     await user.click(screen.getByRole("button", { name: "Register patient" }));
 
     expect(await screen.findByRole("status", { name: "Registration complete" })).toHaveTextContent("Ann Lee, born 1985-03-09");
-    expect(screen.getByText(/Patient ID: 1111/)).toBeInTheDocument();
+    expect(screen.queryByText(/Patient ID/)).toBeNull();                                            // ALV-N027 (U-024): MRN only, no internal id
+    expect(document.body.textContent).not.toMatch(/1111/);
     expect(calls).toHaveLength(1);
     expect(calls[0]).toMatchObject({ url: "/api/patients", method: "POST" });
     expect(calls[0].headers["Idempotency-Key"]).toMatch(/\S+/);
