@@ -27,7 +27,7 @@ export function AllocationChooser({ charges, typed, onTyped, errors, summaryErro
       {charges.map((c) => (
         <div key={c.entryNumber} className="alv-bill__alloc-row">
           <label htmlFor={`${id}-${c.entryNumber}`}>{c.label} (open {formatMoney(c.open)})
-            <input id={`${id}-${c.entryNumber}`} type="text" inputMode="decimal" aria-label={`Apply to charge ${c.entryNumber} (US dollars)`} value={typed[c.entryNumber] ?? ""}
+            <input id={`${id}-${c.entryNumber}`} className="alv-money" type="text" inputMode="decimal" aria-label={`Apply to charge ${c.entryNumber} (US dollars)`} value={typed[c.entryNumber] ?? ""}
               aria-invalid={errors[c.entryNumber] ? true : undefined} aria-describedby={errors[c.entryNumber] ? `${id}-${c.entryNumber}-e` : undefined} onChange={(e) => onTyped(c.entryNumber, e.target.value)} />
           </label>
           {errors[c.entryNumber] && <p id={`${id}-${c.entryNumber}-e`} className="alv-bill__error">{errors[c.entryNumber]}</p>}

@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from "react";
+import { MONEY_FORMAT_MESSAGE, parseMoney } from "./moneyInput";
 import { newKey } from "../../services/clinicalApi";
 import { formatMoney } from "../../services/billingApi";
 import type { BillingAccount, BillingEntry } from "../../services/billingApi";
@@ -44,10 +45,12 @@ export function BillingMoveForm({ account, entry, onDone, onConflict, onCancel }
 
   async function submit() {
     const gaps: Record<string, string> = {};
-    const value = amount.trim() === "" ? null : Number(amount);
+    const parsed = parseMoney(amount);                                                    // ALV-N027 (U-014): refuse on save
+    const value = parsed === "invalid" ? null : parsed;
     if (from === "") gaps["releases[0]"] = "Choose the charge to take the money off.";
     if (to === "") gaps["allocations[0]"] = "Choose the charge to put the money on.";
-    if (value === null || Number.isNaN(value)) gaps.amount = "Enter the amount to move.";
+    if (parsed === "invalid") gaps.amount = MONEY_FORMAT_MESSAGE;
+    else if (value === null) gaps.amount = "Enter the amount to move.";
     if (reason.trim() === "") gaps.reason = "A move needs a reason, so the history explains it.";
     if (Object.keys(gaps).length > 0) { setFields(gaps); setMessage(NOT_RECORDED_FIX_FIELDS); return; }
 
@@ -93,7 +96,7 @@ export function BillingMoveForm({ account, entry, onDone, onConflict, onCancel }
       {error("allocations[0]")}
       {fields.allocations && <p className="alv-bill__error">{fields.allocations}</p>}
       <label htmlFor={`${id}-amount`}>Amount to move (US dollars)
-        <input id={`${id}-amount`} type="text" inputMode="decimal" value={amount} aria-invalid={fields.amount ? true : undefined} onChange={(e) => { setAmount(e.target.value); setFields(clearFieldError("amount")); }} />
+        <input id={`${id}-amount`} className="alv-money" type="text" inputMode="decimal" value={amount} aria-invalid={fields.amount ? true : undefined} onChange={(e) => { setAmount(e.target.value); setFields(clearFieldError("amount")); }} />
       </label>
       {error("amount")}
       <label htmlFor={`${id}-reason`}>Why is it being moved?

@@ -1,5 +1,6 @@
 import type { AllocationInput, BillingAccount, BillingEntry, BillingEntryStanding } from "../../services/billingApi";
 import { formatMoney } from "../../services/billingApi";
+import { MONEY_FORMAT_MESSAGE, parseMoney } from "./moneyInput";
 
 export interface OpenCharge {
   entryNumber: number;
@@ -38,6 +39,13 @@ export function standingText(entry: BillingEntry, standing: BillingEntryStanding
 export function namedAllocations(charges: OpenCharge[], typed: Record<number, string>): { allocations: AllocationInput[]; order: number[] } {
   const named = charges.filter((c) => (typed[c.entryNumber] ?? "").trim() !== "");
   return { allocations: named.map((c) => ({ chargeEntryNumber: c.entryNumber, amount: Number(typed[c.entryNumber]) })), order: named.map((c) => c.entryNumber) };
+}
+
+/** ALV-N027 (U-014): the per-charge boxes that hold something that is not dollars and cents, each with the message to show beside it. */
+export function invalidAllocationBoxes(charges: OpenCharge[], typed: Record<number, string>): Record<number, string> {
+  const result: Record<number, string> = {};
+  for (const c of charges) if (parseMoney(typed[c.entryNumber] ?? "") === "invalid") result[c.entryNumber] = MONEY_FORMAT_MESSAGE;
+  return result;
 }
 
 /** The server's per-allocation messages ("allocations[2]") turned into messages per charge number, using the order the allocations were sent in. */

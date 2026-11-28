@@ -511,3 +511,28 @@ describe("ALV-N024 R02 (CR-2): client proofs for F-207 and F-195", () => {
   });
 });
 
+
+describe("ALV-N027 (U-014): money boxes are refused on save when they are not dollars and cents", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("a typed letter is kept, nothing is sent, and the box says what to type; per-charge boxes too", async () => {
+    const { BillingPaymentForm } = await import("./BillingPaymentForm");
+    const sent = vi.fn(() => Promise.resolve(json({})));
+    vi.stubGlobal("fetch", sent);
+    render(<BillingPaymentForm account={unapplied()} methods={["Cash"]} onDone={() => undefined} onConflict={() => undefined} />);
+    const ue = userEvent.setup();
+
+    await ue.type(screen.getByLabelText("Amount (US dollars)"), "2O.00");          // a letter O, not a zero
+    await ue.selectOptions(screen.getByLabelText("How it was received"), "Cash");
+    await ue.click(screen.getByRole("checkbox", { name: /Choose which charges this pays/ }));
+    await ue.type(screen.getByLabelText("Apply to charge 1 (US dollars)"), "ten");
+    await ue.type(screen.getByLabelText("Apply to charge 2 (US dollars)"), "5.00");
+    await ue.click(screen.getByRole("button", { name: /Record payment/i }));
+
+    expect(screen.getAllByText("Enter an amount in dollars and cents, like 25.00")).toHaveLength(2);   // the amount and charge 1, not charge 2
+    expect(screen.getByLabelText("Amount (US dollars)")).toHaveValue("2O.00");
+    expect(screen.getByLabelText("Amount (US dollars)")).toHaveAttribute("aria-invalid", "true");
+    expect(sent).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("Amount (US dollars)")).toHaveClass("alv-money");
+  });
+});

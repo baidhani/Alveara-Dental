@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from "react";
+import { MONEY_FORMAT_MESSAGE, parseMoney } from "./moneyInput";
 import { newKey } from "../../services/clinicalApi";
 import { PAYMENT_METHODS, formatMoney } from "../../services/billingApi";
 import type { BillingAccount, BillingEntry } from "../../services/billingApi";
@@ -35,8 +36,10 @@ export function BillingCorrectForm({ account, entry, methods, onDone, onConflict
 
   async function submit() {
     const gaps: Record<string, string> = {};
-    const value = amount.trim() === "" ? null : Number(amount);
-    if (value === null || Number.isNaN(value)) gaps.amount = isPayment ? "Enter the corrected payment amount." : "Enter the corrected adjustment amount (negative to reduce what is owed).";
+    const parsed = parseMoney(amount, { allowNegative: !isPayment });                                                    // ALV-N027 (U-014): refuse on save
+    const value = parsed === "invalid" ? null : parsed;
+    if (parsed === "invalid") gaps.amount = MONEY_FORMAT_MESSAGE;
+    else if (value === null) gaps.amount = isPayment ? "Enter the corrected payment amount." : "Enter the corrected adjustment amount (negative to reduce what is owed).";
     if (isPayment && method === "") gaps.method = "Choose how the payment was received.";
     if (reason.trim() === "") gaps.reason = "A correction needs a reason, so the history explains it.";
     if (Object.keys(gaps).length > 0) { setFields(gaps); setMessage(NOT_RECORDED_FIX_FIELDS); return; }
@@ -71,7 +74,7 @@ export function BillingCorrectForm({ account, entry, methods, onDone, onConflict
       </p>
       {message && <p className="alv-dx__message" role="alert">{message}</p>}
       <label htmlFor={`${id}-amount`}>{isPayment ? "Corrected payment amount (US dollars)" : "Corrected adjustment amount (US dollars, negative reduces what is owed)"}
-        <input id={`${id}-amount`} type="text" inputMode="decimal" value={amount} aria-invalid={fields.amount ? true : undefined} onChange={(e) => { setAmount(e.target.value); setFields(clearFieldError("amount")); }} />
+        <input id={`${id}-amount`} className="alv-money" type="text" inputMode="decimal" value={amount} aria-invalid={fields.amount ? true : undefined} onChange={(e) => { setAmount(e.target.value); setFields(clearFieldError("amount")); }} />
       </label>
       {error("amount")}
       {isPayment && (

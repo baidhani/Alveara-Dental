@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from "react";
+import { MONEY_FORMAT_MESSAGE, parseMoney } from "./moneyInput";
 import { newKey } from "../../services/clinicalApi";
 import { PAYMENT_METHODS, formatMoney } from "../../services/billingApi";
 import type { BillingAccount, BillingEntry } from "../../services/billingApi";
@@ -37,8 +38,10 @@ export function BillingRefundForm({ account, entry, recipient, methods, onDone, 
 
   async function submit() {
     const gaps: Record<string, string> = {};
-    const value = amount.trim() === "" ? null : Number(amount);
-    if (value === null || Number.isNaN(value)) gaps.amount = "Enter the amount to refund.";
+    const parsed = parseMoney(amount);                                                    // ALV-N027 (U-014): refuse on save
+    const value = parsed === "invalid" ? null : parsed;
+    if (parsed === "invalid") gaps.amount = MONEY_FORMAT_MESSAGE;
+    else if (value === null) gaps.amount = "Enter the amount to refund.";
     if (method === "") gaps.method = "Choose how the money is returned.";
     if (reason.trim() === "") gaps.reason = "A refund needs a reason, so the history explains it.";
     if (Object.keys(gaps).length > 0) { setFields(gaps); setMessage(NOT_RECORDED_FIX_FIELDS); return; }
@@ -71,7 +74,7 @@ export function BillingRefundForm({ account, entry, recipient, methods, onDone, 
       </p>
       {message && <p className="alv-dx__message" role="alert">{message}</p>}
       <label htmlFor={`${id}-amount`}>Amount to refund (US dollars)
-        <input id={`${id}-amount`} type="text" inputMode="decimal" value={amount} aria-invalid={fields.amount ? true : undefined} aria-describedby={fields.amount ? `${id}-amount-e` : undefined} onChange={(e) => { setAmount(e.target.value); setFields(clearFieldError("amount")); }} />
+        <input id={`${id}-amount`} className="alv-money" type="text" inputMode="decimal" value={amount} aria-invalid={fields.amount ? true : undefined} aria-describedby={fields.amount ? `${id}-amount-e` : undefined} onChange={(e) => { setAmount(e.target.value); setFields(clearFieldError("amount")); }} />
       </label>
       {fields.amount && <p id={`${id}-amount-e`} className="alv-bill__error">{fields.amount}</p>}
       <label htmlFor={`${id}-method`}>How the money is returned

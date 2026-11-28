@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from "react";
+import { MONEY_FORMAT_MESSAGE, parseMoney } from "./moneyInput";
 import { newKey } from "../../services/clinicalApi";
 import { formatMoney, recordAdjustment } from "../../services/billingApi";
 import type { BillingAccount } from "../../services/billingApi";
@@ -25,8 +26,10 @@ export function BillingAdjustmentForm({ account, onDone, onConflict }: Props) {
 
   async function submit() {
     const gaps: Record<string, string> = {};
-    const value = amount.trim() === "" ? null : Number(amount);
-    if (value === null || Number.isNaN(value)) gaps.amount = "Enter the adjustment amount (negative to reduce what is owed).";
+    const parsed = parseMoney(amount, { allowNegative: true });                                                    // ALV-N027 (U-014): refuse on save
+    const value = parsed === "invalid" ? null : parsed;
+    if (parsed === "invalid") gaps.amount = MONEY_FORMAT_MESSAGE;
+    else if (value === null) gaps.amount = "Enter the adjustment amount (negative to reduce what is owed).";
     if (reason.trim() === "") gaps.reason = "An adjustment needs a reason, so the history explains it.";
     if (Object.keys(gaps).length > 0) { setFields(gaps); setMessage(NOT_RECORDED_FIX_FIELDS); return; }
 
@@ -55,7 +58,7 @@ export function BillingAdjustmentForm({ account, onDone, onConflict }: Props) {
       <p className="alv-clinical__meta">Corrects the balance owed ({formatMoney(account.balanceOwed)}). Earlier entries are never changed; this adds a new one that says why.</p>
       {message && <p className="alv-dx__message" role="alert">{message}</p>}
       <label htmlFor={`${id}-amount`}>Amount (US dollars, negative to reduce)
-        <input id={`${id}-amount`} type="text" inputMode="decimal" value={amount} aria-invalid={fields.amount ? true : undefined} aria-describedby={fields.amount ? `${id}-amount-e` : undefined} onChange={(e) => { setAmount(e.target.value); setFields(clearFieldError("amount")); }} />
+        <input id={`${id}-amount`} className="alv-money" type="text" inputMode="decimal" value={amount} aria-invalid={fields.amount ? true : undefined} aria-describedby={fields.amount ? `${id}-amount-e` : undefined} onChange={(e) => { setAmount(e.target.value); setFields(clearFieldError("amount")); }} />
       </label>
       {fields.amount && <p id={`${id}-amount-e`} className="alv-bill__error">{fields.amount}</p>}
       <label htmlFor={`${id}-reason`}>Reason

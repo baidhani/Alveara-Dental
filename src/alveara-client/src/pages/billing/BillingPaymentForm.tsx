@@ -1,9 +1,10 @@
 import { useId, useRef, useState } from "react";
+import { MONEY_FORMAT_MESSAGE, parseMoney } from "./moneyInput";
 import { newKey } from "../../services/clinicalApi";
 import { PAYMENT_METHODS, formatMoney, recordPayment } from "../../services/billingApi";
 import type { BillingAccount } from "../../services/billingApi";
 import { AllocationChooser } from "./AllocationChooser";
-import { allocationErrorsByCharge, namedAllocations, openChargesOf } from "./billingLedgerView";
+import { allocationErrorsByCharge, invalidAllocationBoxes, namedAllocations, openChargesOf } from "./billingLedgerView";
 import { NOT_RECORDED_FIX_FIELDS, clearFieldError, describeBillingFailure } from "./billingFailure";
 
 /** ALV-N024 (PD-18): a person who may be recorded as having paid, with how they are related. */
@@ -46,12 +47,17 @@ export function BillingPaymentForm({ account, methods, payers = [], defaultPayer
 
   async function submit() {
     const gaps: Record<string, string> = {};
-    const value = amount.trim() === "" ? null : Number(amount);
-    if (value === null || Number.isNaN(value)) gaps.amount = "Enter the payment amount.";
+    const parsed = parseMoney(amount);                                                    // ALV-N027 (U-014): refuse on save
+    const value = parsed === "invalid" ? null : parsed;
+    if (parsed === "invalid") gaps.amount = MONEY_FORMAT_MESSAGE;
+    else if (value === null) gaps.amount = "Enter the payment amount.";
     if (method === "") gaps.method = "Choose how the payment was received.";
     const named = choose ? namedAllocations(charges, typed) : { allocations: [], order: [] as number[] };
     if (choose && named.allocations.length === 0) gaps.allocations = "Name at least one charge, or choose to apply the payment to the oldest charges first.";
-    if (Object.keys(gaps).length > 0) { setFields(gaps); setMessage(NOT_RECORDED_FIX_FIELDS); return; }
+    const badCharges = choose ? invalidAllocationBoxes(charges, typed) : {};                     // ALV-N027 (U-014): beside each charge, before anything is sent
+    if (Object.keys(gaps).length > 0 || Object.keys(badCharges).length > 0) {
+      setFields(gaps); setChargeErrors(badCharges); setMessage(NOT_RECORDED_FIX_FIELDS); return;
+    }
 
     const signature = JSON.stringify([account.rowVersion, value, method, note.trim(), payer, choose ? named.allocations : null]);
     if (attempt.current?.signature !== signature) attempt.current = { key: newKey(), signature };
@@ -83,7 +89,7 @@ export function BillingPaymentForm({ account, methods, payers = [], defaultPayer
       <p className="alv-clinical__meta">A payment is applied to this account's balance owed ({formatMoney(account.balanceOwed)}) and cannot be more than it.</p>
       {message && <p className="alv-dx__message" role="alert">{message}</p>}
       <label htmlFor={`${id}-amount`}>Amount (US dollars)
-        <input id={`${id}-amount`} type="text" inputMode="decimal" value={amount} aria-invalid={fields.amount ? true : undefined} aria-describedby={fields.amount ? `${id}-amount-e` : undefined} onChange={(e) => { setAmount(e.target.value); setFields(clearFieldError("amount")); }} />
+        <input id={`${id}-amount`} className="alv-money" type="text" inputMode="decimal" value={amount} aria-invalid={fields.amount ? true : undefined} aria-describedby={fields.amount ? `${id}-amount-e` : undefined} onChange={(e) => { setAmount(e.target.value); setFields(clearFieldError("amount")); }} />
       </label>
       {fields.amount && <p id={`${id}-amount-e`} className="alv-bill__error">{fields.amount}</p>}
       <label htmlFor={`${id}-method`}>How it was received
