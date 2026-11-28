@@ -1,0 +1,102 @@
+/*
+  ALV-N027 slice 2 (N27-S2-01, S2-03, S2-04; F-096, F-176, F-194, D-01, F-167, U-044, U-028): themed base styles for the raw form controls, links and the
+  Bootstrap-style button class names (`btn btn-primary`, `btn-outline-secondary`, ...) that about 150 buttons use but no stylesheet defined, so they showed
+  the browser's light-grey default button in both themes.
+
+  Every rule here sits inside :where(), so it has ZERO specificity: any component class (`.alv-button`, `.alv-shell__link-button`, a page's own input
+  style) still wins. Only tokens are used, so both themes follow automatically.
+*/
+
+/* Native widgets (date pickers, scrollbars, the file button) follow the page theme. */
+:root { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+/* ---- Links (U-044): --color-primary is a BUTTON background in the dark theme (about 1.8:1); links use the readable link token. ---- */
+:where(a) { color: var(--color-link); }
+:where(a:hover) { color: var(--color-link-hover); }
+
+/* ---- Text-like controls ---- */
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="button"], [type="submit"], [type="reset"]), select, textarea) {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-2);
+}
+:where(input, textarea)::placeholder { color: var(--color-text-muted); opacity: 1; }
+:where(input, select, textarea):disabled { opacity: 0.6; cursor: not-allowed; }
+:where(input[type="checkbox"], input[type="radio"]) { accent-color: var(--color-info); }
+
+/* ---- File input (U-028): on its own line under its label, with a themed button ---- */
+:where(input[type="file"]) {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+}
+:where(input[type="file"])::file-selector-button {
+  margin-right: var(--space-3);
+  height: var(--density-control-height);
+  padding: 0 var(--density-control-padding-x);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+:where(input[type="file"])::file-selector-button:hover { border-color: var(--color-info); color: var(--color-info); }
+
+/* ---- Buttons with no class of their own: the secondary look ---- */
+:where(button:not([class])) {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-3);
+  cursor: pointer;
+}
+:where(button:not([class])):hover:not(:disabled) { border-color: var(--color-info); color: var(--color-info); }
+
+/* ---- The Bootstrap-style class names, mapped onto the shared Button's look (Button.css) ---- */
+:where(.btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--density-control-height);
+  padding: 0 var(--density-control-padding-x);
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+:where(.btn):disabled { opacity: 0.5; cursor: not-allowed; }
+:where(.btn-sm) { min-height: 32px; padding: 0 var(--space-3); font-size: var(--font-size-xs); }
+
+:where(.btn-primary) { background: var(--color-primary); color: var(--color-primary-contrast); }
+:where(.btn-primary):hover:not(:disabled) { background: var(--color-primary-hover); }
+
+:where(.btn-outline-secondary, .btn-outline-primary) {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+:where(.btn-outline-primary) { color: var(--color-link); }
+:where(.btn-outline-secondary, .btn-outline-primary):hover:not(:disabled),
+:where(.btn-outline-secondary, .btn-outline-primary):focus-visible:not(:disabled) { border-color: var(--color-info); color: var(--color-info); }
+
+:where(.btn-outline-danger) { background: var(--color-danger-bg); color: var(--color-danger); border-color: var(--color-danger); }
+:where(.btn-outline-danger):hover:not(:disabled) { background: var(--color-danger); color: var(--color-text-inverse); }
+
+:where(.btn-link) { background: transparent; border-color: transparent; color: var(--color-link); text-decoration: underline; padding-inline: var(--space-1); }
+
+/* Buttons that sit next to each other never touch (F-139, F-167). */
+:where(.btn + .btn, .alv-button + .alv-button, [role="tablist"] > button + button) { margin-left: var(--space-2); }

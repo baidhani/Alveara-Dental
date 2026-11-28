@@ -1,4 +1,6 @@
 @import "./tokens.css";
+@import "./controls.css";
+@import "./tabs.css";
 
 * {
   box-sizing: border-box;
@@ -51,9 +53,7 @@ textarea {
   font-size: inherit;
 }
 
-a {
-  color: var(--color-primary);
-}
+/* ALV-N027 (U-044): links use the link token; see controls.css. */
 
 .visually-hidden {
   position: absolute;

@@ -50,7 +50,7 @@ export function ConfigurationHubPage() {
         title="Practice configuration"
         description="Set up the practice, its staff and providers, operatories, appointment types, and working hours. Changes are audited; nothing is ever deleted, only inactivated."
       />
-      <div role="tablist" aria-label="Configuration sections" className="alv-config-tabs">
+      <div role="tablist" aria-label="Configuration sections" className="alv-config-tabs alv-tabs">
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -59,7 +59,7 @@ export function ConfigurationHubPage() {
             id={`config-tab-${tab.id}`}
             aria-selected={active === tab.id}
             aria-controls="config-tabpanel"
-            className={`alv-config-tabs__tab${active === tab.id ? " alv-config-tabs__tab--active" : ""}`}
+            className={`alv-tab alv-config-tabs__tab${active === tab.id ? " alv-config-tabs__tab--active" : ""}`}
             onClick={() => selectTab(tab.id)}
           >
             {tab.label}

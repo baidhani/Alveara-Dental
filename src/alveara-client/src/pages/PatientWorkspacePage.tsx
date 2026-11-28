@@ -93,13 +93,13 @@ export function PatientWorkspacePage() {
         ) : undefined}
       />
       <MergeHistoryBanner patientId={patient.id} />
-      <nav className="alv-workspace__tabs" aria-label="Patient workspace sections">
+      <nav className="alv-workspace__tabs alv-tabs" aria-label="Patient workspace sections">
         {tabs.map((tab) => (
           <NavLink
             key={tab.id}
             to={tab.path ? `/patients/${patient.id}/${tab.path}` : `/patients/${patient.id}`}
             end={tab.path === ""}
-            className={({ isActive }) => `alv-workspace__tab${isActive ? " alv-workspace__tab--active" : ""}`}
+            className={({ isActive }) => `alv-tab alv-workspace__tab${isActive ? " alv-workspace__tab--active" : ""}`}
           >
             {tab.label}
           </NavLink>

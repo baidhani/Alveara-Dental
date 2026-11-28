@@ -1,0 +1,59 @@
+/*
+  ALV-N027 slice 2 (N27-S2-10, D-02; also F-139): the one tab pattern. Used by the patient workspace, Practice Configuration, Notifications and Messages,
+  and by section 5's grouped workspace in slice 3. The state comes from the element itself - aria-selected="true" (a tab button) or aria-current="page"
+  (a router link) - so a tab can never look selected while announcing otherwise.
+  Every tab looks like a tab: a bordered, raised shape; the selected one joins the panel below and carries an accent bar. Tokens only (both themes).
+*/
+.alv-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: var(--space-4) 0;
+  padding: 0;
+  border-bottom: 1px solid var(--color-border-strong);
+}
+
+.alv-tabs > .alv-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--density-control-height);
+  margin: 0 0 -1px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-bottom-color: var(--color-border-strong);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--color-surface-raised);
+  color: var(--color-text-muted);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.alv-tabs > .alv-tab:hover {
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+
+.alv-tabs > .alv-tab[aria-selected="true"],
+.alv-tabs > .alv-tab[aria-current="page"] {
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+  border-color: var(--color-border-strong);
+  border-bottom-color: var(--color-surface);
+}
+
+.alv-tabs > .alv-tab[aria-selected="true"]::before,
+.alv-tabs > .alv-tab[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset: -1px -1px auto -1px;
+  height: 3px;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--color-info);
+}
+
+/* Tabs sit next to each other with their own gap; the generic "buttons never touch" margin does not apply here. */
+.alv-tabs > .alv-tab + .alv-tab { margin-left: 0; }

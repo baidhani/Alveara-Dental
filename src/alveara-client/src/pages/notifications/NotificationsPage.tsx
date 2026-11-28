@@ -57,9 +57,9 @@ export function NotificationsPage() {
         description="Notices for you. An unread notice has to be read before it can be hidden; nothing is ever deleted."
         actions={<ButtonLink to="/messages">Messages</ButtonLink>}
       />
-      <div role="tablist" aria-label="Notification view">
+      <div role="tablist" aria-label="Notification view" className="alv-tabs">
         {(["unread", "history"] as View[]).map((v) => (
-          <button key={v} role="tab" type="button" aria-selected={view === v} onClick={() => setView(v)}>{v === "unread" ? "Unread" : "History"}</button>
+          <button key={v} role="tab" type="button" className="alv-tab" aria-selected={view === v} onClick={() => setView(v)}>{v === "unread" ? "Unread" : "History"}</button>
         ))}
       </div>
       {message && <p role="status">{message}</p>}

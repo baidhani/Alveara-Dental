@@ -38,9 +38,9 @@ export function MessagesPage() {
         actions={hasPermission("SendMessages") ? <Button variant="primary" onClick={() => setComposing(!composing)}>{composing ? "Cancel" : "New message"}</Button> : undefined}
       />
       {composing && <ComposeMessage onSent={(m) => { setComposing(false); navigate(`/messages/${m.id}`); }} />}
-      <div role="tablist" aria-label="Message box">
+      <div role="tablist" aria-label="Message box" className="alv-tabs">
         {(["inbox", "sent"] as const).map((b) => (
-          <button key={b} role="tab" type="button" aria-selected={box === b} onClick={() => setBox(b)}>{b === "inbox" ? "Inbox" : "Sent"}</button>
+          <button key={b} role="tab" type="button" className="alv-tab" aria-selected={box === b} onClick={() => setBox(b)}>{b === "inbox" ? "Inbox" : "Sent"}</button>
         ))}
       </div>
       {state.kind === "loading" && <LoadingState label="Loading messages…" />}
