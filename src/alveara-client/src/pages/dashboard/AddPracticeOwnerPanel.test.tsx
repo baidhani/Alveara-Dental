@@ -109,11 +109,11 @@ describe("the Add Practice Owner panel", () => {
     renderNotice();
     fireEvent.click(await screen.findByRole("button", { name: "Add Practice Owner" }));
     const dialog = await screen.findByRole("dialog", { name: "Add Practice Owner" });
-    fireEvent.submit(within(dialog).getByRole("button", { name: "Add Practice Owner" }).closest("form")!);
+    fireEvent.submit(dialog.querySelector("form")!);   // A4 F1: the submit button sits in the panel footer (form attribute), outside the <form>
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("Enter the display name and the username.");
     expect(calls.some((c) => c.url.includes("/api/config/staff-members"))).toBe(false);
 
-    fireEvent.keyDown(document, { key: "Escape" });
+    fireEvent.keyDown(dialog, { key: "Escape" });   // A4 F1: focus is always inside the modal panel, which handles Escape
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     fireEvent.click(screen.getByRole("button", { name: "Add Practice Owner" }));
     fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Cancel" }));

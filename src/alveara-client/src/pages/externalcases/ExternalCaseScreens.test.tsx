@@ -371,9 +371,22 @@ describe("ALV-009-C02 outside parties", () => {
     expect((await axe(view.container)).violations).toEqual([]);
   });
 
+  // ALV-N027 S3-11 (A4 F1, rows 62a/62b): Add and Edit open a side panel first; the checks, payloads and messages are unchanged.
+  const openAdd = async () => userEvent.click(await screen.findByRole("button", { name: "Add outside party" }));
+
+  it("shows no form until Add outside party is chosen", async () => {
+    page();
+    await screen.findByText("Dr. Rivera Endodontics");
+    expect(screen.queryByRole("form", { name: "Add an outside party" })).not.toBeInTheDocument();
+    await openAdd();
+    expect(screen.getByRole("dialog", { name: "Add outside party" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Kind")).toHaveFocus();                                              // D-4: the first field
+  });
+
   it("adds a party once the name is checked and sends the kind, name and contact", async () => {
     page();
-    await userEvent.click(await screen.findByRole("button", { name: "Add the party" }));
+    await openAdd();
+    await userEvent.click(screen.getByRole("button", { name: "Add the party" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Write the name");
     expect(sent("POST", /external-parties$/)).toHaveLength(0);
     await userEvent.type(screen.getByLabelText(/^Name/), "Northside Oral Surgery");
@@ -381,25 +394,32 @@ describe("ALV-009-C02 outside parties", () => {
     await userEvent.type(screen.getByLabelText(/^Contact details/), "555-020-0200");
     await userEvent.click(screen.getByRole("button", { name: "Add the party" }));
     expect(await screen.findByText("Added: Northside Oral Surgery.")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Add outside party" })).not.toBeInTheDocument();       // D-8: closed after the save
+    expect(screen.getByRole("button", { name: "Add outside party" })).toHaveFocus();                    // D-4: focus back on the opener
+    expect(sent("POST", /external-parties$/)).toHaveLength(1);
     expect(sent("POST", /external-parties$/)[0].body).toEqual({ kind: "ReferralProvider", name: "Northside Oral Surgery", contactDetails: "555-020-0200" });
   });
 
   it("explains a name that is already taken", async () => {
     reply = (c) => (c.method === "POST" && c.url === "/api/external-parties" ? err(409, "party_exists") : null);
     page();
-    await userEvent.type(await screen.findByLabelText(/^Name/), "Dr. Rivera Endodontics");
+    await openAdd();
+    await userEvent.type(screen.getByLabelText(/^Name/), "Dr. Rivera Endodontics");
     await userEvent.click(screen.getByRole("button", { name: "Add the party" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("A party with that name already exists.");
+    expect(screen.getByRole("dialog", { name: "Add outside party" })).toBeInTheDocument();             // the refusal stays in the panel
+    expect(screen.getByLabelText(/^Name/)).toHaveValue("Dr. Rivera Endodontics");                      // with the input kept
   });
 
   it("edits a party with its version and makes one inactive or active again", async () => {
     page();
     await userEvent.click(await screen.findByRole("button", { name: "Edit Dr. Rivera Endodontics" }));
-    const name = screen.getByLabelText("Name of Dr. Rivera Endodontics");
+    const name = within(screen.getByRole("dialog", { name: "Edit Dr. Rivera Endodontics" })).getByLabelText(/^Name/);
     await userEvent.clear(name);
     await userEvent.type(name, "Dr. Rivera Endodontics PC");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByText("Saved: Dr. Rivera Endodontics PC.")).toBeInTheDocument();
+    expect(screen.getByText("Just saved")).toBeInTheDocument();                                          // D-10: a text label, not colour alone
     expect(sent("PUT", /external-parties\/pa1$/)[0].body).toMatchObject({ name: "Dr. Rivera Endodontics PC", rowVersion: "P1" });
     await userEvent.click(screen.getByRole("button", { name: "Make inactive: Smile Dental Lab" }));
     expect(await screen.findByText("Smile Dental Lab is now inactive.")).toBeInTheDocument();
@@ -415,6 +435,21 @@ describe("ALV-009-C02 outside parties", () => {
     reply = () => null;
     await userEvent.click(screen.getByRole("button", { name: "Reload the list" }));
     expect(await screen.findByText("Reloaded the list.")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("asks before discarding a typed name, and Escape closes a clean panel", async () => {
+    page();
+    await openAdd();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await openAdd();
+    await userEvent.type(screen.getByLabelText(/^Name/), "Half typed");
+    await userEvent.keyboard("{Escape}");
+    const question = await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" });
+    await userEvent.click(within(question).getByRole("button", { name: "Discard changes" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(sent("POST", /external-parties$/)).toHaveLength(0);
   });
 
   it("says it could not load", async () => {

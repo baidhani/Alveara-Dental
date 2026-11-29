@@ -1,0 +1,240 @@
+import { useState } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { SidePanel } from "./SidePanel";
+import { ModalDialog } from "./ModalDialog";
+import { ConfirmDialog } from "./ConfirmDialog";
+import { SurfaceFooter } from "./SurfaceFooter";
+import { requestOpen, requestReplace, resetSurfacesForTests } from "./useSurface";
+import { closeDirty, expectClosedAndFocusReturned, expectSemanticSurfaces, openSurface } from "../../test/surfaceHarness";
+
+afterEach(() => resetSurfacesForTests());
+
+/** A page with one opener and a panel holding a small form; `modal` passes through. */
+function Harness({ modal = true, onSave = vi.fn() }: { modal?: boolean; onSave?: (v: string) => Promise<void> | void }) {
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState("");
+  const [busy, setBusy] = useState(false);
+  const close = () => { setOpen(false); setValue(""); };
+  return (
+    <div>
+      <h1 id="list-heading" tabIndex={-1}>List</h1>
+      <button type="button" onClick={() => requestOpen(() => setOpen(true))}>Add thing</button>
+      <button type="button">Outside</button>
+      <SidePanel open={open} modal={modal} title="Add thing" description="A thing for the list." dirty={value !== ""} busy={busy} onClose={close}
+        footer={<SurfaceFooter primaryLabel="Save thing" onCancel={close} form="f" busy={busy} />}>
+        <form id="f" onSubmit={async (e) => { e.preventDefault(); setBusy(true); await onSave(value); setBusy(false); close(); }}>
+          <label>Name <input value={value} onChange={(e) => setValue(e.target.value)} /></label>
+        </form>
+      </SidePanel>
+    </div>
+  );
+}
+
+describe("ALV-N027 S3-11 SidePanel (modal, the default)", () => {
+  it("is closed until asked, then opens with an accessible title and description, focus on the first field, and the page inert", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    const panel = await openSurface(user, "Add thing", "Add thing");
+    expect(panel).toHaveAttribute("aria-modal", "true");
+    expect(panel).toHaveAccessibleDescription("A thing for the list.");
+    expect(screen.getByLabelText("Name")).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Outside", hidden: true }).closest("[inert]")).not.toBeNull();
+    expect(document.body.style.overflow).toBe("hidden");
+  });
+
+  it("keeps Tab and Shift+Tab inside the panel", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    const panel = await openSurface(user, "Add thing", "Add thing");
+    for (let i = 0; i < 6; i++) { await user.tab(); expect(panel.contains(document.activeElement)).toBe(true); }
+    for (let i = 0; i < 6; i++) { await user.tab({ shift: true }); expect(panel.contains(document.activeElement)).toBe(true); }
+  });
+
+  it("closes at once on Escape or Cancel when clean, returns focus to the opener and lifts the isolation", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    const opener = screen.getByRole("button", { name: "Add thing" });
+    await openSurface(user, opener, "Add thing");
+    await user.keyboard("{Escape}");
+    expectClosedAndFocusReturned("Add thing", opener);
+    expect(document.querySelector("[inert]")).toBeNull();
+    await openSurface(user, opener, "Add thing");
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expectClosedAndFocusReturned("Add thing", opener);
+  });
+
+  it("asks before closing when dirty: the same surface becomes the question; Keep editing restores the form and the field focus", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    await openSurface(user, "Add thing", "Add thing");
+    await user.type(screen.getByLabelText("Name"), "Crown");
+    const question = await closeDirty(user);
+    expectSemanticSurfaces(1);                                                   // CR-2: one semantic surface, nothing nested
+    expect(question).toHaveAccessibleDescription('The changes you made in "Add thing" will be lost.');
+    await user.click(within(question).getByRole("button", { name: "Keep editing" }));
+    const panel = screen.getByRole("dialog", { name: "Add thing" });
+    expectSemanticSurfaces(1);
+    await vi.waitFor(() => expect(screen.getByLabelText("Name")).toHaveFocus());
+    expect(screen.getByLabelText("Name")).toHaveValue("Crown");                 // the input survived the question
+    expect(panel).toBeInTheDocument();
+  });
+
+  it("Discard changes closes and returns focus; a backdrop click on a dirty panel asks too", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    const opener = screen.getByRole("button", { name: "Add thing" });
+    await openSurface(user, opener, "Add thing");
+    await user.type(screen.getByLabelText("Name"), "Crown");
+    await user.click(document.querySelector(".alv-surface__backdrop") as HTMLElement);
+    const question = await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" });
+    await user.click(within(question).getByRole("button", { name: "Discard changes" }));
+    expectClosedAndFocusReturned("Add thing", opener);
+  });
+
+  it("blocks closing and a second submit while the save is pending", async () => {
+    const user = userEvent.setup();
+    let finish: () => void = () => {};
+    const onSave = vi.fn(() => new Promise<void>((r) => { finish = r; }));
+    render(<Harness onSave={onSave} />);
+    await openSurface(user, "Add thing", "Add thing");
+    await user.type(screen.getByLabelText("Name"), "Crown");
+    await user.click(screen.getByRole("button", { name: "Save thing" }));
+    expect(screen.getByRole("button", { name: "Save thing" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Save thing" }));
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("dialog", { name: "Add thing" })).toBeInTheDocument();
+    expect(onSave).toHaveBeenCalledTimes(1);
+    await act(async () => finish());
+    expect(screen.queryByRole("dialog", { name: "Add thing" })).not.toBeInTheDocument();
+  });
+
+  it("returns focus to the fallback element when the opener has gone", async () => {
+    const user = userEvent.setup();
+    function Gone() {
+      const [open, setOpen] = useState(false);
+      return (<div><h2 id="fallback" tabIndex={-1}>Heading</h2>{!open && <button onClick={() => setOpen(true)}>Open</button>}
+        <SidePanel open={open} title="P" onClose={() => setOpen(false)} returnFocusTo="fallback"><p>Body</p></SidePanel></div>);
+    }
+    render(<Gone />);
+    await user.click(screen.getByRole("button", { name: "Open" }));
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("heading", { name: "Heading" })).toHaveFocus();
+  });
+});
+
+describe("ALV-N027 S3-11 SidePanel modal={false} (Calendar and Visit Board only, OQ-1)", () => {
+  it("sets no aria-modal, no inert and no focus trap, but still moves focus in, closes on Escape and returns focus", async () => {
+    const user = userEvent.setup();
+    render(<Harness modal={false} />);
+    const opener = screen.getByRole("button", { name: "Add thing" });
+    const panel = await openSurface(user, opener, "Add thing");
+    expect(panel).not.toHaveAttribute("aria-modal");
+    expect(document.querySelector("[inert]")).toBeNull();
+    expect(document.querySelector(".alv-surface__backdrop")).toBeNull();
+    screen.getByRole("button", { name: "Outside" }).focus();                  // the page stays usable
+    expect(screen.getByRole("button", { name: "Outside" })).toHaveFocus();
+    screen.getByLabelText("Name").focus();
+    await user.keyboard("{Escape}");
+    expectClosedAndFocusReturned("Add thing", opener);
+  });
+
+  it("is isolated only while the discard question shows", async () => {
+    const user = userEvent.setup();
+    render(<Harness modal={false} />);
+    await openSurface(user, "Add thing", "Add thing");
+    await user.type(screen.getByLabelText("Name"), "Crown");
+    const question = await closeDirty(user);
+    expect(question).toHaveAttribute("aria-modal", "true");
+    expect(document.querySelector("[inert]")).not.toBeNull();
+    await user.click(within(question).getByRole("button", { name: "Keep editing" }));
+    expect(screen.getByRole("dialog", { name: "Add thing" })).not.toHaveAttribute("aria-modal");
+    expect(document.querySelector("[inert]")).toBeNull();
+  });
+
+  it("replaces its context at once when clean, and asks first when dirty (Keep editing keeps it, Discard replaces it)", async () => {
+    const user = userEvent.setup();
+    function Grid() {
+      const [item, setItem] = useState("A");
+      const [note, setNote] = useState("");
+      const pick = (next: string) => requestReplace(() => { setItem(next); setNote(""); });
+      return (<div>
+        <button onClick={() => pick("A")}>Item A</button><button onClick={() => pick("B")}>Item B</button>
+        <SidePanel open modal={false} title={`Item ${item}`} dirty={note !== ""} onClose={() => {}}>
+          <label>Note <input value={note} onChange={(e) => setNote(e.target.value)} /></label>
+        </SidePanel></div>);
+    }
+    render(<Grid />);
+    await user.click(screen.getByRole("button", { name: "Item B" }));
+    expect(screen.getByRole("dialog", { name: "Item B" })).toBeInTheDocument();   // clean: replaced at once
+    await user.type(screen.getByLabelText("Note"), "x");
+    await user.click(screen.getByRole("button", { name: "Item A" }));
+    let question = await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" });
+    await user.click(within(question).getByRole("button", { name: "Keep editing" }));
+    expect(screen.getByRole("dialog", { name: "Item B" })).toBeInTheDocument();   // kept
+    expect(screen.getByLabelText("Note")).toHaveValue("x");
+    await user.click(screen.getByRole("button", { name: "Item A" }));
+    question = await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" });
+    await user.click(within(question).getByRole("button", { name: "Discard changes" }));
+    expect(screen.getByRole("dialog", { name: "Item A" })).toBeInTheDocument();   // replaced
+    expect(screen.getByLabelText("Note")).toHaveValue("");
+  });
+});
+
+describe("ALV-N027 S3-11 one surface at a time", () => {
+  it("opening another surface closes a clean one, and asks first when the open one is dirty", async () => {
+    const user = userEvent.setup();
+    function Two() {
+      const [which, setWhich] = useState<"none" | "one" | "two">("none");
+      const [v, setV] = useState("");
+      const close = () => { setWhich("none"); setV(""); };
+      return (<div>
+        <button onClick={() => requestOpen(() => setWhich("one"))}>Open one</button>
+        <button onClick={() => requestOpen(() => setWhich("two"))}>Open two</button>
+        <SidePanel open={which === "one"} modal={false} title="One" dirty={v !== ""} onClose={close}><label>V <input value={v} onChange={(e) => setV(e.target.value)} /></label></SidePanel>
+        <SidePanel open={which === "two"} modal={false} title="Two" onClose={close}><p>two</p></SidePanel></div>);
+    }
+    render(<Two />);
+    await user.click(screen.getByRole("button", { name: "Open one" }));
+    await user.click(screen.getByRole("button", { name: "Open two" }));
+    expect(screen.queryByRole("dialog", { name: "One" })).not.toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Two" })).toBeInTheDocument();
+    expectSemanticSurfaces(1);
+    await user.click(screen.getByRole("button", { name: "Open one" }));
+    await user.type(screen.getByLabelText("V"), "x");
+    await user.click(screen.getByRole("button", { name: "Open two" }));
+    const question = await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" });
+    expectSemanticSurfaces(1);
+    await user.click(within(question).getByRole("button", { name: "Discard changes" }));
+    expect(screen.getByRole("dialog", { name: "Two" })).toBeInTheDocument();
+    expectSemanticSurfaces(1);
+  });
+});
+
+describe("ALV-N027 S3-11 ModalDialog and ConfirmDialog", () => {
+  it("ConfirmDialog is a modal alertdialog named by its question, Cancel focused first, Escape answers no", async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn();
+    render(<div><button>Behind</button><ConfirmDialog title="Remove it?" message="This cannot be undone." confirmLabel="Remove" cancelLabel="Keep it" onAnswer={onAnswer} /></div>);
+    const dialog = screen.getByRole("alertdialog", { name: "Remove it?" });
+    expect(dialog).toHaveAttribute("aria-modal", "true");
+    expect(dialog).toHaveAccessibleDescription("This cannot be undone.");
+    expect(within(dialog).getByRole("button", { name: "Keep it" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Behind", hidden: true }).closest("[inert]")).not.toBeNull();
+    await user.keyboard("{Escape}");
+    expect(onAnswer).toHaveBeenCalledWith(false);
+    await user.click(within(dialog).getByRole("button", { name: "Remove" }));
+    expect(onAnswer).toHaveBeenLastCalledWith(true);
+  });
+
+  it("a non-dismissible dialog ignores Escape until its own content ends it", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(<ModalDialog open title="Shown once" dismissible={false} onClose={onClose}><button>Done</button></ModalDialog>);
+    await user.keyboard("{Escape}");
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog", { name: "Shown once" })).toBeInTheDocument();
+  });
+});

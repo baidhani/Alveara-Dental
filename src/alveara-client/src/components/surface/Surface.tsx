@@ -1,0 +1,162 @@
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode, RefObject } from "react";
+import { createPortal } from "react-dom";
+import { Button } from "../Button";
+import { useUnsavedChangesWarning } from "../../hooks/useUnsavedChangesWarning";
+import { containTab, initialFocusTarget, restoreFocus } from "./focusTrap";
+import { registerSurface } from "./useSurface";
+import "./Surface.css";
+
+export interface SurfaceProps {
+  open: boolean;
+  title: string;
+  description?: string;
+  /** The form reports unsaved input; a close attempt then shows the discard step (D-3). */
+  dirty?: boolean;
+  /** A save is pending: close, Escape and the backdrop are blocked (D-12). */
+  busy?: boolean;
+  /** Called only once the close is allowed: clean, or the user chose Discard changes. */
+  onClose: () => void;
+  footer?: ReactNode;
+  children?: ReactNode;
+  /** False only when the surface must stay open until its own content ends it (for example a one-time password shown once). Default true. */
+  dismissible?: boolean;
+  /** Element that gets the first focus instead of the D-4 default (ConfirmDialog: its Cancel button). */
+  initialFocus?: RefObject<HTMLElement | null>;
+  /** Element id focused on close when the opener is no longer on the page (D-4), for example the list heading. */
+  returnFocusTo?: string;
+}
+
+interface InternalProps extends SurfaceProps {
+  kind: "panel" | "dialog";
+  modal: boolean;
+  role: "dialog" | "alertdialog";
+  width?: "normal" | "wide";
+}
+
+const DISCARD_TITLE = "Discard unsaved changes?";
+
+/**
+ * ALV-N027 S3-11 (Amendment A4 R03 §2): the one implementation behind SidePanel and ModalDialog. It renders into a portal on document.body, so a surface
+ * never clips inside a scrolling list. One semantic surface at a time: the discard question is a STATE of this surface (its title, description and role
+ * change), never a dialog nested inside it (CR-2).
+ */
+export function Surface(props: InternalProps) {
+  const { open, title, description, dirty = false, busy = false, onClose, footer, children, dismissible = true, initialFocus, returnFocusTo, kind, modal, role, width = "normal" } = props;
+  const titleId = useId();
+  const descId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const keepRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const resumeFocusRef = useRef<HTMLElement | null>(null);
+  const [discardThen, setDiscardThen] = useState<(() => void) | null>(null);
+  const discarding = discardThen !== null;
+  const isolated = open && (modal || discarding);
+
+  // Latest values for the handlers registered once per open.
+  const live = useRef({ dirty, busy, onClose, dismissible });
+  live.current = { dirty, busy, onClose, dismissible };
+
+  useUnsavedChangesWarning(open && dirty);
+
+  const confirmDiscard = useCallback((then: () => void) => {
+    if (!live.current.dirty) { then(); return; }
+    resumeFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setDiscardThen(() => then);
+  }, []);
+
+  const requestClose = useCallback(() => {
+    const { busy: b, dismissible: d } = live.current;
+    if (b || !d) return;
+    confirmDiscard(() => live.current.onClose());
+  }, [confirmDiscard]);
+
+  // Background isolation (D-6): everything else on the page is inert and does not scroll, for modal surfaces and during the discard step.
+  // Declared BEFORE the focus effect: React runs layout cleanups in declaration order, so the page is no longer inert when focus goes back to the opener
+  // (a browser cannot focus an element inside an inert subtree).
+  useLayoutEffect(() => {
+    if (!isolated) return;
+    const host = rootRef.current?.closest("[data-surface-host]");
+    const others = Array.from(document.body.children).filter((el) => el !== host && !el.hasAttribute("inert")) as HTMLElement[];
+    others.forEach((el) => el.setAttribute("inert", ""));
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { others.forEach((el) => el.removeAttribute("inert")); document.body.style.overflow = overflow; };
+  }, [isolated]);
+
+  // Remember the opener, move focus in (D-4), and give it back on close.
+  useLayoutEffect(() => {
+    if (!open) return;
+    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const root = rootRef.current;
+    if (root) (initialFocus?.current ?? initialFocusTarget(root, titleRef.current))?.focus();
+    const opener = openerRef.current;
+    return () => restoreFocus(opener, returnFocusTo);
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- runs once per opening; the focus targets are read at that moment
+
+  // One surface at a time (D-5): register while open.
+  useEffect(() => {
+    if (!open) return;
+    return registerSurface({ id: titleId, confirmDiscard, close: () => live.current.onClose() });
+  }, [open, titleId, confirmDiscard]);
+
+  // Entering the discard step focuses Keep editing; leaving it restores the field that had focus.
+  const wasDiscarding = useRef(false);
+  useEffect(() => {
+    if (discarding) { keepRef.current?.focus(); wasDiscarding.current = true; return; }
+    if (!wasDiscarding.current) return;
+    wasDiscarding.current = false;                    // Keep editing: the form is visible again, so its field can take focus back
+    const root = rootRef.current;
+    const back = resumeFocusRef.current;
+    if (back && back.isConnected && root?.contains(back)) back.focus();
+    else if (root) initialFocusTarget(root, titleRef.current)?.focus();
+  }, [discarding]);
+  useEffect(() => { if (!open) setDiscardThen(null); }, [open]);
+
+  // Escape reaches an isolated surface even if focus has slipped outside it (inside it, the surface's own handler answers first).
+  useEffect(() => {
+    if (!isolated) return;
+    const onDocKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || rootRef.current?.contains(e.target as Node)) return;
+      if (discardThen !== null) setDiscardThen(null); else requestClose();
+    };
+    document.addEventListener("keydown", onDocKey);
+    return () => document.removeEventListener("keydown", onDocKey);
+  }, [isolated, discardThen, requestClose]);
+
+  if (!open) return null;
+
+  const keepEditing = () => setDiscardThen(null);
+  const discard = () => { const then = discardThen; setDiscardThen(null); then?.(); };
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape") { e.stopPropagation(); if (discarding) keepEditing(); else requestClose(); return; }
+    if ((modal || discarding) && rootRef.current) containTab(e, rootRef.current);
+  };
+
+  const classes = ["alv-surface", `alv-surface--${kind}`, width === "wide" ? "alv-surface--wide" : null, discarding ? "alv-surface--discarding" : null].filter(Boolean).join(" ");
+  const shownTitle = discarding ? DISCARD_TITLE : title;
+  const shownDescription = discarding ? `The changes you made in "${title}" will be lost.` : description;
+
+  return createPortal(
+    <div data-surface-host="">
+      {isolated && <div className="alv-surface__backdrop" aria-hidden="true" onClick={discarding ? undefined : requestClose} />}
+      <div ref={rootRef} className={classes} role={discarding ? "alertdialog" : role} aria-modal={isolated ? true : undefined}
+        aria-labelledby={titleId} aria-describedby={shownDescription ? descId : undefined} onKeyDown={onKeyDown}>
+        <header className="alv-surface__header">
+          <h2 id={titleId} ref={titleRef} tabIndex={-1} className="alv-surface__title">{shownTitle}</h2>
+          {shownDescription && <p id={descId} className="alv-surface__description">{shownDescription}</p>}
+        </header>
+        <div className="alv-surface__body" hidden={discarding}>{children}</div>
+        {discarding ? (
+          <div className="alv-surface__footer">
+            <Button ref={keepRef} type="button" onClick={keepEditing}>Keep editing</Button>
+            <Button type="button" variant="danger" onClick={discard}>Discard changes</Button>
+          </div>
+        ) : footer ? <div className="alv-surface__footer">{footer}</div> : null}
+      </div>
+    </div>,
+    document.body,
+  );
+}

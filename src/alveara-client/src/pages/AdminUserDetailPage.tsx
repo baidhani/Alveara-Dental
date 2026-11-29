@@ -25,7 +25,8 @@ import { getPracticeOwner } from "../services/accountsApi";
 import { OWNER_PROTECTED, SELF_DISABLE } from "./configuration/PeopleTabs";
 import "./AdminUsersPage.css";
 import { showInstant } from "../time/practiceTime";
-import { ConfirmInline } from "../components/ConfirmInline";
+import { ConfirmDialog } from "../components/surface/ConfirmDialog";
+import { ModalDialog } from "../components/surface/ModalDialog";
 import { TemporaryPasswordPanel } from "./configuration/StaffMemberDialogs";
 import type { IssuedLogin } from "./configuration/StaffMemberDialogs";
 
@@ -273,12 +274,16 @@ export function AdminUserDetailPage() {
             )}
           </div>
 
-          {confirmReissue && (
-            <ConfirmInline title="Reissue the temporary password?" busy={reissuing}
+          {/* ALV-N027 S3-11 (Amendment A4 R03, F1, row 70b): one modal dialog - the question, then (D-5, a step of the same dialog) the password shown once */}
+          {issued ? (
+            <ModalDialog open title="Temporary password reissued" dismissible={false} onClose={() => setIssued(null)}>
+              <TemporaryPasswordPanel issued={issued} onDismiss={() => setIssued(null)} />
+            </ModalDialog>
+          ) : confirmReissue && (
+            <ConfirmDialog title="Reissue the temporary password?" busy={reissuing}
               message="The current temporary password stops working at once, the person is signed out everywhere, and any reset code stops working. The new password is shown once."
               confirmLabel="Reissue" cancelLabel="Cancel" onAnswer={(yes) => void handleReissue(yes)} />
           )}
-          {issued && <TemporaryPasswordPanel issued={issued} onDismiss={() => setIssued(null)} />}
 
           {canManageStatus && (
             <form onSubmit={handleSetTimeout} style={{ marginTop: "1.5rem", maxWidth: 320 }}>

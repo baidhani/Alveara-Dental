@@ -1,0 +1,106 @@
+/* ALV-N027 S3-11 (Amendment A4 R03 §2): the shared side panel and dialog. The panel geometry is lifted from the Calendar drawer (.cal-drawer). */
+
+.alv-surface__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 59;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.alv-surface {
+  position: fixed;
+  z-index: 60;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.18);
+}
+
+.alv-surface--panel {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(28rem, 100%);
+  border-width: 0 0 0 1px;
+}
+
+.alv-surface--panel.alv-surface--wide {
+  width: min(44rem, 100%);
+}
+
+.alv-surface--dialog {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(32rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  border-radius: var(--radius-sm);
+}
+
+.alv-surface__header {
+  padding: var(--space-4) var(--space-4) var(--space-2);
+}
+
+.alv-surface__title {
+  margin: 0;
+  font-size: var(--font-size-lg, 1.25rem);
+}
+
+.alv-surface__title:focus {
+  outline: none;
+}
+
+.alv-surface__title:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.alv-surface__description {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+}
+
+.alv-surface__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: var(--space-2) var(--space-4) var(--space-4);
+}
+
+.alv-surface__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+}
+
+/* D-10: the "Just saved" text label next to a new or changed row (never colour alone). */
+.alv-just-saved {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  background: var(--color-info-bg);
+  color: var(--color-text);
+}
+
+/* D-11: full width and height on a narrow screen; the footer stays at the bottom and the body scrolls. */
+@media (max-width: 40rem) {
+  .alv-surface--panel,
+  .alv-surface--panel.alv-surface--wide {
+    width: 100%;
+    border-width: 0;
+  }
+
+  .alv-surface--dialog {
+    width: calc(100% - 1rem);
+  }
+}

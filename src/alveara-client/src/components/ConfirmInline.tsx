@@ -1,31 +1,6 @@
-import { useEffect, useRef } from "react";
-import { Button } from "./Button";
-
-interface Props {
-  /** The question, also the dialog's accessible name. */
-  title: string;
-  /** What will happen, in one or two plain sentences. */
-  message: string;
-  confirmLabel: string;
-  cancelLabel: string;
-  onAnswer: (confirmed: boolean) => void;
-  busy?: boolean;
-}
-
 /**
- * ALV-N025 (F-042): the app's own confirmation, shown in the page instead of the browser's dialog - the same pattern as the staff-inactivation question
- * (ALV-N020): an alert dialog with the safe answer focused, so Enter or a stray click never confirms by accident; Escape cancels.
+ * ALV-N025 (F-042) introduced ConfirmInline, the app's own confirmation drawn in the page. ALV-N027 S3-11 (Amendment A4 R03 §2.3, F1): it is now the
+ * shared modal ConfirmDialog, with the same props and the same safe default (Cancel focused, Escape cancels). This alias stays until the last caller is
+ * moved to ConfirmDialog by name.
  */
-export function ConfirmInline({ title, message, confirmLabel, cancelLabel, onAnswer, busy }: Props) {
-  const cancelRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => cancelRef.current?.focus(), []);
-  return (
-    <div className="alv-config-panel__form" role="alertdialog" aria-label={title} onKeyDown={(e) => { if (e.key === "Escape") onAnswer(false); }}>
-      <p><strong>{title}</strong> {message}</p>
-      <div className="alv-config-panel__actions">
-        <Button ref={cancelRef} type="button" onClick={() => onAnswer(false)} disabled={busy}>{cancelLabel}</Button>
-        <Button type="button" variant="danger" onClick={() => onAnswer(true)} disabled={busy}>{confirmLabel}</Button>
-      </div>
-    </div>
-  );
-}
+export { ConfirmDialog as ConfirmInline } from "./surface/ConfirmDialog";
