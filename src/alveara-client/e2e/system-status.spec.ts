@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import type { Page, Route } from "@playwright/test";
 import { signedInSession } from "./support/signedInSession";
+import { openShellMenuIfFolded } from "./support/shellMenu";
 
 /** The shell is behind the sign-in gate since ALV-001-C01/ALV-N009: these mocked specs present an authenticated administrator
  *  (same response shape as GET /api/auth/permissions) so they reach the real shell pages again. The authenticated, real-API
@@ -40,7 +41,7 @@ test.describe("System Status page — real browser", () => {
 
     await page.goto("/system-status");
     await expect(page.getByRole("heading", { name: "System Status" })).toBeVisible();
-    await expect(page.getByText("Healthy")).toBeVisible();
+    await expect(page.getByText("Healthy", { exact: true })).toBeVisible();   // exact: a state description can also contain the word
     await expect(page.getByText("1.0.0.0")).toBeVisible();
   });
 
@@ -89,6 +90,7 @@ test.describe("System Status page — real browser", () => {
     );
 
     await page.goto("/");
+    await openShellMenuIfFolded(page);
     await page.getByRole("link", { name: "System status" }).click();
     await expect(page.getByRole("heading", { name: "System Status" })).toBeVisible();
   });

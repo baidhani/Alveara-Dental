@@ -63,16 +63,20 @@ describe("the Forms tab", () => {
     const table = await screen.findByRole("table", { name: /This patient's forms/ });
     expect(within(table).getAllByRole("row")).toHaveLength(2); // header + Ann's draft
     expect(within(table).getByText("Draft - unsigned")).toBeInTheDocument();
-    expect(within(screen.getByRole("navigation", { name: "Patient workspace sections" })).getAllByRole("link").map((l) => l.textContent)).toEqual(
-      ["Details", "Household & guarantor", "History", "Forms"],
+    // ALV-N027 (D-07): grouped tabs. This role sees the Patient group and the Documents & forms group; that group holds only Forms for it
+    // (no ViewDocuments), so there is no sub-tab row, and no clinical, billing or scheduling group appears.
+    expect(within(screen.getByRole("navigation", { name: "Patient workspace sections" })).getAllByRole("tab").map((l) => l.textContent)).toEqual(
+      ["Patient", "Documents & forms"],
     );
+    expect(screen.getByRole("tab", { name: "Documents & forms" })).toHaveAttribute("aria-selected", "true");
   });
 
   it("is hidden, and its route denied, without the permission to view forms", async () => {
     server.permissions = ["ViewPatientRecords"];
     open(`/patients/${A}/forms`);
     await screen.findByLabelText("First name *").catch(() => null);
-    await waitFor(() => expect(screen.queryByRole("link", { name: "Forms" })).not.toBeInTheDocument());
+    await screen.findByRole("tab", { name: "Patient" });                                  // the tab row is there, so the next check means something
+    await waitFor(() => expect(screen.queryByRole("tab", { name: /forms/i })).not.toBeInTheDocument());
     expect(screen.queryByRole("table", { name: /This patient's forms/ })).not.toBeInTheDocument();
     expect(server.callsToForms("GET", `/api/patients/${A}/forms`)).toHaveLength(0);
   });

@@ -40,16 +40,21 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("the odontogram tab", () => {
   it("is in the patient workspace navigation for a role that may read clinical documentation, and leads to the chart", async () => {
+    // ALV-N027 (D-07): the odontogram is the first sub-tab of the "Tooth chart" group, whose tab leads to it
     open(`/patients/${A}`);
-    const link = await screen.findByRole("link", { name: "Odontogram" });
-    expect(link).toHaveAttribute("href", `/patients/${A}/odontogram`);
+    const group = await screen.findByRole("tab", { name: "Tooth chart" });
+    expect(group).toHaveAttribute("href", `/patients/${A}/odontogram`);
+    await userEvent.click(group);
+    expect(await screen.findByRole("tab", { name: "Odontogram" })).toHaveAttribute("href", `/patients/${A}/odontogram`);
   });
 
   it("is not shown, and nothing is requested, for a role that may not read clinical documentation", async () => {
     server.permissions = ["ViewPatientRecords", "RegisterPatients", "EditPatients"];
     open(`/patients/${A}`);
     await screen.findByText("Ann Lee", { selector: ".alv-patient-header__name" });
-    expect(screen.queryByRole("link", { name: "Odontogram" })).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Patient" })).toBeInTheDocument();         // the tab row is there, so the next check means something
+    expect(screen.queryByRole("tab", { name: "Tooth chart" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Odontogram" })).not.toBeInTheDocument();
     expect(server.callsToClinical("GET", "/odontogram")).toHaveLength(0);
   });
 

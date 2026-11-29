@@ -58,7 +58,8 @@ describe("who sees the Clinical tab", () => {
     open(`/patients/${A}/clinical`);
 
     expect(await screen.findByRole("heading", { name: "Clinical documentation" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Clinical" })).toBeInTheDocument();
+    // ALV-N027 (D-07, 5.2): the workspace sections are tabs in groups; this page's tab is "Clinical notes", selected, in the Clinical group
+    expect(screen.getByRole("tab", { name: "Clinical notes" })).toHaveAttribute("aria-selected", "true");
     const items = screen.getAllByRole("listitem").filter((li) => li.className.includes("alv-clinical__list-item"));
     expect(items).toHaveLength(2); // Ben's encounter is not listed
     expect(items[0]).toHaveTextContent("Draft - not finalized"); // newest first
@@ -79,7 +80,10 @@ describe("who sees the Clinical tab", () => {
     server.addEncounter(A, { id: "x", entries: [{ kind: "Allergy", name: "Penicillin" }] });
     open(`/patients/${A}`);
     await screen.findByRole("heading", { name: "Patient workspace" });
-    expect(screen.queryByRole("link", { name: "Clinical" })).not.toBeInTheDocument();
+    // ALV-N027 (D-07): the sections are tabs now; with the tab row present, neither the Clinical group nor the Clinical notes tab is offered
+    expect(await screen.findByRole("tab", { name: "Patient" })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Clinical" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Clinical notes" })).not.toBeInTheDocument();
 
     window.history.pushState({}, "", `/patients/${A}/clinical/x`);
     window.dispatchEvent(new PopStateEvent("popstate"));

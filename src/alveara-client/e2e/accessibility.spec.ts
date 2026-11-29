@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page, Route } from "@playwright/test";
 import { signedInSession } from "./support/signedInSession";
+import { openShellMenuIfFolded } from "./support/shellMenu";
 
 // Real-browser accessibility smoke coverage (N001-R01-03 asked for this to
 // extend beyond the dashboard-only jsdom check, and to cover both themes).
@@ -27,7 +28,8 @@ async function mockHealthy(page: Page) {
 }
 
 async function setTheme(page: Page, theme: "light" | "dark") {
-  await page.getByRole("button", { name: /Light|Dark/ }).waitFor(); // the shell (and its toggle) mounts only after the authenticated session resolves
+  await openShellMenuIfFolded(page); // the shell mounts only after the authenticated session resolves; at tablet width the toggle is behind Menu (F-161)
+  await page.getByRole("button", { name: /Light|Dark/ }).waitFor();
   const current = await page.locator("html").getAttribute("data-theme");
   if (current !== theme) {
     await page.getByRole("button", { name: /Light|Dark/ }).click();

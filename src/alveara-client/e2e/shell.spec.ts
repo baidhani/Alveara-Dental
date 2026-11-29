@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import type { Page, Route } from "@playwright/test";
 import { signedInSession } from "./support/signedInSession";
+import { openShellMenuIfFolded } from "./support/shellMenu";
 
 // Real Chromium browser walkthrough (N001-R01-02) — replaces the claim that
 // jsdom/Testing-Library structural checks alone prove "usable at agreed
@@ -39,7 +40,8 @@ test.describe("Application shell — real browser walkthrough", () => {
     await page.goto("/");
 
     await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
-    await expect(page.getByText("Nothing to show yet")).toBeVisible();
+    // ALV-N027 S3-01 (U-045): the developer placeholder is gone; the dashboard is the real one
+    await expect(page.getByText("Nothing to show yet")).toHaveCount(0);
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     expect(overflow).toBe(false);
@@ -48,6 +50,7 @@ test.describe("Application shell — real browser walkthrough", () => {
   test("navigation reaches the showcase page and it renders every control", async ({ page }) => {
     await mockHealthy(page);
     await page.goto("/");
+    await openShellMenuIfFolded(page);
 
     await page.getByRole("link", { name: "Component Showcase" }).click();
     await expect(page.getByRole("heading", { name: "Component Showcase" })).toBeVisible();
@@ -75,6 +78,7 @@ test.describe("Application shell — real browser walkthrough", () => {
 
     await page.keyboard.press("Tab");
     await expect(page.getByText("Skip to main content")).toBeFocused();
+    await openShellMenuIfFolded(page);   // F-161: at tablet width the navigation is behind Menu; opening it leaves focus on Menu, and Tab continues from there
 
     // Keep tabbing until the Component Showcase link is focused.
     const showcaseLink = page.getByRole("link", { name: "Component Showcase" });
@@ -151,6 +155,7 @@ test.describe("Application shell — real browser walkthrough", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", /light|dark/);
     const initial = await page.locator("html").getAttribute("data-theme");
 
+    await openShellMenuIfFolded(page);
     const toggle = page.getByRole("button", { name: /Light|Dark/ });
     await toggle.click();
     const toggled = await page.locator("html").getAttribute("data-theme");

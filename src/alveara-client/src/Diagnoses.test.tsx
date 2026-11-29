@@ -57,7 +57,7 @@ describe("what is on the screen before anything is recorded", () => {
     server.encounters.clear();
     await openTab();
     expect(screen.queryByRole("form", { name: "Record a diagnosis" })).not.toBeInTheDocument();
-    expect(screen.getByRole("note")).toHaveTextContent("This patient has no encounter yet, and a diagnosis is recorded for an encounter. Start an encounter in the Clinical tab first.");
+    expect(screen.getByRole("note")).toHaveTextContent("This patient has no encounter yet, and a diagnosis is recorded for an encounter. Start an encounter in Clinical notes first.");
   });
 
   it("a failed load says it could not load rather than showing an empty list", async () => {

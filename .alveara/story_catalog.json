@@ -335,6 +335,16 @@
       "subsystem": "Platform & Release"
     },
     {
+      "storyId": "ALV-N030-C01",
+      "title": "Practice Owner authorization correction, ownership transfer and Deployment Administrator recovery",
+      "subsystem": "Platform & Release"
+    },
+    {
+      "storyId": "ALV-N030-C02",
+      "title": "MFA QR enrolment and Deployment Administrator MFA enforcement",
+      "subsystem": "Platform & Release"
+    },
+    {
       "storyId": "ALV-N027",
       "title": "Messaging, Follow-Ups, Reports, Navigation, Configuration, and Onboarding",
       "subsystem": "Platform & Release"

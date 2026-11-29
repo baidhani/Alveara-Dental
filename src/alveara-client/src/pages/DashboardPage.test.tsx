@@ -136,6 +136,19 @@ describe("T-C4: each widget on its own", () => {
     expect(await within(schedule).findByText("No more appointments today.")).toBeInTheDocument();
     expect(calls.filter((c) => c.url.startsWith("/api/appointments")).length).toBe(before + 1);
   });
+
+  // Repair of S3-01: a response of the wrong shape (an older server, an array where a page was declared) failed only that widget, not the whole page.
+  it("a response of the wrong shape fails only its own widget; the page and the other widgets still render", async () => {
+    stubFetch(["ViewSchedule", "ViewFollowUps"], (u) => {
+      if (u.startsWith("/api/messages")) return json([]);                       // an array, not a page
+      if (u.startsWith("/api/follow-ups/mine")) return json({ count: 0 });     // no items
+      if (u.startsWith("/api/appointments")) return json({ items: [] });       // a page, not a list
+    });
+    renderDashboard();
+    for (const title of ["Unread messages", "My follow-ups due", "Today's schedule"])
+      expect(await within(await widget(title)).findByText("This could not be loaded.")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Retry" })).toHaveLength(3);
+  });
 });
 
 describe("T-C5: unread messages", () => {

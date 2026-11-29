@@ -20,6 +20,7 @@ const css = {
   fields: read("src/components/PatientFieldsForm.css"),
   shell: read("src/app/AppShell.css"),
   banner: read("src/components/ConcurrencyConflictBanner.css"),
+  tabs: read("src/styles/tabs.css"),   // ALV-N027 slice 2 (D-02): the workspace tabs use the one shared tab pattern
 };
 
 function themeBlock(theme: "light" | "dark"): string {
@@ -76,7 +77,6 @@ const text: [string, keyof typeof css, string, string | null][] = [
   ["workspace link", "workspace", ".alv-workspace__link", null],
   ["workspace caption", "workspace", ".alv-workspace__caption", null],
   ["workspace dirty hint", "workspace", ".alv-workspace__dirty", null],
-  ["workspace tab", "workspace", ".alv-workspace__tab", null],
   ["workspace checkbox label", "workspace", ".alv-workspace__checkbox", null],
   ["workspace error banner", "workspace", ".alv-workspace__banner", "color-danger-bg"],
   ["workspace saved message", "workspace", ".alv-workspace__saved", "color-success-bg"],
@@ -115,9 +115,16 @@ describe.each(["light", "dark"] as const)("patient pages - WCAG AA text contrast
     for (const surface of SURFACES) expect(ratio(fg, over(token(theme, hover), token(theme, surface))), `${theme} picker hover on ${surface}`).toBeGreaterThanOrEqual(4.5);
   });
 
+  // ALV-N027 slice 2 (D-02): the workspace tabs are the shared .alv-tab pattern (styles/tabs.css); the old .alv-workspace__tab rules were removed with it.
+  it("a workspace tab keeps readable text on its own raised background", () => {
+    const fg = token(theme, usedToken(css.tabs, ".alv-tabs > .alv-tab", "color"));
+    const bg = token(theme, usedToken(css.tabs, ".alv-tabs > .alv-tab", "background"));
+    expect(ratio(fg, bg), `${theme} tab`).toBeGreaterThanOrEqual(4.5);
+  });
+
   it("the active workspace tab keeps readable text on its background", () => {
-    const fg = token(theme, usedToken(css.workspace, ".alv-workspace__tab", "color"));
-    const bg = token(theme, usedToken(css.workspace, ".alv-workspace__tab--active", "background"));
+    const fg = token(theme, usedToken(css.tabs, '.alv-tabs > .alv-tab[aria-current="page"]', "color"));
+    const bg = token(theme, usedToken(css.tabs, '.alv-tabs > .alv-tab[aria-current="page"]', "background"));
     expect(ratio(fg, bg), `${theme} active tab`).toBeGreaterThanOrEqual(4.5);
   });
 });

@@ -5,7 +5,7 @@ import { listMessages } from "../../services/notificationsApi";
 import { showInstant } from "../../time/practiceTime";
 import { DashboardWidget } from "./DashboardWidget";
 import { dueFollowUps, nextAppointments, WIDGET_ROWS } from "./dashboardRules";
-import { useWidgetLoad } from "./useWidgetLoad";
+import { isCountedPage, isList, isPage, useWidgetLoad } from "./useWidgetLoad";
 
 /**
  * ALV-N027 Amendment A3 R02 (S3-01): the three operational widgets. The page renders a widget only when the viewer holds its permission, so a widget that is not rendered never
@@ -17,7 +17,7 @@ const NEVER = () => new Promise<never>(() => {});
 /** Section 3.1. */
 export function TodayScheduleWidget({ today, now = () => new Date() }: { today: string | null; now?: () => Date }) {
   const load = useCallback((signal: AbortSignal) => (today ? listAppointments(today, today, undefined, signal) : NEVER()), [today]);
-  const { state, retry } = useWidgetLoad(load);
+  const { state, retry } = useWidgetLoad(load, isList);
   return (
     <DashboardWidget title="Today's schedule" link="/calendar" linkText="Open Calendar" load={today ? state : null} retry={retry}
       isEmpty={(items) => nextAppointments(items, now()).rows.length === 0} emptyText="No more appointments today.">
@@ -39,7 +39,7 @@ export function TodayScheduleWidget({ today, now = () => new Date() }: { today: 
 /** Section 3.2. */
 export function MyFollowUpsWidget({ today }: { today: string | null }) {
   const load = useCallback((signal: AbortSignal) => (today ? listMine("open", signal) : NEVER()), [today]);
-  const { state, retry } = useWidgetLoad(load);
+  const { state, retry } = useWidgetLoad(load, isPage);
   return (
     <DashboardWidget title="My follow-ups due" link="/follow-ups" linkText="Open My follow-ups" load={today ? state : null} retry={retry}
       isEmpty={(page) => today === null || dueFollowUps(page, today).rows.length === 0} emptyText="Nothing overdue or due today.">
@@ -63,7 +63,7 @@ export function MyFollowUpsWidget({ today }: { today: string | null }) {
 /** Section 3.3. */
 export function UnreadMessagesWidget() {
   const load = useCallback((signal: AbortSignal) => listMessages("inbox", 1, { unread: true, pageSize: WIDGET_ROWS, signal }), []);
-  const { state, retry } = useWidgetLoad(load);
+  const { state, retry } = useWidgetLoad(load, isCountedPage);
   return (
     <DashboardWidget title="Unread messages" link="/messages" linkText="Open Messages" load={state} retry={retry}
       isEmpty={(page) => page.total === 0} emptyText="No unread messages.">

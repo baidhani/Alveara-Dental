@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page, Route } from "@playwright/test";
 import { signedInSession } from "./support/signedInSession";
+import { openShellMenuIfFolded } from "./support/shellMenu";
 
 // ALV-N001 R04 (finding F1 and its siblings): every notification variant, rendered by the real component in a real browser, must
 // pass axe's colour-contrast rule in both themes. Before R04 the light success (4.45:1) and warning (3.47:1) and the dark success
@@ -22,6 +23,7 @@ for (const theme of ["light", "dark"] as const) {
   test(`all four notification variants pass the colour-contrast rule in ${theme} mode`, async ({ page }) => {
     await mockAuthenticated(page);
     await page.goto("/showcase");
+    await openShellMenuIfFolded(page);   // F-161: behind Menu at tablet width
     await page.getByRole("button", { name: /Light|Dark/ }).waitFor();
     if ((await page.locator("html").getAttribute("data-theme")) !== theme) await page.getByRole("button", { name: /Light|Dark/ }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
