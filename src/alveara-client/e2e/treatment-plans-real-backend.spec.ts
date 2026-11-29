@@ -209,7 +209,8 @@ test("a procedure is withdrawn only with a reason and leaves the estimate total"
   await gotoTab(page);
   await page.getByRole("button", { name: "Withdraw FILL-1" }).click();
   const f = page.getByRole("form", { name: "Withdraw FILL-1 from this plan" });
-  await expect(f.getByRole("button", { name: "Withdraw procedure" })).toBeDisabled();
+  await f.getByRole("button", { name: "Withdraw procedure" }).click();                                          // ALV-N023 (F-186): an empty reason is explained, not a greyed-out button
+  await expect(f.getByRole("alert")).toHaveText("Say why.");
   await f.getByLabel("Why is this procedure being withdrawn?").fill("Patient declined");
   await f.getByRole("button", { name: "Withdraw procedure" }).click();
   await expect(statusLine(page)).toContainText("FILL-1 withdrawn from the plan.");
@@ -225,6 +226,7 @@ test("a plan can be renamed", async () => {
   await page.getByRole("button", { name: "Rename plan" }).click();
   const f = page.getByRole("form", { name: "Rename this treatment plan" });
   await f.getByLabel("New title").fill("Periodontal care plan");
+  await f.getByLabel("Why is it being renamed?").fill("Clearer name for the patient");               // ALV-N023 (DR-5): a rename needs a reason
   await f.getByRole("button", { name: "Save title" }).click();
   await expect(statusLine(page)).toContainText("Treatment plan renamed.");
   await expect(card(page, "Periodontal care plan")).toBeVisible();
@@ -257,7 +259,7 @@ test("a hygienist can read the plan but is offered no way to change it, and neve
   expect(catalogCalls).toEqual([]);
   await shot(page, "06-hygienist-read-only.png");
   await scanBothThemes(page, "read-only");
-  expect((await api(page, "post", `/api/treatment-plans/${planId}/rename`, { title: "x", rowVersion: "AAAAAAAAAAA=" })).status).toBe(403);
+  expect((await api(page, "post", `/api/treatment-plans/${planId}/rename`, { title: "x", rowVersion: "AAAAAAAAAAA=", reason: "Walkthrough rename" })).status).toBe(403);
 });
 
 test("billing has no treatment plan tab and is refused at the address and the API", async () => {
@@ -273,9 +275,9 @@ test("billing has no treatment plan tab and is refused at the address and the AP
 test("the API refuses what the screen does not offer", async () => {
   const dentist = sessions.Dentist.page;
   const plan = (await api(dentist, "get", `/api/treatment-plans/${planId}`)).body;
-  expect((await api(dentist, "post", `/api/treatment-plans/${planId}/rename`, { title: "No CSRF", rowVersion: plan.rowVersion }, {}, false)).status).toBe(400);
-  expect((await api(dentist, "post", `/api/treatment-plans/${planId}/rename`, { title: "Fresh", rowVersion: plan.rowVersion })).status).toBe(200);
-  const stale = await api(dentist, "post", `/api/treatment-plans/${planId}/rename`, { title: "Stale", rowVersion: plan.rowVersion });
+  expect((await api(dentist, "post", `/api/treatment-plans/${planId}/rename`, { title: "No CSRF", rowVersion: plan.rowVersion, reason: "Walkthrough rename" }, {}, false)).status).toBe(400);
+  expect((await api(dentist, "post", `/api/treatment-plans/${planId}/rename`, { title: "Fresh", rowVersion: plan.rowVersion, reason: "Walkthrough rename" })).status).toBe(200);
+  const stale = await api(dentist, "post", `/api/treatment-plans/${planId}/rename`, { title: "Stale", rowVersion: plan.rowVersion, reason: "Walkthrough rename" });
   expect([stale.status, stale.body.error]).toEqual([409, "concurrency_conflict"]);
   const none = await api(dentist, "post", `/api/patients/${patientId}/treatment-plans`, { idempotencyKey: `empty-${stamp}`, title: "Empty", items: [] });
   expect([none.status, none.body.error]).toEqual([400, "validation_failed"]);
@@ -287,7 +289,8 @@ test("a plan is withdrawn only with a reason, stays on record, and can no longer
   await gotoTab(page);
   await page.getByRole("button", { name: "Withdraw plan" }).click();
   const f = page.getByRole("form", { name: "Withdraw this treatment plan" });
-  await expect(f.getByRole("button", { name: "Withdraw plan" })).toBeDisabled();
+  await f.getByRole("button", { name: "Withdraw plan" }).click();                                          // ALV-N023 (F-186): an empty reason is explained, not a greyed-out button
+  await expect(f.getByRole("alert")).toHaveText("Say why.");
   await f.getByLabel("Why is this plan being withdrawn?").fill("Entered on the wrong patient");
   await f.getByRole("button", { name: "Withdraw plan" }).click();
   await expect(statusLine(page)).toContainText("Treatment plan withdrawn.");
@@ -299,6 +302,6 @@ test("a plan is withdrawn only with a reason, stays on record, and can no longer
   await expect(c.getByRole("button", { name: /Add procedure|Rename plan|Withdraw/ })).toHaveCount(0);
   await shot(page, "08-plan-withdrawn.png");
   const plan = (await api(page, "get", `/api/treatment-plans/${planId}`)).body;
-  const late = await api(page, "post", `/api/treatment-plans/${planId}/rename`, { title: "Late", rowVersion: plan.rowVersion });
+  const late = await api(page, "post", `/api/treatment-plans/${planId}/rename`, { title: "Late", rowVersion: plan.rowVersion, reason: "Walkthrough rename" });
   expect([late.status, late.body.error]).toEqual([409, "plan_withdrawn"]);
 });

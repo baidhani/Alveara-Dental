@@ -254,7 +254,7 @@ test("PROGRESS: only an accepted procedure is scheduled, completing is final, an
   await expect(row(page, "SCALE-1").getByRole("button", { name: /target date|completed/ })).toHaveCount(0);      // declined: nothing to schedule
   await row(page, "PERIO-1").getByRole("button", { name: "Set target date of PERIO-1" }).click();            // ALV-N023 (PD-15): a target date, never a booking
   const sched = page.getByRole("form", { name: "Target date of PERIO-1" });
-  await expect(sched.getByText("It does not book an appointment.")).toBeVisible();
+  await expect(sched.getByText(/It does not book an appointment/)).toBeVisible();
   await sched.getByLabel("Target date").fill("2030-06-15");
   await sched.getByRole("button", { name: "Save target date" }).click();
   await expect(statusLine(page)).toContainText("Target date for PERIO-1 saved. It does not book an appointment.");
@@ -324,7 +324,7 @@ test("PATIENT COPY: a plain-language page without staff detail, with the estimat
   await expect(copy).toContainText("Estimated fee: $70.00 · Your answer: declined");
   await expect(copy).toContainText("Estimated total: $220.00");
   await expect(copy).toContainText("Of that, the part you have accepted so far: $150.00");
-  await expect(copy).toContainText("not an insurance estimate and not a guaranteed patient cost");
+  await expect(copy).toContainText("it is not a quote of what you will be asked to pay");              // ALV-N023 wording: not an insurance estimate, not a guaranteed cost
   await expect(copy).toContainText("It does not include any insurance benefits");
   const text = (await copy.textContent()) ?? "";
   for (const staffOnly of ["Deep pockets", "probing depths", NAMES.Dentist, "Entered by", "revision history", "Cannot afford it now"]) expect(text, `staff-only text "${staffOnly}" must not appear`).not.toContain(staffOnly);
@@ -409,7 +409,10 @@ test("a hygienist reads the plan, its answers, its history and the patient copy 
   await gotoTab(page);
   const c = card(page, "Gum health plan");
   await expect(c.getByRole("region", { name: "Phase 1: First visit of Gum health plan" })).toContainText("PERIO-1");
-  await expect(c).toContainText("Patient's answer: Partly accepted");
+  // ALV-N023 (F-187): the plan-level "Patient's answer" line shows only while a procedure is unanswered; with all answered, each row carries its answer and the badge the plan's state
+  await expect(c.getByTestId("plan-state")).toHaveText("In progress");
+  await expect(row(page, "POL-1")).toContainText("Accepted");
+  await expect(row(page, "SCALE-1")).toContainText("Declined");
   await expect(row(page, "SCALE-1")).toContainText("Reason: Cannot afford it now");
   await expect(c).toContainText("Clinical rationale: Deep pockets");
   await expect(page.getByRole("form")).toHaveCount(0);

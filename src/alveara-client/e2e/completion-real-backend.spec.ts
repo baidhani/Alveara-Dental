@@ -330,7 +330,7 @@ test("STALE SECOND SCREEN: an out-of-date review is told, completes nothing, and
   await openReview(admin, "Stale plan");
   await choose(admin);
   const plan = await planNamed(dentist, "Stale plan");
-  expect((await api(dentist, "post", `/api/treatment-plans/${plan.id}/rename`, { title: "Stale plan, renamed", rowVersion: plan.rowVersion })).status).toBe(200);   // someone else saves first
+  expect((await api(dentist, "post", `/api/treatment-plans/${plan.id}/rename`, { title: "Stale plan, renamed", rowVersion: plan.rowVersion, reason: "Walkthrough rename" })).status).toBe(200);   // someone else saves first
 
   await reviewForm(admin).getByRole("button", { name: "Confirm completion of 1 procedure" }).click();
   await expect(reviewForm(admin).getByRole("alert")).toContainText("Nothing was completed: this plan changed since you opened this screen.");
