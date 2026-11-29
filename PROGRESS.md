@@ -4176,3 +4176,10 @@
   - What changed: tests only - defaultMenuPermissions.json (29 menu permissions x 7 roles) proven equal to the server matrix by DefaultMenuPermissionsFixtureTests; AppShell.menuPerRole.test.tsx compares each role's rendered menu with a hand-written expected menu; SystemStatusAdminAccessTests (all 6 non-admin roles 403, admin 200, anonymous 401, an office manager granted 5 extra grantable permissions still 403, open health check has only its 5 fields); U-055 (open /api/systemstatus shows deployment-setting values to any caller) logged UNASSIGNED, no code change (owner 2026-11-28)
   - Verification: vitest menuPerRole + menuGroups + permissionAwareNav 24/24; dotnet test ~DefaultMenuPermissionsFixtureTests|~SystemStatusAdminAccessTests 10/10 (53 s); negative control: Reports ungated in moduleRegistry.ts -> Hygienist and Assistant rows fail (2 of 10), restored with git checkout; tsc clean
   - Notes: the client test runs a development build, so Component Showcase is excluded there and checked through modulesFor(false). Code shown to the owner before the runs. Not pushed
+
+- [x] ALV-N027 S3-11: application-wide form inventory and the owner's form-presentation direction recorded
+  - Date: 2026-11-28
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N027_FORM_INVENTORY.md (139 rows; side panel / dialog / own page / inline) and docs/design/ALV-N027_S3-11_FORM_PRESENTATION_OWNER_DIRECTION.md (owner decisions: patterns adopted, row 42 inline, rows 107-108 deferred to D-04, row 12 read-only + edit page, executed inside ALV-N027 as slices F1-F7 after a reviewed amendment)
+  - Verification: documents only, no test run; owner decision in chat 2026-11-28
+  - Notes: no conversion code until the S3-11 Form Presentation Amendment is accepted. Not pushed
