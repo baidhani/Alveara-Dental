@@ -135,16 +135,21 @@ test("PARTIES: the office manager adds a referral provider and a lab vendor; a d
   const mgr = sessions.OfficeManager.page;
   await mgr.goto("/admin/external-parties");
   await expect(mgr.getByRole("heading", { name: "Outside parties" })).toBeVisible();
-  await mgr.getByRole("button", { name: "Add the party" }).click();
-  await expect(mgr.getByRole("alert")).toContainText("Write the name");                                         // checked before anything is sent
-  await mgr.getByLabel("Kind").selectOption("ReferralProvider");
-  await mgr.getByLabel(/^Name/).fill(PROVIDER);
-  await mgr.getByLabel(/^Contact details/).fill("555-030-0300");
-  await mgr.getByRole("button", { name: "Add the party" }).click();
+  // ALV-N027 S3-11 (A4 F1, rows 62a/62b): the add form opens in a side panel and closes after each save
+  const panel = mgr.getByRole("dialog", { name: "Add outside party" });
+  await mgr.getByRole("button", { name: "Add outside party" }).click();
+  await panel.getByRole("button", { name: "Add the party" }).click();
+  await expect(panel.getByRole("alert")).toContainText("Write the name");                                       // checked before anything is sent
+  await panel.getByLabel("Kind").selectOption("ReferralProvider");
+  await panel.getByLabel(/^Name/).fill(PROVIDER);
+  await panel.getByLabel(/^Contact details/).fill("555-030-0300");
+  await panel.getByRole("button", { name: "Add the party" }).click();
   await expect(mgr.getByText(`Added: ${PROVIDER}.`)).toBeVisible();
-  await mgr.getByLabel("Kind").selectOption("LabVendor");
-  await mgr.getByLabel(/^Name/).fill(VENDOR);
-  await mgr.getByRole("button", { name: "Add the party" }).click();
+  await expect(panel).toHaveCount(0);
+  await mgr.getByRole("button", { name: "Add outside party" }).click();
+  await panel.getByLabel("Kind").selectOption("LabVendor");
+  await panel.getByLabel(/^Name/).fill(VENDOR);
+  await panel.getByRole("button", { name: "Add the party" }).click();
   await expect(mgr.getByText(`Added: ${VENDOR}.`)).toBeVisible();
   await shot(mgr, "01-parties.png");
   await scanBothThemes(mgr, "outside-parties");
