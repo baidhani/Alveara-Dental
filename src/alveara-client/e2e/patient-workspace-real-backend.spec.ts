@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import type { Browser, BrowserContext, Page } from "@playwright/test";
+import type { Browser, BrowserContext, Locator, Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -78,13 +78,21 @@ async function fillPatient(page: Page, p: { first: string; last: string; dob: st
   await page.getByLabel("Postal code *").fill("78701");
 }
 
+// ALV-N027 (U-024): the success message shows only the MRN, so the internal id comes from its "Open patient workspace" link
+async function registeredId(done: Locator): Promise<string> {
+  const href = (await done.getByRole("link", { name: "Open patient workspace" }).getAttribute("href")) ?? "";
+  const id = href.replace(/^\/patients\//, "");
+  expect(id).toMatch(/^[0-9a-f-]{36}$/i);
+  return id;
+}
+
 async function registerViaUi(p: { first: string; last: string; dob: string; phone: string; email?: string }, key: string) {
   await desk.goto("/patients/register");
   await fillPatient(desk, p);
   await desk.getByRole("button", { name: "Register patient" }).click();
   const done = desk.getByRole("status", { name: "Registration complete" });
   await expect(done).toContainText(`${p.first} ${p.last}`);
-  const id = (await done.getByText(/^Patient ID:/).innerText()).replace("Patient ID:", "").trim();
+  const id = await registeredId(done);
   ids[key] = id;
   return id;
 }
@@ -142,7 +150,7 @@ test("DUPLICATE WARNING: a likely duplicate is shown side by side and nothing is
   await panel.getByRole("button", { name: /Register anyway/ }).click();
   const done = desk.getByRole("status", { name: "Registration complete" });
   await expect(done).toContainText("Anna Park");
-  ids.anna = (await done.getByText(/^Patient ID:/).innerText()).replace("Patient ID:", "").trim();
+  ids.anna = await registeredId(done);
 
   // the existing patient was not touched or merged
   const ann = await (await desk.request.get(`/api/patients/${ids.ann}`)).json();
@@ -238,22 +246,32 @@ test("HOUSEHOLD AND GUARANTOR are independent: Cal is in Mia's household, but Gu
   await desk.goto(`/patients/${ids.mia}/household`);
   await expect(desk.getByText("This patient is not in a household.")).toBeVisible();
 
-  // add Cal to Mia's household
-  await desk.getByLabel("Choose a patient to add").fill("cal");
-  await desk.getByRole("button", { name: /Cal Lee/ }).click();
-  await desk.getByLabel("Their relationship to this household").selectOption("Child");
-  await desk.getByRole("button", { name: "Add to household" }).click();
+  // add Cal to Mia's household (ALV-N027 S3-11, A4 F2b: in the "Start a household" side panel)
+  const startHousehold = desk.getByRole("button", { name: "Start a household" });
+  await startHousehold.click();
+  const memberPanel = desk.getByRole("dialog", { name: "Start a household" });
+  await memberPanel.getByLabel("Choose a patient to add").fill("cal");
+  await memberPanel.getByRole("button", { name: /Cal Lee/ }).click();
+  await memberPanel.getByLabel("Their relationship to this household").selectOption("Child");
+  await memberPanel.getByRole("button", { name: "Add to household" }).click();
+  await expect(memberPanel).toHaveCount(0);
   const members = desk.getByRole("table", { name: "Household members" });
   await expect(members).toContainText("Cal Lee");
   await expect(members).toContainText("Mia Lee (this patient)");
+  await expect(members.getByRole("row", { name: /Cal Lee/ })).toContainText("Just saved");
+  await expect(desk.getByRole("button", { name: "Add household member" })).toBeFocused();
 
   // Gus, who is not in the household, becomes Cal's guarantor
   await desk.goto(`/patients/${ids.cal}/household`);
   await expect(header(desk)).toContainText("Cal Lee");
-  await desk.getByLabel("Choose a guarantor").fill("gus");
-  await desk.getByRole("button", { name: /Gus Hale/ }).click();
-  await desk.getByRole("button", { name: "Set guarantor" }).click();
+  await desk.getByRole("button", { name: "Add a guarantor" }).click();                                // A4 F2b: the "Set guarantor" side panel
+  const guarantorPanel = desk.getByRole("dialog", { name: "Set guarantor" });
+  await guarantorPanel.getByLabel("Choose a guarantor").fill("gus");
+  await guarantorPanel.getByRole("button", { name: /Gus Hale/ }).click();
+  await guarantorPanel.getByRole("button", { name: "Set guarantor" }).click();
+  await expect(guarantorPanel).toHaveCount(0);
   await expect(desk.getByTestId("current-guarantor")).toContainText("Gus Hale is responsible for this patient.");
+  await expect(desk.getByTestId("current-guarantor")).toContainText("Just saved");
   await expect(header(desk)).toContainText("Guarantor: Gus Hale");
 
   // independence, read back from the API: Cal's household has Mia and Cal but not Gus
@@ -273,10 +291,15 @@ test("HOUSEHOLD AND GUARANTOR are independent: Cal is in Mia's household, but Gu
 test("INVALID RELATIONSHIPS are refused with the server's reason shown next to the control", async () => {
   // a guarantor must be responsible for themselves: Cal has a guarantor, so Cal cannot be Mia's
   await desk.goto(`/patients/${ids.mia}/household`);
-  await desk.getByLabel("Choose a guarantor").fill("cal");
-  await desk.getByRole("button", { name: /Cal Lee/ }).click();
-  await desk.getByRole("button", { name: "Set guarantor" }).click();
-  await expect(desk.getByRole("alert")).toContainText("guarantor of their own");
+  await desk.getByRole("button", { name: "Add a guarantor" }).click();                                // A4 F2b: the refusal shows in the panel, which stays open
+  const guarantorPanel = desk.getByRole("dialog", { name: "Set guarantor" });
+  await guarantorPanel.getByLabel("Choose a guarantor").fill("cal");
+  await guarantorPanel.getByRole("button", { name: /Cal Lee/ }).click();
+  await guarantorPanel.getByRole("button", { name: "Set guarantor" }).click();
+  await expect(guarantorPanel.getByRole("alert")).toContainText("guarantor of their own");
+  await guarantorPanel.getByRole("button", { name: "Cancel" }).click();
+  await desk.getByRole("alertdialog", { name: "Discard unsaved changes?" }).getByRole("button", { name: "Discard changes" }).click();
+  await expect(guarantorPanel).toHaveCount(0);
   await expect(desk.getByTestId("current-guarantor")).toContainText("responsible for themselves");
 
   // a guarantor of others cannot be inactivated
@@ -395,7 +418,8 @@ test("KEYBOARD-FIRST: a patient can be registered and found without a mouse", as
   await desk.goto("/patients/register");
   await desk.getByLabel("First name *").focus();
   // One field = type then Tab. Chromium's date input has an extra tab stop (its calendar button) after the year segment.
-  const keys = ["Kay", "", "Board", "12311990", "", "", "555-020-0200", "", "2 Elm St", "", "Dallas", "TX", "75001"];
+  // ALV-N025 (slice 4): Country (already set) sits between City and State, so it is passed with an empty Tab
+  const keys = ["Kay", "", "Board", "12311990", "", "", "555-020-0200", "", "2 Elm St", "", "Dallas", "", "TX", "75001"];
   for (const text of keys) {
     if (text) await desk.keyboard.type(text);
     await desk.keyboard.press("Tab");
@@ -408,6 +432,7 @@ test("KEYBOARD-FIRST: a patient can be registered and found without a mouse", as
   await desk.keyboard.type("board");
   await expect(desk.getByRole("link", { name: "Kay Board" })).toBeVisible();
   await desk.keyboard.press("Tab"); // include-inactive checkbox
+  await desk.keyboard.press("Tab"); // ALV-N027 slice 2 (F-162): the results table's own scroll region takes focus first
   await desk.keyboard.press("Tab"); // first result
   await expect(desk.getByRole("link", { name: "Kay Board" })).toBeFocused();
   await desk.keyboard.press("Enter");
@@ -441,7 +466,9 @@ test("PERMISSIONS: a dentist can find and read patients but has no register or e
   await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(0);
   await expect(page.getByLabel("First name *")).toBeDisabled();
   await page.goto(`/patients/${ids.cal}/household`);
+  await expect(page.getByText("You can view this patient's household and guarantor but not change them.")).toBeVisible();   // the tab is drawn
   await expect(page.getByRole("button", { name: "Set guarantor" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^(Add a|Change) guarantor$|^Add household member$|^Start a household$/ })).toHaveCount(0);   // A4 F2b: no openers
   await page.goto("/patients");
   await expect(page.getByRole("link", { name: "Register new patient" })).toHaveCount(0);
   await page.goto("/patients/register");

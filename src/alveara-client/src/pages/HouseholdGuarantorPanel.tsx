@@ -4,6 +4,11 @@ import { Button } from "../components/Button";
 import { ConcurrencyConflictBanner } from "../components/ConcurrencyConflictBanner";
 import { PatientPicker } from "../components/PatientPicker";
 import { SafeLink } from "../components/SafeLink";
+import { SidePanel } from "../components/surface/SidePanel";
+import { SurfaceFooter } from "../components/surface/SurfaceFooter";
+import { JustSavedLabel } from "../components/surface/JustSavedLabel";
+import { justSavedRowId, useJustSaved } from "../components/surface/useJustSaved";
+import { requestCloseActive } from "../components/surface/useSurface";
 import { useAuth } from "../contexts/AuthContext";
 import { ApiError, isConcurrencyConflict } from "../services/authApi";
 import type { ConcurrencyConflictProblem } from "../services/authApi";
@@ -16,6 +21,10 @@ import "./PatientWorkspace.css";
  * together; the guarantor is who is financially responsible. A guarantor need not live in the household, and household
  * members may have different guarantors. The server enforces the rules (guarantor must be an active, self-responsible
  * patient; one household per patient) and its message is shown next to the control that caused it.
+ *
+ * ALV-N027 S3-11 (Amendment A4 R03, F2b, rows 14 and 15): choosing a guarantor and adding a household member open side panels; the pickers,
+ * the checks, the calls, the row versions and the messages are unchanged. "Make self-responsible", the own-relationship select and
+ * "Remove ... from household" stay on the page (immediate actions on what is shown; the removal keeps its confirmation).
  */
 export function HouseholdGuarantorPanel({ patient, onChanged }: { patient: PatientDetail; onChanged: () => void }) {
   const { hasPermission } = useAuth();
@@ -30,6 +39,10 @@ export function HouseholdGuarantorPanel({ patient, onChanged }: { patient: Patie
   const [newMember, setNewMember] = useState<PatientSummary | null>(null);
   const [memberRelationship, setMemberRelationship] = useState("");
   const [ownRelationship, setOwnRelationship] = useState(patient.household?.relationship ?? "");
+  const [editor, setEditor] = useState<"guarantor" | "member" | null>(null);
+  const saved = useJustSaved();
+  const closeEditor = () => { setEditor(null); setNewGuarantor(null); setNewMember(null); setMemberRelationship(""); setGuarantorError(null); setHouseholdError(null); };
+  const openEditor = (which: "guarantor" | "member") => { setNotice(null); setConflict(null); setGuarantorError(null); setHouseholdError(null); setEditor(which); };
 
   const household = patient.household;
   const otherMembers = household?.members.filter((m) => m.id !== patient.id) ?? [];
@@ -57,7 +70,7 @@ export function HouseholdGuarantorPanel({ patient, onChanged }: { patient: Patie
     run(() => setGuarantor(patient.id, id, patient.rowVersion), setGuarantorError,
       // ALV-N024 (F-204): the message names the people
       id ? `${newGuarantor ? displayName(newGuarantor) : "The chosen patient"} is now the guarantor for ${displayName(patient)}.` : `${displayName(patient)} is now responsible for themselves.`,
-      () => setNewGuarantor(null));
+      () => { setNewGuarantor(null); if (id) { setEditor(null); saved.mark("guarantor"); } });
 
   // Adding a member changes THAT patient's row, so we read their current version first.
   const addMember = () =>
@@ -66,7 +79,7 @@ export function HouseholdGuarantorPanel({ patient, onChanged }: { patient: Patie
         const member = await getPatient(newMember!.id);
         await setHousehold(member.id, patient.id, memberRelationship, member.rowVersion);
       },
-      setHouseholdError, "Added to the household.", () => { setNewMember(null); setMemberRelationship(""); }
+      setHouseholdError, "Added to the household.", () => { const added = newMember!.id; setNewMember(null); setMemberRelationship(""); setEditor(null); saved.mark(added); }
     );
 
   // ALV-N025 (F-042): asked in the page, not by the browser; (F-202) a household left with one member is dissolved, and the question says so
@@ -82,13 +95,13 @@ export function HouseholdGuarantorPanel({ patient, onChanged }: { patient: Patie
 
   return (
     <div className="alv-workspace__panel">
-      {conflict && <ConcurrencyConflictBanner problem={conflict} onReload={onChanged} />}
+      {conflict && editor === null && <ConcurrencyConflictBanner problem={conflict} onReload={onChanged} />}
       <p className={notice ? "alv-workspace__saved" : "alv-workspace__saved-slot"} role="status">{notice}</p>
       {!canEdit && <p className="alv-workspace__note">You can view this patient's household and guarantor but not change them.</p>}
 
       <section aria-labelledby="alv-guarantor-title" className="alv-workspace__block">
-        <h2 id="alv-guarantor-title" className="alv-workspace__section-title">Guarantor (responsible party)</h2>
-        <p data-testid="current-guarantor">
+        <h2 id="alv-guarantor-title" tabIndex={-1} className="alv-workspace__section-title">Guarantor (responsible party)</h2>
+        <p data-testid="current-guarantor" id={justSavedRowId("guarantor")}>
           {patient.guarantor ? (
             <>
               <SafeLink to={`/patients/${patient.guarantor.id}`} className="alv-workspace__link">{patient.guarantor.displayName}</SafeLink>
@@ -97,6 +110,7 @@ export function HouseholdGuarantorPanel({ patient, onChanged }: { patient: Patie
           ) : (
             "This patient is responsible for themselves."
           )}
+          {saved.is("guarantor") && <> <JustSavedLabel /></>}
         </p>
         {patient.guaranteeFor.length > 0 && (
           <div>
@@ -117,10 +131,9 @@ export function HouseholdGuarantorPanel({ patient, onChanged }: { patient: Patie
         )}
         {canEdit && (patient.guaranteeFor.length === 0 || patient.guarantor) && (
           <div className="alv-workspace__controls">
-            <PatientPicker key={`guarantor-${patient.rowVersion}`} label="Choose a guarantor" selected={newGuarantor} onSelect={setNewGuarantor} excludeIds={[patient.id]} disabled={busy} />
             <div className="alv-workspace__actions">
-              <Button type="button" variant="primary" disabled={!newGuarantor || busy} onClick={() => saveGuarantor(newGuarantor!.id)}>
-                Set guarantor
+              <Button type="button" variant="primary" disabled={busy} onClick={() => openEditor("guarantor")}>
+                {patient.guarantor ? "Change guarantor" : "Add a guarantor"}
               </Button>
               {patient.guarantor && (
                 <Button type="button" disabled={busy} onClick={() => saveGuarantor(null)}>
@@ -128,13 +141,19 @@ export function HouseholdGuarantorPanel({ patient, onChanged }: { patient: Patie
                 </Button>
               )}
             </div>
-            {guarantorError && <p className="alv-form-field__error" role="alert">{guarantorError}</p>}
+            {guarantorError && editor !== "guarantor" && <p className="alv-form-field__error" role="alert">{guarantorError}</p>}
           </div>
         )}
+        <SidePanel open={editor === "guarantor"} title="Set guarantor" dirty={newGuarantor !== null} busy={busy} onClose={closeEditor} returnFocusTo="alv-guarantor-title"
+          footer={<SurfaceFooter primaryLabel="Set guarantor" primaryType="button" onPrimary={() => saveGuarantor(newGuarantor!.id)} onCancel={() => requestCloseActive(closeEditor)} busy={busy} disabled={!newGuarantor} />}>
+          {conflict && <ConcurrencyConflictBanner problem={conflict} onReload={() => { closeEditor(); onChanged(); }} />}
+          <PatientPicker key={`guarantor-${patient.rowVersion}`} label="Choose a guarantor" selected={newGuarantor} onSelect={setNewGuarantor} excludeIds={[patient.id]} disabled={busy} />
+          {guarantorError && <p className="alv-form-field__error" role="alert">{guarantorError}</p>}
+        </SidePanel>
       </section>
 
       <section aria-labelledby="alv-household-title" className="alv-workspace__block">
-        <h2 id="alv-household-title" className="alv-workspace__section-title">Household</h2>
+        <h2 id="alv-household-title" tabIndex={-1} className="alv-workspace__section-title">Household</h2>
         {household ? (
           <>
             <table className="alv-workspace__table">
@@ -148,9 +167,10 @@ export function HouseholdGuarantorPanel({ patient, onChanged }: { patient: Patie
               </thead>
               <tbody>
                 {household.members.map((m) => (
-                  <tr key={m.id}>
+                  <tr key={m.id} id={justSavedRowId(m.id)}>
                     <td>
                       {m.id === patient.id ? <strong>{m.displayName} (this patient)</strong> : <SafeLink to={`/patients/${m.id}`} className="alv-workspace__link">{m.displayName}</SafeLink>}
+                      {saved.is(m.id) && <> <JustSavedLabel /></>}
                     </td>
                     <td>{m.relationship ?? "—"}</td>
                     <td>{m.isActive ? "Active" : "Inactive"}</td>
@@ -179,18 +199,9 @@ export function HouseholdGuarantorPanel({ patient, onChanged }: { patient: Patie
 
         {canEdit && (
           <div className="alv-workspace__controls">
-            <h3 className="alv-workspace__subtitle">{household ? "Add another household member" : "Start a household"}</h3>
-            <PatientPicker key={`member-${patient.rowVersion}`} label="Choose a patient to add" selected={newMember} onSelect={setNewMember} excludeIds={[patient.id, ...(household?.members.map((m) => m.id) ?? [])]} disabled={busy} />
-            <div className="alv-workspace__field">
-              <label className="alv-workspace__label" htmlFor="member-relationship">Their relationship to this household</label>
-              <select id="member-relationship" className="alv-form-field__input alv-workspace__select" value={memberRelationship} onChange={(e) => setMemberRelationship(e.target.value)} disabled={busy}>
-                <option value="">Choose…</option>
-                {HOUSEHOLD_RELATIONSHIPS.map((r) => <option key={r} value={r}>{r}</option>)}
-              </select>
-            </div>
             <div className="alv-workspace__actions">
-              <Button type="button" variant="primary" disabled={!newMember || !memberRelationship || busy} onClick={addMember}>
-                Add to household
+              <Button type="button" variant="primary" disabled={busy} onClick={() => openEditor("member")}>
+                {household ? "Add household member" : "Start a household"}
               </Button>
               {household && !confirmingLeave && (
                 <Button type="button" variant="danger" disabled={busy} onClick={leaveHousehold}>
@@ -210,9 +221,22 @@ export function HouseholdGuarantorPanel({ patient, onChanged }: { patient: Patie
                 onAnswer={answerLeave}
               />
             )}
-            {householdError && <p className="alv-form-field__error" role="alert">{householdError}</p>}
+            {householdError && editor !== "member" && <p className="alv-form-field__error" role="alert">{householdError}</p>}
           </div>
         )}
+        <SidePanel open={editor === "member"} title={household ? "Add household member" : "Start a household"} dirty={newMember !== null || memberRelationship !== ""} busy={busy} onClose={closeEditor} returnFocusTo="alv-household-title"
+          footer={<SurfaceFooter primaryLabel="Add to household" primaryType="button" onPrimary={addMember} onCancel={() => requestCloseActive(closeEditor)} busy={busy} disabled={!newMember || !memberRelationship} />}>
+          {conflict && <ConcurrencyConflictBanner problem={conflict} onReload={() => { closeEditor(); onChanged(); }} />}
+          <PatientPicker key={`member-${patient.rowVersion}`} label="Choose a patient to add" selected={newMember} onSelect={setNewMember} excludeIds={[patient.id, ...(household?.members.map((m) => m.id) ?? [])]} disabled={busy} />
+          <div className="alv-workspace__field">
+            <label className="alv-workspace__label" htmlFor="member-relationship">Their relationship to this household</label>
+            <select id="member-relationship" className="alv-form-field__input alv-workspace__select" value={memberRelationship} onChange={(e) => setMemberRelationship(e.target.value)} disabled={busy}>
+              <option value="">Choose…</option>
+              {HOUSEHOLD_RELATIONSHIPS.map((r) => <option key={r} value={r}>{r}</option>)}
+            </select>
+          </div>
+          {householdError && <p className="alv-form-field__error" role="alert">{householdError}</p>}
+        </SidePanel>
       </section>
     </div>
   );
