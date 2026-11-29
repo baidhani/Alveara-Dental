@@ -55,8 +55,14 @@ async function session(browser: Browser, role: string): Promise<Page> {
 
 async function scanBothThemes(page: Page, label: string) {
   for (const theme of ["light", "dark"] as const) {
-    await page.getByRole("button", { name: /Light|Dark/ }).waitFor();
-    if ((await page.locator("html").getAttribute("data-theme")) !== theme) await page.getByRole("button", { name: /Light|Dark/ }).click();
+    // ALV-N027 S3-11 (A4): with a modal side panel open the page behind it is inert and its theme switch cannot be clicked; the switch only sets data-theme
+    // on <html> (what the styles read), so the same attribute is set directly, and set back to light after the scan so the app's own theme state stays in step
+    const modalOpen = (await page.locator("[aria-modal='true']").count()) > 0;
+    if (modalOpen) await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    else {
+      await page.getByRole("button", { name: /Light|Dark/ }).waitFor();
+      if ((await page.locator("html").getAttribute("data-theme")) !== theme) await page.getByRole("button", { name: /Light|Dark/ }).click();
+    }
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     await page.waitForTimeout(300);
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
@@ -64,16 +70,21 @@ async function scanBothThemes(page: Page, label: string) {
     (evidence.axe as Record<string, unknown>)[`${label}-${theme}`] = { blocking: blocking.length, passes: results.passes.length };
     expect(blocking.map((v) => `${v.id}:${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`), `${label} (${theme})`).toEqual([]);
   }
+  if ((await page.locator("[aria-modal='true']").count()) > 0) await page.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
 }
 
 const allergies = (page: Page) => page.getByRole("region", { name: "Allergies" });
 const banner = (page: Page) => page.getByRole("region", { name: "Patient safety", exact: true });
 const chartAllergies = async () => ((await api(dentist, "get", `/api/patients/${annId}/clinical-record`)).body.sections as any[]).find((s) => s.kind === "Allergy").items as any[];
 
+// ALV-N027 S3-11 (A4 F2c, row 84): the add form opens in a side panel (the open surface); a refused add's "already on the chart" notice is shown in it
+const panel = (page: Page) => page.getByRole("dialog");
+const matchNotice = (page: Page) => panel(page).getByRole("alert").filter({ hasText: "already on the chart" });
+
 async function addAllergy(page: Page, name: string) {
   await allergies(page).getByRole("button", { name: "Add allergy: Allergies" }).click();
-  await allergies(page).getByLabel("Name").fill(name);
-  await allergies(page).getByRole("button", { name: "Add allergy", exact: true }).click();
+  await panel(page).getByLabel("Name").fill(name);
+  await panel(page).getByRole("button", { name: "Add allergy", exact: true }).click();
 }
 
 test.beforeAll(async ({ browser }: { browser: Browser }) => {
@@ -117,18 +128,19 @@ test("ONE RECORD: an encounter writes the allergy to the chart, the one banner r
 
   // 3. added again (different case and spacing): pointed to the resolved record; cancel changes nothing
   await addAllergy(page, "penicillin ");
-  const notice = allergies(page).getByRole("alert");
+  const notice = matchNotice(page);
   await expect(notice).toContainText("Penicillin is already on the chart as resolved. Nothing was added.");
   await shot(page, "01-resolved-match.png");
   await scanBothThemes(page, "resolved-match-notice");
   await notice.getByRole("button", { name: "Cancel" }).click();
-  await expect(allergies(page).getByRole("alert")).toHaveCount(0);
-  await expect(allergies(page).getByLabel("Name")).toHaveValue("penicillin "); // a refused save keeps what was typed (the add form stays open)
+  await expect(matchNotice(page)).toHaveCount(0);
+  await expect(panel(page).getByLabel("Name")).toHaveValue("penicillin "); // a refused save keeps what was typed (the add form stays open)
   expect((await chartAllergies()).map((i) => [i.name, i.status])).toEqual([["Penicillin", "Resolved"]]);
 
   // 4. sent again from the still-open form, then reactivated: nothing preselected, nothing saved until the user chooses
-  await allergies(page).getByRole("button", { name: "Add allergy", exact: true }).click();
-  await allergies(page).getByRole("alert").getByRole("button", { name: "Reactivate or update the existing item" }).click();
+  await panel(page).getByRole("button", { name: "Add allergy", exact: true }).click();
+  await matchNotice(page).getByRole("button", { name: "Reactivate or update the existing item" }).click();
+  await expect(panel(page)).toHaveCount(0);                                         // A4 F2c: choosing the existing item closes the add panel
   const choice = allergies(page).getByLabel(/New status for Penicillin/);
   await expect(choice).toHaveValue("");
   await expect(allergies(page).getByRole("button", { name: "Save status" })).toBeDisabled();
@@ -142,14 +154,9 @@ test("ONE RECORD: an encounter writes the allergy to the chart, the one banner r
   const encounterUrl = page.url().replace(/^.*\/clinical\//, "/api/encounters/");
 
   // 5. the Safety tab shows the same chart, reached in-app from the banner (no reload)
-  // the refused add left its form open with the typed text, so leaving first asks to discard it; dismissing keeps the user (and the text) on the encounter
-  const prompts: string[] = [];
-  page.once("dialog", (d) => { prompts.push(d.type()); void d.dismiss(); });
-  await banner(page).getByRole("link", { name: "Open safety details" }).click();
-  await expect.poll(() => prompts).toEqual(["confirm"]);
-  await expect(page).toHaveURL(/\/clinical\//);
-  page.once("dialog", (d) => void d.accept());                                      // if closing the form asks to discard the text, the user agrees
-  await allergies(page).getByRole("button", { name: "Cancel" }).click();          // the user closes the form
+  // ALV-N027 S3-11 (A4 F2c): the add panel closed when the user chose the existing item, so no form is left open and leaving asks nothing
+  // (before A4 the refused add's inline form stayed open and leaving asked to discard its text)
+  await expect(panel(page)).toHaveCount(0);
   await expect(allergies(page).getByLabel("Name")).toHaveCount(0);
   const loads: string[] = [];
   page.on("load", () => loads.push(page.url()));

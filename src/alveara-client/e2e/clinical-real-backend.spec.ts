@@ -46,6 +46,14 @@ async function signIn(page: Page, username: string, password: string) {
 }
 
 async function setTheme(page: Page, theme: "light" | "dark") {
+  // ALV-N027 S3-11 (A4): with a modal side panel open the page behind it is inert and its theme switch cannot be clicked; the switch only sets data-theme on
+  // <html> (what the styles read), so the same attribute is set directly. Every scan ends on light, so the app's own theme state stays in step.
+  if ((await page.locator("[aria-modal='true']").count()) > 0) {
+    await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await page.waitForTimeout(300);
+    return;
+  }
   await page.getByRole("button", { name: /Light|Dark/ }).waitFor();
   if ((await page.locator("html").getAttribute("data-theme")) !== theme) await page.getByRole("button", { name: /Light|Dark/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -70,15 +78,17 @@ async function api(page: Page, method: "post" | "put" | "get", url: string, data
 }
 
 const region = (page: Page, name: string) => page.getByRole("region", { name });
+// ALV-N027 S3-11 (A4 F2c, rows 84 and 90): entry and addendum forms open in a side panel (the open surface)
+const panel = (page: Page) => page.getByRole("dialog");
 
 async function addEntry(page: Page, section: string, noun: string, fields: Record<string, string>) {
   await region(page, section).getByRole("button", { name: `Add ${noun}: ${section}` }).click();
   for (const [label, value] of Object.entries(fields)) {
-    const control = region(page, section).getByLabel(label);
+    const control = panel(page).getByLabel(label);
     if ((await control.evaluate((el) => el.tagName)) === "SELECT") await control.selectOption(value);
     else await control.fill(value);
   }
-  await region(page, section).getByRole("button", { name: `Add ${noun}`, exact: true }).click();
+  await panel(page).getByRole("button", { name: `Add ${noun}`, exact: true }).click();
 }
 
 async function startEncounter(page: Page, patientId: string) {
@@ -120,14 +130,15 @@ test.afterAll(async () => {
 test("ACCESS: the clinical team sees the Clinical tab; front desk, billing and the practice manager do not and cannot read it; an assistant reads but cannot write", async () => {
   const dentist = sessions.Dentist.page;
   await dentist.goto(`/patients/${ids.ann}`);
-  await expect(dentist.getByRole("link", { name: "Clinical", exact: true })).toBeVisible();
+  await expect(dentist.getByRole("tab", { name: "Clinical", exact: true })).toBeVisible();   // ALV-N027 slice 2: the workspace sections are tabs (role="tab"), and Clinical is a group
 
   const denied: Record<string, unknown> = {};
   for (const role of ["FrontDesk", "Billing", "OfficeManager"]) {
     const page = sessions[role].page;
     await page.goto(`/patients/${ids.ann}`);
     await expect(page.getByRole("heading", { name: "Patient workspace" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Clinical", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("tab", { name: "Patient", exact: true })).toBeVisible();   // the tab bar is drawn, so the next check means something
+    await expect(page.getByRole("tab", { name: "Clinical", exact: true })).toHaveCount(0);
     await page.goto(`/patients/${ids.ann}/clinical`);
     await expect(page.getByText(/don't have permission/i).first()).toBeVisible();
     const read = await api(page, "get", `/api/patients/${ids.ann}/encounters`);
@@ -180,8 +191,10 @@ test("ACCEPTANCE 1: a dentist documents an encounter - medical and dental histor
 
   await scanBothThemes(page, "draft-editor");
   await region(page, "Allergies").getByRole("button", { name: "Add allergy: Allergies" }).click();
+  await expect(panel(page).getByLabel("Name")).toBeVisible();
   await scanBothThemes(page, "draft-entry-form-open");
-  await region(page, "Allergies").getByRole("button", { name: "Cancel" }).click();
+  await panel(page).getByRole("button", { name: "Cancel" }).click();
+  await expect(panel(page)).toHaveCount(0);
 });
 
 test("INCOMPLETE DOCUMENTATION: a note with sections still not addressed cannot be finalized; 'reviewed - none reported' completes it without inventing an entry", async () => {
@@ -234,10 +247,16 @@ test("ACCEPTANCE 2: a finalized encounter cannot be changed, and an addendum is 
   const markAttempt = await api(page, "post", `/api/encounters/${ids.enc2}/sections/Allergy/clear-review`, { rowVersion: original.rowVersion });
   expect([markAttempt.status, markAttempt.body.error]).toEqual([409, "encounter_finalized"]);
 
-  await page.getByLabel("New addendum").fill("Patient later confirmed the allergy list is complete.");
-  await page.getByRole("button", { name: "Add addendum" }).click();
+  await page.getByRole("button", { name: "Add an addendum" }).click();                               // A4 F2c (row 90)
+  await panel(page).getByLabel("New addendum").fill("Patient later confirmed the allergy list is complete.");
+  await panel(page).getByRole("button", { name: "Add addendum" }).click();
   await expect(page.getByText("Patient later confirmed the allergy list is complete.")).toBeVisible();
-  await expect(page.getByLabel("New addendum")).toHaveValue("");
+  await expect(panel(page)).toHaveCount(0);
+  await expect(page.locator("li", { hasText: "Patient later confirmed the allergy list is complete." }).getByText("Just saved")).toBeVisible();   // the new addendum is marked (an entry saved moments earlier may still be marked too)
+  await page.getByRole("button", { name: "Add an addendum" }).click();
+  await expect(panel(page).getByLabel("New addendum")).toHaveValue("");                               // cleared once it was saved
+  await page.keyboard.press("Escape");
+  await expect(panel(page)).toHaveCount(0);
   await shot(page, "04-finalized-with-addendum.png");
 
   const after = await encounter(page, ids.enc2);
@@ -269,14 +288,16 @@ test("DATA LOSS: a response lost after the server stored an addendum keeps the t
       await route.abort("failed"); // ...but the answer never reaches the browser
     } else await route.continue();
   });
-  await page.getByLabel("New addendum").fill("Sent once, stored once.");
-  await page.getByRole("button", { name: "Add addendum" }).click();
-  await expect(page.getByText(/not certain the addendum was saved/)).toBeVisible();
-  await expect(page.getByLabel("New addendum")).toHaveValue("Sent once, stored once.");
+  await page.getByRole("button", { name: "Add an addendum" }).click();                               // A4 F2c (row 90)
+  await panel(page).getByLabel("New addendum").fill("Sent once, stored once.");
+  await panel(page).getByRole("button", { name: "Add addendum" }).click();
+  await expect(panel(page).getByText(/not certain the addendum was saved/)).toBeVisible();
+  await expect(panel(page).getByLabel("New addendum")).toHaveValue("Sent once, stored once.");
   await shot(page, "05-dropped-response.png");
 
-  await page.getByRole("button", { name: "Add addendum" }).click();
+  await panel(page).getByRole("button", { name: "Add addendum" }).click();
   await expect(page.getByText("Sent once, stored once.", { exact: true })).toBeVisible();
+  await expect(panel(page)).toHaveCount(0);
   await page.unroute("**/api/encounters/*/addenda");
   const after = await encounter(page, ids.enc2);
   expect(after.addenda.filter((a: any) => a.text === "Sent once, stored once.")).toHaveLength(1);
@@ -292,10 +313,10 @@ test("CONCURRENCY: a second clinician's stale screen is refused with the conflic
 
   await addEntry(first, "Allergies", "allergy", { Name: "Latex" }); // moves the version under the second clinician's feet
   await region(second, "Medications").getByRole("button", { name: "Add medication: Medications" }).click();
-  await region(second, "Medications").getByLabel("Name").fill("Aspirin");
-  await region(second, "Medications").getByRole("button", { name: "Add medication", exact: true }).click();
+  await panel(second).getByLabel("Name").fill("Aspirin");
+  await panel(second).getByRole("button", { name: "Add medication", exact: true }).click();
 
-  await expect(second.getByText("Someone else changed this while you were editing")).toBeVisible();
+  await expect(panel(second).getByText("Someone else changed this while you were editing")).toBeVisible();   // A4 P-4: the banner is in the open panel
   await shot(second, "06-stale-edit.png");
   // ALV-N022 A1: what this encounter recorded on the chart
   const here = (enc: any, kind: string) => enc.sections.find((s: any) => s.kind === kind).recordedHere.map((p: any) => p.name);
@@ -305,11 +326,12 @@ test("CONCURRENCY: a second clinician's stale screen is refused with the conflic
   expect(here(current, "Allergy")).toEqual(["Latex"]);
   await scanBothThemes(second, "conflict-banner");
 
-  await second.getByRole("button", { name: /reload/i }).click();
+  await panel(second).getByRole("button", { name: /reload/i }).click();                               // reachable while the panel is open
   await expect(second.getByText("Someone else changed this while you were editing")).toHaveCount(0);
-  await expect(region(second, "Allergies").getByText("Latex").first()).toBeVisible(); // the reload shows the other clinician's change
-  await expect(region(second, "Medications").getByLabel("Name")).toHaveValue("Aspirin"); // and the typed value survived (refreshed in place)
-  await region(second, "Medications").getByRole("button", { name: "Add medication", exact: true }).click();
+  await expect(region(second, "Allergies").getByText("Latex").first()).toBeAttached(); // the reload shows the other clinician's change (behind the open panel)
+  await expect(panel(second).getByLabel("Name")).toHaveValue("Aspirin"); // and the typed value survived (refreshed in place)
+  await panel(second).getByRole("button", { name: "Add medication", exact: true }).click();
+  await expect(panel(second)).toHaveCount(0);
   await expect(region(second, "Medications").getByText("Aspirin").first()).toBeVisible();
   current = await encounter(first, ids.enc3);
   expect(here(current, "Medication")).toEqual(["Aspirin"]);

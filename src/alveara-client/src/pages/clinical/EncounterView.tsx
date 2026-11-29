@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "../../components/Button";
 import { ConcurrencyConflictBanner } from "../../components/ConcurrencyConflictBanner";
+import { SurfaceFeedbackProvider } from "../../components/surface/SurfaceFeedback";
 import { SafeLink } from "../../components/SafeLink";
 import { ErrorState, LoadingState } from "../../components/StatePatterns";
 import { useAuth } from "../../contexts/AuthContext";
@@ -136,7 +137,16 @@ export function EncounterView({ patient, encounterId }: { patient: PatientDetail
   const draft = e.status === "Draft";
   const canAct = draft && canWrite; // may review, sign, unsign and finalize (a signed draft is locked for editing, not for finalizing)
 
+  // ALV-N027 S3-11 (A4 P-4): a failed save is also shown inside an open side panel, where the page behind it cannot be reached
+  const feedback = saving.kind === "failed" || conflict ? (
+    <>
+      {saving.kind === "failed" && <p className="alv-clinical__note" role="alert">{saving.text}</p>}
+      {conflict && <ConcurrencyConflictBanner problem={conflict} onReload={() => void reload()} />}
+    </>
+  ) : null;
+
   return (
+    <SurfaceFeedbackProvider value={feedback}>
     <article className="alv-clinical" aria-labelledby="alv-clinical-title">
       <SafeLink to={`/patients/${patient.id}/clinical`} className="alv-workspace__link alv-clinical__back">All encounters</SafeLink>
       <header className="alv-clinical__head">
@@ -243,5 +253,6 @@ export function EncounterView({ patient, encounterId }: { patient: PatientDetail
         </ol>
       </details>
     </article>
+    </SurfaceFeedbackProvider>
   );
 }

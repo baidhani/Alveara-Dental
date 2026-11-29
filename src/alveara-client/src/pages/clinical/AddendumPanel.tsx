@@ -2,6 +2,10 @@ import { useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Button } from "../../components/Button";
 import { useUnsavedChangesWarning } from "../../hooks/useUnsavedChangesWarning";
+import { SidePanel } from "../../components/surface/SidePanel";
+import { requestCloseActive } from "../../components/surface/useSurface";
+import { JustSavedLabel } from "../../components/surface/JustSavedLabel";
+import { justSavedRowId, useJustSaved } from "../../components/surface/useJustSaved";
 import { ApiError } from "../../services/authApi";
 import { addAddendum, clinicalFieldErrorsOf, isNetworkFailure, newKey } from "../../services/clinicalApi";
 import type { EncounterDetail } from "../../services/clinicalApi";
@@ -25,6 +29,8 @@ interface Props {
  *
  * ALV-005-C01: this is also the timeline of amendments. It opens with when the original was finalized and by whom, then lists each addendum in order with who wrote it, when,
  * and which part of the note it amends (a documentation section, a note section, the vital signs, or nothing in particular). The original itself is never edited.
+ *
+ * ALV-N027 S3-11 (A4 F2c, row 90): "Add an addendum" opens the form in a side panel; its fields, check, key, call and messages are unchanged.
  */
 export function AddendumPanel({ encounter, canWrite, onAdded }: Props) {
   const [text, setText] = useState("");
@@ -32,6 +38,9 @@ export function AddendumPanel({ encounter, canWrite, onAdded }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [section, setSection] = useState("");
+  const [writing, setWriting] = useState(false);
+  const saved = useJustSaved();
+  const close = () => { setWriting(false); setText(""); setSection(""); setError(null); setFieldError(null); key.current = null; };
   const key = useRef<string | null>(null);
   const textId = useId();
   const sectionId = useId();
@@ -53,7 +62,11 @@ export function AddendumPanel({ encounter, canWrite, onAdded }: Props) {
       key.current = null;
       setText("");
       setSection("");
+      setWriting(false);
+      const known = new Set(encounter.addenda.map((x) => x.id));
       onAdded(updated);
+      const added = updated.addenda.find((x) => !known.has(x.id));
+      if (added) saved.mark(added.id);
     } catch (err) {
       const fields = clinicalFieldErrorsOf(err);
       if (fields.text) setFieldError(fields.text);
@@ -67,7 +80,7 @@ export function AddendumPanel({ encounter, canWrite, onAdded }: Props) {
 
   return (
     <section className="alv-clinical__addenda" aria-labelledby="alv-clinical-addenda-title">
-      <h3 id="alv-clinical-addenda-title" className="alv-clinical__section-title">Addenda</h3>
+      <h3 id="alv-clinical-addenda-title" tabIndex={-1} className="alv-clinical__section-title">Addenda</h3>
       {encounter.finalizedAtUtc && (
         <p className="alv-clinical__meta">Original finalized {when(encounter.finalizedAtUtc)}{encounter.finalizedByName ? ` by ${encounter.finalizedByName}` : ""}.</p>
       )}
@@ -76,15 +89,18 @@ export function AddendumPanel({ encounter, canWrite, onAdded }: Props) {
       ) : (
         <ol className="alv-clinical__addendum-list">
           {encounter.addenda.map((a) => (
-            <li key={a.id} className="alv-clinical__addendum">
+            <li key={a.id} className="alv-clinical__addendum" id={justSavedRowId(a.id)}>
               <p className="alv-clinical__addendum-text">{a.text}</p>
+              {saved.is(a.id) && <JustSavedLabel />}
               <p className="alv-clinical__meta">Added {when(a.createdAtUtc)}{a.createdByName ? ` by ${a.createdByName}` : ""}</p>
               {a.section && <p className="alv-clinical__meta">Amends: {AMENDABLE_LABELS[a.section] ?? a.section}</p>}
             </li>
           ))}
         </ol>
       )}
-      {canWrite && (
+      {canWrite && <Button type="button" onClick={() => setWriting(true)}>Add an addendum</Button>}
+      <SidePanel open={canWrite && writing} title="Add an addendum" dirty={text.trim() !== "" || section !== ""} busy={busy} onClose={close} returnFocusTo="alv-clinical-addenda-title">
+      {canWrite && writing && (
         <form onSubmit={submit} noValidate aria-label="Add an addendum" className="alv-clinical__addendum-form">
           <div className="alv-form-field">
             <label htmlFor={textId} className="alv-form-field__label">New addendum</label>
@@ -99,9 +115,13 @@ export function AddendumPanel({ encounter, canWrite, onAdded }: Props) {
             </select>
           </div>
           {error && <p className="alv-form-field__error" role="alert">{error}</p>}
-          <Button type="submit" variant="primary" disabled={busy}>Add addendum</Button>
+          <div className="alv-clinical__row-actions">
+            <Button type="submit" variant="primary" disabled={busy}>Add addendum</Button>
+            <Button type="button" onClick={() => requestCloseActive(close)} disabled={busy}>Cancel</Button>
+          </div>
         </form>
       )}
+      </SidePanel>
     </section>
   );
 }

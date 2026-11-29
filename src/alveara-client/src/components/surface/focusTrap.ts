@@ -43,6 +43,37 @@ export function containTab(event: KeyboardEvent | React.KeyboardEvent, root: HTM
 /** D-4: return focus to the opener if it is still on the page, else to the fallback element id (for example the list heading). */
 export function restoreFocus(opener: HTMLElement | null, fallbackId?: string): void {
   // The body is not an opener: it is what the browser reports when the opener vanished as the surface opened.
-  if (opener && opener !== document.body && opener.isConnected && typeof opener.focus === "function") { opener.focus(); return; }
+  if (opener && opener !== document.body && opener.isConnected && typeof opener.focus === "function") {
+    if (!isDisabled(opener)) { opener.focus(); return; }
+    focusWhenEnabled(opener, fallbackId);
+    return;
+  }
   if (fallbackId) document.getElementById(fallbackId)?.focus();
+}
+
+const ENABLE_WAIT_MS = 3000;
+
+function isDisabled(el: HTMLElement): boolean {
+  return (el as HTMLButtonElement).disabled === true || el.getAttribute("aria-disabled") === "true";
+}
+
+/**
+ * ALV-N027 S3-11 (found in A4 F2c): screens that disable every action while a save is pending close the surface before the opener is enabled again, and a disabled
+ * button cannot take focus. Focus goes to the fallback (or stays put) at once, so it is never lost; when the opener is enabled again within ENABLE_WAIT_MS and the
+ * user has not moved focus elsewhere meanwhile, focus moves to the opener. The watch always ends (enabled, removed, or the time is up).
+ */
+function focusWhenEnabled(opener: HTMLElement, fallbackId?: string): void {
+  const fallback = fallbackId ? document.getElementById(fallbackId) : null;
+  fallback?.focus();
+  const parked = document.activeElement;
+  if (typeof MutationObserver === "undefined") return;
+  const observer = new MutationObserver(() => {
+    if (!opener.isConnected) { stop(); return; }
+    if (isDisabled(opener)) return;
+    stop();
+    if (document.activeElement === parked || document.activeElement === document.body) opener.focus();
+  });
+  const timer = setTimeout(() => stop(), ENABLE_WAIT_MS);
+  function stop() { observer.disconnect(); clearTimeout(timer); }
+  observer.observe(opener, { attributes: true, attributeFilter: ["disabled", "aria-disabled"] });
 }

@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SidePanel } from "./SidePanel";
 import { ModalDialog } from "./ModalDialog";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { SurfaceFooter } from "./SurfaceFooter";
+import { SurfaceFeedbackProvider } from "./SurfaceFeedback";
 import { requestCloseActive, requestOpen, requestReplace, resetSurfacesForTests } from "./useSurface";
 import { closeDirty, expectClosedAndFocusReturned, expectSemanticSurfaces, openSurface } from "../../test/surfaceHarness";
 
@@ -262,5 +263,57 @@ describe("ALV-N027 S3-11 ModalDialog and ConfirmDialog", () => {
     await user.keyboard("{Escape}");
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByRole("dialog", { name: "Shown once" })).toBeInTheDocument();
+  });
+});
+
+// ALV-N027 S3-11: three fixes found while converting the clinical forms (A4 F2c)
+describe("ALV-N027 S3-11 opener, disabled opener and page feedback (found in F2c)", () => {
+  /** Like a screen that disables every action while a save is pending, with a form whose first field has autoFocus (EntryForm). */
+  function BusyPage({ feedback = null }: { feedback?: string | null }) {
+    const [open, setOpen] = useState(false);
+    const [busy, setBusy] = useState(false);
+    const save = async () => { setBusy(true); setOpen(false); await Promise.resolve(); setTimeout(() => setBusy(false), 20); };
+    return (
+      <SurfaceFeedbackProvider value={feedback ? <p role="alert">{feedback}</p> : null}>
+        <h1 id="busy-heading" tabIndex={-1}>Section</h1>
+        <p role="status">{feedback}</p>
+        <button type="button" disabled={busy} onClick={() => setOpen(true)}>Change item</button>
+        <SidePanel open={open} title="Change item" onClose={() => setOpen(false)} returnFocusTo="busy-heading">
+          {/* eslint-disable-next-line jsx-a11y/no-autofocus -- the case under test */}
+          <label>Name <input autoFocus /></label>
+          <button type="button" onClick={() => void save()}>Save item</button>
+        </SidePanel>
+      </SurfaceFeedbackProvider>
+    );
+  }
+
+  it("remembers the real opener even when a field in the panel takes focus with autoFocus", async () => {
+    const user = userEvent.setup();
+    render(<BusyPage />);
+    const opener = screen.getByRole("button", { name: "Change item" });
+    await user.click(opener);
+    expect(screen.getByLabelText("Name")).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(opener).toHaveFocus();
+  });
+
+  it("gives focus back to an opener that is disabled while the save finishes, once it is enabled again", async () => {
+    const user = userEvent.setup();
+    render(<BusyPage />);
+    const opener = screen.getByRole("button", { name: "Change item" });
+    await user.click(opener);
+    await user.click(screen.getByRole("button", { name: "Save item" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(document.getElementById("busy-heading")).toHaveFocus();                 // parked, never lost, while the opener is disabled
+    await waitFor(() => expect(opener).toHaveFocus());
+  });
+
+  it("repeats a page-level failure inside an open modal panel, where the page behind it cannot be reached", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<BusyPage />);
+    await user.click(screen.getByRole("button", { name: "Change item" }));
+    expect(within(screen.getByRole("dialog")).queryByRole("alert")).not.toBeInTheDocument();
+    rerender(<BusyPage feedback="Not saved: someone else changed this." />);
+    expect(within(screen.getByRole("dialog")).getByRole("alert")).toHaveTextContent("Not saved: someone else changed this.");
   });
 });

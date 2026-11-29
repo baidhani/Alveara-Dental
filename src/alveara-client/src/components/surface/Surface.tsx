@@ -5,6 +5,7 @@ import { Button } from "../Button";
 import { useUnsavedChangesWarning } from "../../hooks/useUnsavedChangesWarning";
 import { containTab, initialFocusTarget, restoreFocus } from "./focusTrap";
 import { registerSurface } from "./useSurface";
+import { useSurfaceFeedback } from "./SurfaceFeedback";
 import "./Surface.css";
 
 export interface SurfaceProps {
@@ -51,11 +52,18 @@ export function Surface(props: InternalProps) {
   const keepRef = useRef<HTMLButtonElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const resumeFocusRef = useRef<HTMLElement | null>(null);
+  // ALV-N027 S3-11 (found in A4 F2c): the opener is read while the surface renders open, BEFORE its children mount - a child with autoFocus (EntryForm's Name)
+  // takes focus during the commit, ahead of the layout effect below, and would otherwise be remembered as the opener.
+  const wasOpenRef = useRef(false);
+  const openingFocusRef = useRef<HTMLElement | null>(null);
+  if (open && !wasOpenRef.current) openingFocusRef.current = typeof document !== "undefined" && document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  wasOpenRef.current = open;
   const [discardThen, setDiscardThen] = useState<(() => void) | null>(null);
   const [touched, setTouched] = useState(false);
   const dirty = reportedDirty ?? touched;
   const discarding = discardThen !== null;
   const isolated = open && (modal || discarding);
+  const feedback = useSurfaceFeedback();   // P-4: a page-level save failure is repeated where the user can see and act on it
 
   // Latest values for the handlers registered once per open.
   const live = useRef({ dirty, busy, onClose, dismissible });
@@ -91,7 +99,8 @@ export function Surface(props: InternalProps) {
   // Remember the opener, move focus in (D-4), and give it back on close.
   useLayoutEffect(() => {
     if (!open) return;
-    openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    openerRef.current = openingFocusRef.current ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    openingFocusRef.current = null;
     const root = rootRef.current;
     if (root) (initialFocus?.current ?? initialFocusTarget(root, titleRef.current))?.focus();
     const opener = openerRef.current;
@@ -152,7 +161,7 @@ export function Surface(props: InternalProps) {
           {shownDescription && <p id={descId} className="alv-surface__description">{shownDescription}</p>}
         </header>
         <div className="alv-surface__body" hidden={discarding}
-          onInput={reportedDirty === undefined ? () => setTouched(true) : undefined} onChange={reportedDirty === undefined ? () => setTouched(true) : undefined}>{children}</div>
+          onInput={reportedDirty === undefined ? () => setTouched(true) : undefined} onChange={reportedDirty === undefined ? () => setTouched(true) : undefined}>{modal && feedback && <div className="alv-surface__feedback">{feedback}</div>}{children}</div>
         {discarding ? (
           <div className="alv-surface__footer">
             <Button ref={keepRef} type="button" onClick={keepEditing}>Keep editing</Button>

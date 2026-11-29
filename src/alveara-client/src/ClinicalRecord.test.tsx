@@ -21,6 +21,8 @@ function open(path: string) {
   return render(<App />);
 }
 const card = (name: string) => screen.getByRole("region", { name: `Record: ${name}` });
+// ALV-N027 S3-11 (A4 F2c, row 84): the add and correct-details forms open in a side panel drawn on document.body, outside the card
+const panel = () => screen.getByRole("dialog");
 async function openRecord() {
   const view = open(`/patients/${A}/clinical`);
   await screen.findByRole("heading", { name: "Clinical record" });
@@ -98,10 +100,10 @@ describe("changing the record", () => {
     const user = userEvent.setup();
     await openRecord();
     await user.click(within(card("Allergies")).getByRole("button", { name: "Add allergy to the record: Allergies" }));
-    await user.type(within(card("Allergies")).getByLabelText("Name"), "Latex");
-    await user.type(within(card("Allergies")).getByLabelText("Reaction"), "Rash");
-    await user.selectOptions(within(card("Allergies")).getByLabelText("Severity"), "Mild");
-    await user.click(within(card("Allergies")).getByRole("button", { name: "Add allergy" }));
+    await user.type(within(panel()).getByLabelText("Name"), "Latex");
+    await user.type(within(panel()).getByLabelText("Reaction"), "Rash");
+    await user.selectOptions(within(panel()).getByLabelText("Severity"), "Mild");
+    await user.click(within(panel()).getByRole("button", { name: "Add allergy" }));
 
     expect(await within(card("Allergies")).findByText("Latex")).toBeInTheDocument();
     expect(screen.getByText("Allergies item saved.")).toBeInTheDocument();
@@ -114,13 +116,13 @@ describe("changing the record", () => {
     server.record.addItem(A, { kind: "Medication", name: "Aspirin" });
     await openRecord();
     await user.click(within(card("Medications")).getByRole("button", { name: "Add medication to the record: Medications" }));
-    await user.type(within(card("Medications")).getByLabelText("Name"), "Aspirin");
-    await user.type(within(card("Medications")).getByLabelText("Dose"), "81 mg");
-    await user.click(within(card("Medications")).getByRole("button", { name: "Add medication" }));
+    await user.type(within(panel()).getByLabelText("Name"), "Aspirin");
+    await user.type(within(panel()).getByLabelText("Dose"), "81 mg");
+    await user.click(within(panel()).getByRole("button", { name: "Add medication" }));
 
-    expect(await screen.findByText(/Not saved: .*already listed/)).toBeInTheDocument();
-    expect(within(card("Medications")).getByLabelText("Name")).toHaveValue("Aspirin");
-    expect(within(card("Medications")).getByLabelText("Dose")).toHaveValue("81 mg");
+    expect(await within(panel()).findByText(/Not saved: .*already listed/)).toBeInTheDocument();         // A4 P-4: also shown in the panel
+    expect(within(panel()).getByLabelText("Name")).toHaveValue("Aspirin");
+    expect(within(panel()).getByLabelText("Dose")).toHaveValue("81 mg");
     expect(server.record.items.size).toBe(1);
   });
 
@@ -128,15 +130,15 @@ describe("changing the record", () => {
     const user = userEvent.setup();
     await openRecord();
     await user.click(within(card("Allergies")).getByRole("button", { name: "Add allergy to the record: Allergies" }));
-    await user.type(within(card("Allergies")).getByLabelText("Name"), "Latex");
+    await user.type(within(panel()).getByLabelText("Name"), "Latex");
     server.dropNextResponse("POST /items");
-    await user.click(within(card("Allergies")).getByRole("button", { name: "Add allergy" }));
-    expect(await screen.findByText(/the connection dropped/)).toBeInTheDocument();
-    expect(within(card("Allergies")).getByLabelText("Name")).toHaveValue("Latex");
+    await user.click(within(panel()).getByRole("button", { name: "Add allergy" }));
+    expect(await within(panel()).findByText(/the connection dropped/)).toBeInTheDocument();
+    expect(within(panel()).getByLabelText("Name")).toHaveValue("Latex");
     expect(server.record.items.size).toBe(1); // stored; only the answer was lost
 
-    await user.click(within(card("Allergies")).getByRole("button", { name: "Add allergy" }));
-    await waitFor(() => expect(within(card("Allergies")).queryByLabelText("Name")).not.toBeInTheDocument());
+    await user.click(within(panel()).getByRole("button", { name: "Add allergy" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());                    // A4 F2c: the accepted retry closes the panel
     expect(server.record.items.size).toBe(1); // the retry was recognised as the same item
   });
 
@@ -170,13 +172,18 @@ describe("changing the record", () => {
     const user = userEvent.setup();
     const item = server.record.addItem(A, { kind: "Allergy", name: "Penicilin", reaction: "Rash" });
     await openRecord();
-    await user.click(within(card("Allergies")).getByRole("button", { name: "Correct details of Penicilin" }));
-    const name = within(card("Allergies")).getByLabelText("Name");
+    const opener = within(card("Allergies")).getByRole("button", { name: "Correct details of Penicilin" });
+    await user.click(opener);
+    expect(screen.getByRole("dialog", { name: "Correct details of Penicilin" })).toBeInTheDocument();
+    const name = within(panel()).getByLabelText("Name");
     await user.clear(name);
     await user.type(name, "Penicillin");
-    await user.click(within(card("Allergies")).getByRole("button", { name: "Save changes" }));
+    await user.click(within(panel()).getByRole("button", { name: "Save changes" }));
 
     expect(await within(card("Allergies")).findByText("Penicillin")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                          // A4 F2c: closed, the row marked, focus back
+    expect(within(card("Allergies")).getByText("Just saved")).toBeInTheDocument();
+    await waitFor(() => expect(opener).toHaveFocus());
     expect(item.versions.map((v) => [v.changeType, v.name])).toEqual([["Added", "Penicilin"], ["Changed", "Penicillin"]]);
   });
 
@@ -251,18 +258,18 @@ describe("failure paths", () => {
     const item = server.record.addItem(A, { kind: "Medication", name: "Lisinopril", dose: "10 mg" });
     await openRecord();
     await user.click(within(card("Medications")).getByRole("button", { name: "Correct details of Lisinopril" }));
-    const dose = within(card("Medications")).getByLabelText("Dose");
+    const dose = within(panel()).getByLabelText("Dose");
     await user.clear(dose);
     await user.type(dose, "20 mg");
     item.v++; // another clinician changed it first
-    await user.click(within(card("Medications")).getByRole("button", { name: "Save changes" }));
+    await user.click(within(panel()).getByRole("button", { name: "Save changes" }));
 
-    expect(await screen.findByText("Someone else changed this while you were editing")).toBeInTheDocument();
-    expect(screen.getByText("Not saved: someone else changed this record.")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /Reload/ }));
+    expect(await within(panel()).findByText("Someone else changed this while you were editing")).toBeInTheDocument();   // A4 P-4: the banner is in the panel
+    expect(within(panel()).getByText("Not saved: someone else changed this record.")).toBeInTheDocument();
+    await user.click(within(panel()).getByRole("button", { name: /Reload/ }));                              // reachable while the panel is open
     await waitFor(() => expect(screen.queryByText("Someone else changed this while you were editing")).not.toBeInTheDocument());
-    expect(within(card("Medications")).getByLabelText("Dose")).toHaveValue("20 mg"); // the form stayed mounted
-    await user.click(within(card("Medications")).getByRole("button", { name: "Save changes" }));
+    expect(within(panel()).getByLabelText("Dose")).toHaveValue("20 mg"); // the form stayed mounted
+    await user.click(within(panel()).getByRole("button", { name: "Save changes" }));
     expect(await within(card("Medications")).findByText(/Dose: 20 mg/)).toBeInTheDocument();
   });
 

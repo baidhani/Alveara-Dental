@@ -4,7 +4,9 @@ import { Button } from "../../../components/Button";
 import { entryInputOf } from "../../../services/clinicalApi";
 import { removeRecordItem, setItemStatus, statusesFor, updateRecordItem } from "../../../services/clinicalRecordApi";
 import type { ClinicalRecord, ItemStatus, RecordItem } from "../../../services/clinicalRecordApi";
-import { EntryForm } from "../EntryForm";
+import { EntryPanel } from "../EntryPanel";
+import { JustSavedLabel } from "../../../components/surface/JustSavedLabel";
+import { justSavedRowId, useJustSaved } from "../../../components/surface/useJustSaved";
 import type { SaveResult } from "../SectionPanel";
 import { ItemHistory } from "./ItemHistory";
 import "../Clinical.css";
@@ -72,27 +74,23 @@ export function RecordItemRow({ item, canWrite, busy, run }: Props) {
   const [status, setStatus] = useState<ItemStatus>(item.status);
   const statusId = useId();
   const text = details(item);
+  const saved = useJustSaved();
 
   return (
-    <li className="alv-clinical__entry">
-      {mode === "edit" ? (
-        <EntryForm
-          kind={item.kind}
-          initial={entryInputOf(item)}
-          submitLabel="Save changes"
-          busy={busy}
-          onCancel={() => setMode("view")}
-          onSubmit={async (input) => {
-            const refused = await run(() => updateRecordItem(item.id, input, item.rowVersion), "Item changes saved.");
-            if (!refused) setMode("view");
-            return refused;
-          }}
-        />
-      ) : (
+    <li className="alv-clinical__entry" id={justSavedRowId(item.id)}>
+      {/* ALV-N027 S3-11 (A4 F2c, row 84): Correct details opens a side panel; the form, the row version and the call are unchanged */}
+      <EntryPanel open={mode === "edit"} title={`Correct details of ${item.name}`} kind={item.kind} initial={entryInputOf(item)} submitLabel="Save changes" busy={busy}
+        onClose={() => setMode("view")}
+        onSubmit={async (input) => {
+          const refused = await run(() => updateRecordItem(item.id, input, item.rowVersion), "Item changes saved.");
+          if (!refused) { setMode("view"); saved.mark(item.id); }
+          return refused;
+        }} />
+      {(
         <>
           <div className="alv-clinical__entry-main">
             <p className="alv-clinical__entry-name">
-              {item.name} <span className={`alv-clinical__badge alv-clinical__badge--item-${item.status.toLowerCase()}`}>{item.status}</span>
+              {item.name} <span className={`alv-clinical__badge alv-clinical__badge--item-${item.status.toLowerCase()}`}>{item.status}</span>{saved.is(item.id) && <> <JustSavedLabel /></>}
             </p>
             {text && <p className="alv-clinical__entry-details">{text}</p>}
             <p className="alv-clinical__meta">
@@ -137,7 +135,7 @@ export function RecordItemRow({ item, canWrite, busy, run }: Props) {
               />
             )}
           </div>
-          {canWrite && mode === "view" && (
+          {canWrite && (mode === "view" || mode === "edit") && (
             <div className="alv-clinical__row-actions">
               <Button type="button" onClick={() => setMode("edit")} disabled={busy} aria-label={`Correct details of ${item.name}`}>Correct details</Button>
               <Button type="button" onClick={() => { setStatus(item.status); setMode("status"); }} disabled={busy} aria-label={`Change status of ${item.name}`}>Change status</Button>

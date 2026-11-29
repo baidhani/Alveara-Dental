@@ -290,13 +290,21 @@ describe("vital signs", () => {
     const user = userEvent.setup();
     server.addEncounter(A, { id: "e1" });
     await openEncounter("e1");
+    expect(screen.queryByLabelText("Systolic (mmHg)")).not.toBeInTheDocument();                         // A4 F2c: no form until it is asked for
+    const opener = screen.getByRole("button", { name: "Add vital signs" });
+    await user.click(screen.getByRole("button", { name: "Add vital signs" }));                         // A4 F2c (row 88): the form opens in a side panel
+    expect(screen.getByRole("dialog", { name: "Record vital signs" })).toHaveAttribute("aria-modal", "true");
     expect(screen.getByRole("button", { name: "Record vital signs" })).toBeDisabled(); // nothing typed yet
     await fill(user, { "Systolic (mmHg)": "122", "Diastolic (mmHg)": "78", "Pulse (beats per minute)": "68", "Temperature (°C)": "36.8" });
     await user.click(screen.getByRole("button", { name: "Record vital signs" }));
 
     expect(await screen.findByText(/BP 122\/78 mmHg · Pulse 68 bpm · Temperature 36\.8 °C/)).toBeInTheDocument();
     expect(screen.getByText(/Recorded by Dr\. Okafor/)).toBeInTheDocument();
-    expect(screen.getByLabelText("Systolic (mmHg)")).toHaveValue("");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                          // closed after the save, the reading marked, focus back
+    expect(screen.getByText("Just saved")).toBeInTheDocument();
+    await waitFor(() => expect(opener).toHaveFocus());
+    await user.click(screen.getByRole("button", { name: "Add vital signs" }));                         // A4 F2c (row 88): the form opens in a side panel
+    expect(screen.getByLabelText("Systolic (mmHg)")).toHaveValue("");                                    // the form starts empty again
     expect(status()).toHaveTextContent("Vital signs saved.");
     expect(server.callsToClinical("POST", "/vitals")[0].headers["Idempotency-Key"]).toBeTruthy();
     expect(server.callsToClinical("POST", "/vitals")[0].body).toMatchObject({ systolicMmHg: 122, diastolicMmHg: 78, pulseBpm: 68, temperatureC: 36.8, rowVersion: "e1" });
@@ -306,6 +314,7 @@ describe("vital signs", () => {
     const user = userEvent.setup();
     server.addEncounter(A, { id: "e1" });
     await openEncounter("e1");
+    await user.click(screen.getByRole("button", { name: "Add vital signs" }));                         // A4 F2c (row 88): the form opens in a side panel
     await fill(user, { "Systolic (mmHg)": "120" });
     await user.click(screen.getByRole("button", { name: "Record vital signs" }));
     expect(await screen.findByText("Blood pressure needs both the systolic and the diastolic value.")).toBeInTheDocument();
@@ -323,6 +332,7 @@ describe("vital signs", () => {
     const user = userEvent.setup();
     server.addEncounter(A, { id: "e1" });
     await openEncounter("e1");
+    await user.click(screen.getByRole("button", { name: "Add vital signs" }));                         // A4 F2c (row 88): the form opens in a side panel
     await fill(user, { "Pulse (beats per minute)": "72" });
     server.dropNextResponse("POST /vitals");
     await user.click(screen.getByRole("button", { name: "Record vital signs" }));
@@ -331,7 +341,7 @@ describe("vital signs", () => {
     expect(server.encounters.get("e1")!.vitals).toHaveLength(1); // stored; only the answer was lost
 
     await user.click(screen.getByRole("button", { name: "Record vital signs" }));
-    await waitFor(() => expect(screen.getByLabelText("Pulse (beats per minute)")).toHaveValue(""));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());                    // A4 F2c: the accepted retry closes the panel
     const keys = new Set(server.callsToClinical("POST", "/vitals").map((c) => c.headers["Idempotency-Key"]));
     expect(keys.size).toBe(1);
     expect(server.encounters.get("e1")!.vitals).toHaveLength(1);
@@ -342,6 +352,7 @@ describe("vital signs", () => {
     const user = userEvent.setup();
     server.addEncounter(A, { id: "e1" });
     await openEncounter("e1");
+    await user.click(screen.getByRole("button", { name: "Add vital signs" }));                         // A4 F2c (row 88): the form opens in a side panel
     await fill(user, { "Pulse (beats per minute)": "190" });
     await user.click(screen.getByRole("button", { name: "Record vital signs" }));
     await screen.findByText(/Pulse 190 bpm/);
@@ -389,6 +400,7 @@ describe("a finalized note and its amendments", () => {
     await openEncounter("done");
     expect(screen.getByText(/Original finalized .* by Dr\. Okafor\./)).toBeInTheDocument();
 
+    await user.click(screen.getByRole("button", { name: "Add an addendum" }));                         // A4 F2c (row 90): the form opens in a side panel
     await user.selectOptions(screen.getByLabelText("What does this amend? (optional)"), "Plan");
     await user.type(screen.getByLabelText("New addendum"), "Plan changed: refer out.");
     await user.click(screen.getByRole("button", { name: "Add addendum" }));
@@ -398,6 +410,8 @@ describe("a finalized note and its amendments", () => {
     expect(screen.getAllByText(/^Added .* by Dr\. Okafor$/)).toHaveLength(2);
     expect(server.callsToClinical("POST", "/addenda")[0].body).toEqual({ text: "Plan changed: refer out.", section: "Plan" });
     expect(screen.getByText("Original plan")).toBeInTheDocument(); // the original is untouched
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                          // A4 F2c: closed after the save
+    await user.click(screen.getByRole("button", { name: "Add an addendum" }));                         // A4 F2c (row 90): the form opens in a side panel
     expect(screen.getByLabelText("What does this amend? (optional)")).toHaveValue("");
   });
 
@@ -406,6 +420,7 @@ describe("a finalized note and its amendments", () => {
     finalized();
     await openEncounter("done");
     server.failClinical("POST /api/encounters/done/addenda", json(500, { error: "server_error", message: "The addendum could not be recorded." }));
+    await user.click(screen.getByRole("button", { name: "Add an addendum" }));                         // A4 F2c (row 90): the form opens in a side panel
     await user.selectOptions(screen.getByLabelText("What does this amend? (optional)"), "Vitals");
     await user.type(screen.getByLabelText("New addendum"), "Keep me");
     await user.click(screen.getByRole("button", { name: "Add addendum" }));
@@ -427,7 +442,7 @@ describe("a role that may only read", () => {
     expect(screen.getByText("Pain on the lower left")).toBeInTheDocument();
     expect(screen.getByText(/Signed by Dr\. Okafor/)).toBeInTheDocument();
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Unsign|Sign note|Review and finalize|Record vital signs|Use template|Add section/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Unsign|Sign note|Review and finalize|Record vital signs|Add vital signs|Use template|Add section/ })).not.toBeInTheDocument();   // A4 F2c (P-3): no opener
   });
 });
 
@@ -440,7 +455,9 @@ describe("accessibility (axe, jsdom)", () => {
     await user.selectOptions(await screen.findByLabelText("Start from a template"), "SOAP note");
     await user.click(screen.getByRole("button", { name: "Use template" }));
     await screen.findByText("Template: SOAP note");
+    await user.click(screen.getByRole("button", { name: "Add vital signs" }));                         // A4 F2c (row 88): the form opens in a side panel
     await user.type(screen.getByLabelText("Pulse (beats per minute)"), "70");
+    expect(await axe(document.body)).toHaveNoViolations();                                                 // A4 F2c: the open vitals panel, on document.body
     await user.click(screen.getByRole("button", { name: "Record vital signs" }));
     await screen.findByText(/Pulse 70 bpm/);
     expect(await axe(container)).toHaveNoViolations();

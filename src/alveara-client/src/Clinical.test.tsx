@@ -28,6 +28,8 @@ async function openEncounter(id: string) {
   return view;
 }
 const region = (name: string) => screen.getByRole("region", { name });
+// ALV-N027 S3-11 (A4 F2c, rows 84 and 90): entry and addendum forms open in a side panel drawn on document.body, outside the section
+const panel = () => screen.getByRole("dialog");
 
 beforeEach(() => {
   server = new FakeClinicalServer();
@@ -41,11 +43,11 @@ afterEach(() => vi.unstubAllGlobals());
 async function addEntry(user: ReturnType<typeof userEvent.setup>, section: string, noun: string, fields: Record<string, string>) {
   await user.click(within(region(section)).getByRole("button", { name: `Add ${noun}: ${section}` }));
   for (const [label, value] of Object.entries(fields)) {
-    const control = within(region(section)).getByLabelText(label);
+    const control = within(panel()).getByLabelText(label);
     if (control.tagName === "SELECT") await user.selectOptions(control, value);
     else await user.type(control, value);
   }
-  await user.click(within(region(section)).getByRole("button", { name: `Add ${noun}` }));
+  await user.click(within(panel()).getByRole("button", { name: `Add ${noun}` }));
 }
 
 // ---------- visibility and the list ----------
@@ -193,15 +195,18 @@ describe("documenting an encounter", () => {
     server.addEncounter(A, { id: "e1" });
     await openEncounter("e1");
     await user.click(within(region("Allergies")).getByRole("button", { name: "Add allergy: Allergies" }));
-    expect(within(region("Allergies")).getByLabelText("Reaction")).toBeInTheDocument();
-    expect(within(region("Allergies")).getByLabelText("Severity")).toBeInTheDocument();
-    expect(within(region("Allergies")).queryByLabelText("Dose")).not.toBeInTheDocument();
+    expect(within(panel()).getByLabelText("Reaction")).toBeInTheDocument();
+    expect(within(panel()).getByLabelText("Severity")).toBeInTheDocument();
+    expect(within(panel()).queryByLabelText("Dose")).not.toBeInTheDocument();
+    await user.keyboard("{Escape}");                                                                      // one panel at a time (nothing typed, so it closes at once)
     await user.click(within(region("Medications")).getByRole("button", { name: "Add medication: Medications" }));
-    expect(within(region("Medications")).getByLabelText("Dose")).toBeInTheDocument();
-    expect(within(region("Medications")).queryByLabelText("Reaction")).not.toBeInTheDocument();
+    expect(within(panel()).getByLabelText("Dose")).toBeInTheDocument();
+    expect(within(panel()).queryByLabelText("Reaction")).not.toBeInTheDocument();
+    await user.keyboard("{Escape}");
     await user.click(within(region("Dental history")).getByRole("button", { name: "Add dental history item: Dental history" }));
-    expect(within(region("Dental history")).queryByLabelText("Dose")).not.toBeInTheDocument();
-    expect(within(region("Dental history")).queryByLabelText("Reaction")).not.toBeInTheDocument();
+    expect(within(panel()).getByLabelText("Name")).toBeInTheDocument();                                   // the form is there, so the two checks below mean something
+    expect(within(panel()).queryByLabelText("Dose")).not.toBeInTheDocument();
+    expect(within(panel()).queryByLabelText("Reaction")).not.toBeInTheDocument();
   });
 
   it("changes and removes entries, and a removed entry leaves the active section", async () => {
@@ -209,12 +214,17 @@ describe("documenting an encounter", () => {
     server.addEncounter(A, { id: "e1", entries: [{ kind: "Medication", name: "Lisinopril", dose: "10 mg", frequency: "daily" }] });
     await openEncounter("e1");
 
-    await user.click(screen.getByRole("button", { name: "Change Lisinopril" }));
-    const dose = within(region("Medications")).getByLabelText("Dose");
+    const opener = screen.getByRole("button", { name: "Change Lisinopril" });
+    await user.click(opener);
+    expect(screen.getByRole("dialog", { name: "Change Lisinopril" })).toBeInTheDocument();
+    const dose = within(panel()).getByLabelText("Dose");
     await user.clear(dose);
     await user.type(dose, "20 mg");
-    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await user.click(within(panel()).getByRole("button", { name: "Save changes" }));
     expect(await screen.findByText("Dose: 20 mg · Frequency: daily")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                          // A4 F2c: closed after the save, the row marked, focus back
+    expect(within(region("Medications")).getByText("Just saved")).toBeInTheDocument();
+    await waitFor(() => expect(opener).toHaveFocus());                                                      // once the save has finished and the button is enabled again
 
     await user.click(screen.getByRole("button", { name: "Remove Lisinopril" }));
     await waitFor(() => expect(within(region("Medications")).queryByText("Lisinopril")).not.toBeInTheDocument());
@@ -264,8 +274,8 @@ describe("when an entry cannot be saved", () => {
     server.addEncounter(A, { id: "e1" });
     await openEncounter("e1");
     await user.click(within(region("Allergies")).getByRole("button", { name: "Add allergy: Allergies" }));
-    await user.click(within(region("Allergies")).getByRole("button", { name: "Add allergy" }));
-    expect(within(region("Allergies")).getByText("A name is required.")).toBeInTheDocument();
+    await user.click(within(panel()).getByRole("button", { name: "Add allergy" }));
+    expect(within(panel()).getByText("A name is required.")).toBeInTheDocument();
     expect(server.callsToClinical("POST", "/entries")).toHaveLength(0);
   });
 
@@ -275,13 +285,13 @@ describe("when an entry cannot be saved", () => {
     await openEncounter("e1");
     server.failClinical("POST /api/encounters/e1/entries", json(400, { error: "validation_failed", message: "Some fields need attention.", fieldErrors: { reaction: "Keep the reaction to 200 characters or fewer." } }));
     await user.click(within(region("Allergies")).getByRole("button", { name: "Add allergy: Allergies" }));
-    await user.type(within(region("Allergies")).getByLabelText("Name"), "Penicillin");
-    await user.type(within(region("Allergies")).getByLabelText("Reaction"), "Hives");
-    await user.click(within(region("Allergies")).getByRole("button", { name: "Add allergy" }));
+    await user.type(within(panel()).getByLabelText("Name"), "Penicillin");
+    await user.type(within(panel()).getByLabelText("Reaction"), "Hives");
+    await user.click(within(panel()).getByRole("button", { name: "Add allergy" }));
 
-    expect(await within(region("Allergies")).findByText("Keep the reaction to 200 characters or fewer.")).toBeInTheDocument();
-    expect(within(region("Allergies")).getByLabelText("Name")).toHaveValue("Penicillin");
-    expect(within(region("Allergies")).getByLabelText("Reaction")).toHaveValue("Hives");
+    expect(await within(panel()).findByText("Keep the reaction to 200 characters or fewer.")).toBeInTheDocument();
+    expect(within(panel()).getByLabelText("Name")).toHaveValue("Penicillin");
+    expect(within(panel()).getByLabelText("Reaction")).toHaveValue("Hives");
     expect(server.encounters.get("e1")!.entries).toHaveLength(0);
   });
 
@@ -291,12 +301,12 @@ describe("when an entry cannot be saved", () => {
     await openEncounter("e1");
     server.failClinical("POST /api/encounters/e1/entries", json(500, { error: "server_error", message: "Something went wrong." }));
     await user.click(within(region("Medications")).getByRole("button", { name: "Add medication: Medications" }));
-    await user.type(within(region("Medications")).getByLabelText("Name"), "Aspirin");
-    await user.click(within(region("Medications")).getByRole("button", { name: "Add medication" }));
+    await user.type(within(panel()).getByLabelText("Name"), "Aspirin");
+    await user.click(within(panel()).getByRole("button", { name: "Add medication" }));
 
-    expect(await screen.findByText(/Not saved: Something went wrong/)).toBeInTheDocument();
-    expect(within(region("Medications")).getByLabelText("Name")).toHaveValue("Aspirin"); // not lost
-    await user.click(within(region("Medications")).getByRole("button", { name: "Add medication" }));
+    expect(await within(panel()).findByText(/Not saved: Something went wrong/)).toBeInTheDocument();      // A4 P-4: also shown in the panel
+    expect(within(panel()).getByLabelText("Name")).toHaveValue("Aspirin"); // not lost
+    await user.click(within(panel()).getByRole("button", { name: "Add medication" }));
     expect(await within(region("Medications")).findByText("Aspirin")).toBeInTheDocument();
     expect(server.encounters.get("e1")!.entries).toHaveLength(1);
   });
@@ -307,14 +317,14 @@ describe("when an entry cannot be saved", () => {
     await openEncounter("e1");
     server.dropNextResponse("POST /entries");
     await user.click(within(region("Allergies")).getByRole("button", { name: "Add allergy: Allergies" }));
-    await user.type(within(region("Allergies")).getByLabelText("Name"), "Penicillin");
-    await user.click(within(region("Allergies")).getByRole("button", { name: "Add allergy" }));
+    await user.type(within(panel()).getByLabelText("Name"), "Penicillin");
+    await user.click(within(panel()).getByRole("button", { name: "Add allergy" }));
 
-    expect(await screen.findByText(/the connection dropped/)).toBeInTheDocument();
-    expect(within(region("Allergies")).getByLabelText("Name")).toHaveValue("Penicillin");
+    expect(await within(panel()).findByText(/the connection dropped/)).toBeInTheDocument();
+    expect(within(panel()).getByLabelText("Name")).toHaveValue("Penicillin");
     expect(server.encounters.get("e1")!.entries).toHaveLength(1); // it WAS stored; only the answer was lost
 
-    await user.click(within(region("Allergies")).getByRole("button", { name: "Add allergy" }));
+    await user.click(within(panel()).getByRole("button", { name: "Add allergy" }));
     await waitFor(() => expect(within(region("Allergies")).getAllByText("Penicillin")).toHaveLength(1));
     expect(server.encounters.get("e1")!.entries).toHaveLength(1); // the retry was a quiet repeat
   });
@@ -328,19 +338,19 @@ describe("when someone else changed the note", () => {
     server.addEncounter(A, { id: "e1", entries: [{ kind: "MedicalHistory", name: "Asthma" }] });
     await openEncounter("e1");
     await user.click(within(region("Allergies")).getByRole("button", { name: "Add allergy: Allergies" }));
-    await user.type(within(region("Allergies")).getByLabelText("Name"), "Latex");
+    await user.type(within(panel()).getByLabelText("Name"), "Latex");
     server.touch("e1"); // another clinician saved while this one was typing
-    await user.click(within(region("Allergies")).getByRole("button", { name: "Add allergy" }));
+    await user.click(within(panel()).getByRole("button", { name: "Add allergy" }));
 
-    expect(await screen.findByText("Someone else changed this while you were editing")).toBeInTheDocument();
-    expect(screen.getByText(/Not saved: someone else changed this note/)).toBeInTheDocument();
+    expect(await within(panel()).findByText("Someone else changed this while you were editing")).toBeInTheDocument();   // A4 P-4: the banner is in the panel
+    expect(within(panel()).getByText(/Not saved: someone else changed this note/)).toBeInTheDocument();
     expect(server.encounters.get("e1")!.entries.map((x) => x.name)).toEqual(["Asthma"]); // nothing was overwritten
-    expect(within(region("Allergies")).getByLabelText("Name")).toHaveValue("Latex");
+    expect(within(panel()).getByLabelText("Name")).toHaveValue("Latex");
 
-    await user.click(screen.getByRole("button", { name: /reload/i }));
+    await user.click(within(panel()).getByRole("button", { name: /reload/i }));                            // reachable while the panel is open
     await waitFor(() => expect(screen.queryByText("Someone else changed this while you were editing")).not.toBeInTheDocument());
-    expect(within(region("Allergies")).getByLabelText("Name")).toHaveValue("Latex"); // the form was NOT remounted: typed values survive the reload
-    await user.click(within(region("Allergies")).getByRole("button", { name: "Add allergy" }));
+    expect(within(panel()).getByLabelText("Name")).toHaveValue("Latex"); // the form was NOT remounted: typed values survive the reload
+    await user.click(within(panel()).getByRole("button", { name: "Add allergy" }));
     expect(await within(region("Allergies")).findByText("Latex")).toBeInTheDocument();
   });
 });
@@ -420,10 +430,17 @@ describe("amending a finalized encounter", () => {
     await openEncounter("e1");
     expect(screen.getByText(/No addenda\. The note above is exactly as it was finalized\./)).toBeInTheDocument();
 
+    expect(screen.queryByLabelText("New addendum")).not.toBeInTheDocument();                             // A4 F2c: no form until it is asked for
+    await user.click(screen.getByRole("button", { name: "Add an addendum" }));                        // A4 F2c (row 90): the form opens in a side panel
+    expect(screen.getByRole("dialog", { name: "Add an addendum" })).toHaveAttribute("aria-modal", "true");
     await user.type(screen.getByLabelText("New addendum"), "Patient also reports a latex sensitivity.");
     await user.click(screen.getByRole("button", { name: "Add addendum" }));
     expect(await screen.findByText("Patient also reports a latex sensitivity.")).toBeInTheDocument();
-    expect(screen.getByLabelText("New addendum")).toHaveValue("");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                          // closed after the save, the addendum marked
+    expect(screen.getByText("Just saved")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add an addendum" })).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "Add an addendum" }));                        // A4 F2c (row 90): the form opens in a side panel
+    expect(screen.getByLabelText("New addendum")).toHaveValue("");                                         // the text was cleared once it was saved
     expect(within(region("Allergies")).getByText("Penicillin")).toBeInTheDocument(); // the original is untouched
     expect(server.encounters.get("e1")!.addenda).toHaveLength(1);
     expect(server.callsToClinical("POST", "/addenda")[0].headers["Idempotency-Key"]).toBeTruthy();
@@ -433,6 +450,7 @@ describe("amending a finalized encounter", () => {
     const user = userEvent.setup();
     server.addEncounter(A, { id: "e1", status: "Finalized", entries: complete });
     await openEncounter("e1");
+    await user.click(screen.getByRole("button", { name: "Add an addendum" }));                        // A4 F2c (row 90): the form opens in a side panel
     await user.click(screen.getByRole("button", { name: "Add addendum" }));
     expect(screen.getByText("Write the addendum.")).toBeInTheDocument();
     expect(server.callsToClinical("POST", "/addenda")).toHaveLength(0);
@@ -450,6 +468,7 @@ describe("amending a finalized encounter", () => {
     server.addEncounter(A, { id: "e1", status: "Finalized", entries: complete });
     await openEncounter("e1");
     server.dropNextResponse("POST /addenda");
+    await user.click(screen.getByRole("button", { name: "Add an addendum" }));                        // A4 F2c (row 90): the form opens in a side panel
     await user.type(screen.getByLabelText("New addendum"), "Sent twice, saved once");
     await user.click(screen.getByRole("button", { name: "Add addendum" }));
     expect(await screen.findByText(/not certain the addendum was saved/)).toBeInTheDocument();
@@ -477,6 +496,7 @@ describe("amending a finalized encounter", () => {
     expect(screen.getByText("Existing addendum")).toBeInTheDocument();
     expect(screen.queryByLabelText("New addendum")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add addendum" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add an addendum" })).not.toBeInTheDocument();             // A4 F2c (P-3): no opener either
   });
 });
 
@@ -519,9 +539,10 @@ describe("accessibility (axe, jsdom)", () => {
     await user.click(screen.getAllByRole("link", { name: /Encounter on/ })[0]);
     await screen.findByRole("heading", { name: /^Encounter on/ });
     await user.click(within(region("Allergies")).getByRole("button", { name: /^Add allergy/ }));
-    expect(await axe(container)).toHaveNoViolations();
+    await within(panel()).findByLabelText("Name");
+    expect(await axe(document.body)).toHaveNoViolations();                                                // A4 F2c: the form is in a panel on document.body
 
-    await user.click(within(region("Allergies")).getByRole("button", { name: "Cancel" }));
+    await user.click(within(panel()).getByRole("button", { name: "Cancel" }));
     await user.click(screen.getByRole("button", { name: "Review and finalize" }));
     expect(await axe(container)).toHaveNoViolations();
 

@@ -1,13 +1,13 @@
-import { useId, useRef, useState } from "react";
-import type { FormEvent } from "react";
+import { useId, useState } from "react";
 import { Button } from "../../../components/Button";
-import { FormField } from "../../../components/FormField";
-import { useUnsavedChangesWarning } from "../../../hooks/useUnsavedChangesWarning";
-import { ApiError } from "../../../services/authApi";
-import { isNetworkFailure, newKey } from "../../../services/clinicalApi";
+import { SidePanel } from "../../../components/surface/SidePanel";
+import { JustSavedLabel } from "../../../components/surface/JustSavedLabel";
+import { justSavedRowId, useJustSaved } from "../../../components/surface/useJustSaved";
+import { useJustSavedNew } from "../../../components/surface/useJustSavedNew";
 import type { EncounterDetail, EncounterVitals } from "../../../services/clinicalApi";
-import { emptyVitals, recordVitals, voidVitals } from "../../../services/clinicalNotesApi";
-import type { VitalsInput } from "../../../services/clinicalNotesApi";
+import { voidVitals } from "../../../services/clinicalNotesApi";
+import { requestCloseActive } from "../../../components/surface/useSurface";
+import { VitalsForm } from "./VitalsForm";
 import type { SaveResult } from "../SectionPanel";
 import "../Clinical.css";
 import { showInstant } from "../../../time/practiceTime";
@@ -36,63 +36,22 @@ function describeVitals(v: EncounterVitals): string {
   return parts.join(" · ");
 }
 
-const FIELDS: { key: keyof VitalsInput; label: string; hint?: string }[] = [
-  { key: "systolicMmHg", label: "Systolic (mmHg)" },
-  { key: "diastolicMmHg", label: "Diastolic (mmHg)" },
-  { key: "pulseBpm", label: "Pulse (beats per minute)" },
-  { key: "respirationsPerMinute", label: "Respirations (per minute)" },
-  { key: "temperatureC", label: "Temperature (°C)", hint: "One decimal place at most." },
-  { key: "oxygenSaturationPercent", label: "Oxygen saturation (%)" },
-  { key: "weightKg", label: "Weight (kg)", hint: "One decimal place at most." },
-  { key: "heightCm", label: "Height (cm)", hint: "One decimal place at most." },
-];
 
 /**
+ * ALV-N027 S3-11 (A4 F2c, row 88): "Add vital signs" opens the record form (VitalsForm, moved out of this file unchanged) in a side panel; the void step stays here (row 89 is F5).
+ *
  * ALV-005-C01: the encounter's vital signs. Each reading is attributed to the encounter, the time it was measured and who recorded it. A reading is never edited: a mistake
  * is voided (it stays listed, marked, with who voided it and why) and the right reading recorded again. The form keeps everything typed until the server accepts it, and one
  * idempotency key per reading is reused on every retry, so a dropped connection can never record the same reading twice.
  */
 export function VitalsPanel({ encounter, editable, busy, run }: Props) {
-  const [values, setValues] = useState<VitalsInput>(emptyVitals());
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [notice, setNotice] = useState<string | null>(null);
+  const [recording, setRecording] = useState(false);
+  const saved = useJustSaved();
+  const fresh = useJustSavedNew(encounter.vitals.map((v) => v.id), saved.mark);
   const [voiding, setVoiding] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const [reasonError, setReasonError] = useState<string | null>(null);
-  const key = useRef<string | null>(null);
-  const noteId = useId();
-  const atId = useId();
   const reasonId = useId();
-  const dirty = (Object.keys(values) as (keyof VitalsInput)[]).some((k) => values[k] !== "");
-  useUnsavedChangesWarning(editable && dirty);
-  const set = (patch: Partial<VitalsInput>) => setValues((v) => ({ ...v, ...patch }));
-
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    if (busy) return;
-    setErrors({});
-    setNotice(null);
-    key.current ??= newKey(); // one key for this reading, reused by every retry of it
-    const sent = key.current;
-    let failure: unknown = null;
-    const refused = await run(async (rowVersion) => {
-      try {
-        return await recordVitals(encounter.id, values, rowVersion, sent);
-      } catch (err) {
-        failure = err;
-        throw err;
-      }
-    }, "Vital signs saved.");
-    if (refused === null) {
-      key.current = null;
-      setValues(emptyVitals());
-      return;
-    }
-    // ALV-N021 A3: the server names the measured time under measuredAtLocal (and, for its own rules, the legacy measuredAtUtc); one message under the field
-    setErrors(refused.measuredAtLocal !== undefined && refused.measuredAtUtc === undefined ? { ...refused, measuredAtUtc: refused.measuredAtLocal } : refused);
-    if (failure instanceof ApiError) key.current = null; // a definite refusal: the next attempt is a new reading
-    else if (isNetworkFailure(failure)) setNotice("The connection dropped, so it is not certain the reading was saved. What you typed is still here: send it again - it cannot be recorded twice.");
-  }
 
   async function confirmVoid(vitalsId: string) {
     if (busy) return;
@@ -112,17 +71,17 @@ export function VitalsPanel({ encounter, editable, busy, run }: Props) {
 
   return (
     <section className="alv-clinical__section" aria-labelledby="alv-clinical-vitals-title">
-      <h3 id="alv-clinical-vitals-title" className="alv-clinical__section-title">Vital signs</h3>
+      <h3 id="alv-clinical-vitals-title" tabIndex={-1} className="alv-clinical__section-title">Vital signs</h3>
 
       {encounter.vitals.length === 0 ? (
         <p className="alv-clinical__meta">No vital signs recorded for this encounter.</p>
       ) : (
         <ul className="alv-clinical__entries">
           {encounter.vitals.map((v) => (
-            <li key={v.id} className={`alv-clinical__entry${v.isVoided ? " alv-clinical__entry--voided" : ""}`}>
+            <li key={v.id} id={justSavedRowId(v.id)} className={`alv-clinical__entry${v.isVoided ? " alv-clinical__entry--voided" : ""}`}>
               <div className="alv-clinical__entry-main">
                 <p className="alv-clinical__entry-name">
-                  Measured {when(v.measuredAtUtc)} {v.isVoided && <span className="alv-clinical__badge alv-clinical__badge--voided">Voided</span>}
+                  Measured {when(v.measuredAtUtc)} {v.isVoided && <span className="alv-clinical__badge alv-clinical__badge--voided">Voided</span>}{saved.is(v.id) && <JustSavedLabel />}
                 </p>
                 <p className="alv-clinical__entry-details">{describeVitals(v)}{v.note ? ` · ${v.note}` : ""}</p>
                 <p className="alv-clinical__meta">
@@ -154,26 +113,16 @@ export function VitalsPanel({ encounter, editable, busy, run }: Props) {
       )}
 
       {editable && (
-        <form className="alv-clinical__entry-form" onSubmit={submit} noValidate aria-label="Record vital signs">
-          {errors.vitals && <p className="alv-form-field__error" role="alert">{errors.vitals}</p>}
-          {FIELDS.map((f) => (
-            <FormField key={f.key} label={f.label} type="text" inputMode="decimal" value={values[f.key]} error={errors[f.key]} hint={f.hint} onChange={(e) => set({ [f.key]: e.target.value })} />
-          ))}
-          <div className="alv-form-field">
-            <label htmlFor={atId} className="alv-form-field__label">Measured at</label>
-            <input id={atId} type="datetime-local" className="alv-form-field__input" value={values.measuredAt} aria-invalid={errors.measuredAtUtc ? true : undefined} onChange={(e) => set({ measuredAt: e.target.value })} />
-            <p className="alv-form-field__hint">Leave blank for now.</p>
-            {errors.measuredAtUtc && <p className="alv-form-field__error" role="alert">{errors.measuredAtUtc}</p>}
-          </div>
-          <div className="alv-form-field">
-            <label htmlFor={noteId} className="alv-form-field__label">Note</label>
-            <input id={noteId} className="alv-form-field__input" maxLength={200} value={values.note} aria-invalid={errors.note ? true : undefined} onChange={(e) => set({ note: e.target.value })} />
-            {errors.note && <p className="alv-form-field__error" role="alert">{errors.note}</p>}
-          </div>
-          {notice && <p className="alv-clinical__note" role="alert">{notice}</p>}
-          <Button type="submit" variant="primary" disabled={busy || !dirty}>Record vital signs</Button>
-        </form>
+        <div className="alv-clinical__section-actions">
+          <Button type="button" disabled={busy} onClick={() => setRecording(true)}>Add vital signs</Button>
+        </div>
       )}
+      <SidePanel open={editable && recording} title="Record vital signs" busy={busy} onClose={() => setRecording(false)} returnFocusTo="alv-clinical-vitals-title">
+        {editable && recording && (
+          <VitalsForm encounterId={encounter.id} busy={busy} run={run} onSending={fresh.arm} onNotSaved={fresh.disarm}
+            onSaved={() => setRecording(false)} onCancel={() => requestCloseActive(() => setRecording(false))} />
+        )}
+      </SidePanel>
     </section>
   );
 }

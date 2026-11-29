@@ -1,7 +1,11 @@
-import { describe, expect, it, vi } from "vitest";
+import { useState } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ChartSectionPanel } from "./ChartSectionPanel";
+import { resetSurfacesForTests } from "../../components/surface/useSurface";
+
+afterEach(() => resetSurfacesForTests());
 import type { EncounterSection, ExistingItem } from "../../services/clinicalApi";
 import type { RecordItem } from "../../services/clinicalRecordApi";
 
@@ -99,5 +103,50 @@ describe("ChartSectionPanel", () => {
   it("is read-only when the encounter cannot be edited", () => {
     setup(section(), null, false);
     expect(screen.queryAllByRole("button")).toHaveLength(0);
+  });
+});
+
+// ALV-N027 S3-11 (A4 F2c, row 84): the add form is in a modal side panel, so the "already on the chart" notice must be in the panel too (the page behind is inert)
+describe("ChartSectionPanel - the refused add while the add panel is open", () => {
+  function Live({ onUpdate }: { onUpdate: (i: RecordItem) => Promise<null> }) {
+    const [existing, setExisting] = useState<ExistingItem | null>(null);
+    return (
+      <ChartSectionPanel section={section()} editable busy={false} existing={existing} onDismissExisting={() => setExisting(null)}
+        onAdd={async () => { setExisting({ id: "i1", kind: "Allergy", status: "Active" }); return {}; }}
+        onUpdate={onUpdate} onSetStatus={async () => null} onRemove={async () => null} onConfirm={async () => {}} onMarkNone={async () => {}} onClearReview={async () => {}} />
+    );
+  }
+
+  it("shows the notice inside the panel, and Update the existing item opens that item's edit panel instead", async () => {
+    const user = userEvent.setup();
+    const onUpdate = vi.fn(async () => null);
+    render(<Live onUpdate={onUpdate} />);
+    await user.click(screen.getByRole("button", { name: "Add allergy: Allergies" }));
+    const add = screen.getByRole("dialog", { name: "Add allergy" });
+    await user.type(within(add).getByLabelText("Name"), "penicillin");
+    await user.click(within(add).getByRole("button", { name: "Add allergy" }));
+    const notice = within(add).getByText(/already on the chart/).closest("[role=alert]") as HTMLElement;
+    expect(notice).toHaveTextContent("Penicillin is already on the chart. Nothing was added.");
+    expect(within(add).getByLabelText("Name")).toHaveValue("penicillin");                                   // the refused add keeps what was typed
+
+    await user.click(within(notice).getByRole("button", { name: "Update the existing item" }));
+    expect(screen.queryByRole("dialog", { name: "Add allergy" })).not.toBeInTheDocument();
+    const edit = screen.getByRole("dialog", { name: "Change Penicillin" });
+    expect(within(edit).getByLabelText("Name")).toHaveValue("Penicillin");
+    expect(document.querySelectorAll("[role='dialog']")).toHaveLength(1);                                 // one surface at a time
+    await user.click(within(edit).getByRole("button", { name: "Save changes" }));
+    expect(onUpdate).toHaveBeenCalledTimes(1);
+  });
+
+  it("Cancel on the notice keeps the add panel open with the typed name", async () => {
+    const user = userEvent.setup();
+    render(<Live onUpdate={vi.fn(async () => null)} />);
+    await user.click(screen.getByRole("button", { name: "Add allergy: Allergies" }));
+    const add = screen.getByRole("dialog", { name: "Add allergy" });
+    await user.type(within(add).getByLabelText("Name"), "penicillin");
+    await user.click(within(add).getByRole("button", { name: "Add allergy" }));
+    await user.click(within(within(add).getByText(/already on the chart/).closest("[role=alert]") as HTMLElement).getByRole("button", { name: "Cancel" }));
+    expect(within(add).queryByText(/already on the chart/)).not.toBeInTheDocument();
+    expect(within(add).getByLabelText("Name")).toHaveValue("penicillin");
   });
 });

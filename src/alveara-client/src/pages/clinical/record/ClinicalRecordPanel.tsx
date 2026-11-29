@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { ConcurrencyConflictBanner } from "../../../components/ConcurrencyConflictBanner";
+import { SurfaceFeedbackProvider } from "../../../components/surface/SurfaceFeedback";
 import { ErrorState, LoadingState } from "../../../components/StatePatterns";
 import { useAuth } from "../../../contexts/AuthContext";
 import { ApiError, isConcurrencyConflict } from "../../../services/authApi";
@@ -79,7 +80,16 @@ export function ClinicalRecordPanel({ patient }: { patient: PatientDetail }) {
   if (failed) return <ErrorState title="Could not load the clinical record" description="Check your connection and reload the page." />;
   if (record === null) return <LoadingState label="Loading the clinical record…" />;
 
+  // ALV-N027 S3-11 (A4 P-4): a failed save is also shown inside an open side panel, where the page behind it cannot be reached
+  const feedback = saving.kind === "failed" || conflict ? (
+    <>
+      {saving.kind === "failed" && <p className="alv-clinical__note" role="alert">{saving.text}</p>}
+      {conflict && <ConcurrencyConflictBanner problem={conflict} onReload={() => void reload()} />}
+    </>
+  ) : null;
+
   return (
+    <SurfaceFeedbackProvider value={feedback}>
     <section className="alv-clinical alv-clinical__record" aria-labelledby="alv-record-title">
       <h3 id="alv-record-title" className="alv-clinical__section-title">Clinical record</h3>
       <p className="alv-clinical__meta">What is on this patient's chart now, across encounters. A change keeps what it replaced, with who changed it and when.</p>
@@ -91,5 +101,6 @@ export function ClinicalRecordPanel({ patient }: { patient: PatientDetail }) {
         <RecordSectionCard key={section.kind} patientId={patient.id} section={section} canWrite={canWrite} busy={busy} run={run} />
       ))}
     </section>
+    </SurfaceFeedbackProvider>
   );
 }

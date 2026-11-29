@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Button } from "../../../components/Button";
 import { ENTRY_NOUNS, SECTION_LABELS } from "../../../services/clinicalApi";
 import { SECTION_STATUS_WORDS, addRecordItem, setSectionReview } from "../../../services/clinicalRecordApi";
 import type { ClinicalRecord, RecordSection } from "../../../services/clinicalRecordApi";
-import { EntryForm } from "../EntryForm";
+import { EntryPanel } from "../EntryPanel";
 import type { SaveResult } from "../SectionPanel";
 import { RecordItemRow } from "./RecordItemRow";
 import "../Clinical.css";
@@ -42,11 +42,12 @@ export function RecordSectionCard({ patientId, section, canWrite, busy, run }: P
   const label = SECTION_LABELS[section.kind] ?? section.kind;
   const noun = ENTRY_NOUNS[section.kind] ?? "item";
   const stated = section.status === "NoneKnown" || section.status === "Unknown";
+  const titleId = useId();   // ALV-N027 S3-11 (A4 F2c, row 84): focus falls back here when the panel closes
 
   return (
     <section className="alv-clinical__section" aria-label={`Record: ${label}`}>
       <header className="alv-clinical__section-head">
-        <h4 className="alv-clinical__section-title">{label}</h4>
+        <h4 id={titleId} tabIndex={-1} className="alv-clinical__section-title">{label}</h4>
         <span className={`alv-clinical__section-status alv-clinical__section-status--rec-${section.status.toLowerCase()}`}>{SECTION_STATUS_WORDS[section.status]}</span>
       </header>
       <p className="alv-clinical__meta">{sectionStatement(section)}</p>
@@ -59,21 +60,17 @@ export function RecordSectionCard({ patientId, section, canWrite, busy, run }: P
         </ul>
       )}
 
+      {/* ALV-N027 S3-11 (A4 F2c, row 84): Add opens a side panel; the form and its call are unchanged */}
+      <EntryPanel open={adding} title={`Add ${noun}`} kind={section.kind} submitLabel={`Add ${noun}`} busy={busy} onClose={() => setAdding(false)} returnFocusTo={titleId}
+        onSubmit={async (input) => {
+          const refused = await run(() => addRecordItem(patientId, section.kind, input), `${label} item saved.`);
+          if (!refused) setAdding(false);
+          return refused;
+        }} />
+
       {canWrite && (
         <div className="alv-clinical__section-actions">
-          {adding ? (
-            <EntryForm
-              kind={section.kind}
-              submitLabel={`Add ${noun}`}
-              busy={busy}
-              onCancel={() => setAdding(false)}
-              onSubmit={async (input) => {
-                const refused = await run(() => addRecordItem(patientId, section.kind, input), `${label} item saved.`);
-                if (!refused) setAdding(false);
-                return refused;
-              }}
-            />
-          ) : (
+          {(
             <>
               <Button type="button" onClick={() => setAdding(true)} disabled={busy} aria-label={`Add ${noun} to the record: ${label}`}>Add {noun}</Button>
               {section.items.length > 0 && (

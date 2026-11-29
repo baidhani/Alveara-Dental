@@ -5,7 +5,10 @@ import type { EncounterEntry, EncounterSection, EntryInput, ExistingItem } from 
 import { statusesFor } from "../../services/clinicalRecordApi";
 import type { RecordItem } from "../../services/clinicalRecordApi";
 import { showInstant } from "../../time/practiceTime";
-import { EntryForm } from "./EntryForm";
+import { EntryPanel } from "./EntryPanel";
+import { JustSavedLabel } from "../../components/surface/JustSavedLabel";
+import { justSavedRowId, useJustSaved } from "../../components/surface/useJustSaved";
+import { useJustSavedNew } from "../../components/surface/useJustSavedNew";
 import type { SaveResult } from "./SectionPanel";
 import "./Clinical.css";
 
@@ -83,11 +86,35 @@ export function ChartSectionPanel(props: Props) {
   const addedHere = (id: string) => here.some((p) => p.itemId === id && p.versionNumber === 1);
   const existingItem = existing ? chart.find((i) => i.id === existing.id) ?? null : null;
   const closeExisting = () => props.onDismissExisting();
+  // ALV-N027 S3-11 (A4 F2c, row 84): add and change open a side panel; the row stays as it is meanwhile
+  const titleId = useId();
+  const editing = chart.find((i) => i.id === editingId) ?? null;
+  const saved = useJustSaved();
+  const fresh = useJustSavedNew(chart.map((i) => i.id), saved.mark);
+  // Addendum 02: an add refused because the item is already on the chart. While the add panel is open the notice is shown IN it (the page behind is inert);
+  // acting on the existing item closes the add panel first (one surface at a time), so the duplicate name typed there is dropped - the user chose the existing item.
+  const existingNotice = existing ? (
+    <div className="alv-clinical__note" role="alert">
+      <p>
+        {existingItem ? existingItem.name : "That item"} is already on the chart
+        {existing.status === "Active" ? "." : ` as ${existing.status.toLowerCase()}.`} Nothing was added.
+      </p>
+      <div className="alv-clinical__row-actions">
+        {existing.status === "Active" ? (
+          <Button type="button" onClick={() => { setAdding(false); setEditingId(existing.id); }} disabled={busy || !existingItem}>Update the existing item</Button>
+        ) : (
+          <Button type="button" onClick={() => { setAdding(false); setStatusId(existing.id); }} disabled={busy || !existingItem}>Reactivate or update the existing item</Button>
+        )}
+        {section.kind !== "Allergy" && <Button type="button" onClick={async () => { await props.onConfirm(section.kind); closeExisting(); }} disabled={busy}>Confirm the list is current</Button>}
+        <Button type="button" onClick={closeExisting} disabled={busy}>Cancel</Button>
+      </div>
+    </div>
+  ) : null;
 
   return (
     <section className="alv-clinical__section" aria-label={label}>
       <header className="alv-clinical__section-head">
-        <h3 className="alv-clinical__section-title">{label}</h3>
+        <h3 id={titleId} tabIndex={-1} className="alv-clinical__section-title">{label}</h3>
         <span className={`alv-clinical__section-status alv-clinical__section-status--${section.status.toLowerCase()}`}>{SECTION_STATUS_LABELS[section.status]}</span>
       </header>
 
@@ -97,18 +124,15 @@ export function ChartSectionPanel(props: Props) {
       {chart.length === 0 ? <p className="alv-clinical__meta">Nothing is listed on the chart.</p> : (
         <ul className="alv-clinical__entries">
           {chart.map((item) => (
-            <li key={item.id} className="alv-clinical__entry">
-              {editingId === item.id ? (
-                <EntryForm kind={section.kind} initial={entryInputOf(item)} submitLabel="Save changes" busy={busy} onCancel={() => setEditingId(null)}
-                  onSubmit={async (input) => { const refused = await props.onUpdate(item, input); if (!refused) { setEditingId(null); closeExisting(); } return refused; }} />
-              ) : statusId === item.id ? (
+            <li key={item.id} className="alv-clinical__entry" id={justSavedRowId(item.id)}>
+              {statusId === item.id ? (
                 <StatusForm item={item} busy={busy} onCancel={() => setStatusId(null)} onSubmit={async (s) => { const r = await props.onSetStatus(item, s); if (!r) closeExisting(); return r; }} />
               ) : removingId === item.id ? (
                 <RemoveForm item={item} busy={busy} onCancel={() => setRemovingId(null)} onSubmit={(reason) => props.onRemove(item, reason)} />
               ) : (
                 <>
                   <div className="alv-clinical__entry-main">
-                    <p className="alv-clinical__entry-name">{item.name} <span className="alv-clinical__meta">({item.status.toLowerCase()})</span></p>
+                    <p className="alv-clinical__entry-name">{item.name} <span className="alv-clinical__meta">({item.status.toLowerCase()})</span>{saved.is(item.id) && <> <JustSavedLabel /></>}</p>
                     {details(item) && <p className="alv-clinical__entry-details">{details(item)}</p>}
                   </div>
                   {editable && (
@@ -125,23 +149,7 @@ export function ChartSectionPanel(props: Props) {
         </ul>
       )}
 
-      {existing && (
-        <div className="alv-clinical__note" role="alert">
-          <p>
-            {existingItem ? existingItem.name : "That item"} is already on the chart
-            {existing.status === "Active" ? "." : ` as ${existing.status.toLowerCase()}.`} Nothing was added.
-          </p>
-          <div className="alv-clinical__row-actions">
-            {existing.status === "Active" ? (
-              <Button type="button" onClick={() => setEditingId(existing.id)} disabled={busy || !existingItem}>Update the existing item</Button>
-            ) : (
-              <Button type="button" onClick={() => setStatusId(existing.id)} disabled={busy || !existingItem}>Reactivate or update the existing item</Button>
-            )}
-            {section.kind !== "Allergy" && <Button type="button" onClick={async () => { await props.onConfirm(section.kind); closeExisting(); }} disabled={busy}>Confirm the list is current</Button>}
-            <Button type="button" onClick={closeExisting} disabled={busy}>Cancel</Button>
-          </div>
-        </div>
-      )}
+      {existing && !adding && existingNotice}
 
       {here.length > 0 && (
         <>
@@ -165,12 +173,15 @@ export function ChartSectionPanel(props: Props) {
       )}
       {section.status === "NoneReported" && !section.reviewedHere && <p className="alv-clinical__note">Reviewed with the patient: nothing to report here (recorded before the chart became the one record).</p>}
 
+      <EntryPanel open={adding} title={`Add ${noun}`} kind={section.kind} submitLabel={`Add ${noun}`} busy={busy} onClose={() => { setAdding(false); closeExisting(); }} returnFocusTo={titleId} notice={existingNotice}
+        onSubmit={async (input) => { fresh.arm(); const refused = await props.onAdd(section.kind, input); if (!refused) setAdding(false); else fresh.disarm(); return refused; }} />
+      <EntryPanel open={editing !== null} title={`Change ${editing?.name ?? noun}`} kind={section.kind} initial={editing ? entryInputOf(editing) : undefined} submitLabel="Save changes" busy={busy}
+        onClose={() => setEditingId(null)} returnFocusTo={titleId}
+        onSubmit={async (input) => { const item = editing!; const refused = await props.onUpdate(item, input); if (!refused) { setEditingId(null); closeExisting(); saved.mark(item.id); } return refused; }} />
+
       {editable && (
         <div className="alv-clinical__section-actions">
-          {adding ? (
-            <EntryForm kind={section.kind} submitLabel={`Add ${noun}`} busy={busy} onCancel={() => setAdding(false)}
-              onSubmit={async (input) => { const refused = await props.onAdd(section.kind, input); if (!refused) setAdding(false); return refused; }} />
-          ) : (
+          {(
             <>
               <Button type="button" onClick={() => { closeExisting(); setAdding(true); }} disabled={busy} aria-label={`Add ${noun}: ${label}`}>Add {noun}</Button>
               {chart.length > 0 && section.reviewedHere !== "Reviewed" && (

@@ -49,6 +49,14 @@ async function signIn(page: Page, username: string, password: string) {
 }
 
 async function setTheme(page: Page, theme: "light" | "dark") {
+  // ALV-N027 S3-11 (A4): with a modal side panel open the page behind it is inert and its theme switch cannot be clicked; the switch only sets data-theme on
+  // <html> (what the styles read), so the same attribute is set directly. Every scan ends on light, so the app's own theme state stays in step.
+  if ((await page.locator("[aria-modal='true']").count()) > 0) {
+    await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await page.waitForTimeout(300);
+    return;
+  }
   await page.getByRole("button", { name: /Light|Dark/ }).waitFor();
   if ((await page.locator("html").getAttribute("data-theme")) !== theme) await page.getByRole("button", { name: /Light|Dark/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -72,6 +80,8 @@ async function api(page: Page, method: "post" | "put" | "get", url: string, data
   return { status: response.status(), body: (await response.json().catch(() => ({}))) as any };
 }
 
+// ALV-N027 S3-11 (A4 F2c, rows 84, 88 and 90): entry, vital-signs and addendum forms open in a side panel (the open surface)
+const panel = (page: Page) => page.getByRole("dialog");
 const card = (page: Page, name: string) => page.getByRole("region", { name: `Record: ${name}` });
 const region = (page: Page, name: string) => page.getByRole("region", { name });
 /** The encounter screen's save indicator (the same words also appear in the history list, so look at the indicator itself). */
@@ -90,11 +100,12 @@ async function startEncounter(page: Page) {
 async function addRecordItem(page: Page, sectionName: string, noun: string, fields: Record<string, string>) {
   await card(page, sectionName).getByRole("button", { name: `Add ${noun} to the record: ${sectionName}` }).click();
   for (const [label, value] of Object.entries(fields)) {
-    const control = card(page, sectionName).getByLabel(label, { exact: true });
+    const control = panel(page).getByLabel(label, { exact: true });
     if ((await control.evaluate((el) => el.tagName)) === "SELECT") await control.selectOption(value);
     else await control.fill(value);
   }
-  await card(page, sectionName).getByRole("button", { name: `Add ${noun}`, exact: true }).click();
+  await panel(page).getByRole("button", { name: `Add ${noun}`, exact: true }).click();
+  await expect(panel(page)).toHaveCount(0);
 }
 
 test.beforeAll(async ({ browser }: { browser: Browser }) => {
@@ -152,8 +163,8 @@ test("RECORD: allergies, medications and history are captured across encounters 
   await card(hyg, "Allergies").getByRole("button", { name: "Save status" }).click();
   await expect(card(hyg, "Allergies").getByText("Resolved", { exact: true })).toBeVisible();
   await card(hyg, "Medications").getByRole("button", { name: "Correct details of Lisinopril" }).click();
-  await card(hyg, "Medications").getByLabel("Dose", { exact: true }).fill("20 mg");
-  await card(hyg, "Medications").getByRole("button", { name: "Save changes" }).click();
+  await panel(hyg).getByLabel("Dose", { exact: true }).fill("20 mg");
+  await panel(hyg).getByRole("button", { name: "Save changes" }).click();
   await expect(card(hyg, "Medications").getByText("Dose: 20 mg")).toBeVisible();
 
   await card(hyg, "Allergies").getByText("History", { exact: true }).click();
@@ -221,19 +232,19 @@ test("UNKNOWN / NOT REVIEWED / NONE KNOWN: three different statements, none of t
   await expect(card(first, "Medical history").getByText("Hypertension")).toBeVisible();
   await second.goto(`/patients/${ids.ann}/clinical`);
   await card(second, "Medical history").getByRole("button", { name: "Correct details of Hypertension" }).click();
-  await card(second, "Medical history").getByLabel("Details", { exact: true }).fill("Stable on lisinopril");
+  await panel(second).getByLabel("Details", { exact: true }).fill("Stable on lisinopril");
   await card(first, "Medical history").getByRole("button", { name: "Change status of Hypertension" }).click();
   await card(first, "Medical history").getByLabel("Status of Hypertension").selectOption("Inactive");
   await card(first, "Medical history").getByRole("button", { name: "Save status" }).click();
   await expect(card(first, "Medical history").getByText("Inactive", { exact: true })).toBeVisible();
-  await card(second, "Medical history").getByRole("button", { name: "Save changes" }).click();
-  await expect(second.getByText("Someone else changed this while you were editing")).toBeVisible();
+  await panel(second).getByRole("button", { name: "Save changes" }).click();
+  await expect(panel(second).getByText("Someone else changed this while you were editing")).toBeVisible();   // A4 P-4: the banner is in the open panel
   await shot(second, "04-record-stale-edit.png");
   await scanBothThemes(second, "record-conflict-banner");
-  await second.getByRole("button", { name: /reload/i }).click();
+  await panel(second).getByRole("button", { name: /reload/i }).click();                               // reachable while the panel is open
   await expect(second.getByText("Someone else changed this while you were editing")).toHaveCount(0);
-  await expect(card(second, "Medical history").getByLabel("Details", { exact: true })).toHaveValue("Stable on lisinopril"); // typed values survived the in-place reload
-  await card(second, "Medical history").getByRole("button", { name: "Save changes" }).click();
+  await expect(panel(second).getByLabel("Details", { exact: true })).toHaveValue("Stable on lisinopril"); // typed values survived the in-place reload
+  await panel(second).getByRole("button", { name: "Save changes" }).click();
   await expect(second.getByText("Item changes saved.")).toBeVisible(); // the form closed: the save finished (the text alone would match the open textarea)
   await expect(card(second, "Medical history").getByText(/Stable on lisinopril/)).toBeVisible();
   const hypertension = section(await record(page), "MedicalHistory").items[0];
@@ -315,6 +326,7 @@ test("ENCOUNTER: a template shapes the SOAP and treatment notes; required notes 
   await saved(page, "Progress note saved.");
 
   // vitals: a wrong reading is voided with a reason, never edited
+  await page.getByRole("button", { name: "Add vital signs" }).click();                               // A4 F2c (row 88)
   await page.getByLabel("Systolic (mmHg)").fill("190");
   await page.getByLabel("Diastolic (mmHg)").fill("110");
   await page.getByLabel("Pulse (beats per minute)").fill("96");
@@ -324,12 +336,15 @@ test("ENCOUNTER: a template shapes the SOAP and treatment notes; required notes 
   await page.getByLabel("Why is this reading being voided?").fill("Typed into the wrong patient");
   await page.getByRole("button", { name: "Void reading" }).click();
   await expect(page.getByText("Voided", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Add vital signs" }).click();
   await page.getByLabel("Systolic (mmHg)").fill("122");
   await page.getByLabel("Diastolic (mmHg)").fill("78");
   await page.getByLabel("Pulse (beats per minute)").fill("68");
   await page.getByLabel("Temperature (°C)").fill("36.8");
   await page.getByRole("button", { name: "Record vital signs" }).click();
   await expect(page.getByText(/BP 122\/78 mmHg · Pulse 68 bpm · Temperature 36\.8 °C/)).toBeVisible();
+  await expect(panel(page)).toHaveCount(0);
+  await expect(page.locator("li", { hasText: "BP 122/78 mmHg" }).getByText("Just saved")).toBeVisible();
   await shot(page, "08-notes-and-vitals.png");
 
   const e = await encounter(page, ids.enc1);
@@ -356,7 +371,7 @@ test("SIGNING: a signed note is locked (screen and API) until it is unsigned or 
   await expect(page.getByText("Signed - awaiting finalize")).toBeVisible();
   await expect(page.getByText(new RegExp(`Signed by ${NAMES.Dentist} on`))).toBeVisible();
   await expect(page.getByRole("textbox")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /Record vital signs|Use template|Add section|Add medication|Reviewed - none reported/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Record vital signs|Add vital signs|Use template|Add section|Add medication|Reviewed - none reported/ })).toHaveCount(0);
   await shot(page, "09-signed-locked.png");
   await scanBothThemes(page, "signed-locked");
 
@@ -413,6 +428,7 @@ test("FINALIZED + AMENDMENT: a finalized note cannot be overwritten; an amendmen
   await expect(page.getByRole("heading", { name: "Addenda" })).toBeVisible();
   await expect(page.getByText(new RegExp(`Original finalized .* by ${NAMES.Dentist}\\.`))).toBeVisible();
   await expect(page.getByText("Endodontic treatment, tooth 36.")).toBeVisible();
+  await page.getByRole("button", { name: "Add an addendum" }).click();                               // A4 F2c (row 90)
   await page.getByLabel("What does this amend? (optional)").selectOption({ label: "Plan" });
   await page.getByLabel("New addendum").fill("Plan changed: refer to endodontics instead.");
   await page.getByRole("button", { name: "Add addendum" }).click();
@@ -439,10 +455,11 @@ test("FINALIZED + AMENDMENT: a finalized note cannot be overwritten; an amendmen
       await route.abort("failed");
     } else await route.continue();
   });
+  await page.getByRole("button", { name: "Add an addendum" }).click();
   await page.getByLabel("What does this amend? (optional)").selectOption({ label: "Vital signs" });
   await page.getByLabel("New addendum").fill("Blood pressure re-checked and confirmed.");
   await page.getByRole("button", { name: "Add addendum" }).click();
-  await expect(page.getByText(/not certain the addendum was saved/)).toBeVisible();
+  await expect(panel(page).getByText(/not certain the addendum was saved/)).toBeVisible();
   await expect(page.getByLabel("New addendum")).toHaveValue("Blood pressure re-checked and confirmed.");
   await expect(page.getByLabel("What does this amend? (optional)")).toHaveValue("Vitals");
   await page.getByRole("button", { name: "Add addendum" }).click();
@@ -500,7 +517,7 @@ test("ACCESS: front desk cannot read or write any of it; an assistant reads but 
   await assistant.goto(`/patients/${ids.ann}/clinical/${ids.enc1}`);
   await expect(assistant.getByText("Endodontic treatment, tooth 36.")).toBeVisible();
   await expect(assistant.getByRole("textbox", { name: /Plan|Treatment|Subjective/ })).toHaveCount(0);
-  await expect(assistant.getByRole("button", { name: /Record vital signs|Sign note|Unsign|Void/ })).toHaveCount(0);
+  await expect(assistant.getByRole("button", { name: /Record vital signs|Add vital signs|Sign note|Unsign|Void/ })).toHaveCount(0);
   expect((await api(assistant, "post", `/api/encounters/${ids.enc2}/sign`, { rowVersion: "AAAA" })).status).toBe(403);
   expect((await api(assistant, "get", `/api/patients/${ids.ann}/clinical-record`)).status).toBe(200);
   evidence.access = { frontDesk: probes.map((p) => p.status), assistant: { read: 200, write: 403, controls: 0 } };
