@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Button } from "../../components/Button";
+import { JustSavedLabel } from "../../components/surface/JustSavedLabel";
+import { justSavedRowId } from "../../components/surface/useJustSaved";
 import { attachClearanceDocument, cancelClearance, receiveClearance, resolveClearance } from "../../services/safetyApi";
 import type { Clearance, SafetyContext } from "../../services/safetyApi";
 import { DocumentPicker } from "./DocumentPicker";
@@ -28,17 +30,17 @@ interface Props {
  * available yet - the clearance can be received without it, says "document not yet attached" in words, and the reference can be attached later (documents are a later story, so
  * the reference is just text).
  */
-export function ClearanceCard({ patientId, clearance: c, canWrite, busy, run }: Props) {
+export function ClearanceCard({ patientId, clearance: c, canWrite, busy, run, justSaved = false }: Props & { justSaved?: boolean }) {
   const [mode, setMode] = useState<Mode>("view");
   const label = `${c.kind} clearance: ${c.reason}`;
   const open = c.status === "Requested" || c.status === "Received";
 
   return (
-    <li className="alv-safety__entry alv-safety__entry--clearance">
+    <li className="alv-safety__entry alv-safety__entry--clearance" id={justSavedRowId(c.id)}>
       <div className="alv-safety__entry-main">
         <p className="alv-safety__entry-title">
           {c.kind} clearance <span className={`alv-clinical__badge alv-clinical__badge--${open ? "draft" : "finalized"}`}>{STATUS_WORDS[c.status]}</span>
-        </p>
+        {justSaved && <JustSavedLabel />}</p>
         <p className="alv-clinical__entry-details">{c.reason}</p>
         <p className="alv-clinical__meta">
           Requested {when(c.requestedAtUtc)} by {c.requestedByName ?? "a staff member"}{c.requestedFrom ? ` from ${c.requestedFrom}` : ""}

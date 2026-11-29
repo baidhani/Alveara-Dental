@@ -208,19 +208,23 @@ describe("the safety details", () => {
     await user.selectOptions(screen.getByLabelText("Severity"), "High");
     await user.type(screen.getByLabelText("Source of this information"), "Intake form");
     await user.click(screen.getByRole("button", { name: "Add alert" }));
-    expect(await screen.findByText(/Not saved: There is already an active alert named 'Pregnant'/)).toBeInTheDocument();
+    const panel = within(screen.getByRole("dialog", { name: "Add an alert" }));                           // A4 F2f (row 103): a side panel; the failure is repeated inside it
+    expect(await panel.findByText(/Not saved: There is already an active alert named 'Pregnant'/)).toBeInTheDocument();
     expect(screen.getByLabelText("Title")).toHaveValue("pregnant");
 
     await user.clear(screen.getByLabelText("Title"));
     await user.type(screen.getByLabelText("Title"), "Latex sensitivity");
     server.dropNextResponse("POST /alerts");
     await user.click(screen.getByRole("button", { name: "Add alert" }));
-    expect(await screen.findByText(/Not saved: the connection dropped/)).toBeInTheDocument();
+    expect(await panel.findByText(/Not saved: the connection dropped/)).toBeInTheDocument();
     expect(screen.getByLabelText("Title")).toHaveValue("Latex sensitivity");
     expect(server.safety.alerts.size).toBe(2);                                               // stored; only the answer was lost
     await user.click(screen.getByRole("button", { name: "Add alert" }));
     await waitFor(() => expect(screen.queryByLabelText("Title")).not.toBeInTheDocument());
     expect(server.safety.alerts.size).toBe(2);                                               // the retry was recognised as the same alert
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                          // A4 F2f: closed, the new alert marked, focus back
+    expect(within(entry("Latex sensitivity")).getByText("Just saved")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Add an alert" })).toHaveFocus());
   });
 
   it("shows the conflict banner for a stale edit and reloads in place so the typed change survives", async () => {
@@ -232,13 +236,15 @@ describe("the safety details", () => {
     await user.type(screen.getByLabelText("Details"), "My change");
     a.v++; // another clinician saved first
     await user.click(screen.getByRole("button", { name: "Save changes" }));
-    expect(await screen.findByText("Someone else changed this while you were editing")).toBeInTheDocument();
+    const panel = within(screen.getByRole("dialog", { name: "Change alert: Prosthetic heart valve" }));   // A4 F2f (row 103): the banner is repeated inside the panel
+    expect(await panel.findByText("Someone else changed this while you were editing")).toBeInTheDocument();
     expect(status()).toHaveTextContent("Not saved: someone else changed this.");
-    await user.click(screen.getByRole("button", { name: /Reload/ }));
+    await user.click(panel.getByRole("button", { name: /Reload/ }));
     await waitFor(() => expect(screen.queryByText("Someone else changed this while you were editing")).not.toBeInTheDocument());
     expect(screen.getByLabelText("Details")).toHaveValue("My change");
     await user.click(screen.getByRole("button", { name: "Save changes" }));
     expect(await screen.findByText("My change")).toBeInTheDocument();
+    expect(within(entry("Prosthetic heart valve")).getByText("Just saved")).toBeInTheDocument();         // A4 D-10
   });
 
   it("opens an alert's history with who changed it, when and why", async () => {
@@ -266,6 +272,7 @@ describe("clearances", () => {
     const user = userEvent.setup();
     await openSafety();
     await user.click(screen.getByRole("button", { name: "Request a clearance" }));
+    expect(screen.getByRole("dialog", { name: "Request a clearance" })).toHaveAttribute("aria-modal", "true");   // A4 F2f (row 105): a side panel
     await user.click(screen.getByRole("button", { name: "Request clearance" }));
     expect(screen.getByText("Say why the clearance is needed.")).toBeInTheDocument();
     expect(server.callsToClinical("POST", "/clearances")).toHaveLength(0);
@@ -275,6 +282,8 @@ describe("clearances", () => {
 
     const label = "Medical clearance: Cardiac clearance before extraction";
     expect(await screen.findByText("Requested - waiting")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                          // A4 F2f: closed after the save, the clearance marked
+    expect(screen.getByText("Requested - waiting").closest("li")).toHaveTextContent("Just saved");
     expect(screen.queryByRole("button", { name: `Resolve: ${label}` })).not.toBeInTheDocument();    // a clearance still waiting cannot be resolved
     expect(within(strip()).getByText(/1 clearance open/)).toBeInTheDocument();
 

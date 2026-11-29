@@ -4,6 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createAccount } from "./support/testAccounts";
+import { openShellMenuIfFolded } from "./support/shellMenu";
 
 // ALV-N011 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
 // Excluded from the default mocked run (playwright.config.ts) and run with playwright.safety.config.ts against an API the caller started (see docs/testing/REAL_BACKEND_E2E.md).
@@ -51,6 +52,15 @@ async function signIn(page: Page, username: string, password: string) {
 }
 
 async function setTheme(page: Page, theme: "light" | "dark") {
+  // ALV-N027 S3-11 (A4): with a modal side panel open the page behind it is inert and its theme switch cannot be clicked; the switch only sets data-theme on
+  // <html> (what the styles read), so the same attribute is set directly. Every scan ends on light, so the app's own theme state stays in step.
+  if ((await page.locator("[aria-modal='true']").count()) > 0) {
+    await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await page.waitForTimeout(300);
+    return;
+  }
+  await openShellMenuIfFolded(page);                                                               // ALV-N027 slice 2 (F-161): folded behind "Menu" at tablet width
   await page.getByRole("button", { name: /Light|Dark/ }).waitFor();
   if ((await page.locator("html").getAttribute("data-theme")) !== theme) await page.getByRole("button", { name: /Light|Dark/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -284,10 +294,19 @@ test("ALERT LIFECYCLE: a clinician states an alert with its source; acknowledgin
 
   await gotoSafety(dentist);
   await scanBothThemes(dentist, "safety-details");
+  // ALV-N027 S3-11 (A4 F2f): Add an alert and Request a clearance are modal side panels (the page behind is inert), so each is scanned on its own and closed
   await dentist.getByRole("button", { name: "Add an alert" }).click();
-  await entry(dentist, "Anticoagulant therapy").getByRole("button", { name: "Resolve alert: Anticoagulant therapy" }).click();
+  await expect(dentist.getByRole("dialog", { name: "Add an alert" })).toBeVisible();
+  await scanBothThemes(dentist, "add-alert-panel");
+  await dentist.keyboard.press("Escape");
+  await expect(dentist.locator("[aria-modal='true']")).toHaveCount(0);
   await dentist.getByRole("button", { name: "Request a clearance" }).click();
-  await scanBothThemes(dentist, "safety-details-forms-open");
+  await expect(dentist.getByRole("dialog", { name: "Request a clearance" })).toBeVisible();
+  await scanBothThemes(dentist, "request-clearance-panel");
+  await dentist.keyboard.press("Escape");
+  await expect(dentist.locator("[aria-modal='true']")).toHaveCount(0);
+  await entry(dentist, "Anticoagulant therapy").getByRole("button", { name: "Resolve alert: Anticoagulant therapy" }).click();
+  await scanBothThemes(dentist, "resolve-form-open");
 });
 
 test("CLEARANCES: requested -> received (without its document, said in words) -> document attached later -> resolved with a reason; a clearance still waiting cannot be resolved", async () => {
@@ -315,8 +334,9 @@ test("CLEARANCES: requested -> received (without its document, said in words) ->
   await shot(dentist, "07-clearance-received-no-document.png");
 
   // ALV-N022 A3 (F-090, D-1 B): the letter is imported into Ann's documents, then chosen from a picker of Ann's documents only
-  const annLetter = await importDocumentFor(sessions.OfficeManager.page, "ann", "Cardiac clearance letter", "ann-letter");
-  const benLetter = await importDocumentFor(sessions.OfficeManager.page, "ben", "Another patient's letter", "ben-letter");
+  // ALV-N026 PD-24: importing into a category needs the right to read it; radiographs are clinical, so the dentist (not the office manager) files the letters
+  const annLetter = await importDocumentFor(dentist, "ann", "Cardiac clearance letter", "ann-letter");
+  const benLetter = await importDocumentFor(dentist, "ben", "Another patient's letter", "ben-letter");
   ctx = await safetyOf(dentist);
   const typed = await api(dentist, "post", `/api/safety/clearances/${ids.clearanceId}/document`, { documentReference: "cardiac-letter-2030-01-12.pdf", rowVersion: ctx.clearances[0].rowVersion });
   expect([typed.status, Object.keys(typed.body.fieldErrors ?? {})]).toEqual([400, ["documentReference"]]);          // free text is refused
@@ -431,11 +451,12 @@ test("CONCURRENCY: a stale alert edit is refused with the conflict banner and wh
   await expect(entry(first, "Anticoagulant therapy")).toContainText("INR 3.4");
 
   await second.getByRole("button", { name: "Save changes" }).click();
-  await expect(second.getByText("Someone else changed this while you were editing")).toBeVisible();
+  const panel = second.getByRole("dialog", { name: "Change alert: Anticoagulant therapy" });                // A4 F2f: the banner is repeated inside the open panel
+  await expect(panel.getByText("Someone else changed this while you were editing")).toBeVisible();
   await shot(second, "11-stale-edit.png");
   expect(activeEntries(await safetyOf(first))[0].detail).toBe("Dentist's note: INR 3.4");                                // nothing was overwritten
   await scanBothThemes(second, "safety-conflict-banner");
-  await second.getByRole("button", { name: /reload/i }).click();
+  await panel.getByRole("button", { name: /reload/i }).click();
   await expect(second.getByText("Someone else changed this while you were editing")).toHaveCount(0);
   await expect(second.getByLabel("Details", { exact: true })).toHaveValue("Hygienist's note: bleeds easily");                              // the typed text survived the in-place reload
   await second.getByRole("button", { name: "Save changes" }).click();

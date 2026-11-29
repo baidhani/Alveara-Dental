@@ -1,4 +1,8 @@
 import { useState } from "react";
+import { SidePanel } from "../../components/surface/SidePanel";
+import { requestCloseActive } from "../../components/surface/useSurface";
+import { JustSavedLabel } from "../../components/surface/JustSavedLabel";
+import { justSavedRowId } from "../../components/surface/useJustSaved";
 import { Button } from "../../components/Button";
 import { SafeLink } from "../../components/SafeLink";
 import { CATEGORY_LABELS, acknowledgeAlert, reopenAlert, resolveAlert, updateAlert } from "../../services/safetyApi";
@@ -19,21 +23,27 @@ interface Props {
   canAcknowledge: boolean;
   busy: boolean;
   run: (change: () => Promise<SafetyContext>, savedText: string) => Promise<SaveResult>;
+  /** ALV-N027 S3-11 (A4 D-10): this entry was just saved; it shows the "Just saved" label. */
+  justSaved?: boolean;
+  /** Called with the entry's id after a change made here is saved. */
+  onSaved?: (id: string) => void;
 }
 
 /**
  * ALV-N011: one entry of the patient's safety picture. Its severity, kind and status are WORDS (colour is only a border), and it says where it came from and when it was last
  * updated and by whom. An entry read from the clinical record is shown read-only with a link to change it THERE (one source of truth). An alert can be acknowledged - which records
  * that YOU saw this revision and says plainly that it is still active - changed, resolved or (when resolved) reopened; resolving and reopening need a reason.
+ *
+ * ALV-N027 S3-11 (Amendment A4 R03, F2f, row 103): Change opens the alert form (unchanged) in a side panel; resolve and reopen stay inline for now (row 104 is F5).
  */
-export function SafetyEntryRow({ entry, patientId, canWrite, canAcknowledge, busy, run }: Props) {
+export function SafetyEntryRow({ entry, patientId, canWrite, canAcknowledge, busy, run, justSaved = false, onSaved }: Props) {
   const [mode, setMode] = useState<Mode>("view");
   const isAlert = entry.origin === "Alert";
   const resolved = entry.status === "Resolved";
   const level = (entry.severity ?? "none").toLowerCase();
 
   return (
-    <li className={`alv-safety__entry alv-safety__entry--${level}`}>
+    <li className={`alv-safety__entry alv-safety__entry--${level}`} id={justSavedRowId(`${entry.origin}-${entry.id}`)}>
       <div className="alv-safety__entry-main">
         <p className="alv-safety__entry-title">
           {entry.title}{" "}
@@ -42,6 +52,7 @@ export function SafetyEntryRow({ entry, patientId, canWrite, canAcknowledge, bus
           )}
           <span className="alv-clinical__badge">{CATEGORY_LABELS[entry.category] ?? entry.category}</span>{" "}
           {isAlert && <span className={`alv-clinical__badge alv-clinical__badge--${resolved ? "finalized" : "draft"}`}>{resolved ? "Resolved" : "Active"}</span>}
+          {justSaved && <JustSavedLabel />}
         </p>
         {entry.detail && <p className="alv-clinical__entry-details">{entry.detail}</p>}
         <p className="alv-clinical__meta">Source: {entry.source} · Last updated {when(entry.lastUpdatedAtUtc)} by {entry.lastUpdatedByName ?? "a staff member"}</p>
@@ -65,19 +76,21 @@ export function SafetyEntryRow({ entry, patientId, canWrite, canAcknowledge, bus
         )}
         {isAlert && entry.rowVersion && <SafetyHistory kind="alert" id={entry.id} name={entry.title} version={entry.rowVersion} />}
 
-        {mode === "edit" && isAlert && entry.rowVersion && (
-          <AlertForm
-            initial={{ category: entry.category, title: entry.title, detail: entry.detail ?? "", severity: entry.severity ?? "", sourceNote: entry.source }}
-            submitLabel="Save changes"
-            busy={busy}
-            onCancel={() => setMode("view")}
-            onSubmit={async (input) => {
-              const refused = await run(() => updateAlert(entry.id, { title: input.title, detail: input.detail, severity: input.severity, sourceNote: input.sourceNote }, entry.rowVersion!), "Alert changes saved.");
-              if (!refused) setMode("view");
-              return refused;
-            }}
-          />
-        )}
+        <SidePanel open={mode === "edit" && isAlert && !!entry.rowVersion} title={`Change alert: ${entry.title}`} busy={busy} onClose={() => setMode("view")} returnFocusTo="alv-safety-active">
+          {mode === "edit" && isAlert && entry.rowVersion && (
+            <AlertForm
+              initial={{ category: entry.category, title: entry.title, detail: entry.detail ?? "", severity: entry.severity ?? "", sourceNote: entry.source }}
+              submitLabel="Save changes"
+              busy={busy}
+              onCancel={() => requestCloseActive(() => setMode("view"))}
+              onSubmit={async (input) => {
+                const refused = await run(() => updateAlert(entry.id, { title: input.title, detail: input.detail, severity: input.severity, sourceNote: input.sourceNote }, entry.rowVersion!), "Alert changes saved.");
+                if (!refused) { setMode("view"); onSaved?.(`${entry.origin}-${entry.id}`); }
+                return refused;
+              }}
+            />
+          )}
+        </SidePanel>
         {mode === "resolve" && isAlert && entry.rowVersion && (
           <ReasonForm
             label={`Why is "${entry.title}" resolved?`}
