@@ -320,7 +320,7 @@ test("STALE EDIT: a second user moves the patient first; a repeat of their move 
 
   await desk.getByRole("button", { name: /Reload/ }).click();
   await expect(drawerOf(desk).getByTestId("flow-badge")).toHaveText("Ready");
-  await drawerOf(desk).getByRole("button", { name: "Close drawer" }).click();
+  await drawerOf(desk).getByRole("button", { name: "Close panel" }).click();
   evidence.staleEdit = { repeatWasQuietNoOp: true, differentMoveReported: true, notAppliedOnTop: true };
 });
 
@@ -359,11 +359,11 @@ test("KEYBOARD: a patient can be confirmed and checked in without a mouse", asyn
   await gotoCalendar(desk);
   await blockOf(desk, g.id).focus();
   await desk.keyboard.press("Enter");
-  await expect(drawerOf(desk).getByRole("heading", { name: "Bo Bridge" })).toBeFocused();
+  await expect(drawerOf(desk).getByRole("heading", { name: "Bo Bridge", exact: true })).toBeFocused();
   await drawerOf(desk).getByRole("button", { name: "Confirm" }).focus();
   await desk.keyboard.press("Enter");
   await expect(drawerOf(desk).getByTestId("flow-badge")).toHaveText("Confirmed");
-  await expect(drawerOf(desk).getByRole("heading", { name: "Bo Bridge" })).toBeFocused(); // focus is not lost when the button disappears
+  await expect(drawerOf(desk).getByRole("heading", { name: "Bo Bridge", exact: true })).toBeFocused(); // focus is not lost when the button disappears
   await drawerOf(desk).getByRole("button", { name: "Check in" }).focus();
   await desk.keyboard.press("Enter");
   await expect(drawerOf(desk).getByTestId("flow-badge")).toHaveText("Checked in");

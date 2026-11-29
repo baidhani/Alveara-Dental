@@ -640,12 +640,40 @@ describe("accessibility", () => {
 
     await userEvent.click(block(a.id));
     await within(drawer()).findByRole("table", { name: /What happened/ });
-    expect(await axe(container)).toHaveNoViolations();
-    await userEvent.click(within(drawer()).getByRole("button", { name: "Close drawer" }));
+    expect(drawer()).not.toHaveAttribute("aria-modal");                                                // ALV-N027 F3a: the shared panel, non-modal (OQ-1)
+    expect(await axe(document.body)).toHaveNoViolations();                                               // the panel is portalled to document.body
+    await userEvent.click(within(drawer()).getByRole("button", { name: "Close panel" }));
 
     await userEvent.click(screen.getByRole("button", { name: "New appointment" }));
     await screen.findByRole("form", { name: "New appointment" });
-    expect(await axe(container)).toHaveNoViolations();
+    expect(await axe(document.body)).toHaveNoViolations();
+  });
+});
+
+// ALV-N027 S3-11 (Amendment A4 R03 §2.2, F3a): the drawer is the shared non-modal side panel. The grid stays usable; choosing another appointment replaces the panel's
+// context at once when nothing was typed, and asks first when a booking has typing (Keep editing keeps it, Discard changes replaces it).
+describe("the calendar panel (ALV-N027 F3a)", () => {
+  it("is non-modal, replaces a clean context at once and asks before replacing a booking that has typing", async () => {
+    const a = server.seed({ start: `${DAY}T09:00`, patientName: "Ann Lee" });
+    const b = server.seed({ start: `${DAY}T10:00`, patientName: "Bo Kim" });
+    await openOn(DAY);
+    await waitFor(() => expect(block(a.id)).toBeInTheDocument());
+    await userEvent.click(block(a.id));
+    expect(await screen.findByRole("dialog", { name: "Appointment: Ann Lee" })).not.toHaveAttribute("aria-modal");
+    await userEvent.click(block(b.id));                                                                  // clean: replaced at once
+    expect(await screen.findByRole("dialog", { name: "Appointment: Bo Kim" })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "New appointment" }));
+    await userEvent.type(await screen.findByLabelText("Note (optional)"), "Call first");
+    await userEvent.click(block(a.id));                                                                  // a booking with typing: asks first
+    expect(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+    expect(screen.getByLabelText("Note (optional)")).toHaveValue("Call first");
+    await userEvent.click(block(a.id));
+    await userEvent.click(await screen.findByRole("button", { name: "Discard changes" }));
+    expect(await screen.findByRole("dialog", { name: "Appointment: Ann Lee" })).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");                                                                // the appointment view holds nothing unsaved: Escape closes at once
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 });
 

@@ -174,7 +174,7 @@ export function AppointmentPanel({ appointment, snapshot, canManage, onChanged, 
 
   return (
     <div className="cal-panel">
-      <h2 className="alv-workspace__section-title" id="cal-drawer-title" tabIndex={-1}>{current.patientName}</h2>
+      <h3 className="alv-workspace__section-title" id="cal-drawer-title" tabIndex={-1}>{current.patientName}</h3>
       <p className="cal-panel__status">
         {/* ALV-N021 A2 (F-055): one chip for where the appointment stands - the visit's state once it has one, otherwise the booking's status */}
         {!flowLabel && <span className={`cal-badge cal-badge--${current.status.toLowerCase()}`}>{statusWord(current.status)}</span>}

@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "../../components/Button";
 import { PageHeader } from "../../components/PageHeader";
+import { SidePanel } from "../../components/surface/SidePanel";
+import { requestCloseActive, requestReplace } from "../../components/surface/useSurface";
 import { ErrorState, LoadingState } from "../../components/StatePatterns";
 import { useAuth } from "../../contexts/AuthContext";
 import { getSchedulingSnapshot } from "../../services/configApi";
@@ -97,15 +99,12 @@ export function CalendarPage() {
     if (drawerKey !== "none") document.getElementById("cal-drawer-title")?.focus(); // move focus into the drawer when it opens or switches appointment
   }, [drawerKey]);
 
+  // ALV-N027 S3-11 (Amendment A4 R03 §2.2, F3a, rows 24, 25, 30): the drawer is the shared SidePanel, NON-MODAL (OQ-1): the grid stays usable, Escape and the
+  // discard step come from the panel, and choosing another appointment or slot replaces its context through requestReplace (asks first when something was typed)
   const drawerOpen = drawer.kind !== "none";
-  useEffect(() => {
-    if (!drawerOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setDrawer({ kind: "none" });
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [drawerOpen]);
+  const openDrawer = (next: Drawer) => (drawerOpen ? requestReplace(() => setDrawer(next)) : setDrawer(next));
+  // the appointment view starts on its own heading (the patient's name), as the drawer did; booking starts on its first field (D-4)
+  const appointmentHeading = { get current() { return document.getElementById("cal-drawer-title"); } };
 
   if (load.kind === "loading") return <LoadingState label="Loading the calendar…" />;
   if (load.kind === "error") return <ErrorState title="Could not load the calendar" description="Check your connection and reload the page." />;
@@ -157,7 +156,7 @@ export function CalendarPage() {
           </select>
         </div>
         {canManage && (
-          <Button variant="primary" onClick={() => setDrawer({ kind: "new", providerId: providerFilter || undefined, date: day, time: "09:00" })}>New appointment</Button>
+          <Button variant="primary" onClick={() => openDrawer({ kind: "new", providerId: providerFilter || undefined, date: day, time: "09:00" })}>New appointment</Button>
         )}
       </div>
 
@@ -185,26 +184,30 @@ export function CalendarPage() {
           providers={shownProviders}
           selectedId={drawer.kind === "appointment" ? drawer.appointment.id : null}
           canBook={canManage}
-          onOpen={(a) => setDrawer({ kind: "appointment", appointment: a })}
-          onSlot={(slotDay, providerId, minute) => setDrawer({ kind: "new", providerId: providerId ?? (providerFilter || undefined), date: slotDay, time: hhmm(minute) })}
+          onOpen={(a) => openDrawer({ kind: "appointment", appointment: a })}
+          onSlot={(slotDay, providerId, minute) => openDrawer({ kind: "new", providerId: providerId ?? (providerFilter || undefined), date: slotDay, time: hhmm(minute) })}
           onGoToDay={setDay}
         />
       )}
 
-      {drawer.kind !== "none" && (
-        <div
-          ref={drawerRef}
-          className="cal-drawer"
-          role="dialog"
-          aria-labelledby="cal-drawer-title"
-        >
+      <SidePanel
+        // a fresh panel per context, so an earlier context's typing never counts as unsaved in the next; the appointment view saves each action as it is made and
+        // tracks no unsaved input (as the drawer did); booking tracks it and asks before discarding (ALV-N027 F3a assumption, logged)
+        key={drawer.kind === "appointment" ? `appointment-${drawer.appointment.id}` : drawer.kind === "new" ? `new-${drawer.date}-${drawer.time}-${drawer.providerId ?? ""}-${drawer.rebook?.patientId ?? ""}` : "none"}
+        dirty={drawer.kind === "appointment" ? false : undefined}
+        initialFocus={drawer.kind === "appointment" ? appointmentHeading : undefined}
+        modal={false}
+        open={drawer.kind !== "none"}
+        title={drawer.kind === "new" ? (drawer.rebook ? `Rebook ${drawer.rebook.patientName}` : "Book an appointment") : drawer.kind === "appointment" ? `Appointment: ${drawer.appointment.patientName}` : "Appointment"}
+        onClose={closeDrawer}
+      >
+        <div ref={drawerRef} className="cal-drawer__body">
           <div className="cal-drawer__bar">
             <span className="cal-drawer__kicker">{drawer.kind === "new" ? "New appointment" : "Appointment"}</span>
-            <Button onClick={closeDrawer} aria-label="Close drawer">Close</Button>
+            <Button onClick={() => requestCloseActive(closeDrawer)}>Close panel</Button>
           </div>
           {drawer.kind === "new" && (
             <>
-              <h2 id="cal-drawer-title" tabIndex={-1} className="alv-workspace__section-title">{drawer.rebook ? `Rebook ${drawer.rebook.patientName}` : "Book an appointment"}</h2>
               <NewAppointmentPanel
                 key={`${drawer.date}-${drawer.time}-${drawer.providerId ?? ""}-${drawer.rebook?.patientId ?? ""}`}
                 snapshot={snapshot}
@@ -234,7 +237,7 @@ export function CalendarPage() {
             />
           )}
         </div>
-      )}
+      </SidePanel>
     </>
   );
 }

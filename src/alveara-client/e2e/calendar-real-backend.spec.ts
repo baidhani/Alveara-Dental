@@ -104,6 +104,13 @@ async function gotoCalendar(page: Page, day: string, view: "Day" | "Week" = "Day
 
 const blockOf = (page: Page, id: string) => page.locator(`[data-appointment="${id}"]`);
 const drawerOf = (page: Page) => page.getByRole("dialog");
+/** ALV-N027 F3a (A4 D-3): close the calendar panel; a booking that still holds typing asks first, and the walkthrough discards it. */
+async function closeDrawer(page: Page) {
+  await page.getByRole("dialog").getByRole("button", { name: "Close panel" }).click();
+  const ask = page.getByRole("alertdialog", { name: "Discard unsaved changes?" });
+  if (await ask.isVisible().catch(() => false)) await ask.getByRole("button", { name: "Discard changes" }).click();
+  await expect(page.locator(".alv-surface")).toHaveCount(0);
+}
 
 function sql(statement: string) {
   const db = process.env.E2E_DB_NAME;
@@ -191,6 +198,9 @@ test("CALENDAR: the day view shows the practice's real provider and operatory as
 test("BOOK + CONFLICTS: the drawer books an appointment; provider, operatory, patient, hours and blocked-time conflicts are each explained and nothing is booked", async () => {
   async function tryBooking(patient: string, search: string, provider: string, operatory: string, time: string, type = "Exam", date = DAY) {
     await desk.getByRole("button", { name: "New appointment" }).click();
+    // ALV-N027 F3a (A4 §2.2): a booking that still holds typing is replaced only after Discard changes
+    const ask = desk.getByRole("alertdialog", { name: "Discard unsaved changes?" });
+    if (await ask.isVisible().catch(() => false)) await ask.getByRole("button", { name: "Discard changes" }).click();
     const form = drawerOf(desk).getByRole("form", { name: "New appointment" });
     await form.getByRole("searchbox", { name: "Patient" }).fill(search);
     await form.getByRole("button", { name: new RegExp(patient) }).click();
@@ -208,29 +218,29 @@ test("BOOK + CONFLICTS: the drawer books an appointment; provider, operatory, pa
   await expect(drawerOf(desk).getByRole("alert")).toContainText("Dr. Rivera already has an appointment from 09:00 to 10:00.");
   await shot(desk, "02-conflict-provider.png");
   await scanBothThemes(desk, "conflict-explained");
-  await drawerOf(desk).getByRole("button", { name: "Close drawer" }).click();
+  await closeDrawer(desk);
 
   await tryBooking("Cy Clinic", "Cy", "Dr. Patel", "Op 1", "09:30");                         // operatory in use
   await expect(drawerOf(desk).getByRole("alert")).toContainText("Op 1 is already in use from 09:00 to 10:00.");
-  await drawerOf(desk).getByRole("button", { name: "Close drawer" }).click();
+  await closeDrawer(desk);
 
   await tryBooking("Ann Calendar", "Ann", "Dr. Patel", "Op 2", "09:30");                     // patient already booked elsewhere (Ann at 09:00 with Dr. Rivera)
   await expect(drawerOf(desk).getByRole("alert")).toContainText("This patient already has an appointment from 09:00 to 10:00.");
   await expect(drawerOf(desk).getByRole("alert")).toContainText("A patient cannot be in two places at once.");
   await shot(desk, "03-conflict-patient.png");
-  await drawerOf(desk).getByRole("button", { name: "Close drawer" }).click();
+  await closeDrawer(desk);
 
   await tryBooking("Cy Clinic", "Cy", "Dr. Patel", "Op 1", "06:00");                         // outside working hours
   await expect(drawerOf(desk).getByRole("alert")).toContainText("outside the provider's working hours");
-  await drawerOf(desk).getByRole("button", { name: "Close drawer" }).click();
+  await closeDrawer(desk);
 
   await tryBooking("Cy Clinic", "Cy", "Dr. Patel", "Op 1", "12:30", "Quick check");          // inside the blocked lunch
   await expect(drawerOf(desk).getByRole("alert")).toContainText("the provider has blocked that time");
-  await drawerOf(desk).getByRole("button", { name: "Close drawer" }).click();
+  await closeDrawer(desk);
   expect((await calendarOn(desk)).length).toBe(before); // none of the five attempts booked anything
 
   await tryBooking("Cy Clinic", "Cy", "Dr. Rivera", "Op 1", "10:00");                        // a real, conflict-free booking, starting exactly when Ann's ends
-  await expect(drawerOf(desk).getByRole("heading", { name: "Cy Clinic" })).toBeVisible();
+  await expect(drawerOf(desk).getByRole("heading", { name: "Cy Clinic", exact: true })).toBeVisible();
   const booked = (await calendarOn(desk)).find((a) => a.patientName === "Cy Clinic")!;
   ids.a3 = booked.id;
   await expect(blockOf(desk, booked.id)).toBeVisible();
@@ -260,7 +270,7 @@ test("RESCHEDULE: moving an appointment through the drawer, a refused move, and 
   await shot(desk, "06-reschedule-refused.png");
   expect((await calendarOn(desk)).find((a) => a.id === ids.a3)!.startLocal).toBe(`${DAY}T15:00`); // unchanged
   await form.getByRole("button", { name: "Keep as it is" }).click();
-  await drawerOf(desk).getByRole("button", { name: "Close drawer" }).click();
+  await closeDrawer(desk);
   evidence.reschedule = { moved: true, historyRemembersPrevious: true, refusedMoveLeftItWhereItWas: true };
 });
 
@@ -284,7 +294,7 @@ test("STALE EDIT: a second user moves the appointment first; the first user's ch
 
   await desk.getByRole("button", { name: /Reload/ }).click();
   await expect(drawerOf(desk).getByText("2030-01-14 16:00–17:00 (60 min)")).toBeVisible();
-  await drawerOf(desk).getByRole("button", { name: "Close drawer" }).click();
+  await closeDrawer(desk);
   await ctx2.close();
   evidence.staleEdit = { reported: true, otherUsersChangeStood: true };
 });
@@ -324,7 +334,7 @@ test("CANCEL: a cancellation needs a category (ALV-N021 A2; the note is optional
   await expect(drawerOf(desk).getByRole("button", { name: "Reschedule" })).toHaveCount(0);
   await shot(desk, "08-cancelled-drawer.png");
   await scanBothThemes(desk, "cancelled-drawer");
-  await drawerOf(desk).getByRole("button", { name: "Close drawer" }).click();
+  await closeDrawer(desk);
 
   const cancelled = blockOf(desk, ids.a3);
   await expect(cancelled).toHaveClass(/cal__block--cancelled/);
@@ -348,7 +358,7 @@ test("NO-SHOW: not before the start time; once the start has passed the appointm
   const early = await call(desk, "post", `/api/appointments/${ids.a1}/no-show`, { rowVersion: (await calendarOn(desk)).find((a) => a.id === ids.a1)!.rowVersion });
   expect(early.status).toBe(409);
   expect(early.body.error).toBe("no_show_too_early");
-  await drawerOf(desk).getByRole("button", { name: "Close drawer" }).click();
+  await closeDrawer(desk);
 
   // arrangement: move one booked appointment ten years back (the API refuses to BOOK the past; this is what an old appointment looks like)
   const victim = (await calendarOn(desk, NEXT)).find((a) => a.startLocal.endsWith("T15:00") && a.status === "Scheduled")!;
@@ -359,7 +369,7 @@ test("NO-SHOW: not before the start time; once the start has passed the appointm
   await drawerOf(desk).getByRole("button", { name: "Mark no-show" }).click();
   await expect(drawerOf(desk).getByText("Marked as a no-show.").first()).toBeVisible();
   await shot(desk, "10-no-show-drawer.png");
-  await drawerOf(desk).getByRole("button", { name: "Close drawer" }).click();
+  await closeDrawer(desk);
   await expect(blockOf(desk, victim.id)).toHaveClass(/cal__block--noshow/);
   await expect(blockOf(desk, victim.id)).toContainText("No-show");
   await shot(desk, "11-no-show-on-calendar.png");
@@ -395,7 +405,7 @@ test("PERMISSIONS: a dentist sees the calendar and appointment details but canno
   await gotoCalendar(dentist, DAY);
   await expect(dentist.getByRole("button", { name: "New appointment" })).toHaveCount(0);
   await blockOf(dentist, ids.a1).click();
-  await expect(drawerOf(dentist).getByRole("heading", { name: "Ann Calendar" })).toBeVisible();
+  await expect(drawerOf(dentist).getByRole("heading", { name: "Ann Calendar", exact: true })).toBeVisible();
   for (const name of ["Reschedule", "Cancel appointment", "Mark no-show", "Save note"]) await expect(drawerOf(dentist).getByRole("button", { name })).toHaveCount(0);
   const current = (await calendarOn(dentist)).find((a) => a.id === ids.a1)!;
   const refused = await call(dentist, "put", `/api/appointments/${ids.a1}/reschedule`, { providerId: ids.rivera, operatoryId: ids.op1, startLocal: `${DAY}T13:00`, rowVersion: current.rowVersion });
@@ -417,7 +427,7 @@ test("KEYBOARD: an appointment can be rescheduled without a mouse", async () => 
   await gotoCalendar(desk, DAY);
   await blockOf(desk, ids.a2).focus();
   await desk.keyboard.press("Enter");
-  await expect(drawerOf(desk).getByRole("heading", { name: "Bo Booker" })).toBeFocused();
+  await expect(drawerOf(desk).getByRole("heading", { name: "Bo Booker", exact: true })).toBeFocused();
   await desk.getByRole("button", { name: "Reschedule" }).focus();
   await desk.keyboard.press("Enter");
   await desk.getByRole("form", { name: "Reschedule appointment" }).getByLabel("Start time *").fill("14:00");
