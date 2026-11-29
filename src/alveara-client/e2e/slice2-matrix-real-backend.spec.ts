@@ -110,6 +110,13 @@ async function signIn(page: Page, username: string, password: string) {
   await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
 }
 
+/** ALV-N027 S3-11 (A4 F2i): the payment, adjustment and responsibility forms open from a button in a side panel; opened here when not open yet. */
+const BILLING_OPENER: Record<string, string> = { "Record a payment": "Record a payment", "Record an adjustment": "Record an adjustment", "Record who is responsible": "Change responsibility" };
+async function openBillingForm(page: Page, form: string) {
+  if ((await page.getByRole("form", { name: form }).count()) > 0) return;
+  await page.getByRole("button", { name: BILLING_OPENER[form], exact: true }).click();
+  await expect(page.getByRole("form", { name: form })).toBeVisible();
+}
 test.beforeAll(async ({ browser }: { browser: Browser }) => {
   stamp = Date.now();
   adminContext = await browser.newContext();
@@ -147,6 +154,7 @@ test.beforeAll(async ({ browser }: { browser: Browser }) => {
   await expect(admin.getByText(/PERIO-1 billed for \$120\.00/)).toBeVisible();
   await admin.getByRole("button", { name: "Bill SCALE-1" }).click();
   await expect(admin.getByText(/^Balance owed: \$190\.00/).first()).toBeVisible();
+  await openBillingForm(admin, "Record a payment");                                   // A4 F2i
   const pay = admin.getByRole("form", { name: "Record a payment" });
   await pay.getByLabel(/^Amount/).fill("50");
   await pay.getByLabel("How it was received").selectOption("Cash");
@@ -324,6 +332,7 @@ test("7 Patient workspace: the tab pattern (D-02) and the export status (U-035);
 test("8 Billing: money boxes bounded and refused on save (U-014); the receipt reason field spaced (U-013); busy pattern (F-075)", async () => {
   for (const cell of cells) {
     await cell.page.goto(`/patients/${patientId}/billing`);
+    await openBillingForm(cell.page, "Record a payment");                                   // A4 F2i
     const form = cell.page.getByRole("form", { name: "Record a payment" });
     await expect(form).toBeVisible();
     await check(cell, "08-billing");
@@ -338,6 +347,11 @@ test("8 Billing: money boxes bounded and refused on save (U-014); the receipt re
     await check(cell, "08-billing-refused");
     await amount.fill("");
 
+    // ALV-N027 S3-11 (A4 F2i): the payment form is a modal side panel; close it (discarding what was typed) before using the page behind it
+    await cell.page.keyboard.press("Escape");
+    const ask = cell.page.getByRole("alertdialog", { name: "Discard unsaved changes?" });
+    if (await ask.isVisible().catch(() => false)) await ask.getByRole("button", { name: "Discard changes" }).click();
+    await expect(cell.page.locator("[aria-modal='true']")).toHaveCount(0);
     // the receipt was issued once in setup (a payment has one receipt); each page opens its replacement form
     await cell.page.getByRole("button", { name: /^Receipt for payment/ }).first().click();          // opens the issued receipt and its actions
     const replace = cell.page.getByRole("button", { name: /Issue a replacement for receipt/ }).first();

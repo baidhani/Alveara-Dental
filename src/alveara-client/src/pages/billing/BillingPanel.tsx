@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ConcurrencyConflictBanner } from "../../components/ConcurrencyConflictBanner";
+import { SidePanel } from "../../components/surface/SidePanel";
+import { SurfaceFeedbackProvider } from "../../components/surface/SurfaceFeedback";
+import { useJustSaved } from "../../components/surface/useJustSaved";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import { ErrorState, LoadingState } from "../../components/StatePatterns";
 import {
   formatMoney, getBillingAccount, getGuarantorSummary, getPayerChoices, getResponsibility, isGuarantorSummary, isPayerChoices, isPaymentMethodList, isResponsibility, listBillableProcedures, listPaymentMethods,
@@ -57,6 +61,11 @@ export function BillingPanel({ patient, canWrite = false, canCollect = false, ca
   const [applying, setApplying] = useState<number | null>(null);
   const [correcting, setCorrecting] = useState<{ kind: "refund" | "move" | "correct"; entry: number } | null>(null);
   const documents = useRef<BillingDocumentsControl>(null);
+  // ALV-N027 S3-11 (A4 F2i, rows 131-137): the payment, adjustment, apply, refund, correct and move forms are in side panels
+  const [paying, setPaying] = useState(false);
+  const [adjusting, setAdjusting] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const justSaved = useJustSaved();
 
   const loadSecondary = useCallback((signal?: AbortSignal) => {
     getResponsibility(patient.id, signal).then((r) => setResponsibility(isResponsibility(r) ? r : null)).catch(() => undefined);
@@ -78,6 +87,11 @@ export function BillingPanel({ patient, canWrite = false, canCollect = false, ca
   }, [load]);
 
   function changed(updated: BillingAccount, text: string) {
+    const before = new Set((account?.entries ?? []).map((e) => e.entryNumber));
+    const added = updated.entries.filter((e) => !before.has(e.entryNumber)).map((e) => e.entryNumber);
+    if (added.length > 0) justSaved.mark(String(Math.max(...added)));   // A4 D-10: the newest entry this change recorded
+    setPaying(false);
+    setAdjusting(false);
     setAccount(updated);
     setConflict(false);
     setStatus(text);
@@ -107,14 +121,22 @@ export function BillingPanel({ patient, canWrite = false, canCollect = false, ca
   /** ALV-N024 (F-207): a new action starts with no older status line on the page. */
   const starting = () => setStatus(null);
 
+  // ALV-N027 S3-11 (A4 P-4): the conflict banner is also drawn inside an open panel (the page behind a modal panel cannot be used)
+  const conflictBanner = conflict
+    ? <ConcurrencyConflictBanner problem={{ error: "concurrency_conflict", entityType: "billing account", entityId: patient.id }} onReload={() => { setConflict(false); setStatus("Reloaded."); load(); }} />
+    : null;
+  const closeRow = () => { setApplying(null); setCorrecting(null); };
+  const ask = (close: () => void) => () => requestCloseActive(close);
+
   return (
+    <SurfaceFeedbackProvider value={conflictBanner}>
     <section className="alv-clinical alv-dx alv-bill" aria-labelledby="alv-bill-title">
-      <h2 id="alv-bill-title" className="alv-workspace__section-title">Billing</h2>
+      <h2 id="alv-bill-title" className="alv-workspace__section-title" tabIndex={-1}>Billing</h2>
       <p className="alv-clinical__meta">
         Charges, payments, adjustments and reversals for this patient. Nothing recorded is ever edited or deleted: a mistake is corrected with an adjustment or a reversal that says why. The balance owed is calculated from the history every time.
       </p>
       <p className="alv-clinical__status" role="status" aria-live="polite">{status ?? (canWrite ? "Nothing has been recorded in this visit." : canCollect ? "You can take and apply payments. Other billing changes need the billing role." : "You can read this but your role cannot change it.")}</p>
-      {conflict && <ConcurrencyConflictBanner problem={{ error: "concurrency_conflict", entityType: "billing account", entityId: patient.id }} onReload={() => { setConflict(false); setStatus("Reloaded."); load(); }} />}
+      {conflictBanner}
       {failed && <p className="alv-clinical__meta" role="alert">Could not refresh the account. What is shown may be out of date.</p>}
       {readyFailed && <p className="alv-clinical__meta" role="alert">Could not load the procedures ready to bill. The list shown may be out of date.</p>}
 
@@ -131,26 +153,46 @@ export function BillingPanel({ patient, canWrite = false, canCollect = false, ca
 
       <BillingAging patientId={patient.id} version={account.rowVersion} />
 
-      <h3>Account history</h3>
+      {(canPay && account.hasAccount && account.balanceOwed > 0) || (canWrite && account.hasAccount) ? (
+        <div className="alv-clinical__row-actions">
+          {canPay && account.hasAccount && account.balanceOwed > 0 && <button type="button" className="btn btn-primary" onClick={() => { starting(); setPaying(true); }}>Record a payment</button>}
+          {canWrite && account.hasAccount && <button type="button" className="btn btn-outline-primary" onClick={() => { starting(); setAdjusting(true); }}>Record an adjustment</button>}
+        </div>
+      ) : null}
+
+      <h3 id="alv-bill-history-title" tabIndex={-1}>Account history</h3>
       <p className="alv-clinical__meta">Every entry on this account in the order it was recorded, with the balance after it and what each can still do. The timeline further down tells the same history as dated events, with where each charge came from.</p>
       {account.entries.length === 0
         ? <p className="alv-clinical__meta">Nothing has been billed to this patient yet. That means nothing is recorded here, not that nothing is owed elsewhere.</p>
-        : <BillingLedger account={account} onReverse={canWrite ? (e) => { starting(); setApplying(null); setCorrecting(null); setReversing(e.entryNumber); } : undefined} onApply={canPay ? (e) => { starting(); setReversing(null); setCorrecting(null); setApplying(e.entryNumber); } : undefined}
+        : <BillingLedger account={account} justSaved={justSaved.is} onReverse={canWrite ? (e) => { starting(); setApplying(null); setCorrecting(null); setReversing(e.entryNumber); } : undefined} onApply={canPay ? (e) => { starting(); setReversing(null); setCorrecting(null); setApplying(e.entryNumber); } : undefined}
           onRefund={canWrite ? (e) => { starting(); setReversing(null); setApplying(null); setCorrecting({ kind: "refund", entry: e.entryNumber }); } : undefined}
           onMove={canWrite ? (e) => { starting(); setReversing(null); setApplying(null); setCorrecting({ kind: "move", entry: e.entryNumber }); } : undefined}
           onCorrect={canWrite ? (e) => { starting(); setReversing(null); setApplying(null); setCorrecting({ kind: "correct", entry: e.entryNumber }); } : undefined}
           onReceipt={(e) => documents.current?.previewReceipt(e.entryNumber)} />}
 
       {canWrite && reversingEntry && <BillingReverseForm account={account} entry={reversingEntry} onDone={changed} onConflict={() => setConflict(true)} onCancel={() => setReversing(null)} />}
-      {canWrite && correctingEntry && correcting?.kind === "refund" && <BillingRefundForm account={account} entry={correctingEntry} recipient={recipient} methods={activeMethods} onDone={changed} onConflict={() => setConflict(true)} onCancel={() => setCorrecting(null)} />}
-      {canWrite && correctingEntry && correcting?.kind === "move" && <BillingMoveForm account={account} entry={correctingEntry} onDone={changed} onConflict={() => setConflict(true)} onCancel={() => setCorrecting(null)} />}
-      {canWrite && correctingEntry && correcting?.kind === "correct" && <BillingCorrectForm account={account} entry={correctingEntry} methods={activeMethods} onDone={changed} onConflict={() => setConflict(true)} onCancel={() => setCorrecting(null)} />}
-      {canPay && applying !== null && <BillingApplyForm account={account} paymentEntryNumber={applying} onDone={changed} onConflict={() => setConflict(true)} onCancel={() => setApplying(null)} />}
-      {canPay && account.hasAccount && account.balanceOwed > 0 && <BillingPaymentForm account={account} methods={activeMethods} payers={payers} defaultPayer={payerChoices?.defaultPayerId} onDone={changed} onConflict={() => setConflict(true)} />}
-      {canWrite && account.hasAccount && <BillingAdjustmentForm account={account} onDone={changed} onConflict={() => setConflict(true)} />}
+      <SidePanel open={canWrite && !!correctingEntry && correcting?.kind === "refund"} title={`Refund payment ${correcting?.entry ?? ""}`} busy={saving} onClose={closeRow} returnFocusTo="alv-bill-history-title">
+        {canWrite && correctingEntry && correcting?.kind === "refund" && <BillingRefundForm account={account} entry={correctingEntry} recipient={recipient} methods={activeMethods} onDone={changed} onConflict={() => setConflict(true)} onCancel={ask(closeRow)} onBusyChange={setSaving} />}
+      </SidePanel>
+      <SidePanel open={canWrite && !!correctingEntry && correcting?.kind === "move"} title={`Move what payment ${correcting?.entry ?? ""} pays`} busy={saving} onClose={closeRow} returnFocusTo="alv-bill-history-title">
+        {canWrite && correctingEntry && correcting?.kind === "move" && <BillingMoveForm account={account} entry={correctingEntry} onDone={changed} onConflict={() => setConflict(true)} onCancel={ask(closeRow)} onBusyChange={setSaving} />}
+      </SidePanel>
+      <SidePanel open={canWrite && !!correctingEntry && correcting?.kind === "correct"} title={correctingEntry ? `Correct ${correctingEntry.kind.toLowerCase()} ${correctingEntry.entryNumber}` : "Correct an entry"} busy={saving} onClose={closeRow} returnFocusTo="alv-bill-history-title">
+        {canWrite && correctingEntry && correcting?.kind === "correct" && <BillingCorrectForm account={account} entry={correctingEntry} methods={activeMethods} onDone={changed} onConflict={() => setConflict(true)} onCancel={ask(closeRow)} onBusyChange={setSaving} />}
+      </SidePanel>
+      <SidePanel open={canPay && applying !== null} title={`Apply payment ${applying ?? ""}`} busy={saving} onClose={closeRow} returnFocusTo="alv-bill-history-title">
+        {canPay && applying !== null && <BillingApplyForm account={account} paymentEntryNumber={applying} onDone={changed} onConflict={() => setConflict(true)} onCancel={ask(closeRow)} onBusyChange={setSaving} />}
+      </SidePanel>
+      <SidePanel open={canPay && account.hasAccount && account.balanceOwed > 0 && paying} title="Record a payment" busy={saving} onClose={() => setPaying(false)} returnFocusTo="alv-bill-history-title">
+        {canPay && account.hasAccount && account.balanceOwed > 0 && paying && <BillingPaymentForm account={account} methods={activeMethods} payers={payers} defaultPayer={payerChoices?.defaultPayerId} onDone={changed} onConflict={() => setConflict(true)} onCancel={ask(() => setPaying(false))} onBusyChange={setSaving} />}
+      </SidePanel>
+      <SidePanel open={canWrite && account.hasAccount && adjusting} title="Record an adjustment" busy={saving} onClose={() => setAdjusting(false)} returnFocusTo="alv-bill-history-title">
+        {canWrite && account.hasAccount && adjusting && <BillingAdjustmentForm account={account} onDone={changed} onConflict={() => setConflict(true)} onCancel={ask(() => setAdjusting(false))} onBusyChange={setSaving} />}
+      </SidePanel>
       <BillingDocuments patientId={patient.id} canWrite={canWrite} controlRef={documents} version={account.rowVersion} onAction={starting} />
       <BillingTimeline patientId={patient.id} version={account.rowVersion} canViewClinical={canViewClinical} />
       {canWrite && methods && <PaymentMethodsSettings methods={methods} onChanged={(m, text) => { setMethods(m); setStatus(text); }} />}
     </section>
+    </SurfaceFeedbackProvider>
   );
 }

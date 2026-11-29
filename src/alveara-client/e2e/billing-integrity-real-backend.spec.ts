@@ -69,6 +69,13 @@ async function gotoBilling(page: Page) {
   await expect(page.getByRole("heading", { name: "Account history" })).toBeVisible();
 }
 
+/** ALV-N027 S3-11 (A4 F2i): the payment, adjustment and responsibility forms open from a button in a side panel; opened here when not open yet. */
+const BILLING_OPENER: Record<string, string> = { "Record a payment": "Record a payment", "Record an adjustment": "Record an adjustment", "Record who is responsible": "Change responsibility" };
+async function openBillingForm(page: Page, form: string) {
+  if ((await page.getByRole("form", { name: form }).count()) > 0) return;
+  await page.getByRole("button", { name: BILLING_OPENER[form], exact: true }).click();
+  await expect(page.getByRole("form", { name: form })).toBeVisible();
+}
 test.beforeAll(async ({ browser }: { browser: Browser }) => {
   stamp = Date.now();
   adminContext = await browser.newContext();
@@ -124,6 +131,7 @@ test("SETUP: Ann, a guarantor (Gia) and a household member (Hal), and two proced
 
 test("RESPONSIBILITY: offered before anything is billed; naming the patient, who is already responsible, records nothing", async () => {
   await gotoBilling(billing);
+  await openBillingForm(billing, "Record who is responsible");                                   // A4 F2i
   const form = billing.getByRole("form", { name: "Record who is responsible" });
   await expect(form).toBeVisible();                                                                       // Q-5bf: before the first charge
   await form.getByRole("button", { name: "Record responsibility" }).click();
@@ -142,6 +150,7 @@ test("PAYER: the guarantor and the household are offered with how they are relat
   expect((await api(admin, "put", `/api/patients/${ids.hal}/household`, { anchorPatientId: ids.ann, relationship: "Spouse", rowVersion: hal.rowVersion })).status).toBe(200);
 
   await gotoBilling(billing);
+  await openBillingForm(billing, "Record a payment");                                   // A4 F2i
   const form = billing.getByRole("form", { name: "Record a payment" });
   const who = form.getByLabel("Who paid");
   await expect(who.getByRole("option")).toHaveText(["Ann Alder (the patient)", "Hal Alder (household member (spouse))", "Gia Guard (registered guarantor)"]);

@@ -7,6 +7,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { seedLegacyCompletion } from "./support/legacyCompletion";
 import { createAccount } from "./support/testAccounts";
+import { openShellMenuIfFolded } from "./support/shellMenu";
 
 // ALV-007-C01 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
 // Excluded from the default mocked run (playwright.config.ts) and run with playwright.billing-ledger.config.ts against an API the caller started (see docs/testing/REAL_BACKEND_E2E.md).
@@ -59,6 +60,15 @@ async function signIn(page: Page, username: string, password: string) {
 }
 
 async function setTheme(page: Page, theme: "light" | "dark") {
+  // ALV-N027 S3-11 (A4): with a modal side panel open the page behind it is inert and its theme switch cannot be clicked; the switch only sets data-theme on
+  // <html> (what the styles read), so the same attribute is set directly. Every scan ends on light, so the app's own theme state stays in step.
+  if ((await page.locator("[aria-modal='true']").count()) > 0) {
+    await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await page.waitForTimeout(300);
+    return;
+  }
+  await openShellMenuIfFolded(page);                                                               // ALV-N027 slice 2 (F-161): folded behind "Menu" at tablet width
   await page.getByRole("button", { name: /Light|Dark/ }).waitFor();
   if ((await page.locator("html").getAttribute("data-theme")) !== theme) await page.getByRole("button", { name: /Light|Dark/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -97,6 +107,7 @@ async function gotoBilling(page: Page, patient = annId) {
 }
 
 async function pay(page: Page, amount: string, method = "Cash", opts: { charge?: [number, string]; payer?: string } = {}) {
+  await openBillingForm(page, "Record a payment");                                   // A4 F2i
   const form = paymentForm(page);
   await form.getByLabel(/^Amount/).fill(amount);
   await form.getByLabel("How it was received").selectOption(method);
@@ -122,6 +133,13 @@ async function setRegisteredGuarantor(patient: string, guarantor: string | null)
   expect(r.status, JSON.stringify(r.body)).toBe(200);
 }
 
+/** ALV-N027 S3-11 (A4 F2i): the payment, adjustment and responsibility forms open from a button in a side panel; opened here when not open yet. */
+const BILLING_OPENER: Record<string, string> = { "Record a payment": "Record a payment", "Record an adjustment": "Record an adjustment", "Record who is responsible": "Change responsibility" };
+async function openBillingForm(page: Page, form: string) {
+  if ((await page.getByRole("form", { name: form }).count()) > 0) return;
+  await page.getByRole("button", { name: BILLING_OPENER[form], exact: true }).click();
+  await expect(page.getByRole("form", { name: form })).toBeVisible();
+}
 test.beforeAll(async ({ browser }: { browser: Browser }) => {
   stamp = Date.now();
   adminContext = await browser.newContext();
@@ -276,6 +294,7 @@ test("RESPONSIBILITY: a registered guarantor is followed until billing records o
   await shot(page, "07-guarantor-sees-the-account.png");
 
   await gotoBilling(page);
+  await openBillingForm(page, "Record who is responsible");                                   // A4 F2i
   const form = page.getByRole("form", { name: "Record who is responsible" });
   await form.getByLabel("Responsible party").selectOption({ label: "Bo Kim (registered guarantor)" });
   await form.getByLabel("Why (optional)").fill("Bo pays for Ann");

@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { MONEY_FORMAT_MESSAGE, parseMoney } from "./moneyInput";
 import { newKey } from "../../services/clinicalApi";
 import { PAYMENT_METHODS, formatMoney } from "../../services/billingApi";
@@ -14,6 +14,9 @@ interface Props {
   onDone: (account: BillingAccount, text: string) => void;
   onConflict: () => void;
   onCancel: () => void;
+
+  /** ALV-N027 S3-11 (A4 F2i): told when a save starts and ends, so the side panel around the form can block closing while it is pending (D-12). */
+  onBusyChange?: (busy: boolean) => void;
 }
 
 /**
@@ -21,7 +24,7 @@ interface Props {
  * payment starts unapplied and is applied afterwards; a charge is never corrected here (it can only be reversed). The reason for the reversal and the replacement amount are required; the server refuses a
  * correction that would leave the account owing less than nothing and the screen keeps what was typed.
  */
-export function BillingCorrectForm({ account, entry, methods, onDone, onConflict, onCancel }: Props) {
+export function BillingCorrectForm({ account, entry, methods, onDone, onConflict, onCancel, onBusyChange }: Props) {
   const isPayment = entry.kind === "Payment";
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState("");
@@ -30,6 +33,7 @@ export function BillingCorrectForm({ account, entry, methods, onDone, onConflict
   const [message, setMessage] = useState<string | null>(null);
   const [fields, setFields] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
   const attempt = useRef<{ key: string; signature: string } | null>(null);
   const id = useId();
   const names = methods && methods.length > 0 ? methods : [...PAYMENT_METHODS];

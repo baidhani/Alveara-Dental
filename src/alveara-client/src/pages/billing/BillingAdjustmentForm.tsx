@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { MONEY_FORMAT_MESSAGE, parseMoney } from "./moneyInput";
 import { newKey } from "../../services/clinicalApi";
 import { formatMoney, recordAdjustment } from "../../services/billingApi";
@@ -9,18 +9,24 @@ interface Props {
   account: BillingAccount;
   onDone: (account: BillingAccount, text: string) => void;
   onConflict: () => void;
+
+  /** ALV-N027 S3-11 (A4 F2i): told when a save starts and ends, so the side panel around the form can block closing while it is pending (D-12). */
+  onBusyChange?: (busy: boolean) => void;
+  /** ALV-N027 S3-11 (A4 F2i): present when the form is in a side panel; draws a Cancel button. */
+  onCancel?: () => void;
 }
 
 /**
  * STORY-007: correct the balance. An adjustment is a signed amount (negative reduces what is owed) with the reason for it, and it is the only way to correct a mistake: nothing already recorded is edited
  * or removed. It cannot take the balance below zero (the server checks). A save carries a key that is kept while the entry is unchanged; a refusal is shown beside its field with what was typed kept.
  */
-export function BillingAdjustmentForm({ account, onDone, onConflict }: Props) {
+export function BillingAdjustmentForm({ account, onDone, onConflict, onBusyChange, onCancel }: Props) {
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [fields, setFields] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
   const attempt = useRef<{ key: string; signature: string } | null>(null);
   const id = useId();
 
@@ -67,6 +73,7 @@ export function BillingAdjustmentForm({ account, onDone, onConflict }: Props) {
       {fields.reason && <p id={`${id}-reason-e`} className="alv-bill__error">{fields.reason}</p>}
       <div className="alv-clinical__row-actions">
         <button type="submit" className="btn btn-primary" disabled={busy}>Record adjustment</button>
+        {onCancel && <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>Cancel</button>}
       </div>
     </form>
   );

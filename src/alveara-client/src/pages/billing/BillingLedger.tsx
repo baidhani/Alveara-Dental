@@ -1,3 +1,5 @@
+import { JustSavedLabel } from "../../components/surface/JustSavedLabel";
+import { justSavedRowId } from "../../components/surface/useJustSaved";
 import { formatMoney } from "../../services/billingApi";
 import type { BillingAccount, BillingEntry } from "../../services/billingApi";
 import { standingOf, standingText } from "./billingLedgerView";
@@ -22,6 +24,8 @@ interface Props {
   onCorrect?: (entry: BillingEntry) => void;
   /** Preview a receipt for a payment (reading is enough). */
   onReceipt?: (entry: BillingEntry) => void;
+  /** ALV-N027 S3-11 (A4 D-10): the entry just recorded (by its number as text) shows the "Just saved" label. */
+  justSaved?: (id: string) => boolean;
 }
 
 /**
@@ -29,7 +33,7 @@ interface Props {
  * reversed, paid, open, applied, unapplied); nothing is added up here. Entries are only ever added: there is no edit or delete, so a correction shows as a new adjustment or reversal that says why, and a reversed
  * entry stays visible with the entry that undid it.
  */
-export function BillingLedger({ account, onReverse, onApply, onRefund, onMove, onCorrect, onReceipt }: Props) {
+export function BillingLedger({ account, onReverse, onApply, onRefund, onMove, onCorrect, onReceipt, justSaved }: Props) {
   const actions = onReverse !== undefined || onApply !== undefined || onRefund !== undefined || onMove !== undefined || onCorrect !== undefined || onReceipt !== undefined;
   return (
     <table className="alv-bill__table" aria-label="Account history">
@@ -51,8 +55,8 @@ export function BillingLedger({ account, onReverse, onApply, onRefund, onMove, o
           const canCorrect = onCorrect && !standing?.isReversed && !refunded && (e.kind === "Payment" || e.kind === "Adjustment");
           const canApply = onApply && e.kind === "Payment" && !standing?.isReversed && (standing?.unappliedAmount ?? 0) > 0;
           return (
-            <tr key={e.entryNumber} className={standing?.isReversed ? "alv-bill__reversed" : undefined}>
-              <td>{e.entryNumber}</td>
+            <tr key={e.entryNumber} id={justSavedRowId(String(e.entryNumber))} className={standing?.isReversed ? "alv-bill__reversed" : undefined}>
+              <td>{e.entryNumber}{justSaved?.(String(e.entryNumber)) && <JustSavedLabel />}</td>
               <td>{showInstant(e.recordedAtUtc, "date")}</td>
               <td>{e.kind}</td>
               <td>{describe(e)}{text && <span className="alv-bill__standing"> ({text})</span>}</td>

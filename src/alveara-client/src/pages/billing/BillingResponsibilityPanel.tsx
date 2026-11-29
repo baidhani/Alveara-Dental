@@ -1,4 +1,6 @@
 import { useId, useState } from "react";
+import { SidePanel } from "../../components/surface/SidePanel";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import { recordResponsibility } from "../../services/billingApi";
 import type { Responsibility } from "../../services/billingApi";
 import type { PatientDetail } from "../../services/patientsApi";
@@ -27,6 +29,7 @@ const SOURCE: Record<Responsibility["source"], string> = {
  * party never changes the registered guarantor (nor the reverse). People who may change it can record the patient themselves or the registered guarantor; every change stays in the history with who and why.
  */
 export function BillingResponsibilityPanel({ patient, responsibility, accountVersion, canWrite, onChanged, onConflict }: Props) {
+  const [changing, setChanging] = useState(false);   // ALV-N027 S3-11 (A4 F2i, row 133): the form is in a side panel
   const [choice, setChoice] = useState(responsibility.responsiblePatientId);
   const [reason, setReason] = useState("");
   const [message, setMessage] = useState<string | null>(null);
@@ -42,6 +45,7 @@ export function BillingResponsibilityPanel({ patient, responsibility, accountVer
     try {
       const updated = await recordResponsibility(patient.id, accountVersion, choice, reason.trim() === "" ? null : reason.trim());
       setReason("");
+      setChanging(false);
       onChanged(updated, updated.changed === false
         ? `Nothing changed: ${updated.responsibleName} is already responsible for this account, so nothing was recorded.`   // ALV-N024 (F-197)
         : `${updated.responsibleName} is recorded as responsible for this account.`);
@@ -57,7 +61,7 @@ export function BillingResponsibilityPanel({ patient, responsibility, accountVer
 
   return (
     <section aria-labelledby={`${id}-title`} className="alv-bill__responsibility">
-      <h3 id={`${id}-title`}>Who is responsible for this account</h3>
+      <h3 id={`${id}-title`} tabIndex={-1}>Who is responsible for this account</h3>
       <p>
         <strong>{responsibility.isSelf ? `${responsibility.responsibleName} (the patient)` : responsibility.responsibleName}</strong> - {SOURCE[responsibility.source]}
         {responsibility.effectiveFrom ? `, effective from ${responsibility.effectiveFrom}` : ""}.
@@ -72,7 +76,9 @@ export function BillingResponsibilityPanel({ patient, responsibility, accountVer
           </tbody>
         </table>
       )}
-      {canWrite && (
+      {canWrite && <div className="alv-clinical__row-actions"><button type="button" className="btn btn-outline-primary" onClick={() => { setChoice(responsibility.responsiblePatientId); setReason(""); setMessage(null); setFieldErrors({}); setChanging(true); }}>Change responsibility</button></div>}
+      <SidePanel open={canWrite && changing} title="Change responsibility" busy={busy} onClose={() => setChanging(false)} returnFocusTo={`${id}-title`}>
+      {canWrite && changing && (
         <form className="alv-dx__form" aria-label="Record who is responsible" noValidate onSubmit={(e) => { e.preventDefault(); void submit(); }}>
           {message && <p className="alv-dx__message" role="alert">{message}</p>}
           <label htmlFor={`${id}-who`}>Responsible party
@@ -88,9 +94,11 @@ export function BillingResponsibilityPanel({ patient, responsibility, accountVer
           </label>
           <div className="alv-clinical__row-actions">
             <button type="submit" className="btn btn-primary" disabled={busy}>Record responsibility</button>
+            <button type="button" className="btn btn-outline-secondary" onClick={() => requestCloseActive(() => setChanging(false))}>Cancel</button>
           </div>
         </form>
       )}
+      </SidePanel>
     </section>
   );
 }

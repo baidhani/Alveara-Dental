@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { MONEY_FORMAT_MESSAGE, parseMoney } from "./moneyInput";
 import { newKey } from "../../services/clinicalApi";
 import { PAYMENT_METHODS, formatMoney, recordPayment } from "../../services/billingApi";
@@ -20,6 +20,11 @@ interface Props {
   defaultPayer?: string;
   onDone: (account: BillingAccount, text: string) => void;
   onConflict: () => void;
+
+  /** ALV-N027 S3-11 (A4 F2i): told when a save starts and ends, so the side panel around the form can block closing while it is pending (D-12). */
+  onBusyChange?: (busy: boolean) => void;
+  /** ALV-N027 S3-11 (A4 F2i): present when the form is in a side panel; draws a Cancel button. */
+  onCancel?: () => void;
 }
 
 /**
@@ -28,7 +33,7 @@ interface Props {
  * payment methods and, optionally, as paid by the person responsible for the account. A save carries a key that is kept while the entry is unchanged, so a double click or a retry cannot record the payment twice.
  * A refusal is shown beside its field with what was typed kept.
  */
-export function BillingPaymentForm({ account, methods, payers = [], defaultPayer, onDone, onConflict }: Props) {
+export function BillingPaymentForm({ account, methods, payers = [], defaultPayer, onDone, onConflict, onBusyChange, onCancel }: Props) {
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState("");
   const [note, setNote] = useState("");
@@ -40,6 +45,7 @@ export function BillingPaymentForm({ account, methods, payers = [], defaultPayer
   const [message, setMessage] = useState<string | null>(null);
   const [fields, setFields] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
   const attempt = useRef<{ key: string; signature: string } | null>(null);
   const id = useId();
   const charges = openChargesOf(account);
@@ -117,6 +123,7 @@ export function BillingPaymentForm({ account, methods, payers = [], defaultPayer
       {choose && <AllocationChooser charges={charges} typed={typed} onTyped={(n, v) => setTyped((t) => ({ ...t, [n]: v }))} errors={chargeErrors} summaryError={fields.allocations} />}
       <div className="alv-clinical__row-actions">
         <button type="submit" className="btn btn-primary" disabled={busy}>Record payment</button>
+        {onCancel && <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>Cancel</button>}
       </div>
     </form>
   );

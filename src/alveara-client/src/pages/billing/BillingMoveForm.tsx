@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { MONEY_FORMAT_MESSAGE, parseMoney } from "./moneyInput";
 import { newKey } from "../../services/clinicalApi";
 import { formatMoney } from "../../services/billingApi";
@@ -14,6 +14,9 @@ interface Props {
   onDone: (account: BillingAccount, text: string) => void;
   onConflict: () => void;
   onCancel: () => void;
+
+  /** ALV-N027 S3-11 (A4 F2i): told when a save starts and ends, so the side panel around the form can block closing while it is pending (D-12). */
+  onBusyChange?: (busy: boolean) => void;
 }
 
 /** The charges this payment still pays, with what it still pays of each (what was applied less what was released), from the server's allocations. */
@@ -30,7 +33,7 @@ function paidBy(account: BillingAccount, payment: number) {
  * ALV-007-C02: move part of what a payment pays from one charge to another. Both sides are explicit: the charge the money comes off and the open charge it goes on, for the same amount. Nothing is edited: the old
  * application is released and a new one is recorded in one step, so the balance owed and the payment's unapplied amount do not change. The server refuses anything that does not add up and the screen keeps what was typed.
  */
-export function BillingMoveForm({ account, entry, onDone, onConflict, onCancel }: Props) {
+export function BillingMoveForm({ account, entry, onDone, onConflict, onCancel, onBusyChange }: Props) {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [amount, setAmount] = useState("");
@@ -38,6 +41,7 @@ export function BillingMoveForm({ account, entry, onDone, onConflict, onCancel }
   const [message, setMessage] = useState<string | null>(null);
   const [fields, setFields] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
   const attempt = useRef<{ key: string; signature: string } | null>(null);
   const id = useId();
   const sources = paidBy(account, entry.entryNumber);

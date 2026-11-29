@@ -7,6 +7,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { seedLegacyCompletion } from "./support/legacyCompletion";
 import { createAccount } from "./support/testAccounts";
+import { openShellMenuIfFolded } from "./support/shellMenu";
 
 // STORY-007 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
 // Excluded from the default mocked run (playwright.config.ts) and run with playwright.billing.config.ts against an API the caller started (see docs/testing/REAL_BACKEND_E2E.md).
@@ -61,6 +62,15 @@ async function signIn(page: Page, username: string, password: string) {
 }
 
 async function setTheme(page: Page, theme: "light" | "dark") {
+  // ALV-N027 S3-11 (A4): with a modal side panel open the page behind it is inert and its theme switch cannot be clicked; the switch only sets data-theme on
+  // <html> (what the styles read), so the same attribute is set directly. Every scan ends on light, so the app's own theme state stays in step.
+  if ((await page.locator("[aria-modal='true']").count()) > 0) {
+    await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await page.waitForTimeout(300);
+    return;
+  }
+  await openShellMenuIfFolded(page);                                                               // ALV-N027 slice 2 (F-161): folded behind "Menu" at tablet width
   await page.getByRole("button", { name: /Light|Dark/ }).waitFor();
   if ((await page.locator("html").getAttribute("data-theme")) !== theme) await page.getByRole("button", { name: /Light|Dark/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -97,12 +107,20 @@ async function gotoBilling(page: Page) {
 }
 
 async function pay(page: Page, amount: string, method = "Cash", note = "") {
+  await openBillingForm(page, "Record a payment");                                   // A4 F2i
   await paymentForm(page).getByLabel(/^Amount/).fill(amount);
   await paymentForm(page).getByLabel("How it was received").selectOption(method);
   if (note) await paymentForm(page).getByLabel("Note (optional)").fill(note);
   await paymentForm(page).getByRole("button", { name: "Record payment" }).click();
 }
 
+/** ALV-N027 S3-11 (A4 F2i): the payment, adjustment and responsibility forms open from a button in a side panel; opened here when not open yet. */
+const BILLING_OPENER: Record<string, string> = { "Record a payment": "Record a payment", "Record an adjustment": "Record an adjustment", "Record who is responsible": "Change responsibility" };
+async function openBillingForm(page: Page, form: string) {
+  if ((await page.getByRole("form", { name: form }).count()) > 0) return;
+  await page.getByRole("button", { name: BILLING_OPENER[form], exact: true }).click();
+  await expect(page.getByRole("form", { name: form })).toBeVisible();
+}
 test.beforeAll(async ({ browser }: { browser: Browser }) => {
   stamp = Date.now();
   adminContext = await browser.newContext();
@@ -223,6 +241,7 @@ test("ACCEPTANCE 2: a payment lowers the balance and the history keeps every ent
 test("an adjustment corrects the balance with a reason and is added to the history", async () => {
   const page = sessions.Billing.page;
   await gotoBilling(page);
+  await openBillingForm(page, "Record an adjustment");                                // A4 F2i
   await adjustmentForm(page).getByLabel(/^Amount/).fill("-10");
   await adjustmentForm(page).getByRole("button", { name: "Record adjustment" }).click();
   await expect(adjustmentForm(page).getByText("An adjustment needs a reason, so the history explains it.")).toBeVisible();   // named before anything is sent
@@ -246,10 +265,10 @@ test("a payment made from an out-of-date second screen is a conflict that change
 
   await pay(stale, "5");
   await expect(paymentForm(stale).getByRole("alert")).toContainText("Not recorded: someone else changed this account");
-  await expect(stale.getByText("Someone else changed this while you were editing")).toBeVisible();     // and the shared conflict banner
+  await expect(stale.getByRole("dialog", { name: "Record a payment" }).getByText("Someone else changed this while you were editing")).toBeVisible();     // and the shared conflict banner (A4 F2i: repeated inside the open panel)
   await shot(stale, "06-stale-conflict.png");
   expect((await account(billing)).balanceOwed).toBe(50);                // the stale payment recorded nothing
-  await stale.getByRole("button", { name: /reload/i }).click();
+  await stale.getByRole("dialog", { name: "Record a payment" }).getByRole("button", { name: /reload/i }).click();
   await expect(stale.getByText("Balance owed: $50.00")).toBeVisible();
   await pay(stale, "5");
   await expect(stale.locator("p.alv-clinical__status")).toContainText("Payment of $5.00 recorded. Balance owed is now $45.00.");

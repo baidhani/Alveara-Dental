@@ -47,6 +47,13 @@ const openPanel = async (canWrite: boolean) => {
   render(<BillingPanel patient={patient} canWrite={canWrite} />);
   await screen.findByRole("heading", { name: "Account history" });
 };
+/** ALV-N027 S3-11 (A4 F2i): the payment, adjustment and responsibility forms open from a button in a side panel. */
+const OPENER: Record<string, string> = { "Record a payment": "Record a payment", "Record an adjustment": "Record an adjustment", "Record who is responsible": "Change responsibility" };
+async function openForm(form: string) {
+  if (screen.queryByRole("form", { name: form })) return;
+  await userEvent.setup().click(screen.getByRole("button", { name: OPENER[form] }));
+  await screen.findByRole("form", { name: form });
+}
 const paymentForm = () => within(screen.getByRole("form", { name: "Record a payment" }));
 const adjustmentForm = () => within(screen.getByRole("form", { name: "Record an adjustment" }));
 const fillPayment = async (user: ReturnType<typeof userEvent.setup>, amount: string, method = "Cash") => {
@@ -134,6 +141,7 @@ describe("taking a payment", () => {
     const api = stubApi();
     api.respond["/payments"] = () => { api.account = account({ balanceOwed: 40, rowVersion: "v2" }); return json(api.account); };
     await openPanel(true);
+    await openForm("Record a payment");                                                    // A4 F2i
     await fillPayment(user, "60", "Card");
     await user.type(paymentForm().getByLabelText("Note (optional)"), "Front desk");
     await user.click(paymentForm().getByRole("button", { name: "Record payment" }));
@@ -144,13 +152,16 @@ describe("taking a payment", () => {
     expect(typeof post.body?.idempotencyKey).toBe("string");
     expect(await screen.findByText("Balance owed: $40.00")).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Payment of $60.00 recorded. Balance owed is now $40.00.");
-    expect(paymentForm().getByLabelText(/^Amount/)).toHaveValue("");           // the form is ready for the next one
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                          // A4 F2i: closed after the save
+    await openForm("Record a payment");
+    expect(paymentForm().getByLabelText(/^Amount/)).toHaveValue("");           // the form starts empty again
   });
 
   it("names the gaps beside their fields and sends nothing", async () => {
     const user = userEvent.setup();
     const api = stubApi();
     await openPanel(true);
+    await openForm("Record a payment");                                                    // A4 F2i
     await user.click(paymentForm().getByRole("button", { name: "Record payment" }));
     expect(await screen.findByText("Enter the payment amount.")).toBeInTheDocument();
     expect(screen.getByText("Choose how the payment was received.")).toBeInTheDocument();
@@ -162,6 +173,7 @@ describe("taking a payment", () => {
     const user = userEvent.setup();
     stubApi({ respond: { "/payments": () => json({ error: "validation_failed", message: "Some entries need attention.", fieldErrors: { amount: "A payment cannot be more than the balance owed (100.00 USD). Check the amount and the patient." } }, 400) } });
     await openPanel(true);
+    await openForm("Record a payment");                                                    // A4 F2i
     await fillPayment(user, "500");
     await user.click(paymentForm().getByRole("button", { name: "Record payment" }));
     expect(await screen.findByText(/A payment cannot be more than the balance owed \(100\.00 USD\)/)).toBeInTheDocument();
@@ -173,6 +185,7 @@ describe("taking a payment", () => {
     const user = userEvent.setup();
     const api = stubApi({ respond: { "/payments": () => json({ error: "save_failed", message: "The entry could not be saved, so nothing was recorded. Try again; if it keeps failing, contact support.", fieldErrors: {} }, 503) } });
     await openPanel(true);
+    await openForm("Record a payment");                                                    // A4 F2i
     await fillPayment(user, "30");
     await user.click(paymentForm().getByRole("button", { name: "Record payment" }));
     expect(await screen.findByText(/Not recorded: The entry could not be saved, so nothing was recorded/)).toBeInTheDocument();
@@ -188,6 +201,7 @@ describe("taking a payment", () => {
     stubApi();
     await openPanel(true);
     vi.stubGlobal("fetch", vi.fn().mockImplementation((url: RequestInfo | URL) => String(url).includes("csrf") ? Promise.resolve(json({ token: "c" })) : Promise.reject(new TypeError("network"))));
+    await openForm("Record a payment");                                                    // A4 F2i
     await fillPayment(user, "30");
     await user.click(paymentForm().getByRole("button", { name: "Record payment" }));
     expect(await screen.findByText(/Not recorded: the connection dropped/)).toBeInTheDocument();
@@ -198,11 +212,12 @@ describe("taking a payment", () => {
     const user = userEvent.setup();
     const api = stubApi({ respond: { "/payments": () => json({ error: "concurrency_conflict", message: "stale" }, 409) } });
     await openPanel(true);
+    await openForm("Record a payment");                                                    // A4 F2i
     await fillPayment(user, "30");
     await user.click(paymentForm().getByRole("button", { name: "Record payment" }));
     expect(await screen.findByText(/Not recorded: someone else changed this account/)).toBeInTheDocument();
     const loads = api.calls.filter((c) => c.method === "GET" && !c.url.includes("csrf")).length;
-    await user.click(screen.getByRole("button", { name: /reload/i }));
+    await user.click(within(screen.getByRole("dialog", { name: "Record a payment" })).getByRole("button", { name: /reload/i }));   // A4 P-4: the banner is repeated inside the open panel
     expect(api.calls.filter((c) => c.method === "GET" && !c.url.includes("csrf")).length).toBeGreaterThan(loads);
     expect(screen.getByRole("status")).toHaveTextContent("Reloaded.");
   });
@@ -214,6 +229,7 @@ describe("correcting the balance", () => {
     const api = stubApi();
     api.respond["/adjustments"] = () => { api.account = account({ balanceOwed: 75, rowVersion: "v2" }); return json(api.account); };
     await openPanel(true);
+    await openForm("Record an adjustment");                                                    // A4 F2i
     await user.type(adjustmentForm().getByLabelText(/^Amount/), "-25");
     await user.type(adjustmentForm().getByLabelText("Reason"), "Fee entered wrongly");
     await user.click(adjustmentForm().getByRole("button", { name: "Record adjustment" }));
@@ -226,6 +242,7 @@ describe("correcting the balance", () => {
     const user = userEvent.setup();
     const api = stubApi();
     await openPanel(true);
+    await openForm("Record an adjustment");                                                    // A4 F2i
     await user.click(adjustmentForm().getByRole("button", { name: "Record adjustment" }));
     expect(await screen.findByText("An adjustment needs a reason, so the history explains it.")).toBeInTheDocument();
     expect(screen.getByText(/Enter the adjustment amount/)).toBeInTheDocument();
@@ -236,6 +253,7 @@ describe("correcting the balance", () => {
     stubApi({ account: account({ balanceOwed: 0 }) });
     await openPanel(true);
     expect(screen.queryByRole("form", { name: "Record a payment" })).not.toBeInTheDocument();
+    await openForm("Record an adjustment");                                                    // A4 F2i
     expect(screen.getByRole("form", { name: "Record an adjustment" })).toBeInTheDocument();
   });
 });

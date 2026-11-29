@@ -98,6 +98,13 @@ const openPanel = async (canWrite: boolean) => {
   render(<BillingPanel patient={patient} canWrite={canWrite} />);
   await screen.findByRole("heading", { name: "Account history" });
 };
+/** ALV-N027 S3-11 (A4 F2i): the payment, adjustment and responsibility forms open from a button in a side panel. */
+const OPENER: Record<string, string> = { "Record a payment": "Record a payment", "Record an adjustment": "Record an adjustment", "Record who is responsible": "Change responsibility" };
+async function openForm(form: string) {
+  if (screen.queryByRole("form", { name: form })) return;
+  await userEvent.setup().click(screen.getByRole("button", { name: OPENER[form] }));
+  await screen.findByRole("form", { name: form });
+}
 const status = () => screen.getByRole("status");
 
 afterEach(() => {
@@ -151,6 +158,7 @@ describe("reading the ledger", () => {
     expect(screen.queryByText("Who is responsible for this account")).not.toBeInTheDocument();
     expect(screen.queryByText("Payment methods")).not.toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    await openForm("Record a payment");                                                    // A4 F2i
     const select = within(screen.getByRole("form", { name: "Record a payment" })).getByLabelText("How it was received");
     expect(within(select).getAllByRole("option").map((o) => o.textContent)).toEqual(["Choose a method", "Cash", "Check", "Card", "Other"]);
     await user.click(screen.getByRole("button", { name: "Reverse entry 3" }));
@@ -186,6 +194,23 @@ describe("reversing an entry", () => {
     expect(await screen.findByText("Balance owed: $170.00")).toBeInTheDocument();
     expect(status()).toHaveTextContent("Payment 3 reversed. Balance owed is now $170.00.");
     expect(screen.queryByRole("form", { name: "Reverse entry 3" })).not.toBeInTheDocument();
+  });
+
+  it("marks the entry a change recorded as Just saved (ALV-N027 A4 D-10)", async () => {
+    const user = userEvent.setup();
+    const api = stubApi({ account: unapplied() });
+    const after = unapplied();
+    api.post["/reversals"] = () => json({ ...after, balanceOwed: 170, entries: [...after.entries, entry({ entryNumber: 4, kind: "Reversal", amount: 60, balanceAfter: 170, planItemId: null, procedureCode: null, procedureDescription: null, reason: "Paid on the wrong account", reversesEntryNumber: 3 })] });
+    await openPanel(true);
+    await user.click(screen.getByRole("button", { name: "Reverse entry 3" }));
+    const form = within(screen.getByRole("form", { name: "Reverse entry 3" }));
+    await user.type(form.getByLabelText("Why is it being reversed?"), "Paid on the wrong account");
+    await user.click(form.getByRole("button", { name: "Reverse entry" }));
+    const table = within(await screen.findByRole("table", { name: "Account history" }));
+    await screen.findByText("Balance owed: $170.00");
+    const marked = table.getAllByText("Just saved");
+    expect(marked).toHaveLength(1);
+    expect(marked[0].closest("tr")).toHaveAttribute("id", "alv-saved-row-4");                             // the new reversal, not an older entry
   });
 
   it("shows why a charge that still has payments cannot be reversed, keeps the reason typed and retries under the same key", async () => {
@@ -224,6 +249,7 @@ describe("applying what a payment still holds", () => {
     api.post["/payments/apply"] = () => json({ ...unapplied(), unappliedTotal: 0 });
     await openPanel(true);
     await user.click(screen.getByRole("button", { name: "Apply payment 3" }));
+    expect(screen.getByRole("dialog", { name: "Apply payment 3" })).toHaveAttribute("aria-modal", "true");    // A4 F2i (row 134): a side panel
     await user.click(within(screen.getByRole("form", { name: "Apply payment 3" })).getByRole("button", { name: "Apply payment" }));
     const [post] = posts(api, "/payments/apply");
     expect(post.body).toMatchObject({ paymentEntryNumber: 3, rowVersion: "v1" });
@@ -259,6 +285,7 @@ describe("taking a payment with the practice's methods, charges and payer", () =
     const api = stubApi({ methods: [...builtIns(), venmo()], responsibility: guarantorResponsible(), payers: withGuarantor() });
     api.post["/billing/payments"] = () => json(unapplied());
     await openPanel(true);
+    await openForm("Record a payment");                                                    // A4 F2i
     const form = within(screen.getByRole("form", { name: "Record a payment" }));
     expect(within(form.getByLabelText("How it was received")).getAllByRole("option").map((o) => o.textContent)).toContain("Venmo");
     // ALV-N024 (PD-18, F-205): the server's list - patient, guarantor, household - and the responsible party chosen to start with
@@ -283,6 +310,7 @@ describe("taking a payment with the practice's methods, charges and payer", () =
     const api = stubApi({ responsibility: guarantorResponsible(), payers: withGuarantor(P) });
     api.post["/billing/payments"] = () => json({ error: "validation_failed", message: "Some entries need attention.", fieldErrors: { "allocations[0]": "Charge 1 has only 100.00 USD left to pay.", paidBy: "Only the patient, or someone recorded as responsible for this account, can be recorded as having paid it." } }, 400);
     await openPanel(true);
+    await openForm("Record a payment");                                                    // A4 F2i
     const form = within(screen.getByRole("form", { name: "Record a payment" }));
     await user.type(form.getByLabelText(/^Amount/), "150");
     await user.selectOptions(form.getByLabelText("How it was received"), "Cash");
@@ -302,6 +330,7 @@ describe("who is responsible, and the payment methods", () => {
     const api = stubApi();
     api.post["/billing/responsibility"] = () => json(guarantorResponsible());
     await openPanel(true);
+    await openForm("Record who is responsible");                                                    // A4 F2i
     const form = within(screen.getByRole("form", { name: "Record who is responsible" }));
     expect(within(form.getByLabelText("Responsible party")).getAllByRole("option").map((o) => o.textContent)).toEqual(["The patient", "Gus Guarantor (registered guarantor)"]);
     await user.selectOptions(form.getByLabelText("Responsible party"), "g1");
@@ -314,6 +343,7 @@ describe("who is responsible, and the payment methods", () => {
   it("always offers the party who is currently responsible, even when they are neither the patient nor the registered guarantor", async () => {
     stubApi({ responsibility: { ...guarantorResponsible(), responsiblePatientId: "x9", responsibleName: "Xena Payer" } });
     await openPanel(true);
+    await openForm("Record who is responsible");                                                    // A4 F2i
     const select = within(screen.getByRole("form", { name: "Record who is responsible" })).getByLabelText("Responsible party");
     expect(within(select).getAllByRole("option").map((o) => o.textContent)).toEqual(["The patient", "Gus Guarantor (registered guarantor)", "Xena Payer (currently responsible)"]);
     expect(select).toHaveValue("x9");                                                                          // the form starts on who is responsible now, never on a different choice
@@ -322,6 +352,7 @@ describe("who is responsible, and the payment methods", () => {
   it("offers the form to record who is responsible before anything is billed, while payments and adjustments wait for the account (ALV-N024, Q-5bf)", async () => {
     stubApi({ account: { ...unapplied(), hasAccount: false, rowVersion: null, balanceOwed: 0, entries: [], standing: [], unappliedTotal: 0, openChargeTotal: 0 } });
     await openPanel(true);
+    await openForm("Record who is responsible");                                                    // A4 F2i
     expect(screen.getByRole("form", { name: "Record who is responsible" })).toBeInTheDocument();
     for (const name of ["Record a payment", "Record an adjustment"]) expect(screen.queryByRole("form", { name })).not.toBeInTheDocument();
     expect(screen.queryByText(/can be recorded once something has been billed/)).not.toBeInTheDocument();
@@ -333,6 +364,7 @@ describe("who is responsible, and the payment methods", () => {
     const api = stubApi();
     api.post["/billing/responsibility"] = () => json({ ...selfResponsible(), changed: false });
     await openPanel(true);
+    await openForm("Record who is responsible");                                           // A4 F2i (row 133)
     await user.click(screen.getByRole("button", { name: "Record responsibility" }));
     expect(await screen.findByText("Nothing changed: Ann Alder is already responsible for this account, so nothing was recorded.")).toBeInTheDocument();
   });
@@ -342,6 +374,7 @@ describe("who is responsible, and the payment methods", () => {
     const api = stubApi();
     api.post["/billing/responsibility"] = () => json({ error: "validation_failed", message: "Some entries need attention.", fieldErrors: { responsiblePatientId: "Only an active patient can be responsible for an account." } }, 400);
     await openPanel(true);
+    await openForm("Record who is responsible");                                           // A4 F2i (row 133)
     await user.selectOptions(screen.getByLabelText("Responsible party"), "g1");
     await user.click(screen.getByRole("button", { name: "Record responsibility" }));
     expect(await screen.findByText(/Not changed: some entries need correcting/)).toBeInTheDocument();
@@ -388,9 +421,15 @@ describe("accessibility", () => {
     stubApi({ methods: [...builtIns(), venmo()], responsibility: guarantorResponsible(), summary: { guarantorPatientId: P, guarantorName: "Ann Alder", currency: "USD", totalOwed: 210, accounts: [
       { patientId: P, patientName: "Ann Alder", isGuarantor: true, balanceOwed: 110, openChargeTotal: 170, unappliedTotal: 60 }, { patientId: "d1", patientName: "Dan Alder", isGuarantor: false, balanceOwed: 100, openChargeTotal: 100, unappliedTotal: 0 }] } });
     await openPanel(true);
-    await user.click(screen.getByLabelText(/Choose which charges this pays/));
-    await user.click(screen.getByRole("button", { name: "Reverse entry 3" }));
+    await user.click(screen.getByRole("button", { name: "Reverse entry 3" }));                          // inline (F5)
     await user.click(screen.getByText("Payment methods"));
+    expect(await axe(document.body)).toHaveNoViolations();
+    await openForm("Record a payment");                                                                     // A4 F2i: each side panel on its own
+    await user.click(screen.getByLabelText(/Choose which charges this pays/));
+    expect(await axe(document.body)).toHaveNoViolations();
+    await user.click(within(screen.getByRole("form", { name: "Record a payment" })).getByRole("button", { name: "Cancel" }));
+    await user.click(await screen.findByRole("button", { name: "Discard changes" }));
+    await openForm("Record who is responsible");                                           // A4 F2i (row 133)
     expect(await axe(document.body)).toHaveNoViolations();
   });
 
@@ -411,9 +450,10 @@ describe("front desk collecting payments (ALV-N021 A2, OD-27)", () => {
     stubApi();
     await openAsFrontDesk();
     expect(screen.getByRole("status")).toHaveTextContent("You can take and apply payments. Other billing changes need the billing role.");
-    expect(screen.getByRole("form", { name: "Record a payment" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Record a payment" })).toBeInTheDocument();                  // A4 F2i: the openers
     expect(screen.getByRole("button", { name: "Apply payment 3" })).toBeInTheDocument();
     expect(screen.queryByRole("form", { name: "Record an adjustment" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^(Record an adjustment|Change responsibility)$/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^(Reverse entry|Refund payment|Move payment|Correct entry) / })).not.toBeInTheDocument();
     expect(screen.queryByRole("form", { name: "Add a payment method" })).not.toBeInTheDocument();
     expect(screen.queryByRole("table", { name: "Payment methods" })).not.toBeInTheDocument();
@@ -473,6 +513,7 @@ describe("ALV-N024: payment methods, adjustments, refunded payments and field er
     const user = userEvent.setup();
     stubApi();
     await openPanel(true);
+    await openForm("Record a payment");                                                    // A4 F2i
     const form = within(screen.getByRole("form", { name: "Record a payment" }));
     await user.click(form.getByRole("button", { name: "Record payment" }));
     expect(await form.findByText("Choose how the payment was received.")).toBeInTheDocument();
@@ -489,6 +530,7 @@ describe("ALV-N024 R02 (CR-2): client proofs for F-207 and F-195", () => {
     const api = stubApi();
     api.post["/billing/payments"] = () => json({ ...unapplied(), balanceOwed: 100 });
     await openPanel(true);
+    await openForm("Record a payment");                                                    // A4 F2i
     const form = within(screen.getByRole("form", { name: "Record a payment" }));
     await user.type(form.getByLabelText(/^Amount/), "10");
     await user.selectOptions(form.getByLabelText("How it was received"), "Cash");

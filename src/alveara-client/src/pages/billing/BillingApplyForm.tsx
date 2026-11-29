@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { newKey } from "../../services/clinicalApi";
 import { applyPayment, formatMoney } from "../../services/billingApi";
 import type { BillingAccount } from "../../services/billingApi";
@@ -12,19 +12,23 @@ interface Props {
   onDone: (account: BillingAccount, text: string) => void;
   onConflict: () => void;
   onCancel: () => void;
+
+  /** ALV-N027 S3-11 (A4 F2i): told when a save starts and ends, so the side panel around the form can block closing while it is pending (D-12). */
+  onBusyChange?: (busy: boolean) => void;
 }
 
 /**
  * ALV-007-C01: apply what is left of an earlier payment to charges. The oldest open charges are paid first unless the person chooses the charges; nothing already recorded is changed (this adds allocations).
  * A save carries a key that is kept while the entry is unchanged, so a double click or a retry cannot apply it twice.
  */
-export function BillingApplyForm({ account, paymentEntryNumber, onDone, onConflict, onCancel }: Props) {
+export function BillingApplyForm({ account, paymentEntryNumber, onDone, onConflict, onCancel, onBusyChange }: Props) {
   const [choose, setChoose] = useState(false);
   const [typed, setTyped] = useState<Record<number, string>>({});
   const [chargeErrors, setChargeErrors] = useState<Record<number, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [summary, setSummary] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
+  useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
   const attempt = useRef<{ key: string; signature: string } | null>(null);
   const id = useId();
   const charges = openChargesOf(account);
