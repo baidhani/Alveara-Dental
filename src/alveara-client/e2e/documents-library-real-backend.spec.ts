@@ -6,6 +6,7 @@ import { sqlServer } from "./support/sqlServer";
 import { existsSync, mkdirSync, readFileSync, renameSync, utimesSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createAccount } from "./support/testAccounts";
+import { openShellMenuIfFolded } from "./support/shellMenu";
 
 // ALV-010-C01 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server -> real files on disk.
 // Excluded from the default mocked run and run with playwright.documents-library.config.ts (see docs/testing/REAL_BACKEND_E2E.md).
@@ -69,6 +70,15 @@ async function signIn(page: Page, username: string, password: string) {
 }
 
 async function setTheme(page: Page, theme: "light" | "dark") {
+  // ALV-N027 S3-11 (A4): with a modal side panel open the page behind it is inert and its theme switch cannot be clicked; the switch only sets data-theme on
+  // <html> (what the styles read), so the same attribute is set directly. Every scan ends on light, so the app's own theme state stays in step.
+  if ((await page.locator("[aria-modal='true']").count()) > 0) {
+    await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await page.waitForTimeout(300);
+    return;
+  }
+  await openShellMenuIfFolded(page);                                                               // ALV-N027 slice 2 (F-161): folded behind "Menu" at tablet width
   await page.getByRole("button", { name: /Light|Dark/ }).waitFor();
   if ((await page.locator("html").getAttribute("data-theme")) !== theme) await page.getByRole("button", { name: /Light|Dark/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -87,6 +97,19 @@ async function scanBothThemes(page: Page, label: string) {
 }
 
 const importForm = (page: Page) => page.getByRole("form", { name: "Import a document" });
+/** ALV-N027 S3-11 (A4 F2h, row 123): "Import a document" opens the import form in a side panel; opened here when it is not open yet. */
+async function openImport(page: Page) {
+  if ((await page.getByRole("dialog", { name: "Import a document" }).count()) > 0) return;
+  await page.getByRole("button", { name: "Import a document" }).click();
+  await expect(page.getByRole("dialog", { name: "Import a document" })).toBeVisible();
+}
+/** A4: close the open panel, discarding what was typed (Escape asks first when something was typed). */
+async function discardPanel(page: Page) {
+  await page.keyboard.press("Escape");
+  const ask = page.getByRole("alertdialog", { name: "Discard unsaved changes?" });
+  if (await ask.isVisible().catch(() => false)) await ask.getByRole("button", { name: "Discard changes" }).click();
+  await expect(page.locator("[aria-modal='true']")).toHaveCount(0);
+}
 const filterForm = (page: Page) => page.getByRole("search", { name: "Filter documents" });
 const rowOf = (page: Page, name: string) => page.getByRole("table", { name: "Documents" }).getByRole("row").filter({ hasText: name });
 const entries = async (page: Page, query = "") => (await api(page, "get", `/api/patients/${ids.ann}/documents${query}`)).body.entries as any[];
@@ -112,6 +135,7 @@ async function applyFilters(page: Page, set: (form: ReturnType<typeof filterForm
 }
 
 async function importFile(page: Page, file: { name: string; mimeType: string; buffer: Buffer }, o: { category?: string; encounter?: RegExp; tooth?: string; region?: string; description?: string } = {}) {
+  await openImport(page);                                                                                   // A4 F2h
   const form = importForm(page);
   await form.getByLabel("File").setInputFiles(file);
   await form.getByLabel("Category").selectOption({ label: o.category ?? "Radiograph" });
@@ -332,7 +356,7 @@ test("MISSING OR DAMAGED, AS STAFF SEE IT (ALV-N026 R02): opening an unchecked f
   };
 
   // 0. ALV-N027 (U-023, BR-2): the file disappears AFTER the availability check passed and BEFORE the content request reaches the server - the real failure path. The route hook moves the
-  //    file away at the moment the browser sends the content request, then lets that request through unchanged to the real server, whose 409 file_missing must be explained in the app.
+  //    file away at the moment the browser sends the content request, then lets that request through unchanged to the real server, whose 404 file_missing must be explained in the app.
   {
     const pdf = blobFile("plain.pdf");
     const away = `${pdf}.raced`;
@@ -344,14 +368,14 @@ test("MISSING OR DAMAGED, AS STAFF SEE IT (ALV-N026 R02): opening an unchecked f
       const tabsBefore = page.context().pages().length;
       const served = page.waitForResponse(/\/api\/documents\/[^/]+\/content/);
       await row("plain.pdf").getByRole("button", { name: "Open plain.pdf" }).click();
-      expect((await served).status()).toBe(409);
+      expect((await served).status()).toBe(404);                                                              // file_missing is 404 (DocumentsController contract since ALV-010-C01; the step said 409 and had never been run)
       await expect(page.getByText("plain.pdf cannot be opened: its file is missing from storage. The record is intact. Ask the practice administrator to check document storage.")).toBeVisible();
       await expect.poll(() => page.context().pages().length).toBe(tabsBefore);                              // the blank tab is closed, nothing raw left open
       renameSync(away, pdf);
 
       const servedDownload = page.waitForResponse(/\/api\/documents\/[^/]+\/content\?download=true/);
       await row("plain.pdf").getByRole("button", { name: "Download plain.pdf" }).click();
-      expect((await servedDownload).status()).toBe(409);
+      expect((await servedDownload).status()).toBe(404);                                                      // file_missing is 404 (see above)
       await expect(page.getByText("plain.pdf cannot be downloaded: its file is missing from storage. The record is intact. Ask the practice administrator to check document storage.")).toBeVisible();
       expect(availabilityPassed).toBe(2);                                                                    // both pre-checks passed: the loss was found only in the content response
       expect(page.url()).toMatch(/\/patients\//);                                                          // still in the app, no raw page

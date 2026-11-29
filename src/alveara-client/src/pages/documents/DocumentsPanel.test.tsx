@@ -21,6 +21,11 @@ async function open(canImport = true, canManage = canImport) {
 
 type User = ReturnType<typeof userEvent.setup>;
 const importForm = () => within(screen.getByRole("form", { name: "Import a document" }));
+/** ALV-N027 S3-11 (A4 F2h, row 123): "Import a document" opens the import form in a side panel. */
+async function openImport() {
+  await userEvent.setup().click(screen.getByRole("button", { name: "Import a document" }));
+  expect(screen.getByRole("dialog", { name: "Import a document" })).toHaveAttribute("aria-modal", "true");
+}
 const pick = (name = "scan.png", size = 1024, type = "image/png") => new File([new Uint8Array(Math.min(size, 16))], name, { type, lastModified: 1 }) as File;
 async function chooseFile(user: User, file: File) {
   await user.upload(importForm().getByLabelText("File"), file);
@@ -104,6 +109,7 @@ describe("the library", () => {
     stub({ entries: [entryOf(docOf())] });
     await open(false);
     expect(screen.queryByRole("form", { name: "Import a document" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Import a document" })).toBeNull();                       // A4 F2h: no opener either
     expect(screen.queryByRole("button", { name: /Edit/ })).toBeNull();
     expect(screen.getByRole("button", { name: "Download bitewing.png" })).toBeInTheDocument();
   });
@@ -111,7 +117,9 @@ describe("the library", () => {
   it("ALV-N026: gives staff who may import but not manage the import form and no edit or inactivate buttons", async () => {
     stub({ entries: [entryOf(docOf())] });
     await open(true, false);
+    await openImport();                                                                                    // A4 F2h: the opener is offered, and opens the form
     expect(screen.getByRole("form", { name: "Import a document" })).toBeInTheDocument();
+    await userEvent.setup().keyboard("{Escape}");
     expect(screen.queryByRole("button", { name: /Edit/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Inactivate/ })).toBeNull();
   });
@@ -122,6 +130,7 @@ describe("the library", () => {
     try {
       stub();
       await open();
+      await openImport();                                                                              // A4 F2h
       const options = within(importForm().getByLabelText("Category")).getAllByRole("option").map((o) => o.textContent);
       expect(options).toEqual(["Choose a category…", "Radiograph"]);
     } finally {
@@ -268,6 +277,7 @@ describe("importing", () => {
     const api = stub();
     const user = userEvent.setup();
     await open();
+    await openImport();                                                                              // A4 F2h
     expect(importForm().getByText(/Largest file: 100 MB/)).toBeInTheDocument();
     await fillImport(user);
     await submit(user);
@@ -280,12 +290,15 @@ describe("importing", () => {
     expect([call.form!.get("categoryId"), call.form!.get("documentDate"), call.form!.get("description")]).toEqual(["c-rad", "2030-03-09", "Left side."]);
     expect(await screen.findByRole("status")).toHaveTextContent("Imported new.png");
     await waitFor(() => expect(api.lists().length).toBeGreaterThanOrEqual(2));
-    expect(importForm().getByLabelText("Description (optional)")).toHaveValue("");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                          // A4 F2h: the panel closed after the import
+    await openImport();                                                                              // A4 F2h
+    expect(importForm().getByLabelText("Description (optional)")).toHaveValue("");                       // the form starts empty again
   });
 
   it("offers only the categories in use", async () => {
     stub();
     await open();
+    await openImport();                                                                              // A4 F2h
     const options = within(importForm().getByLabelText("Category")).getAllByRole("option").map((o) => o.textContent);
     expect(options).toEqual(["Choose a category…", "Radiograph", "Photo"]);
   });
@@ -294,6 +307,7 @@ describe("importing", () => {
     const api = stub({ max: 1024 * 1024 });
     const user = userEvent.setup();
     await open();
+    await openImport();                                                                              // A4 F2h
     const big = pick("huge.png");
     Object.defineProperty(big, "size", { value: 3 * 1024 * 1024 });
     await fillImport(user, big);
@@ -308,6 +322,7 @@ describe("importing", () => {
       { field: "description", code: "too_long", message: "The description can be at most 500 characters." }] }, 400) });
     const user = userEvent.setup();
     await open();
+    await openImport();                                                                              // A4 F2h
     await fillImport(user);
     await submit(user);
     expect(await importForm().findByText("That category is no longer in use. Choose another.")).toBeInTheDocument();
@@ -329,6 +344,7 @@ describe("importing", () => {
     stub({ import: () => json({ error: code, message, problems: [] }, status) });
     const user = userEvent.setup();
     await open();
+    await openImport();                                                                              // A4 F2h
     await fillImport(user);
     await submit(user);
     expect(await importForm().findByText(message)).toBeInTheDocument();
@@ -340,6 +356,7 @@ describe("importing", () => {
     const api = stub({ import: () => (++n === 1 ? json({ error: "save_failed", message: "The document could not be saved, so nothing was imported. Try again; if it keeps failing, contact support." }, 503) : json({ document: docOf({ id: "d-new", originalFileName: "new.png" }), replayed: false }, 201)) });
     const user = userEvent.setup();
     await open();
+    await openImport();                                                                              // A4 F2h
     await fillImport(user);
     await submit(user);
     expect(await screen.findByRole("alert")).toHaveTextContent("nothing was imported");
@@ -353,9 +370,11 @@ describe("importing", () => {
     const api = stub();
     const user = userEvent.setup();
     await open();
+    await openImport();                                                                              // A4 F2h
     await fillImport(user);
     await submit(user);
     await screen.findByRole("status");
+    await openImport();                                                                              // A4 F2h
     await fillImport(user, pick("second.png"));
     await submit(user);
     await waitFor(() => expect(api.imports()).toHaveLength(2));
@@ -368,6 +387,7 @@ describe("importing", () => {
     const api = stub({ import: async () => { await gate; return json({ document: docOf({ id: "d-new", originalFileName: "new.png" }), replayed: false }, 201); } });
     const user = userEvent.setup();
     await open();
+    await openImport();                                                                              // A4 F2h
     await fillImport(user);
     const button = importForm().getByRole("button", { name: "Import document" });
     await user.click(button);
@@ -382,6 +402,7 @@ describe("importing", () => {
     const api = stub();
     const user = userEvent.setup();
     await open();
+    await openImport();                                                                              // A4 F2h
     await submit(user);
     expect(await importForm().findByText("Choose a file to import.")).toBeInTheDocument();
     expect(importForm().getByText("Choose a category.")).toBeInTheDocument();
@@ -397,6 +418,7 @@ describe("duplicates", () => {
     const api = stub({ import: warn });
     const user = userEvent.setup();
     await open();
+    await openImport();                                                                              // A4 F2h
     await fillImport(user);
     await submit(user);
     const alert = await screen.findByRole("alert", { name: "This patient already has this file" });
@@ -411,6 +433,7 @@ describe("duplicates", () => {
     const api = stub({ import: () => (++n === 1 ? warn() : json({ document: docOf({ id: "d-copy", originalFileName: "scan.png", duplicateOfDocumentId: "d0" }), replayed: false }, 201)) });
     const user = userEvent.setup();
     await open();
+    await openImport();                                                                              // A4 F2h
     await fillImport(user);
     await submit(user);
     await user.click(await screen.findByRole("button", { name: "Add anyway" }));
@@ -426,9 +449,10 @@ describe("duplicates", () => {
     const api = stub({ import: warn });
     const user = userEvent.setup();
     await open();
+    await openImport();                                                                              // A4 F2h
     await fillImport(user);
     await submit(user);
-    await user.click(await screen.findByRole("button", { name: "Cancel" }));
+    await user.click(within(await screen.findByRole("alert", { name: "This patient already has this file" })).getByRole("button", { name: "Cancel" }));
     expect(screen.queryByRole("button", { name: "Add anyway" })).toBeNull();
     expect(api.imports()).toHaveLength(1);
     expect(importForm().getByLabelText("Description (optional)")).toHaveValue("Left side.");
@@ -446,6 +470,7 @@ describe("editing", () => {
     const user = userEvent.setup();
     await open();
     const form = await startEdit(user);
+    expect(screen.getByRole("dialog", { name: "Edit bitewing.png" })).toHaveAttribute("aria-modal", "true");   // A4 F2h (row 125): a side panel
     expect(form.getByLabelText("Category")).toHaveValue("c-rad");
     await user.selectOptions(form.getByLabelText("Category"), "Photo");
     await user.clear(form.getByLabelText("Description (optional)"));
@@ -455,6 +480,8 @@ describe("editing", () => {
     expect(api.edits()[0].body).toEqual({ categoryId: "c-photo", documentDate: "2030-03-09", description: "Retaken.", rowVersion: "v1", encounterId: null, toothKey: null, regionKey: null });
     expect(api.edits()[0].headers["X-CSRF-Token"]).toBe("csrf");
     await waitFor(() => expect(screen.queryByRole("form", { name: "Edit document" })).toBeNull());
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                          // A4 F2h: closed after the save, the row marked
+    expect(await within(screen.getByRole("table", { name: "Documents" })).findByText("Just saved")).toBeInTheDocument();
   });
 
   it("still lists a category that has since been deactivated, so the document can keep it", async () => {

@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "../../components/Button";
 import { ConcurrencyConflictBanner } from "../../components/ConcurrencyConflictBanner";
+import { SidePanel } from "../../components/surface/SidePanel";
+import { useJustSaved } from "../../components/surface/useJustSaved";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import { EmptyState, ErrorState, LoadingState } from "../../components/StatePatterns";
 import { ApiError, isConcurrencyConflict } from "../../services/authApi";
 import type { ConcurrencyConflictProblem } from "../../services/authApi";
@@ -41,6 +44,9 @@ export function DocumentsPanel({ patient, canImport, canManage }: { patient: Pat
   const [message, setMessage] = useState<string | null>(null);
   const [conflict, setConflict] = useState<ConcurrencyConflictProblem | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);   // ALV-N027 S3-11 (A4 F2h, row 123): the import form is in a side panel
+  const [saving, setSaving] = useState(false);
+  const justSaved = useJustSaved();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -101,6 +107,7 @@ export function DocumentsPanel({ patient, canImport, canManage }: { patient: Pat
   const open = (set: (id: string | null) => void, id: string) => { setMessage(null); setEditing(null); setInactivating(null); setPreviewing(null); setDetails(null); set(id); };
   const handlers: EntryHandlers = {
     canEdit: canManage,   // ALV-N026 (PD-24): editing, inactivating and reactivating need ManageDocuments; importing no longer implies it
+    isJustSaved: justSaved.is,
     onEdit: (id) => open(setEditing, id),
     onInactivate: (id) => open(setInactivating, id),
     onReactivate: (id) => void reactivate(id),
@@ -112,14 +119,19 @@ export function DocumentsPanel({ patient, canImport, canManage }: { patient: Pat
 
   return (
     <section aria-labelledby="alv-documents-title">
-      <h2 id="alv-documents-title" className="alv-workspace__section-title">Documents</h2>
+      <h2 id="alv-documents-title" className="alv-workspace__section-title" tabIndex={-1}>Documents</h2>
       {failed && <ErrorState title="Could not load the documents" action={<Button onClick={reload}>Retry</Button>} />}
       {!failed && library === null && <LoadingState label="Loading documents…" />}
       {library && !failed && (
         <>
-          {canImport && (
-            <DocumentImportForm patientId={patient.id} categories={categories.filter((c) => c.isActive && c.readable !== false)} encounters={encounters} maxBytes={library.maxUploadBytes} onImported={reload} />
-          )}
+          {canImport && <div className="alv-clinical__section-actions"><Button type="button" variant="primary" onClick={() => { setMessage(null); setImporting(true); }}>Import a document</Button></div>}
+          <SidePanel open={canImport && importing} title="Import a document" busy={saving} onClose={() => setImporting(false)} returnFocusTo="alv-documents-title">
+            {canImport && importing && (
+              <DocumentImportForm patientId={patient.id} categories={categories.filter((c) => c.isActive && c.readable !== false)} encounters={encounters} maxBytes={library.maxUploadBytes}
+                onImported={(name, id) => { setImporting(false); setMessage(`Imported ${name}.`); justSaved.mark(id); reload(); }}
+                onCancel={() => requestCloseActive(() => setImporting(false))} onBusyChange={setSaving} />
+            )}
+          </SidePanel>
           <DocumentFilters categories={categories} encounters={encounters} errors={filterErrors} onApply={(f) => { setFilterErrors({}); setFilter(f); }} />
           <fieldset className="alv-documents__view" role="radiogroup" aria-label="View">
             <legend className="alv-documents__view-legend">View</legend>
@@ -130,17 +142,21 @@ export function DocumentsPanel({ patient, canImport, canManage }: { patient: Pat
           {message && <p className="alv-documents__status" role="status">{message}</p>}
           {error && <p className="alv-form-field__error" role="alert">{error}</p>}
           {conflict && <ConcurrencyConflictBanner problem={conflict} onReload={() => { setConflict(null); reload(); }} />}
-          {editingEntry?.document && (
-            <DocumentEditForm
-              key={editingEntry.document.id + editingEntry.document.rowVersion}
-              document={editingEntry.document}
-              categories={categories}
-              encounters={encounters}
-              onSaved={() => { setMessage(`Saved changes to ${editingEntry.title}.`); setEditing(null); reload(); }}
-              onCancel={() => setEditing(null)}
-              onReload={() => { setEditing(null); reload(); }}
-            />
-          )}
+          {/* ALV-N027 S3-11 (A4 F2h, row 125): Edit opens the form (unchanged; it shows its own conflict banner) in a side panel */}
+          <SidePanel open={!!editingEntry?.document} title={editingEntry ? `Edit ${editingEntry.title}` : "Edit document"} busy={saving} onClose={() => setEditing(null)} returnFocusTo="alv-documents-title">
+            {editingEntry?.document && (
+              <DocumentEditForm
+                key={editingEntry.document.id + editingEntry.document.rowVersion}
+                document={editingEntry.document}
+                categories={categories}
+                encounters={encounters}
+                onSaved={() => { setMessage(`Saved changes to ${editingEntry.title}.`); justSaved.mark(editingEntry.id); setEditing(null); reload(); }}
+                onCancel={() => requestCloseActive(() => setEditing(null))}
+                onReload={() => { setEditing(null); reload(); }}
+                onBusyChange={setSaving}
+              />
+            )}
+          </SidePanel>
           {inactivatingEntry?.document && (
             <DocumentInactivateForm
               key={inactivatingEntry.document.id + inactivatingEntry.document.rowVersion}

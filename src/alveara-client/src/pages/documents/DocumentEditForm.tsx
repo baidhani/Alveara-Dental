@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Button } from "../../components/Button";
 import { ConcurrencyConflictBanner } from "../../components/ConcurrencyConflictBanner";
 import { FormField } from "../../components/FormField";
@@ -15,8 +15,10 @@ type Errors = Partial<Record<"category" | "documentDate" | "description", string
  * STORY-010: editing a document's category, date and description. The file itself cannot be changed. The form sends the version it was opened with, so a change made by someone else in between is refused and
  * explained rather than overwritten; a deactivated category the document already has stays selectable so saving other changes does not force a move.
  */
-export function DocumentEditForm({ document, categories, encounters, onSaved, onCancel, onReload }: {
+export function DocumentEditForm({ document, categories, encounters, onSaved, onCancel, onReload, onBusyChange }: {
   document: DocumentView; categories: CategoryView[]; encounters: EncounterChoice[]; onSaved: () => void; onCancel: () => void; onReload: () => void;
+  /** ALV-N027 S3-11 (A4 F2h): told when a save starts and ends, so the side panel around the form can block closing while it is pending (D-12). */
+  onBusyChange?: (busy: boolean) => void;
 }) {
   const categoryId = useId();
   const descriptionId = useId();
@@ -28,6 +30,7 @@ export function DocumentEditForm({ document, categories, encounters, onSaved, on
   const [formError, setFormError] = useState<string | null>(null);
   const [conflict, setConflict] = useState<{ entityType: string; entityId: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
   const options = categories.filter((c) => (c.isActive && c.readable !== false) || c.id === document.categoryId);   // ALV-N026 (PD-24): never offer a category the user may not read
 
   async function save() {

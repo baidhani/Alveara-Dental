@@ -1,3 +1,5 @@
+import { JustSavedLabel } from "../../components/surface/JustSavedLabel";
+import { justSavedRowId } from "../../components/surface/useJustSaved";
 import { Link } from "react-router-dom";
 import { Button } from "../../components/Button";
 import { THUMBNAIL_MAX_BYTES, THUMBNAIL_TYPES, thumbnailUrl } from "../../services/documentsApi";
@@ -9,6 +11,8 @@ import { INLINE_TYPES, encounterLabel, formatBytes, formatDate, formatDateTime }
 
 export interface EntryHandlers {
   canEdit: boolean;
+  /** ALV-N027 S3-11 (A4 D-10): the document just imported or edited; its row shows the "Just saved" label. */
+  isJustSaved?: (id: string) => boolean;
   onEdit: (id: string) => void;
   onInactivate: (id: string) => void;
   onReactivate: (id: string) => void;
@@ -120,8 +124,8 @@ export function DocumentTable({ entries, patientId, encounters, handlers }: { en
       </thead>
       <tbody>
         {entries.map((entry) => (
-          <tr key={`${entry.kind}-${entry.id}`}>
-            <td>{entry.title}<EntryBadges entry={entry} /><EntryDescription document={entry.document} /></td>
+          <tr key={`${entry.kind}-${entry.id}`} id={justSavedRowId(entry.id)}>
+            <td>{entry.title}{handlers.isJustSaved?.(entry.id) && <JustSavedLabel />}<EntryBadges entry={entry} /><EntryDescription document={entry.document} /></td>
             <td>{entry.categoryName}</td>
             <td><EntryAbout document={entry.document} encounters={encounters} /></td>
             <td>{formatDate(entry.date)}</td>
@@ -139,9 +143,9 @@ export function DocumentGrid({ entries, patientId, encounters, handlers }: { ent
   return (
     <ul className="alv-documents__grid" aria-label="Document thumbnails">
       {entries.map((entry) => (
-        <li key={`${entry.kind}-${entry.id}`} className="alv-documents__card">
+        <li key={`${entry.kind}-${entry.id}`} className="alv-documents__card" id={justSavedRowId(entry.id)}>
           <Thumbnail entry={entry} />
-          <p className="alv-documents__card-title">{entry.title}<EntryBadges entry={entry} /><EntryDescription document={entry.document} /></p>
+          <p className="alv-documents__card-title">{entry.title}{handlers.isJustSaved?.(entry.id) && <JustSavedLabel />}<EntryBadges entry={entry} /><EntryDescription document={entry.document} /></p>
           <p className="alv-documents__card-meta">{entry.categoryName}, {formatDate(entry.date)}</p>
           <p className="alv-documents__card-meta"><EntryAbout document={entry.document} encounters={encounters} /></p>
           <div className="alv-documents__row-actions"><EntryActions entry={entry} patientId={patientId} handlers={handlers} /></div>

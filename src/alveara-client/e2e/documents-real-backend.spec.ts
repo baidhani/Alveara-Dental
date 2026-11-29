@@ -6,6 +6,7 @@ import { sqlServer } from "./support/sqlServer";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createAccount } from "./support/testAccounts";
+import { openShellMenuIfFolded } from "./support/shellMenu";
 
 // STORY-010 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
 // Excluded from the default mocked run and run with playwright.documents.config.ts against an API the caller started (see docs/testing/REAL_BACKEND_E2E.md).
@@ -69,6 +70,15 @@ async function signIn(page: Page, username: string, password: string) {
 }
 
 async function setTheme(page: Page, theme: "light" | "dark") {
+  // ALV-N027 S3-11 (A4): with a modal side panel open the page behind it is inert and its theme switch cannot be clicked; the switch only sets data-theme on
+  // <html> (what the styles read), so the same attribute is set directly. Every scan ends on light, so the app's own theme state stays in step.
+  if ((await page.locator("[aria-modal='true']").count()) > 0) {
+    await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await page.waitForTimeout(300);
+    return;
+  }
+  await openShellMenuIfFolded(page);                                                               // ALV-N027 slice 2 (F-161): folded behind "Menu" at tablet width
   await page.getByRole("button", { name: /Light|Dark/ }).waitFor();
   if ((await page.locator("html").getAttribute("data-theme")) !== theme) await page.getByRole("button", { name: /Light|Dark/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -87,6 +97,19 @@ async function scanBothThemes(page: Page, label: string) {
 }
 
 const importForm = (page: Page) => page.getByRole("form", { name: "Import a document" });
+/** ALV-N027 S3-11 (A4 F2h, row 123): "Import a document" opens the import form in a side panel; opened here when it is not open yet. */
+async function openImport(page: Page) {
+  if ((await page.getByRole("dialog", { name: "Import a document" }).count()) > 0) return;
+  await page.getByRole("button", { name: "Import a document" }).click();
+  await expect(page.getByRole("dialog", { name: "Import a document" })).toBeVisible();
+}
+/** A4: close the open panel, discarding what was typed (Escape asks first when something was typed). */
+async function discardPanel(page: Page) {
+  await page.keyboard.press("Escape");
+  const ask = page.getByRole("alertdialog", { name: "Discard unsaved changes?" });
+  if (await ask.isVisible().catch(() => false)) await ask.getByRole("button", { name: "Discard changes" }).click();
+  await expect(page.locator("[aria-modal='true']")).toHaveCount(0);
+}
 const rowOf = (page: Page, name: string) => page.getByRole("table", { name: "Documents" }).getByRole("row").filter({ hasText: name });
 const libraryOf = async (page: Page) => (await api(page, "get", `/api/patients/${ids.ann}/documents`)).body.entries as any[];
 const documentsOf = async (page: Page) => (await libraryOf(page)).filter((e) => e.kind === "Document");
@@ -106,6 +129,7 @@ async function gotoDocuments(page: Page) {
 
 /** Fills and submits the import form. */
 async function importFile(page: Page, file: { name: string; mimeType: string; buffer: Buffer }, o: { category?: string; date?: string; description?: string } = {}) {
+  await openImport(page);                                                                                   // A4 F2h
   const form = importForm(page);
   await form.getByLabel("File").setInputFiles(file);
   await form.getByLabel("Category").selectOption({ label: o.category ?? "Radiograph" });
@@ -155,6 +179,7 @@ test("THE SCREEN: the office manager sees an empty library, the size limit and t
   const page = sessions.OfficeManager.page;
   await gotoDocuments(page);
   await expect(page.getByText("No documents yet")).toBeVisible();
+  await openImport(page);                                                                                   // A4 F2h: the form opens in a side panel
   await expect(importForm(page)).toContainText("Largest file: 100 MB");
   await shot(page, "01-empty-library.png");
   await scanBothThemes(page, "empty-library");
@@ -257,6 +282,7 @@ test("REFUSALS: a program, a blocked type, a mislabelled file and an empty file 
     await expect(importForm(page).getByLabel("File"), label).toHaveAccessibleDescription(message);
   }
   await shot(page, "03-refusal.png");
+  await discardPanel(page);                                                                                 // A4: nothing typed is left behind for the next page load
   expect((await documentsOf(admin)).length).toBe(before);
   expect(await auditOf("DocumentImported")).toHaveLength(3);                           // the three real imports only: no refusal left a log entry
   evidence.refusals = cases.map(([l]) => l);
@@ -355,13 +381,14 @@ test("SIGNED FORM: a signed form appears in the library read-only and is unchang
 test("PERMISSIONS (ALV-N026 PD-24): the dentist reads clinical documents and may import but not manage them; the front desk reads no clinical document and cannot import; only the administrator reaches the settings", async () => {
   const dentist = sessions.Dentist.page;
   await gotoDocuments(dentist);
-  await expect(importForm(dentist)).toBeVisible();                                                           // ImportDocuments (ALV-N026: the dentist imports)
+  await expect(dentist.getByRole("button", { name: "Import a document" })).toBeVisible();                   // A4 F2h: the import opener                                                           // ImportDocuments (ALV-N026: the dentist imports)
   await expect(dentist.getByRole("button", { name: /^Edit / })).toHaveCount(0);                               // but has no ManageDocuments
   await expect(rowOf(dentist, "bitewing.png").getByRole("button", { name: "Download bitewing.png" })).toBeVisible();
 
   const front = sessions.FrontDesk.page;
   await gotoDocuments(front);
   await expect(importForm(front)).toHaveCount(0);
+  await expect(front.getByRole("button", { name: "Import a document" })).toHaveCount(0);                    // A4 F2h: no opener either
   for (const name of ["bitewing.png", "referral.pdf", "notes.txt"]) await expect(rowOf(front, name)).toHaveCount(0);   // Clinical categories: not listed without ViewClinicalDocumentation
   expect((await front.request.get(`/api/documents/${ids.png}/content`)).status()).toBe(404);                  // and answered as not found, never as forbidden-but-present
   const r = await front.request.post(`/api/patients/${ids.ann}/documents`, { headers: { "X-CSRF-Token": await csrf(front), "Idempotency-Key": `deny-FrontDesk-${stamp}` }, multipart: { file: { name: "x.png", mimeType: "image/png", buffer: png("deny") }, categoryId: "d0c00000-0000-0000-0000-000000000006" } });
@@ -409,6 +436,7 @@ test("SETTINGS: the administrator adds and renames categories, sets the size lim
   // the new rules apply on the next import
   const om = sessions.OfficeManager.page;
   await gotoDocuments(om);
+  await openImport(om);                                                                                     // A4 F2h
   await expect(importForm(om)).toContainText("Largest file: 1 MB");
   await expect(importForm(om).getByLabel("Category")).toContainText("Signed consent copy");
   await importFile(om, { name: "movie.swf", mimeType: "application/x-shockwave-flash", buffer: Buffer.from("FWS-fake") });
@@ -416,6 +444,7 @@ test("SETTINGS: the administrator adds and renames categories, sets the size lim
   await importFile(om, { name: "big.png", mimeType: "image/png", buffer: Buffer.concat([PNG_1X1, Buffer.alloc(1_100_000, 7)]) });
   await expect(importForm(om).getByText(/larger than the 1 MB limit/)).toBeVisible();
   expect((await documentsOf(admin)).length).toBe(4);
+  await discardPanel(om);
 
   await page.getByRole("button", { name: "Unblock .swf" }).click();
   await expect(list).not.toContainText(".swf");

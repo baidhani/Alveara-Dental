@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "../../components/Button";
 import { FormField } from "../../components/FormField";
 import { ApiError } from "../../services/authApi";
@@ -15,7 +15,15 @@ type Errors = Partial<Record<"file" | "category" | "documentDate" | "description
  * STORY-010: the import form. Every wrong entry is named beside its box and what was typed stays; one attempt keeps one save key, so a retry after a failure can never import the file twice, and a changed
  * entry starts a new attempt. A file the patient already has is warned about, naming the document that exists, and is added only by pressing "Add anyway", which sends the same file again with the confirmation.
  */
-export function DocumentImportForm({ patientId, categories, encounters, maxBytes, onImported }: { patientId: string; categories: CategoryView[]; encounters: EncounterChoice[]; maxBytes: number; onImported: () => void }) {
+export function DocumentImportForm({ patientId, categories, encounters, maxBytes, onImported, onCancel, onBusyChange }: {
+  patientId: string; categories: CategoryView[]; encounters: EncounterChoice[]; maxBytes: number;
+  /** Called with the imported file's name and the new document's id (ALV-N027 A4 F2h: the panel closes and the row is marked). */
+  onImported: (fileName: string, documentId: string) => void;
+  /** ALV-N027 S3-11 (A4 F2h): present when the form is in a side panel; draws a Cancel button. */
+  onCancel?: () => void;
+  /** ALV-N027 S3-11 (A4 F2h): told when a save starts and ends, so the side panel around the form can block closing while it is pending (D-12). */
+  onBusyChange?: (busy: boolean) => void;
+}) {
   const categoryId = useId();
   const descriptionId = useId();
   const [file, setFile] = useState<File | null>(null);
@@ -31,6 +39,7 @@ export function DocumentImportForm({ patientId, categories, encounters, maxBytes
   const [status, setStatus] = useState<string | null>(null);
   const [duplicate, setDuplicate] = useState<DuplicateSummary | null>(null);
   const [busy, setBusy] = useState(false);
+  useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
   const key = useRef<string | null>(null);
 
   const changed = <T,>(set: (v: T) => void) => (v: T) => { key.current = null; setDuplicate(null); set(v); };
@@ -56,7 +65,7 @@ export function DocumentImportForm({ patientId, categories, encounters, maxBytes
       setStatus(`Imported ${result.document.originalFileName}.`);
       setFile(null); setFileVersion((v) => v + 1); setDescription(""); setContext({ encounterId: "", toothKey: "", regionKey: "" }); setDuplicate(null);
       key.current = null;
-      onImported();
+      onImported(result.document.originalFileName, result.document.id);
     } catch (err) {
       const existing = duplicateOf(err);
       if (existing) { setDuplicate(existing); return; }
@@ -143,6 +152,7 @@ export function DocumentImportForm({ patientId, categories, encounters, maxBytes
       {status && <p className="alv-documents__status alv-documents__wide" role="status">{status}</p>}
       <div className="alv-documents__actions alv-documents__wide">
         <Button type="submit" variant="primary" disabled={busy}>{busy ? "Importing…" : "Import document"}</Button>
+        {onCancel && <Button type="button" onClick={onCancel} disabled={busy}>Cancel</Button>}
       </div>
     </form>
   );

@@ -23,6 +23,11 @@ async function open(canImport = true, canManage = canImport) {
 
 const filterForm = () => within(screen.getByRole("search", { name: "Filter documents" }));
 const importForm = () => within(screen.getByRole("form", { name: "Import a document" }));
+/** ALV-N027 S3-11 (A4 F2h, row 123): "Import a document" opens the import form in a side panel. */
+async function openImport() {
+  await userEvent.setup().click(screen.getByRole("button", { name: "Import a document" }));
+  expect(screen.getByRole("dialog", { name: "Import a document" })).toHaveAttribute("aria-modal", "true");
+}
 const pick = (name = "scan.png") => new File([new Uint8Array(8)], name, { type: "image/png", lastModified: 1 }) as File;
 
 async function fillImport(user: User) {
@@ -303,6 +308,7 @@ describe("the clinical context on edit and on import", () => {
     const api = stub();
     const user = userEvent.setup();
     await open();
+    await openImport();                                                                              // A4 F2h
     await fillImport(user);
     await user.selectOptions(importForm().getByLabelText("Encounter (optional)"), "e2");
     await user.selectOptions(importForm().getByLabelText("Oral region (optional)"), "UpperLeft");
@@ -316,11 +322,14 @@ describe("the clinical context on edit and on import", () => {
     stub();
     const user = userEvent.setup();
     await open();
+    await openImport();                                                                              // A4 F2h
     await fillImport(user);
     await user.selectOptions(importForm().getByLabelText("Encounter (optional)"), "e2");
     await user.selectOptions(importForm().getByLabelText("Tooth (optional)"), "16");
     await user.click(importForm().getByRole("button", { name: "Import document" }));
-    await waitFor(() => expect(importForm().getByLabelText("Tooth (optional)")).toHaveValue(""));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());                    // A4 F2h: the panel closed after the import
+    await openImport();                                                                              // A4 F2h
+    expect(importForm().getByLabelText("Tooth (optional)")).toHaveValue("");
     expect(importForm().getByLabelText("Encounter (optional)")).toHaveValue("");
     expect(importForm().getByLabelText("Oral region (optional)")).toHaveValue("");
   });
@@ -329,6 +338,7 @@ describe("the clinical context on edit and on import", () => {
     stub({ import: () => json({ error: "metadata_invalid", message: "x", problems: [{ field: "toothKey", code: "unknown_tooth", message: "Use the two-digit FDI tooth number, such as 16 or 55, or leave the tooth empty." }] }, 400) });
     const user = userEvent.setup();
     await open();
+    await openImport();                                                                              // A4 F2h
     await fillImport(user);
     await user.selectOptions(importForm().getByLabelText("Tooth (optional)"), "16");
     await user.click(importForm().getByRole("button", { name: "Import document" }));
@@ -344,6 +354,7 @@ describe("the upload", () => {
     const api = stub({}, { progress: [0.25, 0.5], hold });
     const user = userEvent.setup();
     await open();
+    await openImport();                                                                              // A4 F2h
     await fillImport(user);
     await user.click(importForm().getByRole("button", { name: "Import document" }));
     const bar = await importForm().findByRole("progressbar", { name: "Upload progress" });
@@ -365,6 +376,7 @@ describe("the upload", () => {
     stub({}, { networkError: true });
     const user = userEvent.setup();
     await open();
+    await openImport();                                                                              // A4 F2h
     await fillImport(user);
     await user.click(importForm().getByRole("button", { name: "Import document" }));
     expect(await importForm().findByText(/Could not reach the server\. Nothing was imported/)).toBeInTheDocument();
