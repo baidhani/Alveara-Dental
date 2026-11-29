@@ -25,6 +25,11 @@ async function openTab() {
   return view;
 }
 const form = () => screen.getByRole("form", { name: "Record a diagnosis" });
+/** A4 F2d: "Record a diagnosis" opens the form in a side panel; wait, as a person would, until the panel has opened and put focus in its first box. */
+async function openRecording(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("button", { name: "Record a diagnosis" }));
+  await waitFor(() => expect(within(form()).getByLabelText("Encounter")).toHaveFocus());
+}
 const status = () => screen.getAllByRole("status").find((el) => el.className.includes("alv-clinical__status"))!;
 const posts = (suffix = "/diagnoses") => server.callsToClinical("POST", suffix);
 const item = (label: string) => screen.getByRole("listitem", { name: `Diagnosis: ${label}` });
@@ -73,6 +78,7 @@ describe("recording a diagnosis (acceptance 1)", () => {
   it("saves it for the chosen encounter, sends the tooth as its FDI key whatever number is shown, and lists it with the reference as unresolved", async () => {
     const user = userEvent.setup();
     await openTab();
+    await openRecording(user);                                                                       // A4 F2d (row 91): the form opens in a wide side panel
     await fill(user, { label: "Caries on the occlusal surface", tooth: "16", notes: "Sensitive to cold.", plan: "plan-2026-07" });
     await submit(user);
 
@@ -85,7 +91,11 @@ describe("recording a diagnosis (acceptance 1)", () => {
     expect(li).toHaveTextContent("recorded by Dr. Okafor");
     expect(li).toHaveTextContent("Treatment plan reference (unresolved): plan-2026-07");
     expect(li).toHaveTextContent("it does not mean a treatment plan with this reference exists");
-    expect(within(form()).getByLabelText("Diagnosis")).toHaveValue("");                              // the form is ready for the next one
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                        // A4 F2d: closed after the save, the row marked, focus back
+    expect(within(li).getByText("Just saved")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Record a diagnosis" })).toHaveFocus());
+    await openRecording(user);
+    expect(within(form()).getByLabelText("Diagnosis")).toHaveValue("");                                    // the form starts empty again
   });
 
   it("a diagnosis with no plan reference says so and shows nothing about a plan", async () => {
@@ -98,6 +108,7 @@ describe("recording a diagnosis (acceptance 1)", () => {
   it("sends an empty tooth, notes and reference box as not supplied", async () => {
     const user = userEvent.setup();
     await openTab();
+    await openRecording(user);                                                                       // A4 F2d (row 91): the form opens in a wide side panel
     await fill(user, { label: "Gingivitis" });
     await submit(user);
     await waitFor(() => expect(posts()).toHaveLength(1));
@@ -109,6 +120,7 @@ describe("incorrect data (acceptance 2)", () => {
   it("sends nothing while an entry is wrong, lists every problem with a link to its box, and moves focus to the list", async () => {
     const user = userEvent.setup();
     await openTab();
+    await openRecording(user);                                                                       // A4 F2d (row 91): the form opens in a wide side panel
     await fill(user, { plan: "x" });
     await user.clear(within(form()).getByLabelText("Reference"));
     await user.type(within(form()).getByLabelText("Reference"), "   ");
@@ -127,6 +139,7 @@ describe("incorrect data (acceptance 2)", () => {
   it("when the server refuses it lists what to correct, keeps everything typed, and a later save goes through", async () => {
     const user = userEvent.setup();
     await openTab();
+    await openRecording(user);                                                                       // A4 F2d (row 91): the form opens in a wide side panel
     await fill(user, { label: "Caries", tooth: "16", plan: "plan-7" });
     server.failClinical(`POST /api/patients/${A}/diagnoses`, json(400, {
       error: "validation_failed", message: "x", problems: [{ field: "toothKey", code: "unknown_tooth", message: "\"19\" is not a tooth. Use the two-digit FDI number, such as 16 or 55, or leave the tooth empty." }],
@@ -144,6 +157,7 @@ describe("incorrect data (acceptance 2)", () => {
   it("an encounter that is not this patient's is refused with a message and what was typed is kept", async () => {
     const user = userEvent.setup();
     await openTab();
+    await openRecording(user);                                                                       // A4 F2d (row 91): the form opens in a wide side panel
     await fill(user, { label: "Caries" });
     server.failClinical(`POST /api/patients/${A}/diagnoses`, json(404, { error: "encounter_not_found", message: "That encounter was not found for this patient. Choose one of this patient's encounters.", problems: [{ field: "encounterId", code: "not_found", message: "Choose one of this patient's encounters." }] }));
     await submit(user);
@@ -156,6 +170,7 @@ describe("a save that fails, and retries", () => {
   it("a dropped connection says so, keeps what was typed, and the retry makes exactly one diagnosis under the same key", async () => {
     const user = userEvent.setup();
     await openTab();
+    await openRecording(user);                                                                       // A4 F2d (row 91): the form opens in a wide side panel
     await fill(user, { label: "Caries", plan: "plan-7" });
     server.dropNextResponse("POST /diagnoses");                                                    // the server stores it, the answer is lost
     await submit(user);
@@ -171,6 +186,7 @@ describe("a save that fails, and retries", () => {
   it("a failed save (503) says nothing was recorded and keeps the entries", async () => {
     const user = userEvent.setup();
     await openTab();
+    await openRecording(user);                                                                       // A4 F2d (row 91): the form opens in a wide side panel
     await fill(user, { label: "Caries" });
     server.failClinical(`POST /api/patients/${A}/diagnoses`, json(503, { error: "save_failed", message: "The diagnosis could not be saved, so nothing was recorded. Try again." }));
     await submit(user);
@@ -246,13 +262,16 @@ describe("correcting a diagnosis", () => {
     await user.type(f.getByLabelText("Why is this being corrected?"), "Because");
     server.diagnoses.touch(d.id);                                                                    // another person changed it first
     await user.click(f.getByRole("button", { name: "Save correction" }));
-    expect(await screen.findByText("Someone else changed this while you were editing")).toBeInTheDocument();
+    const panel = within(screen.getByRole("dialog", { name: "Correct Caries" }));
+    expect(await panel.findByText("Someone else changed this while you were editing")).toBeInTheDocument();   // A4 F2d: shown inside the panel too
     expect(f.getByLabelText("Diagnosis")).toHaveValue("Mine");
-    await user.click(screen.getByRole("button", { name: "Reload current version" }));
+    await user.click(panel.getByRole("button", { name: "Reload current version" }));
     await waitFor(() => expect(screen.queryByText("Someone else changed this while you were editing")).not.toBeInTheDocument());
     await user.click(within(screen.getByRole("form", { name: "Correct this diagnosis" })).getByRole("button", { name: "Save correction" }));
     await waitFor(() => expect(status()).toHaveTextContent("Diagnosis corrected."));
     expect(item("Mine")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                        // A4 F2d: closed after the save, the row marked
+    expect(within(item("Mine")).getByText("Just saved")).toBeInTheDocument();
   });
 });
 
@@ -310,10 +329,14 @@ describe("accessibility", () => {
     const user = userEvent.setup();
     const { container } = await openTab();
     expect(await axe(container)).toHaveNoViolations();
+    await openRecording(user);                                                                       // A4 F2d (row 91): the form opens in a wide side panel
     await submit(user);                                                                              // an empty entry: problems are shown
     await screen.findByRole("alert");
-    expect(await axe(container)).toHaveNoViolations();
+    expect(await axe(document.body)).toHaveNoViolations();                                               // A4 F2d: the open panel, on document.body
+    await user.click(within(form()).getByRole("button", { name: "Cancel" }));
     await user.click(within(item("Caries")).getByRole("button", { name: "Correct" }));
+    expect(await axe(document.body)).toHaveNoViolations();
+    await user.click(within(screen.getByRole("form", { name: "Correct this diagnosis" })).getByRole("button", { name: "Cancel" }));
     await user.click(within(item("Caries")).getByRole("button", { name: "History" }));
     await screen.findByRole("table", { name: /History of this diagnosis/ });
     expect(await axe(container)).toHaveNoViolations();

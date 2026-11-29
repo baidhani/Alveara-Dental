@@ -4,6 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createAccount } from "./support/testAccounts";
+import { openShellMenuIfFolded } from "./support/shellMenu";
 
 // ALV-013-C01 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
 // Excluded from the default mocked run (playwright.config.ts) and run with playwright.diagnoses-structure.config.ts against an API the caller started (see docs/testing/REAL_BACKEND_E2E.md).
@@ -52,6 +53,15 @@ async function signIn(page: Page, username: string, password: string) {
 }
 
 async function setTheme(page: Page, theme: "light" | "dark") {
+  // ALV-N027 S3-11 (A4): with a modal side panel open the page behind it is inert and its theme switch cannot be clicked; the switch only sets data-theme on
+  // <html> (what the styles read), so the same attribute is set directly. Every scan ends on light, so the app's own theme state stays in step.
+  if ((await page.locator("[aria-modal='true']").count()) > 0) {
+    await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await page.waitForTimeout(300);
+    return;
+  }
+  await openShellMenuIfFolded(page);                                                               // ALV-N027 slice 2 (F-161): folded behind "Menu" at tablet width
   await page.getByRole("button", { name: /Light|Dark/ }).waitFor();
   if ((await page.locator("html").getAttribute("data-theme")) !== theme) await page.getByRole("button", { name: /Light|Dark/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -81,6 +91,18 @@ const byLabel = async (page: Page, patient: string, label: string) => (await lis
 const item = (page: Page, label: string) => page.getByRole("listitem", { name: `Diagnosis: ${label}` });
 const statusLine = (page: Page) => page.locator("p.alv-clinical__status");
 const recordForm = (page: Page) => page.getByRole("form", { name: "Record a diagnosis" });
+/** ALV-N027 S3-11 (A4 F2d, row 91): "Record a diagnosis" opens the form in a wide side panel. */
+async function openRecord(page: Page) {
+  await page.getByRole("button", { name: "Record a diagnosis" }).click();
+  await expect(page.getByRole("dialog", { name: "Record a diagnosis" })).toBeVisible();
+}
+/** A4: close the open panel, discarding what was typed (Escape asks first when something was typed). */
+async function discardPanel(page: Page) {
+  await page.keyboard.press("Escape");
+  const ask = page.getByRole("alertdialog", { name: "Discard unsaved changes?" });
+  if (await ask.isVisible().catch(() => false)) await ask.getByRole("button", { name: "Discard changes" }).click();
+  await expect(page.locator("[aria-modal='true']")).toHaveCount(0);
+}
 const record = (page: Page, patient: string, key: string, over: Record<string, unknown> = {}) =>
   api(page, "post", D(patient), { idempotencyKey: key, encounterId: encounters[patient], label: "Chronic periodontitis", ...over });
 
@@ -139,6 +161,7 @@ test("SETUP: two patients, real encounters, a real odontogram finding and a real
 test("NO CODING NEEDED: a diagnosis with no coding system, code, source or region is stored structurally and reads as manual and uncoded", async () => {
   const page = sessions.Dentist.page;
   await gotoTab(page, "ann");
+  await openRecord(page);                                                                          // A4 F2d (row 91)
   const f = recordForm(page);
   await f.getByLabel("Diagnosis").fill("Gingivitis");
   await f.getByRole("button", { name: "Record diagnosis" }).click();
@@ -153,6 +176,7 @@ test("NO CODING NEEDED: a diagnosis with no coding system, code, source or regio
 test("CODING AND PROVENANCE ROUND TRIP: coding, source and region typed on screen are stored, read back, listed and in the history, shown as chips and never as checked", async () => {
   const page = sessions.Dentist.page;
   await gotoTab(page, "ann");
+  await openRecord(page);                                                                          // A4 F2d (row 91)
   const f = recordForm(page);
   await f.getByLabel("Diagnosis").fill("Generalized periodontitis");
   await f.getByLabel("Oral region (optional)").selectOption("UpperArch");
@@ -182,6 +206,7 @@ test("INCORRECT STRUCTURE: the screen lists every problem linked to its box and 
   const page = sessions.Dentist.page;
   await gotoTab(page, "ann");
   const before = (await listOf(page, "ann")).length;
+  await openRecord(page);                                                                          // A4 F2d (row 91)
   const f = recordForm(page);
   await f.getByLabel("Diagnosis").fill("Perio");
   await f.getByLabel("Coding system").selectOption("Local");
@@ -347,6 +372,7 @@ test("STALE AMENDMENT AND WITHDRAWN: an amendment made from a stale screen shows
   await expect(page.getByText(/someone else changed this diagnosis/).first()).toBeVisible();
   await expect(amend.getByLabel("Why is this being amended?")).toHaveValue("Wider than first thought");
   await shot(page, "10-stale-amendment.png");
+  await discardPanel(page);                                                                         // A4: nothing typed is left behind for the next page load
   const kept = await byLabel(page, "bo", "Recession");
   expect([kept.toothKey, kept.regionKey]).toEqual(["26", null]);                                    // the first change stands; the stale one changed nothing
 
@@ -412,8 +438,9 @@ test("ACCESSIBILITY AND TABLET: axe finds no critical or serious issue with chip
   const li = item(page, "Generalized periodontitis");
   await li.getByRole("button", { name: "Amend", exact: true }).click();
   await expect(page.getByRole("form", { name: "Amend this diagnosis" })).toBeVisible();
-  await scanBothThemes(page, "amend-form");
-  await li.getByRole("button", { name: "Amend", exact: true }).click();
+  await scanBothThemes(page, "amend-form");                                                         // A4 F2d: the amend panel; closed with its own Cancel
+  await page.getByRole("form", { name: "Amend this diagnosis" }).getByRole("button", { name: "Cancel" }).click();
+  await expect(page.locator("[aria-modal='true']")).toHaveCount(0);
   await li.getByRole("button", { name: "Mark resolved", exact: true }).first().click();
   await expect(page.getByRole("form", { name: "Mark this diagnosis resolved" })).toBeVisible();
   await scanBothThemes(page, "resolve-form");

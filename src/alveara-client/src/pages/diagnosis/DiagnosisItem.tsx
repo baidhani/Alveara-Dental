@@ -1,5 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { SidePanel } from "../../components/surface/SidePanel";
+import { JustSavedLabel } from "../../components/surface/JustSavedLabel";
+import { justSavedRowId } from "../../components/surface/useJustSaved";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import type { EncounterSummary } from "../../services/clinicalApi";
 import { reactivateDiagnosis, resolveDiagnosis, withdrawDiagnosis } from "../../services/diagnosisApi";
 import type { Diagnosis } from "../../services/diagnosisApi";
@@ -50,27 +54,34 @@ interface Props {
   /** The diagnosis as the server now holds it, after a change. */
   onChanged: (diagnosis: Diagnosis, text: string) => void;
   onConflict: () => void;
+  /** ALV-N027 S3-11 (A4 D-10): this row was just saved; it shows the "Just saved" label. */
+  justSaved?: boolean;
 }
 
 /**
+ * ALV-N027 S3-11 (Amendment A4 R03, F2d, rows 92-93): Correct and Amend open their forms (unchanged) in side panels; the reason steps, Link and History stay inline for now.
+ *
  * One diagnosis. It shows what was recorded, for which encounter, by whom and when, its context as chips (tooth or region, coding, source, linked findings and charts) and the treatment-plan reference as
  * an unresolved note. People who can write can correct it (label, tooth, notes), amend its structure, resolve or reactivate it, link it, or withdraw it; every one of those but linking asks why, and
  * nothing is ever deleted. Anyone who can read can open its history, which lists every step with the whole diagnosis as it stood. A resolved diagnosis stays on the list marked Resolved; a withdrawn one stays
  * visible, marked Withdrawn with its reason, and can no longer be changed.
  */
-export function DiagnosisItem({ diagnosis: d, encounters, numbering, canWrite, onChanged, onConflict }: Props) {
+export function DiagnosisItem({ diagnosis: d, encounters, numbering, canWrite, onChanged, onConflict, justSaved = false }: Props) {
   const [mode, setMode] = useState<Mode>("none");
+  const [saving, setSaving] = useState(false);
+  const close = () => setMode("none");
   const toggle = (next: Mode) => setMode(mode === next ? "none" : next);
   const done = (saved: Diagnosis, text: string) => { setMode("none"); onChanged(saved, text); };
 
   const encounter = encounters.find((e) => e.id === d.encounterId);
   const open = d.status !== "Withdrawn";
   return (
-    <li className={`alv-dx__item${d.status === "Withdrawn" ? " alv-dx__item--withdrawn" : ""}`} aria-label={`Diagnosis: ${d.label}`}>
+    <li className={`alv-dx__item${d.status === "Withdrawn" ? " alv-dx__item--withdrawn" : ""}`} aria-label={`Diagnosis: ${d.label}`} id={justSavedRowId(d.id)}>
       <p className="alv-dx__label">
         <strong>{d.label}</strong>
         {d.status === "Withdrawn" && <span className="alv-dx__badge"> Withdrawn</span>}
         {d.status === "Resolved" && <span className="alv-dx__badge"> Resolved</span>}
+        {justSaved && <JustSavedLabel />}
       </p>
       <DiagnosisChips diagnosis={d} numbering={numbering} />
       {(d.linkedFromPerioCharts?.length ?? 0) > 0 && (
@@ -99,8 +110,12 @@ export function DiagnosisItem({ diagnosis: d, encounters, numbering, canWrite, o
         )}
       </div>
 
-      {mode === "correct" && <DiagnosisForm patientId={d.patientId} numbering={numbering} encounters={encounters} correcting={d} onSaved={done} onConflict={onConflict} onCancel={() => setMode("none")} />}
-      {mode === "amend" && <DiagnosisAmendForm diagnosis={d} numbering={numbering} onSaved={done} onConflict={onConflict} onCancel={() => setMode("none")} />}
+      <SidePanel open={mode === "correct"} title={`Correct ${d.label}`} busy={saving} onClose={close} returnFocusTo="alv-dx-list-title">
+        {mode === "correct" && <DiagnosisForm patientId={d.patientId} numbering={numbering} encounters={encounters} correcting={d} onSaved={done} onConflict={onConflict} onCancel={() => requestCloseActive(close)} onBusyChange={setSaving} />}
+      </SidePanel>
+      <SidePanel open={mode === "amend"} title={`Amend ${d.label}`} busy={saving} onClose={close} returnFocusTo="alv-dx-list-title">
+        {mode === "amend" && <DiagnosisAmendForm diagnosis={d} numbering={numbering} onSaved={done} onConflict={onConflict} onCancel={() => requestCloseActive(close)} onBusyChange={setSaving} />}
+      </SidePanel>
       {mode === "link" && <DiagnosisLinkForm diagnosis={d} onLinked={done} onCancel={() => setMode("none")} />}
       {mode === "withdraw" && (
         <DiagnosisReasonForm title="Withdraw this diagnosis" hint="Withdrawing marks a wrong diagnosis as withdrawn. It stays in the record and its history, treatment plan reference included; nothing is deleted."

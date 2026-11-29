@@ -60,19 +60,29 @@ export function Surface(props: InternalProps) {
   wasOpenRef.current = open;
   const [discardThen, setDiscardThen] = useState<(() => void) | null>(null);
   const [touched, setTouched] = useState(false);
+  // ALV-N027 S3-11 (found in A4 F2d): the first edit is noted in a ref at once and in state only after the event is over. Setting state DURING the body's
+  // "input" event made the surface dirty, its unsaved-changes registration re-rendered every registry user - the form too - before the select's "change"
+  // event, and React put the controlled select back to its old value: the first choice made from a list in a panel was lost. The ref keeps the discard
+  // question exact meanwhile.
+  const touchedNow = useRef(false);
+  const markTouched = useCallback(() => {
+    if (touchedNow.current) return;
+    touchedNow.current = true;
+    setTimeout(() => { if (touchedNow.current) setTouched(true); }, 0);
+  }, []);
   const dirty = reportedDirty ?? touched;
   const discarding = discardThen !== null;
   const isolated = open && (modal || discarding);
   const feedback = useSurfaceFeedback();   // P-4: a page-level save failure is repeated where the user can see and act on it
 
   // Latest values for the handlers registered once per open.
-  const live = useRef({ dirty, busy, onClose, dismissible });
-  live.current = { dirty, busy, onClose, dismissible };
+  const live = useRef({ dirty, busy, onClose, dismissible, tracksInput: reportedDirty === undefined });
+  live.current = { dirty, busy, onClose, dismissible, tracksInput: reportedDirty === undefined };
 
   useUnsavedChangesWarning(open && dirty);
 
   const confirmDiscard = useCallback((then: () => void) => {
-    if (!live.current.dirty) { then(); return; }
+    if (!live.current.dirty && !(live.current.tracksInput && touchedNow.current)) { then(); return; }
     resumeFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setDiscardThen(() => then);
   }, []);
@@ -124,7 +134,7 @@ export function Surface(props: InternalProps) {
     if (back && back.isConnected && root?.contains(back)) back.focus();
     else if (root) initialFocusTarget(root, titleRef.current)?.focus();
   }, [discarding]);
-  useEffect(() => { if (!open) { setDiscardThen(null); setTouched(false); } }, [open]);
+  useEffect(() => { if (!open) { setDiscardThen(null); setTouched(false); touchedNow.current = false; } }, [open]);
 
   // Escape reaches an isolated surface even if focus has slipped outside it (inside it, the surface's own handler answers first).
   useEffect(() => {
@@ -161,7 +171,7 @@ export function Surface(props: InternalProps) {
           {shownDescription && <p id={descId} className="alv-surface__description">{shownDescription}</p>}
         </header>
         <div className="alv-surface__body" hidden={discarding}
-          onInput={reportedDirty === undefined ? () => setTouched(true) : undefined} onChange={reportedDirty === undefined ? () => setTouched(true) : undefined}>{modal && feedback && <div className="alv-surface__feedback">{feedback}</div>}{children}</div>
+          onInput={reportedDirty === undefined ? markTouched : undefined} onChange={reportedDirty === undefined ? markTouched : undefined}>{modal && feedback && <div className="alv-surface__feedback">{feedback}</div>}{children}</div>
         {discarding ? (
           <div className="alv-surface__footer">
             <Button ref={keepRef} type="button" onClick={keepEditing}>Keep editing</Button>

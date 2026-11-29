@@ -116,6 +116,7 @@ test("A finalized encounter receives no new diagnosis, but a completed procedure
   // 1. the diagnosis form offers only the draft encounter and says why
   await page.goto(`/patients/${ids.patient}/diagnoses`);
   await expect(page.getByRole("heading", { name: "Diagnoses", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Record a diagnosis" }).click();                           // ALV-N027 S3-11 (A4 F2d): the form opens in a side panel
   const choice = page.getByRole("form", { name: "Record a diagnosis" }).getByLabel("Encounter");
   const offered = await choice.locator("option").evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value).filter(Boolean));
   expect(offered).toEqual([ids.draft]);

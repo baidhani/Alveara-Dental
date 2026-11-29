@@ -4,6 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createAccount } from "./support/testAccounts";
+import { openShellMenuIfFolded } from "./support/shellMenu";
 
 // STORY-013 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
 // Excluded from the default mocked run (playwright.config.ts) and run with playwright.diagnoses.config.ts against an API the caller started (see docs/testing/REAL_BACKEND_E2E.md).
@@ -50,6 +51,15 @@ async function signIn(page: Page, username: string, password: string) {
 }
 
 async function setTheme(page: Page, theme: "light" | "dark") {
+  // ALV-N027 S3-11 (A4): with a modal side panel open the page behind it is inert and its theme switch cannot be clicked; the switch only sets data-theme on
+  // <html> (what the styles read), so the same attribute is set directly. Every scan ends on light, so the app's own theme state stays in step.
+  if ((await page.locator("[aria-modal='true']").count()) > 0) {
+    await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await page.waitForTimeout(300);
+    return;
+  }
+  await openShellMenuIfFolded(page);                                                               // ALV-N027 slice 2 (F-161): folded behind "Menu" at tablet width
   await page.getByRole("button", { name: /Light|Dark/ }).waitFor();
   if ((await page.locator("html").getAttribute("data-theme")) !== theme) await page.getByRole("button", { name: /Light|Dark/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -79,6 +89,18 @@ const entry = (patient: string, key: string, over: Record<string, unknown> = {})
 const item = (page: Page, label: string) => page.getByRole("listitem", { name: `Diagnosis: ${label}` });
 const statusLine = (page: Page) => page.locator("p.alv-clinical__status");
 const recordForm = (page: Page) => page.getByRole("form", { name: "Record a diagnosis" });
+/** ALV-N027 S3-11 (A4 F2d, row 91): "Record a diagnosis" opens the form in a wide side panel. */
+async function openRecord(page: Page) {
+  await page.getByRole("button", { name: "Record a diagnosis" }).click();
+  await expect(page.getByRole("dialog", { name: "Record a diagnosis" })).toBeVisible();
+}
+/** A4: close the open panel, discarding what was typed (Escape asks first when something was typed). */
+async function discardPanel(page: Page) {
+  await page.keyboard.press("Escape");
+  const ask = page.getByRole("alertdialog", { name: "Discard unsaved changes?" });
+  if (await ask.isVisible().catch(() => false)) await ask.getByRole("button", { name: "Discard changes" }).click();
+  await expect(page.locator("[aria-modal='true']")).toHaveCount(0);
+}
 
 async function startEncounter(page: Page, patient: string) {
   const r = await api(page, "post", `/api/patients/${ids[patient]}/encounters`, {}, { "Idempotency-Key": `diag-${patient}-${stamp}` });
@@ -130,12 +152,13 @@ test("NOTHING INVENTED: with no encounter there is no form and it says why; once
   const page = sessions.Dentist.page;
   await gotoTab(page, "ann");
   await expect(recordForm(page)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Record a diagnosis" })).toHaveCount(0);                // A4 F2d: no opener either
   await expect(page.getByRole("note")).toContainText("This patient has no encounter yet");
   await startEncounter(page, "ann");
   await startEncounter(page, "bo");
   await startEncounter(page, "cy");
   await gotoTab(page, "ann");
-  await expect(recordForm(page)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Record a diagnosis" })).toBeVisible();                 // A4 F2d: the form opens from this button
   await expect(page.getByText("No diagnosis has been recorded for this patient. That means none has been recorded, not that nothing is wrong.")).toBeVisible();
   await expect(page.getByRole("region", { name: "Patient safety", exact: true })).toBeVisible();
   await shot(page, "01-empty.png");
@@ -146,6 +169,7 @@ test("NOTHING INVENTED: with no encounter there is no form and it says why; once
 test("ACCEPTANCE 1: a diagnosis recorded for an encounter is linked to the patient and the encounter, the tooth is stored as its FDI key, and the treatment plan reference is shown as unresolved", async () => {
   const page = sessions.Dentist.page;
   await gotoTab(page, "ann");
+  await openRecord(page);
   const f = recordForm(page);
   await f.getByLabel("Diagnosis").fill("  Caries   on the occlusal surface ");
   await f.getByLabel("Tooth (optional)").selectOption("16");                                      // Universal 3 is FDI 16
@@ -160,6 +184,8 @@ test("ACCEPTANCE 1: a diagnosis recorded for an encounter is linked to the patie
   await expect(li).toContainText("Treatment plan reference (unresolved): plan-2026-07");
   await expect(li).toContainText("it does not mean a treatment plan with this reference exists");
   await expect(li).toContainText(`recorded by ${NAMES.Dentist}`);
+  await expect(page.locator("[aria-modal='true']")).toHaveCount(0);                                      // A4 F2d: the panel closed after the save
+  await expect(li.getByText("Just saved")).toBeVisible();
   await shot(page, "03-recorded.png");
 
   const [d] = await listOf(page, "ann");
@@ -173,6 +199,7 @@ test("ACCEPTANCE 2: incorrect data is refused on screen with every problem liste
   const page = sessions.Dentist.page;
   await gotoTab(page, "ann");
   const before = (await listOf(page, "ann")).length;
+  await openRecord(page);
   const f = recordForm(page);
   await f.getByLabel("Reference", { exact: true }).fill("   ");
   await f.getByRole("button", { name: "Record diagnosis" }).click();
@@ -185,6 +212,7 @@ test("ACCEPTANCE 2: incorrect data is refused on screen with every problem liste
   await alert.getByRole("button", { name: "Diagnosis" }).click();
   await expect(f.getByLabel("Diagnosis")).toBeFocused();
   await f.getByLabel("Reference", { exact: true }).fill("");
+  await discardPanel(page);                                                                         // A4: nothing typed is left behind for the next page load
 
   const sent = await api(page, "post", D("ann"), { idempotencyKey: "bad-1", encounterId: encounters.ann, label: "", toothKey: "19", notes: "bell\u0007", treatmentPlanReference: "   " });
   expect([sent.status, sent.body.error]).toEqual([400, "validation_failed"]);
@@ -279,6 +307,7 @@ test("RETRIES: the same key and entry returns one diagnosis, a different entry u
   const before = (await listOf(page, "cy")).length;
 
   await gotoTab(page, "cy");
+  await openRecord(page);
   const f = recordForm(page);
   await f.getByLabel("Diagnosis").fill("Dropped connection diagnosis");
   let dropOnce = true;
@@ -308,12 +337,13 @@ test("STALE CORRECTION: a diagnosis changed by someone else shows the conflict b
   const d = (await listOf(hygienist, "cy")).find((x: any) => x.label === "Race diagnosis");
   expect((await api(hygienist, "post", `/api/diagnoses/${d.id}/correct`, { rowVersion: d.rowVersion, label: "Race diagnosis, hygienist's", reason: "First to save" })).status).toBe(200);
   await f.getByRole("button", { name: "Save correction" }).click();
-  await expect(dentist.getByText("Someone else changed this while you were editing")).toBeVisible();
+  const panel = dentist.getByRole("dialog", { name: "Correct Race diagnosis" });                    // A4 F2d: the banner is repeated inside the open panel
+  await expect(panel.getByText("Someone else changed this while you were editing")).toBeVisible();
   await expect(f.getByLabel("Diagnosis")).toHaveValue("Race diagnosis, mine");
   await shot(dentist, "08-conflict.png");
   expect((await api(dentist, "get", `/api/diagnoses/${d.id}`)).body.label).toBe("Race diagnosis, hygienist's");               // the first change stands; nothing was merged
-  await dentist.getByRole("button", { name: "Reload current version" }).click();
-  await expect(dentist.getByText("Someone else changed this while you were editing")).toBeHidden();
+  await panel.getByRole("button", { name: "Reload current version" }).click();
+  await expect(dentist.getByText("Someone else changed this while you were editing")).toHaveCount(0);
   await dentist.getByRole("form", { name: "Correct this diagnosis" }).getByRole("button", { name: "Save correction" }).click();
   await expect(statusLine(dentist)).toHaveText("Diagnosis corrected.");
   expect((await api(dentist, "get", `/api/diagnoses/${d.id}`)).body.label).toBe("Race diagnosis, mine");
@@ -343,6 +373,7 @@ test("ROLES: the dentist and hygienist can record; the assistant can only read; 
   const assistant = sessions.Assistant.page;
   await gotoTab(assistant, "bo");
   await expect(assistant.getByRole("form", { name: "Record a diagnosis" })).toHaveCount(0);
+  await expect(assistant.getByRole("button", { name: "Record a diagnosis" })).toHaveCount(0);         // A4 F2d (P-3): no opener for a reader
   await expect(statusLine(assistant)).toHaveText("You can read this but your role cannot change it.");
   await expect(item(assistant, "Recorded by the hygienist")).toBeVisible();
   await expect(item(assistant, "Recorded by the hygienist").getByRole("button", { name: "Correct" })).toHaveCount(0);
@@ -371,21 +402,26 @@ test("ACCESSIBILITY AND TABLET: axe finds no critical or serious issue on the li
   const page = sessions.Dentist.page;
   await gotoTab(page, "ann");
   await scanBothThemes(page, "list");
+  await openRecord(page);
   await recordForm(page).getByRole("button", { name: "Record diagnosis" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "Some entries need correcting" })).toBeVisible();
-  await scanBothThemes(page, "problems-shown");
+  await scanBothThemes(page, "problems-shown");                                                     // A4 F2d: inside the open wide panel
+  await discardPanel(page);
   await gotoTab(page, "cy");
   await item(page, "Dropped connection diagnosis").getByRole("button", { name: "Correct" }).click();
+  await expect(page.getByRole("form", { name: "Correct this diagnosis" })).toBeVisible();
+  await scanBothThemes(page, "correction-panel");                                                   // A4 F2d: the correction is a panel; the page behind is inert
+  await discardPanel(page);
   await item(page, "Dropped connection diagnosis").getByRole("button", { name: "History" }).click();
   await expect(page.getByRole("table", { name: /History of this diagnosis/ })).toBeVisible();
-  await scanBothThemes(page, "correction-and-history");
+  await scanBothThemes(page, "history");
 
   await page.setViewportSize({ width: 768, height: 1024 });
   await gotoTab(page, "ann");
-  await expect(recordForm(page)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Record a diagnosis" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   await shot(page, "09-tablet.png");
   await scanBothThemes(page, "tablet");
   await page.setViewportSize({ width: 1280, height: 720 });
-  evidence.accessibility = { scanned: ["list", "problems-shown", "correction-and-history", "tablet"], tabletNoHorizontalPageScroll: true };
+  evidence.accessibility = { scanned: ["list", "problems-shown", "correction-panel", "history", "tablet"], tabletNoHorizontalPageScroll: true };
 });

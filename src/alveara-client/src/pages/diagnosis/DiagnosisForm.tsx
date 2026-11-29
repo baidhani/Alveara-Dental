@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useUnsavedChangesWarning } from "../../hooks/useUnsavedChangesWarning";
 import { ApiError, isConcurrencyConflict } from "../../services/authApi";
 import { isNetworkFailure, newKey } from "../../services/clinicalApi";
@@ -28,6 +28,8 @@ interface Props {
   /** A stale correction: the parent shows the conflict banner and reloads. */
   onConflict: () => void;
   onCancel?: () => void;
+  /** ALV-N027 S3-11 (A4 F2d): told when a save starts and ends, so the side panel around the form can block closing while it is pending (D-12). */
+  onBusyChange?: (busy: boolean) => void;
 }
 
 /**
@@ -40,7 +42,7 @@ interface Props {
  * The treatment-plan reference is a FORWARD reference: the form says it is a note of a plan to link later, not proof that a plan exists. When correcting, it is kept as it is unless the person chooses to
  * replace or remove it, and both choices ask for the reason that every correction needs.
  */
-export function DiagnosisForm({ patientId, numbering, encounters: all, correcting, onSaved, onConflict, onCancel }: Props) {
+export function DiagnosisForm({ patientId, numbering, encounters: all, correcting, onSaved, onConflict, onCancel, onBusyChange }: Props) {
   // ALV-N022 A2 (OD-06 as amended): a finalized encounter accepts no new diagnosis, so it is not offered here (the server refuses it too). Only this picker filters;
   // the patient's encounter list itself is unchanged, and completion/adoption pickers still offer finalized encounters (ALV-008-C01 D6).
   const encounters = all.filter((e) => e.status !== "Finalized");
@@ -59,6 +61,7 @@ export function DiagnosisForm({ patientId, numbering, encounters: all, correctin
   const [busy, setBusy] = useState(false);
   const attempt = useRef<{ key: string; signature: string } | null>(null);
   const summary = useRef<HTMLDivElement>(null);
+  useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
 
   const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(initial) || JSON.stringify(structure) !== JSON.stringify(EMPTY_STRUCTURE) || reason !== "" || planAction !== "keep", [draft, structure, reason, planAction, initial]);
   useUnsavedChangesWarning(dirty && !correcting);

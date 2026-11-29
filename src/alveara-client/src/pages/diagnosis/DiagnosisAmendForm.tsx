@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ApiError, isConcurrencyConflict } from "../../services/authApi";
 import { isNetworkFailure } from "../../services/clinicalApi";
 import { amendDiagnosis, diagnosisProblemsOf } from "../../services/diagnosisApi";
@@ -18,6 +18,8 @@ interface Props {
   onSaved: (diagnosis: Diagnosis, text: string) => void;
   onConflict: () => void;
   onCancel: () => void;
+  /** ALV-N027 S3-11 (A4 F2d): told when a save starts and ends, so the side panel around the form can block closing while it is pending (D-12). */
+  onBusyChange?: (busy: boolean) => void;
 }
 
 /**
@@ -25,7 +27,7 @@ interface Props {
  * should now stand, with the reason. The earlier values stay in the history with who, when and why, and the diagnosis's label, notes and treatment-plan reference are not touched (the reference stays
  * unresolved). Entries are checked with the server's rules before anything is sent; every problem is listed and linked, and everything typed is kept through a refusal, a stale change or a dropped connection.
  */
-export function DiagnosisAmendForm({ diagnosis: d, numbering, onSaved, onConflict, onCancel }: Props) {
+export function DiagnosisAmendForm({ diagnosis: d, numbering, onSaved, onConflict, onCancel, onBusyChange }: Props) {
   const uid = useId();
   const ids: Record<string, string> = Object.fromEntries(FIELDS.map((f) => [f, `${uid}-${f}`]));
   const [tooth, setTooth] = useState(d.toothKey ?? "");
@@ -37,6 +39,7 @@ export function DiagnosisAmendForm({ diagnosis: d, numbering, onSaved, onConflic
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const summary = useRef<HTMLDivElement>(null);
+  useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
 
   const bad = (field: string) => problems.filter((p) => p.field === field);
   const helpers = { ids, invalid: (f: string) => (bad(f).length > 0 || undefined), describe: (f: string) => (bad(f).length > 0 ? `${ids[f]}-problem` : undefined) };

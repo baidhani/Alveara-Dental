@@ -7,6 +7,8 @@ import { ModalDialog } from "./ModalDialog";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { SurfaceFooter } from "./SurfaceFooter";
 import { SurfaceFeedbackProvider } from "./SurfaceFeedback";
+import { UnsavedChangesProvider } from "../../contexts/UnsavedChangesContext";
+import { useUnsavedChangesWarning } from "../../hooks/useUnsavedChangesWarning";
 import { requestCloseActive, requestOpen, requestReplace, resetSurfacesForTests } from "./useSurface";
 import { closeDirty, expectClosedAndFocusReturned, expectSemanticSurfaces, openSurface } from "../../test/surfaceHarness";
 
@@ -315,5 +317,42 @@ describe("ALV-N027 S3-11 opener, disabled opener and page feedback (found in F2c
     expect(within(screen.getByRole("dialog")).queryByRole("alert")).not.toBeInTheDocument();
     rerender(<BusyPage feedback="Not saved: someone else changed this." />);
     expect(within(screen.getByRole("dialog")).getByRole("alert")).toHaveTextContent("Not saved: someone else changed this.");
+  });
+});
+
+/**
+ * A panel that does not report its own dirty state, holding a form with a controlled select whose choice reveals a second box (like the diagnosis form's Source).
+ * The form uses the app's unsaved-changes registry, as the real forms do: the registry's re-render is what reached the select between its two events.
+ */
+function SourceForm() {
+  const [source, setSource] = useState("");
+  useUnsavedChangesWarning(source !== "");
+  return (
+    <>
+      <label>Source <select value={source} onChange={(e) => setSource(e.target.value)}><option value="">Entered here</option><option value="Mapped">Mapped</option></select></label>
+      {source !== "" && <label>Source note <input /></label>}
+    </>
+  );
+}
+function SelectPage() {
+  const [open, setOpen] = useState(false);
+  return (
+    <UnsavedChangesProvider>
+      <button type="button" onClick={() => setOpen(true)}>Add thing</button>
+      <SidePanel open={open} title="Add thing" onClose={() => setOpen(false)}>{open && <SourceForm />}</SidePanel>
+    </UnsavedChangesProvider>
+  );
+}
+
+describe("ALV-N027 S3-11 Surface: the first edit in a panel that tracks input itself (found in A4 F2d)", () => {
+  it("keeps the first choice made from a list, and Escape straight after it still asks before discarding", async () => {
+    const user = userEvent.setup();
+    render(<SelectPage />);
+    await user.click(screen.getByRole("button", { name: "Add thing" }));
+    await user.selectOptions(screen.getByLabelText("Source"), "Mapped");                 // the first edit: it used to be reset before its change event
+    expect(screen.getByLabelText("Source")).toHaveValue("Mapped");
+    expect(screen.getByLabelText("Source note")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" })).toBeInTheDocument();
   });
 });

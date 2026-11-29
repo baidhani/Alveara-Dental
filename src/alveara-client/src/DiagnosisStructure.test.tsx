@@ -25,6 +25,11 @@ async function openTab() {
   return view;
 }
 const form = () => screen.getByRole("form", { name: "Record a diagnosis" });
+/** A4 F2d: "Record a diagnosis" opens the form in a side panel; wait, as a person would, until the panel has opened and put focus in its first box. */
+async function openRecording(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("button", { name: "Record a diagnosis" }));
+  await waitFor(() => expect(within(form()).getByLabelText("Encounter")).toHaveFocus());
+}
 const status = () => screen.getAllByRole("status").find((el) => el.className.includes("alv-clinical__status"))!;
 const item = (label: string) => screen.getByRole("listitem", { name: `Diagnosis: ${label}` });
 const posts = (suffix: string) => server.callsToClinical("POST", suffix);
@@ -42,6 +47,7 @@ describe("recording with structure", () => {
   it("stays simple with no coding: the structured boxes are optional and send nothing when empty", async () => {
     const user = userEvent.setup();
     await openTab();
+    await openRecording(user);                                                                       // A4 F2d (row 91): the form opens in a wide side panel
     await user.type(within(form()).getByLabelText("Diagnosis"), "Gingivitis");
     await user.click(within(form()).getByRole("button", { name: "Record diagnosis" }));
     await waitFor(() => expect(posts("/diagnoses")).toHaveLength(1));
@@ -53,6 +59,7 @@ describe("recording with structure", () => {
   it("sends the coding, source and region typed, and shows them as chips with the coding never presented as checked", async () => {
     const user = userEvent.setup();
     await openTab();
+    await openRecording(user);                                                                       // A4 F2d (row 91): the form opens in a wide side panel
     const f = within(form());
     await user.type(f.getByLabelText("Diagnosis"), "Generalized periodontitis");
     await user.selectOptions(f.getByLabelText("Oral region (optional)"), "UpperArch");
@@ -69,12 +76,17 @@ describe("recording with structure", () => {
     expect(chips.getByText("ICD-10-CM K05.311")).toBeInTheDocument();
     expect(chips.getByText("Imported: From the old chart")).toBeInTheDocument();
     expect(item("Generalized periodontitis")).not.toHaveTextContent(/validated|verified|checked/i);
-    expect(within(form()).getByLabelText("Code")).toHaveValue("");                                      // the form is ready for the next one
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                        // A4 F2d: closed after the save, the row marked, focus back
+    expect(within(item("Generalized periodontitis")).getByText("Just saved")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Record a diagnosis" })).toHaveFocus());
+    await openRecording(user);
+    expect(within(form()).getByLabelText("Code")).toHaveValue("");                                    // the form starts empty again
   });
 
   it("is about a tooth or a region: choosing one clears the other", async () => {
     const user = userEvent.setup();
     await openTab();
+    await openRecording(user);                                                                       // A4 F2d (row 91): the form opens in a wide side panel
     const f = within(form());
     await user.selectOptions(f.getByLabelText("Tooth (optional)"), "16");
     await user.selectOptions(f.getByLabelText("Oral region (optional)"), "LowerArch");
@@ -86,6 +98,7 @@ describe("recording with structure", () => {
   it("hides the source note until a source is chosen and clears it when the source is cleared", async () => {
     const user = userEvent.setup();
     await openTab();
+    await openRecording(user);                                                                       // A4 F2d (row 91): the form opens in a wide side panel
     const f = within(form());
     expect(f.queryByLabelText("Source note (optional)")).not.toBeInTheDocument();
     await user.selectOptions(f.getByLabelText("Where it came from"), "Mapped");
@@ -102,6 +115,7 @@ describe("incorrect structure", () => {
   it("sends nothing while the coding is half given or wrong, lists every problem linked to its box, and keeps what was typed", async () => {
     const user = userEvent.setup();
     await openTab();
+    await openRecording(user);                                                                       // A4 F2d (row 91): the form opens in a wide side panel
     const f = within(form());
     await user.type(f.getByLabelText("Diagnosis"), "Perio");
     await user.selectOptions(f.getByLabelText("Coding system"), "Local");
@@ -123,6 +137,7 @@ describe("incorrect structure", () => {
   it("shows the server's refusal the same way when it disagrees, with everything typed kept", async () => {
     const user = userEvent.setup();
     await openTab();
+    await openRecording(user);                                                                       // A4 F2d (row 91): the form opens in a wide side panel
     server.failClinical(`POST /api/patients/${A}/diagnoses`, json(400, { error: "validation_failed", message: "The diagnosis has entries that need correcting. Nothing was saved.", problems: [{ field: "code", code: "invalid_characters", message: "The server says no." }] }));
     const f = within(form());
     await user.type(f.getByLabelText("Diagnosis"), "Perio");
