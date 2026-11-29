@@ -8,6 +8,8 @@ import { listStaff } from "../../services/configApi";
 import { listUsers } from "../../services/authApi";
 import type { StaffRecord } from "../../services/configApi";
 import { AddPracticeOwnerPanel } from "./AddPracticeOwnerPanel";
+import { SidePanel } from "../../components/surface/SidePanel";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import "./PracticeOwnerNotice.css";
 
 /** The Deployment Administrator's notice while no Practice Owner exists (brief section 9; wording approved by the owner 2026-11-24). */
@@ -99,7 +101,9 @@ function DesignateOwner({ onDone }: { onDone: () => Promise<void> }) {
   return (
     <section className="alv-dashboard-notice" role="region" aria-label="Practice Owner">
       <p>This practice has no Practice Owner yet. Designate the staff member who owns the practice; only one person can be the Practice Owner, and the guided practice setup is reserved for them.</p>
-      {!open && <Button variant="primary" onClick={() => setOpen(true)}>Designate the Practice Owner</Button>}
+      {/* ALV-N027 S3-11 (Amendment A4 R03, F4, row 9): the designation form (unchanged) opens in a side panel */}
+      <Button variant="primary" onClick={() => { setError(null); setOpen(true); }}>Designate the Practice Owner</Button>
+      <SidePanel open={open} title="Designate the Practice Owner" busy={busy} onClose={() => setOpen(false)}>
       {open && (
         <div role="group" aria-label="Designate the Practice Owner">
           {loadError && <p role="alert">The staff list could not be loaded.</p>}
@@ -127,10 +131,11 @@ function DesignateOwner({ onDone }: { onDone: () => Promise<void> }) {
             </>
           )}
           {error && <p role="alert">{error}</p>}
-          <Button onClick={() => setOpen(false)} disabled={busy}>Cancel</Button>
+          <Button onClick={() => requestCloseActive(() => setOpen(false))} disabled={busy}>Cancel</Button>
           {staff && staff.length > 0 && <Button variant="primary" onClick={() => void designate()} disabled={busy || !chosen || !confirmed}>Designate</Button>}
         </div>
       )}
+      </SidePanel>
     </section>
   );
 }

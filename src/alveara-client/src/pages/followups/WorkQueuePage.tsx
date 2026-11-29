@@ -9,6 +9,8 @@ import { claimFollowUp, getWorkQueue, isStaleQueueChange, KINDS, kindLabel, PRIO
 import type { QueueFilter, QueuePage } from "../../services/workQueueApi";
 import { FollowUpActionForm } from "./FollowUpActionForm";
 import { QueueRowEditor } from "./QueueRowEditor";
+import { SidePanel } from "../../components/surface/SidePanel";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import { formatWhen } from "./followUpFormat";
 import "./followups.css";
 
@@ -109,7 +111,9 @@ export function WorkQueuePage() {
           <option value="">Anyone</option><option value="none">Unassigned</option>{assignees.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
       </div>
 
-      {editor?.kind === "owner" && <QueueRowEditor task={editor.task} assignees={assignees} onSaved={done} onCancel={() => setEditor(null)} onStale={reload} />}
+      <SidePanel open={editor?.kind === "owner"} title={editor?.kind === "owner" ? `Owner and priority: ${editor.task.title}` : "Owner and priority"} onClose={() => setEditor(null)}>
+        {editor?.kind === "owner" && <QueueRowEditor task={editor.task} assignees={assignees} onSaved={done} onCancel={() => requestCloseActive(() => setEditor(null))} onStale={reload} />}
+      </SidePanel>
       {editor?.kind === "complete" && (
         <FollowUpActionForm mode="complete" task={editor.task} onCancel={() => setEditor(null)} onStale={reload}
           onSubmit={async (note) => { const r = await completeFollowUp(editor.task.id, note, editor.task.rowVersion); done(`Completed: ${r.task.title}.`); }} />

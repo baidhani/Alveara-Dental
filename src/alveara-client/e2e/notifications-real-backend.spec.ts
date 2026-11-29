@@ -66,6 +66,14 @@ async function signIn(page: Page, username: string, password: string) {
 }
 
 async function setTheme(page: Page, theme: "light" | "dark") {
+  // ALV-N027 S3-11 (A4): with a modal side panel open the page behind it is inert and its theme switch cannot be clicked; the switch only sets data-theme on
+  // <html> (what the styles read), so the same attribute is set directly. Every scan ends on light, so the app's own theme state stays in step.
+  if ((await page.locator("[aria-modal='true']").count()) > 0) {
+    await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await page.waitForTimeout(300);
+    return;
+  }
   await page.getByRole("button", { name: /Light|Dark/ }).waitFor();
   if ((await page.locator("html").getAttribute("data-theme")) !== theme) await page.getByRole("button", { name: /Light|Dark/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -292,6 +300,8 @@ test("ACCESSIBILITY: the bell, notifications, messages, thread, compose and admi
   await expect(desk.getByRole("heading", { name: "Messages", exact: true })).toBeVisible();
   await desk.getByRole("button", { name: "New message" }).click();
   await scanBothThemes(desk, "messages-compose");
+  await desk.keyboard.press("Escape");                                                             // ALV-N027 F4 (row 41): close the empty New message panel before using the list
+  await expect(desk.getByRole("dialog", { name: "New message" })).toHaveCount(0);
   await desk.getByRole("link", { name: "About a patient" }).click();
   await expect(desk.getByRole("button", { name: "Reply" })).toBeVisible();
   await scanBothThemes(desk, "message-thread");

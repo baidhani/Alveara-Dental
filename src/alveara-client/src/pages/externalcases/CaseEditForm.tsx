@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import type { FormEvent } from "react";
 import { Button } from "../../components/Button";
 import { caseErrorMessage, isStaleCaseChange, updateLabCase, updateReferral } from "../../services/externalCasesApi";
@@ -20,8 +20,6 @@ export function CaseEditForm({ c, onSaved, onCancel, onStale }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [stale, setStale] = useState(false);
   const [busy, setBusy] = useState(false);
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { heading.current?.focus(); }, []);
   const text = (s: string) => (s.trim() === "" ? null : s.trim());
 
   async function submit(e: FormEvent) {
@@ -43,8 +41,8 @@ export function CaseEditForm({ c, onSaved, onCancel, onStale }: Props) {
   }
 
   return (
-    <form className="alv-fu-form" onSubmit={submit} aria-labelledby="alv-ec-edit-title" noValidate>
-      <h2 id="alv-ec-edit-title" tabIndex={-1} ref={heading}>Edit: {c.summary}</h2>
+    // ALV-N027 S3-11 (A4 F4, row 37): shown in a side panel whose title is the old heading; the panel brings it into view and focuses it (D-4)
+    <form className="alv-fu-form" onSubmit={submit} aria-label={`Edit: ${c.summary}`} noValidate>
       {error && <p role="alert" className="alv-fu-error">{error}</p>}
       {stale && <Button type="button" onClick={onStale}>Reload the case</Button>}
       <CaseFields idPrefix="alv-ec-edit" kind={c.kind} values={values} errors={errors} onChange={setValues} />

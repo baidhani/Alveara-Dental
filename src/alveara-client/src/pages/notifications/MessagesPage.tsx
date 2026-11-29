@@ -8,6 +8,8 @@ import { ApiError } from "../../services/authApi";
 import { getMessage, getThread, listMessages, messagePatientLink } from "../../services/notificationsApi";
 import type { MessageListItem, MessageView, Paged } from "../../services/notificationsApi";
 import { ComposeMessage } from "./ComposeMessage";
+import { SidePanel } from "../../components/surface/SidePanel";
+import { useUnsavedChangesRegistry } from "../../contexts/unsavedChangesStore";
 import "./Notifications.css";
 import { showInstant } from "../../time/practiceTime";
 
@@ -20,6 +22,16 @@ export function MessagesPage() {
   const [composing, setComposing] = useState(false);
   const [state, setState] = useState<{ kind: "loading" } | { kind: "error" } | { kind: "loaded"; data: Paged<MessageListItem> }>({ kind: "loading" });
   const navigate = useNavigate();
+  // ALV-N027 S3-11 (A4 F4, row 41): after sending, the sent message opens only once the panel has closed and no longer counts as unsaved; navigating in the same
+  // step would be stopped by the leave-page question (the old inline form was never registered as unsaved)
+  const unsaved = useUnsavedChangesRegistry();
+  const anyDirty = unsaved?.anyDirty ?? false;
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  useEffect(() => {
+    if (sentTo === null || composing || anyDirty) return;
+    const timer = window.setTimeout(() => { setSentTo(null); navigate(sentTo); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [sentTo, composing, anyDirty, navigate]);
   const latest = useRef(0);                                                              // an answer to an earlier request (another box) must never replace the current one
 
   const load = useCallback(async () => {
@@ -35,9 +47,12 @@ export function MessagesPage() {
       <PageHeader
         title="Messages"
         description="Internal messages for practice operations. Plain text only: do not put clinical details in a message."
-        actions={hasPermission("SendMessages") ? <Button variant="primary" onClick={() => setComposing(!composing)}>{composing ? "Cancel" : "New message"}</Button> : undefined}
+        actions={hasPermission("SendMessages") ? <Button variant="primary" onClick={() => setComposing(true)}>New message</Button> : undefined}
       />
-      {composing && <ComposeMessage onSent={(m) => { setComposing(false); navigate(`/messages/${m.id}`); }} />}
+      {/* ALV-N027 S3-11 (A4 F4, row 41): a new message is written in a side panel (the form unchanged; a reply stays inline, row 42) */}
+      <SidePanel open={composing} title="New message" onClose={() => setComposing(false)}>
+        {composing && <ComposeMessage onSent={(m) => { setComposing(false); setSentTo(`/messages/${m.id}`); }} />}
+      </SidePanel>
       <div role="tablist" aria-label="Message box" className="alv-tabs">
         {(["inbox", "sent"] as const).map((b) => (
           <button key={b} role="tab" type="button" className="alv-tab" aria-selected={box === b} onClick={() => setBox(b)}>{b === "inbox" ? "Inbox" : "Sent"}</button>

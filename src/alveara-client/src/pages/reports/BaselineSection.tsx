@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Button } from "../../components/Button";
+import { SidePanel } from "../../components/surface/SidePanel";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import { EmptyState, ErrorState, LoadingState } from "../../components/StatePatterns";
 import { useAuth } from "../../contexts/AuthContext";
 import { reportErrorMessage, setBaseline } from "../../services/reportsApi";
@@ -30,6 +32,9 @@ export function BaselineSection({ baselines, onRetry, onSaved }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
+  // ALV-N027 S3-11 (Amendment A4 R03, F4, row 44): "Set a baseline" opens the form (unchanged) in a side panel; after a save it closes and the confirmation is on the page
+  const [open, setOpen] = useState(false);
+  const close = () => { setOpen(false); setName(""); setFrom(""); setTo(""); setKey(newKey()); setError(null); };
 
   const trimmed = name.trim();
   const problem = trimmed.length === 0 ? "Give the baseline a name." : trimmed.length > 100 ? "The name is too long. Use at most 100 characters."
@@ -45,7 +50,7 @@ export function BaselineSection({ baselines, onRetry, onSaved }: Props) {
     try {
       const made = await setBaseline({ name: trimmed, from, to }, key);
       setSaved(`Baseline "${made.name}" saved for ${made.from} to ${made.to}.`);
-      setName(""); setFrom(""); setTo(""); setKey(newKey());
+      close();
       onSaved();
     } catch (e) {
       setError(reportErrorMessage(e));
@@ -70,9 +75,11 @@ export function BaselineSection({ baselines, onRetry, onSaved }: Props) {
           </table>
         ))}
 
-      {hasPermission("ManageMeasurementBaselines") && (
+      {saved && <p role="status" className="alv-rep__hint">{saved}</p>}
+      {hasPermission("ManageMeasurementBaselines") && <div className="alv-rep__apply"><Button type="button" onClick={() => { setSaved(null); setOpen(true); }}>Set a baseline</Button></div>}
+      <SidePanel open={open && hasPermission("ManageMeasurementBaselines")} title="Set a baseline" busy={busy} onClose={close}>
+      {open && (
         <form className="alv-rep__filters" aria-label="Set a baseline" onSubmit={(e) => { e.preventDefault(); void save(); }}>
-          <h3>Set a baseline</h3>
           <label>Name<input type="text" value={name} maxLength={120} onChange={change(setName)} /></label>
           <div className="alv-rep__dates">
             <label>First day<input type="date" value={from} onChange={change(setFrom)} /></label>
@@ -80,10 +87,13 @@ export function BaselineSection({ baselines, onRetry, onSaved }: Props) {
           </div>
           {(name !== "" || from !== "" || to !== "") && problem && <p role="alert" className="alv-rep__problem">{problem}</p>}
           {error && <p role="alert" className="alv-rep__problem">{error}</p>}
-          {saved && <p role="status" className="alv-rep__hint">{saved}</p>}
-          <div className="alv-rep__apply"><Button type="submit" variant="primary" disabled={busy || !!problem}>{busy ? "Saving…" : "Save the baseline"}</Button></div>
+          <div className="alv-rep__apply">
+            <Button type="submit" variant="primary" disabled={busy || !!problem}>{busy ? "Saving…" : "Save the baseline"}</Button>
+            <Button type="button" onClick={() => requestCloseActive(close)} disabled={busy}>Cancel</Button>
+          </div>
         </form>
       )}
+      </SidePanel>
     </section>
   );
 }

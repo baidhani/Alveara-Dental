@@ -152,6 +152,7 @@ describe("the comparison", () => {
 
 describe("setting a baseline", () => {
   const fill = async (user: ReturnType<typeof userEvent.setup>, name = "Spring 2025", from = "2025-03-01", to = "2025-03-31") => {
+    await user.click(await screen.findByRole("button", { name: "Set a baseline" }));              // ALV-N027 F4 (row 44): the form opens in a side panel
     const form = await screen.findByRole("form", { name: "Set a baseline" });
     await user.type(within(form).getByLabelText("Name"), name);
     await user.type(within(form).getByLabelText("First day"), from);
@@ -170,7 +171,7 @@ describe("setting a baseline", () => {
     expect(post.body).toEqual({ name: "Spring 2025", from: "2025-03-01", to: "2025-03-31" });
     expect(post.headers.get("Idempotency-Key")).toMatch(/^[0-9a-f-]{36}$/);
     expect(post.headers.get("X-CSRF-Token")).toBe("t");
-    expect(within(form).getByLabelText("Name")).toHaveValue("");
+    expect(screen.queryByRole("dialog", { name: "Set a baseline" })).not.toBeInTheDocument();     // ALV-N027 F4: the panel closes after the save (its form starts empty next time)
     expect(await screen.findByRole("table", { name: "Baselines, newest first" })).toBeInTheDocument();
     await waitFor(() => expect(server.reports("/api/reports/measurement/baselines").length).toBeGreaterThanOrEqual(2));
   });
@@ -190,10 +191,8 @@ describe("setting a baseline", () => {
     const [first, second] = server.posts("/api/reports/measurement/baselines");
     expect(second.headers.get("Idempotency-Key")).toBe(first.headers.get("Idempotency-Key"));
 
-    await user.type(within(form).getByLabelText("Name"), "Another");
-    await user.type(within(form).getByLabelText("First day"), "2025-02-01");
-    await user.type(within(form).getByLabelText("Last day"), "2025-02-28");
-    await user.click(within(form).getByRole("button", { name: "Save the baseline" }));
+    const again = await fill(user, "Another", "2025-02-01", "2025-02-28");                      // ALV-N027 F4: the panel closed after the save, so it is opened again
+    await user.click(within(again).getByRole("button", { name: "Save the baseline" }));
     await waitFor(() => expect(server.posts("/api/reports/measurement/baselines")).toHaveLength(3));
     expect(server.posts("/api/reports/measurement/baselines")[2].headers.get("Idempotency-Key")).not.toBe(first.headers.get("Idempotency-Key"));
   });
@@ -226,9 +225,10 @@ describe("setting a baseline", () => {
 describe("accessibility of the measurement panel", () => {
   it("has no detectable violations with baselines, the form and a comparison on the page", async () => {
     server.baselines = [baselineRecord(1)];
-    const { container } = renderPanel();
+    renderPanel();
     await screen.findByRole("table", { name: "Each metric in this period against the baseline" });
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Set a baseline" }));   // ALV-N027 F4: the form is in a side panel, scanned with the page
     await screen.findByRole("form", { name: "Set a baseline" });
-    expect(await axe(container)).toHaveNoViolations();
+    expect(await axe(document.body)).toHaveNoViolations();
   });
 });

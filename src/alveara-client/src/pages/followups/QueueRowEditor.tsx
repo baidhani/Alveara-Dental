@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import type { FormEvent } from "react";
 import { Button } from "../../components/Button";
 import type { Assignee, FollowUp, FollowUpPriority } from "../../services/followUpsApi";
@@ -24,8 +24,6 @@ export function QueueRowEditor({ task, assignees, onSaved, onCancel, onStale }: 
   const [error, setError] = useState<string | null>(null);
   const [stale, setStale] = useState(false);
   const [busy, setBusy] = useState(false);
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { heading.current?.focus(); }, []);
 
   const ownerChanged = owner !== (task.assigneeUserId ?? "");
   const priorityChanged = priority !== task.priority;
@@ -47,8 +45,8 @@ export function QueueRowEditor({ task, assignees, onSaved, onCancel, onStale }: 
   }
 
   return (
-    <form className="alv-fu-form" onSubmit={submit} aria-labelledby={`qre-title-${task.id}`} noValidate>
-      <h2 id={`qre-title-${task.id}`} tabIndex={-1} ref={heading}>Owner and priority: {task.title}</h2>
+    // ALV-N027 S3-11 (A4 F4, row 32): shown in a side panel whose title is the old heading; the panel brings it into view and focuses it (D-4)
+    <form className="alv-fu-form" onSubmit={submit} aria-label={`Owner and priority: ${task.title}`} noValidate>
       {error && <p role="alert" className="alv-fu-error">{error}</p>}
       {stale && <Button type="button" onClick={onStale}>Reload the queue</Button>}
       <div className="alv-form-field">

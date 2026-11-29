@@ -255,6 +255,7 @@ test("MEASUREMENT: the metrics equal the SQL count, a baseline is set once, and 
   await shot(page, "08-measurement-no-baseline.png");
 
   await expect(page.getByRole("main")).toHaveCount(1);                       // one main landmark on the page (the hub used to nest a second one inside the shell's)
+  await page.getByRole("button", { name: "Set a baseline" }).click();                          // ALV-N027 S3-11 (A4 F4, row 44): the form opens in a side panel
   const form = page.getByRole("form", { name: "Set a baseline" });
   await form.getByLabel("Name").fill("Walkthrough baseline");
   await form.getByLabel("First day").fill("2030-01-01");
@@ -268,6 +269,7 @@ test("MEASUREMENT: the metrics equal the SQL count, a baseline is set once, and 
   await form.getByRole("button", { name: "Save the baseline" }).click();
   await expect(page.getByText('Baseline "Walkthrough baseline" saved for 2020-01-01 to 2020-01-31.')).toBeVisible();
   expect(sql("SELECT COUNT(*) FROM ReportBaselines")).toBe("1");
+  await expect(page.getByRole("dialog", { name: "Set a baseline" })).toHaveCount(0);           // the panel closed after the save
   expect(sql("SELECT COUNT(*) FROM ReportBaselineMetrics")).toBe("7");
   expect(sql("SELECT COUNT(*) FROM AuditLogEntries WHERE EventType = 'ReportBaselineSet'")).toBe("1");
 

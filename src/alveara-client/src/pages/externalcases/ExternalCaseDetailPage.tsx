@@ -7,6 +7,8 @@ import { getCase, getCaseHistory, kindOfRoute } from "../../services/externalCas
 import type { CaseEvent, CaseStatus, ExternalCase } from "../../services/externalCasesApi";
 import { CaseDocumentsSection } from "./CaseDocumentsSection";
 import { CaseEditForm } from "./CaseEditForm";
+import { SidePanel } from "../../components/surface/SidePanel";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import { CaseStatusForm } from "./CaseStatusForm";
 import { describeEvent, formatDay, kindLabel, moveLabel, statusLabel } from "./externalCaseFormat";
 import "../followups/followups.css";
@@ -74,7 +76,9 @@ export function ExternalCaseDetailPage() {
         </div>
       )}
       {editor?.kind === "move" && <CaseStatusForm c={c} to={editor.to} onCancel={() => setEditor(null)} onStale={reload} onDone={(u) => done(u, `Moved to ${statusLabel(u.status)}.`)} />}
-      {editor?.kind === "edit" && <CaseEditForm c={c} onCancel={() => setEditor(null)} onStale={reload} onSaved={(u) => done(u, "Saved the changes.")} />}
+      <SidePanel open={editor?.kind === "edit"} title={`Edit: ${c.summary}`} onClose={() => setEditor(null)}>
+        {editor?.kind === "edit" && <CaseEditForm c={c} onCancel={() => requestCloseActive(() => setEditor(null))} onStale={reload} onSaved={(u) => done(u, "Saved the changes.")} />}
+      </SidePanel>
       {!canManage && !finished && <p className="alv-clinical__meta">Your role can read this case but cannot change it.</p>}
 
       {canSeeDocuments
