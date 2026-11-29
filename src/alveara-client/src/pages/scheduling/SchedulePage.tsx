@@ -15,7 +15,7 @@ import { getPatient } from "../../services/patientsApi";
 import { dateOf, listAppointments, timeOf } from "../../services/schedulingApi";
 import type { Appointment } from "../../services/schedulingApi";
 import { NewAppointmentPanel } from "../calendar/NewAppointmentPanel";
-import type { BookingStart } from "../calendar/NewAppointmentPanel";
+import type { BookedWith, BookingStart } from "../calendar/NewAppointmentPanel";
 import { flowWord, statusWord } from "../calendar/calendarLayout";
 import "./SchedulePage.css";
 import { sessionToday, addDaysToDate } from "../../time/practiceTime";
@@ -29,7 +29,7 @@ const tomorrow = () => {
 };
 
 /** The non-patient choices the page keeps between bookings (owner decision 2026-11-29: the fast-repeat front-desk workflow). */
-type Kept = Pick<BookingStart, "providerId" | "operatoryId" | "appointmentTypeId" | "date" | "time">;
+type Kept = Pick<BookingStart, "providerId" | "operatoryId" | "appointmentTypeId" | "date" | "time" | "duration" | "durationTyped">;
 
 /**
  * STORY-004: schedule an appointment without conflicts, and see that day's schedule. The server decides every conflict; the booking explains the answer in plain
@@ -108,11 +108,12 @@ export function SchedulePage() {
     setBooking(true);
   }
 
-  function booked(a: Appointment) {
+  function booked(a: Appointment, shown: BookedWith) {
     setBooking(false);
     setConfirmed(a);
     // keep every non-patient choice for the next booking; the patient is cleared for safety (the address's patient too)
-    setKept({ providerId: a.providerId, operatoryId: a.operatoryId, appointmentTypeId: a.appointmentTypeId, date: dateOf(a.startLocal), time: timeOf(a.startLocal) });
+    // F3-EX-2 (owner 2026-11-29): the five choices and the duration the form displayed (typed or not) are kept; patient, linked procedures and note start empty
+    setKept({ providerId: a.providerId, operatoryId: a.operatoryId, appointmentTypeId: a.appointmentTypeId, date: dateOf(a.startLocal), time: timeOf(a.startLocal), duration: shown.duration, durationTyped: shown.durationTyped });
     if (preset) { const next = new URLSearchParams(params); next.delete("patient"); setParams(next, { replace: true }); }
     setPresetPatient(null);
     setDay(dateOf(a.startLocal));

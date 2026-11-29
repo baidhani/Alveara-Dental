@@ -44,6 +44,11 @@ interface ConfigEntityPanelProps<T extends ConfigRecord> {
   columns: ConfigColumn<T>[];
   load: (includeInactive: boolean) => Promise<T[]>;
   create: (values: FormValues) => Promise<unknown>;
+  /**
+   * ALV-N027 S3-11 (Amendment A4 R03, D-5; row 52): a step the same side panel turns into after a successful create (for example the one-time temporary password).
+   * Return null to close the panel as usual. `done` closes the panel.
+   */
+  afterCreate?: (created: unknown, values: FormValues) => { title: string; render: (done: () => void) => ReactNode } | null;
   update: (row: T, values: FormValues) => Promise<unknown>;
   setActive: (row: T, active: boolean) => Promise<unknown>;
   toValues: (row: T) => FormValues;
@@ -81,6 +86,7 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
   const [search, setSearch] = useState("");
 
   const [formOpen, setFormOpen] = useState(false);
+  const [afterStep, setAfterStep] = useState<{ title: string; render: (done: () => void) => ReactNode } | null>(null);
   const [editing, setEditing] = useState<T | null>(null);
   const [initialValues, setInitialValues] = useState<FormValues>({});
   const [values, setValues] = useState<FormValues>({});
@@ -142,6 +148,7 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
   /** Closes the form; the side panel has already asked about unsaved changes (D-3). */
   function closeForm() {
     formSession.current += 1;
+    setAfterStep(null);
     setFormOpen(false);
     setEditing(null);
     setConflict(null);
@@ -160,8 +167,9 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
     setFormError(null);
     try {
       if (!editing) fresh.arm();
+      let created: unknown = null;
       if (editing) await update(editing, values);
-      else await create(values);
+      else created = await create(values);
       if (session !== formSession.current) {
         await refresh(); // the write committed, so the list is stale - but the form it came from is gone: no UI feedback
         return;
@@ -169,7 +177,9 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
       notify("success", editing ? `Saved changes to the ${noun}.` : `Added the ${noun}.`);
       if (editing) justSaved.mark(editing.id);   // a new record is marked when it appears in the refreshed list
       formSession.current += 1;
-      setFormOpen(false);
+      const next = !editing && props.afterCreate ? props.afterCreate(created, values) : null;
+      if (next) setAfterStep(next);   // D-5: the same panel moves on to the next step instead of closing
+      else setFormOpen(false);
       setEditing(null);
       setInitialValues({});
       setValues({});
@@ -347,8 +357,9 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
         </>
       )}
 
-      <SidePanel open={formOpen} title={title} dirty={dirty} busy={saving} onClose={closeForm}>
-      {formOpen && (
+      <SidePanel open={formOpen} title={afterStep ? afterStep.title : title} dirty={afterStep ? false : dirty} busy={saving} onClose={closeForm}>
+      {formOpen && afterStep && afterStep.render(closeForm)}
+      {formOpen && !afterStep && (
         <form ref={formRef} className="alv-config-panel__form" onSubmit={handleSubmit} noValidate aria-label={title}>
           {conflict && <ConcurrencyConflictBanner problem={conflict} onReload={reloadAfterConflict} />}
           {conflict && reloadError && (

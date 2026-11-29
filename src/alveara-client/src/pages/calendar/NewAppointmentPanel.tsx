@@ -22,12 +22,17 @@ export interface Rebook { patientId: string; patientName: string; appointmentTyp
  */
 export interface BookingStart {
   providerId?: string; operatoryId?: string; appointmentTypeId?: string; date: string; time: string; rebook?: Rebook; patient?: PatientSummary | null;
+  /** ALV-N027 F3-EX-2 (owner 2026-11-29): the duration the previous booking's form displayed, and whether it was typed by hand (OD-21 then keeps it on a type change). */
+  duration?: string; durationTyped?: boolean;
 }
+
+/** What the form displayed when it booked (F3-EX-2: the Schedule page keeps it for the next booking). */
+export interface BookedWith { duration: string; durationTyped: boolean }
 
 interface Props {
   snapshot: SchedulingSnapshot;
   initial: BookingStart;
-  onBooked: (appointment: Appointment) => void;
+  onBooked: (appointment: Appointment, shown: BookedWith) => void;
 }
 
 /**
@@ -42,9 +47,9 @@ export function NewAppointmentPanel({ snapshot, initial, onBooked }: Props) {
   const [typeId, setTypeId] = useState(initial.rebook?.appointmentTypeId ?? initial.appointmentTypeId ?? "");
   const rebookLength = snapshot.appointmentTypes.find((t) => t.id === initial.rebook?.appointmentTypeId)?.defaultDurationMinutes;
   const [place, setPlace] = useState<Placement>({ providerId: initial.providerId ?? "", operatoryId: initial.rebook?.operatoryId ?? initial.operatoryId ?? "", date: initial.date, time: initial.time,
-    duration: rebookLength === undefined ? "" : String(rebookLength) });
+    duration: rebookLength === undefined ? initial.duration ?? "" : String(rebookLength) });
   // ALV-N021 A2 (OD-21): whether the person typed the duration themselves (then a type change never replaces it)
-  const durationTyped = useRef(false);
+  const durationTyped = useRef(rebookLength === undefined && (initial.durationTyped ?? false));
   const chooseType = (id: string) => {
     setTypeId(id);
     setPlace((p) => ({ ...p, duration: durationAfterTypeChange(p.duration, durationTyped.current, snapshot.appointmentTypes.find((t) => t.id === id)?.defaultDurationMinutes) }));
@@ -83,7 +88,7 @@ export function NewAppointmentPanel({ snapshot, initial, onBooked }: Props) {
     setLines([]);
     setUnconfirmed(false);
     try {
-      onBooked(await scheduleAppointment(input, attempt.current.key));
+      onBooked(await scheduleAppointment(input, attempt.current.key), { duration: place.duration, durationTyped: durationTyped.current });
     } catch (err) {
       if (err instanceof ApiError) {
         setLines(await explainRefusal(err, {

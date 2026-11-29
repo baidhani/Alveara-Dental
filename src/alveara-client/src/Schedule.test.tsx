@@ -163,6 +163,24 @@ describe("after a confirmation", () => {
     expect(screen.getByLabelText("Start time *")).toHaveValue("11:30");
   });
 
+  // F3-EX-2 (owner 2026-11-29): the duration the form displayed is kept too, a typed one included (and it stays protected from a type change, OD-21);
+  // the patient, the linked treatment-plan procedures and the note start empty
+  it("keeps the duration that was shown, a typed one included, and starts the next booking without the note", async () => {
+    open();
+    await pickPatient("Ann Lee");
+    await fill({ duration: "45" });
+    await userEvent.type(screen.getByLabelText("Note (optional)"), "Bring the x-rays");
+    await book();
+    await screen.findByText("Appointment booked.");
+
+    await openBooking();
+    expect(screen.getByLabelText(/Duration in minutes/)).toHaveValue(45);
+    expect(screen.getByLabelText("Note (optional)")).toHaveValue("");
+    expect(screen.getByLabelText(/Patient/, { selector: "input" })).toHaveValue("");
+    await userEvent.selectOptions(screen.getByLabelText("Appointment type *"), screen.getByRole("option", { name: /Quick check/ }));
+    expect(screen.getByLabelText(/Duration in minutes/)).toHaveValue(45);                               // still the typed length after a type change (OD-21)
+  });
+
   it("a patient named in the address is chosen when the booking opens, as a plain choice (not a rebooking), and is cleared after the booking", async () => {
     open(`/schedule?patient=${ANN}`);
     expect(await screen.findByRole("dialog", { name: "Book an appointment" })).toBeInTheDocument();       // arriving to book for a patient opens the booking

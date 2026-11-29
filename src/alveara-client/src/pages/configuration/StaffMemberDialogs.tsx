@@ -4,7 +4,6 @@ import { SidePanel } from "../../components/surface/SidePanel";
 import { requestCloseActive } from "../../components/surface/useSurface";
 import { ApiError } from "../../services/authApi";
 import { createLegacyLogin, WORKING_ROLES } from "../../services/accountsApi";
-import type { StaffMemberCreated } from "../../services/accountsApi";
 import type { StaffRecord } from "../../services/configApi";
 import { showInstant } from "../../time/practiceTime";
 
@@ -72,14 +71,18 @@ const LEGACY_ERRORS: Record<string, string> = {
  * ALV-N030 (R01 CR-1): legacy remediation only. A staff record created before logins were required (active, no login) can be given a NEW login here,
  * with a temporary password, under the same rules as "Add staff member". It never links an existing account.
  */
-export function LegacyLoginAction({ row, onIssued }: { row: StaffRecord; onIssued: (issued: IssuedLogin, created: StaffMemberCreated) => Promise<void> }) {
+export function LegacyLoginAction({ row, onDone }: { row: StaffRecord; onDone: () => void }) {
   const [open, setOpen] = useState(false);
+  // ALV-N027 S3-11 (A4 D-5, row 52; owner 2026-11-29): after the login is created this same panel turns into the one-time temporary-password step; the staff
+  // list is refreshed only when it is closed (a refresh would remove this row's action, and the panel with it, while the password is still on screen)
+  const [issued, setIssued] = useState<IssuedLogin | null>(null);
   const [username, setUsername] = useState("");
   const [role, setRole] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (!row.isActive || row.userAccountId) return null;
+  if ((!row.isActive || row.userAccountId) && !issued) return null;
+  const close = () => { const done = issued !== null; setOpen(false); setIssued(null); setUsername(""); setRole(""); setError(null); if (done) onDone(); };
 
   async function submit() {
     if (username.trim() === "" || role === "") {
@@ -90,10 +93,9 @@ export function LegacyLoginAction({ row, onIssued }: { row: StaffRecord; onIssue
     setError(null);
     try {
       const created = await createLegacyLogin(row.id, username.trim(), role);
-      setOpen(false);
       setUsername("");
       setRole("");
-      if (created.temporaryPassword) await onIssued({ displayName: row.displayName, username: created.username, temporaryPassword: created.temporaryPassword, expiresAtUtc: created.temporaryPasswordExpiresAtUtc }, created);
+      if (created.temporaryPassword) setIssued({ displayName: row.displayName, username: created.username, temporaryPassword: created.temporaryPassword, expiresAtUtc: created.temporaryPasswordExpiresAtUtc });
       else setError("This login was already created. If its temporary password was lost, reissue it in Security Administration.");
     } catch (err) {
       setError(err instanceof ApiError ? LEGACY_ERRORS[err.code] ?? (err.message || "The login could not be created.") : "The login could not be created.");
@@ -102,14 +104,15 @@ export function LegacyLoginAction({ row, onIssued }: { row: StaffRecord; onIssue
     }
   }
 
-  // ALV-N027 S3-11 (Amendment A4 R03, F3c, row 51): the form opens in a side panel; the temporary password then opens in its own panel on the Staff tab (row 52)
+  // ALV-N027 S3-11 (Amendment A4 R03, F3c, row 51): the form opens in a side panel; after the create the same panel shows the temporary password (row 52)
   return (
     <>
     <Button onClick={() => { setError(null); setOpen(true); }} aria-label={`Create a login for this legacy staff record: ${row.displayName}`}>
       Create a login for this legacy staff record
     </Button>
-    <SidePanel open={open} title={`Create a login for ${row.displayName}`} busy={busy} onClose={() => { setOpen(false); setUsername(""); setRole(""); setError(null); }}>
-    {open && (
+    <SidePanel open={open} title={issued ? "Temporary password" : `Create a login for ${row.displayName}`} busy={busy} dirty={issued ? false : undefined} onClose={close}>
+    {open && issued && <TemporaryPasswordPanel issued={issued} onDismiss={close} />}
+    {open && !issued && (
     <div role="group" aria-label={`Create a login for ${row.displayName}`} className="alv-legacy-login">
       <label>
         Username
@@ -123,7 +126,7 @@ export function LegacyLoginAction({ row, onIssued }: { row: StaffRecord; onIssue
         </select>
       </label>
       {error && <p role="alert">{error}</p>}
-      <Button onClick={() => requestCloseActive(() => { setOpen(false); setUsername(""); setRole(""); setError(null); })} disabled={busy}>Cancel</Button>
+      <Button onClick={() => requestCloseActive(close)} disabled={busy}>Cancel</Button>
       <Button variant="primary" onClick={() => void submit()} disabled={busy}>Create login</Button>
     </div>
     )}

@@ -20,10 +20,14 @@ Code: `src/alveara-client/src/pages/calendar/explainRefusal.ts` (booking action 
 
 After a successful Schedule booking: the panel closes; the confirmation is shown on the page; the day list moves to the booked date and the new row is marked "Just saved"; the patient is cleared (and a `?patient=` preset is dropped from the address); provider, operatory, appointment type, date and time are kept and restored when "Book an appointment" is opened again in the same page session. A reload or a fresh visit starts again at tomorrow 09:00. A patient preset from the address is a plain choice, never labelled as rebooking.
 
-Disclosed detail: the old Schedule form also left its duration box as typed; the owner's list names five values, so the duration is not kept (it is filled again from the appointment type, OD-21).
+Amended by the owner on 2026-11-29 (after F4): the duration currently displayed is kept as well, a manually entered one included (it stays protected from a later type change, OD-21). The patient, the linked treatment-plan procedures and the appointment note are cleared. (This replaces the earlier disclosure that the duration was not kept.)
 
 Code: `src/alveara-client/src/pages/scheduling/SchedulePage.tsx`, `NewAppointmentPanel.tsx` (`BookingStart`). Proof: `Schedule.test.tsx` (fast repeat; address preset).
 
 ## Other F3a changes the owner accepted as recommended (same date)
 
 The Schedule page gains the shared form's treatment-plan procedure linking and appointment note, its field order (Type before Provider) and its "fill in everything" wording; the panel's discard question replaces the page's own unsaved-change rule; the confirmation moves from inside the form to the page; the day list has its own Day field and jumps to the booked day.
+
+## Row 52: the temporary password, in the same panel (owner, 2026-11-29)
+
+The owner did not accept the F3c deviation (the password opening in a second panel after the creating panel closed). Per A4 D-5 the panel that created the login now turns in place into the one-time temporary-password step: "Add staff member" (the shared configuration panel, through its  step) and "Create a login for this legacy staff record". "Done, hide the password" closes the panel; the staff list is refreshed after that. Code: , , . Proof:  (one dialog, the form gone, refresh after Done).

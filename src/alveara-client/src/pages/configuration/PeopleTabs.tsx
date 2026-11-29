@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ConfirmStaffInactivation, UnlinkLoginAction } from "./StaffLoginDialogs";
 import { LegacyLoginAction, TemporaryPasswordPanel } from "./StaffMemberDialogs";
-import { SidePanel } from "../../components/surface/SidePanel";
 import type { IssuedLogin } from "./StaffMemberDialogs";
+import type { StaffMemberCreated } from "../../services/accountsApi";
 import { useAuth } from "../../contexts/AuthContext";
 import { useNotifications } from "../../components/Notification";
 import { ConfigEntityPanel } from "../../components/ConfigEntityPanel";
@@ -53,7 +53,6 @@ export function StaffTab({ onDirtyChange }: TabProps) {
   const { notify } = useNotifications();
   const canManageUsers = hasPermission("ManageUsers");
   const ownerExists = state.kind === "signed-in" && state.practiceOwnerExists === true;
-  const [issued, setIssued] = useState<IssuedLogin | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   useEffect(() => {
     if (!canManageUsers || !ownerExists) return;
@@ -102,10 +101,6 @@ export function StaffTab({ onDirtyChange }: TabProps) {
 
   return (
     <>
-    {/* ALV-N027 S3-11 (A4 F3c, row 52): the one-time password opens in a side panel as soon as the login exists (from Add staff member or a legacy record) */}
-    <SidePanel open={issued !== null} title="Temporary password" dirty={false} onClose={() => setIssued(null)}>
-      {issued && <TemporaryPasswordPanel issued={issued} onDismiss={() => setIssued(null)} />}
-    </SidePanel>
     {pending && <ConfirmStaffInactivation row={pending.row} loginLabel={loginLabel(pending.row).toLowerCase()} onAnswer={answer} />}
     <ConfigEntityPanel<StaffRecord>
       noun="staff member"
@@ -132,13 +127,19 @@ export function StaffTab({ onDirtyChange }: TabProps) {
           notify("warning", "This staff member was already added. If the temporary password was lost, reissue it in Security Administration.");
           return created;
         }
-        setIssued({ displayName: v.displayName.trim(), username: created.username, temporaryPassword: created.temporaryPassword, expiresAtUtc: created.temporaryPasswordExpiresAtUtc });
         if (created.practiceOwner) {
           // ALV-N030-C01 (brief 18.4): one server call made the person and the designation together, so there is no partial outcome to report
           notify("success", `${v.displayName.trim()} is now the Practice Owner.`);
           await refreshIdentity();
         }
         return created;
+      }}
+      // ALV-N027 S3-11 (A4 D-5, row 52; owner 2026-11-29): the "Add staff member" panel itself turns into the one-time temporary-password step
+      afterCreate={(result, v) => {
+        const created = result as StaffMemberCreated;
+        if (!created?.temporaryPassword) return null;
+        const issued: IssuedLogin = { displayName: v.displayName.trim(), username: created.username, temporaryPassword: created.temporaryPassword, expiresAtUtc: created.temporaryPasswordExpiresAtUtc };
+        return { title: "Temporary password", render: (done) => <TemporaryPasswordPanel issued={issued} onDismiss={done} /> };
       }}
       update={(row, v) => updateStaff(row.id, v.displayName.trim(), v.jobTitle.trim(), row.rowVersion)}
       activeToggleDisabledReason={(row) => (canManageUsers && ownerExists && row.isActive && row.id === ownerStaffId ? OWNER_PROTECTED : undefined)}
@@ -149,7 +150,7 @@ export function StaffTab({ onDirtyChange }: TabProps) {
       rowActions={(row, reload) => canManageUsers && (
         <>
           <UnlinkLoginAction row={row} onDone={reload} />
-          <LegacyLoginAction row={row} onIssued={async (login) => { setIssued(login); setRefreshKey((k) => k + 1); }} />
+          <LegacyLoginAction row={row} onDone={() => setRefreshKey((k) => k + 1)} />
         </>
       )}
     />

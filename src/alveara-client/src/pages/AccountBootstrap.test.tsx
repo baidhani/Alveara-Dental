@@ -196,6 +196,10 @@ describe("Add staff member on the Staff tab", () => {
     fireEvent.click(within(form).getByRole("button", { name: "Add staff member" }));
 
     expect(await screen.findByTestId("temporary-password")).toHaveTextContent("Owner2345Pass6789");
+    // ALV-N027 A4 D-5, row 52 (owner 2026-11-29): the same panel turned into the password step - one dialog, the form gone, no second panel
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    expect(within(screen.getByRole("dialog", { name: "Temporary password" })).getByTestId("temporary-password")).toBeInTheDocument();
+    expect(screen.queryByRole("form", { name: "Add staff member" })).toBeNull();
     expect(await screen.findByText("Dr Owner is now the Practice Owner.")).toBeInTheDocument();
     const add = calls.find((c) => c.url.includes("/api/config/staff-members"))!;
     expect((add.init?.headers as Record<string, string>)["Idempotency-Key"]).toBe("staff-member:dr.owner");
@@ -245,6 +249,15 @@ describe("Add staff member on the Staff tab", () => {
     fireEvent.change(within(group).getByLabelText("Role"), { target: { value: "Hygienist" } });
     fireEvent.click(within(group).getByRole("button", { name: "Create login" }));
     expect(await screen.findByTestId("temporary-password")).toHaveTextContent("Lou23456Pass7890");
+    // ALV-N027 A4 D-5, row 52 (owner 2026-11-29): the legacy-login panel itself turned into the password step; the list refreshes only after Done
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    expect(within(screen.getByRole("dialog", { name: "Temporary password" })).getByTestId("temporary-password")).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Create a login for Legacy Lou" })).toBeNull();
+    const listReads = () => calls.filter((c) => c.url.includes("/api/config/staff") && !c.url.includes("legacy-login") && (c.init?.method ?? "GET") === "GET").length;
+    const before = listReads();
+    fireEvent.click(screen.getByRole("button", { name: "Done, hide the password" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await waitFor(() => expect(listReads()).toBeGreaterThan(before));
     const post = calls.find((c) => c.url.includes("/legacy-login"))!;
     expect((post.init?.headers as Record<string, string>)["Idempotency-Key"]).toBe("legacy-login:s9:lou");
   });
