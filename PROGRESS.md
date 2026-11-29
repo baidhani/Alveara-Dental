@@ -4197,3 +4197,10 @@
   - What changed: review .alveara/reviews/ALV-N027/AMENDMENT-A4-R01.md committed; docs/design/ALV-N027_AMENDMENT_A4_R02_S3-11_FORM_PRESENTATION.md answers OQ-1..OQ-4 and CR-1..CR-5 (SidePanel modal prop and both modes, discard as a state change of the one surface, EditPatients guard on the patient edit route, presentation guard over forms and field groups with an allowlist, corrected test-preservation rule) with a correction map (section 7); U-056 (document filters fold, owner wants it in another story) and U-057 (no confirmation on 62c/70a/70c/70d, Revoke sessions most serious) added to UNASSIGNED_FINDINGS.md
   - Verification: documents only, no test run; owner decisions in chat 2026-11-28 (OQ-1, OQ-2 accepted; OQ-3 and OQ-4 to findings)
   - Notes: no conversion code until A4 R02 is ACCEPTED. Not pushed
+
+- [x] ALV-N027 S3-11: AMENDMENT-A4-R02 (CHANGES_REQUIRED, clerical only) recorded; Amendment A4 R03 drafted
+  - Date: 2026-11-28
+  - Session: CC-20261123-q4vn
+  - What changed: review .alveara/reviews/ALV-N027/AMENDMENT-A4-R02.md committed; docs/design/ALV-N027_AMENDMENT_A4_R03_S3-11_FORM_PRESENTATION.md makes only the three consistency edits (row-124 fold and DocumentFilters.tsx removed from F2, U-056 stated as outside A4; section 6.2 states Q-1..Q-4 resolved; D-6 separates modal surfaces from the non-modal Calendar/Visit Board panels) with correction map section 8
+  - Verification: documents only, no test run; no normative fold instruction remains (grep)
+  - Notes: no conversion code until A4 R03 is ACCEPTED. Not pushed
