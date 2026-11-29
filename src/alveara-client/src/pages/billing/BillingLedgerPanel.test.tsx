@@ -392,10 +392,13 @@ describe("who is responsible, and the payment methods", () => {
     const table = within(section).getByRole("table", { name: "Payment methods" });
     expect(within(table).getAllByRole("button").map((b) => b.textContent)).toEqual(["Stop using Venmo"]);       // a built-in has no button
 
-    await user.type(within(section).getByLabelText("Method name"), "Zelle");
-    await user.click(within(section).getByRole("button", { name: "Add method" }));
+    await user.click(screen.getByRole("button", { name: "Add a payment method" }));                       // ALV-N027 F3c (row 66): the form opens in a side panel
+    await user.type(screen.getByLabelText("Method name"), "Zelle");
+    await user.click(screen.getByRole("button", { name: "Add method" }));
     expect(posts(api, "/api/billing/payment-methods").find((c) => !c.url.includes("/active"))?.body).toEqual({ name: "Zelle", kind: "Other" });
     expect(await screen.findByText("Payment method Zelle is available.")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                          // closed after the add, the new method marked
+    expect(within(table).getByText("Zelle").closest("tr")).toHaveTextContent("Just saved");
 
     await user.click(within(section).getByRole("button", { name: "Stop using Venmo" }));
     expect(posts(api, "/active")[0].body).toEqual({ active: false, rowVersion: "vv1" });
@@ -408,6 +411,7 @@ describe("who is responsible, and the payment methods", () => {
     api.post["/api/billing/payment-methods"] = () => json({ error: "method_exists", message: "A payment method named Cash already exists (as Cash).", fieldErrors: {} }, 409);
     await openPanel(true);
     await user.click(screen.getByText("Payment methods"));
+    await user.click(screen.getByRole("button", { name: "Add a payment method" }));                       // ALV-N027 F3c (row 66): the form opens in a side panel
     await user.type(screen.getByLabelText("Method name"), "cash");
     await user.click(screen.getByRole("button", { name: "Add method" }));
     expect(await screen.findByText(/Not added: A payment method named Cash already exists/)).toBeInTheDocument();
@@ -490,6 +494,7 @@ describe("ALV-N024: payment methods, adjustments, refunded payments and field er
     api.post["/api/billing/payment-methods"] = () => json({ ...venmo(), created: false });
     await openPanel(true);
     await user.click(screen.getByText("Payment methods"));
+    await user.click(screen.getByRole("button", { name: "Add a payment method" }));                       // ALV-N027 F3c (row 66): the form opens in a side panel
     await user.type(screen.getByLabelText("Method name"), "venmo");
     await user.click(screen.getByRole("button", { name: "Add method" }));
     expect(await screen.findByText("Payment method Venmo already exists, so nothing was added. It is available.")).toBeInTheDocument();

@@ -243,7 +243,7 @@ describe("Procedure catalog page", () => {
     const form = screen.getByRole("form", { name: "Change procedure CLEAN-1" });
     await userEvent.type(within(form).getByLabelText("Why is this being changed?"), "Review");
     await userEvent.click(within(form).getByRole("button", { name: "Save change" }));
-    expect(await screen.findByText("Someone else changed this while you were editing")).toBeInTheDocument();
+    expect(await within(screen.getByRole("dialog", { name: "Change procedure CLEAN-1" })).findByText("Someone else changed this while you were editing")).toBeInTheDocument();   // ALV-N027 F3c: repeated inside the open panel
     expect(screen.getByRole("form", { name: "Change procedure CLEAN-1" })).toBeInTheDocument();       // the open form keeps what was typed
   });
 

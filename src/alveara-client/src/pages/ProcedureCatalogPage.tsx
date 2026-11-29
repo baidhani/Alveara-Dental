@@ -12,6 +12,11 @@ import { CATEGORIES, CODE_SYSTEMS, createProcedure, listProcedures } from "../se
 import type { ProcedureDetail, ProcedureFilters, ProcedureSummary } from "../services/proceduresApi";
 import type { SaveResult } from "./safety/SafetyForms";
 import { ProcedureForm } from "./procedures/ProcedureForm";
+import { SidePanel } from "../components/surface/SidePanel";
+import { SurfaceFeedbackProvider } from "../components/surface/SurfaceFeedback";
+import { useJustSaved } from "../components/surface/useJustSaved";
+import { useJustSavedNew } from "../components/surface/useJustSavedNew";
+import { requestCloseActive } from "../components/surface/useSurface";
 import { ProcedureRow } from "./procedures/ProcedureRow";
 import { CATEGORY_TEXT, CODE_SYSTEM_TEXT, emptyInput } from "./procedures/procedureText";
 import "./clinical/Clinical.css";
@@ -34,6 +39,8 @@ export function ProcedureCatalogPage() {
   const [filters, setFilters] = useState<ProcedureFilters>({ status: "all" });
   const [load, setLoad] = useState<Load>({ kind: "loading" });
   const [adding, setAdding] = useState(false);
+  const justSaved = useJustSaved();
+  const fresh = useJustSavedNew(load.kind === "loaded" ? load.rows.map((r) => r.id) : [], justSaved.mark);
   const [saving, setSaving] = useState<Saving>({ kind: "idle" });
   const [conflict, setConflict] = useState<ConcurrencyConflictProblem | null>(null);
   const busy = saving.kind === "saving";
@@ -77,11 +84,17 @@ export function ProcedureCatalogPage() {
 
   if (!canView) return <><PageHeader title="Procedures and fees" /><PermissionDenied requiredPermission="ViewBilling" /></>;
   const rows = load.kind === "loaded" ? load.rows : [];
+  // ALV-N027 S3-11 (A4 P-4): a failed save is reported on the page; while a panel is open the same report (and the conflict banner's Reload) is drawn inside it
+  const feedback = saving.kind === "failed" || conflict
+    ? <>{saving.kind === "failed" && <p className="alv-form-field__error" role="alert">{saving.text}</p>}{conflict && <ConcurrencyConflictBanner problem={conflict} onReload={() => void reload()} />}</>
+    : null;
   const setFilter = (patch: Partial<ProcedureFilters>) => setFilters((f) => ({ ...f, ...patch }));
 
   return (
-    <>
+    <SurfaceFeedbackProvider value={feedback}>
       <PageHeader title="Procedures and fees" description="The practice's procedure codes and fees. A fee change is kept as a new version, so earlier fees stay readable." />
+      {/* ALV-N027 S3-11 (A4 F3c, row 57; F-027): the Add button is at the top, and the form opens in a side panel */}
+      {canManage && <div className="alv-clinical__section-actions"><Button type="button" onClick={() => setAdding(true)} disabled={busy}>Add a procedure</Button></div>}
       {conflict && <ConcurrencyConflictBanner problem={conflict} onReload={() => void reload()} />}
       <div className="alv-procedures__filters" role="search" aria-label="Find a procedure">
         <label>Search<input type="search" value={filters.search ?? ""} onChange={(e) => setFilter({ search: e.target.value })} placeholder="Code or description" /></label>
@@ -111,11 +124,13 @@ export function ProcedureCatalogPage() {
       {load.kind === "loading" && <LoadingState label="Loading procedures…" />}
       {load.kind === "error" && <ErrorState title="Could not load the procedures" action={<Button onClick={() => void reload()}>Retry</Button>} />}
       {load.kind === "loaded" && rows.length === 0 && <EmptyState title="No procedures found" description="Nothing matches. Clear the filters, or add a procedure if the catalog is new." />}
-      {rows.length > 0 && <ul className="alv-clinical__entries" aria-label="Procedures">{rows.map((p) => <ProcedureRow key={p.id} p={p} canManage={canManage} busy={busy} run={run} />)}</ul>}
-      {canManage && (adding
-        ? <ProcedureForm initial={emptyInput()} busy={busy} submitLabel="Add procedure" onCancel={() => setAdding(false)}
-            onSubmit={async (input) => { const refused = await run(() => createProcedure(input), `${input.code.trim()} added to the catalog.`); if (!refused) setAdding(false); return refused; }} />
-        : <div className="alv-clinical__section-actions"><Button type="button" onClick={() => setAdding(true)} disabled={busy}>Add a procedure</Button></div>)}
-    </>
+      {rows.length > 0 && <ul className="alv-clinical__entries" aria-label="Procedures">{rows.map((p) => <ProcedureRow key={p.id} p={p} canManage={canManage} busy={busy} run={run} justSaved={justSaved.is(p.id)} onSaved={justSaved.mark} />)}</ul>}
+      <SidePanel open={canManage && adding} title="Add a procedure" busy={busy} onClose={() => setAdding(false)}>
+        {canManage && adding && (
+          <ProcedureForm initial={emptyInput()} busy={busy} submitLabel="Add procedure" onCancel={() => requestCloseActive(() => setAdding(false))}
+            onSubmit={async (input) => { fresh.arm(); const refused = await run(() => createProcedure(input), `${input.code.trim()} added to the catalog.`); if (!refused) setAdding(false); else fresh.disarm(); return refused; }} />
+        )}
+      </SidePanel>
+    </SurfaceFeedbackProvider>
   );
 }

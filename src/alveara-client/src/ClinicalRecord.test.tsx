@@ -362,7 +362,7 @@ describe("note templates", () => {
     await user.click(screen.getByRole("button", { name: "Change template SOAP note" }));
     await user.type(screen.getByLabelText("Template name"), " v2");
     await user.click(screen.getByRole("button", { name: "Save template" }));
-    expect(await screen.findByText("Someone else changed this while you were editing")).toBeInTheDocument();
+    expect(await within(screen.getByRole("dialog", { name: "Change template SOAP note" })).findByText("Someone else changed this while you were editing")).toBeInTheDocument();   // ALV-N027 F3c (row 67): in the panel
     expect(screen.getByLabelText("Template name")).toHaveValue("SOAP note v2"); // typed values stay
   });
 

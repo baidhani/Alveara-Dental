@@ -323,9 +323,13 @@ test("PAYMENT METHODS: billing adds a named method, uses it, then stops using it
   await page.getByText("Payment methods", { exact: true }).click();
   const section = page.locator("details.alv-bill__methods");
   await expect(section.getByRole("table", { name: "Payment methods" })).toContainText("Card (built in)");
-  await section.getByLabel("Method name").fill("Venmo");
-  await section.getByRole("button", { name: "Add method" }).click();
+  await section.getByRole("button", { name: "Add a payment method" }).click();                       // ALV-N027 S3-11 (A4 F3c, row 66): the form opens in a side panel
+  const addPanel = page.getByRole("dialog", { name: "Add a payment method" });
+  await addPanel.getByLabel("Method name").fill("Venmo");
+  await addPanel.getByRole("button", { name: "Add method" }).click();
   await expect(statusLine(page)).toContainText("Payment method Venmo is available.");
+  await expect(addPanel).toHaveCount(0);                                                               // closed after the add, the new method marked
+  await expect(section.getByRole("row").filter({ hasText: "Venmo" })).toContainText("Just saved");
 
   await pay(page, "5", "Venmo");
   await expect(statusLine(page)).toContainText("Payment of $5.00 recorded. Balance owed is now $55.00.");
@@ -392,7 +396,7 @@ test("a dentist reads the ledger with what each entry stands for but is offered 
   await gotoBilling(dentist);
   await expect(row(dentist, 1)).toContainText("Reversed by entry 7");
   await expect(dentist.getByRole("form")).toHaveCount(0);
-  await expect(dentist.getByRole("button", { name: /^Bill |Record|Reverse|Apply|Stop using|Add method/ })).toHaveCount(0);
+  await expect(dentist.getByRole("button", { name: /^Bill |Record|Reverse|Apply|Stop using|Add method|Add a payment method/ })).toHaveCount(0);
   await expect(dentist.getByText("Payment methods", { exact: true })).toHaveCount(0);
   await expect(dentist.locator("strong", { hasText: /Bo Kim/ })).toBeVisible();     // the responsibility is readable
   await shot(dentist, "13-dentist-read-only.png");

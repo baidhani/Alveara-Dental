@@ -7,6 +7,10 @@ import type { ProcedureDetail, ProcedureEvent, ProcedureSummary, ProcedureUsage,
 import { ReasonForm } from "../safety/SafetyForms";
 import type { SaveResult } from "../safety/SafetyForms";
 import { ProcedureForm } from "./ProcedureForm";
+import { SidePanel } from "../../components/surface/SidePanel";
+import { JustSavedLabel } from "../../components/surface/JustSavedLabel";
+import { justSavedRowId } from "../../components/surface/useJustSaved";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import { CATEGORY_TEXT, CODE_SYSTEM_TEXT, appliesText, dateText, formatFee, inputOf, when } from "./procedureText";
 
 export type RunProcedure = (change: () => Promise<ProcedureDetail>, savedText: string) => Promise<SaveResult>;
@@ -109,14 +113,15 @@ function InactivateForm({ p, busy, run, onDone }: { p: ProcedureSummary; busy: b
   );
 }
 
-export function ProcedureRow({ p, canManage, busy, run }: { p: ProcedureSummary; canManage: boolean; busy: boolean; run: RunProcedure }) {
+/** ALV-N027 S3-11 (Amendment A4 R03, F3c, row 57): Change opens the procedure form (unchanged) in a side panel; the changed row is marked "Just saved". */
+export function ProcedureRow({ p, canManage, busy, run, justSaved = false, onSaved }: { p: ProcedureSummary; canManage: boolean; busy: boolean; run: RunProcedure; justSaved?: boolean; onSaved?: (id: string) => void }) {
   const [mode, setMode] = useState<"view" | "change" | "inactivate" | "reactivate">("view");
   const v = p.version;
   const done = () => setMode("view");
   return (
-    <li className="alv-odonto__condition">
+    <li className="alv-odonto__condition" id={justSavedRowId(p.id)}>
       <p className="alv-odonto__finding-title">
-        <strong>{p.code}</strong> {v.description}
+        <strong>{p.code}</strong> {v.description}{justSaved && <JustSavedLabel />}
         <span className="alv-odonto__chip">{p.status}</span>
       </p>
       <p className="alv-odonto__finding-meta">
@@ -131,10 +136,12 @@ export function ProcedureRow({ p, canManage, busy, run }: { p: ProcedureSummary;
             : <Button type="button" onClick={() => setMode("reactivate")} disabled={busy} aria-label={`Reactivate procedure ${p.code}`}>Reactivate</Button>}
         </div>
       )}
-      {mode === "change" && (
-        <ProcedureForm initial={inputOf(p.codeSystem, p.code, v)} revising={{ codeSystemText: CODE_SYSTEM_TEXT[p.codeSystem], code: p.code }} busy={busy} submitLabel="Save change" onCancel={done}
-          onSubmit={async (input, reason) => { const refused = await run(() => reviseProcedure(p.id, input, reason, p.rowVersion), `${p.code} changed.`); if (!refused) done(); return refused; }} />
-      )}
+      <SidePanel open={mode === "change"} title={`Change procedure ${p.code}`} busy={busy} onClose={done}>
+        {mode === "change" && (
+          <ProcedureForm initial={inputOf(p.codeSystem, p.code, v)} revising={{ codeSystemText: CODE_SYSTEM_TEXT[p.codeSystem], code: p.code }} busy={busy} submitLabel="Save change" onCancel={() => requestCloseActive(done)}
+            onSubmit={async (input, reason) => { const refused = await run(() => reviseProcedure(p.id, input, reason, p.rowVersion), `${p.code} changed.`); if (!refused) { done(); onSaved?.(p.id); } return refused; }} />
+        )}
+      </SidePanel>
       {mode === "inactivate" && <InactivateForm p={p} busy={busy} run={run} onDone={done} />}
       {mode === "reactivate" && (
         <ReasonForm label={`Why is ${p.code} being reactivated? (optional)`} required={false} submitLabel="Reactivate procedure" ariaLabel={`Reactivate procedure ${p.code}`} busy={busy} onCancel={done}

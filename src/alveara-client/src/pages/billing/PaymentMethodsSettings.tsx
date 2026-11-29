@@ -1,4 +1,8 @@
 import { useId, useState } from "react";
+import { SidePanel } from "../../components/surface/SidePanel";
+import { JustSavedLabel } from "../../components/surface/JustSavedLabel";
+import { justSavedRowId, useJustSaved } from "../../components/surface/useJustSaved";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import { PAYMENT_METHODS, addPaymentMethod, setPaymentMethodActive } from "../../services/billingApi";
 import type { PaymentMethod } from "../../services/billingApi";
 import { describeBillingFailure } from "./billingFailure";
@@ -19,7 +23,11 @@ export function PaymentMethodsSettings({ methods, onChanged }: Props) {
   const [message, setMessage] = useState<string | null>(null);
   const [fields, setFields] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  // ALV-N027 S3-11 (Amendment A4 R03, F3c, row 66): "Add a payment method" opens its form (unchanged) in a side panel; the added method is marked "Just saved"
+  const [adding, setAdding] = useState(false);
+  const justSaved = useJustSaved();
   const id = useId();
+  const closeAdd = () => { setAdding(false); setName(""); setKind("Other"); setFields({}); };
 
   const replace = (updated: PaymentMethod) => methods.some((m) => m.id === updated.id) ? methods.map((m) => (m.id === updated.id ? updated : m)) : [...methods, updated];
 
@@ -29,7 +37,9 @@ export function PaymentMethodsSettings({ methods, onChanged }: Props) {
     setFields({});
     try {
       const added = await addPaymentMethod(name.trim(), kind);
-      setName("");
+      closeAdd();
+      setMessage(null);
+      justSaved.mark(added.id);
       onChanged(replace(added), added.created === false
         ? `Payment method ${added.name} already exists, so nothing was added. It is available.`        // ALV-N024 (F-120)
         : `Payment method ${added.name} is available.`);
@@ -58,18 +68,22 @@ export function PaymentMethodsSettings({ methods, onChanged }: Props) {
   return (
     <details className="alv-bill__methods">
       <summary>Payment methods</summary>
-      {message && <p className="alv-dx__message" role="alert">{message}</p>}
+      {!adding && message && <p className="alv-dx__message" role="alert">{message}</p>}
       <table className="alv-bill__table" aria-label="Payment methods">
         <thead><tr><th scope="col">Method</th><th scope="col">Kind</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
         <tbody>
           {methods.map((m) => (
-            <tr key={m.id}>
-              <td>{m.name}{m.isBuiltIn ? " (built in)" : ""}</td><td>{m.kind}</td><td>{m.isActive ? "In use" : "No longer used"}</td>
+            <tr key={m.id} id={justSavedRowId(m.id)}>
+              <td>{m.name}{m.isBuiltIn ? " (built in)" : ""}{justSaved.is(m.id) && <JustSavedLabel />}</td><td>{m.kind}</td><td>{m.isActive ? "In use" : "No longer used"}</td>
               <td>{!m.isBuiltIn && <button type="button" className="btn btn-outline-secondary" disabled={busy} onClick={() => void toggle(m)}>{m.isActive ? `Stop using ${m.name}` : `Use ${m.name} again`}</button>}</td>
             </tr>
           ))}
         </tbody>
       </table>
+      <div className="alv-clinical__row-actions"><button type="button" className="btn btn-outline-primary" disabled={busy} onClick={() => { setMessage(null); setAdding(true); }}>Add a payment method</button></div>
+      <SidePanel open={adding} title="Add a payment method" busy={busy} onClose={closeAdd}>
+      {adding && message && <p className="alv-dx__message" role="alert">{message}</p>}
+      {adding && (
       <form className="alv-dx__form" aria-label="Add a payment method" noValidate onSubmit={(e) => { e.preventDefault(); void add(); }}>
         <label htmlFor={`${id}-name`}>Method name
           <input id={`${id}-name`} type="text" maxLength={40} value={name} aria-invalid={fields.name ? true : undefined} onChange={(e) => setName(e.target.value)} />
@@ -79,8 +93,13 @@ export function PaymentMethodsSettings({ methods, onChanged }: Props) {
           <select id={`${id}-kind`} value={kind} aria-invalid={fields.kind ? true : undefined} onChange={(e) => setKind(e.target.value)}>{PAYMENT_METHODS.map((k) => <option key={k} value={k}>{k}</option>)}</select>
         </label>
         {fields.kind && <p className="alv-bill__error">{fields.kind}</p>}
-        <div className="alv-clinical__row-actions"><button type="submit" className="btn btn-primary" disabled={busy}>Add method</button></div>
+        <div className="alv-clinical__row-actions">
+          <button type="submit" className="btn btn-primary" disabled={busy}>Add method</button>
+          <button type="button" className="btn btn-outline-secondary" disabled={busy} onClick={() => requestCloseActive(closeAdd)}>Cancel</button>
+        </div>
       </form>
+      )}
+      </SidePanel>
     </details>
   );
 }
