@@ -69,13 +69,15 @@ async function setTheme(page: Page, theme: "light" | "dark") {
   await page.waitForTimeout(300);
 }
 
-async function scanBothThemes(page: Page, label: string) {
+async function scanBothThemes(page: Page, label: string, beforeEach?: () => Promise<void>, afterEach?: () => Promise<void>) {
   for (const theme of ["light", "dark"] as const) {
     await setTheme(page, theme);
+    await beforeEach?.();
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
     const blocking = results.violations.filter((v) => v.impact === "critical" || v.impact === "serious");
     (evidence.axe as Record<string, unknown>)[`${label}-${theme}`] = { blocking: blocking.length, violations: results.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length })) };
     expect(blocking.map((v) => `${v.id}:${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`), `${label} (${theme}): critical/serious axe violations`).toEqual([]);
+    await afterEach?.();
   }
   await setTheme(page, "light");
 }
@@ -291,10 +293,12 @@ test("ACCESSIBILITY: the follow-up screens pass an axe scan in both themes", asy
   const dr = sessions.Dentist.page;
   await dr.goto(followUpsUrl());
   await expect(dr.getByRole("heading", { name: "Follow-ups" })).toBeVisible();
-  await dr.getByRole("button", { name: "New follow-up" }).click();
-  await expect(dr.getByLabel(/^Title/)).toBeVisible();
-  await scanBothThemes(dr, "follow-ups-with-form");
-  await dr.getByRole("button", { name: "Cancel" }).first().click();
+  // ALV-N027 S3-11 (A4 F2a): the form is in a modal side panel, so the page's theme switch is not reachable while it is open (the page is inert):
+  // choose the theme, open the form, scan, close it - once per theme. The form is still scanned open in both themes.
+  const panel = dr.getByRole("dialog", { name: "New follow-up" });
+  await scanBothThemes(dr, "follow-ups-with-form",
+    async () => { await dr.getByRole("button", { name: "New follow-up" }).click(); await expect(panel.getByLabel(/^Title/)).toBeVisible(); },
+    async () => { await panel.getByRole("button", { name: "Cancel" }).click(); await expect(panel).toHaveCount(0); });
   await dr.getByRole("button", { name: "All", exact: true }).click();
   await expect(dr.getByRole("list", { name: "all follow-ups" })).toBeVisible();
   await scanBothThemes(dr, "follow-ups-all");

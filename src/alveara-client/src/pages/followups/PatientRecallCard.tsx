@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Button } from "../../components/Button";
+import { SidePanel } from "../../components/surface/SidePanel";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import { INTERVAL_MAX } from "../../services/followUpsApi";
 import { getPatientRecall, isStaleQueueChange, queueErrorMessage, resetPatientRecall, setPatientRecall } from "../../services/workQueueApi";
 import type { PatientRecall, RecallVerdict } from "../../services/workQueueApi";
@@ -37,13 +39,11 @@ export function PatientRecallCard({ patientId, canManage, onChanged }: { patient
   const [stale, setStale] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
 
   const load = useCallback((signal?: AbortSignal) => {
     getPatientRecall(patientId, signal).then((r) => { setRecall(r); setFailed(false); }).catch(() => { if (!signal?.aborted) setFailed(true); });
   }, [patientId]);
   useEffect(() => { const c = new AbortController(); load(c.signal); return () => c.abort(); }, [load]);
-  useEffect(() => { if (editing) heading.current?.focus(); }, [editing]);
 
   const open = () => {
     setInterval(recall?.ownIntervalDays ? String(recall.ownIntervalDays) : ""); setOptedOut(recall?.optedOut ?? false); setReason(recall?.reason ?? "");
@@ -77,10 +77,10 @@ export function PatientRecallCard({ patientId, canManage, onChanged }: { patient
       {recall.hasPlan && recall.reason && <p className="alv-fu-item__meta">Reason: {recall.reason}</p>}
       {recall.lastCompletedVisitUtc && <p className="alv-fu-item__meta">Last completed visit {formatWhen(recall.lastCompletedVisitUtc)}.</p>}
       <p className="alv-clinical__status" role="status" aria-live="polite">{status ?? ""}</p>
-      {canManage && !editing && <Button type="button" onClick={open}>Arrange this patient&apos;s recall</Button>}
-      {editing && (
-        <form className="alv-fu-form" onSubmit={save} aria-labelledby={`alv-fu-recall-form-${patientId}`} noValidate>
-          <h3 id={`alv-fu-recall-form-${patientId}`} tabIndex={-1} ref={heading}>Arrange this patient&apos;s recall</h3>
+      {canManage && <Button type="button" onClick={open}>Arrange this patient&apos;s recall</Button>}
+      {/* ALV-N027 S3-11 (A4 F2a, row 35): the arrangement opens in a side panel; its checks, calls and row version are unchanged */}
+      <SidePanel open={editing} title="Arrange this patient's recall" busy={busy} onClose={() => setEditing(false)}>
+        <form className="alv-fu-form" onSubmit={save} aria-label="Arrange this patient's recall" noValidate>
           {error && <p role="alert" className="alv-fu-error">{error}</p>}
           {stale && <Button type="button" onClick={() => { setEditing(false); setStale(false); load(); }}>Reload this patient&apos;s recall</Button>}
           <div className="alv-form-field">
@@ -95,10 +95,10 @@ export function PatientRecallCard({ patientId, canManage, onChanged }: { patient
           <div className="alv-fu-actions">
             <Button type="submit" variant="primary" disabled={busy}>{busy ? "Saving…" : "Save"}</Button>
             {recall.hasPlan && <Button type="button" disabled={busy} onClick={() => void run(() => resetPatientRecall(patientId, recall.rowVersion), "Back to the practice default.")}>Reset to the practice default</Button>}
-            <Button type="button" onClick={() => setEditing(false)}>Cancel</Button>
+            <Button type="button" onClick={() => requestCloseActive(() => setEditing(false))}>Cancel</Button>
           </div>
         </form>
-      )}
+      </SidePanel>
     </section>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Button } from "../../components/Button";
 import { followUpErrorMessage, isStaleFollowUp, newFollowUpKey, NOTE_MAX, TITLE_MAX, INTERVAL_MAX } from "../../services/followUpsApi";
@@ -33,8 +33,6 @@ export function FollowUpForm({ initial, assignees, defaultAssignee, onSubmit, on
   const [stale, setStale] = useState(false);
   const [busy, setBusy] = useState(false);
   const key = useRef(newFollowUpKey());
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { heading.current?.focus(); }, []);
 
   const set = (name: keyof FormValues) => (e: { target: { value: string } }) => { key.current = newFollowUpKey(); setValues((v) => ({ ...v, [name]: e.target.value })); };
   const describe = (name: keyof FormValues) => (errors[name] ? `fu-${name}-error` : undefined);
@@ -56,8 +54,8 @@ export function FollowUpForm({ initial, assignees, defaultAssignee, onSubmit, on
   }
 
   return (
-    <form className="alv-fu-form" onSubmit={submit} aria-labelledby="fu-form-title" noValidate>
-      <h3 id="fu-form-title" tabIndex={-1} ref={heading}>{initial ? "Edit follow-up" : "New follow-up"}</h3>
+    // ALV-N027 S3-11 (A4 F2a, row 34): shown in a side panel whose title names it; the panel moves focus in (D-4)
+    <form className="alv-fu-form" onSubmit={submit} aria-label={initial ? "Edit follow-up" : "New follow-up"} noValidate>
       {error && <p role="alert" className="alv-fu-error">{error}</p>}
       {stale && <Button type="button" onClick={onStale}>Reload the follow-up</Button>}
 

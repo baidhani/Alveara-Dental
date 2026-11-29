@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { SidePanel } from "../../components/surface/SidePanel";
 import { SurfaceFooter } from "../../components/surface/SurfaceFooter";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import { ApiError } from "../../services/authApi";
 import { addStaffMember } from "../../services/accountsApi";
 import { ADD_STAFF_ERRORS } from "../configuration/PeopleTabs";
@@ -54,7 +55,7 @@ export function AddPracticeOwnerPanel({ onClose, onDone }: { onClose: () => void
 
   return (
     <SidePanel open title="Add Practice Owner" dirty={dirty} busy={busy} onClose={onClose} dismissible={!issued}
-      footer={issued ? undefined : <SurfaceFooter primaryLabel="Add Practice Owner" onCancel={onClose} form={formId} busy={busy} />}>
+      footer={issued ? undefined : <SurfaceFooter primaryLabel="Add Practice Owner" onCancel={() => requestCloseActive(onClose)} form={formId} busy={busy} />}>
       {issued ? (
         <TemporaryPasswordPanel issued={issued} onDismiss={() => void onDone()} />
       ) : (

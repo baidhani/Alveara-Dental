@@ -11,7 +11,8 @@ export interface SurfaceProps {
   open: boolean;
   title: string;
   description?: string;
-  /** The form reports unsaved input; a close attempt then shows the discard step (D-3). */
+  /** The form reports unsaved input; a close attempt then shows the discard step (D-3). When left out, the surface counts any edit the user makes
+   *  inside it (an input or change event in its body) as unsaved input until it closes (A4 F2: forms that do not track their own dirty state). */
   dirty?: boolean;
   /** A save is pending: close, Escape and the backdrop are blocked (D-12). */
   busy?: boolean;
@@ -42,7 +43,7 @@ const DISCARD_TITLE = "Discard unsaved changes?";
  * change), never a dialog nested inside it (CR-2).
  */
 export function Surface(props: InternalProps) {
-  const { open, title, description, dirty = false, busy = false, onClose, footer, children, dismissible = true, initialFocus, returnFocusTo, kind, modal, role, width = "normal" } = props;
+  const { open, title, description, dirty: reportedDirty, busy = false, onClose, footer, children, dismissible = true, initialFocus, returnFocusTo, kind, modal, role, width = "normal" } = props;
   const titleId = useId();
   const descId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -51,6 +52,8 @@ export function Surface(props: InternalProps) {
   const openerRef = useRef<HTMLElement | null>(null);
   const resumeFocusRef = useRef<HTMLElement | null>(null);
   const [discardThen, setDiscardThen] = useState<(() => void) | null>(null);
+  const [touched, setTouched] = useState(false);
+  const dirty = reportedDirty ?? touched;
   const discarding = discardThen !== null;
   const isolated = open && (modal || discarding);
 
@@ -112,7 +115,7 @@ export function Surface(props: InternalProps) {
     if (back && back.isConnected && root?.contains(back)) back.focus();
     else if (root) initialFocusTarget(root, titleRef.current)?.focus();
   }, [discarding]);
-  useEffect(() => { if (!open) setDiscardThen(null); }, [open]);
+  useEffect(() => { if (!open) { setDiscardThen(null); setTouched(false); } }, [open]);
 
   // Escape reaches an isolated surface even if focus has slipped outside it (inside it, the surface's own handler answers first).
   useEffect(() => {
@@ -148,7 +151,8 @@ export function Surface(props: InternalProps) {
           <h2 id={titleId} ref={titleRef} tabIndex={-1} className="alv-surface__title">{shownTitle}</h2>
           {shownDescription && <p id={descId} className="alv-surface__description">{shownDescription}</p>}
         </header>
-        <div className="alv-surface__body" hidden={discarding}>{children}</div>
+        <div className="alv-surface__body" hidden={discarding}
+          onInput={reportedDirty === undefined ? () => setTouched(true) : undefined} onChange={reportedDirty === undefined ? () => setTouched(true) : undefined}>{children}</div>
         {discarding ? (
           <div className="alv-surface__footer">
             <Button ref={keepRef} type="button" onClick={keepEditing}>Keep editing</Button>

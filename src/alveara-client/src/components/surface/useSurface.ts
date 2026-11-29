@@ -46,10 +46,20 @@ export function requestReplace(replace: () => void): void {
 }
 
 export function useSurface() {
-  return { requestOpen, requestReplace };
+  return { requestOpen, requestReplace, requestCloseActive };
 }
 
 /** Test support only: forget every registered surface between tests. */
 export function resetSurfacesForTests(): void {
   stack.length = 0;
+}
+
+/**
+ * A4 F2 (D-2, D-3): Cancel inside a form that sits in a surface goes through here, so it behaves exactly like Escape: it closes at once when clean and
+ * asks the discard question when there is unsaved input. With no surface open it runs `fallback` (the form's own close).
+ */
+export function requestCloseActive(fallback?: () => void): void {
+  const current = activeSurface();
+  if (!current) { fallback?.(); return; }
+  current.confirmDiscard(() => current.close());
 }

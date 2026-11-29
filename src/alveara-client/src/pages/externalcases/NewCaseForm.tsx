@@ -23,8 +23,6 @@ export function NewCaseForm({ patientId, kind, onCreated, onCancel }: Props) {
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const key = useRef(newCaseKey());
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { heading.current?.focus(); }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -51,8 +49,8 @@ export function NewCaseForm({ patientId, kind, onCreated, onCancel }: Props) {
   }
 
   return (
-    <form className="alv-fu-form" onSubmit={submit} aria-labelledby="alv-ec-new-title" noValidate>
-      <h2 id="alv-ec-new-title" tabIndex={-1} ref={heading}>New {kindLabel(kind).toLowerCase()}</h2>
+    // ALV-N027 S3-11 (A4 F2a, row 36): shown in a side panel whose title names it
+    <form className="alv-fu-form" onSubmit={submit} aria-label={`New ${kindLabel(kind).toLowerCase()}`} noValidate>
       {formError && <p role="alert" className="alv-fu-error">{formError}</p>}
       <div className="alv-form-field">
         <label htmlFor="alv-ec-new-party" className="alv-form-field__label">{kind === "Lab" ? "Laboratory *" : "Refer to *"}</label>

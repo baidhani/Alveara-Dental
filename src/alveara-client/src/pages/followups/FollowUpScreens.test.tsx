@@ -222,7 +222,37 @@ describe("STORY-009 follow-ups panel", () => {
     const view = panel();
     await userEvent.click(await screen.findByRole("button", { name: "New follow-up" }));
     await screen.findByLabelText(/^Title/);
-    expect((await axe(view.container)).violations).toEqual([]);
+    void view;
+    expect((await axe(document.body)).violations).toEqual([]);   // A4 F2a: the form is in a side panel drawn on document.body, outside the panel's container
+  });
+
+  // ALV-N027 S3-11 (A4 F2a, rows 34-35): New, Edit and the recall arrangement open side panels.
+  it("shows no follow-up form until New follow-up is chosen, then opens it in a side panel that closes after the save with the row marked", async () => {
+    panel();
+    const opener = await screen.findByRole("button", { name: "New follow-up" });
+    expect(screen.queryByRole("form", { name: "New follow-up" })).not.toBeInTheDocument();
+    await fillNew();
+    const dialog = screen.getByRole("dialog", { name: "New follow-up" });
+    expect(dialog).toHaveAttribute("aria-modal", "true");
+    expect(within(dialog).getByRole("form", { name: "New follow-up" })).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Create follow-up" }));
+    expect(await screen.findByText("Created the follow-up: Check the new filling.")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(opener).toHaveFocus();
+  });
+
+  it("asks before discarding a typed follow-up, though the form does not track its own changes", async () => {
+    panel();
+    await userEvent.click(await screen.findByRole("button", { name: "New follow-up" }));
+    await userEvent.type(await screen.findByLabelText(/^Title/), "Half typed");
+    await userEvent.keyboard("{Escape}");
+    const question = await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" });
+    await userEvent.click(within(question).getByRole("button", { name: "Keep editing" }));
+    expect(screen.getByLabelText(/^Title/)).toHaveValue("Half typed");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Discard changes" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(sent("POST", /follow-ups$/)).toBeUndefined();
   });
 });
 

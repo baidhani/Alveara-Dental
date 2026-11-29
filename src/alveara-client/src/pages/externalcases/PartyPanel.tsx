@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { Button } from "../../components/Button";
 import { SidePanel } from "../../components/surface/SidePanel";
 import { SurfaceFooter } from "../../components/surface/SurfaceFooter";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import { caseErrorMessage, CONTACT_MAX, createParty, isStaleCaseChange, PARTY_NAME_MAX, updateParty } from "../../services/externalCasesApi";
 import type { ExternalParty, PartyKind } from "../../services/externalCasesApi";
 import { partyKindLabel } from "./externalCaseFormat";
@@ -65,7 +66,7 @@ export function PartyPanel({ mode, onClose, onSaved, onReload }: Props) {
 
   return (
     <SidePanel open title={editing ? `Edit ${editing.name}` : "Add outside party"} dirty={dirty} busy={busy} onClose={onClose} returnFocusTo="alv-parties-title"
-      footer={<SurfaceFooter primaryLabel={editing ? "Save" : "Add the party"} onCancel={onClose} form={formId} busy={busy} />}>
+      footer={<SurfaceFooter primaryLabel={editing ? "Save" : "Add the party"} onCancel={() => requestCloseActive(onClose)} form={formId} busy={busy} />}>
       <form id={formId} className="alv-fu-form" onSubmit={submit} aria-label={editing ? `Edit ${editing.name}` : "Add an outside party"} noValidate>
         <div className="alv-form-field">
           <label htmlFor="alv-party-kind" className="alv-form-field__label">Kind</label>

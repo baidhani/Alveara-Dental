@@ -6,7 +6,7 @@ import { SidePanel } from "./SidePanel";
 import { ModalDialog } from "./ModalDialog";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { SurfaceFooter } from "./SurfaceFooter";
-import { requestOpen, requestReplace, resetSurfacesForTests } from "./useSurface";
+import { requestCloseActive, requestOpen, requestReplace, resetSurfacesForTests } from "./useSurface";
 import { closeDirty, expectClosedAndFocusReturned, expectSemanticSurfaces, openSurface } from "../../test/surfaceHarness";
 
 afterEach(() => resetSurfacesForTests());
@@ -23,7 +23,7 @@ function Harness({ modal = true, onSave = vi.fn() }: { modal?: boolean; onSave?:
       <button type="button" onClick={() => requestOpen(() => setOpen(true))}>Add thing</button>
       <button type="button">Outside</button>
       <SidePanel open={open} modal={modal} title="Add thing" description="A thing for the list." dirty={value !== ""} busy={busy} onClose={close}
-        footer={<SurfaceFooter primaryLabel="Save thing" onCancel={close} form="f" busy={busy} />}>
+        footer={<SurfaceFooter primaryLabel="Save thing" onCancel={() => requestCloseActive(close)} form="f" busy={busy} />}>
         <form id="f" onSubmit={async (e) => { e.preventDefault(); setBusy(true); await onSave(value); setBusy(false); close(); }}>
           <label>Name <input value={value} onChange={(e) => setValue(e.target.value)} /></label>
         </form>
@@ -80,6 +80,32 @@ describe("ALV-N027 S3-11 SidePanel (modal, the default)", () => {
     await vi.waitFor(() => expect(screen.getByLabelText("Name")).toHaveFocus());
     expect(screen.getByLabelText("Name")).toHaveValue("Crown");                 // the input survived the question
     expect(panel).toBeInTheDocument();
+  });
+
+  it("Cancel on a dirty panel asks the same question as Escape (A4 F2: requestCloseActive)", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    await openSurface(user, "Add thing", "Add thing");
+    await user.type(screen.getByLabelText("Name"), "Crown");
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" })).toBeInTheDocument();
+  });
+
+  it("counts any edit inside the panel as unsaved input when the form reports no dirty state of its own", async () => {
+    const user = userEvent.setup();
+    function Untracked() {
+      const [open, setOpen] = useState(false);
+      return (<div><button onClick={() => setOpen(true)}>Open</button>
+        <SidePanel open={open} title="Untracked" onClose={() => setOpen(false)}><label>Field <input /></label><button onClick={() => requestCloseActive(() => setOpen(false))}>Cancel</button></SidePanel></div>);
+    }
+    render(<Untracked />);
+    await user.click(screen.getByRole("button", { name: "Open" }));
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();             // clean: closes at once
+    await user.click(screen.getByRole("button", { name: "Open" }));
+    await user.type(screen.getByLabelText("Field"), "x");
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" })).toBeInTheDocument();
   });
 
   it("Discard changes closes and returns focus; a backdrop click on a dirty panel asks too", async () => {

@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "../../components/Button";
+import { SidePanel } from "../../components/surface/SidePanel";
+import { requestCloseActive } from "../../components/surface/useSurface";
+import { JustSavedLabel } from "../../components/surface/JustSavedLabel";
+import { justSavedRowId, useJustSaved } from "../../components/surface/useJustSaved";
 import { EmptyState, ErrorState, LoadingState } from "../../components/StatePatterns";
 import { getPatientCaseTimeline, listCases, routeOf } from "../../services/externalCasesApi";
 import type { CaseKind, ExternalCase, PatientCaseTimelineEntry } from "../../services/externalCasesApi";
@@ -21,6 +25,7 @@ export function PatientExternalCasesPanel({ patientId, canManage }: Props) {
   const [failed, setFailed] = useState(false);
   const [creating, setCreating] = useState<CaseKind | null>(null);
   const [status, setStatus] = useState<string | null>(null);
+  const saved = useJustSaved();
 
   const load = useCallback((signal?: AbortSignal) => {
     Promise.all([listCases({ patientId, status: "all", pageSize: 100 }, signal), getPatientCaseTimeline(patientId, signal)])
@@ -33,23 +38,27 @@ export function PatientExternalCasesPanel({ patientId, canManage }: Props) {
 
   return (
     <section className="alv-clinical alv-fu" aria-labelledby="alv-pec-title">
-      <h2 id="alv-pec-title" className="alv-workspace__section-title">Referrals and lab cases</h2>
+      <h2 id="alv-pec-title" tabIndex={-1} className="alv-workspace__section-title">Referrals and lab cases</h2>
       <p className="alv-clinical__status" role="status" aria-live="polite">{status ?? ""}</p>
       {failed && <p role="alert" className="alv-fu-error">Could not refresh. What is shown may be out of date.</p>}
-      {canManage && creating === null && (
+      {canManage && (
         <div className="alv-fu-actions">
           <Button type="button" variant="primary" onClick={() => { setCreating("Referral"); setStatus(null); }}>New referral</Button>
           <Button type="button" onClick={() => { setCreating("Lab"); setStatus(null); }}>New lab case</Button>
         </div>
       )}
       {!canManage && <p className="alv-clinical__meta">Your role can read referrals and lab cases but cannot start or change them.</p>}
-      {creating && <NewCaseForm patientId={patientId} kind={creating} onCancel={() => setCreating(null)} onCreated={(made) => { setCreating(null); setStatus(`Saved: ${made.summary}.`); load(); }} />}
+      {/* ALV-N027 S3-11 (A4 F2a, row 36): New referral / New lab case open a side panel; the form and its Idempotency-Key are unchanged */}
+      <SidePanel open={creating !== null} title={creating === "Lab" ? "New lab case" : "New referral"} onClose={() => setCreating(null)} returnFocusTo="alv-pec-title">
+        {creating && <NewCaseForm patientId={patientId} kind={creating} onCancel={() => requestCloseActive(() => setCreating(null))} onCreated={(made) => { setCreating(null); setStatus(`Saved: ${made.summary}.`); load(); saved.mark(made.id); }} />}
+      </SidePanel>
 
       {cases.length === 0 ? <EmptyState title="No referrals or lab cases" description="Nothing has been sent out for this patient." /> : (
         <ul className="alv-fu-list" aria-label="Cases of this patient">
           {cases.map((c) => (
-            <li key={c.id}>
+            <li key={c.id} id={justSavedRowId(c.id)}>
               <Link to={`/external-cases/${routeOf(c.kind)}/${c.id}`}><strong>{c.summary}</strong></Link>
+              {saved.is(c.id) && <JustSavedLabel />}
               <span className="alv-fu-item__meta"> {kindLabel(c.kind)} · {c.partyName} · {statusLabel(c.status)} · follow up by {formatDay(c.dueOn)}</span>
               {c.overdue && <span className="alv-fu-badge alv-fu-badge--overdue">Overdue</span>}
             </li>

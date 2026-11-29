@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "../../components/Button";
+import { SidePanel } from "../../components/surface/SidePanel";
+import { useJustSaved } from "../../components/surface/useJustSaved";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import { EmptyState, ErrorState, LoadingState } from "../../components/StatePatterns";
 import { useAuth } from "../../contexts/AuthContext";
 import { cancelFollowUp, completeFollowUp, createFollowUp, listAssignees, listForPatient, updateFollowUp } from "../../services/followUpsApi";
@@ -48,7 +51,8 @@ export function FollowUpsPanel({ patientId, canManage }: { patientId: string; ca
 
   // new tasks default to the signed-in person (the assignee list names accounts by username)
   const me = state.kind === "signed-in" ? assignees.find((a) => a.name === state.username)?.id : undefined;
-  const done = (message: string) => { setEditor(null); setStatus(message); setVersion((v) => v + 1); load(); };
+  const saved = useJustSaved();
+  const done = (message: string, savedId?: string) => { setEditor(null); setStatus(message); setVersion((v) => v + 1); load(); if (savedId) saved.mark(savedId); };
   const reload = () => { setEditor(null); setStatus("Reloaded the follow-ups."); setVersion((v) => v + 1); load(); };
 
   if (failed && page === null) return <ErrorState title="Could not load the follow-ups" description="Do not assume there are none. Check your connection and reload the page." />;
@@ -56,7 +60,7 @@ export function FollowUpsPanel({ patientId, canManage }: { patientId: string; ca
 
   return (
     <section className="alv-clinical alv-fu" aria-labelledby="alv-fu-title">
-      <h2 id="alv-fu-title" className="alv-workspace__section-title">Follow-ups</h2>
+      <h2 id="alv-fu-title" tabIndex={-1} className="alv-workspace__section-title">Follow-ups</h2>
       <p className="alv-clinical__meta">
         Tasks that keep this patient&apos;s care continuous. The responsible person is reminded when a task is due. Every action is recorded with who did it and when.
       </p>
@@ -69,17 +73,20 @@ export function FollowUpsPanel({ patientId, canManage }: { patientId: string; ca
             <Button key={f.id} type="button" variant={filter === f.id ? "primary" : "secondary"} aria-pressed={filter === f.id} onClick={() => { setFilter(f.id); setStatus(null); }}>{f.label}</Button>
           ))}
         </div>
-        {canManage && editor === null && <Button type="button" variant="primary" onClick={() => { setEditor({ kind: "new" }); setStatus(null); }}>New follow-up</Button>}
+        {canManage && <Button type="button" variant="primary" onClick={() => { setEditor({ kind: "new" }); setStatus(null); }}>New follow-up</Button>}
       </div>
 
-      {editor?.kind === "new" && (
-        <FollowUpForm assignees={assignees} defaultAssignee={me} onCancel={() => setEditor(null)} onStale={reload}
-          onSubmit={async (input, key) => { const r = await createFollowUp(patientId, input, key); done(r.replayed ? "That follow-up was already created." : `Created the follow-up: ${r.task.title}.`); }} />
-      )}
-      {editor?.kind === "edit" && (
-        <FollowUpForm initial={editor.task} assignees={assignees} onCancel={() => setEditor(null)} onStale={reload}
-          onSubmit={async (input) => { const r = await updateFollowUp(editor.task.id, input, editor.task.rowVersion); done(`Saved the changes to: ${r.task.title}.`); }} />
-      )}
+      {/* ALV-N027 S3-11 (A4 F2a, row 34): New and Edit open a side panel; the form, its checks, its Idempotency-Key and its calls are unchanged */}
+      <SidePanel open={editor?.kind === "new" || editor?.kind === "edit"} title={editor?.kind === "edit" ? "Edit follow-up" : "New follow-up"} onClose={() => setEditor(null)} returnFocusTo="alv-fu-title">
+        {editor?.kind === "new" && (
+          <FollowUpForm assignees={assignees} defaultAssignee={me} onCancel={() => requestCloseActive(() => setEditor(null))} onStale={reload}
+            onSubmit={async (input, key) => { const r = await createFollowUp(patientId, input, key); done(r.replayed ? "That follow-up was already created." : `Created the follow-up: ${r.task.title}.`, r.task.id); }} />
+        )}
+        {editor?.kind === "edit" && (
+          <FollowUpForm initial={editor.task} assignees={assignees} onCancel={() => requestCloseActive(() => setEditor(null))} onStale={reload}
+            onSubmit={async (input) => { const r = await updateFollowUp(editor.task.id, input, editor.task.rowVersion); done(`Saved the changes to: ${r.task.title}.`, r.task.id); }} />
+        )}
+      </SidePanel>
       {editor?.kind === "complete" && (
         <FollowUpActionForm mode="complete" task={editor.task} onCancel={() => setEditor(null)} onStale={reload}
           onSubmit={async (note) => { const r = await completeFollowUp(editor.task.id, note, editor.task.rowVersion); done(r.recallTaskId ? `Completed: ${r.task.title}. The next follow-up was created.` : `Completed: ${r.task.title}.`); }} />
@@ -94,7 +101,7 @@ export function FollowUpsPanel({ patientId, canManage }: { patientId: string; ca
         : (
           <ul className="alv-fu-list" aria-label={`${filter} follow-ups`}>
             {page.items.map((t) => (
-              <FollowUpItem key={t.id} task={t} canManage={canManage}
+              <FollowUpItem key={t.id} task={t} canManage={canManage} justSaved={saved.is(t.id)}
                 onEdit={(task) => { setEditor({ kind: "edit", task }); setStatus(null); }} onComplete={(task) => { setEditor({ kind: "complete", task }); setStatus(null); }} onCancel={(task) => { setEditor({ kind: "cancel", task }); setStatus(null); }} />
             ))}
           </ul>

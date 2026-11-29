@@ -4,6 +4,8 @@ import type { FollowUp } from "../../services/followUpsApi";
 import { kindLabel } from "../../services/workQueueApi";
 import { FollowUpHistory } from "./FollowUpHistory";
 import { formatWhen } from "./followUpFormat";
+import { JustSavedLabel } from "../../components/surface/JustSavedLabel";
+import { justSavedRowId } from "../../components/surface/useJustSaved";
 import "./followups.css";
 
 interface Props {
@@ -13,16 +15,19 @@ interface Props {
   onEdit: (task: FollowUp) => void;
   onComplete: (task: FollowUp) => void;
   onCancel: (task: FollowUp) => void;
+  /** ALV-N027 S3-11 (A4 D-10): this row was just created or changed. */
+  justSaved?: boolean;
 }
 
 /** STORY-009: one follow-up in a list: what, when it is due (and that it is overdue, in words, not only in colour), who is responsible, its state and its actions and history. */
-export function FollowUpItem({ task, canManage, onEdit, onComplete, onCancel }: Props) {
+export function FollowUpItem({ task, canManage, onEdit, onComplete, onCancel, justSaved = false }: Props) {
   const [showHistory, setShowHistory] = useState(false);
   const open = task.status === "Open";
   return (
-    <li className="alv-fu-item">
+    <li className="alv-fu-item" id={justSavedRowId(task.id)}>
       <p className="alv-fu-item__title">
         <strong>{task.title}</strong>{" "}
+        {justSaved && <JustSavedLabel />}
         <span className={`alv-fu-badge alv-fu-badge--${task.status.toLowerCase()}`}>{task.status}</span>
         {open && task.overdue && <span className="alv-fu-badge alv-fu-badge--overdue">Overdue</span>}
         {task.priority !== "Normal" && <span className={`alv-fu-badge alv-fu-badge--${task.priority.toLowerCase()}`}>{task.priority} priority</span>}

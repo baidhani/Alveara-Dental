@@ -353,10 +353,27 @@ describe("ALV-009-C02 a patient's referrals and lab cases", () => {
   });
 
   it("has no serious accessibility violations, with the form open", async () => {
-    const view = panel();
+    panel();
     await userEvent.click(await screen.findByRole("button", { name: "New lab case" }));
     await screen.findByLabelText(/^Laboratory/);
-    expect((await axe(view.container)).violations).toEqual([]);
+    expect((await axe(document.body)).violations).toEqual([]);   // A4 F2a: the form is in a side panel drawn on document.body
+  });
+
+  // ALV-N027 S3-11 (A4 F2a, row 36)
+  it("opens New referral in a side panel, and after the save closes it, returns focus and marks the new case", async () => {
+    panel();
+    const opener = await screen.findByRole("button", { name: "New referral" });
+    expect(screen.queryByRole("form", { name: "New referral" })).not.toBeInTheDocument();
+    await userEvent.click(opener);
+    const dialog = screen.getByRole("dialog", { name: "New referral" });
+    await waitFor(() => expect(within(dialog.querySelector("select") as HTMLElement).getByRole("option", { name: "Dr. Rivera Endodontics" })).toBeInTheDocument());
+    await userEvent.selectOptions(within(dialog).getByLabelText(/^Refer to/), "pa1");
+    await userEvent.type(within(dialog).getByLabelText(/^Reason for the referral/), "Evaluation of an impacted tooth");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save the referral" }));
+    expect(await screen.findByText("Saved: Evaluation of an impacted tooth.")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(opener).toHaveFocus();
+    expect(sent("POST", /referrals$/)).toHaveLength(1);
   });
 });
 
