@@ -229,17 +229,18 @@ test("DELEGATION: the office manager allows and stops document import for a work
   const manager = sessions.OfficeManager.page;
   const dentist = sessions.Dentist.page;
   const perms = async () => ((await api(dentist, "get", "/api/auth/permissions")).body.permissions as string[]);
-  expect(await perms()).not.toContain("ImportDocuments");
+  // U-067 (stale since ALV-N026 U-008: a Dentist imports documents by default): the office manager first stops it, then allows it again; both changes apply on the next request
+  expect(await perms()).toContain("ImportDocuments");
   await manager.goto("/admin/permissions");
   await expect(manager.getByRole("heading", { name: "Who may import documents" })).toBeVisible();
   await expect(manager.getByRole("button", { name: /^Change / })).toHaveCount(0);                                // the office manager has no matrix editor
-  await manager.getByRole("button", { name: "Allow Dentist importing documents" }).click();
-  await manager.getByLabel(/^Reason/).fill("Dentists scan their own radiographs");
+  await manager.getByRole("button", { name: "Stop Dentist importing documents" }).click();
+  await manager.getByLabel(/^Reason/).fill("Back to front office only");
   await manager.getByRole("checkbox").check();
   await manager.getByRole("button", { name: "Save" }).click();
-  await expect(manager.getByText(/Dentist may now import documents/)).toBeVisible();
+  await expect(manager.getByText(/Dentist may no longer import documents/)).toBeVisible();
   await shot(manager, "06-document-import-card.png");
-  expect(await perms()).toContain("ImportDocuments");                                                            // the very next request
+  expect(await perms()).not.toContain("ImportDocuments");                                                        // the very next request
 
   const v = await versionOf();
   const refusals = [
@@ -253,15 +254,15 @@ test("DELEGATION: the office manager allows and stops document import for a work
   expect(refusals.map((r) => r.status)).toEqual([403, 403, 403, 403, 403, 403]);
   expect(refusals.slice(0, 4).map((r) => r.body.error)).toEqual(["delegation_not_allowed", "delegation_not_allowed", "delegation_not_allowed", "delegation_not_allowed"]);
 
-  await manager.getByRole("button", { name: "Stop Dentist importing documents" }).click();
-  await manager.getByLabel(/^Reason/).fill("Back to front office only");
+  await manager.getByRole("button", { name: "Allow Dentist importing documents" }).click();
+  await manager.getByLabel(/^Reason/).fill("Dentists scan their own radiographs");
   await manager.getByRole("checkbox").check();
   await manager.getByRole("button", { name: "Save" }).click();
-  await expect(manager.getByText(/Dentist may no longer import documents/)).toBeVisible();
-  expect(await perms()).not.toContain("ImportDocuments");
+  await expect(manager.getByText(/Dentist may now import documents/)).toBeVisible();
+  expect(await perms()).toContain("ImportDocuments");                                                            // back to the default
   const history = (await api(admin, "get", "/api/permissions/history")).body.items as any[];
   expect(history.filter((h) => h.viaDelegation).length).toBe(2);
-  evidence.delegation = { allowed: "applied next request", stopped: "applied next request", refusedOutsideDelegation: 6, delegatedHistoryRows: 2 };
+  evidence.delegation = { stopped: "applied next request", allowedAgain: "applied next request", refusedOutsideDelegation: 6, delegatedHistoryRows: 2 };
 });
 
 test("HEALTH: an invalid stored row is shown and repaired on screen with a reason, and the role returns to its default", async () => {

@@ -202,15 +202,17 @@ test("INVALID DATA: a stored grant of a protected permission denies its role wit
 test("LAST ADMINISTRATOR: the only enabled administrator cannot be demoted or disabled, through the API or raw SQL", async () => {
   const role = await api(admin, "put", `/api/auth/${ids.adminId}/role`, { role: "Dentist" });
   expect([role.status, role.body.error]).toEqual([409, "last_admin"]);
+  // U-067 (stale since ALV-N027 S1, U-053 "no account may disable itself"): the only administrator disabling their own account is refused by the self rule first, so the
+  // API's last-administrator answer is unreachable here; the guard itself is still proven by the role change above and the database trigger below
   const disable = await api(admin, "put", `/api/auth/${ids.adminId}/enabled`, { enabled: false });
-  expect([disable.status, disable.body.error]).toEqual([409, "last_admin"]);
+  expect([disable.status, disable.body.error]).toEqual([403, "account_target_not_allowed"]);
   expect(sqlRefusal(`UPDATE UserAccounts SET Role = 0 WHERE Id = '${ids.adminId}'`)).toContain("51207");
   expect(sqlRefusal(`UPDATE UserAccounts SET IsDisabled = 1 WHERE Role = 6`)).toContain("51207");
   expect(sqlRefusal(`DELETE FROM UserAccounts WHERE Id = '${ids.adminId}'`)).toMatch(/51207|547/);                  // the last-administrator trigger, or the history that references the administrator (a foreign key), whichever is evaluated first
   await admin.goto("/admin/permissions");
   await expect(matrixHeading(admin)).toBeVisible();                                                              // still signed in, still an administrator
   expect(sql("SELECT COUNT(*) FROM UserAccounts WHERE Role = 6 AND IsDisabled = 0").trim()).toBe("1");
-  evidence.lastAdmin = { roleChange: "409 last_admin", disable: "409 last_admin", rawSql: "refused (update and bulk update by trigger 51207; delete by trigger 51207 or the history foreign key)" };
+  evidence.lastAdmin = { roleChange: "409 last_admin", disable: "403 account_target_not_allowed (U-053: no account may disable itself)", rawSql: "refused (update and bulk update by trigger 51207; delete by trigger 51207 or the history foreign key)" };
 });
 
 test("TARGET RULES: an office manager who has been granted account administration can act only on accounts the rules allow, and the user list never shows an administrator", async () => {
