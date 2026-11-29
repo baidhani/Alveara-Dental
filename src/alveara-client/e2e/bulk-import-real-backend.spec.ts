@@ -119,8 +119,13 @@ async function mapAndDryRun(page: Page): Promise<string> {
   return (await summary.innerText()).replace(/\s+/g, " ").trim();
 }
 
+// U-068 (stale since ALV-N025 F-144): the single "Show" list became status checkboxes ("Show (none ticked: all rows)", several at once); one status is shown by ticking only it
 const showRows = async (page: Page, status: string) => {
-  await page.getByLabel("Show").selectOption(status);
+  const filter = page.getByRole("group", { name: /^Show/ });
+  for (const box of await filter.getByRole("checkbox").all()) {
+    const name = (await box.evaluate((el) => el.closest("label")?.textContent ?? "")).trim();
+    if ((name === status) !== (await box.isChecked())) await box.click();
+  }
   await expect(page.getByRole("table", { name: "Row results" })).toBeVisible();
 };
 

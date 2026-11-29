@@ -11,7 +11,8 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: [["list"]],
-  use: { baseURL: "http://localhost:5173" },
+  // U-068: a single step may wait at most 60 s (a stale selector used to hang until the 5-minute test limit); the commit waits keep their own explicit COMMIT_WAIT
+  use: { baseURL: "http://localhost:5173", actionTimeout: 60_000 },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
     command: "npm run dev -- --port 5173",

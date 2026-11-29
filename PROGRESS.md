@@ -4372,3 +4372,10 @@
   - What changed: permission-policy LAST ADMINISTRATOR expects the U-053 self-disable refusal (403 account_target_not_allowed); permission-policy-admin DELEGATION runs Stop then Allow because a Dentist imports documents by default (U-008). No product change.
   - Verification: pre-F4 tree (HEAD product + repaired specs): permission-policy 7/7 (41 s), permission-policy-admin 8/8 (78 s); both failed identically before the repair.
   - Notes: U-067 logged as fixed. Not pushed
+
+- [x] ALV-N027 S3-11 A4 F4: U-068 test-only repair of the bulk-import walkthrough
+  - Date: 2026-11-29
+  - Session: CC-20261123-q4vn
+  - What changed: bulk-import showRows ticks only the wanted status in the F-144 status checkboxes instead of choosing from the removed "Show" list; playwright.bulk-import.config.ts gets actionTimeout 60 s so a stalled step fails in a minute. No product change.
+  - Verification: pre-F4 tree (HEAD product + repaired spec): bulk-import 13/13 (90 s); before the repair it failed in PATIENTS after the 5-minute limit, identically on the pre-F4 and F4 trees.
+  - Notes: diagnosed from the preserved error context and the code (the dry-run summary had passed; ImportRowsTable has had checkboxes since 7df91c2). Not pushed
