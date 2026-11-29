@@ -4183,3 +4183,10 @@
   - What changed: docs/design/ALV-N027_FORM_INVENTORY.md (139 rows; side panel / dialog / own page / inline) and docs/design/ALV-N027_S3-11_FORM_PRESENTATION_OWNER_DIRECTION.md (owner decisions: patterns adopted, row 42 inline, rows 107-108 deferred to D-04, row 12 read-only + edit page, executed inside ALV-N027 as slices F1-F7 after a reviewed amendment)
   - Verification: documents only, no test run; owner decision in chat 2026-11-28
   - Notes: no conversion code until the S3-11 Form Presentation Amendment is accepted. Not pushed
+
+- [x] ALV-N027 S3-11: Amendment A4 R01 drafted (application-wide form presentation, slices F1-F7) for independent review
+  - Date: 2026-11-28
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N027_AMENDMENT_A4_S3-11_FORM_PRESENTATION.md - rows 21/62/70/79 verified in code (21 not a form; 62 and 70 split; 79 removal confirm only), final disposition of every row, SidePanel/ModalDialog/ConfirmDialog/SurfaceFooter contracts, behaviour rules D-1..D-12, F1-F7 file and route membership, preservation P-1..P-10 and stop conditions, test map with run estimates, decision map, review questions Q-1..Q-4
+  - Verification: documents only, no test run; every inventory row 1-139 present in the disposition table (script check)
+  - Notes: no conversion code until A4 is ACCEPTED. Not pushed
