@@ -1,4 +1,9 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { SidePanel } from "../../components/surface/SidePanel";
+import { JustSavedLabel } from "../../components/surface/JustSavedLabel";
+import { justSavedRowId, useJustSaved } from "../../components/surface/useJustSaved";
+import { useJustSavedNew } from "../../components/surface/useJustSavedNew";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import { SafeLink } from "../../components/SafeLink";
 import type { FormEvent } from "react";
 import { Button } from "../../components/Button";
@@ -61,6 +66,10 @@ export function AvailabilityTab({ onDirtyChange }: { onDirtyChange: (dirty: bool
   /** ALV-N021 A2 (OD-17): what the last refused add would cover; "confirm" offers to add it anyway with a reason, "active" never does. */
   const [overlap, setOverlap] = useState<{ kind: "active" | "confirm"; overlaps: BlockOverlap[] } | null>(null);
   const [adding, setAdding] = useState(false);
+  // ALV-N027 S3-11 (Amendment A4 R03, F3c, row 53): "Add blocked time" opens its form in a side panel; the new period is marked "Just saved"
+  const [blockOpen, setBlockOpen] = useState(false);
+  const justSaved = useJustSaved();
+  const freshBlock = useJustSavedNew(blocked.map((b) => b.id), justSaved.mark);
 
   /** Advances whenever an editor is (re)populated; every async completion must match the session it started in. */
   const sessionRef = useRef(0);
@@ -224,6 +233,15 @@ export function AvailabilityTab({ onDirtyChange }: { onDirtyChange: (dirty: bool
     await addBlock(false);
   }
 
+  /** Closes the blocked-time panel and drops what was typed (the panel has asked first when anything was). */
+  function closeBlock() {
+    blockDraftRef.current += 1;
+    setBlockForm({ start: "", end: "", reason: "", label: "" });
+    setBlockError(null);
+    setOverlap(null);
+    setBlockOpen(false);
+  }
+
   async function addBlock(confirmOverlaps: boolean) {
     const targetId = loadedFor;
     if (targetId === "") return;
@@ -248,6 +266,7 @@ export function AvailabilityTab({ onDirtyChange }: { onDirtyChange: (dirty: bool
     const session = sessionRef.current;
     const blockDraftAtSubmit = blockDraftRef.current;
     setAdding(true);
+    freshBlock.arm();
     try {
       await addBlockedTime(targetId, blockForm.start, blockForm.end, blockForm.reason.trim(), label, confirmOverlaps);
       const blocks = await listBlockedTime(targetId);
@@ -255,8 +274,10 @@ export function AvailabilityTab({ onDirtyChange }: { onDirtyChange: (dirty: bool
       if (blockDraftRef.current === blockDraftAtSubmit) setBlockForm({ start: "", end: "", reason: "", label: "" }); // never wipe newer typing
       setBlocked(blocks);
       setOverlap(null);
+      setBlockOpen(false);
       notify("success", confirmOverlaps ? "Blocked time added; the appointments it covers are flagged for the front desk." : "Blocked time added.");
     } catch (err) {
+      freshBlock.disarm();
       if (session !== sessionRef.current) return;
       const overlaps = err instanceof ApiError ? blockOverlapsOf(err.body) : [];
       if (err instanceof ApiError && overlaps.length > 0 && (err.code === "block_overlaps_active_visit" || err.code === "block_overlaps_appointments")) {
@@ -387,8 +408,8 @@ export function AvailabilityTab({ onDirtyChange }: { onDirtyChange: (dirty: bool
               </thead>
               <tbody>
                 {blocked.map((b) => (
-                  <tr key={b.id}>
-                    <td>{b.startLocal.replace("T", " ")}</td>
+                  <tr key={b.id} id={justSavedRowId(b.id)}>
+                    <td>{b.startLocal.replace("T", " ")}{justSaved.is(b.id) && <JustSavedLabel />}</td>
                     <td>{b.endLocal.replace("T", " ")}</td>
                     <td>{BLOCKED_TIME_LABELS.find((l) => l.code === b.calendarLabel)?.label ?? "Blocked time"}</td>
                     <td>{b.reason ?? "-"}</td>
@@ -402,6 +423,11 @@ export function AvailabilityTab({ onDirtyChange }: { onDirtyChange: (dirty: bool
               </tbody>
             </table>
           )}
+          <div className="alv-config-panel__form-actions">
+            <Button type="button" onClick={() => setBlockOpen(true)}>Add blocked time</Button>
+          </div>
+          <SidePanel open={blockOpen} title="Add blocked time" dirty={blockDirty} busy={adding} onClose={closeBlock}>
+          {blockOpen && (
           <form className="alv-config-panel__form" onSubmit={submitBlock} noValidate aria-label="Add blocked time">
             <FormField label="Blocked from" type="datetime-local" value={blockForm.start} onChange={(e) => editBlockForm({ start: e.target.value })} />
             <FormField label="Blocked until" type="datetime-local" value={blockForm.end} onChange={(e) => editBlockForm({ end: e.target.value })} />
@@ -426,9 +452,12 @@ export function AvailabilityTab({ onDirtyChange }: { onDirtyChange: (dirty: bool
                 <Button type="submit" variant="primary" disabled={adding}>
                   Add blocked time
                 </Button>
+                <Button type="button" onClick={() => requestCloseActive(closeBlock)} disabled={adding}>Cancel</Button>
               </div>
             )}
           </form>
+          )}
+          </SidePanel>
         </>
       )}
     </section>

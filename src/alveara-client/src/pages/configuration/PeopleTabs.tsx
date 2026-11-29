@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ConfirmStaffInactivation, UnlinkLoginAction } from "./StaffLoginDialogs";
 import { LegacyLoginAction, TemporaryPasswordPanel } from "./StaffMemberDialogs";
+import { SidePanel } from "../../components/surface/SidePanel";
 import type { IssuedLogin } from "./StaffMemberDialogs";
 import { useAuth } from "../../contexts/AuthContext";
 import { useNotifications } from "../../components/Notification";
@@ -101,7 +102,10 @@ export function StaffTab({ onDirtyChange }: TabProps) {
 
   return (
     <>
-    {issued && <TemporaryPasswordPanel issued={issued} onDismiss={() => setIssued(null)} />}
+    {/* ALV-N027 S3-11 (A4 F3c, row 52): the one-time password opens in a side panel as soon as the login exists (from Add staff member or a legacy record) */}
+    <SidePanel open={issued !== null} title="Temporary password" dirty={false} onClose={() => setIssued(null)}>
+      {issued && <TemporaryPasswordPanel issued={issued} onDismiss={() => setIssued(null)} />}
+    </SidePanel>
     {pending && <ConfirmStaffInactivation row={pending.row} loginLabel={loginLabel(pending.row).toLowerCase()} onAnswer={answer} />}
     <ConfigEntityPanel<StaffRecord>
       noun="staff member"

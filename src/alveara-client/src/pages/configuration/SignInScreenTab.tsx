@@ -8,6 +8,8 @@ import type { AdminLoginPresentation, SaveLoginPresentation } from "../../servic
 import { bundledBackground, DISPLAY_MODES } from "../login/loginBackgrounds";
 import type { LoginDisplayMode } from "../login/loginBackgrounds";
 import { AddBackgroundForm, PUBLIC_IMAGE_WARNING } from "./AddBackgroundForm";
+import { SidePanel } from "../../components/surface/SidePanel";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import "./SignInScreenTab.css";
 
 const MODE_NOTES: Record<LoginDisplayMode, string> = {
@@ -132,9 +134,11 @@ export function SignInScreenTab({ onDirtyChange }: { onDirtyChange?: (dirty: boo
           </ul>
         )}
         <p className="alv-signin-config__warning" role="note"><strong>Public image.</strong> {PUBLIC_IMAGE_WARNING}</p>
-        {adding
-          ? <AddBackgroundForm onCancel={() => setAdding(false)} onAdded={(a) => { setAdding(false); load(); setMessage({ kind: "ok", text: `"${a.displayName}" added.` }); }} />
-          : <Button type="button" onClick={() => setAdding(true)} disabled={busy}>Add background image</Button>}
+        {/* ALV-N027 S3-11 (A4 F3c, row 55): the form (unchanged, with its public-image warning) opens in a side panel */}
+        <Button type="button" onClick={() => setAdding(true)} disabled={busy}>Add background image</Button>
+        <SidePanel open={adding} title="Add background image" onClose={() => setAdding(false)}>
+          {adding && <AddBackgroundForm onCancel={() => requestCloseActive(() => setAdding(false))} onAdded={(a) => { setAdding(false); load(); setMessage({ kind: "ok", text: `"${a.displayName}" added.` }); }} />}
+        </SidePanel>
       </fieldset>
 
       <fieldset>

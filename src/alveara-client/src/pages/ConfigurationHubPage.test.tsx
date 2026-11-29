@@ -13,6 +13,13 @@ function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 }
 
+/** ALV-N027 S3-11 (A4 F3c, row 53): "Add blocked time" opens the blocked-time form in a side panel; opened here when it is not open yet. */
+async function openBlock() {
+  if (screen.queryByRole("form", { name: "Add blocked time" })) return;
+  await userEvent.click(await screen.findByRole("button", { name: "Add blocked time" }));
+  await screen.findByRole("form", { name: "Add blocked time" });
+}
+const blockForm = () => within(screen.getByRole("form", { name: "Add blocked time" }));
 const provider = { id: "p1", staffProfileId: "s1", displayName: "Dr. Rivera", specialty: "Dentistry", isActive: true, rowVersion: "v" };
 
 function stubApi(overrides: Record<string, (init?: RequestInit) => Response> = {}) {
@@ -286,10 +293,10 @@ describe("Availability tab", () => {
     });
     await openAvailability();
     const user = userEvent.setup();
-    await user.type(screen.getByLabelText("Blocked from"), "2026-03-08T02:30");
+    await openBlock(); await user.type(screen.getByLabelText("Blocked from"), "2026-03-08T02:30");
     await user.type(screen.getByLabelText("Blocked until"), "2026-03-08T04:00");
     await user.selectOptions(screen.getByLabelText("Shown on the calendar as *"), "unavailable");
-    await user.click(screen.getByRole("button", { name: "Add blocked time" }));
+    await user.click(blockForm().getByRole("button", { name: "Add blocked time" }));
     expect(await screen.findByText(/does not exist in America\/Chicago/)).toBeInTheDocument();
   });
 
@@ -300,10 +307,10 @@ describe("Availability tab", () => {
     fetchMock.mock.calls.filter(([u, init]) => String(u).includes("/blocked-time") && (init as RequestInit | undefined)?.method === "POST").map(([, init]) => JSON.parse((init as RequestInit).body as string));
 
   async function tryBlock(user: ReturnType<typeof userEvent.setup>) {
-    await user.type(screen.getByLabelText("Blocked from"), "2030-01-14T08:00");
+    await openBlock(); await user.type(screen.getByLabelText("Blocked from"), "2030-01-14T08:00");
     await user.type(screen.getByLabelText("Blocked until"), "2030-01-14T12:00");
     await user.selectOptions(screen.getByLabelText("Shown on the calendar as *"), "training");
-    await user.click(screen.getByRole("button", { name: "Add blocked time" }));
+    await user.click(blockForm().getByRole("button", { name: "Add blocked time" }));
   }
 
   // ALV-N021 A2 (F-052): a new block says how the calendar shows it, from the controlled list; the reason is private
@@ -316,20 +323,22 @@ describe("Availability tab", () => {
     });
     await openAvailability();
     const user = userEvent.setup();
-    await user.type(screen.getByLabelText("Blocked from"), "2030-01-14T12:00");
+    await openBlock(); await user.type(screen.getByLabelText("Blocked from"), "2030-01-14T12:00");
     await user.type(screen.getByLabelText("Blocked until"), "2030-01-14T13:00");
     await user.type(screen.getByLabelText(/^Private reason \(optional/), "Rep visit");
-    await user.click(screen.getByRole("button", { name: "Add blocked time" }));
+    await user.click(blockForm().getByRole("button", { name: "Add blocked time" }));
     expect(await screen.findByText("Choose how the blocked time is shown on the calendar.")).toBeInTheDocument();
     expect(blockPosts(fetchMock)).toHaveLength(0);
 
     await user.selectOptions(screen.getByLabelText("Shown on the calendar as *"), "lunch");
-    await user.click(screen.getByRole("button", { name: "Add blocked time" }));
+    await user.click(blockForm().getByRole("button", { name: "Add blocked time" }));
     expect(await screen.findByText("Blocked time added.")).toBeInTheDocument();
     expect(blockPosts(fetchMock)[0]).toEqual({ startLocal: "2030-01-14T12:00", endLocal: "2030-01-14T13:00", reason: "Rep visit", calendarLabel: "lunch" });
     const row = within(await screen.findByRole("row", { name: /2030-01-14 12:00/ }));
     expect(row.getByText("Lunch")).toBeInTheDocument();
     expect(row.getByText("Rep visit")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                          // ALV-N027 F3c (row 53): the panel closed after the add
+    expect(row.getByText("Just saved")).toBeInTheDocument();
   });
 
   it("lists the booked appointments a block would cover, needs a reason to add it anyway, and then sends the confirmation", async () => {
@@ -348,7 +357,7 @@ describe("Availability tab", () => {
 
     const notice = within(await screen.findByRole("alert", { name: "This blocked time covers booked appointments" }));
     expect(notice.getByRole("row", { name: /2030-01-14 09:00–10:00 Ann Lee Dr. Rivera Op 1 Confirmed/ })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Add blocked time" })).not.toBeInTheDocument();   // the choice is now in the notice
+    expect(blockForm().queryByRole("button", { name: "Add blocked time" })).not.toBeInTheDocument();   // the choice is now in the notice
 
     await user.click(notice.getByRole("button", { name: "Add blocked time and flag these appointments" }));
     expect(await screen.findByText("Give a reason for blocking time over booked appointments.")).toBeInTheDocument();
@@ -379,7 +388,7 @@ describe("Availability tab", () => {
 
     await user.click(notice.getByRole("button", { name: "Choose another time" }));
     expect(screen.queryByRole("alert", { name: /covers/ })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Add blocked time" })).toBeEnabled();
+    expect(blockForm().getByRole("button", { name: "Add blocked time" })).toBeEnabled();
   });
 
   it("changing the time after a refusal clears the old list, so a confirmation never applies to a different request", async () => {
@@ -394,7 +403,7 @@ describe("Availability tab", () => {
 
     await user.type(screen.getByLabelText("Blocked until"), "{backspace}");
     expect(screen.queryByRole("alert", { name: /covers/ })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Add blocked time" })).toBeInTheDocument();
+    expect(blockForm().getByRole("button", { name: "Add blocked time" })).toBeInTheDocument();
   });
 
   it("explains how to proceed when there are no providers yet", async () => {
@@ -681,7 +690,7 @@ describe("Availability editing-session completion protection (ALV-N003 R03)", ()
   });
 
   async function startBlockDraft() {
-    await userEvent.type(screen.getByLabelText("Blocked from"), "2026-05-04T09:00");
+    await openBlock(); await userEvent.type(screen.getByLabelText("Blocked from"), "2026-05-04T09:00");
     await userEvent.type(screen.getByLabelText("Blocked until"), "2026-05-04T10:00");
     await userEvent.type(screen.getByLabelText(/^Private reason \(optional/), "Meeting");
     await userEvent.selectOptions(screen.getByLabelText("Shown on the calendar as *"), "meeting");
@@ -691,13 +700,13 @@ describe("Availability editing-session completion protection (ALV-N003 R03)", ()
     api.hold.post = 1;
     await openTab();
     await select("p1");
-    await screen.findByLabelText("Blocked from");
+    await openBlock(); await screen.findByLabelText("Blocked from");
     await startBlockDraft();
-    await userEvent.click(screen.getByRole("button", { name: "Add blocked time" })); // POST held
+    await userEvent.click(blockForm().getByRole("button", { name: "Add blocked time" })); // POST held
     await select("p2");
     await screen.findByDisplayValue("13:00");
     await select("p1");
-    await screen.findByLabelText("Blocked from");
+    await openBlock(); await screen.findByLabelText("Blocked from");
   }
 
   it("a delayed blocked-time ADD from an abandoned session does not wipe the new draft or announce success", async () => {

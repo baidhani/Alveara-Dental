@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../../components/Button";
+import { SidePanel } from "../../components/surface/SidePanel";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import { ApiError } from "../../services/authApi";
 import { createLegacyLogin, WORKING_ROLES } from "../../services/accountsApi";
 import type { StaffMemberCreated } from "../../services/accountsApi";
@@ -100,14 +102,14 @@ export function LegacyLoginAction({ row, onIssued }: { row: StaffRecord; onIssue
     }
   }
 
-  if (!open) {
-    return (
-      <Button onClick={() => setOpen(true)} aria-label={`Create a login for this legacy staff record: ${row.displayName}`}>
-        Create a login for this legacy staff record
-      </Button>
-    );
-  }
+  // ALV-N027 S3-11 (Amendment A4 R03, F3c, row 51): the form opens in a side panel; the temporary password then opens in its own panel on the Staff tab (row 52)
   return (
+    <>
+    <Button onClick={() => { setError(null); setOpen(true); }} aria-label={`Create a login for this legacy staff record: ${row.displayName}`}>
+      Create a login for this legacy staff record
+    </Button>
+    <SidePanel open={open} title={`Create a login for ${row.displayName}`} busy={busy} onClose={() => { setOpen(false); setUsername(""); setRole(""); setError(null); }}>
+    {open && (
     <div role="group" aria-label={`Create a login for ${row.displayName}`} className="alv-legacy-login">
       <label>
         Username
@@ -121,8 +123,11 @@ export function LegacyLoginAction({ row, onIssued }: { row: StaffRecord; onIssue
         </select>
       </label>
       {error && <p role="alert">{error}</p>}
-      <Button onClick={() => setOpen(false)} disabled={busy}>Cancel</Button>
+      <Button onClick={() => requestCloseActive(() => { setOpen(false); setUsername(""); setRole(""); setError(null); })} disabled={busy}>Cancel</Button>
       <Button variant="primary" onClick={() => void submit()} disabled={busy}>Create login</Button>
     </div>
+    )}
+    </SidePanel>
+    </>
   );
 }
