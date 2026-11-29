@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import type { FormEvent } from "react";
 import { Button } from "../../components/Button";
+import { ModalDialog } from "../../components/surface/ModalDialog";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import { caseErrorMessage, changeCaseStatus, isStaleCaseChange, NOTE_MAX } from "../../services/externalCasesApi";
 import type { CaseStatus, ExternalCase } from "../../services/externalCasesApi";
 import { moveLabel, needsDate, noteRequired, statusLabel, todayInput } from "./externalCaseFormat";
@@ -18,8 +20,6 @@ export function CaseStatusForm({ c, to, onDone, onCancel, onStale }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [stale, setStale] = useState(false);
   const [busy, setBusy] = useState(false);
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { heading.current?.focus(); }, []);
   const mustNote = noteRequired(c.kind, c.status, to);
   const label = moveLabel(c.kind, c.status, to);
 
@@ -40,9 +40,10 @@ export function CaseStatusForm({ c, to, onDone, onCancel, onStale }: Props) {
     } finally { setBusy(false); }
   }
 
+  // ALV-N027 S3-11 (Amendment A4 R03, F5, row 38): the form (unchanged) is a modal dialog titled with its old heading; it is open while it is shown
   return (
-    <form className="alv-fu-form" onSubmit={submit} aria-labelledby="alv-ec-move-title" noValidate>
-      <h2 id="alv-ec-move-title" tabIndex={-1} ref={heading}>{label}: {c.summary}</h2>
+    <ModalDialog open title={`${label}: ${c.summary}`} busy={busy} onClose={onCancel}>
+    <form className="alv-fu-form" onSubmit={submit} aria-label={`${label}: ${c.summary}`} noValidate>
       <p className="alv-clinical__meta">From {statusLabel(c.status)} to {statusLabel(to)}.</p>
       {error && <p role="alert" className="alv-fu-error">{error}</p>}
       {stale && <Button type="button" onClick={onStale}>Reload the case</Button>}
@@ -58,8 +59,9 @@ export function CaseStatusForm({ c, to, onDone, onCancel, onStale }: Props) {
       </div>
       <div className="alv-fu-actions">
         <Button type="submit" variant={to === "Cancelled" ? "danger" : "primary"} disabled={busy}>{busy ? "Saving…" : label}</Button>
-        <Button type="button" onClick={onCancel}>Keep it as it is</Button>
+        <Button type="button" onClick={() => requestCloseActive(onCancel)} disabled={busy}>Keep it as it is</Button>
       </div>
     </form>
+    </ModalDialog>
   );
 }

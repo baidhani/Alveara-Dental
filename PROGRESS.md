@@ -4400,3 +4400,10 @@
   - What changed: BillingStatementsPanel.test.tsx: "issues a replacement only with a reason" and "lists what is true of each document now" find the documents list with findByRole (it loads asynchronously) instead of querying it synchronously right after openPanel. No product change.
   - Verification: BillingStatementsPanel 22/22 in 2 of 2 runs of the file alone (before: failed 1-2 tests per run, also alone).
   - Notes: done before the F5 billing rows (138, 139) as the owner required. Not pushed
+
+- [x] ALV-N027 S3-11 A4 F5 part 1: follow-up complete/cancel, case status move and "Link a document" as modal dialogs (rows 33, 38, 39)
+  - Date: 2026-11-29
+  - Session: CC-20261123-q4vn
+  - What changed: FollowUpActionForm (work queue, My follow-ups, patient Follow-ups) and CaseStatusForm render as a ModalDialog titled with their old heading (the forms unchanged; "Keep it open" / "Keep it as it is" go through the dialog's discard question; closing blocked while saving); the case's document picker is behind a "Link a document" button and opens in a ModalDialog with Link document and Cancel, a refusal said inside it, closed after a link.
+  - Verification: follow-ups, external cases, dashboard and workspace unit tests 105 passed (ExternalCaseScreens repaired: opens "Link a document", checks it closes; a reader has no "Link a document"); walkthroughs before (pre-F5 tree, HEAD specs) -> after: follow-ups 8/8 (61 s) -> 8/8 (61 s), work-queue 8/8 (70 s) -> 8/8 (71 s), external-cases 9/9 (74 s) -> 9/9 (75 s); mocked Playwright 171 passed; full client unit run 2412/2413 (U-054 only); tsc clean; vite build ok.
+  - Notes: one walkthrough step updated (external-cases REFERRAL opens "Link a document" and checks the dialog closes). U-066 was not touched by this part. Not pushed

@@ -229,12 +229,14 @@ describe("ALV-009-C02 case detail", () => {
     docs = [doc(), doc({ documentId: "d3", fileName: "scan.png", broken: true, brokenReason: "The document's file is missing from storage." })];
     detail();
     expect(await screen.findByText("Broken link: The document's file is missing from storage.")).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: "Link a document" }));             // ALV-N027 F5 (row 39): the picker opens in a dialog
     const pick = await screen.findByLabelText(/Link another of this patient/);
     await waitFor(() => expect(within(pick).getByRole("option", { name: /Bitewing/ })).toBeInTheDocument());
     expect(within(pick).queryByRole("option", { name: /^pano/ })).toBeNull();                                  // already linked
     await userEvent.selectOptions(pick, "d2");
     await userEvent.click(screen.getByRole("button", { name: "Link document" }));
     expect(await screen.findByText("Document linked.")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Link a document" })).toBeNull();                          // closed after the link
     expect(sent("PUT", /r1\/documents\/d2$/)).toHaveLength(1);
     await userEvent.click(screen.getByRole("button", { name: "Remove the link to pano.png" }));
     expect(await screen.findByText(/Removed the link to pano.png/)).toBeInTheDocument();
@@ -248,6 +250,7 @@ describe("ALV-009-C02 case detail", () => {
     expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Report received" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Link document" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Link a document" })).toBeNull();
     expect(screen.queryByRole("button", { name: /Remove the link/ })).toBeNull();
     expect(screen.getByText(/can read this case but cannot change it/)).toBeInTheDocument();
   });

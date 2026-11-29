@@ -183,9 +183,11 @@ test("REFERRAL: the dentist starts it (the form is checked first), sends it with
   await dr.getByRole("button", { name: "Mark as sent" }).last().click();
   await expect(dr.getByText("Moved to Sent.")).toBeVisible();
   await expect(dr.getByText("Overdue")).toBeVisible();                                                         // gone out, past its follow-up date: said in words
+  await dr.getByRole("button", { name: "Link a document" }).click();                                 // ALV-N027 S3-11 (A4 F5, row 39): the picker opens in a dialog
   await dr.getByLabel(/Link another of this patient/).selectOption(ids.doc);
   await dr.getByRole("button", { name: "Link document" }).click();
   await expect(dr.getByText("Document linked.")).toBeVisible();
+  await expect(dr.getByRole("dialog", { name: "Link a document" })).toHaveCount(0);                  // closed after the link
   await expect(dr.getByText("pano.png")).toBeVisible();
   await shot(dr, "03-referral-detail.png");
   expect(sql(`SELECT COUNT(*) FROM Documents WHERE PatientId = '${ids.ann}'`)).toBe("1");                     // linked, not copied

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "../../components/Button";
+import { ModalDialog } from "../../components/surface/ModalDialog";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import { listLibrary } from "../../services/documentsApi";
 import { caseErrorMessage, getCaseDocuments, linkCaseDocument, unlinkCaseDocument } from "../../services/externalCasesApi";
 import type { CaseDocument, ExternalCase } from "../../services/externalCasesApi";
@@ -20,6 +22,10 @@ export function CaseDocumentsSection({ c, canManage, onChanged }: Props) {
   const [choice, setChoice] = useState("");
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // ALV-N027 S3-11 (Amendment A4 R03, F5, row 39): "Link a document" opens the picker (unchanged) in a modal dialog; a refusal is said inside it
+  const [picking, setPicking] = useState(false);
+  const [linking, setLinking] = useState(false);
+  const closePicker = () => { setPicking(false); setChoice(""); setError(null); };
   const open = c.status !== "Completed" && c.status !== "Cancelled";
 
   const load = useCallback((signal?: AbortSignal) => {
@@ -38,9 +44,10 @@ export function CaseDocumentsSection({ c, canManage, onChanged }: Props) {
 
   async function link() {
     if (!choice) return;
-    setError(null); setStatus(null);
-    try { await linkCaseDocument(c.kind, c.id, choice); setChoice(""); setStatus("Document linked."); load(); onChanged(); }
+    setError(null); setStatus(null); setLinking(true);
+    try { await linkCaseDocument(c.kind, c.id, choice); setChoice(""); setPicking(false); setStatus("Document linked."); load(); onChanged(); }
     catch (err) { setError(caseErrorMessage(err)); }
+    finally { setLinking(false); }
   }
 
   async function unlink(d: CaseDocument) {
@@ -54,7 +61,7 @@ export function CaseDocumentsSection({ c, canManage, onChanged }: Props) {
     <section aria-labelledby="alv-ec-docs-title" className="alv-fu-docs">
       <h2 id="alv-ec-docs-title">Linked documents</h2>
       <p className="alv-clinical__status" role="status" aria-live="polite">{status ?? ""}</p>
-      {error && <p role="alert" className="alv-fu-error">{error}</p>}
+      {error && !picking && <p role="alert" className="alv-fu-error">{error}</p>}
       {failed ? <p role="alert" className="alv-fu-error">Could not load the linked documents. Do not assume there are none.</p>
         : docs === null ? <p>Loading the linked documents…</p>
         : docs.length === 0 ? <p>No documents are linked to this case.</p> : (
@@ -68,16 +75,23 @@ export function CaseDocumentsSection({ c, canManage, onChanged }: Props) {
             ))}
           </ul>
         )}
-      {canManage && open && (
+      {canManage && open && <div className="alv-fu-actions"><Button type="button" onClick={() => { setError(null); setStatus(null); setPicking(true); }}>Link a document</Button></div>}
+      <ModalDialog open={canManage && open && picking} title="Link a document" busy={linking} onClose={closePicker}>
+        {picking && (<>
+        {error && <p role="alert" className="alv-fu-error">{error}</p>}
         <div className="alv-form-field">
           <label htmlFor="alv-ec-doc-pick" className="alv-form-field__label">Link another of this patient&apos;s documents</label>
-          <select id="alv-ec-doc-pick" value={choice} onChange={(e) => setChoice(e.target.value)}>
+          <select id="alv-ec-doc-pick" value={choice} onChange={(e) => setChoice(e.target.value)} disabled={linking}>
             <option value="">Choose a document…</option>
             {options.filter((o) => !linked.has(o.id)).map((o) => <option key={o.id} value={o.id}>{o.title}</option>)}
-          </select>{" "}
-          <Button type="button" onClick={link} disabled={!choice}>Link document</Button>
+          </select>
         </div>
-      )}
+        <div className="alv-fu-actions">
+          <Button type="button" variant="primary" onClick={link} disabled={!choice || linking}>Link document</Button>
+          <Button type="button" onClick={() => requestCloseActive(closePicker)} disabled={linking}>Cancel</Button>
+        </div>
+        </>)}
+      </ModalDialog>
     </section>
   );
 }
