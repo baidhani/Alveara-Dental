@@ -7,6 +7,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { seedLegacyCompletion } from "./support/legacyCompletion";
 import { createAccount } from "./support/testAccounts";
+import { openShellMenuIfFolded } from "./support/shellMenu";
 
 // ALV-008-C01 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
 // Excluded from the default mocked run (playwright.config.ts) and run with playwright.completion.config.ts against an API the caller started (see docs/testing/REAL_BACKEND_E2E.md).
@@ -64,6 +65,15 @@ async function signIn(page: Page, username: string, password: string) {
 }
 
 async function setTheme(page: Page, theme: "light" | "dark") {
+  // ALV-N027 S3-11 (A4): with a modal side panel open the page behind it is inert and its theme switch cannot be clicked; the switch only sets data-theme on
+  // <html> (what the styles read), so the same attribute is set directly. Every scan ends on light, so the app's own theme state stays in step.
+  if ((await page.locator("[aria-modal='true']").count()) > 0) {
+    await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await page.waitForTimeout(300);
+    return;
+  }
+  await openShellMenuIfFolded(page);                                                               // ALV-N027 slice 2 (F-161): folded behind "Menu" at tablet width
   await page.getByRole("button", { name: /Light|Dark/ }).waitFor();
   if ((await page.locator("html").getAttribute("data-theme")) !== theme) await page.getByRole("button", { name: /Light|Dark/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);

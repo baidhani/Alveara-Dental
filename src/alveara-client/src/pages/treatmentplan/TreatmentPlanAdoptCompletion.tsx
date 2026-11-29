@@ -12,6 +12,8 @@ import { when } from "./treatmentPlanRules";
 interface Props extends ChangeProps {
   plan: TreatmentPlan;
   onClose: () => void;
+  /** ALV-N027 S3-11 (A4 F2g): told when a save starts and ends, so the side panel around the form can block closing while it is pending (D-12). */
+  onBusyChange?: (busy: boolean) => void;
 }
 
 const FIELDS = ["providerId", "encounterId", "performedAtUtc", "reason", "idempotencyKey"];
@@ -33,7 +35,7 @@ export function adoptionEffectWords(i: ItemReadiness): string {
  * being recorded now, and then gives it its chart effect and its one charge, exactly as completing does. The earlier completion is not changed. What adopting will do is read from the server (the readiness); the request
  * carries the plan's version as read and a save key that a retry reuses; any failure says nothing was recorded and keeps what was entered.
  */
-export function TreatmentPlanAdoptCompletion({ plan, onChanged, onConflict, onClose }: Props) {
+export function TreatmentPlanAdoptCompletion({ plan, onChanged, onConflict, onClose, onBusyChange }: Props) {
   const [readiness, setReadiness] = useState<CompletionReadiness | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [itemId, setItemId] = useState("");
@@ -44,6 +46,7 @@ export function TreatmentPlanAdoptCompletion({ plan, onChanged, onConflict, onCl
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
   const [reloads, setReloads] = useState(0);
   const attempt = useRef<{ key: string; signature: string } | null>(null);
   const uid = useId();
@@ -117,7 +120,7 @@ export function TreatmentPlanAdoptCompletion({ plan, onChanged, onConflict, onCl
   const fieldError = (name: string) => errors[name] && <span id={`${uid}-${name}`} className="alv-tp__error">{errors[name]}</span>;
   return (
     <form className="alv-dx__form" aria-label="Adopt an earlier completion" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
-      <h4>Adopt an earlier completion</h4>
+      <h3>Adopt an earlier completion</h3>
       <p className="alv-clinical__meta">
         These procedures were marked completed before provider, encounter, chart and charge records existed. Adopting one records who performed it, for which visit, when, and why it is being recorded now. The earlier completion is not changed.
       </p>

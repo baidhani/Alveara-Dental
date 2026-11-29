@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ApiError, isConcurrencyConflict } from "../../services/authApi";
 import { isNetworkFailure, newKey } from "../../services/clinicalApi";
 import type { Diagnosis } from "../../services/diagnosisApi";
@@ -15,17 +15,20 @@ interface Props {
   onDone: (plan: TreatmentPlan) => void;
   onConflict: () => void;
   onCancel: () => void;
+  /** ALV-N027 S3-11 (A4 F2g): told when a save starts and ends, so the side panel around the form can block closing while it is pending (D-12). */
+  onBusyChange?: (busy: boolean) => void;
 }
 
 const KNOWN = ["diagnosisId", "procedureId", "toothKey", "surface"] as const;
 
 /** STORY-015: one more proposed procedure for a plan. Same behaviour as creating a plan: a gap is named beside its field first, a refusal keeps what was typed, and a retry of the same entry carries the same key. */
-export function TreatmentPlanAddItemForm({ plan, diagnoses, procedures, onDone, onConflict, onCancel }: Props) {
+export function TreatmentPlanAddItemForm({ plan, diagnoses, procedures, onDone, onConflict, onCancel, onBusyChange }: Props) {
   const uid = useId();
   const [item, setItem] = useState<ItemDraft>(EMPTY_ITEM);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
   const attempt = useRef<{ key: string; signature: string } | null>(null);
 
   async function save() {

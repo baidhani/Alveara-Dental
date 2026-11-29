@@ -17,6 +17,11 @@ const openPanel = async (canWrite: boolean) => {
   await screen.findByRole("heading", { name: "Plans on record" });
 };
 const createForm = () => screen.getByRole("form", { name: "Create a treatment plan" });
+/** ALV-N027 S3-11 (A4 F2g, row 110): "Create a treatment plan" opens the form in a wide side panel. */
+const openCreate = async () => {
+  await userEvent.setup().click(screen.getByRole("button", { name: "Create a treatment plan" }));
+  expect(screen.getByRole("dialog", { name: "Create a treatment plan" })).toHaveAttribute("aria-modal", "true");
+};
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -73,6 +78,7 @@ describe("creating a plan (acceptance 1 and 2)", () => {
     const user = userEvent.setup();
     const api = stubApi({ plans: [] });
     await openPanel(true);
+    await openCreate();
     const f = within(createForm());
     await user.type(f.getByLabelText("Plan title"), "  Gum health plan ");
     await user.selectOptions(f.getByLabelText("Diagnosis this procedure is for"), "dx1");
@@ -83,12 +89,14 @@ describe("creating a plan (acceptance 1 and 2)", () => {
     expect(post.body).toMatchObject({ title: "Gum health plan", items: [{ diagnosisId: "dx1", procedureId: "pr1", toothKey: null, surface: null }] });
     expect(typeof post.body?.idempotencyKey).toBe("string");
     expect(await screen.findByText('Treatment plan "Gum health plan" created.')).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                          // A4 F2g: closed after the save
   });
 
   it("names every gap beside its field and sends nothing", async () => {
     const user = userEvent.setup();
     const api = stubApi({ plans: [] });
     await openPanel(true);
+    await openCreate();
     await user.click(within(createForm()).getByRole("button", { name: "Create treatment plan" }));
     expect(await screen.findByText("Give the plan a title.", { selector: "span" })).toBeInTheDocument();
     expect(screen.getByText("Choose the diagnosis this procedure is for.", { selector: "span" })).toBeInTheDocument();
@@ -100,6 +108,7 @@ describe("creating a plan (acceptance 1 and 2)", () => {
     const user = userEvent.setup();
     stubApi({ plans: [] });
     await openPanel(true);
+    await openCreate();
     const f = within(createForm());
     expect(f.queryByLabelText("Tooth")).not.toBeInTheDocument();
     await user.selectOptions(f.getByLabelText("Procedure"), "pr2");
@@ -113,6 +122,7 @@ describe("creating a plan (acceptance 1 and 2)", () => {
     const user = userEvent.setup();
     const api = stubApi({ plans: [], respond: { "/treatment-plans": (b) => (b ? json({ error: "validation_failed", message: "no", fieldErrors: { "items[0].diagnosisId": "That diagnosis has been withdrawn. Choose a current diagnosis." } }, 400) : json({ patientId: P, plans: [] })) } });
     await openPanel(true);
+    await openCreate();
     const f = within(createForm());
     await user.type(f.getByLabelText("Plan title"), "Gum health plan");
     await user.selectOptions(f.getByLabelText("Diagnosis this procedure is for"), "dx1");
@@ -127,6 +137,7 @@ describe("creating a plan (acceptance 1 and 2)", () => {
   it("without a current diagnosis there is nothing to propose a procedure for, and it says so", async () => {
     stubApi({ plans: [], diagnoses: [] });
     await openPanel(true);
+    await openCreate();
     expect(screen.getByRole("note")).toHaveTextContent("This patient has no current diagnosis.");
     expect(within(createForm()).getByRole("button", { name: "Create treatment plan" })).toBeDisabled();
   });
@@ -134,6 +145,7 @@ describe("creating a plan (acceptance 1 and 2)", () => {
   it("does not offer a withdrawn diagnosis", async () => {
     stubApi({ plans: [], diagnoses: [diagnosis(), diagnosis({ id: "dx2", label: "Old finding", status: "Withdrawn" })] });
     await openPanel(true);
+    await openCreate();
     expect(within(createForm()).queryByRole("option", { name: /Old finding/ })).not.toBeInTheDocument();
   });
 });

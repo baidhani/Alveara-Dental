@@ -14,6 +14,10 @@ import { when } from "./treatmentPlanRules";
 interface Props extends ChangeProps {
   plan: TreatmentPlan;
   onClose: () => void;
+  /** ALV-N027 S3-11 (A4 F2g): told when a save starts and ends, so the side panel around the form can block closing while it is pending (D-12). */
+  onBusyChange?: (busy: boolean) => void;
+  /** ALV-N027 S3-11 (found in A4 F2g): told once the completion is saved and the result is shown, so the panel stops counting the earlier choices as unsaved (its links must not ask to discard). */
+  onSaved?: () => void;
 }
 
 /** The server's per-procedure messages (keyed `items.<number>`) by item number. */
@@ -28,7 +32,7 @@ const FIELDS = ["itemIds", "providerId", "encounterId", "performedAtUtc", "idemp
  * plan's version as the readiness read it and a save key that a retry reuses, so a double click or a dropped connection never completes anything twice. Nothing is shown as completed unless the server
  * confirmed the whole set; any failure says nothing was completed and keeps what was entered.
  */
-export function TreatmentPlanReviewComplete({ plan, onChanged, onConflict, onClose }: Props) {
+export function TreatmentPlanReviewComplete({ plan, onChanged, onConflict, onClose, onBusyChange, onSaved }: Props) {
   const [readiness, setReadiness] = useState<CompletionReadiness | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -39,6 +43,7 @@ export function TreatmentPlanReviewComplete({ plan, onChanged, onConflict, onClo
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [itemNotes, setItemNotes] = useState<Record<number, string>>({});
   const [busy, setBusy] = useState(false);
+  useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
   const [result, setResult] = useState<CompletionResult | null>(null);
   const attempt = useRef<{ key: string; signature: string } | null>(null);
   const first = useRef(true);
@@ -94,6 +99,7 @@ export function TreatmentPlanReviewComplete({ plan, onChanged, onConflict, onClo
     try {
       const done = await completeProcedures(plan.id, { idempotencyKey: attempt.current.key, rowVersion: readiness.rowVersion, encounterId, providerId, performedAtLocal: utc!, itemIds });
       setResult(done);
+      onSaved?.();
       onChanged(done.plan, `${done.procedures.length} procedure${done.procedures.length === 1 ? "" : "s"} completed${done.replayed ? " earlier; nothing new was recorded" : ""} and added to the clinical history.`);
     } catch (err) {
       setBusy(false);
@@ -109,7 +115,7 @@ export function TreatmentPlanReviewComplete({ plan, onChanged, onConflict, onClo
   const fieldError = (name: string) => errors[name] && <span id={`${uid}-${name}`} className="alv-tp__error">{errors[name]}</span>;
   return (
     <form className="alv-dx__form" aria-label="Review and complete procedures" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
-      <h4>Review and complete</h4>
+      <h3>Review and complete</h3>
       <p className="alv-clinical__meta">
         Choose the procedures that were done, who did them, when and for which visit. Each completion is final: it is recorded with the plan revision, the provider and the encounter, moves the chart where a finding is linked, and charges the plan&apos;s fee.
       </p>

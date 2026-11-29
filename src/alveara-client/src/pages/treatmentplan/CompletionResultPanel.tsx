@@ -14,7 +14,7 @@ const chartWords = (outcome: string): string =>
 export function CompletionResultPanel({ result, patientId, onDone }: { result: CompletionResult; patientId: string; onDone: () => void }) {
   return (
     <section className="alv-dx__form" aria-label="Completion recorded">
-      <h4>{result.replayed ? "Already completed: nothing new was recorded" : `${result.procedures.length} procedure${result.procedures.length === 1 ? "" : "s"} completed`}</h4>
+      <h3>{result.replayed ? "Already completed: nothing new was recorded" : `${result.procedures.length} procedure${result.procedures.length === 1 ? "" : "s"} completed`}</h3>
       <ul aria-label="Completed procedures recorded">
         {result.procedures.map((p) => (
           <li key={p.id}>

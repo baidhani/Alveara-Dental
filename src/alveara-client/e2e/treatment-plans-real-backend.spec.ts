@@ -4,6 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createAccount } from "./support/testAccounts";
+import { openShellMenuIfFolded } from "./support/shellMenu";
 
 // STORY-015 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
 // Excluded from the default mocked run (playwright.config.ts) and run with playwright.treatment-plans.config.ts against an API the caller started (see docs/testing/REAL_BACKEND_E2E.md).
@@ -59,6 +60,15 @@ async function signIn(page: Page, username: string, password: string) {
 }
 
 async function setTheme(page: Page, theme: "light" | "dark") {
+  // ALV-N027 S3-11 (A4): with a modal side panel open the page behind it is inert and its theme switch cannot be clicked; the switch only sets data-theme on
+  // <html> (what the styles read), so the same attribute is set directly. Every scan ends on light, so the app's own theme state stays in step.
+  if ((await page.locator("[aria-modal='true']").count()) > 0) {
+    await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await page.waitForTimeout(300);
+    return;
+  }
+  await openShellMenuIfFolded(page);                                                               // ALV-N027 slice 2 (F-161): folded behind "Menu" at tablet width
   await page.getByRole("button", { name: /Light|Dark/ }).waitFor();
   if ((await page.locator("html").getAttribute("data-theme")) !== theme) await page.getByRole("button", { name: /Light|Dark/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -78,6 +88,11 @@ async function scanBothThemes(page: Page, label: string) {
 
 const statusLine = (page: Page) => page.locator("p.alv-clinical__status");
 const createForm = (page: Page) => page.getByRole("form", { name: "Create a treatment plan" });
+/** ALV-N027 S3-11 (A4 F2g, row 110): "Create a treatment plan" opens the form in a wide side panel. */
+async function openCreate(page: Page) {
+  await page.getByRole("button", { name: "Create a treatment plan" }).click();
+  await expect(page.getByRole("dialog", { name: "Create a treatment plan" })).toBeVisible();
+}
 const card = (page: Page, title: string) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: new RegExp(title) }) });
 
 async function gotoTab(page: Page) {
@@ -135,6 +150,7 @@ test("ACCEPTANCE 1: from the patient's diagnosis a plan is created that links to
   const page = sessions.Dentist.page;
   await gotoTab(page);
   await expect(page.getByText("No treatment plan has been created for this patient.")).toBeVisible();
+  await openCreate(page);
   const f = createForm(page);
   await f.getByLabel("Plan title").fill("Gum health plan");
   await f.getByLabel(/^Diagnosis this procedure/).selectOption({ label: "Chronic periodontitis" });
@@ -161,11 +177,14 @@ test("ACCEPTANCE 1: from the patient's diagnosis a plan is created that links to
 test("ACCEPTANCE 2: a wrong entry prompts for correction beside its field, keeps what was typed, and saves nothing", async () => {
   const page = sessions.Dentist.page;
   await gotoTab(page);
+  await openCreate(page);
   const f = createForm(page);
   await f.getByRole("button", { name: "Create treatment plan" }).click();
   await expect(f.locator("span.alv-tp__error", { hasText: "Give the plan a title." })).toBeVisible();
   await expect(f.locator("span.alv-tp__error", { hasText: "Choose the diagnosis this procedure is for." })).toBeVisible();
   await shot(page, "02-gaps-named.png");
+  await page.keyboard.press("Escape");                                                                      // A4 F2g: nothing typed, so the panel closes at once
+  await expect(page.locator("[aria-modal='true']")).toHaveCount(0);
 
   // an incisal surface does not exist on a molar: only the server knows, and it says so beside the field
   await page.getByRole("button", { name: "Add procedure" }).click();

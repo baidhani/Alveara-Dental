@@ -168,7 +168,7 @@ describe("revising a plan", () => {
     await user.click(screen.getByRole("button", { name: "Revise plan" }));
     await user.type(within(reviseForm()).getByLabelText("Why is this plan being revised?"), "Stale");
     await user.click(within(reviseForm()).getByRole("button", { name: "Save revision" }));
-    expect(await screen.findByText("Someone else changed this while you were editing")).toBeInTheDocument();
+    expect(await within(screen.getByRole("dialog")).findByText("Someone else changed this while you were editing")).toBeInTheDocument();   // A4 F2g: repeated inside the open panel
     expect(within(reviseForm()).getByLabelText("Why is this plan being revised?")).toHaveValue("Stale");
   });
 

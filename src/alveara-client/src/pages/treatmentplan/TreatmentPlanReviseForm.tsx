@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ApiError, isConcurrencyConflict } from "../../services/authApi";
 import { isNetworkFailure } from "../../services/clinicalApi";
 import { planFieldErrorsOf, revisePlan } from "../../services/treatmentPlansApi";
@@ -14,18 +14,21 @@ interface Props {
   /** A stale revision: the panel shows the conflict banner and reloads. */
   onConflict: () => void;
   onCancel: () => void;
+  /** ALV-N027 S3-11 (A4 F2g): told when a save starts and ends, so the side panel around the form can block closing while it is pending (D-12). */
+  onBusyChange?: (busy: boolean) => void;
 }
 
 /**
  * ALV-015-C01: revise a plan's content: its clinical rationale, the explanation a patient will read, its phases and where each procedure sits. Every revision says why and is saved as the next version; the
  * earlier ones stay readable. A gap is named beside its field before anything is sent; the server's refusal is shown the same way and everything typed is kept. Saving what the plan already says changes nothing.
  */
-export function TreatmentPlanReviseForm({ plan, onDone, onConflict, onCancel, reviseAnyway = false }: Props & { reviseAnyway?: boolean }) {
+export function TreatmentPlanReviseForm({ plan, onDone, onConflict, onCancel, reviseAnyway = false, onBusyChange }: Props & { reviseAnyway?: boolean }) {
   const uid = useId();
   const [draft, setDraft] = useState<ReviseDraft>(() => draftFromPlan(plan));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
   const summary = useRef<HTMLDivElement>(null);
   const live = liveItems(plan);
   const set = (patch: Partial<ReviseDraft>) => { setDraft((d) => ({ ...d, ...patch })); setMessage(null); };

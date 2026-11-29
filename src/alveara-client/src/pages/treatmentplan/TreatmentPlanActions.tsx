@@ -1,4 +1,6 @@
 import { useId, useState } from "react";
+import { SidePanel } from "../../components/surface/SidePanel";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import { ApiError, isConcurrencyConflict } from "../../services/authApi";
 import { isNetworkFailure } from "../../services/clinicalApi";
 import type { Diagnosis } from "../../services/diagnosisApi";
@@ -77,11 +79,21 @@ type Mode = "add" | "rename" | "revise" | "code" | "accept" | "decline" | "adopt
 
 interface Props extends ChangeProps { plan: TreatmentPlan; diagnoses: Diagnosis[]; procedures: PlanningProcedure[] }
 
-/** What a person who may change plans can do with one that is still Proposed: add a procedure, revise its content (phases, rationale, explanation), rename it, give it a reference code, or withdraw it with a reason. One form is open at a time. */
+/**
+ * What a person who may change plans can do with one that is still Proposed: add a procedure, revise its content (phases, rationale, explanation), rename it, give it a reference code, or withdraw it with a reason. One form is open at a time.
+ *
+ * ALV-N027 S3-11 (Amendment A4 R03, F2g, rows 111, 113, 119, 120): Add procedure, Revise, Review and complete (wide) and Adopt open their forms (unchanged) in side panels; the other forms stay inline for now (F5).
+ */
 export function TreatmentPlanActions({ plan, diagnoses, procedures, onChanged, onConflict }: Props) {
   const [mode, setMode] = useState<Mode>(null);
+  const [saving, setSaving] = useState(false);
+  const [reviewSaved, setReviewSaved] = useState(false);   // the completion is saved: nothing in the review panel is unsaved any more
   const done = (p: TreatmentPlan, text: string) => { setMode(null); onChanged(p, text); };
   const cancel = () => setMode(null);
+  // ALV-N027 S3-11 (A4): a form's own Cancel asks the discard question like Escape. Adopt and Review close themselves through the same callback after a
+  // successful save (and from the result screen), so they get the plain close; Escape and the close button still ask there.
+  const ask = () => requestCloseActive(cancel);
+  const heading = `alv-tp-plan-${plan.id}`;      // focus goes back here when the opener has gone (D-4)
 
   return (
     <div className="alv-tp__actions">
@@ -115,12 +127,20 @@ export function TreatmentPlanActions({ plan, diagnoses, procedures, onChanged, o
           </div>
         </>
       )}
-      {mode === "add" && <TreatmentPlanAddItemForm plan={plan} diagnoses={diagnoses} procedures={procedures} onDone={(p) => done(p, "Procedure added to the plan.")} onConflict={onConflict} onCancel={cancel} />}
+      <SidePanel open={mode === "add"} title={`Add a procedure to ${plan.title}`} busy={saving} onClose={cancel} returnFocusTo={heading}>
+        {mode === "add" && <TreatmentPlanAddItemForm plan={plan} diagnoses={diagnoses} procedures={procedures} onDone={(p) => done(p, "Procedure added to the plan.")} onConflict={onConflict} onCancel={ask} onBusyChange={setSaving} />}
+      </SidePanel>
       {mode === "accept" && <TreatmentPlanDecisionForm plan={plan} decision="Accepted" onDone={done} onConflict={onConflict} onCancel={cancel} />}
       {mode === "decline" && <TreatmentPlanDecisionForm plan={plan} decision="Declined" onDone={done} onConflict={onConflict} onCancel={cancel} />}
-      {mode === "adopt" && <TreatmentPlanAdoptCompletion plan={plan} onChanged={onChanged} onConflict={onConflict} onClose={cancel} />}
-      {mode === "review" && <TreatmentPlanReviewComplete plan={plan} onChanged={onChanged} onConflict={onConflict} onClose={cancel} />}
-      {mode === "revise" && <TreatmentPlanReviseForm plan={plan} reviseAnyway={plan.locked === true} onDone={done} onConflict={onConflict} onCancel={cancel} />}
+      <SidePanel open={mode === "adopt"} title={`Adopt an earlier completion into ${plan.title}`} busy={saving} onClose={cancel} returnFocusTo={heading}>
+        {mode === "adopt" && <TreatmentPlanAdoptCompletion plan={plan} onChanged={onChanged} onConflict={onConflict} onClose={cancel} onBusyChange={setSaving} />}
+      </SidePanel>
+      <SidePanel open={mode === "review"} title={`Review and complete procedures of ${plan.title}`} width="wide" busy={saving} dirty={reviewSaved ? false : undefined} onClose={() => { setReviewSaved(false); cancel(); }} returnFocusTo={heading}>
+        {mode === "review" && <TreatmentPlanReviewComplete plan={plan} onChanged={onChanged} onConflict={onConflict} onClose={() => { setReviewSaved(false); cancel(); }} onBusyChange={setSaving} onSaved={() => setReviewSaved(true)} />}
+      </SidePanel>
+      <SidePanel open={mode === "revise"} title={plan.locked ? `Revise ${plan.title} anyway` : `Revise ${plan.title}`} busy={saving} onClose={cancel} returnFocusTo={heading}>
+        {mode === "revise" && <TreatmentPlanReviseForm plan={plan} reviseAnyway={plan.locked === true} onDone={done} onConflict={onConflict} onCancel={ask} onBusyChange={setSaving} />}
+      </SidePanel>
       {mode === "code" && <TreatmentPlanReferenceCodeForm plan={plan} onDone={done} onConflict={onConflict} onCancel={cancel} />}
       {mode === "rename" && <RenameForm plan={plan} onChanged={done} onConflict={onConflict} onCancel={cancel} />}
       {mode === "withdraw" && (

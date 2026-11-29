@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { SafeLink } from "../../components/SafeLink";
 import { ApiError, isConcurrencyConflict } from "../../services/authApi";
 import { isNetworkFailure, newKey } from "../../services/clinicalApi";
@@ -14,6 +14,10 @@ interface Props {
   diagnoses: Diagnosis[];
   procedures: PlanningProcedure[];
   onSaved: (plan: TreatmentPlan) => void;
+  /** ALV-N027 S3-11 (A4 F2g): present when the form is in a side panel; draws a Cancel button. */
+  onCancel?: () => void;
+  /** ALV-N027 S3-11 (A4 F2g): told when a save starts and ends, so the side panel around the form can block closing while it is pending (D-12). */
+  onBusyChange?: (busy: boolean) => void;
 }
 
 const KNOWN = ["title", "items[0].diagnosisId", "items[0].procedureId", "items[0].toothKey", "items[0].surface"] as const;
@@ -23,13 +27,14 @@ const KNOWN = ["title", "items[0].diagnosisId", "items[0].procedureId", "items[0
  * fee in effect when the plan is saved. A gap is named beside its field before anything is sent; if the server refuses, it says what to correct the same way. Everything typed is kept through a refusal
  * and a dropped connection. Each attempt carries a key that is kept while the entry is unchanged (a retry or double click cannot make two plans) and renewed when anything changes.
  */
-export function TreatmentPlanForm({ patientId, diagnoses, procedures, onSaved }: Props) {
+export function TreatmentPlanForm({ patientId, diagnoses, procedures, onSaved, onCancel, onBusyChange }: Props) {
   const uid = useId();
   const [title, setTitle] = useState("");
   const [item, setItem] = useState<ItemDraft>(EMPTY_ITEM);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
   const attempt = useRef<{ key: string; signature: string } | null>(null);
   const summary = useRef<HTMLDivElement>(null);
 
@@ -90,6 +95,7 @@ export function TreatmentPlanForm({ patientId, diagnoses, procedures, onSaved }:
       <p className="alv-clinical__meta">The fee is the practice's catalog fee today. It is an estimate for the practice, not an insurance estimate.</p>
       <div className="alv-clinical__row-actions">
         <button type="submit" className="btn btn-primary" disabled={busy || diagnoses.length === 0}>Create treatment plan</button>
+        {onCancel && <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>Cancel</button>}
       </div>
     </form>
   );

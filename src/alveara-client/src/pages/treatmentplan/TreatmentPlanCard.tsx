@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { JustSavedLabel } from "../../components/surface/JustSavedLabel";
+import { justSavedRowId } from "../../components/surface/useJustSaved";
 import type { Diagnosis } from "../../services/diagnosisApi";
 import type { PlanningProcedure, TreatmentPlan } from "../../services/treatmentPlansApi";
 import { TreatmentPlanActions, WithdrawItemControl } from "./TreatmentPlanActions";
@@ -19,19 +21,21 @@ interface Props extends Partial<ChangeProps> {
   procedures?: PlanningProcedure[];
   /** The patient's name for the patient copy, when the record has one. */
   patientName?: string;
+  /** ALV-N027 S3-11 (A4 D-10): this plan was just saved; it shows the "Just saved" label. */
+  justSaved?: boolean;
 }
 
 /**
  * One treatment plan: its procedures grouped by phase, the rationale and the explanation for the patient, the estimate total and what that total is (the label from the server: the practice's catalog fees,
  * not an insurance estimate), which revision this is and the reference code old diagnosis notes can be tied to. A withdrawn plan is shown as Withdrawn with who withdrew it and why; nothing is ever deleted.
  */
-export function TreatmentPlanCard({ plan, canWrite = false, diagnoses = [], procedures = [], patientName, onChanged, onConflict }: Props) {
+export function TreatmentPlanCard({ plan, canWrite = false, diagnoses = [], procedures = [], patientName, onChanged, onConflict, justSaved = false }: Props) {
   const [copy, setCopy] = useState(false);
   const withdrawn = plan.status === "Withdrawn";
   const change = canWrite && !withdrawn && onChanged && onConflict ? { onChanged, onConflict } : null;
   return (
-    <li className={`alv-dx__item${withdrawn ? " alv-dx__item--withdrawn" : ""}`}>
-      <h3 className="alv-dx__label">{plan.title} <span className="alv-dx__badge" data-testid="plan-state">{planStateWords(plan)}</span></h3>
+    <li className={`alv-dx__item${withdrawn ? " alv-dx__item--withdrawn" : ""}`} id={justSavedRowId(plan.id)}>
+      <h3 className="alv-dx__label" id={`alv-tp-plan-${plan.id}`} tabIndex={-1}>{plan.title} <span className="alv-dx__badge" data-testid="plan-state">{planStateWords(plan)}</span>{justSaved && <JustSavedLabel />}</h3>
       {plan.locked && <p className="alv-clinical__meta">This plan contains completed care and is finished, so it can no longer be changed. A correction is made with Revise anyway.</p>}
       <p className="alv-clinical__meta">
         Created{plan.createdByName ? ` by ${plan.createdByName}` : ""} on {when(plan.createdAtUtc)}

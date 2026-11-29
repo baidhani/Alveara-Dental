@@ -5,6 +5,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { seedLegacyCompletion } from "./support/legacyCompletion";
 import { createAccount } from "./support/testAccounts";
+import { openShellMenuIfFolded } from "./support/shellMenu";
 
 // ALV-015-C01 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
 // Excluded from the default mocked run (playwright.config.ts) and run with playwright.treatment-plans-complete.config.ts against an API the caller started (see docs/testing/REAL_BACKEND_E2E.md).
@@ -55,6 +56,15 @@ async function signIn(page: Page, username: string, password: string) {
 }
 
 async function setTheme(page: Page, theme: "light" | "dark") {
+  // ALV-N027 S3-11 (A4): with a modal side panel open the page behind it is inert and its theme switch cannot be clicked; the switch only sets data-theme on
+  // <html> (what the styles read), so the same attribute is set directly. Every scan ends on light, so the app's own theme state stays in step.
+  if ((await page.locator("[aria-modal='true']").count()) > 0) {
+    await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await page.waitForTimeout(300);
+    return;
+  }
+  await openShellMenuIfFolded(page);                                                               // ALV-N027 slice 2 (F-161): folded behind "Menu" at tablet width
   await page.getByRole("button", { name: /Light|Dark/ }).waitFor();
   if ((await page.locator("html").getAttribute("data-theme")) !== theme) await page.getByRole("button", { name: /Light|Dark/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -110,6 +120,11 @@ test.afterAll(async () => {
   await adminContext?.close();
 });
 
+/** ALV-N027 S3-11 (A4 F2g, row 110): "Create a treatment plan" opens the form in a wide side panel. */
+async function openCreate(page: Page) {
+  await page.getByRole("button", { name: "Create a treatment plan" }).click();
+  await expect(page.getByRole("dialog", { name: "Create a treatment plan" })).toBeVisible();
+}
 test("SETUP: two patients, diagnoses (two with old plan references), a catalog and a plan for the other patient", async () => {
   const front = sessions.FrontDesk.page;
   const dentist = sessions.Dentist.page;
@@ -146,6 +161,7 @@ test("SETUP: two patients, diagnoses (two with old plan references), a catalog a
 test("a plan is created and a second procedure added on screen, a third through the API", async () => {
   const page = sessions.Dentist.page;
   await gotoTab(page);
+  await openCreate(page);
   const f = page.getByRole("form", { name: "Create a treatment plan" });
   await f.getByLabel("Plan title").fill("Gum health plan");
   await f.getByLabel(/^Diagnosis this procedure/).selectOption({ label: "Chronic periodontitis" });
@@ -493,6 +509,7 @@ test("CATALOG USAGE (review finding R01-01): inactivating a procedure that treat
   await expect(card(dentist, "Gum health plan")).toContainText("Fee $120.00");
   await expect(card(dentist, "Gum health plan")).toContainText("Estimate total: $220.00");
   // and it is no longer offered for new work, on screen or through the API
+  await openCreate(dentist);                                                                                 // A4 F2g (row 110)
   const create = dentist.getByRole("form", { name: "Create a treatment plan" });
   await expect(create.getByRole("option", { name: /PERIO-1/ })).toHaveCount(0);
   await expect(create.getByRole("option", { name: /POL-1/ })).toHaveCount(1);
