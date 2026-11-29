@@ -4190,3 +4190,10 @@
   - What changed: docs/design/ALV-N027_AMENDMENT_A4_S3-11_FORM_PRESENTATION.md - rows 21/62/70/79 verified in code (21 not a form; 62 and 70 split; 79 removal confirm only), final disposition of every row, SidePanel/ModalDialog/ConfirmDialog/SurfaceFooter contracts, behaviour rules D-1..D-12, F1-F7 file and route membership, preservation P-1..P-10 and stop conditions, test map with run estimates, decision map, review questions Q-1..Q-4
   - Verification: documents only, no test run; every inventory row 1-139 present in the disposition table (script check)
   - Notes: no conversion code until A4 is ACCEPTED. Not pushed
+
+- [x] ALV-N027 S3-11: AMENDMENT-A4-R01 (CHANGES_REQUIRED) recorded; Amendment A4 R02 drafted; U-056 and U-057 logged
+  - Date: 2026-11-28
+  - Session: CC-20261123-q4vn
+  - What changed: review .alveara/reviews/ALV-N027/AMENDMENT-A4-R01.md committed; docs/design/ALV-N027_AMENDMENT_A4_R02_S3-11_FORM_PRESENTATION.md answers OQ-1..OQ-4 and CR-1..CR-5 (SidePanel modal prop and both modes, discard as a state change of the one surface, EditPatients guard on the patient edit route, presentation guard over forms and field groups with an allowlist, corrected test-preservation rule) with a correction map (section 7); U-056 (document filters fold, owner wants it in another story) and U-057 (no confirmation on 62c/70a/70c/70d, Revoke sessions most serious) added to UNASSIGNED_FINDINGS.md
+  - Verification: documents only, no test run; owner decisions in chat 2026-11-28 (OQ-1, OQ-2 accepted; OQ-3 and OQ-4 to findings)
+  - Notes: no conversion code until A4 R02 is ACCEPTED. Not pushed
