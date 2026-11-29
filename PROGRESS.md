@@ -4204,3 +4204,10 @@
   - What changed: review .alveara/reviews/ALV-N027/AMENDMENT-A4-R02.md committed; docs/design/ALV-N027_AMENDMENT_A4_R03_S3-11_FORM_PRESENTATION.md makes only the three consistency edits (row-124 fold and DocumentFilters.tsx removed from F2, U-056 stated as outside A4; section 6.2 states Q-1..Q-4 resolved; D-6 separates modal surfaces from the non-modal Calendar/Visit Board panels) with correction map section 8
   - Verification: documents only, no test run; no normative fold instruction remains (grep)
   - Notes: no conversion code until A4 R03 is ACCEPTED. Not pushed
+
+- [x] ALV-N027 S3-11: Amendment A4 accepted (AMENDMENT-A4-R03) and recorded in the brief and the decision record
+  - Date: 2026-11-28
+  - Session: CC-20261123-q4vn
+  - What changed: review .alveara/reviews/ALV-N027/AMENDMENT-A4-R03.md (ACCEPTED) committed; brief section 0e points to the R03 contract and marks the old S3-11 bullet superseded; owner decision record addendum 10
+  - Verification: AMENDMENT-A4-R03 ACCEPTED; documents only, no test run
+  - Notes: F1-F7 authorized in fixed order; F1 plan to be shown to the owner before code. Not pushed

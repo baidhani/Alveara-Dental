@@ -87,6 +87,12 @@
 - **Server change:** an optional `unread=true` filter on `GET /api/messages` (inbox only), applied before the count and the paging.
 - **Status: ACCEPTED** (`.alveara/reviews/ALV-N027/AMENDMENT-A3-R02.md`, 2026-11-28), for S3-01 only. R01 was CHANGES_REQUIRED (`.alveara/reviews/ALV-N027/AMENDMENT-A3-R01.md`).
 
+## 0e. Amendment A4 (2026-11-28): S3-11 application-wide form presentation (ask the owner before rejecting)
+- **Specification:** `docs/design/ALV-N027_AMENDMENT_A4_R03_S3-11_FORM_PRESENTATION.md` (R03) is the S3-11 contract. It supersedes R01 and R02 (`docs/design/ALV-N027_AMENDMENT_A4_S3-11_FORM_PRESENTATION.md`, `docs/design/ALV-N027_AMENDMENT_A4_R02_S3-11_FORM_PRESENTATION.md`).
+- **Inputs:** the inventory `docs/design/ALV-N027_FORM_INVENTORY.md` and the owner direction `docs/design/ALV-N027_S3-11_FORM_PRESENTATION_OWNER_DIRECTION.md`.
+- **Scope:** shared side panel and dialog, then slices F1-F7 in fixed order, presentation only. Rows 107-108 stay with D-04; row 124 stays inline (U-056 outside A4); 62c, 70a, 70c, 70d stay immediate (U-057 outside A4); only the Calendar and Visit Board panels are non-modal.
+- **Status: ACCEPTED** (`.alveara/reviews/ALV-N027/AMENDMENT-A4-R03.md`, 2026-11-28). R01 and R02 were CHANGES_REQUIRED.
+
 ## 1. Gates before code
 1. This brief is independently approved. Tagged points that the reviewer wants changed go to the owner first.
 2. Each slice starts with its "verify first" items. A verify result that contradicts this brief stops the slice; the brief is amended and reviewed before code (BR-8). This includes any need for a new endpoint not named here.
@@ -514,7 +520,7 @@ N27-S2-01 to S2-13 are as in revision 1:
 - **N27-S3-10, the tab-layout selector:** section 5.4.
   - **U tests:** own-account only; validation; a missing value means Grouped; the migration rollback.
   - **C tests:** the dropdown switches layout, the choice persists through the server, and an older server means Grouped.
-- **N27-S3-11, D-08:** create forms open from "Add …" buttons.
+- **N27-S3-11, D-08:** create forms open from "Add …" buttons. **Superseded by Amendment A4 (section 0e):** the application-wide form presentation, slices F1-F7.
 - **N27-S3-12, F-083:** the Appointments sub-tab.
   - **New endpoint:** `GET /api/patients/{id}/appointments` under **ViewSchedule**. It lists the patient's appointments, paged, upcoming first with the soonest at the top, then past ones with the most recent at the top (owner, 2026-11-28; decision record addendum 8), with the same fields as the existing appointment list.
   - **Rebook link:** opens the scheduler pre-filled with the patient.

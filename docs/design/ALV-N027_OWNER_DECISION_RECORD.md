@@ -185,3 +185,8 @@ The staff-profile story (U-048) and the setup-wizard story are later design stor
 - **"Alerts" (N27-9):** the owner first ruled that it means patient-safety alerts waiting for review, not notification-inbox items or backup status. After AMENDMENT-A3-R01 (CHANGES_REQUIRED), the owner removed the safety widget altogether (`docs/design/ALV-N027_AMENDMENT_A3_OWNER_DECISION_01.md`): patient-safety information stays in the patient's own safety panel; no replacement widget.
 - **Dashboard:** today's schedule (ViewSchedule), my follow-ups due (ViewFollowUps), unread messages (exact count via a new optional `unread=true` filter on `GET /api/messages`), and the existing conditional setup notices. No capped list length is shown as a total; "today" is the practice day, never the browser's.
 - Recorded in the brief as Amendment A3 (section 0d); **AMENDMENT-A3-R02 ACCEPTED** for S3-01 only.
+
+## Addendum 2026-11-28 (10): S3-11 form presentation (owner; Amendment A4)
+- **Owner:** keep the application-wide form-presentation work inside ALV-N027 as S3-11, before the remaining add/edit work (`docs/design/ALV-N027_S3-11_FORM_PRESENTATION_OWNER_DIRECTION.md`). Four patterns adopted: side panel, dialog, own page, inline.
+- **Owner rulings:** message reply stays inline (row 42); prescriptions deferred to D-04 (rows 107-108); Patient Details becomes a read-only view plus an edit page (row 12); Calendar and Visit Board panels non-modal; discard question inside the surface; the document-filter fold is wanted later (U-056); the missing confirmations are for another story or session (U-057).
+- Recorded in the brief as Amendment A4 (section 0e); **AMENDMENT-A4-R03 ACCEPTED**.
