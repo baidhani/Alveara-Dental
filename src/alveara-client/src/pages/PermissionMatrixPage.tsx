@@ -8,7 +8,9 @@ import { ApiError, getPermissionMatrix } from "../services/authApi";
 import type { PermissionMatrixEntry } from "../services/authApi";
 import { getEffective } from "../services/permissionPolicyApi";
 import type { EffectivePolicy } from "../services/permissionPolicyApi";
-import { CellEditor } from "./permissions/CellEditor";
+import { CellEditor, cellEditorTitle } from "./permissions/CellEditor";
+import { SidePanel } from "../components/surface/SidePanel";
+import { requestCloseActive } from "../components/surface/useSurface";
 import { DelegationAdminPanel } from "./permissions/DelegationAdminPanel";
 import { DocumentImportCard } from "./permissions/DocumentImportCard";
 import { EditableMatrix } from "./permissions/EditableMatrix";
@@ -86,10 +88,13 @@ export function PermissionMatrixPage() {
             <>
               <p className="alv-policy-polling">Changes made by an administrator apply from the next request and show here within about {MATRIX_REFRESH_MS / 1000} seconds. Policy version {state.policy.version}.</p>
               <EditableMatrix policy={state.policy} selected={selected} onChange={(c) => { setSelected(c); setMessage(null); }} />
-              {selected && selectedRole && selectedCell && (
-                <CellEditor key={`${selected.role}|${selected.permission}|${state.policy.version}`} role={selectedRole} cell={selectedCell} version={state.policy.version}
-                  onSaved={changed} onCancel={() => setSelected(null)} onStale={() => { setSelected(null); void load(); }} />
-              )}
+              {/* ALV-N027 S3-11 (Amendment A4 R03, F4, row 71): the chosen cell's change form (unchanged) opens in a side panel */}
+              <SidePanel open={!!(selected && selectedRole && selectedCell)} title={selectedRole && selectedCell ? cellEditorTitle(selectedRole, selectedCell) : "Change a permission"} onClose={() => setSelected(null)}>
+                {selected && selectedRole && selectedCell && (
+                  <CellEditor key={`${selected.role}|${selected.permission}|${state.policy.version}`} role={selectedRole} cell={selectedCell} version={state.policy.version}
+                    onSaved={changed} onCancel={() => requestCloseActive(() => setSelected(null))} onStale={() => { setSelected(null); void load(); }} />
+                )}
+              </SidePanel>
               <PolicyHealthPanel health={state.policy.health} onRepaired={changed} />
               <DelegationAdminPanel refreshKey={refreshKey} onSaved={changed} />
             </>

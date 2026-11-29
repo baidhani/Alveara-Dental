@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Button } from "../../components/Button";
+import { SidePanel } from "../../components/surface/SidePanel";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import { delegatedGrant, getMyDelegations, isStaleWrite, newPolicyKey, policyErrorMessage } from "../../services/permissionPolicyApi";
 import type { MyDelegations } from "../../services/permissionPolicyApi";
 import "./permissions.css";
@@ -81,9 +83,10 @@ export function DocumentImportCard({ onChanged, onDelegationsKnown }: { onChange
               </tbody>
             </table>
           </div>
+          {/* ALV-N027 S3-11 (Amendment A4 R03, F4, row 73): the change form (unchanged) opens in a side panel titled with its old heading; the result is said on the card */}
+          <SidePanel open={!!pending && pending.permission === group.permission} title={pending ? `${pending.allowed ? "Allow" : "Stop"} ${pending.role}: ${pending.permission}` : "Change"} busy={busy} onClose={() => { setPending(null); setReason(""); setConfirmed(false); }}>
           {pending && pending.permission === group.permission && (
-            <form className="alv-policy-editor" onSubmit={submit} aria-labelledby="alv-deleg-form-title" noValidate>
-              <h3 id="alv-deleg-form-title">{pending.allowed ? "Allow" : "Stop"} {pending.role}: {pending.permission}</h3>
+            <form className="alv-policy-editor" onSubmit={submit} aria-label={`${pending.allowed ? "Allow" : "Stop"} ${pending.role}: ${pending.permission}`} noValidate>
               <p>This changes access for <strong>{pending.users}</strong> enabled account{pending.users === 1 ? "" : "s"}.</p>
               {error && <p role="alert" className="alv-policy-error">{error}</p>}
               <div className="alv-form-field">
@@ -93,10 +96,11 @@ export function DocumentImportCard({ onChanged, onDelegationsKnown }: { onChange
               <label className="alv-policy-check"><input type="checkbox" checked={confirmed} onChange={(e) => { key.current = newPolicyKey(); setConfirmed(e.target.checked); }} /> I confirm this change</label>
               <div className="alv-policy-actions">
                 <Button type="submit" variant="primary" disabled={busy || !confirmed || reason.trim().length === 0}>{busy ? "Saving…" : "Save"}</Button>
-                <Button type="button" onClick={() => setPending(null)}>Cancel</Button>
+                <Button type="button" onClick={() => requestCloseActive(() => { setPending(null); setReason(""); setConfirmed(false); })}>Cancel</Button>
               </div>
             </form>
           )}
+          </SidePanel>
         </section>
       ))}
     </>

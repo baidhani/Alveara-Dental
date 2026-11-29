@@ -55,6 +55,7 @@ describe("the batch list", () => {
 describe("sending a file", () => {
   it("needs a file and a source name before it can be sent", async () => {
     renderPage();
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Import a file" }));   // ALV-N027 F4 (row 77): the form opens in a side panel
     const send = await screen.findByRole("button", { name: "Check and upload the file" });
     expect(send).toBeDisabled();
 
@@ -68,6 +69,7 @@ describe("sending a file", () => {
   it("posts the chosen kind, the label and the file, then opens the new batch", async () => {
     server.reply = (c) => (c.method === "POST" && c.url.startsWith("/api/import-batches?") ? json({ batch: makeBatch({ id: "b9" }), created: true }, 201) : null);
     renderPage();
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Import a file" }));   // ALV-N027 F4 (row 77): the form opens in a side panel
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole("radio", { name: "Appointments" }));
@@ -85,6 +87,7 @@ describe("sending a file", () => {
     server.reply = (c) => (c.method === "POST" && c.url.startsWith("/api/import-batches?")
       ? json({ error: "import_file_rejected", message: "no", problems: [{ code: "bad", row: 5, column: "DOB", message: "Not a real date." }, { code: "empty", row: null, column: null, message: "The file is empty." }] }, 400) : null);
     renderPage();
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Import a file" }));   // ALV-N027 F4 (row 77): the form opens in a side panel
     const user = userEvent.setup();
 
     await user.type(await screen.findByLabelText(/Where the file came from/), "Old system");
@@ -100,6 +103,7 @@ describe("sending a file", () => {
 
   it("explains what each kind of file does before it is sent", async () => {
     renderPage();
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Import a file" }));   // ALV-N027 F4 (row 77): the form opens in a side panel
     const user = userEvent.setup();
 
     expect(await screen.findByText(/Load these first/)).toBeInTheDocument();

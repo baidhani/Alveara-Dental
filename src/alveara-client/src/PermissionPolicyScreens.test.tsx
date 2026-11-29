@@ -230,7 +230,9 @@ describe("ALV-N018 health and repair", () => {
 describe("ALV-N018 delegation screens", () => {
   it("lets an administrator remove and add delegation rules with a reason and a confirmation", async () => {
     render(<PermissionMatrixPage />);
-    const panel = (await screen.findByRole("heading", { name: "Delegation rules" })).closest("section")!;
+    const section = (await screen.findByRole("heading", { name: "Delegation rules" })).closest("section")!;
+    await userEvent.click(within(section).getByRole("button", { name: "Edit delegation rules" }));          // ALV-N027 F4 (row 72): the editor opens in a side panel
+    const panel = screen.getByRole("dialog", { name: "Edit delegation rules" });
     await userEvent.click(within(panel).getByRole("button", { name: /Remove the rule: OfficeManager may change ImportDocuments for Dentist/ }));
     await userEvent.selectOptions(within(panel).getByLabelText("For role"), "Hygienist");
     await userEvent.click(within(panel).getByRole("button", { name: "Add the rule" }));
@@ -242,6 +244,7 @@ describe("ALV-N018 delegation screens", () => {
     const call = s.calls.find((c) => c.method === "PUT" && c.url === "/api/permissions/delegations")!;
     expect(call.body).toMatchObject({ rows: [{ delegateRole: "OfficeManager", permission: "ImportDocuments", targetRole: "Hygienist" }], reason: "Hygienists instead of dentists", expectedVersion: 7, confirmed: true });
     expect(call.headers["Idempotency-Key"]).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Edit delegation rules" })).not.toBeInTheDocument());   // closed after the save
   });
 
   it("ALV-N027 (U-030): shows the office manager only the Who may import documents card, not the read-only matrix", async () => {

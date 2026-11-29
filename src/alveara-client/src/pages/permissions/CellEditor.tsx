@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Button } from "../../components/Button";
 import { isStaleWrite, newPolicyKey, policyErrorMessage, setOverride } from "../../services/permissionPolicyApi";
@@ -6,6 +6,12 @@ import type { EffectiveCell, EffectiveRole } from "../../services/permissionPoli
 import "./permissions.css";
 
 export const REASON_MAX = 500;
+
+/** The editor's title: what the change does to which permission for which role. */
+export function cellEditorTitle(role: EffectiveRole, cell: EffectiveCell): string {
+  const effect = cell.source !== "default" ? "Revert" : cell.effective ? "Revoke" : "Grant";
+  return `${effect} ${cell.permission} for ${role.role}`;
+}
 
 /**
  * ALV-N018: changes one cell of the permission matrix. It shows what the change does (how many enabled accounts hold the role, what it becomes), needs a written reason and an explicit confirmation, and for the
@@ -24,10 +30,7 @@ export function CellEditor({ role, cell, version, onSaved, onCancel, onStale }: 
   const [stale, setStale] = useState(false);
   const [busy, setBusy] = useState(false);
   const key = useRef(newPolicyKey());
-  const heading = useRef<HTMLHeadingElement>(null);
   const changed = () => { key.current = newPolicyKey(); };
-
-  useEffect(() => { heading.current?.focus(); }, []);
 
   const after = effect === "Revert" ? "its default" : effect === "Grant" ? "granted" : "revoked";
   const typedOk = !cell.requiresTypedConfirmation || typed === cell.permission;
@@ -48,8 +51,8 @@ export function CellEditor({ role, cell, version, onSaved, onCancel, onStale }: 
   }
 
   return (
-    <form className="alv-policy-editor" onSubmit={submit} aria-labelledby="alv-policy-editor-title" noValidate>
-      <h2 id="alv-policy-editor-title" tabIndex={-1} ref={heading}>{effect === "Revert" ? "Revert" : effect} {cell.permission} for {role.role}</h2>
+    // ALV-N027 S3-11 (A4 F4, row 71): shown in a side panel titled with the old heading (cellEditorTitle); the panel focuses it (D-4)
+    <form className="alv-policy-editor" onSubmit={submit} aria-label={cellEditorTitle(role, cell)} noValidate>
       <p>
         Now: <strong>{cell.effective ? "granted" : "not granted"}</strong> ({cell.source}). After: <strong>{after}</strong>. This changes access for <strong>{role.enabledUsers}</strong> enabled
         account{role.enabledUsers === 1 ? "" : "s"} with the {role.role} role, from their next request.

@@ -69,6 +69,14 @@ async function createUser(role: string, username: string): Promise<string> {
 }
 
 async function setTheme(page: Page, theme: "light" | "dark") {
+  // ALV-N027 S3-11 (A4): with a modal side panel open the page behind it is inert and its theme switch cannot be clicked; the switch only sets data-theme on
+  // <html> (what the styles read), so the same attribute is set directly. Every scan ends on light, so the app's own theme state stays in step.
+  if ((await page.locator("[aria-modal='true']").count()) > 0) {
+    await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await page.waitForTimeout(300);
+    return;
+  }
   await page.getByRole("button", { name: /Light|Dark/ }).waitFor();
   if ((await page.locator("html").getAttribute("data-theme")) !== theme) await page.getByRole("button", { name: /Light|Dark/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -100,6 +108,7 @@ type Kind = "Patients" | "Appointments" | "Opening balances";
 async function sendFile(page: Page, kind: Kind, label: string, content: string): Promise<string> {
   await page.goto("/admin/data-import");
   await expect(page.getByRole("heading", { name: "Data import" })).toBeVisible();
+  await page.getByRole("button", { name: "Import a file" }).click();                               // ALV-N027 S3-11 (A4 F4, row 77): the form opens in a side panel
   await page.getByRole("radio", { name: kind }).check();
   await page.getByLabel(/Where the file came from/).fill(`${label} ${stamp}`);
   await page.getByLabel(/CSV file/).setInputFiles({ name: "import.csv", mimeType: "text/csv", buffer: Buffer.from(content, "utf-8") });
@@ -202,6 +211,7 @@ test("PERMISSION: a dentist has no menu entry, is refused the page by address, a
 test("FILE: a malformed file is refused whole with its place in the file, and no batch is made", async () => {
   await admin.goto("/admin/data-import");
   await expect(admin.getByRole("link", { name: "Data import" })).toBeVisible();
+  await admin.getByRole("button", { name: "Import a file" }).click();                              // ALV-N027 F4 (row 77): the form opens in a side panel
   await admin.getByLabel(/Where the file came from/).fill(`Broken ${stamp}`);
   await admin.getByLabel(/CSV file/).setInputFiles({ name: "broken.csv", mimeType: "text/csv", buffer: Buffer.from(`${PATIENT_HEADER}\r\nDi,Wu,1990-09-09\r\n`) });
   await admin.getByRole("button", { name: "Check and upload the file" }).click();
@@ -211,6 +221,7 @@ test("FILE: a malformed file is refused whole with its place in the file, and no
   await shot(admin, "02-malformed-file-refused.png");
   await scanBothThemes(admin, "list-with-problems");
   expect(admin.url()).toMatch(/\/admin\/data-import$/);
+  await expect(admin.getByRole("dialog", { name: "Import a file" })).toBeVisible();                // a refused file keeps the panel open with its problems, so it can be chosen again
   expect((await api(admin, "get", "/api/import-batches")).body).toEqual([]);
   evidence.malformedFile = { refused: true, batchesAfter: 0 };
 });

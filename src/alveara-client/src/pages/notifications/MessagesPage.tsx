@@ -9,7 +9,7 @@ import { getMessage, getThread, listMessages, messagePatientLink } from "../../s
 import type { MessageListItem, MessageView, Paged } from "../../services/notificationsApi";
 import { ComposeMessage } from "./ComposeMessage";
 import { SidePanel } from "../../components/surface/SidePanel";
-import { useUnsavedChangesRegistry } from "../../contexts/unsavedChangesStore";
+import { useNavigateAfterClose } from "../../components/surface/useNavigateAfterClose";
 import "./Notifications.css";
 import { showInstant } from "../../time/practiceTime";
 
@@ -21,17 +21,8 @@ export function MessagesPage() {
   const [box, setBox] = useState<"inbox" | "sent">("inbox");
   const [composing, setComposing] = useState(false);
   const [state, setState] = useState<{ kind: "loading" } | { kind: "error" } | { kind: "loaded"; data: Paged<MessageListItem> }>({ kind: "loading" });
-  const navigate = useNavigate();
-  // ALV-N027 S3-11 (A4 F4, row 41): after sending, the sent message opens only once the panel has closed and no longer counts as unsaved; navigating in the same
-  // step would be stopped by the leave-page question (the old inline form was never registered as unsaved)
-  const unsaved = useUnsavedChangesRegistry();
-  const anyDirty = unsaved?.anyDirty ?? false;
-  const [sentTo, setSentTo] = useState<string | null>(null);
-  useEffect(() => {
-    if (sentTo === null || composing || anyDirty) return;
-    const timer = window.setTimeout(() => { setSentTo(null); navigate(sentTo); }, 0);
-    return () => window.clearTimeout(timer);
-  }, [sentTo, composing, anyDirty, navigate]);
+  // ALV-N027 S3-11 (A4 F4, row 41): after sending, the sent message opens once the panel has closed (navigating in the same step would meet the leave-page question)
+  const openAfterClose = useNavigateAfterClose(composing);
   const latest = useRef(0);                                                              // an answer to an earlier request (another box) must never replace the current one
 
   const load = useCallback(async () => {
@@ -51,7 +42,7 @@ export function MessagesPage() {
       />
       {/* ALV-N027 S3-11 (A4 F4, row 41): a new message is written in a side panel (the form unchanged; a reply stays inline, row 42) */}
       <SidePanel open={composing} title="New message" onClose={() => setComposing(false)}>
-        {composing && <ComposeMessage onSent={(m) => { setComposing(false); setSentTo(`/messages/${m.id}`); }} />}
+        {composing && <ComposeMessage onSent={(m) => { setComposing(false); openAfterClose(`/messages/${m.id}`); }} />}
       </SidePanel>
       <div role="tablist" aria-label="Message box" className="alv-tabs">
         {(["inbox", "sent"] as const).map((b) => (

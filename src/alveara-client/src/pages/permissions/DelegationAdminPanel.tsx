@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Button } from "../../components/Button";
+import { SidePanel } from "../../components/surface/SidePanel";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import { getDelegations, isStaleWrite, newPolicyKey, policyErrorMessage, setDelegations } from "../../services/permissionPolicyApi";
 import type { DelegationRow, DelegationTable } from "../../services/permissionPolicyApi";
 import "./permissions.css";
@@ -20,6 +22,8 @@ export function DelegationAdminPanel({ refreshKey, onSaved }: { refreshKey: numb
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // ALV-N027 S3-11 (Amendment A4 R03, F4, row 72): the page shows the rules; "Edit delegation rules" opens the editor (remove, add a rule, reason, confirm; unchanged) in a side panel
+  const [editing, setEditing] = useState(false);
   const key = useRef(newPolicyKey());
 
   const load = useCallback(async () => {
@@ -42,7 +46,7 @@ export function DelegationAdminPanel({ refreshKey, onSaved }: { refreshKey: numb
     setBusy(true); setError(null);
     try {
       await setDelegations({ rows, reason: reason.trim(), expectedVersion: table.policyVersion, confirmed }, key.current);
-      key.current = newPolicyKey(); setReason(""); setConfirmed(false);
+      key.current = newPolicyKey(); setReason(""); setConfirmed(false); setEditing(false);
       onSaved("The delegation rules were saved. They apply from the next request.");
       await load();
     } catch (err) {
@@ -51,6 +55,8 @@ export function DelegationAdminPanel({ refreshKey, onSaved }: { refreshKey: numb
     } finally { setBusy(false); }
   }
 
+  const closeEditor = () => { setEditing(false); setRows(table.rows); setReason(""); setConfirmed(false); setError(null); key.current = newPolicyKey(); };
+
   return (
     <section aria-labelledby="alv-deleg-admin-title" className="alv-policy-panel">
       <h2 id="alv-deleg-admin-title">Delegation rules</h2>
@@ -58,6 +64,19 @@ export function DelegationAdminPanel({ refreshKey, onSaved }: { refreshKey: numb
       <div className="alv-table-scroll" role="region" aria-label="Delegation rules (table)" tabIndex={0}>{/* ALV-N027: scrolls inside, never the page */}
         <table className="alv-permission-matrix">
           <caption>Delegation rules</caption>
+          <thead><tr><th scope="col">Delegate</th><th scope="col">Permission</th><th scope="col">For role</th></tr></thead>
+          <tbody>
+            {table.rows.length === 0 && <tr><td colSpan={3}>No delegations: nobody may change another role's permissions.</td></tr>}
+            {table.rows.map((r) => <tr key={`${r.delegateRole}|${r.permission}|${r.targetRole}`}><td>{r.delegateRole}</td><td>{r.permission}</td><td>{r.targetRole}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <div className="alv-policy-actions"><Button type="button" onClick={() => { setRows(table.rows); setError(null); setEditing(true); }}>Edit delegation rules</Button></div>
+      <SidePanel open={editing} title="Edit delegation rules" width="wide" dirty={dirty || reason.trim() !== "" || confirmed} busy={busy} onClose={closeEditor}>
+      {editing && (<>
+      <div className="alv-table-scroll" role="region" aria-label="Delegation rules being edited (table)" tabIndex={0}>
+        <table className="alv-permission-matrix">
+          <caption>Delegation rules being edited</caption>
           <thead><tr><th scope="col">Delegate</th><th scope="col">Permission</th><th scope="col">For role</th><th scope="col">Action</th></tr></thead>
           <tbody>
             {rows.length === 0 && <tr><td colSpan={4}>No delegations: nobody may change another role's permissions.</td></tr>}
@@ -92,6 +111,9 @@ export function DelegationAdminPanel({ refreshKey, onSaved }: { refreshKey: numb
           </div>
         </form>
       )}
+      <div className="alv-policy-actions"><Button type="button" onClick={() => requestCloseActive(closeEditor)} disabled={busy}>Close</Button></div>
+      </>)}
+      </SidePanel>
     </section>
   );
 }

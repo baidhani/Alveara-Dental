@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Button } from "../../components/Button";
+import { SidePanel } from "../../components/surface/SidePanel";
+import { requestCloseActive } from "../../components/surface/useSurface";
+import { useNavigateAfterClose } from "../../components/surface/useNavigateAfterClose";
 import { PageHeader } from "../../components/PageHeader";
 import { SafeLink } from "../../components/SafeLink";
 import { ErrorState, LoadingState } from "../../components/StatePatterns";
@@ -22,7 +24,6 @@ const KINDS: { value: ImportKind; label: string; hint: string }[] = [
  * here with its place in the file, so the file can be corrected and chosen again. A good file becomes a batch and the page opens it. Below, every batch with its state in words, and the clean-up of stray files.
  */
 export function ImportBatchesPage() {
-  const navigate = useNavigate();
   const [batches, setBatches] = useState<ImportBatch[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [kind, setKind] = useState<ImportKind>("Patients");
@@ -35,6 +36,10 @@ export function ImportBatchesPage() {
   const [sweep, setSweep] = useState<SweepResult | null>(null);
   const [sweepError, setSweepError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  // ALV-N027 S3-11 (Amendment A4 R03, F4, row 77): "Import a file" opens the form (unchanged) in a side panel; a good file closes it and the new batch opens
+  const [sending, setSending] = useState(false);
+  const openAfterClose = useNavigateAfterClose(sending);
+  const closeSend = () => { setSending(false); setKind("Patients"); setLabel(""); setFile(null); setProblems([]); setError(null); };
 
   const load = async (signal?: AbortSignal) => {
     try { setBatches(await listBatches(50, undefined, signal)); setLoadFailed(false); } catch (e) { if (!wasCancelled(e)) setLoadFailed(true); }
@@ -52,7 +57,8 @@ export function ImportBatchesPage() {
     setBusy(true); setProblems([]); setError(null);
     try {
       const result = await uploadBatch(kind, label, file);
-      navigate(`/admin/data-import/${result.batch.id}`);
+      setSending(false);
+      openAfterClose(`/admin/data-import/${result.batch.id}`);
     } catch (e) {
       setProblems(problemsOf(e));
       setError(importErrorMessage(e));
@@ -70,8 +76,10 @@ export function ImportBatchesPage() {
     <div className="alv-import">
       <PageHeader title="Data import" description="Bring patients, appointments and opening balances in from another system. The whole file is checked first, and nothing is written until you have seen the results and confirmed." />
 
-      <section aria-labelledby="import-upload" className="alv-fu-form">
-        <h2 id="import-upload">Send a file</h2>
+      <div className="alv-fu-actions"><Button variant="primary" onClick={() => setSending(true)}>Import a file</Button></div>
+      <SidePanel open={sending} title="Import a file" busy={busy} onClose={closeSend}>
+      {sending && (
+      <section aria-label="Send a file" className="alv-fu-form">
         <fieldset className="alv-import__group">
           <legend>What the file holds</legend>
           {KINDS.map((k) => (
@@ -85,6 +93,7 @@ export function ImportBatchesPage() {
         <input id="import-file" ref={input} type="file" accept=".csv,text/csv" onChange={(e) => { setFile(e.target.files?.[0] ?? null); setProblems([]); setError(null); }} disabled={busy} />
         <div className="alv-fu-actions">
           <Button variant="primary" onClick={send} disabled={!file || !label.trim() || busy}>{busy ? "Checking the file…" : "Check and upload the file"}</Button>
+          <Button onClick={() => requestCloseActive(closeSend)} disabled={busy}>Cancel</Button>
         </div>
         {error && <p role="alert" className="alv-fu-error">{error}</p>}
         {problems.length > 0 && (
@@ -95,6 +104,8 @@ export function ImportBatchesPage() {
           </ul>
         )}
       </section>
+      )}
+      </SidePanel>
 
       <section aria-labelledby="import-history">
         <div className="alv-fu-toolbar">
