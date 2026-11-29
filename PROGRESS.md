@@ -4393,3 +4393,10 @@
   - What changed: row 52: the "Add staff member" panel (ConfigEntityPanel's new optional afterCreate step) and the legacy-login panel turn in place into the one-time temporary-password step; the separate password panel on the Staff tab is removed; the staff list refreshes after "Done" (a refresh earlier would remove the legacy row's panel). F3-EX-2: NewAppointmentPanel reports the duration it displayed and whether it was typed; the Schedule page keeps it (with provider, operatory, type, date, time) for the next booking, a typed one still protected from a type change (OD-21); patient, linked procedures and note start empty. Exceptions file updated.
   - Verification: AccountBootstrap 24/24 (strengthened: one dialog, the form gone, refresh after Done), Schedule 27/27 (new: duration kept, typed one survives a type change, note empty), configuration/calendar/owner tests 205 passed; walkthroughs before (HEAD product) -> after: schedule 10/10 (46 s) -> 10/10 (44 s), calendar 12/12 (57 s) -> 12/12 (57 s), account-bootstrap SetUp 1/1 (31 s) -> 1/1 (31 s), Fresh 4/4 (41 s) -> 4/4 (43 s), auth 13/13 (57 s) -> 13/13 (61 s); mocked Playwright 171 passed; full client unit run 2410/2413 (U-054, and U-066's two tests, repaired next); tsc clean; vite build ok.
   - Notes: U-069 logged (calendar week view duplicate React keys, present before this change). Not pushed
+
+- [x] ALV-N027 U-066 test-only repair (owner assignment 2026-11-29): billing statements tests wait for the documents list
+  - Date: 2026-11-29
+  - Session: CC-20261123-q4vn
+  - What changed: BillingStatementsPanel.test.tsx: "issues a replacement only with a reason" and "lists what is true of each document now" find the documents list with findByRole (it loads asynchronously) instead of querying it synchronously right after openPanel. No product change.
+  - Verification: BillingStatementsPanel 22/22 in 2 of 2 runs of the file alone (before: failed 1-2 tests per run, also alone).
+  - Notes: done before the F5 billing rows (138, 139) as the owner required. Not pushed

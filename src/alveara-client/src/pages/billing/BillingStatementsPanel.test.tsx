@@ -408,7 +408,7 @@ describe("ALV-N024: one receipt per payment, replacements, document status and t
       post: { "/billing/documents": () => json(receiptDoc({ id: "r2", documentNumber: 2, replacesNumber: 1 })) },
     });
     await openPanel(true);
-    await userEvent.click(screen.getByRole("button", { name: "View receipt 1" }));
+    await userEvent.click(await screen.findByRole("button", { name: "View receipt 1" }));   // U-066: wait for the documents list to finish loading
     await userEvent.click(await screen.findByRole("button", { name: /Issue a replacement for receipt 1/ }));
     expect(await screen.findByText(/It will replace receipt 1\./)).toBeInTheDocument();
     expect(api.calls.find((c) => c.url.includes("/documents/preview"))!.url).toContain("replacesDocumentId=r1");
@@ -430,7 +430,7 @@ describe("ALV-N024: one receipt per payment, replacements, document status and t
       receiptDoc({ id: "r3", documentNumber: 3, paymentEntryNumber: 5, paymentReversed: true, legacyDuplicate: true }),
     ] });
     await openPanel(false);
-    const rows = within(screen.getByRole("table", { name: "Issued documents" })).getAllByRole("row").slice(1);
+    const rows = within(await screen.findByRole("table", { name: "Issued documents" })).getAllByRole("row").slice(1);   // U-066: wait for the list to load
     expect(rows.map((r) => within(r).getAllByRole("cell")[4].textContent)).toEqual([
       "Superseded by receipt 2", "Replaces receipt 1; $20.00 refunded", "Payment reversed; Multiple legacy receipts exist for this payment",
     ]);
