@@ -74,6 +74,53 @@ describe("where adopting is offered", () => {
   });
 });
 
+// ALV-N023 addendum 01 amendment 01 (owner decision 2026-11-29, review R01 accepted): on a LOCKED plan the only actions are Revise anyway and, while the server reports a
+// legacy completion to adopt, the reconciliation action Adopt earlier completions. Adopting does not unlock the plan.
+const lockedPlan = (hasAdoptable: boolean) => plan({
+  items: [item({ id: "it1", procedureCode: "PERIO-1", acceptance: "Accepted", completion: "Completed" }), item({ id: "it2", itemNumber: 2, procedureCode: "FILL-1", acceptance: "Accepted", completion: "Completed" })],
+  acceptanceStatus: "Accepted", planState: "Completed", locked: true, unansweredCount: 0, hasAdoptable,
+});
+const OTHER_ACTIONS = /^(Add procedure|Revise plan|Rename plan|Set reference code|Accept all unanswered|Decline all unanswered|Review and complete…|Withdraw plan|Withdraw .*|Set target date.*|Accept|Decline)$/;
+
+describe("a locked plan (addendum 01 amendment 01)", () => {
+  it("offers Adopt earlier completions beside Revise anyway while a legacy completion remains, and no other change", async () => {
+    stubApi({ plans: [lockedPlan(true)] });
+    render(<MemoryRouter><TreatmentPlansPanel patient={patient} canWrite /></MemoryRouter>);
+    await screen.findByRole("heading", { name: "Plans on record" });
+    const group = within(screen.getByRole("group", { name: "Plan actions" }));
+    expect(group.getAllByRole("button").map((b) => b.textContent)).toEqual(["Revise anyway…", "Adopt earlier completions…"]);
+    expect(screen.queryAllByRole("button").filter((b) => OTHER_ACTIONS.test(b.textContent ?? ""))).toHaveLength(0);   // proof 6: nothing else edits the plan
+  });
+
+  it("opens the same adoption form, and the plan is still drawn as locked after an adoption while another remains", async () => {
+    const user = userEvent.setup();
+    const after = lockedPlan(true);                                                                       // proof 4: one still to adopt
+    const api = stubApi({ plans: [lockedPlan(true)], respond: { ...ready([row(), row({ itemId: "it2", itemNumber: 2, procedureCode: "FILL-1" })]), "/adopt-completion": () => json({ ...resultOf(), plan: after }) } });
+    const f = await openAdopt(user);
+    await fill(f, user);
+    await user.click(f.getByRole("button", { name: /^Adopt / }));
+    await screen.findByText(/adopted/i);
+    expect(adopts(api)).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Revise anyway…" })).toBeInTheDocument();              // proof 2: still locked
+    expect(screen.queryByRole("button", { name: "Add procedure" })).not.toBeInTheDocument();
+  });
+
+  it("does not offer it once nothing is left to adopt (proof 5)", async () => {
+    stubApi({ plans: [lockedPlan(false)] });
+    render(<MemoryRouter><TreatmentPlansPanel patient={patient} canWrite /></MemoryRouter>);
+    await screen.findByRole("heading", { name: "Plans on record" });
+    expect(within(screen.getByRole("group", { name: "Plan actions" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Revise anyway…"]);
+  });
+
+  it("is not offered on a withdrawn plan (proof 7, screen side)", async () => {
+    stubApi({ plans: [{ ...lockedPlan(true), locked: false, status: "Withdrawn", planState: "Withdrawn", withdrawnReason: "Entered on the wrong patient" }] });
+    render(<MemoryRouter><TreatmentPlansPanel patient={patient} canWrite /></MemoryRouter>);
+    await screen.findByRole("heading", { name: "Plans on record" });
+    await userEvent.setup().click(screen.getByLabelText(/Show withdrawn plans/));
+    expect(screen.queryByRole("button", { name: "Adopt earlier completions…" })).not.toBeInTheDocument();
+  });
+});
+
 describe("the adoption form", () => {
   it("lists only the legacy completions and says what adopting will do, from the server's readiness", async () => {
     stubApi({ plans: [legacyPlan()], respond: ready([row({ chartEffect: "Updated", chartMatches: 1 }), row({ itemId: "it2", itemNumber: 2, procedureCode: "FILL-1", legacyCompleted: false })]) });

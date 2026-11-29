@@ -332,4 +332,40 @@ public class CompletedProcedureAdoptionServiceTests : CompletionTestBase
         var ordinary = await RefusedAsync(() => Completion(s => s.CompleteAsync(plan2.Id, RequestFor(adopted.Plan, [0], AnnEncounter, _provider.Id, "adopt-key", DateTimeOffset.UtcNow.AddSeconds(2)), S.Actor, default)));
         Assert.Equal(("idempotency_conflict", 409), (ordinary.Code, ordinary.StatusCode));              // the adoption's key
     }
+
+    // ---------- ALV-N023 addendum 01 amendment 01 (owner decision 2026-11-29, review R01 accepted): reconciliation on a locked plan ----------
+
+    [Fact]
+    public async Task A_locked_plan_adopts_each_legacy_completion_stays_locked_and_stops_reporting_adoptable_after_the_last()
+    {
+        var plan = await AcceptedPlanAsync(2);                                                            // two accepted, one pending
+        plan = await Svc(s => s.WithdrawItemAsync(plan.Id, plan.Items[2].Id, "Not needed", plan.RowVersion, S.Actor, default));
+        await LegacyComplete(plan.Id, plan.Items[0].Id);
+        plan = await LegacyComplete(plan.Id, plan.Items[1].Id);
+        Assert.Equal((PlanStates.Completed, true, true), (plan.PlanState, plan.Locked, plan.HasAdoptable));   // every live procedure completed the old way: Completed and locked
+
+        var first = (await Adopt(plan, 0)).Plan;
+        Assert.Equal((true, true), (first.Locked, first.HasAdoptable));                                   // still locked; one more to adopt
+        var counts = await CountsAsync();
+        var replay = await Adopt(plan, 0);                                                                // the same request again
+        Assert.True(replay.Replayed);
+        Assert.Equal(counts, await CountsAsync());                                                        // no second record, charge or audit entry
+
+        var last = (await Adopt(first, 1, key: "adopt-2")).Plan;
+        Assert.Equal((PlanStates.Completed, true, false), (last.PlanState, last.Locked, last.HasAdoptable));   // still locked; nothing left to adopt
+    }
+
+    [Fact]
+    public async Task A_withdrawn_plan_cannot_adopt_and_nothing_is_recorded()
+    {
+        var plan = await AcceptedPlanAsync(1);                                                            // one accepted, one pending: not locked, so it may still be withdrawn
+        plan = await LegacyComplete(plan.Id, plan.Items[0].Id);                                           // completed the old way before the plan was withdrawn
+        Assert.False(plan.Locked);
+        plan = await Svc(s => s.WithdrawAsync(plan.Id, "Entered on the wrong patient", plan.RowVersion, S.Actor, default));
+        Assert.Equal(TreatmentPlanStatuses.Withdrawn, plan.Status);
+        var before = await CountsAsync();
+        var e = await RefusedAsync(() => Adopt(plan, 0));
+        Assert.Equal(("plan_withdrawn", 409), (e.Code, e.StatusCode));
+        Assert.Equal(before, await CountsAsync());
+    }
 }

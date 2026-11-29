@@ -235,6 +235,8 @@ test("ADOPT: the missing fields are named, then the adoption records the provide
   const record = (await completedOf(page)).find((c: any) => c.procedureCode === "FILL-1");
   expect([record.adopted, record.adoptionReason, record.chartOutcome, record.charge.amount]).toEqual([true, "Completed at the visit before procedure records existed", "Updated", 140]);
   expect((await findingsOf(page)).find((f: any) => f.id === ids.finding).state).toBe("Completed");        // the chart followed
+  const stillLocked = await planNamed(page, planCard());                                                     // ALV-N023 addendum 01 amendment 01, proofs 2 and 4
+  expect([stillLocked.locked, stillLocked.hasAdoptable]).toEqual([true, true]);
   const entry = history(page).getByRole("listitem").filter({ hasText: "FILL-1" });
   await expect(entry).toContainText(`Performed by ${NAMES.providerA} ${stamp}`);
   const report = await reconciliation(admin);
@@ -278,13 +280,19 @@ test("STALE: a second screen that is out of date is told, records nothing, and w
     await openAdopt(second);
     await fillAdopt(second, "Completed at an earlier visit");
     const plan = await planNamed(page, planCard());
-    const renamed = await api(page, "post", `/api/treatment-plans/${plan.id}/rename`, { title: `${planCard()} (reviewed)`, rowVersion: plan.rowVersion });      // someone else saves the plan first
+    // someone else saves the plan first. ALV-N023 (PD-14, addendum 01): the plan is Completed and locked, so a rename is refused (plan_finished); the warned Revise anyway
+    // is the plan change a locked plan still allows, so it is what makes this screen stale
+    expect(plan.locked).toBe(true);
+    const renamed = await api(page, "post", `/api/treatment-plans/${plan.id}/revise`, {
+      reason: "Reviewed by the dentist", clinicalRationale: "Reviewed after the visit", patientExplanation: null, phases: [], placements: null, rowVersion: plan.rowVersion, reviseAnyway: true,
+    });
     expect(renamed.status).toBe(200);
+    expect(renamed.body.rowVersion).not.toBe(plan.rowVersion);                                                // a real change: the plan's version moved
     const before = { completed: (await completedOf(page)).length, charges: (await ledgerOf(page)).length };
     await adoptForm(second).getByRole("button", { name: "Adopt PERIO-1" }).click();
     await expect(second.getByText(/Nothing was recorded: this plan changed since you opened this screen/)).toBeVisible();
     expect({ completed: (await completedOf(page)).length, charges: (await ledgerOf(page)).length }).toEqual(before);
-    evidence.stale = { renameStatus: renamed.status };
+    evidence.stale = { reviseAnywayStatus: renamed.status };
     await shot(second, "05-stale-second-screen.png");
   } finally {
     await second.close();
@@ -294,24 +302,33 @@ test("STALE: a second screen that is out of date is told, records nothing, and w
   await fillAdopt(page, "Completed at an earlier visit");
   await adoptForm(page).getByRole("button", { name: "Adopt PERIO-1" }).click();
   await expect(statusLine(page)).toContainText("PERIO-1 adopted");
+  // ALV-N023 addendum 01 amendment 01 (proofs 5 and 6): the last legacy completion is adopted, so the reconciliation action goes; the plan stays locked with only Revise anyway
+  const done = (await plansOf(page)).find((p: any) => p.title.startsWith(planCard()));
+  expect([done.locked, done.hasAdoptable]).toEqual([true, false]);
+  await gotoTab(page);
+  const actions = card(page, planCard()).getByRole("group", { name: "Plan actions" }).getByRole("button");
+  await expect(actions).toHaveText(["Revise anyway…"]);
+  await expect(card(page, planCard()).getByRole("button", { name: /^(Add procedure|Revise plan|Rename plan|Set reference code|Withdraw plan|Review and complete…|Adopt earlier completions…)$/ })).toHaveCount(0);
 });
 
 test("PARENT (STORY-008 criteria 2 and 3): revising afterwards keeps the original revision and the completed care, and the plan's log shows every change once, adoption adding none", async () => {
   const page = sessions.Dentist.page;
   const plan = (await plansOf(page)).find((p: any) => p.title.startsWith(planCard()));
+  expect(plan.locked).toBe(true);                                                                                     // ALV-N023 (PD-14): Completed with completed care, so only the warned Revise anyway
   const revised = await api(page, "post", `/api/treatment-plans/${plan.id}/revise`, {
     reason: "Phased after treatment", clinicalRationale: "Healing first", patientExplanation: "The next visit follows.", phases: [{ number: 1, name: "Healing", plannedVisit: null, targetDate: null }], placements: null, rowVersion: plan.rowVersion,
+    reviseAnyway: true,
   });
   expect(revised.status).toBe(200);
   await gotoTab(page);
   const revisions = (await api(page, "get", `/api/treatment-plans/${plan.id}/revisions`)).body as any[];
-  expect(revisions.map((r) => r.revisionNumber)).toEqual([1, 2, 3]);                                                  // 2 is the rename made by the STALE step, 3 is this revision
+  expect(revisions.map((r) => r.revisionNumber)).toEqual([1, 2, 3]);                                                  // 2 is the Revise anyway made by the STALE step, 3 is this revision
   expect((await api(page, "get", `/api/treatment-plans/${plan.id}/revisions/1`)).body.items).toHaveLength(3);          // the original revision still holds all three procedures
   await expect(history(page)).toContainText("revision 1");
   expect(((await api(page, "get", `/api/patients/${ids.ann}/clinical-history`)).body.entries as any[])).toHaveLength(3);
   const log = (await api(page, "get", `/api/treatment-plans/${plan.id}/history`)).body as any[];
   expect(log.filter((e) => e.changeType === "ItemCompleted")).toHaveLength(3);                                         // the three seeded completions: adopting them added no completion event
-  expect([log.filter((e) => e.changeType === "Renamed").length, log.filter((e) => e.changeType === "Revised").length]).toEqual([1, 1]);
+  expect([log.filter((e) => e.changeType === "Renamed").length, log.filter((e) => e.changeType === "Revised").length]).toEqual([0, 2]);   // ALV-N023 PD-14: the STALE step is a Revise anyway now
   expect(log.every((e) => e.actorName && new Date(e.occurredAtUtc).getTime() > Date.now() - 60 * 60_000)).toBe(true);
   expect(new Set(log.map((e) => e.eventNumber)).size).toBe(log.length);
   evidence.planLogChangeTypes = log.map((e) => e.changeType);

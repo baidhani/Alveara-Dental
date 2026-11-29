@@ -85,10 +85,12 @@ export function TreatmentPlanActions({ plan, diagnoses, procedures, onChanged, o
 
   return (
     <div className="alv-tp__actions">
-      {/* ALV-N023 (PD-14, addendum 01): a locked plan (finished, with completed care) offers only the warned Revise anyway */}
+      {/* ALV-N023 (PD-14, addendum 01): a locked plan (finished, with completed care) offers only the warned Revise anyway, and (addendum 01 amendment 01) the
+          reconciliation action Adopt earlier completions while the server reports a legacy completion to adopt; adopting does not unlock the plan */}
       {mode === null && plan.locked && (
         <div className="alv-tp__action-group" role="group" aria-label="Plan actions">
           <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setMode("revise")}>Revise anyway…</button>
+          {plan.hasAdoptable && <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => setMode("adopt")}>Adopt earlier completions…</button>}
         </div>
       )}
       {/* D-03: the plan's answers, its content changes and Withdraw are grouped apart; only buttons that can act are shown (F-178, F-180, F-187, F-189, F-222) */}
