@@ -4,6 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createAccount } from "./support/testAccounts";
+import { openShellMenuIfFolded } from "./support/shellMenu";
 
 // ALV-006-C01 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
 // Excluded from the default mocked run (playwright.config.ts) and run with playwright.odontogram-longitudinal.config.ts against an API the caller started (see docs/testing/REAL_BACKEND_E2E.md).
@@ -49,6 +50,15 @@ async function signIn(page: Page, username: string, password: string) {
 }
 
 async function setTheme(page: Page, theme: "light" | "dark") {
+  // ALV-N027 S3-11 (A4): with a modal side panel open the page behind it is inert and its theme switch cannot be clicked; the switch only sets data-theme on
+  // <html> (what the styles read), so the same attribute is set directly. Every scan ends on light, so the app's own theme state stays in step.
+  if ((await page.locator("[aria-modal='true']").count()) > 0) {
+    await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await page.waitForTimeout(300);
+    return;
+  }
+  await openShellMenuIfFolded(page);                                                               // ALV-N027 slice 2 (F-161): folded behind "Menu" at tablet width
   await page.getByRole("button", { name: /Light|Dark/ }).waitFor();
   if ((await page.locator("html").getAttribute("data-theme")) !== theme) await page.getByRole("button", { name: /Light|Dark/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -76,6 +86,13 @@ const chartOf = async (page: Page, patient: string) => (await api(page, "get", `
 const tooth = (page: Page, label: string) => page.getByRole("button", { name: new RegExp(`^Tooth ${label},`) });
 const statusLine = (page: Page) => page.locator("p.alv-clinical__status");
 const recordForm = (page: Page) => page.getByRole("form", { name: "Record a finding" });
+/** ALV-N027 S3-11 (A4 F2e): the record form is in a side panel; its Cancel asks before discarding choices already made, like Escape, so confirm when asked. */
+async function cancelPanel(page: Page, form: ReturnType<Page["getByRole"]>) {
+  await form.getByRole("button", { name: "Cancel" }).click();
+  const ask = page.getByRole("alertdialog", { name: "Discard unsaved changes?" });
+  if (await ask.isVisible().catch(() => false)) await ask.getByRole("button", { name: "Discard changes" }).click();
+  await expect(page.locator("[aria-modal='true']")).toHaveCount(0);
+}
 const stateWord = (page: Page, label: string) => tooth(page, label).locator(".alv-odonto__tooth-state");
 const catalogue = (page: Page) => page.locator("details.alv-odonto__catalogue");
 const conditionRow = (page: Page, label: string) => catalogue(page).locator("li.alv-odonto__condition").filter({ has: page.locator("strong", { hasText: new RegExp(`^${label}$`) }) });
@@ -175,7 +192,7 @@ test("TOOTH-STATE VALIDATION: an implant is not placed in a primary tooth; a mis
   await page.getByRole("button", { name: "Record a finding on this tooth" }).click();
   const options = await recordForm(page).getByLabel("Condition").locator("option").allTextContents();
   expect(options).not.toContain("Implant");                                              // not offered for a primary tooth
-  await recordForm(page).getByRole("button", { name: "Cancel" }).click();
+  await cancelPanel(page, recordForm(page));
   const refused = await api(page, "post", `/api/patients/${ids.cy}/odontogram/findings`, { toothKey: "55", condition: "Implant", state: "Existing" });
   expect([refused.status, refused.body.error, "condition" in refused.body.fieldErrors]).toEqual([400, "validation_failed", true]);
 
@@ -189,7 +206,7 @@ test("TOOTH-STATE VALIDATION: an implant is not placed in a primary tooth; a mis
   await recordForm(page).getByRole("button", { name: "Record finding" }).click();
   await expect(statusLine(page)).toContainText("Not saved: This tooth is recorded as missing, so no other finding can be recorded on it.");
   await shot(page, "02-tooth-absent.png");
-  await recordForm(page).getByRole("button", { name: "Cancel" }).click();
+  await cancelPanel(page, recordForm(page));
   const direct = await api(page, "post", `/api/patients/${ids.cy}/odontogram/findings`, { toothKey: "36", surface: "O", condition: "Caries", state: "Diagnosed" });
   expect([direct.status, direct.body.error]).toEqual([409, "tooth_absent"]);
   await recordUi(page, "Implant", "Planned");                                            // an implant may stand in for it
@@ -288,7 +305,7 @@ test("EXTENSIBLE CONDITIONS: a dentist adds a condition, a hygienist records it 
   await expect(dentist.locator("li.alv-odonto__finding strong", { hasText: "Tooth fracture" })).toBeVisible();   // the old finding still reads as it did
   await dentist.getByRole("button", { name: "Record a finding on this tooth" }).click();
   expect(await recordForm(dentist).getByLabel("Condition").locator("option").allTextContents()).not.toContain("Tooth fracture");
-  await recordForm(dentist).getByRole("button", { name: "Cancel" }).click();
+  await cancelPanel(dentist, recordForm(dentist));
   await shot(dentist, "04-catalogue-retired.png");
 
   await conditionRow(dentist, "Tooth fracture").getByRole("button", { name: "Reactivate the Tooth fracture condition" }).click();

@@ -1,6 +1,11 @@
 import { useEffect, useId, useState } from "react";
 import type { FormEvent } from "react";
 import { Button } from "../../components/Button";
+import { SidePanel } from "../../components/surface/SidePanel";
+import { JustSavedLabel } from "../../components/surface/JustSavedLabel";
+import { justSavedRowId, useJustSaved } from "../../components/surface/useJustSaved";
+import { useJustSavedNew } from "../../components/surface/useJustSavedNew";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import { FormField } from "../../components/FormField";
 import { useUnsavedChangesWarning } from "../../hooks/useUnsavedChangesWarning";
 import { CONDITION_DENTITIONS, CONDITION_SCOPES, TOOTH_EFFECTS, createConditionType, getConditionTypeHistory, reactivateConditionType, retireConditionType } from "../../services/odontogramApi";
@@ -46,13 +51,13 @@ function ConditionHistory({ type }: { type: ConditionType }) {
   );
 }
 
-function ConditionRow({ type, canManage, busy, run }: { type: ConditionType; canManage: boolean; busy: boolean; run: RunTypes }) {
+function ConditionRow({ type, canManage, busy, run, justSaved = false }: { type: ConditionType; canManage: boolean; busy: boolean; run: RunTypes; justSaved?: boolean }) {
   const [mode, setMode] = useState<"view" | "retire" | "reactivate">("view");
   const effect = EFFECT_TEXT[type.toothEffect];
   return (
-    <li className="alv-odonto__condition">
+    <li className="alv-odonto__condition" id={justSavedRowId(type.id)}>
       <p className="alv-odonto__finding-title">
-        <strong>{type.label}</strong>
+        <strong>{type.label}</strong>{justSaved && <JustSavedLabel />}
         <span className="alv-odonto__chip">{type.isActive ? "Active" : "Retired"}</span>
       </p>
       <p className="alv-odonto__finding-meta">
@@ -136,8 +141,11 @@ function ConditionTypeForm({ busy, onSubmit, onCancel }: { busy: boolean; onSubm
  * one that is no longer wanted (with a reason) and reactivate it. A condition cannot be edited once it exists - retiring stops NEW findings of that kind and every existing finding keeps
  * reading as it did. The list is the server's, so a screen never has a list of its own to fall out of step.
  */
+/** ALV-N027 S3-11 (Amendment A4 R03, F2e, row 98): "Add a condition type" opens its form (unchanged) in a side panel; the new type is marked "Just saved". */
 export function ConditionTypesPanel({ types, canManage, busy, run }: { types: ConditionType[] | null; canManage: boolean; busy: boolean; run: RunTypes }) {
   const [adding, setAdding] = useState(false);
+  const saved = useJustSaved();
+  const fresh = useJustSavedNew((types ?? []).map((t) => t.id), saved.mark);
   if (types === null) return <p className="alv-clinical__meta">The condition catalogue could not be loaded, so findings cannot be recorded now. Reload the page to try again.</p>;
   const active = types.filter((t) => t.isActive).length;
   return (
@@ -145,11 +153,15 @@ export function ConditionTypesPanel({ types, canManage, busy, run }: { types: Co
       <summary>Condition types ({active} active{types.length > active ? `, ${types.length - active} retired` : ""})</summary>
       <p className="alv-clinical__meta">The conditions a finding can be recorded as. Retiring one stops new findings of that kind; findings already recorded keep it.</p>
       <ul className="alv-clinical__entries" aria-label="Condition types">
-        {types.map((t) => <ConditionRow key={t.id} type={t} canManage={canManage} busy={busy} run={run} />)}
+        {types.map((t) => <ConditionRow key={t.id} type={t} canManage={canManage} busy={busy} run={run} justSaved={saved.is(t.id)} />)}
       </ul>
-      {canManage && (adding
-        ? <ConditionTypeForm busy={busy} onCancel={() => setAdding(false)} onSubmit={async (input) => { const refused = await run(() => createConditionType(input), `${input.label} added to the catalogue.`); if (!refused) setAdding(false); return refused; }} />
-        : <div className="alv-clinical__section-actions"><Button type="button" onClick={() => setAdding(true)} disabled={busy}>Add a condition type</Button></div>)}
+      {canManage && <div className="alv-clinical__section-actions"><Button type="button" id="alv-odonto-add-condition" onClick={() => setAdding(true)} disabled={busy}>Add a condition type</Button></div>}
+      <SidePanel open={canManage && adding} title="Add a condition type" busy={busy} onClose={() => setAdding(false)} returnFocusTo="alv-odonto-add-condition">
+        {canManage && adding && (
+          <ConditionTypeForm busy={busy} onCancel={() => requestCloseActive(() => setAdding(false))}
+            onSubmit={async (input) => { fresh.arm(); const refused = await run(() => createConditionType(input), `${input.label} added to the catalogue.`); if (!refused) setAdding(false); else fresh.disarm(); return refused; }} />
+        )}
+      </SidePanel>
     </details>
   );
 }

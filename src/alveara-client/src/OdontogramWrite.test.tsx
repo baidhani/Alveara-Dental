@@ -57,8 +57,11 @@ describe("recording a finding", () => {
     expect(call.body).toEqual({ toothKey: "16", surface: "O", condition: "Caries", state: "Diagnosed" });   // the stored identity, never the display number
     expect(tooth("3").querySelector(".alv-odonto__tooth-state")!.textContent).toBe("Diagnosed");
     expect(screen.queryByRole("form", { name: "Record a finding" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                          // A4 F2e: the panel closed after the save
     const row = within(findingList()).getByText("Caries", { selector: "strong" }).closest("li")!;
     expect(row).toHaveTextContent("Occlusal surface");
+    expect(within(row).getByText("Just saved")).toBeInTheDocument();                                       // A4 D-10: the new finding is marked
+    await waitFor(() => expect(screen.getByRole("button", { name: "Record a finding on this tooth" })).toHaveFocus());
     expect(row).toHaveTextContent("Recorded by Dr. Okafor");
   });
 
@@ -135,6 +138,7 @@ describe("recording a finding", () => {
     await record(user, "Caries", "Diagnosed", "O");
     await waitFor(() => expect(status()).toHaveTextContent("Not saved: the connection dropped. What you typed is still here; try again."));
     expect(within(form()).getByLabelText("Condition")).toHaveValue("Caries");
+    expect(within(screen.getByRole("dialog")).getByRole("alert")).toHaveTextContent("Not saved: the connection dropped.");   // A4 P-4: repeated inside the open panel
     await user.click(within(form()).getByRole("button", { name: "Record finding" }));
     await waitFor(() => expect(status()).toHaveTextContent("recorded on tooth 3 as Diagnosed."));
     expect(server.odontogram.findings.size).toBe(1);                 // the retry was a quiet repeat, not a second finding
@@ -323,12 +327,15 @@ describe("a role that may only read", () => {
 });
 
 describe("accessibility", () => {
-  it("has no axe violations with the record form, a withdraw form and the conflict banner open", async () => {
+  it("has no axe violations with the record panel open, then with a withdraw form and the conflict banner open", async () => {
     const user = userEvent.setup();
     const f = server.odontogram.addFinding(A, { toothKey: "16", surface: "O", condition: "Caries", state: "Diagnosed" });
     const { container } = await openChart();
     await user.click(tooth("3"));
     await user.click(screen.getByRole("button", { name: "Record a finding on this tooth" }));
+    expect(screen.getByRole("dialog", { name: "Record a finding on tooth 3" })).toHaveAttribute("aria-modal", "true");   // A4 F2e (row 96): a side panel
+    expect(await axe(document.body)).toHaveNoViolations();                                                 // the open panel, on document.body
+    await user.click(within(form()).getByRole("button", { name: "Cancel" }));                              // the page behind is inert while it is open
     await user.click(screen.getByRole("button", { name: "Withdraw: Caries (Occlusal surface)" }));
     server.odontogram.bump(f.id);
     await user.type(screen.getByLabelText(/Why is/), "Wrong tooth");

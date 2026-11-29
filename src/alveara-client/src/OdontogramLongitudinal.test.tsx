@@ -232,6 +232,7 @@ describe("the condition catalogue", () => {
     await openChart();
     await user.click(screen.getByText(/^Condition types \(/));
     await user.click(screen.getByRole("button", { name: "Add a condition type" }));
+    expect(screen.getByRole("dialog", { name: "Add a condition type" })).toHaveAttribute("aria-modal", "true");   // A4 F2e (row 98): a side panel
     const form = screen.getByRole("form", { name: "Add a condition type" });
 
     await user.click(within(form).getByRole("button", { name: "Add condition type" }));                  // nothing chosen: refused before anything is sent
@@ -248,6 +249,8 @@ describe("the condition catalogue", () => {
     await waitFor(() => expect(status()).toHaveTextContent("Tooth fracture added to the catalogue."));
     expect(writes()[0].body).toEqual({ code: "ToothFracture", label: "Tooth fracture", scope: "Surface", appliesTo: "Both", toothEffect: "None" });
     expect(catalogue().querySelector("summary")).toHaveTextContent("Condition types (7 active)");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                          // A4 F2e: closed after the save, the new type marked
+    expect(within(catalogue()).getByText("Tooth fracture", { selector: "strong" }).closest("li")).toHaveTextContent("Just saved");
 
     await user.click(tooth("3"));                                                                         // the new condition is available to record
     await user.click(screen.getByRole("button", { name: "Record a finding on this tooth" }));

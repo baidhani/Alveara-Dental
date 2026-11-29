@@ -1,3 +1,5 @@
+import { JustSavedLabel } from "../../components/surface/JustSavedLabel";
+import { justSavedRowId } from "../../components/surface/useJustSaved";
 import { useState } from "react";
 import { Button } from "../../components/Button";
 import { LINK_LABELS, changeFindingState, withdrawFinding } from "../../services/odontogramApi";
@@ -17,6 +19,8 @@ interface Props {
   canWrite: boolean;
   busy: boolean;
   run: RunChange;
+  /** ALV-N027 S3-11 (A4 D-10): this finding was just recorded; it shows the "Just saved" label. */
+  justSaved?: boolean;
 }
 
 /**
@@ -24,7 +28,7 @@ interface Props {
  * a Planned one completed; Existing and Completed are final (to correct one, withdraw it and record it again). Withdrawing needs a reason and keeps the finding in its history. The
  * controls are drawn only for people who may change the chart; the server checks every call regardless.
  */
-export function FindingRow({ finding, toothLabel, canWrite, busy, run }: Props) {
+export function FindingRow({ finding, toothLabel, canWrite, busy, run, justSaved = false }: Props) {
   const [withdrawing, setWithdrawing] = useState(false);
   const surfaceName = finding.surface ? SURFACE_NAMES[finding.surface] : null;
   const name = describeFinding(finding.conditionLabel, surfaceName);
@@ -33,9 +37,9 @@ export function FindingRow({ finding, toothLabel, canWrite, busy, run }: Props) 
   const move = (state: "Planned" | "Completed") => void run(() => changeFindingState(finding.id, state, finding.rowVersion), `${name} on tooth ${toothLabel} is now ${state}.`);
 
   return (
-    <li className="alv-odonto__finding">
+    <li className="alv-odonto__finding" id={justSavedRowId(finding.id)}>
       <p className="alv-odonto__finding-title">
-        <strong>{finding.conditionLabel}</strong>
+        <strong>{finding.conditionLabel}</strong>{justSaved && <JustSavedLabel />}
         <span> · {surfaceName ? `${surfaceName} surface` : "Whole tooth"}</span>
         <span className={`alv-odonto__chip ${stateClass(finding.state)}`}>{finding.state}</span>
       </p>

@@ -4,6 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createAccount } from "./support/testAccounts";
+import { openShellMenuIfFolded } from "./support/shellMenu";
 
 // STORY-006 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
 // Excluded from the default mocked run (playwright.config.ts) and run with playwright.odontogram.config.ts against an API the caller started (see docs/testing/REAL_BACKEND_E2E.md).
@@ -49,6 +50,15 @@ async function signIn(page: Page, username: string, password: string) {
 }
 
 async function setTheme(page: Page, theme: "light" | "dark") {
+  // ALV-N027 S3-11 (A4): with a modal side panel open the page behind it is inert and its theme switch cannot be clicked; the switch only sets data-theme on
+  // <html> (what the styles read), so the same attribute is set directly. Every scan ends on light, so the app's own theme state stays in step.
+  if ((await page.locator("[aria-modal='true']").count()) > 0) {
+    await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await page.waitForTimeout(300);
+    return;
+  }
+  await openShellMenuIfFolded(page);                                                               // ALV-N027 slice 2 (F-161): folded behind "Menu" at tablet width
   await page.getByRole("button", { name: /Light|Dark/ }).waitFor();
   if ((await page.locator("html").getAttribute("data-theme")) !== theme) await page.getByRole("button", { name: /Light|Dark/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -77,6 +87,13 @@ const findingOf = (chart: any, tooth: string, surface: string | null, condition:
 const tooth = (page: Page, label: string) => page.getByRole("button", { name: new RegExp(`^Tooth ${label},`) });
 const statusLine = (page: Page) => page.locator("p.alv-clinical__status");
 const recordForm = (page: Page) => page.getByRole("form", { name: "Record a finding" });
+/** ALV-N027 S3-11 (A4 F2e): the record form is in a side panel; its Cancel asks before discarding choices already made, like Escape, so confirm when asked. */
+async function cancelPanel(page: Page, form: ReturnType<Page["getByRole"]>) {
+  await form.getByRole("button", { name: "Cancel" }).click();
+  const ask = page.getByRole("alertdialog", { name: "Discard unsaved changes?" });
+  if (await ask.isVisible().catch(() => false)) await ask.getByRole("button", { name: "Discard changes" }).click();
+  await expect(page.locator("[aria-modal='true']")).toHaveCount(0);
+}
 const stateWord = (page: Page, label: string) => tooth(page, label).locator(".alv-odonto__tooth-state");
 
 async function gotoChart(page: Page, patient = "ann") {
@@ -270,7 +287,7 @@ test("FAILURE PATHS: a wrong tooth, a surface that does not exist, a surface on 
   await recordForm(page).getByLabel("Condition").selectOption("Caries");
   expect(await recordForm(page).getByLabel("Surface").locator("option").allTextContents()).toEqual(["Choose…", "Mesial", "Incisal", "Distal", "Facial", "Lingual"]);
   await shot(page, "06-entry-errors.png");
-  await recordForm(page).getByRole("button", { name: "Cancel" }).click();
+  await cancelPanel(page, recordForm(page));
   evidence.failurePaths = { refusals, duplicateDifferentState: "finding_exists", quietRepeat: true, chartUnchanged: true };
 });
 
@@ -369,8 +386,12 @@ test("ACCESSIBILITY: the chart, a tooth with its record and withdraw forms open,
   await scanBothThemes(page, "chart");
   await tooth(page, "3").click();
   await page.getByRole("button", { name: "Record a finding on this tooth" }).click();
+  await expect(page.getByRole("dialog", { name: "Record a finding on tooth 3" })).toBeVisible();         // A4 F2e (row 96): a side panel; the page behind is inert
+  await scanBothThemes(page, "record-panel");
+  await shot(page, "08-record-panel.png");
+  await cancelPanel(page, recordForm(page));
   await page.getByRole("button", { name: "Withdraw: Restoration (Mesial surface)" }).click();
-  await scanBothThemes(page, "tooth-forms-open");
+  await scanBothThemes(page, "withdraw-form");
   await shot(page, "08-forms-open.png");
 
   await page.setViewportSize({ width: 768, height: 1024 });                              // the reviewer asked for a tablet-width check of the clinical screens
@@ -383,5 +404,5 @@ test("ACCESSIBILITY: the chart, a tooth with its record and withdraw forms open,
   await shot(page, "09-tablet.png");
   await scanBothThemes(page, "tablet");
   await page.setViewportSize({ width: 1280, height: 720 });
-  evidence.accessibility = { scanned: ["chart", "tooth-forms-open", "tablet"], tabletNoHorizontalScroll: true };
+  evidence.accessibility = { scanned: ["chart", "record-panel", "withdraw-form", "tablet"], tabletNoHorizontalScroll: true };
 });

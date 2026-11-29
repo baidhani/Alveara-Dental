@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { SafeLink } from "../../components/SafeLink";
 import { ConcurrencyConflictBanner } from "../../components/ConcurrencyConflictBanner";
 import { ErrorState, LoadingState } from "../../components/StatePatterns";
+import { SurfaceFeedbackProvider } from "../../components/surface/SurfaceFeedback";
 import { ApiError, isConcurrencyConflict } from "../../services/authApi";
 import type { ConcurrencyConflictProblem } from "../../services/authApi";
 import { clinicalFieldErrorsOf, isNetworkFailure } from "../../services/clinicalApi";
@@ -120,7 +121,13 @@ export function OdontogramPanel({ patient, numbering = DEFAULT_NUMBERING, canWri
   if (failed) return <ErrorState title="Could not load the odontogram" description="Do not assume nothing is recorded. Check your connection and reload the page." />;
   if (chart === null) return <LoadingState label="Loading the odontogram…" />;
 
+  // ALV-N027 S3-11 (A4 P-4, F2e): a failed save is reported on the page; while a modal panel is open the same report (and the conflict banner's Reload) is drawn inside it
+  const feedback = saving.kind === "failed" || conflict
+    ? <>{saving.kind === "failed" && <p className="alv-form-field__error" role="alert">{saving.text}</p>}{conflict && <ConcurrencyConflictBanner problem={conflict} onReload={() => void reload()} />}</>
+    : null;
+
   return (
+    <SurfaceFeedbackProvider value={feedback}>
     <section className="alv-clinical alv-odonto" aria-labelledby="alv-odonto-title">
       <h2 id="alv-odonto-title" className="alv-workspace__section-title">Odontogram</h2>
       <p className="alv-clinical__meta">
@@ -187,5 +194,6 @@ export function OdontogramPanel({ patient, numbering = DEFAULT_NUMBERING, canWri
 
       <ConditionTypesPanel types={types} canManage={canManageConditions} busy={busy} run={runTypes} />
     </section>
+    </SurfaceFeedbackProvider>
   );
 }
