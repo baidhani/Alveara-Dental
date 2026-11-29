@@ -184,7 +184,7 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
     // viewer. The SessionTimeoutChanged row was written through the shared AuditService with
     // EntityType = "UserAccount"; its row must show that, not a dash.
     const timeoutRow = page.getByRole("row").filter({ hasText: "SessionTimeoutChanged" }).first();
-    await expect(timeoutRow).toContainText("UserAccount");
+    await expect(timeoutRow).toContainText("User account");                                    // ALV-N025 slice 1: the audit page names the entity type in words
     await expect(page.getByText(/don't have permission/i)).toHaveCount(0);
   });
 
@@ -218,7 +218,7 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
     await page.getByRole("button", { name: "Add operatory" }).click();
     await page.getByLabel("Operatory name").fill("E2E Op 1");
     await page.getByRole("button", { name: "Add operatory" }).last().click();
-    await expect(page.getByRole("cell", { name: "E2E Op 1", exact: true })).toBeVisible();
+    await expect(page.getByRole("cell", { name: /^E2E Op 1( Just saved)?$/ })).toBeVisible();   // ALV-N027 F3c (A4 D-10): the saved row carries "Just saved" for a few seconds
 
     // Staff -> provider -> weekly hours (practice-local wall clock).
     // ALV-N030: staff are added with their login ("Add staff member"); the temporary password is shown once, then hidden.
@@ -232,7 +232,7 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
     await expect(page.getByTestId("temporary-password")).toHaveText(/^[A-Z][a-z]{3,5}-[A-Z][a-z]{3,6}-[0-9]{3}$/);
     await page.getByRole("button", { name: "Done, hide the password" }).click();
     await expect(page.getByTestId("temporary-password")).toHaveCount(0);
-    await expect(page.getByRole("cell", { name: "Dr. E2E", exact: true })).toBeVisible();
+    await expect(page.getByRole("cell", { name: /^Dr\. E2E( Just saved)?$/ })).toBeVisible();
 
     await page.getByRole("tab", { name: "Providers" }).click();
     await page.getByRole("button", { name: "Add provider" }).click();
@@ -242,7 +242,7 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
     await expect(page.getByRole("cell", { name: "General dentistry", exact: true })).toBeVisible();
 
     await page.getByRole("tab", { name: "Availability" }).click();
-    await page.getByLabel("Provider").selectOption({ label: "Dr. E2E - General dentistry" });
+    await page.getByLabel("Provider", { exact: true }).selectOption({ label: "Dr. E2E - General dentistry" });
     await page.getByRole("button", { name: "Add window" }).click();
     await page.getByRole("button", { name: "Save weekly hours" }).click();
     await expect(page.getByText("Weekly availability saved.")).toBeVisible();

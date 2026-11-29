@@ -3,6 +3,11 @@ import type { FormEvent, ReactNode } from "react";
 import { Button } from "./Button";
 import { FormField } from "./FormField";
 import { ConcurrencyConflictBanner } from "./ConcurrencyConflictBanner";
+import { SidePanel } from "./surface/SidePanel";
+import { JustSavedLabel } from "./surface/JustSavedLabel";
+import { justSavedRowId, useJustSaved } from "./surface/useJustSaved";
+import { useJustSavedNew } from "./surface/useJustSavedNew";
+import { requestCloseActive } from "./surface/useSurface";
 import { EmptyState, ErrorState, LoadingState } from "./StatePatterns";
 import { PermissionDenied } from "./PermissionDenied";
 import { useNotifications } from "./Notification";
@@ -93,18 +98,13 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
    * after the submitted snapshot can be overwritten by its response.
    */
   const formSession = useRef(0);
-  // ALV-N027 (F-020): each time the form opens (Add, or Edit on any row) it is brought into view and its first field is focused - it opens below the list,
-  // where it used to be out of sight. openCount changes on every open, so opening it again from another row repeats this.
+  // ALV-N027 S3-11 (Amendment A4 R03, F3c, row 48; one change for all five tabs): the add/edit form is in a side panel, which brings it into view and puts focus in
+  // its first field (D-4) - this replaces the F-020 scroll-and-focus. The panel asks before discarding (D-3) instead of window.confirm.
   const formRef = useRef<HTMLFormElement>(null);
-  const [openCount, setOpenCount] = useState(0);
-  useEffect(() => {
-    const form = formRef.current;
-    if (openCount === 0 || !form) return;
-    if (typeof form.scrollIntoView === "function") form.scrollIntoView({ block: "start", behavior: "auto" });
-    form.querySelector<HTMLElement>("input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled])")?.focus();
-  }, [openCount]);
+  const justSaved = useJustSaved();
 
   const dirty = formOpen && JSON.stringify(values) !== JSON.stringify(initialValues);
+  const fresh = useJustSavedNew(state.kind === "loaded" ? state.rows.map((r) => r.id) : [], justSaved.mark);
   useUnsavedChangesWarning(dirty);
   useEffect(() => {
     onDirtyChange?.(dirty);
@@ -137,11 +137,10 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
     setConflict(null);
     setReloadError(null);
     setFormOpen(true);
-    setOpenCount((n) => n + 1);
   }
 
+  /** Closes the form; the side panel has already asked about unsaved changes (D-3). */
   function closeForm() {
-    if (!confirmDiscard(dirty)) return;
     formSession.current += 1;
     setFormOpen(false);
     setEditing(null);
@@ -160,6 +159,7 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
     setSaving(true);
     setFormError(null);
     try {
+      if (!editing) fresh.arm();
       if (editing) await update(editing, values);
       else await create(values);
       if (session !== formSession.current) {
@@ -167,6 +167,7 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
         return;
       }
       notify("success", editing ? `Saved changes to the ${noun}.` : `Added the ${noun}.`);
+      if (editing) justSaved.mark(editing.id);   // a new record is marked when it appears in the refreshed list
       formSession.current += 1;
       setFormOpen(false);
       setEditing(null);
@@ -174,6 +175,7 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
       setValues({});
       await refresh();
     } catch (err) {
+      fresh.disarm();
       if (session !== formSession.current) return;
       if (isConcurrencyConflict(err)) {
         setConflict(err.body);
@@ -317,9 +319,9 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
               </thead>
               <tbody>
                 {visibleRows.map((row) => (
-                  <tr key={row.id} className={row.isActive ? undefined : "alv-config-panel__row--inactive"}>
-                    {columns.map((c) => (
-                      <td key={c.header}>{c.render(row)}</td>
+                  <tr key={row.id} id={justSavedRowId(row.id)} className={row.isActive ? undefined : "alv-config-panel__row--inactive"}>
+                    {columns.map((c, ci) => (
+                      <td key={c.header}>{c.render(row)}{ci === 0 && justSaved.is(row.id) && <JustSavedLabel />}</td>
                     ))}
                     <td>
                       <span className={`alv-status-badge${row.isActive ? " alv-status-badge--enabled" : " alv-status-badge--disabled"}`}>
@@ -345,9 +347,9 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
         </>
       )}
 
+      <SidePanel open={formOpen} title={title} dirty={dirty} busy={saving} onClose={closeForm}>
       {formOpen && (
         <form ref={formRef} className="alv-config-panel__form" onSubmit={handleSubmit} noValidate aria-label={title}>
-          <h2 className="alv-config-panel__form-title">{title}</h2>
           {conflict && <ConcurrencyConflictBanner problem={conflict} onReload={reloadAfterConflict} />}
           {conflict && reloadError && (
             <p className="alv-form-field__error" role="alert">
@@ -429,13 +431,14 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
             <Button type="submit" variant="primary" busy={saving}>
               {saving ? "Saving…" : editing ? "Save changes" : `Add ${noun}`}
             </Button>
-            <Button type="button" onClick={closeForm} disabled={saving}>
+            <Button type="button" onClick={() => requestCloseActive(closeForm)} disabled={saving}>
               Cancel
             </Button>
             {dirty && <span className="alv-config-panel__dirty">Unsaved changes</span>}
           </div>
         </form>
       )}
+      </SidePanel>
     </section>
   );
 }

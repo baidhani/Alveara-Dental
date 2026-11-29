@@ -117,6 +117,24 @@ describe("ConfigEntityPanel (ALV-N003 reusable configuration pattern)", () => {
     expect(props.load).toHaveBeenCalledTimes(2);
   });
 
+  // ALV-N027 S3-11 (A4 D-10): the record a save added or changed is marked "Just saved" in the list
+  it("marks the added record, and an edited one, as Just saved", async () => {
+    const load = vi.fn().mockResolvedValueOnce([row()]).mockResolvedValue([row(), row({ id: "r2", name: "Cleaning" })]);
+    setup({ load });
+    await screen.findByText("Exam");
+    await userEvent.click(screen.getByRole("button", { name: "Add appointment type" }));
+    await userEvent.type(screen.getByLabelText("Name"), "Cleaning");
+    await userEvent.type(screen.getByLabelText("Minutes"), "45");
+    await userEvent.click(document.querySelector("form button[type=submit]")!);
+    await waitFor(() => expect(screen.getByText("Cleaning").closest("tr")).toHaveTextContent("Just saved"));
+    expect(screen.getByText("Exam").closest("tr")).not.toHaveTextContent("Just saved");
+
+    await userEvent.click(screen.getByRole("button", { name: "Edit Exam" }));
+    await userEvent.type(screen.getByLabelText("Name"), "!");
+    await userEvent.click(document.querySelector("form button[type=submit]")!);
+    await waitFor(() => expect(document.getElementById("alv-saved-row-r1")).toHaveTextContent("Just saved"));
+  });
+
   it("shows the server's message inline when a save is rejected, and keeps the form open", async () => {
     const create = vi.fn().mockRejectedValue(new ApiError(409, "appointment_type_name_taken", "An appointment type with that name already exists."));
     setup({ create });
@@ -130,21 +148,25 @@ describe("ConfigEntityPanel (ALV-N003 reusable configuration pattern)", () => {
     expect(screen.getByRole("form", { name: "Add appointment type" })).toBeInTheDocument();
   });
 
-  it("protects unsaved edits: cancel asks first, and declining keeps the form and its text", async () => {
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  // ALV-N027 S3-11 (A4 F3c, D-3): the form is in a side panel, which asks inside itself instead of window.confirm
+  it("protects unsaved edits: cancel asks first, and Keep editing keeps the form and its text", async () => {
+    const confirm = vi.spyOn(window, "confirm");
     setup();
     await screen.findByText("Exam");
     await userEvent.click(screen.getByRole("button", { name: "Add appointment type" }));
+    expect(screen.getByRole("dialog", { name: "Add appointment type" })).toHaveAttribute("aria-modal", "true");
     await userEvent.type(screen.getByLabelText("Name"), "Half typed");
     expect(screen.getByText("Unsaved changes")).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(confirm).toHaveBeenCalled();
+    expect(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Keep editing" }));
     expect(screen.getByLabelText("Name")).toHaveValue("Half typed");
 
-    confirm.mockReturnValue(true);
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Discard changes" }));
     expect(screen.queryByLabelText("Name")).not.toBeInTheDocument();
+    expect(confirm).not.toHaveBeenCalled();
   });
 
   it("cancels without a prompt when nothing was changed", async () => {
@@ -277,6 +299,7 @@ describe("ConfigEntityPanel completion protection (ALV-N003 R03)", () => {
     await userEvent.click(document.querySelector("form button[type=submit]")!);
     await userEvent.click(await screen.findByRole("button", { name: "Reload current version" })); // reload held
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));                          // user abandons the session
+    await userEvent.click(await screen.findByRole("button", { name: "Discard changes" }));           // A4 D-3: the panel asks first
     expect(screen.queryByLabelText("Name")).not.toBeInTheDocument();
 
     await act(async () => release([row({ rowVersion: "v2", name: "Exam (changed elsewhere)" })]));
@@ -303,23 +326,18 @@ describe("validateFields", () => {
 });
 
 describe("ALV-N027 (F-020, F-075): the opened form is brought into view and saving shows the busy pattern", () => {
-  it("Add and Edit scroll the form into view and focus its first field, every time it opens", async () => {
-    const scrolled = vi.fn();
-    const original = HTMLElement.prototype.scrollIntoView;
-    HTMLElement.prototype.scrollIntoView = scrolled;
-    try {
-      setup();
-      const ue = userEvent.setup();
-      await ue.click(await screen.findByRole("button", { name: "Add appointment type" }));
-      expect(scrolled).toHaveBeenCalledTimes(1);
-      expect(screen.getByLabelText(/^Name/)).toHaveFocus();
-      await ue.click(screen.getByRole("button", { name: "Cancel" }));
-      await ue.click(screen.getByRole("button", { name: "Edit Exam" }));
-      expect(scrolled).toHaveBeenCalledTimes(2);
-      expect(screen.getByLabelText(/^Name/)).toHaveFocus();
-    } finally {
-      HTMLElement.prototype.scrollIntoView = original;
-    }
+  // F-020, now through the side panel (A4 F3c, D-4): the form is always in view and its first field takes focus, every time it opens; closing gives focus back
+  it("Add and Edit open the form in a side panel with focus on its first field, every time it opens", async () => {
+    setup();
+    const ue = userEvent.setup();
+    await ue.click(await screen.findByRole("button", { name: "Add appointment type" }));
+    expect(screen.getByRole("dialog", { name: "Add appointment type" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByLabelText(/^Name/)).toHaveFocus());
+    await ue.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Add appointment type" })).toHaveFocus());
+    await ue.click(screen.getByRole("button", { name: "Edit Exam" }));
+    expect(screen.getByRole("dialog", { name: "Edit appointment type" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByLabelText(/^Name/)).toHaveFocus());
   });
 
   it("the submit button is busy (disabled, announced, spinner) while saving", async () => {
