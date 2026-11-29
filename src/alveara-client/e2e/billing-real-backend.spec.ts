@@ -165,7 +165,8 @@ test("ACCEPTANCE 1: a completed procedure is billed and the charge is recorded a
   await expect(ready).toContainText("PERIO-1");
   await expect(ready).toContainText("$120.00");
   await expect(ready).not.toContainText("SCALE-1");                  // accepted but not completed: not offered
-  await expect(page.getByRole("form")).toHaveCount(0);               // nothing to pay yet, so no payment or adjustment form
+  await expect(page.getByRole("form", { name: "Record a payment" })).toHaveCount(0);        // nothing to pay yet, so no payment or adjustment form
+  await expect(page.getByRole("form", { name: "Record an adjustment" })).toHaveCount(0);    // (ALV-N024 Q-5bf: who is responsible may be recorded before anything is billed, so that form may be here)
   await shot(page, "01-ready-to-bill.png");
 
   await page.getByRole("button", { name: "Bill PERIO-1" }).click();
@@ -258,7 +259,7 @@ test("ACCEPTANCE 3: every billing action is in the audit log with who and when",
   const entries = (await account(sessions.Billing.page)).entries as any[];
   expect(entries.map((e) => e.kind)).toEqual(["Charge", "Payment", "Adjustment", "Payment", "Payment"]);
   entries.forEach((e, i) => {
-    expect(e.recordedByName, "who").toBe(i < 4 ? NAMES.Billing : "Staff member");      // the last payment was made by the administrator, who has no staff profile
+    expect(e.recordedByName, "who").toBe(i < 4 ? NAMES.Billing : `admin-${stamp}`);    // the last payment was made by the administrator, who has no staff profile: ALV-N025 one actor-name rule names the account
     expect(Date.parse(e.recordedAtUtc), "when").toBeGreaterThan(0);
   });
   const audit = (await api(admin, "get", "/api/auth/audit-log")).body as any;

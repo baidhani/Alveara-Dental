@@ -230,7 +230,7 @@ test("STATEMENT: version 3 marks the reversed line and explains the adjustments,
   await billing.getByRole("button", { name: "Issue this statement" }).click();
   await expect(docsStatus(billing)).toContainText("Statement 1 issued.");
   const issued = (await api(billing, "get", `/api/patients/${ids.ann}/billing/documents`)).body.find((d: any) => d.documentType === "Statement");
-  expect(issued.templateVersion).toBe(3);
+  expect(issued.templateVersion).toBe(4);                                                       // ALV-N026 S5: template v4 (server-made PDF with MRN); v3's reversed line and adjustment note carried forward
   const csv = await (await billing.request.get(`/api/patients/${ids.ann}/billing/documents/${issued.id}/csv`)).text();
   const lines = csv.split("\r\n");
   expect(lines.slice(0, 3)).toEqual([expect.stringMatching(/^Practice,/), "Patient,Ann Alder", "Statement,1"]);
