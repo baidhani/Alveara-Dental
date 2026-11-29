@@ -276,7 +276,7 @@ describe("changing the provider or room (ALV-N021 A2: the booking moves)", () =>
     await openBoard();
 
     await userEvent.click(within(card(a.id)).getByRole("button", { name: "Change provider or room for Ann Lee" }));
-    const form = within(card(a.id)).getByRole("form", { name: "Change provider or room for Ann Lee" });
+    const form = screen.getByRole("form", { name: "Change provider or room for Ann Lee" });
     expect(within(form).getByRole("button", { name: "Save" })).toBeDisabled(); // nothing changed yet
     await userEvent.selectOptions(within(form).getByLabelText("Provider"), "Dr. Patel");
     await userEvent.selectOptions(within(form).getByLabelText("Operatory"), "Op 2");
@@ -300,15 +300,16 @@ describe("changing the provider or room (ALV-N021 A2: the booking moves)", () =>
     await openBoard();
 
     await userEvent.click(within(card(seated.id)).getByRole("button", { name: "Change provider or room for Ann Lee" }));
-    await userEvent.selectOptions(within(card(seated.id)).getByLabelText("Operatory"), "Op 2");
-    expect(within(card(seated.id)).queryByLabelText(/Reason/)).not.toBeInTheDocument();
-    await userEvent.click(within(card(seated.id)).getByRole("button", { name: "Save" }));
+    const panel = within(screen.getByRole("dialog", { name: "Change provider or room for Ann Lee" }));   // ALV-N027 F3b (row 29): a side panel
+    await userEvent.selectOptions(panel.getByLabelText("Operatory"), "Op 2");
+    expect(panel.queryByLabelText(/Reason/)).not.toBeInTheDocument();
+    await userEvent.click(panel.getByRole("button", { name: "Save" }));
     expect(await within(card(seated.id)).findByRole("alert")).toHaveTextContent("Op 2 already has a patient who is seated or in treatment. Nothing was changed.");
     expect(seated.operatoryId).toBe("op-1");
 
     await userEvent.click(within(card(seated.id)).getByRole("button", { name: "Change provider or room for Ann Lee" }));
-    await userEvent.click(within(card(seated.id)).getByRole("button", { name: "Cancel" }));
-    expect(within(card(seated.id)).queryByRole("form")).not.toBeInTheDocument();
+    await userEvent.click(within(screen.getByRole("dialog", { name: "Change provider or room for Ann Lee" })).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("is not offered once treatment has started, to a finished or cancelled visit", async () => {

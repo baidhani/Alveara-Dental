@@ -5,6 +5,8 @@ import { dateOf, timeOf } from "../../services/schedulingApi";
 import type { PatientFlowState } from "../../services/schedulingApi";
 import type { VisitAction, VisitCard } from "../../services/visitsApi";
 import { statusWord } from "../calendar/calendarLayout";
+import { SidePanel } from "../../components/surface/SidePanel";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import { AssignPanel } from "./AssignPanel";
 import { CheckoutPanel } from "./CheckoutPanel";
 import { ReadinessCue } from "./ReadinessCue";
@@ -85,10 +87,11 @@ export function VisitCardView({ card, nowMs, snapshot, busy, error, onMove, onAs
       {error && <p className="flow-card__error" role="alert">{error}</p>}
       {scheduled && flow === "CheckedOut" && (
         <>
-          <Button aria-expanded={checkoutShown} aria-label={`${checkoutShown ? "Hide" : "Show"} checkout for ${a.patientName}`} onClick={() => setCheckoutShown((s) => !s)}>
-            {checkoutShown ? "Hide checkout" : "Checkout"}
-          </Button>
-          {checkoutShown && <CheckoutPanel appointmentId={a.id} patientName={a.patientName} onRecorded={() => onCheckoutRecorded(card)} />}
+          <Button aria-label={`Checkout for ${a.patientName}`} onClick={() => setCheckoutShown(true)}>Checkout</Button>
+          {/* ALV-N027 S3-11 (A4 F3b, row 30): the checkout opens in a side panel; each outcome is saved as it is recorded, so the panel holds nothing unsaved */}
+          <SidePanel open={checkoutShown} title={`Checkout for ${a.patientName}`} dirty={false} onClose={() => setCheckoutShown(false)} returnFocusTo={titleId}>
+            {checkoutShown && <CheckoutPanel appointmentId={a.id} patientName={a.patientName} onRecorded={() => onCheckoutRecorded(card)} />}
+          </SidePanel>
         </>
       )}
 
@@ -106,9 +109,6 @@ export function VisitCardView({ card, nowMs, snapshot, busy, error, onMove, onAs
       ) : open.kind === "keep" ? (
         <ReasonForm title={`Keep the appointment for ${a.patientName}`} explanation="The appointment stays where it is despite the provider's blocked time, and can be checked in."
           submitLabel="Keep appointment" busy={busy} onSubmit={(r) => { close(); onKeep(card, r); }} onCancel={close} />
-      ) : open.kind === "assign" ? (
-        <AssignPanel snapshot={snapshot} providerId={a.providerId} operatoryId={a.operatoryId} patientName={a.patientName} allowProvider={allowProvider} allowRoom={allowRoom}
-          busy={busy} onSave={(p, o, r) => { close(); onAssign(card, p, o, r); }} onCancel={close} />
       ) : (
         (shown.length > 0 || allowProvider || allowRoom) && (
           <div className="flow-actions">
@@ -132,6 +132,13 @@ export function VisitCardView({ card, nowMs, snapshot, busy, error, onMove, onAs
           </div>
         )
       )}
+      {/* ALV-N027 S3-11 (A4 F3b, row 29): assigning a provider or a room is an ordinary form in a (modal) side panel */}
+      <SidePanel open={open.kind === "assign"} title={`${allowProvider ? "Change provider or room" : "Change room"} for ${a.patientName}`} busy={busy} onClose={close} returnFocusTo={titleId}>
+        {open.kind === "assign" && (
+          <AssignPanel snapshot={snapshot} providerId={a.providerId} operatoryId={a.operatoryId} patientName={a.patientName} allowProvider={allowProvider} allowRoom={allowRoom}
+            busy={busy} onSave={(p, o, r) => { close(); onAssign(card, p, o, r); }} onCancel={() => requestCloseActive(close)} />
+        )}
+      </SidePanel>
     </article>
   );
 }

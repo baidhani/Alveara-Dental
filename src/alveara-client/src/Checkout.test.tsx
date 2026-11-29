@@ -44,8 +44,9 @@ async function openBoardCheckout(id: string) {
   const view = render(<App />);
   fireEvent.change(await screen.findByLabelText("Date"), { target: { value: DAY } });
   await waitFor(() => expect(card(id)).toBeInTheDocument());
-  await userEvent.click(within(card(id)).getByRole("button", { name: "Show checkout for Ann Lee" }));
-  const panel = within(await within(card(id)).findByRole("region", { name: "Checkout for Ann Lee" }));
+  await userEvent.click(within(card(id)).getByRole("button", { name: "Checkout for Ann Lee" }));
+  expect(await screen.findByRole("dialog", { name: "Checkout for Ann Lee" })).toHaveAttribute("aria-modal", "true");   // ALV-N027 F3b (row 30): a side panel
+  const panel = within(await within(screen.getByRole("dialog", { name: "Checkout for Ann Lee" })).findByRole("region", { name: "Checkout for Ann Lee" }));
   return { view, panel };
 }
 
@@ -64,7 +65,7 @@ describe("the checkout panel on the Visit board", () => {
     server.ledgerEntries.add(7);   // a payment posted to Ann's account today
     const { panel } = await openBoardCheckout(a.id);
     expect(panel.getByText("Ready for checkout — the patient has not been marked as left.")).toBeInTheDocument();
-    expect(card(a.id).querySelector('[data-item="treatment_ended"]')).toHaveTextContent("Treatment ended: Done");
+    expect(document.querySelector('[data-item="treatment_ended"]')).toHaveTextContent("Treatment ended: Done");
     expect(within(card(a.id)).getByRole("button", { name: "Complete visit Ann Lee" })).toBeDisabled();
 
     await record(panel, /patient has left/i, "Patient has left");
@@ -135,8 +136,9 @@ describe("the checkout panel on the Visit board", () => {
     const a = readyForCheckout(true);
     const other = server.seed({ start: `${DAY}T11:00`, patientName: "Bo Kim", flowState: "InTreatment", provider: "prov-b", operatory: "op-2" });
     const { view } = await openBoardCheckout(a.id);
-    expect(within(card(other.id)).queryByRole("button", { name: /Show checkout/ })).not.toBeInTheDocument();
+    expect(within(card(other.id)).queryByRole("button", { name: /Checkout for/ })).not.toBeInTheDocument();
     expect(await axe(view.container)).toHaveNoViolations();
+    expect(await axe(document.body)).toHaveNoViolations();                                                 // ALV-N027 F3b: the open checkout panel too
   });
 });
 

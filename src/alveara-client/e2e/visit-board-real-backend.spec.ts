@@ -6,6 +6,7 @@ import { sqlServer } from "./support/sqlServer";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createAccount } from "./support/testAccounts";
+import { openShellMenuIfFolded } from "./support/shellMenu";
 
 // ALV-011-C01 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
 // Excluded from the default mocked run (playwright.config.ts) and run with playwright.board.config.ts through the walkthrough runner (see docs/testing/REAL_BACKEND_E2E.md).
@@ -55,6 +56,15 @@ async function signIn(page: Page, username: string, password: string) {
 }
 
 async function setTheme(page: Page, theme: "light" | "dark") {
+  // ALV-N027 S3-11 (A4): with a modal side panel open the page behind it is inert and its theme switch cannot be clicked; the switch only sets data-theme on
+  // <html> (what the styles read), so the same attribute is set directly. Every scan ends on light, so the app's own theme state stays in step.
+  if ((await page.locator("[aria-modal='true']").count()) > 0) {
+    await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await page.waitForTimeout(300);
+    return;
+  }
+  await openShellMenuIfFolded(page);                                                               // ALV-N027 slice 2 (F-161): folded behind "Menu" at tablet width
   await page.getByRole("button", { name: /Light|Dark/ }).waitFor();
   if ((await page.locator("html").getAttribute("data-theme")) !== theme) await page.getByRole("button", { name: /Light|Dark/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -337,8 +347,9 @@ test("WHOLE PATH: the booked dentist treats, the checkout is resolved, the manag
 
   // the front desk records the checkout on the board's checkout panel
   await gotoBoard(desk);
-  await cardOf(desk, ids.a1).getByRole("button", { name: `Show checkout for ${NAMES.ann}` }).click();
-  const panel = cardOf(desk, ids.a1).getByRole("region", { name: `Checkout for ${NAMES.ann}` });
+  await cardOf(desk, ids.a1).getByRole("button", { name: `Checkout for ${NAMES.ann}` }).click();
+  // ALV-N027 F3b (row 30): the checkout opens in a side panel
+  const panel = desk.getByRole("dialog", { name: `Checkout for ${NAMES.ann}` }).getByRole("region", { name: `Checkout for ${NAMES.ann}` });
   await panel.getByRole("form", { name: /patient has left/i }).getByRole("combobox").selectOption({ label: "Patient has left" });
   await panel.getByRole("form", { name: /patient has left/i }).getByRole("button", { name: "Record" }).click();
   await expect(panel).toContainText("Patient has left recorded.");
@@ -384,7 +395,7 @@ test("PROVIDER AND ROOM: the manager moves the booking to another provider with 
   // the office manager moves Di's booking from Dr. Patel to Dr. Rivera in Op 1, with a reason
   await gotoBoard(manager);
   await cardOf(manager, ids.a4).getByRole("button", { name: `Change provider or room for ${NAMES.di}` }).click();
-  const form = cardOf(manager, ids.a4).getByRole("form", { name: `Change provider or room for ${NAMES.di}` });
+  const form = manager.getByRole("form", { name: `Change provider or room for ${NAMES.di}` });                    // ALV-N027 F3b (row 29): a side panel
   await expect(form.getByRole("button", { name: "Save" })).toBeDisabled();
   await form.getByLabel("Provider").selectOption({ label: "Dr. Rivera" });
   await form.getByLabel("Operatory").selectOption({ label: "Op 1" });
@@ -416,7 +427,7 @@ test("PROVIDER AND ROOM: the manager moves the booking to another provider with 
   await walk(pages.admin, ids.a3, ["Confirmed", "CheckedIn", "Ready", "Seated"]);
   await gotoBoard(assistant);
   await cardOf(assistant, ids.a3).getByRole("button", { name: `Change room for ${NAMES.cy}` }).click();
-  const cyForm = cardOf(assistant, ids.a3).getByRole("form", { name: `Change room for ${NAMES.cy}` });
+  const cyForm = assistant.getByRole("form", { name: `Change room for ${NAMES.cy}` });                              // ALV-N027 F3b (row 29): a side panel
   await cyForm.getByLabel("Operatory").selectOption({ label: "Op 1" });
   await cyForm.getByRole("button", { name: "Save" }).click();
   await expect(cardOf(assistant, ids.a3).getByRole("alert")).toContainText("The operatory is already in use during that time. Nothing was changed.");
@@ -574,7 +585,7 @@ test("RESPONSIVE: at tablet and phone width the page does not scroll sideways, a
 
 /** A screen's visit actions as "label" or "label (blocked)", sorted - the reassignment button is left out (it opens a form, the same on both screens). */
 const actionSet = (labels: { text: string; disabled: boolean }[]) =>
-  labels.filter((l) => !/^(Change provider or room|Change room|Show checkout|Hide checkout)/.test(l.text)).map((l) => `${l.text}${l.disabled ? " (blocked)" : ""}`).sort();
+  labels.filter((l) => !/^(Change provider or room|Change room|Show checkout|Hide checkout|Checkout for)/.test(l.text)).map((l) => `${l.text}${l.disabled ? " (blocked)" : ""}`).sort();
 
 async function boardView(page: Page, id: string, patient: string) {
   await gotoBoard(page);
