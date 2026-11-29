@@ -62,7 +62,12 @@ export async function explainRefusal(err: unknown, names: { provider?: string; o
     case "visit_move_forbidden":
     case "operatory_occupied":
       return [err.message, "Nothing was changed."];
+    // ALV-N027 S3-11 F3a (owner-approved F3 exception, 2026-11-29): booking-specific wording for a new booking, on the Calendar and the Schedule page alike
+    case "idempotency_key_reused":
+      if (action === "book") return ["That request was already used for a different appointment. Close the form, open it again and try again.", nothing];
+      return [err.message || "That did not work. Try again."];
     default:
-      return [err.status === 403 ? "Your role is not allowed to change appointments." : err.message || "That did not work. Try again."];
+      if (err.status === 403) return [action === "book" ? "Your role is not allowed to book appointments." : "Your role is not allowed to change appointments."];
+      return [err.message || "That did not work. Try again."];
   }
 }

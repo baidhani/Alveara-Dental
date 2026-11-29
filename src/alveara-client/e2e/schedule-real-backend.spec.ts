@@ -4,6 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createAccount } from "./support/testAccounts";
+import { openShellMenuIfFolded } from "./support/shellMenu";
 
 // STORY-004 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
 // Like the other real-backend specs it is excluded from the default mocked run (playwright.config.ts) and run with
@@ -59,6 +60,15 @@ async function signIn(page: Page, username: string, password: string) {
 }
 
 async function setTheme(page: Page, theme: "light" | "dark") {
+  // ALV-N027 S3-11 (A4): with a modal side panel open the page behind it is inert and its theme switch cannot be clicked; the switch only sets data-theme on
+  // <html> (what the styles read), so the same attribute is set directly. Every scan ends on light, so the app's own theme state stays in step.
+  if ((await page.locator("[aria-modal='true']").count()) > 0) {
+    await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await page.waitForTimeout(300);
+    return;
+  }
+  await openShellMenuIfFolded(page);                                                               // ALV-N027 slice 2 (F-161): folded behind "Menu" at tablet width
   await page.getByRole("button", { name: /Light|Dark/ }).waitFor();
   if ((await page.locator("html").getAttribute("data-theme")) !== theme) await page.getByRole("button", { name: /Light|Dark/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
@@ -82,7 +92,15 @@ async function registerPatient(first: string, last: string, dob: string, phone: 
   return r.body.id as string;
 }
 
+/** ALV-N027 S3-11 (A4 F3a, row 26): booking is the Calendar's form in a side panel "Book an appointment"; opened here when it is not open yet. */
+async function openBooking(page: Page) {
+  if ((await page.getByRole("form", { name: "New appointment" }).count()) > 0) return;
+  await page.getByRole("button", { name: "Book an appointment" }).click();
+  await expect(page.getByRole("form", { name: "New appointment" })).toBeVisible();
+}
+
 async function pickPatient(page: Page, query: string, name: string) {
+  await openBooking(page);                                                                   // A4 F3a
   await page.getByRole("searchbox", { name: "Patient" }).fill(query);
   await page.getByRole("button", { name: new RegExp(name) }).click();
 }
@@ -288,7 +306,8 @@ test("PERMISSIONS: a dentist can see the schedule but has no booking form and th
   await signIn(dentist, `dentist-${stamp}`, PASSWORD);
   await dentist.goto("/schedule");
   await expect(dentist.getByText(/can view the schedule but not book/)).toBeVisible();
-  await expect(dentist.getByRole("form", { name: "Schedule an appointment" })).toHaveCount(0);
+  await expect(dentist.getByRole("form", { name: "New appointment" })).toHaveCount(0);
+  await expect(dentist.getByRole("button", { name: "Book an appointment" })).toHaveCount(0);                // A4 F3a: no opener either
   await dentist.getByLabel("Day").fill(DAY);
   await expect(dentist.getByRole("table", { name: /Booked appointments/ })).toBeVisible();
   const refused = await post(dentist, "/api/appointments", { patientId: ids.ann, providerId: ids.rivera, operatoryId: ids.rivera, appointmentTypeId: ids.rivera, startLocal: `${DAY}T13:00` }, { "Idempotency-Key": `dentist-${stamp}-1` });
@@ -308,6 +327,8 @@ test("PERMISSIONS: a dentist can see the schedule but has no booking form and th
 
 test("KEYBOARD: an appointment can be booked without a mouse", async () => {
   await desk.goto("/schedule");
+  await desk.getByRole("button", { name: "Book an appointment" }).focus();                                  // A4 F3a: the booking opens from its button, by keyboard too
+  await desk.keyboard.press("Enter");
   await desk.getByRole("searchbox", { name: "Patient" }).focus();
   await desk.keyboard.type("Cy");
   await desk.getByRole("button", { name: /Cy Clinic/ }).focus();

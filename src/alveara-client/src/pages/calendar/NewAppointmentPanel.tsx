@@ -16,9 +16,17 @@ import { BookableTreatmentField } from "./BookableTreatmentField";
 /** ALV-N021 A2: who and what a Rebook starts from (the cancelled or no-show appointment). */
 export interface Rebook { patientId: string; patientName: string; appointmentTypeId: string; operatoryId: string }
 
+/**
+ * Where a new booking starts. ALV-N027 S3-11 F3a (the Schedule page shares this form): `patient` is a plain preset (selected, changeable, never called rebooking), and
+ * `operatoryId` and `appointmentTypeId` carry the choices the Schedule page keeps between bookings. A rebook's own patient, type and operatory win over these.
+ */
+export interface BookingStart {
+  providerId?: string; operatoryId?: string; appointmentTypeId?: string; date: string; time: string; rebook?: Rebook; patient?: PatientSummary | null;
+}
+
 interface Props {
   snapshot: SchedulingSnapshot;
-  initial: { providerId?: string; date: string; time: string; rebook?: Rebook };
+  initial: BookingStart;
   onBooked: (appointment: Appointment) => void;
 }
 
@@ -28,12 +36,12 @@ interface Props {
  * connection so Book again cannot book twice. A refusal is explained in words inside the drawer (what is in the way, and when) and nothing is booked.
  */
 export function NewAppointmentPanel({ snapshot, initial, onBooked }: Props) {
-  const [patient, setPatient] = useState<PatientSummary | null>(null);
+  const [patient, setPatient] = useState<PatientSummary | null>(initial.rebook ? null : initial.patient ?? null);
   // ALV-N021 A2 (F-045, F-051, F-073): rebooking after a cancellation or a no-show starts with the same patient and appointment type; both can still be changed
   const [rebookPatient, setRebookPatient] = useState<Rebook | null>(initial.rebook ?? null);
-  const [typeId, setTypeId] = useState(initial.rebook?.appointmentTypeId ?? "");
+  const [typeId, setTypeId] = useState(initial.rebook?.appointmentTypeId ?? initial.appointmentTypeId ?? "");
   const rebookLength = snapshot.appointmentTypes.find((t) => t.id === initial.rebook?.appointmentTypeId)?.defaultDurationMinutes;
-  const [place, setPlace] = useState<Placement>({ providerId: initial.providerId ?? "", operatoryId: initial.rebook?.operatoryId ?? "", date: initial.date, time: initial.time,
+  const [place, setPlace] = useState<Placement>({ providerId: initial.providerId ?? "", operatoryId: initial.rebook?.operatoryId ?? initial.operatoryId ?? "", date: initial.date, time: initial.time,
     duration: rebookLength === undefined ? "" : String(rebookLength) });
   // ALV-N021 A2 (OD-21): whether the person typed the duration themselves (then a type change never replaces it)
   const durationTyped = useRef(false);
@@ -116,7 +124,7 @@ export function NewAppointmentPanel({ snapshot, initial, onBooked }: Props) {
       {unconfirmed && (
         <div className="alv-schedule__refusal" role="alert">
           <p>We could not confirm whether the appointment was booked - the connection dropped before an answer came back.</p>
-          <p>You can press Book again: the same request is recognised, so it cannot be booked twice. The calendar shows what is actually booked.</p>
+          <p>You can press Book again: the same request is recognised, so it cannot be booked twice. The schedule shows what is currently booked.</p>
         </div>
       )}
       <div>

@@ -32,7 +32,15 @@ afterEach(() => vi.unstubAllGlobals());
 
 const bookCalls = () => server.callsToSchedule("POST", "/api/appointments");
 
+/** ALV-N027 S3-11 (A4 F3a, row 26): booking is the Calendar's form in a side panel "Book an appointment"; opened here when it is not open yet. */
+async function openBooking() {
+  if (screen.queryByRole("form", { name: "New appointment" })) return;
+  await userEvent.click(await screen.findByRole("button", { name: "Book an appointment" }));
+  await screen.findByRole("form", { name: "New appointment" });
+}
+
 async function pickPatient(name: string, query = name.split(" ")[0]) {
+  await openBooking();
   await userEvent.type(await screen.findByLabelText(/Patient/, { selector: "input" }), query);
   await userEvent.click(await screen.findByRole("button", { name: new RegExp(name) }));
 }
@@ -55,7 +63,8 @@ const book = async () => userEvent.click(await screen.findByRole("button", { nam
 describe("the schedule page and its permissions", () => {
   it("is in the navigation and shows the booking form to roles that can book", async () => {
     open();
-    expect(await screen.findByRole("form", { name: "Schedule an appointment" })).toBeInTheDocument();
+    await openBooking();                                                                                     // A4 F3a: the opener, then the shared booking form
+    expect(screen.getByRole("dialog", { name: "Book an appointment" })).toHaveAttribute("aria-modal", "true");
     expect(screen.getByRole("link", { name: "Schedule" })).toHaveAttribute("aria-current", "page");
   });
 
@@ -64,14 +73,15 @@ describe("the schedule page and its permissions", () => {
     server.addAppointment({ start: `${DAY}T09:00` });
     open();
     expect(await screen.findByText(/can view the schedule but not book/)).toBeInTheDocument();
-    expect(screen.queryByRole("form", { name: "Schedule an appointment" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Book an appointment" })).not.toBeInTheDocument();       // A4 F3a: no opener either
+    expect(screen.queryByRole("form", { name: "New appointment" })).not.toBeInTheDocument();
   });
 
   it("without the permission to view the schedule neither the link nor the page is available", async () => {
     server.permissions = ["ViewPatientRecords"];
     open();
     await waitFor(() => expect(screen.queryByRole("link", { name: "Schedule" })).not.toBeInTheDocument());
-    expect(screen.queryByRole("form", { name: "Schedule an appointment" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("form", { name: "New appointment" })).not.toBeInTheDocument();
     expect(server.callsToSchedule("GET", "/api/appointments")).toHaveLength(0);
   });
 
@@ -114,8 +124,9 @@ describe("booking", () => {
 
   it("asks for the missing details instead of sending anything", async () => {
     open();
+    await openBooking();                                                                                     // A4 F3a
     await book();
-    expect(await screen.findByText(/Choose the patient, provider, operatory, appointment type, date and time first/)).toBeInTheDocument();
+    expect(await screen.findByText(/Choose the patient, appointment type, provider, operatory, date and time first/)).toBeInTheDocument();   // the shared form's wording (A4 F3a)
     expect(bookCalls()).toHaveLength(0);
   });
 
@@ -131,16 +142,38 @@ describe("booking", () => {
 });
 
 describe("after a confirmation", () => {
-  it("Book stays disabled until something changes, so a quick second click cannot replace the confirmation", async () => {
+  // ALV-N027 S3-11 F3a (owner decision 2026-11-29): the fast-repeat front-desk workflow survives the move into the shared panel
+  it("after a booking closes the panel, confirms on the page, shows the new row on its day, clears the patient and keeps every other choice for the next", async () => {
     open();
     await pickPatient("Ann Lee");
+    await fill({ provider: "Dr. Patel", operatory: "Op 2", type: /Quick check/, date: "2030-01-15", time: "11:30" });
+    await book();
+    expect(await screen.findByText("Appointment booked.")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                          // the panel closed
+    expect(screen.getByRole("heading", { name: "Appointments on 2030-01-15" })).toBeInTheDocument();     // the list moved to the booked day
+    const table = within(await screen.findByRole("table", { name: /Booked appointments/ }));
+    expect(table.getByText("Just saved").closest("tr")).toHaveTextContent("Ann Lee");
+
+    await openBooking();                                                                                     // the next booking starts from the same choices
+    expect(screen.queryByText(/Ann Lee/, { selector: ".alv-patient-picker__selected" })).not.toBeInTheDocument();   // the patient is cleared
+    expect(screen.getByLabelText("Provider *")).toHaveValue("prov-b");
+    expect(screen.getByLabelText("Operatory *")).toHaveValue("op-2");
+    expect((screen.getByLabelText("Appointment type *") as HTMLSelectElement).selectedOptions[0].textContent).toMatch(/Quick check/);
+    expect(screen.getByLabelText("Date *")).toHaveValue("2030-01-15");
+    expect(screen.getByLabelText("Start time *")).toHaveValue("11:30");
+  });
+
+  it("a patient named in the address is chosen when the booking opens, as a plain choice (not a rebooking), and is cleared after the booking", async () => {
+    open(`/schedule?patient=${ANN}`);
+    expect(await screen.findByRole("dialog", { name: "Book an appointment" })).toBeInTheDocument();       // arriving to book for a patient opens the booking
+    expect(await screen.findByText(/Ann Lee/)).toBeInTheDocument();
+    expect(screen.queryByText(/rebooking/i)).not.toBeInTheDocument();
     await fill();
     await book();
     await screen.findByText("Appointment booked.");
-    expect(screen.getByRole("button", { name: "Book appointment" })).toBeDisabled();
-
-    await pickPatient("Bo Kim");
-    expect(screen.getByRole("button", { name: "Book appointment" })).toBeEnabled();
+    expect(window.location.search).not.toContain("patient=");                                              // cleared for safety
+    await openBooking();
+    expect(screen.getByLabelText(/Patient/, { selector: "input" })).toHaveValue("");
   });
 });
 
@@ -229,6 +262,7 @@ describe("the duration comes from the appointment type (ALV-N021 A2, OD-21, F-04
 
   it("fills in the type's length, follows a type change, keeps a typed length, and says where the number came from", async () => {
     open();
+    await openBooking();                                                                                     // A4 F3a
     await screen.findByLabelText("Appointment type *");
     expect(field()).toHaveValue(null);
     expect(field()).toHaveAccessibleDescription("Choose an appointment type to fill in its length.");
@@ -262,6 +296,7 @@ describe("the duration comes from the appointment type (ALV-N021 A2, OD-21, F-04
 describe("typing a time (ALV-N021 A2, F-068)", () => {
   it("the start time says how to type it, for browsers that draw no clock", async () => {
     open();
+    await openBooking();                                                                                     // A4 F3a
     expect(await screen.findByLabelText("Start time *")).toHaveAccessibleDescription("24-hour time, for example 09:30 or 14:00. You can type it.");
   });
 });
@@ -349,14 +384,14 @@ describe("accessibility", () => {
   it("the form, a refusal and a confirmation have no detectable violations", async () => {
     server.addAppointment({ start: `${DAY}T09:00`, minutes: 60 });
     const { container } = open();
-    await screen.findByRole("form", { name: "Schedule an appointment" });
-    expect(await axe(container)).toHaveNoViolations();
+    await openBooking();                                                                                     // A4 F3a
+    expect(await axe(document.body)).toHaveNoViolations();                                                  // the panel is portalled to document.body
 
     await pickPatient("Bo Kim");
     await fill({ operatory: "Op 2", time: "09:30" });
     await book();
     await screen.findByRole("alert");
-    expect(await axe(container)).toHaveNoViolations();
+    expect(await axe(document.body)).toHaveNoViolations();
 
     const time = screen.getByLabelText("Start time *");
     await userEvent.clear(time);
