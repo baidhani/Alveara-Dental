@@ -68,6 +68,28 @@ export function PatientFormView({ patient, formId }: { patient: PatientDetail; f
     setReloadKey((k) => k + 1);
   };
 
+  /**
+   * ALV-N027 S3-11 (A4 F5, row 130; owner-approved correction 2026-11-29): Reload from the void / discard step refreshes the form IN PLACE (no loading state, so
+   * the step and its typed reason stay). "kept": the action is still possible on the refreshed version; "gone": someone else already voided or discarded it -
+   * the page shows the authoritative state and says why; "failed": the re-read failed and the step stays as it was.
+   */
+  const refreshForVoid = async (signedAction: boolean): Promise<"kept" | "gone" | "failed"> => {
+    let fresh: PatientFormDetail;
+    try {
+      fresh = await getPatientForm(formId);
+    } catch (err) {
+      console.warn("Reloading the form failed", err);
+      return "failed";
+    }
+    if (fresh.summary.patientId !== patient.id) { setLoad({ kind: "not-found" }); return "gone"; }
+    const still = signedAction ? fresh.summary.status === "Signed" : fresh.summary.status === "Draft";
+    adopt(fresh);
+    setError(still ? null : signedAction
+      ? "This form can no longer be voided: it was changed by someone else in the meantime. What is shown is its current state."
+      : "This draft can no longer be discarded: it was changed by someone else in the meantime. What is shown is its current state.");
+    return still ? "kept" : "gone";
+  };
+
   async function persist(): Promise<PatientFormDetail | null> {
     if (!form) return null;
     setBusy(true);
@@ -198,7 +220,7 @@ export function PatientFormView({ patient, formId }: { patient: PatientDetail; f
               <p className="alv-workspace__note">Your role can view this draft but not complete it.</p>
             )}
           </form>
-          {canComplete && <FormVoidPanel form={form} signed={false} onVoided={adopt} onReload={reload} />}
+          {canComplete && <FormVoidPanel form={form} signed={false} onVoided={adopt} onReload={() => refreshForVoid(false)} />}
         </>
       )}
 
@@ -216,7 +238,7 @@ export function PatientFormView({ patient, formId }: { patient: PatientDetail; f
         <>
           <p className={notice ? "alv-workspace__saved" : "alv-workspace__saved-slot"} role="status">{notice}</p>
           <SignedFormView form={form} />
-          {hasPermission("VoidForms") && <FormVoidPanel form={form} signed onVoided={adopt} onReload={reload} />}
+          {hasPermission("VoidForms") && <FormVoidPanel form={form} signed onVoided={adopt} onReload={() => refreshForVoid(true)} />}
         </>
       )}
       {s.status === "Void" && form.snapshot && <SignedFormView form={form} />}

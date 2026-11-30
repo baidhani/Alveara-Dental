@@ -11,7 +11,7 @@ import type { PatientFormDetail } from "../../services/formsApi";
  * ALV-N010: discard a draft or void a signed form. A reason is required. Voiding never alters the signed copy - the form simply stops
  * being current and the history records who, when and why.
  */
-export function FormVoidPanel({ form, signed, onVoided, onReload }: { form: PatientFormDetail; signed: boolean; onVoided: (f: PatientFormDetail) => void; onReload: () => void }) {
+export function FormVoidPanel({ form, signed, onVoided, onReload }: { form: PatientFormDetail; signed: boolean; onVoided: (f: PatientFormDetail) => void; onReload: () => Promise<"kept" | "gone" | "failed"> }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -21,6 +21,14 @@ export function FormVoidPanel({ form, signed, onVoided, onReload }: { form: Pati
   const verb = signed ? "Void this signed form" : "Discard this draft";
 
   if (!open) return <Button variant="danger" onClick={() => setOpen(true)}>{verb}</Button>;
+
+  // ALV-N027 S3-11 (A4 F5, row 130; owner-approved correction): Reload refreshes the form in place; on "kept" the reason stays and the stale conflict and errors go,
+  // on "failed" the conflict (with its Reload, the retry) stays and the failure is said here; on "gone" the page shows the current state and this step is removed
+  async function reloadInPlace() {
+    const outcome = await onReload();
+    if (outcome === "kept") { setConflict(null); setError(null); }
+    else if (outcome === "failed") setError("Could not reload. Check your connection and try again.");
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -39,7 +47,7 @@ export function FormVoidPanel({ form, signed, onVoided, onReload }: { form: Pati
 
   return (
     <form className="alv-workspace__form" onSubmit={submit} noValidate aria-label={verb}>
-      {conflict && <ConcurrencyConflictBanner problem={conflict} onReload={onReload} />}
+      {conflict && <ConcurrencyConflictBanner problem={conflict} onReload={() => void reloadInPlace()} />}
       <p className="alv-workspace__note">
         {signed
           ? "The signed copy is kept exactly as signed. Voiding marks this form as no longer current; to correct it, complete a new form afterwards."

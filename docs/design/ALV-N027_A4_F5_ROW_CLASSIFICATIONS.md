@@ -18,3 +18,15 @@ Rows of the form inventory (`docs/design/ALV-N027_FORM_INVENTORY.md`) whose F5 o
 ## Row 49: inactivate or reactivate a configuration record - no confirmation added (owner, 2026-11-29)
 
 The shared configuration panel acts at once (no confirmation) for locations, operatories, appointment types and providers; the only confirmation (staff with a login) became the shared confirmation dialog in F5 part 2 (row 50). Per the owner, no confirmation was added where none existed.
+
+## Row 130: Reload from the void / discard step refreshes in place - owner-approved correction (owner, 2026-11-29)
+
+**Before:** the void / discard step's conflict banner called the form page's reload, which set the page to "loading"; the whole form view unmounted, so the open step and its typed reason were lost.
+
+**Now (owner Option 2):** Reload re-reads the authoritative form (status and version) and adopts it without the loading state. Outcomes:
+
+- the action is still possible on the refreshed version: the step stays open with its reason; the conflict and any stale error are cleared; the retry is sent with the refreshed version;
+- the action is no longer possible (someone else already voided or discarded the form): the step is removed with the form's state, the page shows the authoritative state and says "This draft can no longer be discarded: ..." / "This form can no longer be voided: ... What is shown is its current state.";
+- the re-read fails: the step stays with its reason and its conflict banner (whose Reload is the retry) and says "Could not reload. Check your connection and try again."
+
+Code: `pages/forms/PatientFormView.tsx` (`refreshForVoid`), `pages/forms/FormVoidPanel.tsx`. Proof: `PatientForms.test.tsx` "Reload from the discard or void step" (three outcomes). The other reloads of the form page are unchanged. Committed separately from the dialog conversion.

@@ -191,6 +191,57 @@ describe("completing a draft", () => {
   });
 });
 
+// ALV-N027 S3-11 (A4 F5, row 130; owner-approved correction 2026-11-29): Reload from the void / discard step refreshes the form in place
+describe("Reload from the discard or void step", () => {
+  async function staleDiscard() {
+    const draft = server.addReadyDraft(A, T);
+    open(`/patients/${A}/forms/${draft.id}`);
+    await userEvent.click(await screen.findByRole("button", { name: "Discard this draft" }));
+    await userEvent.type(screen.getByLabelText("Reason (required)"), "Wrong visit");
+    server.forms.get(draft.id)!.v++;                                                        // someone else saved the draft meanwhile
+    await userEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(await screen.findAllByText("Someone else changed this while you were editing")).toHaveLength(1);   // one conflict banner
+    return draft;
+  }
+
+  it("still possible: the step stays open with the reason, the conflict clears, and the retry is sent with the refreshed version", async () => {
+    const draft = await staleDiscard();
+    const reads = server.callsToForms("GET", `/api/forms/${draft.id}`).length;
+    await userEvent.click(screen.getByRole("button", { name: /Reload/ }));
+    await waitFor(() => expect(screen.queryByText("Someone else changed this while you were editing")).not.toBeInTheDocument());
+    expect(server.callsToForms("GET", `/api/forms/${draft.id}`).length).toBeGreaterThan(reads);   // the authoritative form was read again
+    expect(screen.getByLabelText("Reason (required)")).toHaveValue("Wrong visit");                // not remounted
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();                                    // no stale error
+    await userEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(await screen.findByText(/This form is void/)).toBeInTheDocument();
+    const voids = server.callsToForms("POST", `/api/forms/${draft.id}/void`);
+    expect(voids.at(-1)!.body).toMatchObject({ reason: "Wrong visit", rowVersion: `f${server.forms.get(draft.id)!.v - 1}` });
+  });
+
+  it("no longer possible: someone else already discarded it - the step is gone, the current state is shown and the page says why", async () => {
+    const draft = await staleDiscard();
+    Object.assign(server.forms.get(draft.id)!, { status: "Void", voidReason: "Discarded by a colleague", voidedAtUtc: "2026-10-02T11:00:00Z" });
+    await userEvent.click(screen.getByRole("button", { name: /Reload/ }));
+    expect(await screen.findByText(/This form is void/)).toBeInTheDocument();
+    expect(screen.getByText(/Reason: Discarded by a colleague/)).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("This draft can no longer be discarded: it was changed by someone else in the meantime.");
+    expect(screen.queryByLabelText("Reason (required)")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Discard this draft" })).not.toBeInTheDocument();
+  });
+
+  it("the reload fails: the step stays with the reason, says so and keeps Reload as the retry", async () => {
+    const draft = await staleDiscard();
+    server.failForms(`GET /api/forms/${draft.id}`, json(500, { error: "server_error", message: "boom" }));
+    await userEvent.click(screen.getByRole("button", { name: /Reload/ }));
+    expect(await screen.findByText("Could not reload. Check your connection and try again.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Reason (required)")).toHaveValue("Wrong visit");
+    expect(screen.getByText("Someone else changed this while you were editing")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /Reload/ }));                        // the retry works once the server answers
+    await waitFor(() => expect(screen.queryByText("Could not reload. Check your connection and try again.")).not.toBeInTheDocument());
+    expect(screen.getByLabelText("Reason (required)")).toHaveValue("Wrong visit");
+  });
+});
+
 describe("review and sign", () => {
   it("shows exactly what will be signed - the wording and the saved answers - before anything is signed", async () => {
     await openReview();
