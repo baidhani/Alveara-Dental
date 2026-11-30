@@ -77,3 +77,14 @@ function focusWhenEnabled(opener: HTMLElement, fallbackId?: string): void {
   function stop() { observer.disconnect(); clearTimeout(timer); }
   observer.observe(opener, { attributes: true, attributeFilter: ["disabled", "aria-disabled"] });
 }
+
+/**
+ * ALV-N027 S3-11 (A4 F5): after a successful save the row may move to another list (a resolved alert) or lose the button that opened the dialog; once the update
+ * has rendered, if focus is nowhere (the body, or a node that left the page) it goes to the given heading.
+ */
+export function focusHeadingIfLost(headingId: string): void {
+  window.setTimeout(() => {
+    const active = document.activeElement;
+    if (!active || active === document.body || !active.isConnected) document.getElementById(headingId)?.focus();
+  }, 0);
+}

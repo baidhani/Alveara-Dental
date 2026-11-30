@@ -8,7 +8,7 @@ import { ReasonForm } from "../safety/SafetyForms";
 import { ModalDialog } from "../../components/surface/ModalDialog";
 import { FocusFirstError } from "../../components/surface/FocusFirstError";
 import { requestCloseActive } from "../../components/surface/useSurface";
-import { useOdontogramDialog } from "./odontogramDialog";
+import { useRoutedDialog } from "../../components/surface/dialogMessageRouting";
 import type { SaveResult } from "../safety/SafetyForms";
 import { FindingHistory } from "./FindingHistory";
 import { describeFinding, stateClass, when } from "./odontogramText";
@@ -35,9 +35,8 @@ interface Props {
  * controls are drawn only for people who may change the chart; the server checks every call regardless.
  */
 export function FindingRow({ finding, toothLabel, canWrite, busy, run, justSaved = false, fallbackFocusId = "alv-odonto-tooth-title" }: Props) {
-  const [withdrawing, setWithdrawingState] = useState(false);
-  const dialog = useOdontogramDialog();
-  const setWithdrawing = (open: boolean) => { setWithdrawingState(open); if (open) dialog.opened(); else dialog.closed(); };
+  const [withdrawing, setWithdrawing] = useState(false);
+  useRoutedDialog(withdrawing);                                                   // F5: the panel routes this dialog's messages while it is open
   const surfaceName = finding.surface ? SURFACE_NAMES[finding.surface] : null;
   const name = describeFinding(finding.conditionLabel, surfaceName);
   const canPlan = finding.state === "Diagnosed";

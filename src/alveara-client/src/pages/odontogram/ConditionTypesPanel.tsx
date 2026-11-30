@@ -13,7 +13,7 @@ import type { ConditionType, ConditionTypeEvent, ConditionTypeInput } from "../.
 import { ReasonForm } from "../safety/SafetyForms";
 import { ModalDialog } from "../../components/surface/ModalDialog";
 import { FocusFirstError } from "../../components/surface/FocusFirstError";
-import { useOdontogramDialog } from "./odontogramDialog";
+import { useRoutedDialog } from "../../components/surface/dialogMessageRouting";
 import type { SaveResult } from "../safety/SafetyForms";
 import { when } from "./odontogramText";
 
@@ -55,9 +55,8 @@ function ConditionHistory({ type }: { type: ConditionType }) {
 }
 
 function ConditionRow({ type, canManage, busy, run, justSaved = false }: { type: ConditionType; canManage: boolean; busy: boolean; run: RunTypes; justSaved?: boolean }) {
-  const [mode, setModeState] = useState<"view" | "retire" | "reactivate">("view");
-  const dialog = useOdontogramDialog();
-  const setMode = (next: "view" | "retire" | "reactivate") => { setModeState(next); if (next === "view") dialog.closed(); else dialog.opened(); };
+  const [mode, setMode] = useState<"view" | "retire" | "reactivate">("view");
+  useRoutedDialog(mode !== "view");                                               // F5: the panel routes this dialog's messages while it is open
   const effect = EFFECT_TEXT[type.toothEffect];
   return (
     <li className="alv-odonto__condition" id={justSavedRowId(type.id)}>

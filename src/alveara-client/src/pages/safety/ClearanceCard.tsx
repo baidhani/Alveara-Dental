@@ -3,7 +3,8 @@ import { Button } from "../../components/Button";
 import { requestCloseActive } from "../../components/surface/useSurface";
 import { ModalDialog } from "../../components/surface/ModalDialog";
 import { FocusFirstError } from "../../components/surface/FocusFirstError";
-import { focusHeadingIfLost, useSafetyDialog } from "./safetyDialog";
+import { useRoutedDialog } from "../../components/surface/dialogMessageRouting";
+import { focusHeadingIfLost } from "../../components/surface/focusTrap";
 import { JustSavedLabel } from "../../components/surface/JustSavedLabel";
 import { justSavedRowId } from "../../components/surface/useJustSaved";
 import { attachClearanceDocument, cancelClearance, receiveClearance, resolveClearance } from "../../services/safetyApi";
@@ -35,10 +36,9 @@ interface Props {
  * the reference is just text).
  */
 export function ClearanceCard({ patientId, clearance: c, canWrite, busy, run, justSaved = false }: Props & { justSaved?: boolean }) {
-  const [mode, setModeState] = useState<Mode>("view");
-  // ALV-N027 S3-11 (Amendment A4 R03, F5, row 106): receive, attach, resolve and cancel are modal dialogs; the safety panel is told when one is open
-  const dialog = useSafetyDialog();
-  const setMode = (next: Mode) => { setModeState(next); if (next === "view") dialog.closed(); else dialog.opened(); };
+  const [mode, setMode] = useState<Mode>("view");
+  // ALV-N027 S3-11 (Amendment A4 R03, F5, row 106): receive, attach, resolve and cancel are modal dialogs; the safety panel routes their messages while one is open
+  useRoutedDialog(mode !== "view");
   const label = `${c.kind} clearance: ${c.reason}`;
   const open = c.status === "Requested" || c.status === "Received";
 

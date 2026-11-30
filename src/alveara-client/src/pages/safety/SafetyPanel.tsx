@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import type { FormEvent } from "react";
 import { Button } from "../../components/Button";
 import { ConcurrencyConflictBanner } from "../../components/ConcurrencyConflictBanner";
@@ -18,7 +18,7 @@ import type { PatientDetail } from "../../services/patientsApi";
 import { CLEARANCE_KINDS, announceSafetyChanged, createAlert, getSafety, requestClearance } from "../../services/safetyApi";
 import type { SafetyContext } from "../../services/safetyApi";
 import { ClearanceCard } from "./ClearanceCard";
-import { SafetyDialogContext } from "./safetyDialog";
+import { DialogMessageScope, useDialogMessageScope } from "../../components/surface/dialogMessageRouting";
 import { AlertForm } from "./SafetyForms";
 import type { SaveResult } from "./SafetyForms";
 import { SafetyEntryRow } from "./SafetyEntryRow";
@@ -95,10 +95,15 @@ export function SafetyPanel({ patient }: { patient: PatientDetail }) {
   const freshAlert = useJustSavedNew((context?.entries ?? []).map((e) => `${e.origin}-${e.id}`), saved.mark);
   const freshClearance = useJustSavedNew((context?.clearances ?? []).map((c) => c.id), saved.mark);
 
+  // ALV-N027 S3-11 (A4 F5, rows 104, 106): while a reason dialog is open its failure is said inside it only and its conflict (with Reload) is drawn inside it;
+  // on close a conflict still held returns to the page (components/surface/dialogMessageRouting)
+  const dialogs = useDialogMessageScope<ConcurrencyConflictProblem>(setConflict);
+  const { setDialogConflict } = dialogs;
   const adopt = useCallback((next: SafetyContext) => {
     setContext(next);
     setConflict(null);
-  }, []);
+    setDialogConflict(null);
+  }, [setDialogConflict]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -107,11 +112,7 @@ export function SafetyPanel({ patient }: { patient: PatientDetail }) {
   }, [patient.id, adopt]);
 
   const busy = saving.kind === "saving";
-  // ALV-N027 S3-11 (A4 F5, rows 104, 106; owner 2026-11-29): while a reason dialog is open a failed save is returned to it as the form's message (same words) and
-  // the page stays quiet; a conflict's banner with Reload is drawn inside that dialog (not on the page) until it closes
-  const dialogOpen = useRef(false);
-  const [dialogShown, setDialogShown] = useState(false);
-  const dialogContext = useMemo(() => ({ opened: () => { dialogOpen.current = true; setDialogShown(true); }, closed: () => { dialogOpen.current = false; setDialogShown(false); } }), []);
+  const dialogShown = dialogs.dialogShown;
 
   async function run(change: () => Promise<SafetyContext>, savedText: string): Promise<SaveResult> {
     setSaving({ kind: "saving" });
@@ -123,7 +124,7 @@ export function SafetyPanel({ patient }: { patient: PatientDetail }) {
     } catch (err) {
       let text: string;
       if (isConcurrencyConflict(err)) {
-        setConflict(err.body);
+        if (dialogs.inDialog()) dialogs.setDialogConflict(err.body); else setConflict(err.body);
         text = "Not saved: someone else changed this.";
       } else if (isNetworkFailure(err)) {
         text = "Not saved: the connection dropped. What you typed is still here; try again.";
@@ -131,7 +132,7 @@ export function SafetyPanel({ patient }: { patient: PatientDetail }) {
         text = `Not saved: ${err instanceof ApiError ? err.message : "something went wrong."}`;
       }
       const fields = clinicalFieldErrorsOf(err);
-      if (dialogOpen.current) {                                                   // F5: said once, inside the open dialog
+      if (dialogs.inDialog()) {                                                   // F5: said once, inside the open dialog
         setSaving({ kind: "idle" });
         return Object.keys(fields).length > 0 ? fields : { note: text };
       }
@@ -154,13 +155,13 @@ export function SafetyPanel({ patient }: { patient: PatientDetail }) {
   if (context === null) return <LoadingState label="Loading patient safety information…" />;
 
   // ALV-N027 S3-11 (A4 P-4, F2f): a failed save is reported on the page; while a modal panel is open the same report (and the conflict banner's Reload) is drawn inside it
-  const conflictBanner = conflict ? <ConcurrencyConflictBanner problem={conflict} onReload={() => void reload()} /> : null;
-  const feedback = dialogShown ? conflictBanner : saving.kind === "failed" || conflict
+  const dialogBanner = dialogs.dialogConflict ? <ConcurrencyConflictBanner problem={dialogs.dialogConflict} onReload={() => void reload()} /> : null;
+  const feedback = dialogShown ? dialogBanner : saving.kind === "failed" || conflict
     ? <>{saving.kind === "failed" && <p className="alv-form-field__error" role="alert">{saving.text}</p>}{conflict && <ConcurrencyConflictBanner problem={conflict} onReload={() => void reload()} />}</>
     : null;
 
   return (
-    <SafetyDialogContext.Provider value={dialogContext}>
+    <DialogMessageScope scope={dialogs}>
     <SurfaceFeedbackProvider value={feedback}>
     <section className="alv-clinical alv-safety" aria-labelledby="alv-safety-title">
       <h2 id="alv-safety-title" className="alv-workspace__section-title">Patient safety details</h2>
@@ -249,6 +250,6 @@ export function SafetyPanel({ patient }: { patient: PatientDetail }) {
       )}
     </section>
     </SurfaceFeedbackProvider>
-    </SafetyDialogContext.Provider>
+    </DialogMessageScope>
   );
 }

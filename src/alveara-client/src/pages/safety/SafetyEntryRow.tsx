@@ -2,7 +2,8 @@ import { useState } from "react";
 import { SidePanel } from "../../components/surface/SidePanel";
 import { ModalDialog } from "../../components/surface/ModalDialog";
 import { FocusFirstError } from "../../components/surface/FocusFirstError";
-import { focusHeadingIfLost, useSafetyDialog } from "./safetyDialog";
+import { useRoutedDialog } from "../../components/surface/dialogMessageRouting";
+import { focusHeadingIfLost } from "../../components/surface/focusTrap";
 import { requestCloseActive } from "../../components/surface/useSurface";
 import { JustSavedLabel } from "../../components/surface/JustSavedLabel";
 import { justSavedRowId } from "../../components/surface/useJustSaved";
@@ -40,10 +41,9 @@ interface Props {
  * ALV-N027 S3-11 (Amendment A4 R03, F2f, row 103): Change opens the alert form (unchanged) in a side panel; resolve and reopen stay inline for now (row 104 is F5).
  */
 export function SafetyEntryRow({ entry, patientId, canWrite, canAcknowledge, busy, run, justSaved = false, onSaved }: Props) {
-  const [mode, setModeState] = useState<Mode>("view");
-  // ALV-N027 S3-11 (Amendment A4 R03, F5, row 104): resolve and reopen are modal dialogs; the safety panel is told when one is open (safetyDialog.ts)
-  const dialog = useSafetyDialog();
-  const setMode = (next: Mode) => { setModeState(next); if (next === "resolve" || next === "reopen") dialog.opened(); else dialog.closed(); };
+  const [mode, setMode] = useState<Mode>("view");
+  // ALV-N027 S3-11 (Amendment A4 R03, F5, row 104): resolve and reopen are modal dialogs; the safety panel routes their messages while one is open
+  useRoutedDialog(mode === "resolve" || mode === "reopen");
   const isAlert = entry.origin === "Alert";
   const resolved = entry.status === "Resolved";
   const level = (entry.severity ?? "none").toLowerCase();

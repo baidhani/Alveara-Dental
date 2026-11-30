@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { SafeLink } from "../../components/SafeLink";
 import { ConcurrencyConflictBanner } from "../../components/ConcurrencyConflictBanner";
 import { ErrorState, LoadingState } from "../../components/StatePatterns";
@@ -11,7 +11,7 @@ import type { Chart, ConditionType, Finding } from "../../services/odontogramApi
 import type { PatientDetail } from "../../services/patientsApi";
 import type { SaveResult } from "../safety/SafetyForms";
 import { ConditionTypesPanel } from "./ConditionTypesPanel";
-import { OdontogramDialogContext } from "./odontogramDialog";
+import { DialogMessageScope, useDialogMessageScope } from "../../components/surface/dialogMessageRouting";
 import { DENTITION_VIEWS, keysInView } from "./dentition";
 import type { DentitionView } from "./dentition";
 import { ToothChart } from "./ToothChart";
@@ -56,15 +56,21 @@ export function OdontogramPanel({ patient, numbering = DEFAULT_NUMBERING, canWri
   const [view, setView] = useState<DentitionView | null>(null);
   const [saving, setSaving] = useState<Saving>({ kind: "idle" });
   const [conflict, setConflict] = useState<ConcurrencyConflictProblem | null>(null);
+  // ALV-N027 S3-11 (A4 F5, rows 97, 99): while a reason dialog is open its failure is said inside it only and its conflict is held for it; on close the conflict
+  // returns to the page (components/surface/dialogMessageRouting)
+  const dialogs = useDialogMessageScope<ConcurrencyConflictProblem>(setConflict);
+  const { setDialogConflict } = dialogs;
 
   const adoptChart = useCallback((next: Chart) => {
     setChart(next);
     setConflict(null);
-  }, []);
+    setDialogConflict(null);
+  }, [setDialogConflict]);
   const adoptTypes = useCallback((next: ConditionType[]) => {
     setTypes(next);
     setConflict(null);
-  }, []);
+    setDialogConflict(null);
+  }, [setDialogConflict]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -79,11 +85,7 @@ export function OdontogramPanel({ patient, numbering = DEFAULT_NUMBERING, canWri
   const drawn = useMemo(() => keysInView(effectiveView), [effectiveView]);
   const notDrawn: Finding[] = findings.filter((f) => !drawn.has(f.toothKey));
   const busy = saving.kind === "saving";
-  // ALV-N027 S3-11 (A4 F5, rows 97, 99; owner 2026-11-29): while a reason dialog is open a failed save is said inside it only (returned to the form as its message);
-  // the page shows no copy at the same time, and a conflict's banner (with Reload) is shown on the page once the dialog has closed
-  const dialogOpen = useRef(false);
-  const [dialogShown, setDialogShown] = useState(false);
-  const dialogContext = useMemo(() => ({ opened: () => { dialogOpen.current = true; setDialogShown(true); }, closed: () => { dialogOpen.current = false; setDialogShown(false); } }), []);
+  const dialogShown = dialogs.dialogShown;
 
   async function exec<T>(change: () => Promise<T>, adopt: (value: T) => void, savedText: string, entity: string, textFor?: (value: T) => string): Promise<SaveResult> {
     setSaving({ kind: "saving" });
@@ -95,7 +97,8 @@ export function OdontogramPanel({ patient, numbering = DEFAULT_NUMBERING, canWri
     } catch (err) {
       let text: string;
       if (isConcurrencyConflict(err)) {
-        setConflict({ ...err.body, entityType: entity });                          // the shared banner prints the entity name as given, so give it words, not "ToothFinding"
+        const problem = { ...err.body, entityType: entity };                       // the shared banner prints the entity name as given, so give it words, not "ToothFinding"
+        if (dialogs.inDialog()) dialogs.setDialogConflict(problem); else setConflict(problem);
         text = "Not saved: someone else changed this.";
       } else if (isNetworkFailure(err)) {
         text = "Not saved: the connection dropped. What you typed is still here; try again.";
@@ -103,7 +106,7 @@ export function OdontogramPanel({ patient, numbering = DEFAULT_NUMBERING, canWri
         text = `Not saved: ${err instanceof ApiError ? err.message : "something went wrong."}`;
       }
       const fields = clinicalFieldErrorsOf(err);
-      if (dialogOpen.current) {                                                   // F5: said once, inside the open dialog
+      if (dialogs.inDialog()) {                                                   // F5: said once, inside the open dialog
         setSaving({ kind: "idle" });
         return Object.keys(fields).length > 0 ? fields : { note: text };
       }
@@ -140,7 +143,7 @@ export function OdontogramPanel({ patient, numbering = DEFAULT_NUMBERING, canWri
     : null;
 
   return (
-    <OdontogramDialogContext.Provider value={dialogContext}>
+    <DialogMessageScope scope={dialogs}>
     <SurfaceFeedbackProvider value={feedback || null}>
     <section className="alv-clinical alv-odonto" aria-labelledby="alv-odonto-title">
       <h2 id="alv-odonto-title" className="alv-workspace__section-title" tabIndex={-1}>Odontogram</h2>
@@ -209,6 +212,6 @@ export function OdontogramPanel({ patient, numbering = DEFAULT_NUMBERING, canWri
       <ConditionTypesPanel types={types} canManage={canManageConditions} busy={busy} run={runTypes} />
     </section>
     </SurfaceFeedbackProvider>
-    </OdontogramDialogContext.Provider>
+    </DialogMessageScope>
   );
 }
