@@ -296,6 +296,53 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
     await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
   });
 
+  // ALV-N027 S3-11 (Amendment A4 R03, F5, rows 49-50; owner 2026-11-29): a disposable staff member with its own login (never the signed-in administrator,
+  // the Deployment Administrator, the Practice Owner or the last administrator) is inactivated through the shared confirmation dialog, which says the login is
+  // disabled too; then the login is unlinked through its dialog. The end state is read from the screen and from the normal users API, not from the dialogs closing.
+  test("a staff member's inactivation confirms in the shared dialog and disables the login; unlinking the login works through its dialog", async () => {
+    const leaver = `leaver-${Date.now()}`;
+    await page.goto("/admin/configuration");
+    await page.getByRole("tab", { name: "Staff" }).click();
+    await page.getByRole("button", { name: "Add staff member" }).click();
+    await page.getByLabel("Display name").fill("E2E Leaver");
+    await page.getByLabel("Username").fill(leaver);
+    await page.getByLabel("Role").selectOption("Hygienist");
+    await page.getByRole("button", { name: "Add staff member" }).last().click();
+    await page.getByRole("button", { name: "Done, hide the password" }).click();
+    const leaverRow = page.getByRole("row").filter({ hasText: "E2E Leaver" });
+    await expect(leaverRow).toContainText("Has a login");
+    const usersNow = async () => ((await (await page.request.get("/api/auth/users")).json()) as { username: string; isDisabled: boolean; linkedStaffDisplayName?: string | null; linkedStaffIsActive?: boolean | null }[]).find((u) => u.username === leaver)!;
+    expect(await usersNow()).toMatchObject({ isDisabled: false, linkedStaffDisplayName: "E2E Leaver", linkedStaffIsActive: true });
+
+    // 1-3: Inactivate opens the shared confirmation dialog, which says the login is disabled too; confirming inactivates the profile and disables the login
+    await page.getByRole("button", { name: "Inactivate E2E Leaver" }).click();
+    const confirm = page.getByRole("alertdialog", { name: "Inactivate E2E Leaver?" });
+    await expect(confirm).toBeVisible();
+    await expect(confirm).toContainText("also disables their login (has a login) and signs them out everywhere");
+    await expect(confirm.getByRole("button", { name: "Keep active" })).toBeFocused();                 // the safe answer has the first focus
+    await confirm.getByRole("button", { name: "Inactivate and disable login" }).click();
+    await expect(page.getByText("Inactivated the staff member.")).toBeVisible();
+    await expect(confirm).toHaveCount(0);
+    await page.getByLabel("Show inactive").check();
+    await expect(leaverRow).toContainText("Inactive");
+    expect(await usersNow()).toMatchObject({ isDisabled: true, linkedStaffIsActive: false });          // the login is disabled (normal API response)
+
+    // 4-5: Unlink opens its dialog (a reason is required, as before) and succeeds; the record then has no login
+    await page.getByRole("button", { name: "Unlink login from E2E Leaver" }).click();
+    const unlink = page.getByRole("dialog", { name: "Unlink login from E2E Leaver" });
+    await expect(unlink).toBeVisible();
+    await unlink.getByRole("button", { name: "Unlink", exact: true }).click();
+    await expect(unlink.getByRole("alert")).toContainText("Say why the login is being unlinked.");
+    await unlink.getByLabel("Reason").fill("Left the practice; the login is kept disabled for the record.");
+    await unlink.getByRole("button", { name: "Unlink", exact: true }).click();
+    await expect(page.getByText("Unlinked the login from E2E Leaver.")).toBeVisible();
+    await expect(unlink).toHaveCount(0);
+    await expect(leaverRow).toContainText("Legacy record without a login");
+    const after = await usersNow();
+    expect(after.isDisabled).toBe(true);                                                                // still disabled
+    expect(after.linkedStaffDisplayName ?? null).toBeNull();                                            // no longer linked to the staff record
+  });
+
   // ---------- ALV-N004: encrypted backup, verification, and restore into an isolated target ----------
 
   test("backup & recovery: set up the recovery key, run a real backup, and restore it into an isolated target", async () => {

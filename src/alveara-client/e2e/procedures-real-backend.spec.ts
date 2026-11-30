@@ -172,18 +172,19 @@ test("inactivating needs a reason, removes it from planning, and reactivating re
   const page = sessions.Billing.page;
   await gotoCatalog(page);
   await page.getByRole("button", { name: "Inactivate procedure CLEAN-1" }).click();
-  const form = page.getByRole("form", { name: "Inactivate procedure CLEAN-1" });
+  const form = page.getByRole("dialog", { name: "Inactivate procedure CLEAN-1" }).getByRole("form", { name: "Inactivate procedure CLEAN-1" });   // ALV-N027 F5 (row 58): in a modal dialog
   await expect(form.getByRole("button", { name: "Inactivate procedure" })).toBeEnabled();
   await form.getByRole("button", { name: "Inactivate procedure" }).click();
   await expect(form.getByText("Say why.")).toBeVisible();
   await form.getByLabel("Why is CLEAN-1 being inactivated?").fill("No longer offered");
   await form.getByRole("button", { name: "Inactivate procedure" }).click();
   await expect(statusLine(page)).toContainText("CLEAN-1 inactivated.");
+  await expect(page.getByRole("dialog", { name: "Inactivate procedure CLEAN-1" })).toHaveCount(0);   // closed after the save
   await expect(row(page, "CLEAN-1")).toContainText("Inactive");
   expect((await api(page, "get", "/api/procedures/active")).body).toEqual([]);
 
   await page.getByRole("button", { name: "Reactivate procedure CLEAN-1" }).click();
-  await page.getByRole("form", { name: "Reactivate procedure CLEAN-1" }).getByRole("button", { name: "Reactivate procedure" }).click();
+  await page.getByRole("dialog", { name: "Reactivate procedure CLEAN-1" }).getByRole("form", { name: "Reactivate procedure CLEAN-1" }).getByRole("button", { name: "Reactivate procedure" }).click();   // row 58: in a modal dialog
   await expect(statusLine(page)).toContainText("CLEAN-1 reactivated.");
   expect(((await api(page, "get", "/api/procedures/active")).body as any[]).map((p) => p.code)).toEqual(["CLEAN-1"]);
   await shot(page, "04-reactivated.png");

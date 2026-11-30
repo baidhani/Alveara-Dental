@@ -8,6 +8,7 @@ import { ReasonForm } from "../safety/SafetyForms";
 import type { SaveResult } from "../safety/SafetyForms";
 import { ProcedureForm } from "./ProcedureForm";
 import { SidePanel } from "../../components/surface/SidePanel";
+import { ModalDialog } from "../../components/surface/ModalDialog";
 import { JustSavedLabel } from "../../components/surface/JustSavedLabel";
 import { justSavedRowId } from "../../components/surface/useJustSaved";
 import { requestCloseActive } from "../../components/surface/useSurface";
@@ -107,7 +108,7 @@ function InactivateForm({ p, busy, run, onDone }: { p: ProcedureSummary; busy: b
       </div>
       <div className="alv-clinical__row-actions">
         <Button type="submit" variant="primary" disabled={busy || usage === null}>Inactivate procedure</Button>
-        <Button type="button" onClick={onDone} disabled={busy}>Cancel</Button>
+        <Button type="button" onClick={() => requestCloseActive(onDone)} disabled={busy}>Cancel</Button>
       </div>
     </form>
   );
@@ -142,11 +143,16 @@ export function ProcedureRow({ p, canManage, busy, run, justSaved = false, onSav
             onSubmit={async (input, reason) => { const refused = await run(() => reviseProcedure(p.id, input, reason, p.rowVersion), `${p.code} changed.`); if (!refused) { done(); onSaved?.(p.id); } return refused; }} />
         )}
       </SidePanel>
-      {mode === "inactivate" && <InactivateForm p={p} busy={busy} run={run} onDone={done} />}
-      {mode === "reactivate" && (
-        <ReasonForm label={`Why is ${p.code} being reactivated? (optional)`} required={false} submitLabel="Reactivate procedure" ariaLabel={`Reactivate procedure ${p.code}`} busy={busy} onCancel={done}
-          onSubmit={async (reason) => { const refused = await run(() => reactivateProcedure(p.id, reason, p.rowVersion), `${p.code} reactivated.`); if (!refused) done(); return refused; }} />
-      )}
+      {/* ALV-N027 S3-11 (Amendment A4 R03, F5, row 58): inactivating (reason, and the confirmation when other records refer to it) and reactivating are modal dialogs; the forms unchanged */}
+      <ModalDialog open={mode === "inactivate"} title={`Inactivate procedure ${p.code}`} busy={busy} onClose={done}>
+        {mode === "inactivate" && <InactivateForm p={p} busy={busy} run={run} onDone={done} />}
+      </ModalDialog>
+      <ModalDialog open={mode === "reactivate"} title={`Reactivate procedure ${p.code}`} busy={busy} onClose={done}>
+        {mode === "reactivate" && (
+          <ReasonForm label={`Why is ${p.code} being reactivated? (optional)`} required={false} submitLabel="Reactivate procedure" ariaLabel={`Reactivate procedure ${p.code}`} busy={busy} onCancel={() => requestCloseActive(done)}
+            onSubmit={async (reason) => { const refused = await run(() => reactivateProcedure(p.id, reason, p.rowVersion), `${p.code} reactivated.`); if (!refused) done(); return refused; }} />
+        )}
+      </ModalDialog>
       <ProcedureHistory p={p} />
     </li>
   );

@@ -1,5 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Button } from "../../components/Button";
+import { ConfirmDialog } from "../../components/surface/ConfirmDialog";
+import { ModalDialog } from "../../components/surface/ModalDialog";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import { useNotifications } from "../../components/Notification";
 import { ApiError } from "../../services/authApi";
 import { unlinkStaffAccount } from "../../services/configApi";
@@ -10,19 +13,11 @@ import type { StaffRecord } from "../../services/configApi";
  * (not a browser dialog), with "Keep active" focused.
  */
 export function ConfirmStaffInactivation({ row, loginLabel, onAnswer }: { row: StaffRecord; loginLabel: string; onAnswer: (ok: boolean) => void }) {
-  const keepRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => keepRef.current?.focus(), []);
+  // ALV-N027 S3-11 (Amendment A4 R03, F5, rows 49-50): the shared confirmation dialog (an alertdialog, "Keep active" focused first, Escape keeps active); same wording
   return (
-    <div className="alv-config-panel__form" role="alertdialog" aria-label={`Inactivate ${row.displayName}?`}>
-      <p>
-        Inactivating <strong>{row.displayName}</strong> also disables their login ({loginLabel}) and signs them out everywhere. Reactivating the profile later
-        does not enable the login again; only an administrator can, in Security Administration.
-      </p>
-      <div className="alv-config-panel__actions">
-        <Button ref={keepRef} onClick={() => onAnswer(false)}>Keep active</Button>
-        <Button variant="primary" onClick={() => onAnswer(true)}>Inactivate and disable login</Button>
-      </div>
-    </div>
+    <ConfirmDialog title={`Inactivate ${row.displayName}?`}
+      message={`Inactivating ${row.displayName} also disables their login (${loginLabel}) and signs them out everywhere. Reactivating the profile later does not enable the login again; only an administrator can, in Security Administration.`}
+      cancelLabel="Keep active" confirmLabel="Inactivate and disable login" onAnswer={onAnswer} />
   );
 }
 
@@ -56,18 +51,24 @@ export function UnlinkLoginAction({ row, onDone }: { row: StaffRecord; onDone: (
     }
   }
 
-  if (!open) {
-    return <Button onClick={() => setOpen(true)} aria-label={`Unlink login from ${row.displayName}`}>Unlink login</Button>;
-  }
+  const close = () => { setOpen(false); setReason(""); setError(null); };
+  // ALV-N027 S3-11 (Amendment A4 R03, F5, row 50): the reason form (unchanged) opens in a modal dialog
   return (
+    <>
+    <Button onClick={() => { setError(null); setOpen(true); }} aria-label={`Unlink login from ${row.displayName}`}>Unlink login</Button>
+    <ModalDialog open={open} title={`Unlink login from ${row.displayName}`} busy={busy} onClose={close}>
+    {open && (
     <div role="group" aria-label={`Unlink login from ${row.displayName}`}>
       <label>
         Reason
         <textarea value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} disabled={busy} />
       </label>
       {error && <p role="alert">{error}</p>}
-      <Button onClick={() => setOpen(false)} disabled={busy}>Cancel</Button>
+      <Button onClick={() => requestCloseActive(close)} disabled={busy}>Cancel</Button>
       <Button variant="primary" onClick={() => void submit()} disabled={busy}>Unlink</Button>
     </div>
+    )}
+    </ModalDialog>
+    </>
   );
 }
