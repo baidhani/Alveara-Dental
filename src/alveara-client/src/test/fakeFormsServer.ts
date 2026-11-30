@@ -31,6 +31,13 @@ export class FakeFormsServer extends FakePatientServer {
   failForms(methodAndPath: string, response: Response) {
     this.injectedForms.set(methodAndPath, [...(this.injectedForms.get(methodAndPath) ?? []), response]);
   }
+  private gates = new Map<string, Promise<void>>();
+  /** ALV-N027 F5 test support: the NEXT request matching `METHOD path-prefix` waits until the returned function is called (to see a busy state). */
+  holdForms(methodAndPath: string): () => void {
+    let release: () => void = () => {};
+    this.gates.set(methodAndPath, new Promise<void>((resolve) => (release = resolve)));
+    return () => release();
+  }
   private receipts = new Map<string, string>();
   private seq = 0;
 
@@ -108,6 +115,10 @@ export class FakeFormsServer extends FakePatientServer {
     const isForms = path.startsWith("/api/forms") || /^\/api\/patients\/[^/]+\/(forms|signed-documents)/.test(path);
     if (!isForms) return null;
     this.formCalls.push({ method, url: u.pathname + u.search, headers, body });
+    for (const [key, gate] of this.gates) {
+      const [m, prefix] = key.split(" ");
+      if (m === method && path.startsWith(prefix)) { this.gates.delete(key); await gate; break; }
+    }
     for (const [key, queue] of this.injectedForms) {
       const [m, prefix] = key.split(" ");
       if (m === method && path.startsWith(prefix) && queue.length > 0) return queue.shift()!;

@@ -171,7 +171,7 @@ export function PatientFormView({ patient, formId }: { patient: PatientDetail; f
     <div className="alv-workspace__panel">
       <div>
         <SafeLink to={`/patients/${patient.id}/forms`} className="alv-workspace__link">← All forms for this patient</SafeLink>
-        <h2 className="alv-workspace__section-title" style={{ marginTop: "var(--space-2)" }}>{s.title}</h2>
+        <h2 id="alv-form-title" tabIndex={-1} className="alv-workspace__section-title" style={{ marginTop: "var(--space-2)" }}>{s.title}</h2>
         <div className="alv-forms__meta">
           <FormStatusBadge status={s.status} wasSigned={s.wasSigned} />
           <span>{CATEGORY_LABELS[s.category] ?? s.category}</span>

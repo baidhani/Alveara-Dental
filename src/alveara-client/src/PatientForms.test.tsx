@@ -84,7 +84,9 @@ describe("the Forms tab", () => {
   it("starts a form from an active template and opens the draft, showing the wording and that it is unsigned", async () => {
     server.addTemplate("hidden-form", { id: "tmpl-off", isActive: false, title: "Retired form" });
     open(`/patients/${A}/forms`);
-    const select = await screen.findByLabelText("Start a form");
+    await userEvent.click(await screen.findByRole("button", { name: "Start a form…" }));               // ALV-N027 F5 (row 127): the choice opens in a dialog
+    expect(screen.getByRole("dialog", { name: "Start a form" })).toHaveAttribute("aria-modal", "true");
+    const select = within(screen.getByRole("dialog", { name: "Start a form" })).getByLabelText("Start a form");
     expect(within(select).queryByRole("option", { name: /Retired form/ })).not.toBeInTheDocument();
 
     await userEvent.selectOptions(select, T);
@@ -99,7 +101,8 @@ describe("the Forms tab", () => {
   it("cannot start a form for an inactive patient", async () => {
     server.patients.get(A)!.isActive = false;
     open(`/patients/${A}/forms`);
-    expect(await screen.findByText(/This patient is inactive/)).toBeInTheDocument();
+    expect(await screen.findByText("This patient is inactive. Reactivate them to start a new form.")).toBeInTheDocument();   // the explanation is shown
+    expect(screen.queryByRole("button", { name: "Start a form…" })).not.toBeInTheDocument();              // ALV-N027 F5: and the action is not offered
     expect(screen.queryByLabelText("Start a form")).not.toBeInTheDocument();
   });
 
@@ -188,6 +191,77 @@ describe("completing a draft", () => {
 
     expect(await screen.findByText(/This form is void/)).toBeInTheDocument();
     expect(screen.getByText(/Reason: Wrong visit/)).toBeInTheDocument();
+  });
+});
+
+// ALV-N027 S3-11 (Amendment A4 R03, F5, rows 127, 130; owner rules 2026-11-29): the dialogs themselves
+describe("start, void and discard as dialogs", () => {
+  it("start: a chosen template makes Escape ask, Keep editing keeps it; a refused start is said inside the dialog, focused; Starting… blocks a second start and closing", async () => {
+    open(`/patients/${A}/forms`);
+    await userEvent.click(await screen.findByRole("button", { name: "Start a form…" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Start a form" }));
+    await userEvent.selectOptions(dialog.getByLabelText("Start a form"), T);
+    await userEvent.keyboard("{Escape}");
+    expect(await screen.findByText("Discard unsaved changes?")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+    expect(dialog.getByLabelText("Start a form")).toHaveValue(T);
+
+    server.failForms(`POST /api/patients/${A}/forms`, json(409, { error: "patient_inactive", message: "This patient is inactive." }));
+    await userEvent.click(dialog.getByRole("button", { name: "Start form" }));
+    expect(await dialog.findByRole("alert")).toHaveTextContent("This patient is inactive.");
+    expect(dialog.getByRole("alert")).toHaveFocus();
+    expect(screen.getAllByText("This patient is inactive.")).toHaveLength(1);                             // said once, inside
+
+    const release = server.holdForms(`POST /api/patients/${A}/forms`);
+    await userEvent.click(dialog.getByRole("button", { name: "Start form" }));
+    expect(await dialog.findByRole("button", { name: "Starting…" })).toBeDisabled();                     // the one busy label, no second start
+    await userEvent.keyboard("{Escape}");
+    expect(screen.getByRole("dialog", { name: "Start a form" })).toBeInTheDocument();                    // cannot be closed meanwhile
+    expect(dialog.getByLabelText("Start a form")).toHaveValue(T);
+    release();
+    expect(await screen.findByRole("heading", { name: "Privacy notice" })).toBeInTheDocument();          // the started form opens, as before
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("discard: a typed reason makes Cancel ask, Keep editing keeps it; after the discard focus is on the form's heading and the form shows as void", async () => {
+    const draft = server.addReadyDraft(A, T);
+    open(`/patients/${A}/forms/${draft.id}`);
+    await userEvent.click(await screen.findByRole("button", { name: "Discard this draft" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Discard this draft" }));
+    await userEvent.click(dialog.getByRole("button", { name: "Confirm" }));
+    expect(await dialog.findByText("A reason is required.")).toBeInTheDocument();
+    expect(dialog.getByLabelText("Reason (required)")).toHaveFocus();                                     // the field the message is about
+    await userEvent.type(dialog.getByLabelText("Reason (required)"), "Wrong visit");
+    await userEvent.click(dialog.getByRole("button", { name: "Cancel" }));
+    expect(await screen.findByText("Discard unsaved changes?")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+    expect(dialog.getByLabelText("Reason (required)")).toHaveValue("Wrong visit");
+    await userEvent.click(dialog.getByRole("button", { name: "Confirm" }));
+    expect(await screen.findByText(/This form is void/)).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Privacy notice", level: 2 })).toHaveFocus());
+  });
+
+  it("void a signed form: Working… is the one busy label (no Saving… beside it), and the dialog cannot be closed or sent twice meanwhile", async () => {
+    server.permissions = [...server.permissions, "VoidForms"];
+    await openReview();
+    await fillSigner();
+    await userEvent.click(screen.getByRole("button", { name: "Sign form" }));
+    await screen.findByRole("heading", { name: "Signed copy" });
+    await userEvent.click(screen.getByRole("button", { name: "Void this signed form" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Void this signed form" }));
+    expect(screen.getByRole("dialog", { name: "Void this signed form" })).toHaveAttribute("aria-modal", "true");
+    await userEvent.type(dialog.getByLabelText("Reason (required)"), "Wrong chart");
+    const release = server.holdForms("POST /api/forms/");
+    await userEvent.click(dialog.getByRole("button", { name: "Confirm" }));
+    expect(await dialog.findByRole("button", { name: "Working…" })).toBeDisabled();
+    expect(dialog.queryByText("Saving…")).not.toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.getByRole("dialog", { name: "Void this signed form" })).toBeInTheDocument();
+    expect(dialog.getByLabelText("Reason (required)")).toHaveValue("Wrong chart");
+    release();
+    expect(await screen.findByText(/This form is void/)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Privacy notice", level: 2 })).toHaveFocus());   // the void action is gone: the form's heading
   });
 });
 

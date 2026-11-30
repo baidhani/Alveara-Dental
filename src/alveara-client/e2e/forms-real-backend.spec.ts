@@ -105,6 +105,16 @@ test.afterAll(async () => {
   await deskContext.close();
 });
 
+/** ALV-N027 S3-11 (A4 F5, row 127): "Start a form…" opens the choice in a modal dialog; the started form then opens as before. */
+async function startForm(page: Page, templateId: string) {
+  await page.getByRole("button", { name: "Start a form…" }).click();
+  const dialog = page.getByRole("dialog", { name: "Start a form" });
+  await expect(dialog).toHaveAttribute("aria-modal", "true");
+  await dialog.getByLabel("Start a form").selectOption(templateId);
+  await dialog.getByRole("button", { name: "Start form" }).click();
+  await expect(dialog).toHaveCount(0);
+}
+
 test("TEMPLATES: an office manager builds a versioned privacy template through the UI; the front desk cannot reach the administration page", async () => {
   await manager.goto("/admin/form-templates");
   await expect(manager.getByRole("heading", { name: "Form templates" })).toBeVisible();
@@ -146,8 +156,7 @@ test("COMPLETE: the front desk starts the form for a patient, answers, saves a d
 
   await desk.goto(`/patients/${ids.patient}/forms`);
   await expect(desk.getByText("No forms yet")).toBeVisible();
-  await desk.getByLabel("Start a form").selectOption(ids.template);
-  await desk.getByRole("button", { name: "Start form" }).click();
+  await startForm(desk, ids.template);                                                          // ALV-N027 F5 (row 127): through the "Start a form…" dialog
   await expect(desk.getByRole("heading", { name: "Privacy notice" })).toBeVisible();
   await expect(desk.getByText("Draft - unsigned").first()).toBeVisible();
   ids.form = desk.url().split("/forms/")[1];
@@ -261,8 +270,7 @@ test("IMMUTABLE: the signed copy still shows version 1 wording and the same fing
 
 test("INTERRUPTED SIGNATURE: the response is lost after the server stored it; the screen says the outcome is unknown and Sign again records exactly one signature", async () => {
   await desk.goto(`/patients/${ids.patient}/forms`);
-  await desk.getByLabel("Start a form").selectOption(ids.template);
-  await desk.getByRole("button", { name: "Start form" }).click();
+  await startForm(desk, ids.template);                                                          // ALV-N027 F5 (row 127): through the "Start a form…" dialog
   await expect(desk.getByRole("heading", { name: "Privacy notice" })).toBeVisible();
   ids.form2 = desk.url().split("/forms/")[1];
   await desk.getByLabel(/I have received the privacy notice/).check();
@@ -308,11 +316,14 @@ test("VOID: the front desk cannot void a signed form; the office manager can, wi
 
   await manager.goto(`/patients/${ids.patient}/forms/${ids.form2}`);
   await manager.getByRole("button", { name: "Void this signed form" }).click();
-  await manager.getByRole("button", { name: "Confirm" }).click(); // no reason yet
-  await expect(manager.getByText("A reason is required.")).toBeVisible();
-  await manager.getByLabel("Reason (required)").fill("Signed on the wrong visit");
-  await manager.getByRole("button", { name: "Confirm" }).click();
+  const voidDialog = manager.getByRole("dialog", { name: "Void this signed form" });            // ALV-N027 F5 (row 130): a modal dialog
+  await expect(voidDialog).toHaveAttribute("aria-modal", "true");
+  await voidDialog.getByRole("button", { name: "Confirm" }).click(); // no reason yet
+  await expect(voidDialog.getByText("A reason is required.")).toBeVisible();                     // the refusal is inside the dialog
+  await voidDialog.getByLabel("Reason (required)").fill("Signed on the wrong visit");
+  await voidDialog.getByRole("button", { name: "Confirm" }).click();
   await expect(manager.getByText(/This form is void/)).toBeVisible();
+  await expect(voidDialog).toHaveCount(0);
   await expect(manager.getByText("Void (was signed)").first()).toBeVisible();
   await expect(manager.getByRole("heading", { name: "Signed copy" })).toBeVisible();
   await shot(manager, "07-void.png");
@@ -327,6 +338,36 @@ test("VOID: the front desk cannot void a signed form; the office manager can, wi
   evidence.void = { frontDeskApiStatus: refused.status, voidedWithReason: "Signed on the wrong visit", signedCopyStillVisible: true };
 });
 
+// ALV-N027 S3-11 (A4 F5, row 130; owner 2026-11-29): discarding a draft is a destructive workflow of its own, proven in the browser with a disposable draft
+test("DISCARD: the front desk discards a disposable draft through its dialog with a reason; the form and the list show it as void", async () => {
+  await desk.goto(`/patients/${ids.patient}/forms`);
+  const list = desk.getByRole("table", { name: /This patient's forms/ });
+  await expect(list).toBeVisible();
+  const voidBefore = await list.getByText("Void", { exact: true }).count();
+  const draftsBefore = await list.getByText("Draft - unsigned", { exact: true }).count();
+  await startForm(desk, ids.template);
+  await expect(desk.getByRole("heading", { name: "Privacy notice" })).toBeVisible();
+  const disposable = desk.url().split("/forms/")[1];
+  await desk.getByRole("button", { name: "Discard this draft" }).click();
+  const dialog = desk.getByRole("dialog", { name: "Discard this draft" });
+  await expect(dialog).toHaveAttribute("aria-modal", "true");
+  await dialog.getByRole("button", { name: "Confirm" }).click();
+  await expect(dialog.getByText("A reason is required.")).toBeVisible();                         // nothing discarded without a reason
+  expect(((await api(desk, "get", `/api/forms/${disposable}`)).body as any).summary.status).toBe("Draft");
+  await dialog.getByLabel("Reason (required)").fill("Started for the wrong visit");
+  await dialog.getByRole("button", { name: "Confirm" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(desk.getByText(/This form is void/)).toBeVisible();
+  await expect(desk.getByText(/Reason: Started for the wrong visit/)).toBeVisible();
+  await expect(desk.getByRole("button", { name: "Discard this draft" })).toHaveCount(0);
+  await expect(desk.getByRole("heading", { name: "Privacy notice", level: 2 })).toBeFocused();   // the discard action is gone: the form's heading
+  await desk.goto(`/patients/${ids.patient}/forms`);
+  await expect(list.getByText("Void", { exact: true })).toHaveCount(voidBefore + 1);             // the list shows the discarded draft as void (UI)
+  await expect(list.getByText("Draft - unsigned", { exact: true })).toHaveCount(draftsBefore);   // and no extra draft remains
+  expect(((await api(desk, "get", `/api/forms/${disposable}`)).body as any).summary.status).toBe("Void");   // and the server agrees
+  evidence.discard = { disposableForm: disposable, discardedWithReason: "Started for the wrong visit" };
+});
+
 test("ROLES: a dentist can start a form; billing can read forms but has no way to start, save or sign; both are refused by the API", async () => {
   for (const [role, canComplete] of [["dentist", true], ["billing", false]] as const) {
     const ctx = await deskContext.browser()!.newContext();
@@ -335,8 +376,9 @@ test("ROLES: a dentist can start a form; billing can read forms but has no way t
     await page.goto(`/patients/${ids.patient}/forms`);
     await expect(page.getByRole("table", { name: /This patient's forms/ })).toBeVisible();
     if (canComplete) {
-      await expect(page.getByLabel("Start a form")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Start a form…" })).toBeVisible();          // ALV-N027 F5 (row 127)
     } else {
+      await expect(page.getByRole("button", { name: "Start a form…" })).toHaveCount(0);         // ALV-N027 F5 (row 127)
       await expect(page.getByLabel("Start a form")).toHaveCount(0);
       const start = await api(page, "post", `/api/patients/${ids.patient}/forms`, { templateId: ids.template });
       expect(start.status).toBe(403);
