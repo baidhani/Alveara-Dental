@@ -165,13 +165,17 @@ test("D-1 B PERIO LINK: the picker offers only this patient's diagnoses; another
 
   await page.goto(`/patients/${ids.ann}/periodontal`);
   const chart = page.getByRole("region", { name: "Charts on record" }).getByRole("group").first();
-  const form = chart.getByRole("form", { name: "Link this chart" });
+  await chart.getByRole("button", { name: /^Link the chart of / }).click();                          // ALV-N027 S3-11 (A4 F5, row 101): the form is in a modal dialog
+  const linkDialog = page.getByRole("dialog", { name: /^Link the chart of / });
+  await expect(linkDialog).toHaveAttribute("aria-modal", "true");
+  const form = linkDialog.getByRole("form", { name: "Link this chart" });
   await form.getByLabel("Link to").selectOption("Diagnosis");
   const picker = form.getByLabel("Diagnosis", { exact: true });
   await expect(picker.locator("option", { hasText: "Generalized periodontitis" })).toHaveCount(1);
   await expect(picker.locator("option", { hasText: "Localized gingivitis" })).toHaveCount(0);
   await picker.selectOption(annDx);
   await form.getByRole("button", { name: "Add link" }).click();
+  await expect(linkDialog).toHaveCount(0);
   await expect(chart.getByRole("list", { name: "Linked records" })).toContainText("Diagnosis: Generalized periodontitis");
   await shot(page, "03-perio-diagnosis-link.png");
   evidence.perioLink = { otherPatientRefused: foreign.status, freeTextRefused: typed.status, offeredOnlyOwn: true };

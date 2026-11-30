@@ -327,12 +327,37 @@ test("COMPARISON AND LINKS: a chart is compared with the one before it in words,
   const typed = await api(page, "post", `/api/periodontal/charts/${second.id}/links`, { linkType: "Diagnosis", reference: "dx-perio-1" });
   expect(typed.status).toBe(400);                                                               // free text is refused
   await page.reload();
-  const form = history(page).getByRole("group").first().getByRole("form", { name: "Link this chart" });
+  // ALV-N027 S3-11 (A4 F5, row 101): each chart's opener has its own name. Only the newest chart starts open, so the older one is expanded through its visible summary first.
+  const [newerChart, olderChart] = [history(page).getByRole("group").nth(0), history(page).getByRole("group").nth(1)];
+  await expect(olderChart).not.toHaveAttribute("open");                                         // collapsed to begin with
+  await olderChart.getByText(/ sites? on \d+ (tooth|teeth), /).click();                          // its visible summary
+  await expect(olderChart).toHaveAttribute("open", "");
+  await expect(newerChart).toHaveAttribute("open", "");
+  const linkButtons = history(page).getByRole("button", { name: /^Link the chart of / });
+  await expect(linkButtons).toHaveCount(2);
+  const linkNames = await linkButtons.evaluateAll((els) => els.map((e) => e.getAttribute("aria-label") ?? ""));
+  expect(new Set(linkNames).size).toBe(2);
+  for (const [chart, position] of [[newerChart, "chart 2 of 2"], [olderChart, "chart 1 of 2"]] as const) {
+    const when = ((await chart.locator("summary strong").textContent()) ?? "").trim();          // the date and time shown in that chart's summary
+    const by = (((await chart.locator("summary").textContent()) ?? "").match(/ by (.+?) — /) ?? [])[1];   // who recorded it, as its summary says
+    const own = await chart.getByRole("button", { name: /^Link the chart of / }).getAttribute("aria-label");
+    expect(by).toBeTruthy();
+    expect(own).toBe(`Link the chart of ${when} by ${by}, ${position}`);
+  }
+  const newestLink = history(page).getByRole("group").first().getByRole("button", { name: /^Link the chart of / });
+  await newestLink.click();
+  const linkDialog = page.getByRole("dialog", { name: /^Link the chart of / });
+  await expect(linkDialog).toHaveAttribute("aria-modal", "true");
+  const form = linkDialog.getByRole("form", { name: "Link this chart" });
   await form.getByLabel("Link to").selectOption("Diagnosis");
   await expect(form.getByLabel("Reference")).toHaveCount(0);
   await form.getByLabel("Diagnosis", { exact: true }).selectOption(dxId);
   await form.getByRole("button", { name: "Add link" }).click();
+  await expect(linkDialog).toHaveCount(0);                                                       // closes after success
   await expect(history(page).getByRole("group").first().getByRole("list", { name: "Linked records" })).toContainText("Diagnosis: Generalized periodontitis");
+  await expect(history(page).getByRole("group").first().getByRole("status")).toHaveText("Linked.");   // the saved status beside the chart
+  await expect(newestLink).toBeFocused();                                                         // focus back on that chart's Link button
+  evidence.linkNames = linkNames;
   const again = await api(page, "post", `/api/periodontal/charts/${second.id}/links`, { linkType: "Diagnosis", diagnosisId: dxId });
   expect([again.status, again.body.links.length]).toEqual([200, 1]);                           // the same link again is quiet
 
@@ -425,4 +450,63 @@ test("ACCESSIBILITY AND TABLET: axe finds no critical or serious issue on the en
   await scanBothThemes(page, "tablet-entry");
   await page.setViewportSize({ width: 1280, height: 720 });
   evidence.accessibility = { scanned: ["entry", "entry-with-problem", "comparison-and-history", "tablet-entry"], tabletNoHorizontalPageScroll: true };
+});
+
+// ALV-N027 S3-11 (A4 F5, row 102; owner 2026-11-30): discarding a chart in progress, proven in the browser with a disposable session on its own patient.
+// Written to run against the pre-conversion screen too: the dialog is found by role and name, and the F5 focus and Escape expectations are soft so the whole flow is recorded.
+test("DISCARD: Keep charting and Escape keep the chart in progress and its reading; Discard closes it, no chart is in progress and none is on record", async () => {
+  const page = sessions.Dentist.page;
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const r = await api(sessions.FrontDesk.page, "post", "/api/patients", { firstName: "Fay", lastName: "Fir", dateOfBirth: "1988-08-08", sex: "Female", phone: "555-010-0155", addressLine1: "1 Main St", city: "Austin", state: "TX", postalCode: "78701" }, { "Idempotency-Key": `perio2-fi-${stamp}` });
+  expect(r.status).toBe(201);
+  ids.fi = r.body.id;
+  await gotoSteps(page, "fi");
+  await startDraft(page);
+  await page.keyboard.type("3\n0\n");
+  await page.getByRole("button", { name: "Save what I have entered" }).click();
+  await expect.poll(async () => (await currentSession(page, "fi")).readings.length).toBe(1);
+  await expect(statusLine(page)).toHaveText("1 of 192 sites entered; all saved.");
+  const sessionId = (await currentSession(page, "fi")).id;
+  const discardDialog = page.getByRole("alertdialog", { name: /Discard this chart/ });
+  const stillCharting = async () => {
+    await expect(statusLine(page)).toHaveText("1 of 192 sites entered; all saved.");
+    const s = await currentSession(page, "fi");
+    expect(s?.id).toBe(sessionId);
+    expect(s.readings.map((x: any) => `${x.toothKey}${x.site}:${x.probingDepthMm}/${x.recessionMm}`)).toEqual(["18DB:3/0"]);
+  };
+  const outcome: Record<string, unknown> = {};
+
+  // 1. Keep charting
+  await page.getByRole("button", { name: "Discard this chart" }).click();
+  await expect(discardDialog).toBeVisible();
+  outcome.keepChartingFocusedFirst = await discardDialog.getByRole("button", { name: "Keep charting" }).evaluate((el) => el === document.activeElement);
+  expect.soft(outcome.keepChartingFocusedFirst, "Keep charting has the initial focus").toBe(true);
+  await discardDialog.getByRole("button", { name: "Keep charting" }).click();
+  await expect(discardDialog).toHaveCount(0);
+  await stillCharting();
+
+  // 2. Escape
+  await page.getByRole("button", { name: "Discard this chart" }).click();
+  await expect(discardDialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  outcome.escapeClosed = await discardDialog.count().then((n) => n === 0);
+  expect.soft(outcome.escapeClosed, "Escape closes the discard step").toBe(true);
+  if (!outcome.escapeClosed) await discardDialog.getByRole("button", { name: "Keep charting" }).click();
+  await expect(discardDialog).toHaveCount(0);
+  await stillCharting();
+
+  // 3. Discard
+  await page.getByRole("button", { name: "Discard this chart" }).click();
+  await discardDialog.getByRole("button", { name: "Discard", exact: true }).click();
+  await expect(discardDialog).toHaveCount(0);
+  await expect(statusLine(page)).toHaveText("The chart in progress was discarded.");
+  outcome.focusAfterDiscard = await page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName || null);
+  await expect.soft(page.getByRole("heading", { name: "Step-by-step chart", level: 3 }), "focus goes to the stable session heading").toBeFocused();
+  await page.reload();                                                                             // the UI after a refresh: nothing in progress and nothing on record
+  await gotoSteps(page, "fi");
+  await expect(statusLine(page)).toHaveText("No chart is in progress.");
+  await expect(history(page).getByRole("group")).toHaveCount(0);
+  expect(await currentSession(page, "fi")).toBeNull();
+  expect(await chartsOf(page, "fi")).toHaveLength(0);
+  evidence.discard = { sessionId, ...outcome };
 });

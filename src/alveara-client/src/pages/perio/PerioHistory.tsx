@@ -82,7 +82,8 @@ export function PerioHistory({ patientId, charts, failed, numbering, canWrite, o
               </table>
             </div>
             <PerioToothRecords chart={chart} numbering={numbering} />
-            <PerioChartLinks chart={chart} canWrite={canWrite} onChanged={onChartChanged} />
+            {/* ALV-N027 F5 (row 101): the Link button and dialog carry a name no other chart on the page shares */}
+            <PerioChartLinks chart={chart} canWrite={canWrite} onChanged={onChartChanged} label={`${when(chart.recordedAtUtc)} by ${chart.recordedByName}, chart ${charts.length - i} of ${charts.length}`} />
             <div className="alv-clinical__row-actions">
               {earlier && (
                 <button type="button" className="btn btn-outline-secondary" aria-expanded={comparing === chart.id} onClick={() => setComparing(comparing === chart.id ? null : chart.id)}>

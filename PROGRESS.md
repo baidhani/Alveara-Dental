@@ -4490,3 +4490,34 @@
   - What changed: setTheme in e2e/perio-real-backend.spec.ts and e2e/perio-sessions-real-backend.spec.ts now calls the existing openShellMenuIfFolded (which does nothing when the menu is already open or the screen is wide) before the unchanged visibility wait; no assertion was loosened and no product code changed.
   - Verification: baseline at product commit 42f423b before the repair: perio-sessions 11/12 (80 s) and perio 9/10 (69 s); in both, ACCESSIBILITY AND TABLET timed out waiting for the theme toggle, which at 768 px sits behind "Menu" (logs kept as baseline-diagnosis evidence). After, on the same product tree: perio-sessions 12/12 (72 s), perio 10/10 (67 s). These are the F5 part 11 baselines (42f423b plus this test-only repair); a3-display 3/3 (35 s) at 42f423b is kept as its baseline.
   - Notes: classified as a stale walkthrough, an F-161 coverage gap these two specs missed in slice 2. It is not a product defect, and no new U-finding was opened because the responsive shell works. Not pushed.
+- [x] ALV-N027 S3-11 F5 part 11: linking a perio chart and discarding a chart in progress as modal dialogs (rows 101, 102)
+  - Date: 2026-11-30
+  - Session: CC-20261123-q4vn
+  - What changed:
+    - Row 101 (PerioChartExtras/PerioHistory): each saved chart has a "Link…" button opening a modal dialog. Its name tells the charts apart by time, recorder and "chart N of M", with no raw id.
+      - A changed type, diagnosis or reference makes closing ask first.
+      - A failure is said once, inside the dialog, and focused.
+      - One busy state: no close and no second send.
+      - After success the dialog closes, "Linked." shows beside the chart and focus returns to that chart's button.
+    - Row 102 (PerioSessionPanel): the inline pseudo-alertdialog became the shared ConfirmDialog.
+      - "Keep charting" is focused first, and Escape keeps charting.
+      - Discard makes the one existing call. A failure is said inside the dialog and can be retried.
+      - A conflict offers Reload inside: kept / gone / failed.
+      - Busy: no close and no second press.
+      - After success, focus goes to the step-by-step heading.
+    - ConfirmDialog gained two optional, non-breaking props: children (an in-dialog message) and returnFocusTo.
+  - Verification:
+    - Baselines (logs kept as evidence):
+      - At product 42f423b: a3-display 3/3.
+      - At 42f423b plus test-only repair e0a4730: perio-sessions 12/12, perio 10/10.
+      - DISCARD scenario on the pre-conversion product: state, Discard and refreshed UI held. The three F5 soft checks failed as expected (initial focus, Escape, heading focus).
+    - Unit tests: new PerioDialogs.test.tsx (12 tests). PerioCompare, A3Display and PerioSteps updated to open the dialog. The focused groups gave 114/114 in 31 s; tsc clean.
+    - After-walkthroughs:
+      - perio-sessions: first run 8/13. A new assertion counted the Link button inside the older, collapsed chart. Reported, and repaired on approval as a spec-only change: the chart is expanded through its visible summary, then its expanded state is verified. Rerun 13/13 (71 s), including DISCARD.
+      - perio 10/10 (67 s), a3-display 3/3 (37 s).
+    - Full client unit run 2473/2476 (223 s). The 3 failures were the known flakes U-054 (MFA, 2) and U-070 (AuthContext); those two files passed 23/23 in isolation.
+    - Mocked Playwright 171 passed (25 s); vite build ok.
+  - Notes:
+    - Browser-proven: link via dialog (closes, Linked., focus back, distinct names), Keep charting, Escape, Discard, and the refreshed UI after it.
+    - Unit-only: dirty states, link failure inside and focused, busy states, discard failure and retry, the conflict Reload outcomes.
+    - No product code was changed to satisfy a walkthrough. Not pushed.

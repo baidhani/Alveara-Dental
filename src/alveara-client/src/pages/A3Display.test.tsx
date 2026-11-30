@@ -70,7 +70,8 @@ describe("Q-5aa and F-098: typed perio-diagnosis links on both sides", () => {
       links: [{ linkType: "Diagnosis", reference: "dx-typed-long-ago", linkedByName: "Dr. Okafor", linkedAtUtc: "2026-09-02T10:00:00Z" }] } as unknown as PerioChart;
     render(<PerioChartLinks chart={chart} canWrite onChanged={vi.fn()} />);
     expect(screen.getByRole("list", { name: "Linked records" })).toHaveTextContent("Diagnosis: dx-typed-long-ago (free-text reference, legacy)");
-    const form = screen.getByRole("form", { name: "Link this chart" });
+    await user.click(screen.getByRole("button", { name: /^Link the chart of .* by Dr\. Okafor$/ }));   // ALV-N027 F5 (row 101): the form is in a dialog
+    const form = within(screen.getByRole("dialog", { name: /^Link the chart of / })).getByRole("form", { name: "Link this chart" });
     const picker = await within(form).findByRole("combobox", { name: "Diagnosis" });
     await within(picker).findByRole("option", { name: "Generalized periodontitis" });
     expect(listDiagnoses).toHaveBeenCalledWith("pat-1", {}, expect.anything());              // this chart's patient only

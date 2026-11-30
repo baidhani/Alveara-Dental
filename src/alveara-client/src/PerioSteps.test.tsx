@@ -293,6 +293,7 @@ describe("discarding, resuming and the read-only role", () => {
     await start(user);
     await user.click(screen.getByRole("button", { name: "Discard this chart" }));
     const ask = screen.getByRole("alertdialog", { name: "Discard this chart?" });
+    expect(within(ask).getByRole("button", { name: "Keep charting" })).toHaveFocus();            // ALV-N027 F5 (row 102): the safe answer first
     await user.click(within(ask).getByRole("button", { name: "Keep charting" }));
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Discard this chart" }));

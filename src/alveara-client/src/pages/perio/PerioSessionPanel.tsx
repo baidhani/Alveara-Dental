@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ConcurrencyConflictBanner } from "../../components/ConcurrencyConflictBanner";
 import { LoadingState } from "../../components/StatePatterns";
+import { ConfirmDialog } from "../../components/surface/ConfirmDialog";
 import { useUnsavedChangesWarning } from "../../hooks/useUnsavedChangesWarning";
 import { ApiError, isConcurrencyConflict } from "../../services/authApi";
 import { isNetworkFailure } from "../../services/clinicalApi";
@@ -56,6 +57,8 @@ export function PerioSessionPanel({ patient, numbering, canWrite, onFinalized, l
   const [problems, setProblems] = useState<PerioProblem[]>([]);
   const [conflict, setConflict] = useState(false);
   const [confirmAbandon, setConfirmAbandon] = useState(false);
+  const [discarding, setDiscarding] = useState(false);
+  const [discardProblem, setDiscardProblem] = useState<{ text: string; conflict: boolean } | null>(null);
   const [comparing, setComparing] = useState(false);
   const bufferRef = useRef(buffer);
   const sessionRef = useRef<PerioSession | null | undefined>(undefined);
@@ -143,15 +146,20 @@ export function PerioSessionPanel({ patient, numbering, canWrite, onFinalized, l
     try { setSession(await startPerioSession(patient.id)); setStatus({ kind: "idle" }); } catch (err) { explain(err, "started"); }
   }
 
-  async function reload() {
-    if (!session) return;
+  /** Reloads the draft. "kept": it is still a draft (what was typed stays); "gone": someone else ended it; "failed": not reloaded (said on the page unless the discard dialog asked). */
+  async function reload(fromDialog = false): Promise<"kept" | "gone" | "failed"> {
+    if (!session) return "gone";
     try {
       const fresh = await getPerioSession(session.id);
       setSession(fresh.status === "Draft" ? fresh : null);
       setConflict(false);
       setStatus({ kind: "idle" });
       if (fresh.status !== "Draft") setStatus({ kind: "failed", text: `This chart was ${fresh.status.toLowerCase()} by someone else. What you entered could not be added to it.` });
-    } catch { setStatus({ kind: "failed", text: "Could not reload. Check your connection and try again." }); }
+      return fresh.status === "Draft" ? "kept" : "gone";
+    } catch {
+      if (!fromDialog) setStatus({ kind: "failed", text: "Could not reload. Check your connection and try again." });
+      return "failed";
+    }
   }
 
   async function finalize() {
@@ -168,16 +176,43 @@ export function PerioSessionPanel({ patient, numbering, canWrite, onFinalized, l
     } catch (err) { explain(err, "finalized"); }
   }
 
+  // ALV-N027 S3-11 (A4 F5, row 102): the discard step is the shared confirmation dialog ("Keep charting" focused first, Escape keeps charting). Discard makes the one
+  // existing call; while it runs the dialog cannot be closed or pressed again. A failure is said once inside the dialog and Discard can be pressed again; a conflict
+  // offers Reload there (kept: the dialog stays with the fresh draft; gone: it closes and the page says why; failed: said inside, retryable). On success the dialog
+  // closes, the page says the chart was discarded and focus goes to the step-by-step heading (the opener is gone).
   async function abandon() {
-    if (!session) return;
-    setConfirmAbandon(false);
+    if (!session || discarding) return;
+    setDiscarding(true);
+    setDiscardProblem(null);
     try {
       await abandonPerioSession(session);
-      setSession(null);
-      setBuffer(() => emptyBuffer());
-      setProblems([]);
-      setStatus({ kind: "saved", text: "The chart in progress was discarded." });
-    } catch (err) { explain(err, "discarded"); }
+    } catch (err) {
+      setDiscardProblem(isConcurrencyConflict(err)
+        ? { text: "Not discarded: someone else changed this chart. Reload to see it, then decide again.", conflict: true }
+        : { text: isNetworkFailure(err) ? "Not discarded: the connection dropped. The chart is still in progress; try again." : `Not discarded: ${err instanceof ApiError ? err.message : "something went wrong."} The chart is still in progress.`, conflict: false });
+      setDiscarding(false);
+      return;
+    }
+    setDiscarding(false);
+    setConfirmAbandon(false);
+    setSession(null);
+    setBuffer(() => emptyBuffer());
+    setProblems([]);
+    setStatus({ kind: "saved", text: "The chart in progress was discarded." });
+  }
+
+  function answerDiscard(confirmed: boolean) {
+    if (confirmed) { void abandon(); return; }
+    if (discarding) return;
+    setConfirmAbandon(false);
+    setDiscardProblem(null);
+  }
+
+  async function reloadFromDiscard() {
+    const outcome = await reload(true);
+    if (outcome === "kept") setDiscardProblem(null);
+    else if (outcome === "gone") { setConfirmAbandon(false); setDiscardProblem(null); }
+    else setDiscardProblem({ text: "Could not reload. Check your connection and try again.", conflict: true });
   }
 
   if (failed) return <p className="alv-clinical__meta" role="alert">Could not load the chart in progress. Do not assume none is open. Reload the page to try again.</p>;
@@ -190,7 +225,7 @@ export function PerioSessionPanel({ patient, numbering, canWrite, onFinalized, l
   if (session === null) {
     return (
       <section className="alv-perio__steps" aria-labelledby="alv-perio-steps-title">
-        <h3 id="alv-perio-steps-title">Step-by-step chart</h3>
+        <h3 id="alv-perio-steps-title" tabIndex={-1}>Step-by-step chart</h3>
         <p className="alv-perio__sessionstatus" role="status">{status.kind === "idle" ? "No chart is in progress." : status.kind === "failed" || status.kind === "saved" ? status.text : ""}</p>
         {canWrite
           ? <button type="button" className="btn btn-primary" onClick={() => void start()}>Start a step-by-step chart</button>
@@ -202,7 +237,7 @@ export function PerioSessionPanel({ patient, numbering, canWrite, onFinalized, l
   const absent = session.absentTeeth.map((k) => displayTooth(k, numbering)).join(", ");
   return (
     <section className="alv-perio__steps" aria-labelledby="alv-perio-steps-title">
-      <h3 id="alv-perio-steps-title">Step-by-step chart</h3>
+      <h3 id="alv-perio-steps-title" tabIndex={-1}>Step-by-step chart</h3>
       <p className="alv-clinical__meta">
         Started by {session.startedByName}. Type the depth and press Enter, then the recession (0 if none) and press Enter to go on. B toggles bleeding{measures.suppuration ? ", S pus" : ""}{measures.plaque ? ", P plaque" : ""}; X marks
         the tooth as not charted; Shift+Enter goes back. The order is the cheek side across the arch, then back along the tongue side, then the lower arch.
@@ -257,13 +292,12 @@ export function PerioSessionPanel({ patient, numbering, canWrite, onFinalized, l
             </div>
           )}
           {confirmAbandon && (
-            <div className="alv-perio__problems" role="alertdialog" aria-label="Discard this chart?">
-              <p>Discarding closes this chart in progress for good; nothing in it becomes a chart on record. Entries already saved stay in the record of what was done.</p>
-              <div className="alv-clinical__row-actions">
-                <button type="button" className="btn btn-primary" onClick={() => void abandon()}>Discard</button>
-                <button type="button" className="btn btn-outline-secondary" onClick={() => setConfirmAbandon(false)}>Keep charting</button>
-              </div>
-            </div>
+            <ConfirmDialog title="Discard this chart?" confirmLabel="Discard" cancelLabel="Keep charting" busy={discarding} onAnswer={answerDiscard} returnFocusTo="alv-perio-steps-title"
+              message="Discarding closes this chart in progress for good; nothing in it becomes a chart on record. Entries already saved stay in the record of what was done.">
+              {discardProblem && (discardProblem.conflict
+                ? <div className="alv-perio__fielderror" role="alert"><p>{discardProblem.text}</p><button type="button" className="btn btn-outline-secondary" onClick={() => void reloadFromDiscard()}>Reload</button></div>
+                : <p className="alv-perio__fielderror" role="alert">{discardProblem.text}</p>)}
+            </ConfirmDialog>
           )}
         </>
       ) : <p className="alv-clinical__meta">{entered} of {path.order.length} sites entered so far. Your role can read this but cannot change it.</p>}
