@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "../../components/Button";
 import { ErrorState, LoadingState } from "../../components/StatePatterns";
-import { briefName, dismissPair, getMergeLog, listDismissals, mergeErrorMessage, REASON_MAX, restoreDismissal, scanDuplicates } from "../../services/patientMergesApi";
+import { briefName, getMergeLog, listDismissals, mergeErrorMessage, restoreDismissal, scanDuplicates } from "../../services/patientMergesApi";
+import { DismissPairDialog } from "./DismissPairDialog";
 import type { Dismissal, DuplicatePair, DuplicateScan, MergeLogEntry, MergeResult, PatientBrief, UnmergePreview, UnmergeResult } from "../../services/patientMergesApi";
 import { MergeReview } from "./MergeReview";
 import { UnmergeReview } from "./UnmergeReview";
@@ -20,8 +21,9 @@ export function PatientMergePage() {
   const [scan, setScan] = useState<DuplicateScan | null>(null);
   const [log, setLog] = useState<MergeLogEntry[] | null>(null);
   const [dismissals, setDismissals] = useState<Dismissal[] | null>(null);
-  const [dismissing, setDismissing] = useState<string | null>(null);
-  const [dismissReason, setDismissReason] = useState("");
+  const [dismissing, setDismissing] = useState<DuplicatePair | null>(null);
+  /** the pair just dismissed: once the dialog is closed and the pair has left the list, focus goes to the list heading (one time, then cleared) */
+  const [focusAfterDismiss, setFocusAfterDismiss] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -35,6 +37,15 @@ export function PatientMergePage() {
   }, []);
   useEffect(() => { const controller = new AbortController(); load(controller.signal); return () => controller.abort(); }, [load]);
 
+  // ALV-N027 F5 row 16 focus correction: runs after React has committed the closed dialog and the removed row (the dialog's own focus restore has already run),
+  // so the heading wins deterministically; no timer. Falls back to the page heading if the list heading is not on screen.
+  useEffect(() => {
+    if (!focusAfterDismiss || dismissing || !scan) return;
+    if (scan.pairs.some((x) => `${x.first.id}-${x.second.id}` === focusAfterDismiss)) return;
+    (document.getElementById("alv-merge-pairs-title") ?? document.getElementById("alv-merge-page-title"))?.focus();
+    setFocusAfterDismiss(null);
+  }, [focusAfterDismiss, dismissing, scan]);
+
   const review = (p: DuplicatePair) => {
     const survivorId = p.suggestedSurvivorId;
     setDone(null);
@@ -44,12 +55,14 @@ export function PatientMergePage() {
   if (failed && scan === null) return <ErrorState title="Could not load the duplicate review" description="Check your connection and reload the page." />;
   const pairKey = (p: DuplicatePair) => `${p.first.id}-${p.second.id}`;
 
-  async function dismiss(p: DuplicatePair) {
-    const reason = dismissReason.trim();
-    if (reason === "" || reason.length > REASON_MAX) { setError(`Write why these are different people (up to ${REASON_MAX} characters).`); return; }
-    setBusy(true); setError(null); setNotice(null);
-    try { await dismissPair(p.first.id, p.second.id, reason); setDismissing(null); setDismissReason(""); setNotice(`${briefName(p.first)} and ${briefName(p.second)} are no longer suggested.`); load(); }
-    catch (err) { setError(mergeErrorMessage(err)); } finally { setBusy(false); }
+  // ALV-N027 S3-11 (A4 F5, row 16): the reason is asked in DismissPairDialog; the page only says the outcome
+  function dismissed(p: DuplicatePair) {
+    // the stored pair leaves the list at once (the reload then confirms the list); its opener goes with it, so focus moves to the list heading
+    setScan((s) => (s ? { ...s, pairs: s.pairs.filter((x) => pairKey(x) !== pairKey(p)) } : s));
+    setDismissing(null);
+    setFocusAfterDismiss(pairKey(p));
+    setNotice(`${briefName(p.first)} and ${briefName(p.second)} are no longer suggested.`);
+    load();
   }
 
   async function restore(d: Dismissal) {
@@ -62,7 +75,7 @@ export function PatientMergePage() {
 
   return (
     <section className="alv-clinical alv-fu" aria-labelledby="alv-merge-page-title">
-      <h1 id="alv-merge-page-title" className="alv-workspace__section-title">Duplicate patient records</h1>
+      <h1 id="alv-merge-page-title" tabIndex={-1} className="alv-workspace__section-title">Duplicate patient records</h1>
       <p className="alv-clinical__meta">Pairs of patients who may be the same person: they share a date of birth and a name, phone number or email. Review a pair to merge the two records. A merged record is never deleted.</p>
 
       <p className="alv-clinical__status" role="status" aria-live="polite">{notice ?? ""}</p>
@@ -91,7 +104,9 @@ export function PatientMergePage() {
         />
       ) : (
         <>
-          <h2>Possible duplicates{scan.truncated ? " (strongest 200 shown)" : ""}</h2>
+          <h2 id="alv-merge-pairs-title" tabIndex={-1}>Possible duplicates{scan.truncated ? " (strongest 200 shown)" : ""}</h2>
+          <p className="alv-clinical__meta">Compare a pair to decide whether to merge the records. Nothing is merged until you review and confirm.</p>
+          {dismissing && <DismissPairDialog pair={dismissing} returnFocusTo="alv-merge-pairs-title" onClose={() => setDismissing(null)} onDismissed={dismissed} />}
           {scan.pairs.length === 0 ? <p>No possible duplicates found among {scan.patientsConsidered} patients who share a birth date.</p> : (
             <table className="alv-fu-table">
               <caption className="alv-fu-sr">Possible duplicate patient records</caption>
@@ -104,19 +119,9 @@ export function PatientMergePage() {
                     <td>{p.reasons.join("; ")}</td>
                     <td>{p.score}%</td>
                     <td className="alv-fu-actions">
-                      <Button type="button" onClick={() => review(p)} aria-label={`Review ${briefName(p.first)} and ${briefName(p.second)}`}>Review</Button>
-                      {dismissing === pairKey(p) ? (
-                        <>
-                          {/* ALV-N025 (F-148): a visible, required reason with one line of instruction */}
-                          <label className="alv-merge__reason-label" htmlFor={`why-${pairKey(p)}`}>Reason (required)</label>
-                          <span id={`why-help-${pairKey(p)}`} className="alv-merge__reason-help">Say how you know {briefName(p.first)} and {briefName(p.second)} are different people, for example “different parents, checked ID”.</span>
-                          <input id={`why-${pairKey(p)}`} className="alv-form-field__input" value={dismissReason} maxLength={REASON_MAX} required aria-describedby={`why-help-${pairKey(p)}`} onChange={(e) => setDismissReason(e.target.value)} autoComplete="off" />
-                          <Button type="button" variant="primary" disabled={busy} onClick={() => dismiss(p)} aria-label={`Confirm: ${briefName(p.first)} and ${briefName(p.second)} are not duplicates`}>Confirm</Button>
-                          <Button type="button" onClick={() => { setDismissing(null); setDismissReason(""); setError(null); }}>Cancel</Button>
-                        </>
-                      ) : (
-                        <Button type="button" onClick={() => { setDismissing(pairKey(p)); setDismissReason(""); setError(null); setNotice(null); }} aria-label={`${briefName(p.first)} and ${briefName(p.second)} are not duplicates`}>Not a duplicate</Button>
-                      )}
+                      {/* ALV-N027 U-025 (owner wording 2026-11-30): a neutral "Compare records…" (nothing is merged until the review is confirmed) and "Mark as not duplicates" */}
+                      <Button type="button" onClick={() => review(p)} aria-label={`Compare records for ${briefName(p.first)} and ${briefName(p.second)}`}>Compare records…</Button>
+                      <Button type="button" disabled={busy} onClick={() => { setDismissing(p); setError(null); setNotice(null); }} aria-label={`Mark ${briefName(p.first)} and ${briefName(p.second)} as not duplicates`}>Mark as not duplicates</Button>
                     </td>
                   </tr>
                 ))}

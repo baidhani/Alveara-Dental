@@ -337,6 +337,74 @@ test("ACTIVE/INACTIVE: an inactivated patient is kept, hidden from default searc
   evidence.activeState = "inactivated, preserved through an edit, hidden then shown by the filter, reactivated";
 });
 
+// ALV-N027 S3-11 (A4 F5, row 13; owner 2026-11-30): inactivating a patient through the confirmation, proven in the browser. The refusal is deterministic: Gus is
+// Cal's guarantor (set above), and the server refuses to inactivate an active patient's guarantor (guarantor_in_use). The conflict is deterministic: a second
+// front-desk user saves a change to Mia after the dialog has the old version. Written to run on the pre-conversion screen too: the A4 expectations are soft.
+test("INACTIVATE DIALOG: a refusal stays inside and can be retried; a conflict offers Reload inside; success shows the patient inactive with focus on Reactivate", async ({ browser }) => {
+  const outcome: Record<string, unknown> = {};
+  const ask = desk.getByRole("alertdialog", { name: /^Inactivate .*\?$/ });
+
+  // 1. a refusal (guarantor in use)
+  await desk.goto(`/patients/${ids.gus}`);
+  await desk.getByRole("button", { name: "Inactivate patient" }).click();
+  await expect(ask).toBeVisible();
+  await ask.getByRole("button", { name: "Inactivate patient" }).click();
+  await expect(desk.getByText(/is the guarantor for 1 active patient/)).toBeVisible();                 // the server's refusal is shown
+  expect((await (await desk.request.get(`/api/patients/${ids.gus}`)).json()).isActive).toBe(true);      // and nothing changed
+  outcome.refusalInsideDialog = (await ask.count()) === 1 && (await ask.getByText(/is the guarantor for 1 active patient/).count()) === 1;
+  expect.soft(outcome.refusalInsideDialog, "the refusal is said inside the open dialog").toBe(true);
+  outcome.refusalShownOnce = await desk.getByText(/is the guarantor for 1 active patient/).count();
+  expect.soft(outcome.refusalShownOnce, "the refusal is said once").toBe(1);
+  if ((await ask.count()) === 1) {
+    await ask.getByRole("button", { name: "Inactivate patient" }).click();                              // retry: refused again, still open
+    await expect(ask.getByText(/is the guarantor for 1 active patient/)).toBeVisible();
+    await ask.getByRole("button", { name: "Keep active" }).click();
+  }
+  await expect(ask).toHaveCount(0);
+  expect((await (await desk.request.get(`/api/patients/${ids.gus}`)).json()).isActive).toBe(true);
+
+  // 2. a conflict, then Reload (the patient is still active: kept), then success
+  await desk.goto(`/patients/${ids.mia}`);
+  await desk.getByRole("button", { name: "Inactivate patient" }).click();
+  await expect(ask).toBeVisible();
+  const ctx2 = await browser.newContext();
+  const other = await ctx2.newPage();
+  await signIn(other, `desk2-${evidence.stamp}`, "front-desk-pass-1!");
+  await other.goto(`/patients/${ids.mia}`);
+  await other.getByLabel("City *").fill("Irving");
+  await other.getByRole("button", { name: "Save changes" }).click();
+  await expect(other.getByRole("status").filter({ hasText: "Patient details saved." })).toBeVisible();
+  await ctx2.close();
+  await ask.getByRole("button", { name: "Inactivate patient" }).click();
+  await expect(desk.getByText("Someone else changed this while you were editing")).toBeVisible();
+  expect((await (await desk.request.get(`/api/patients/${ids.mia}`)).json()).isActive).toBe(true);      // the stale call changed nothing
+  outcome.conflictInsideDialog = (await ask.count()) === 1 && (await ask.getByRole("button", { name: "Reload current version" }).count()) === 1;
+  expect.soft(outcome.conflictInsideDialog, "the conflict and its Reload are inside the open dialog").toBe(true);
+  if (outcome.conflictInsideDialog) {
+    await ask.getByRole("button", { name: "Reload current version" }).click();
+    await expect(ask.getByText("Someone else changed this while you were editing")).toHaveCount(0);   // kept: the dialog stays, with the fresh version
+    await expect(ask).toBeVisible();
+  } else {
+    if ((await ask.count()) === 1) await ask.getByRole("button", { name: "Keep active" }).click();
+    await desk.getByRole("button", { name: "Reload current version" }).click();
+    await desk.getByRole("button", { name: "Inactivate patient" }).click();
+  }
+  await expect(desk.getByLabel("City *")).toHaveValue("Irving");                                          // the refreshed version is on screen
+  await ask.getByRole("button", { name: "Inactivate patient" }).click();
+  await expect(ask).toHaveCount(0);
+  await expect(header(desk)).toContainText("Inactive");                                                  // the UI shows the patient inactive
+  await expect(desk.getByRole("button", { name: "Reactivate patient" })).toBeVisible();
+  outcome.focusOnReactivate = await desk.getByRole("button", { name: "Reactivate patient" }).evaluate((el) => el === document.activeElement);
+  expect.soft(outcome.focusOnReactivate, "focus reaches the Reactivate patient button").toBe(true);
+  expect((await (await desk.request.get(`/api/patients/${ids.mia}`)).json()).isActive).toBe(false);
+
+  // 3. reactivation stays immediate (no confirmation)
+  await desk.getByRole("button", { name: "Reactivate patient" }).click();
+  await expect(header(desk)).not.toContainText("Inactive");
+  await expect(desk.getByRole("alertdialog")).toHaveCount(0);
+  evidence.inactivateDialog = outcome;
+});
+
 test("PATIENT SWITCH: moving from Mia to Cal on a slow connection never shows Mia's identity or data under Cal", async () => {
   await desk.goto(`/patients/${ids.mia}/household`);
   await expect(header(desk)).toContainText("Mia Lee");

@@ -4521,3 +4521,45 @@
     - Browser-proven: link via dialog (closes, Linked., focus back, distinct names), Keep charting, Escape, Discard, and the refreshed UI after it.
     - Unit-only: dirty states, link failure inside and focused, busy states, discard failure and retry, the conflict Reload outcomes.
     - No product code was changed to satisfy a walkthrough. Not pushed.
+
+- [x] ALV-N027 S3-11 A4 F5 part 12: inactivate a patient and dismiss a duplicate pair as dialogs (rows 13, 16), plus U-025 wording and a row 16 focus correction
+  - Date: 2026-11-30
+  - Session: CC-20261123-q4vn
+  - What changed (A4 dialog conversion):
+    - Row 13: new PatientInactivateDialog (shared ConfirmDialog, "Keep active" first).
+      - A refusal is said once, inside, and can be retried.
+      - A conflict offers Reload inside: kept (the dialog stays with the fresh version), gone (closes, the page shows the current state), failed (said inside, Reload again).
+      - One busy state; no close and no second press while busy.
+      - The status button stays mounted, so focus returns to it as "Reactivate patient". Reactivation stays immediate.
+    - Row 16: new DismissPairDialog (ModalDialog).
+      - A typed reason brings up the discard step; Keep editing keeps it.
+      - The required reason and a server refusal are said once, inside, and focused.
+      - Busy, one call. The required reason, the server operation and the audit are unchanged.
+    - FakePatientServer gained hold() (test code only).
+  - What changed (U-025, separate wording correction, owner decision 2026-11-30):
+    - Pair actions are now "Compare records…" and "Mark as not duplicates", with accessible names naming the pair.
+    - New hint under the list heading; the dialog title is "Mark <pair> as not duplicates?".
+    - U-025 marked FIXED (ALV-N027) in UNASSIGNED_FINDINGS.md.
+  - What changed (row 16 focus correction, owner-approved after the failed after-run):
+    - After a successful dismissal the page records a one-time pending focus target.
+    - A post-render effect focuses the "Possible duplicates" heading (tabIndex -1), once the dialog is closed and the pair is absent, then clears the target. The page heading is the fallback.
+    - No timer and no "focus if lost" check. Cancel and Escape still return focus to the row action.
+  - Verification:
+    - Baselines at 18a84ce: workspace 14/14 (71 s), patient-merge 9/9 (48 s).
+    - New scenarios on the unchanged product: business outcomes held. The A4 soft checks failed as expected.
+      - Row 13: refusal inside, conflict inside, focus on Reactivate.
+      - Row 16: modal dialog, discard step, heading focus.
+      - The first workspace pre-run timed out on my own test data ("Dallas" was already Mia's city); fixed to "Irving" and rerun.
+    - After-walkthroughs:
+      - workspace 15/15 (71 s).
+      - patient-merge first after-run 4/10 (36 s): heading focus failed. A stricter retrying focus check then showed focus on the body, also 4/10 (38 s). Both runs are kept as evidence.
+      - After the focus correction, patient-merge 10/10 (50 s).
+    - Unit tests: PatientStatusDialog.test.tsx (7), PatientMergeScreens.test.tsx (U-025 plus 8 row 16 tests, 4 of them for the focus correction). Focused 40/40 (12 s); tsc clean (12 s).
+    - Full client unit run 2490/2492 (222 s): the 2 failures are the known U-054 MFA test, untouched; it also fails alone.
+    - Mocked Playwright 171 passed (26 s); vite build ok (12 s).
+  - Notes:
+    - Browser-proven:
+      - Row 13: refusal, conflict, success with focus on Reactivate, immediate reactivation.
+      - Row 16: modal dialog, discard step with the reason kept, cancel stores nothing, dismissal removes the pair with the notice, heading focus.
+    - Unit-only: conflict Reload kept/gone/failed, busy states, the required reason inside, focus with other pairs remaining, no focus theft on later re-renders.
+    - Not pushed.

@@ -148,7 +148,7 @@ test("THE LIST: the administrator sees the pair with its reasons and a suggested
 
 test("NOT A DUPLICATE: the administrator can dismiss a suggested pair with a reason and restore it, and the pair leaves and returns", async () => {
   await admin.goto("/admin/patient-merge");
-  const pair = new RegExp(`Ann Alder${stamp} and Anne Alder${stamp} are not duplicates`);
+  const pair = new RegExp(`^Mark Ann Alder${stamp} and Anne Alder${stamp} as not duplicates$`);   // ALV-N027 U-025 wording
   await admin.getByRole("button", { name: pair }).click();
   await admin.getByRole("button", { name: /^Confirm:/ }).click();
   await expect(admin.getByRole("alert")).toContainText("Write why these are different people");                       // a reason is required
@@ -163,13 +163,61 @@ test("NOT A DUPLICATE: the administrator can dismiss a suggested pair with a rea
   expect((await api(admin, "get", "/api/auth/audit-log?take=100")).body.filter((e: any) => e.eventType === "PatientDuplicateDismissed" && e.performedByUserAccountId === ids.adminUser)).toHaveLength(2);
   await admin.getByRole("button", { name: /^Suggest Ann Alder.* again$/ }).click();
   await expect(admin.getByText(/are suggested again/)).toBeVisible();
-  await expect(admin.getByRole("button", { name: new RegExp(`Review Ann Alder${stamp} and Anne Alder${stamp}`) })).toBeVisible();
+  await expect(admin.getByRole("button", { name: new RegExp(`Compare records for Ann Alder${stamp} and Anne Alder${stamp}`) })).toBeVisible();
   evidence.dismissal = { dismissedAndRestored: true };
+});
+
+// ALV-N027 S3-11 (A4 F5, row 16; owner 2026-11-30): dismissing a pair through its dialog, proven in the browser. A cancelled dismissal stores nothing; a confirmed one
+// removes the pair and shows the existing notice. Written to run on the pre-conversion screen too: the opener is found by its old or its U-025 name, and the A4
+// expectations (dialog, discard step, focus) are soft.
+test("DISMISS DIALOG: a typed reason makes closing ask and Keep editing keeps it; Cancel stores nothing; a confirmed dismissal removes the pair with the notice", async () => {
+  const outcome: Record<string, unknown> = {};
+  const who = `Ann Alder${stamp} and Anne Alder${stamp}`;
+  const dismissalsOf = async () => ((await api(admin, "get", "/api/patient-merges/dismissals")).body as any[]).length;
+  await admin.goto("/admin/patient-merge");
+  const before = await dismissalsOf();
+  const opener = admin.getByRole("button", { name: new RegExp(`^(Mark ${who} as not duplicates|${who} are not duplicates)$`) });
+  const dialog = admin.getByRole("dialog", { name: new RegExp(`^Mark ${who} as not duplicates\\?$`) });
+
+  // 1. type a reason, try to close, keep editing, then cancel for good
+  await opener.click();
+  outcome.isModalDialog = (await dialog.count()) === 1 && (await dialog.getAttribute("aria-modal")) === "true";
+  expect.soft(outcome.isModalDialog, "the dismissal opens as a modal dialog named after the pair").toBe(true);
+  await admin.getByLabel("Reason (required)").fill("Different parents, checked ID");
+  await admin.keyboard.press("Escape");
+  outcome.discardStepShown = (await admin.getByRole("button", { name: "Keep editing" }).count()) === 1;
+  expect.soft(outcome.discardStepShown, "a typed reason makes closing ask").toBe(true);
+  if (outcome.discardStepShown) await admin.getByRole("button", { name: "Keep editing" }).click();
+  await expect(admin.getByLabel("Reason (required)")).toHaveValue("Different parents, checked ID");      // the reason is kept
+  await admin.getByRole("button", { name: "Cancel" }).click();
+  if ((await admin.getByRole("button", { name: "Discard changes" }).count()) === 1) await admin.getByRole("button", { name: "Discard changes" }).click();
+  await expect(admin.getByLabel("Reason (required)")).toHaveCount(0);
+  expect(await dismissalsOf()).toBe(before);                                                             // nothing stored
+  await expect(opener).toBeVisible();                                                                    // the pair is still suggested
+
+  // 2. a confirmed dismissal
+  await opener.click();
+  await admin.getByLabel("Reason (required)").fill("Different parents, checked ID");
+  await admin.getByRole("button", { name: /^Confirm/ }).click();
+  await expect(admin.getByText(/are no longer suggested/)).toBeVisible();                                // the existing notice
+  await expect(opener).toHaveCount(0);                                                                   // the pair left the list
+  expect(await dismissalsOf()).toBe(before + 1);
+  outcome.dialogClosed = (await dialog.count()) === 0;
+  // focus moves one tick after the dialog closes, so the check retries (stricter than a single read: it must arrive and stay on the heading)
+  const pairsHeading = admin.getByRole("heading", { name: /^Possible duplicates/ });
+  outcome.focusOnHeading = await expect(pairsHeading).toBeFocused({ timeout: 3000 }).then(() => true, () => false);
+  outcome.focusedElement = await admin.evaluate(() => { const a = document.activeElement; return a ? `${a.tagName}#${a.id}|${(a.textContent ?? "").slice(0, 60)}` : "none"; });
+  expect.soft(outcome.focusOnHeading, `focus goes to the Possible duplicates heading (focused: ${outcome.focusedElement})`).toBe(true);
+
+  // restore the pair for the review and merge that follow
+  await admin.getByRole("button", { name: /^Suggest Ann Alder.* again$/ }).click();
+  await expect(admin.getByText(/are suggested again/)).toBeVisible();
+  evidence.dismissDialog = outcome;
 });
 
 test("THE REVIEW: two records side by side; the merge stays off until every differing field is answered, a reason is written and it is confirmed", async () => {
   await admin.goto("/admin/patient-merge");
-  await admin.getByRole("button", { name: new RegExp(`Review Ann Alder${stamp} and Anne Alder${stamp}`) }).click();
+  await admin.getByRole("button", { name: new RegExp(`Compare records for Ann Alder${stamp} and Anne Alder${stamp}`) }).click();
   await expect(admin.getByRole("heading", { name: `Merge Anne Alder${stamp} into Ann Alder${stamp}` })).toBeVisible();
   await expect(admin.getByText(/Filled in from the retired record.*Email/)).toBeVisible();
   await expect(mergeButton(admin)).toBeDisabled();

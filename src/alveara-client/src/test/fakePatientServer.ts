@@ -58,6 +58,14 @@ export class FakePatientServer {
     this.injected.set(methodAndPath, list);
   }
 
+  private patientGates = new Map<string, Promise<void>>();
+  /** ALV-N027 F5 (row 13): holds the NEXT request matching `METHOD path-prefix` until the returned function is called, so a test can act while it is in flight. */
+  hold(methodAndPath: string): () => void {
+    let release!: () => void;
+    this.patientGates.set(methodAndPath, new Promise<void>((resolve) => (release = resolve)));
+    return release;
+  }
+
   callsTo(method: string, pathPrefix: string) {
     return this.calls.filter((c) => c.method === method && new URL(c.url, "http://x").pathname.startsWith(pathPrefix));
   }
@@ -109,6 +117,10 @@ export class FakePatientServer {
     if (!path.startsWith("/api/patients")) return json(200, []);
 
     this.calls.push({ method, url, headers, body });
+    for (const [key, gate] of this.patientGates) {
+      const [m, prefix] = key.split(" ");
+      if (m === method && path.startsWith(prefix)) { this.patientGates.delete(key); await gate; break; }
+    }
     for (const [key, queue] of this.injected) {
       const [m, prefix] = key.split(" ");
       if (m === method && path.startsWith(prefix) && queue.length > 0) return queue.shift()!;

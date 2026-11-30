@@ -65,7 +65,7 @@ const posts = () => calls.filter((c) => c.method === "POST");
 
 async function openReview() {
   renderPage();
-  await userEvent.click(await screen.findByRole("button", { name: /Review Ann Lee and Anne Lee/ }));
+  await userEvent.click(await screen.findByRole("button", { name: /Compare records for Ann Lee and Anne Lee/ }));
   await screen.findByRole("heading", { name: /Merge Anne Lee into Ann Lee/ });
 }
 
@@ -185,7 +185,7 @@ describe("undoing a merge", () => {
 describe("pairs dismissed as not a duplicate", () => {
   it("asks why, sends the pair and the reason, says the pair is no longer suggested and lists it with who and why", async () => {
     renderPage();
-    await userEvent.click(await screen.findByRole("button", { name: "Ann Lee and Anne Lee are not duplicates" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Mark Ann Lee and Anne Lee as not duplicates" }));
     const why = screen.getByLabelText("Reason (required)");                                          // ALV-N025 (F-148): a visible label
     expect(why).toBeRequired();
     expect(why).toHaveAccessibleDescription(/Ann Lee and Anne Lee are different people/);        // the instruction names the pair
@@ -202,13 +202,13 @@ describe("pairs dismissed as not a duplicate", () => {
 
   it("will not dismiss without a reason, and cancelling changes nothing", async () => {
     renderPage();
-    await userEvent.click(await screen.findByRole("button", { name: "Ann Lee and Anne Lee are not duplicates" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Mark Ann Lee and Anne Lee as not duplicates" }));
     await userEvent.click(screen.getByRole("button", { name: /Confirm: Ann Lee and Anne Lee are not duplicates/ }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Write why these are different people");
     expect(posts()).toHaveLength(0);
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Ann Lee and Anne Lee are not duplicates" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Mark Ann Lee and Anne Lee as not duplicates" })).toBeInTheDocument();
     expect(posts()).toHaveLength(0);
   });
 
@@ -219,17 +219,17 @@ describe("pairs dismissed as not a duplicate", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Suggest Ann Lee and Anne Lee again" }));
     expect(await screen.findByRole("status")).toHaveTextContent("Ann Lee and Anne Lee are suggested again.");
     expect(posts().some((c) => c.url.endsWith("/api/patient-merges/dismissals/d9/restore"))).toBe(true);
-    expect(await screen.findByRole("button", { name: "Review Ann Lee and Anne Lee" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Compare records for Ann Lee and Anne Lee" })).toBeInTheDocument();
   });
 
   it("explains a refused dismissal and keeps the pair on the list", async () => {
     reply = (c) => (c.method === "POST" && c.url.endsWith("/api/patient-merges/dismissals") ? err(409, "already_merged") : null);
     renderPage();
-    await userEvent.click(await screen.findByRole("button", { name: "Ann Lee and Anne Lee are not duplicates" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Mark Ann Lee and Anne Lee as not duplicates" }));
     await userEvent.type(screen.getByLabelText("Reason (required)"), "Twins");
     await userEvent.click(screen.getByRole("button", { name: /Confirm: Ann Lee and Anne Lee are not duplicates/ }));
     expect(await screen.findByRole("alert")).toHaveTextContent("already been merged");
-    expect(screen.getByRole("button", { name: "Review Ann Lee and Anne Lee" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Compare records for Ann Lee and Anne Lee" })).toBeInTheDocument();
   });
 });
 
@@ -335,5 +335,149 @@ describe("the review and the merge", () => {
     await userEvent.click(screen.getByRole("button", { name: "Back to the list" }));
     expect(await screen.findByRole("heading", { name: "Possible duplicates" })).toBeInTheDocument();
     expect(posts()).toHaveLength(0);
+  });
+});
+
+// ALV-N027 S3-11 (A4 F5 part 12): U-025 wording (owner 2026-11-30) and row 16, marking a pair as not duplicates in a modal dialog.
+describe("U-025: the pair actions say what they do", () => {
+  it("offers a neutral Compare records… and Mark as not duplicates, named after the pair, with a hint that nothing merges until confirmed", async () => {
+    renderPage();
+    const compare = await screen.findByRole("button", { name: "Compare records for Ann Lee and Anne Lee" });
+    expect(compare).toHaveTextContent("Compare records…");
+    expect(screen.getByRole("button", { name: "Mark Ann Lee and Anne Lee as not duplicates" })).toHaveTextContent("Mark as not duplicates");
+    expect(screen.getByText("Compare a pair to decide whether to merge the records. Nothing is merged until you review and confirm.")).toBeInTheDocument();
+    expect(posts()).toHaveLength(0);
+  });
+});
+
+describe("row 16: marking a pair as not duplicates in a dialog", () => {
+  const dialog = () => screen.getByRole("dialog", { name: "Mark Ann Lee and Anne Lee as not duplicates?" });
+  async function openDismiss() {
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "Mark Ann Lee and Anne Lee as not duplicates" }));
+    return within(dialog());
+  }
+
+  it("is a modal dialog; a typed reason makes Escape and Cancel ask, Keep editing keeps it, and discarding sends nothing", async () => {
+    const d = await openDismiss();
+    expect(dialog()).toHaveAttribute("aria-modal", "true");
+    await userEvent.type(d.getByLabelText("Reason (required)"), "Different parents");
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(await screen.findByRole("button", { name: "Keep editing" }));
+    expect(d.getByLabelText("Reason (required)")).toHaveValue("Different parents");
+    await userEvent.click(d.getByRole("button", { name: "Cancel" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Discard changes" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(posts()).toHaveLength(0);
+    expect(screen.getByRole("button", { name: "Mark Ann Lee and Anne Lee as not duplicates" })).toBeInTheDocument();
+  });
+
+  it("the required reason and a server refusal are each said once, inside the dialog, and focused", async () => {
+    reply = (c) => (c.method === "POST" && c.url.endsWith("/api/patient-merges/dismissals") ? err(409, "already_merged") : null);
+    const d = await openDismiss();
+    await userEvent.click(d.getByRole("button", { name: /Confirm: Ann Lee and Anne Lee are not duplicates/ }));
+    expect(await d.findByRole("alert")).toHaveTextContent("Write why these are different people");
+    await waitFor(() => expect(d.getByLabelText("Reason (required)")).toHaveFocus());               // the field to fix
+    expect(screen.getAllByRole("alert")).toHaveLength(1);
+    expect(posts()).toHaveLength(0);
+    await userEvent.type(d.getByLabelText("Reason (required)"), "Twins");
+    await userEvent.click(d.getByRole("button", { name: /Confirm: Ann Lee and Anne Lee are not duplicates/ }));
+    await waitFor(() => expect(d.getByRole("alert")).toHaveTextContent("already been merged"));
+    await waitFor(() => expect(d.getByRole("alert")).toHaveFocus());
+    expect(screen.getAllByRole("alert")).toHaveLength(1);                                           // the page stays quiet
+    expect(dialog()).toBeInTheDocument();
+  });
+
+  it("busy: while the call runs the dialog cannot be closed or confirmed again; after success it closes, the notice shows and focus is on the Possible duplicates heading", async () => {
+    let open!: () => void;
+    const gate = new Promise<void>((resolve) => (open = resolve));
+    const inner = globalThis.fetch;
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+      if ((init?.method ?? "GET") === "POST" && String(url).endsWith("/api/patient-merges/dismissals")) await gate;
+      return inner(url, init);
+    }));
+    const d = await openDismiss();
+    await userEvent.type(d.getByLabelText("Reason (required)"), "Twins");
+    await userEvent.click(d.getByRole("button", { name: /Confirm: Ann Lee and Anne Lee are not duplicates/ }));
+    await waitFor(() => expect(d.getByRole("button", { name: /Confirm:/ })).toHaveAttribute("aria-busy", "true"));
+    expect(d.getByRole("button", { name: "Cancel" })).toBeDisabled();
+    await userEvent.keyboard("{Escape}");
+    expect(dialog()).toBeInTheDocument();
+    open();
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(posts().filter((c) => c.url.endsWith("/api/patient-merges/dismissals"))).toHaveLength(1);
+    expect(await screen.findByText("Ann Lee and Anne Lee are no longer suggested.")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("heading", { name: /^Possible duplicates/ })).toHaveFocus());
+  });
+
+  // ALV-N027 F5 row 16 focus correction (owner 2026-11-30): the heading is focused after the row is gone, only after a successful dismissal
+  const markOther = "Mark Cal Moe and Cora Moe as not duplicates";
+  const confirmAs = (d: ReturnType<typeof within>) => d.getByRole("button", { name: /Confirm: Ann Lee and Anne Lee are not duplicates/ });
+
+  it("focus correction: a successful dismissal removes the row and focuses the Possible duplicates heading, also when other pairs remain", async () => {
+    const other = { ...pair, first: brief({ id: "c", firstName: "Cal", lastName: "Moe" }), second: brief({ id: "d", firstName: "Cora", lastName: "Moe" }), suggestedSurvivorId: "c" };
+    pairs = [pair, other];
+    reply = (c) => {
+      if (c.method !== "POST" || !c.url.endsWith("/api/patient-merges/dismissals")) return null;
+      dismissals = [{ id: "d1", first: ann, second: anne, reason: "Twins", dismissedByUserId: "u1", dismissedByName: "admin-hana", dismissedAtUtc: "2026-10-25T12:00:00Z", replayed: false }];
+      pairs = [other];
+      return json(dismissals[0]);
+    };
+    const d = await openDismiss();
+    await userEvent.type(d.getByLabelText("Reason (required)"), "Twins");
+    await userEvent.click(confirmAs(d));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.queryByRole("button", { name: "Mark Ann Lee and Anne Lee as not duplicates" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: markOther })).toBeInTheDocument();                  // the other pair remains
+    await waitFor(() => expect(screen.getByRole("heading", { name: /^Possible duplicates/ })).toHaveFocus());
+    expect(screen.getByRole("heading", { name: /^Possible duplicates/ })).toHaveAttribute("tabindex", "-1"); // focusable, not in the Tab order
+  });
+
+  it("focus correction: Cancel and Escape return focus to the row action, not the heading", async () => {
+    const opener = () => screen.getByRole("button", { name: "Mark Ann Lee and Anne Lee as not duplicates" });
+    await openDismiss();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(opener()).toHaveFocus());
+    await userEvent.click(opener());
+    await userEvent.click(within(dialog()).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(opener()).toHaveFocus());
+    expect(posts()).toHaveLength(0);
+  });
+
+  it("focus correction: a failed dismissal keeps the dialog open with focus inside it, and the heading is not focused", async () => {
+    reply = (c) => (c.method === "POST" && c.url.endsWith("/api/patient-merges/dismissals") ? err(503, "unavailable") : null);
+    const d = await openDismiss();
+    await userEvent.type(d.getByLabelText("Reason (required)"), "Twins");
+    await userEvent.click(confirmAs(d));
+    await d.findByRole("alert");
+    await waitFor(() => expect(dialog().contains(document.activeElement)).toBe(true));
+    expect(screen.getByRole("heading", { name: /^Possible duplicates/ })).not.toHaveFocus();
+  });
+
+  it("focus correction: after the heading has had focus once, later re-renders do not take focus back", async () => {
+    const d = await openDismiss();
+    await userEvent.type(d.getByLabelText("Reason (required)"), "Twins");
+    await userEvent.click(confirmAs(d));
+    const heading = () => screen.getByRole("heading", { name: /^Possible duplicates/ });
+    await waitFor(() => expect(heading()).toHaveFocus());
+    const again = await screen.findByRole("button", { name: "Suggest Ann Lee and Anne Lee again" });
+    again.focus();
+    await userEvent.click(again);                                                                   // notice, reload and a re-render
+    expect(await screen.findByText("Ann Lee and Anne Lee are suggested again.")).toBeInTheDocument();
+    await screen.findByRole("button", { name: "Mark Ann Lee and Anne Lee as not duplicates" });
+    expect(heading()).not.toHaveFocus();
+  });
+
+  it("each opening starts clean: no message or reason from an earlier attempt", async () => {
+    const d = await openDismiss();
+    await userEvent.click(d.getByRole("button", { name: /Confirm:/ }));
+    await d.findByRole("alert");
+    await userEvent.click(d.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await userEvent.click(screen.getByRole("button", { name: "Mark Ann Lee and Anne Lee as not duplicates" }));
+    expect(within(dialog()).queryByRole("alert")).not.toBeInTheDocument();
+    expect(within(dialog()).getByLabelText("Reason (required)")).toHaveValue("");
   });
 });
