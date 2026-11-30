@@ -1,5 +1,8 @@
 import { useState } from "react";
 import { SidePanel } from "../../components/surface/SidePanel";
+import { ModalDialog } from "../../components/surface/ModalDialog";
+import { FocusFirstError } from "../../components/surface/FocusFirstError";
+import { focusHeadingIfLost, useSafetyDialog } from "./safetyDialog";
 import { requestCloseActive } from "../../components/surface/useSurface";
 import { JustSavedLabel } from "../../components/surface/JustSavedLabel";
 import { justSavedRowId } from "../../components/surface/useJustSaved";
@@ -37,7 +40,10 @@ interface Props {
  * ALV-N027 S3-11 (Amendment A4 R03, F2f, row 103): Change opens the alert form (unchanged) in a side panel; resolve and reopen stay inline for now (row 104 is F5).
  */
 export function SafetyEntryRow({ entry, patientId, canWrite, canAcknowledge, busy, run, justSaved = false, onSaved }: Props) {
-  const [mode, setMode] = useState<Mode>("view");
+  const [mode, setModeState] = useState<Mode>("view");
+  // ALV-N027 S3-11 (Amendment A4 R03, F5, row 104): resolve and reopen are modal dialogs; the safety panel is told when one is open (safetyDialog.ts)
+  const dialog = useSafetyDialog();
+  const setMode = (next: Mode) => { setModeState(next); if (next === "resolve" || next === "reopen") dialog.opened(); else dialog.closed(); };
   const isAlert = entry.origin === "Alert";
   const resolved = entry.status === "Resolved";
   const level = (entry.severity ?? "none").toLowerCase();
@@ -91,6 +97,9 @@ export function SafetyEntryRow({ entry, patientId, canWrite, canAcknowledge, bus
             />
           )}
         </SidePanel>
+        <ModalDialog open={(mode === "resolve" || mode === "reopen") && isAlert && !!entry.rowVersion} title={mode === "reopen" ? `Reopen alert: ${entry.title}` : `Resolve alert: ${entry.title}`}
+          busy={busy} onClose={() => setMode("view")} returnFocusTo="alv-safety-active">
+        <FocusFirstError>
         {mode === "resolve" && isAlert && entry.rowVersion && (
           <ReasonForm
             label={`Why is "${entry.title}" resolved?`}
@@ -99,10 +108,10 @@ export function SafetyEntryRow({ entry, patientId, canWrite, canAcknowledge, bus
             submitLabel="Resolve alert"
             ariaLabel={`Resolve alert: ${entry.title}`}
             busy={busy}
-            onCancel={() => setMode("view")}
+            onCancel={() => requestCloseActive(() => setMode("view"))}
             onSubmit={async (reason) => {
               const refused = await run(() => resolveAlert(entry.id, reason, entry.rowVersion!), `${entry.title} resolved.`);
-              if (!refused) setMode("view");
+              if (!refused) { setMode("view"); focusHeadingIfLost("alv-safety-active"); }
               return refused;
             }}
           />
@@ -114,16 +123,19 @@ export function SafetyEntryRow({ entry, patientId, canWrite, canAcknowledge, bus
             submitLabel="Reopen alert"
             ariaLabel={`Reopen alert: ${entry.title}`}
             busy={busy}
-            onCancel={() => setMode("view")}
+            onCancel={() => requestCloseActive(() => setMode("view"))}
             onSubmit={async (reason) => {
               const refused = await run(() => reopenAlert(entry.id, reason, entry.rowVersion!), `${entry.title} reopened.`);
-              if (!refused) setMode("view");
+              if (!refused) { setMode("view"); focusHeadingIfLost("alv-safety-active"); }
               return refused;
             }}
           />
         )}
+        {(mode === "resolve" || mode === "reopen") && busy && <p className="alv-clinical__meta">Saving…</p>}
+        </FocusFirstError>
+        </ModalDialog>
       </div>
-      {canWrite && isAlert && mode === "view" && (
+      {canWrite && isAlert && mode !== "edit" && (
         <div className="alv-clinical__row-actions">
           {!resolved && <Button type="button" onClick={() => setMode("edit")} disabled={busy} aria-label={`Change alert: ${entry.title}`}>Change</Button>}
           {!resolved && <Button type="button" onClick={() => setMode("resolve")} disabled={busy} aria-label={`Resolve alert: ${entry.title}`}>Resolve</Button>}

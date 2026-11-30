@@ -1,5 +1,9 @@
 import { useState } from "react";
 import { Button } from "../../components/Button";
+import { requestCloseActive } from "../../components/surface/useSurface";
+import { ModalDialog } from "../../components/surface/ModalDialog";
+import { FocusFirstError } from "../../components/surface/FocusFirstError";
+import { focusHeadingIfLost, useSafetyDialog } from "./safetyDialog";
 import { JustSavedLabel } from "../../components/surface/JustSavedLabel";
 import { justSavedRowId } from "../../components/surface/useJustSaved";
 import { attachClearanceDocument, cancelClearance, receiveClearance, resolveClearance } from "../../services/safetyApi";
@@ -31,7 +35,10 @@ interface Props {
  * the reference is just text).
  */
 export function ClearanceCard({ patientId, clearance: c, canWrite, busy, run, justSaved = false }: Props & { justSaved?: boolean }) {
-  const [mode, setMode] = useState<Mode>("view");
+  const [mode, setModeState] = useState<Mode>("view");
+  // ALV-N027 S3-11 (Amendment A4 R03, F5, row 106): receive, attach, resolve and cancel are modal dialogs; the safety panel is told when one is open
+  const dialog = useSafetyDialog();
+  const setMode = (next: Mode) => { setModeState(next); if (next === "view") dialog.closed(); else dialog.opened(); };
   const label = `${c.kind} clearance: ${c.reason}`;
   const open = c.status === "Requested" || c.status === "Received";
 
@@ -52,6 +59,8 @@ export function ClearanceCard({ patientId, clearance: c, canWrite, busy, run, ju
         {c.documentPending && <p className="alv-clinical__note" role="note">Supporting document not yet attached.{canWrite ? " Attach the reference when it arrives." : ""}</p>}
         <SafetyHistory kind="clearance" id={c.id} name={label} version={c.rowVersion} />
 
+        <ModalDialog open={mode !== "view"} title={mode === "view" ? label : ({ receive: `Mark as received: ${label}`, document: `${c.documentReference ? "Replace" : "Attach"} document: ${label}`, resolve: `Resolve: ${label}`, cancel: `Cancel: ${label}` })[mode]} busy={busy} onClose={() => setMode("view")} returnFocusTo="alv-safety-clearances">
+        <FocusFirstError>
         {mode === "receive" && (
           <ReasonForm
             label="Note (optional)"
@@ -60,10 +69,10 @@ export function ClearanceCard({ patientId, clearance: c, canWrite, busy, run, ju
             submitLabel="Mark as received"
             ariaLabel={`Receive ${label}`}
             busy={busy}
-            onCancel={() => setMode("view")}
+            onCancel={() => requestCloseActive(() => setMode("view"))}
             onSubmit={async (note, extra) => {
               const refused = await run(() => receiveClearance(c.id, note, extra.documentId || null, c.rowVersion), "Clearance marked as received.");
-              if (!refused) setMode("view");
+              if (!refused) { setMode("view"); focusHeadingIfLost("alv-safety-clearances"); }
               return refused;
             }}
           >
@@ -77,10 +86,10 @@ export function ClearanceCard({ patientId, clearance: c, canWrite, busy, run, ju
             submitLabel="Attach document"
             ariaLabel={`Attach document to ${label}`}
             busy={busy}
-            onCancel={() => setMode("view")}
+            onCancel={() => requestCloseActive(() => setMode("view"))}
             onSubmit={async (_note, extra) => {
               const refused = await run(() => attachClearanceDocument(c.id, extra.documentId ?? "", c.rowVersion), "Document attached.");
-              if (!refused) setMode("view");
+              if (!refused) { setMode("view"); focusHeadingIfLost("alv-safety-clearances"); }
               return refused;
             }}
           >
@@ -95,10 +104,10 @@ export function ClearanceCard({ patientId, clearance: c, canWrite, busy, run, ju
             submitLabel="Resolve clearance"
             ariaLabel={`Resolve ${label}`}
             busy={busy}
-            onCancel={() => setMode("view")}
+            onCancel={() => requestCloseActive(() => setMode("view"))}
             onSubmit={async (reason) => {
               const refused = await run(() => resolveClearance(c.id, reason, c.rowVersion), "Clearance resolved.");
-              if (!refused) setMode("view");
+              if (!refused) { setMode("view"); focusHeadingIfLost("alv-safety-clearances"); }
               return refused;
             }}
           />
@@ -110,16 +119,19 @@ export function ClearanceCard({ patientId, clearance: c, canWrite, busy, run, ju
             submitLabel="Cancel clearance"
             ariaLabel={`Cancel ${label}`}
             busy={busy}
-            onCancel={() => setMode("view")}
+            onCancel={() => requestCloseActive(() => setMode("view"))}
             onSubmit={async (reason) => {
               const refused = await run(() => cancelClearance(c.id, reason, c.rowVersion), "Clearance cancelled.");
-              if (!refused) setMode("view");
+              if (!refused) { setMode("view"); focusHeadingIfLost("alv-safety-clearances"); }
               return refused;
             }}
           />
         )}
+        {mode !== "view" && busy && <p className="alv-clinical__meta">Saving…</p>}
+        </FocusFirstError>
+        </ModalDialog>
       </div>
-      {canWrite && mode === "view" && c.status !== "Cancelled" && (
+      {canWrite && c.status !== "Cancelled" && (
         <div className="alv-clinical__row-actions">
           {c.status === "Requested" && <Button type="button" onClick={() => setMode("receive")} disabled={busy} aria-label={`Mark as received: ${label}`}>Mark as received</Button>}
           {c.status === "Received" && <Button type="button" onClick={() => setMode("resolve")} disabled={busy} aria-label={`Resolve: ${label}`}>Resolve</Button>}

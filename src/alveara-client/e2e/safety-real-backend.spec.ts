@@ -265,14 +265,17 @@ test("ALERT LIFECYCLE: a clinician states an alert with its source; acknowledgin
   // resolving needs a reason, on screen and in the API
   await gotoSafety(dentist);
   await entry(dentist, "Anticoagulant therapy").getByRole("button", { name: "Resolve alert: Anticoagulant therapy" }).click();
+  const resolveAlertDialog = dentist.getByRole("dialog", { name: "Resolve alert: Anticoagulant therapy" });   // ALV-N027 S3-11 (A4 F5, row 104): a modal dialog
+  await expect(resolveAlertDialog).toHaveAttribute("aria-modal", "true");
   await dentist.getByRole("button", { name: "Resolve alert", exact: true }).click();
-  await expect(dentist.getByText("Say why.")).toBeVisible();
+  await expect(resolveAlertDialog.getByText("Say why.")).toBeVisible();                                   // the refusal is inside the dialog
   const cur = activeEntries(await safetyOf(dentist))[0];
   const noReason = await api(dentist, "post", `/api/safety/alerts/${ids.alertId}/resolve`, { rowVersion: cur.rowVersion });
   expect([noReason.status, noReason.body.error]).toEqual([400, "reason_required"]);
   await dentist.getByLabel(/Why is "Anticoagulant therapy" resolved\?/).fill("Therapy stopped by the cardiologist");
   await dentist.getByRole("button", { name: "Resolve alert", exact: true }).click();
   await expect(dentist.getByText("Resolved alerts (1)")).toBeVisible();
+  await expect(resolveAlertDialog).toHaveCount(0);
   await dentist.getByText("Resolved alerts (1)").click();
   await expect(dentist.getByText(new RegExp(`Resolved .* by ${NAMES.Dentist}: Therapy stopped by the cardiologist`))).toBeVisible();
   await shot(dentist, "06-resolved-with-reason.png");
@@ -281,9 +284,11 @@ test("ALERT LIFECYCLE: a clinician states an alert with its source; acknowledgin
 
   // reopen (a reason again), then the history keeps every step with names
   await dentist.getByRole("button", { name: "Reopen alert: Anticoagulant therapy" }).click();
-  await dentist.getByLabel(/Why is "Anticoagulant therapy" being reopened\?/).fill("Restarted in March");
-  await dentist.getByRole("button", { name: "Reopen alert", exact: true }).click();
+  const reopenDialog = dentist.getByRole("dialog", { name: "Reopen alert: Anticoagulant therapy" });          // row 104: a modal dialog
+  await reopenDialog.getByLabel(/Why is "Anticoagulant therapy" being reopened\?/).fill("Restarted in March");
+  await reopenDialog.getByRole("button", { name: "Reopen alert", exact: true }).click();
   await expect(statusLine(dentist)).toHaveText("Anticoagulant therapy reopened.");
+  await expect(reopenDialog).toHaveCount(0);
   await expect(dentist.getByText("Resolved alerts (1)")).toHaveCount(0);
   const history = (await api(dentist, "get", `/api/safety/alerts/${ids.alertId}/history`)).body;
   expect(history.versions.map((v: any) => [v.changeType, v.reason, v.actorName])).toEqual([
@@ -326,9 +331,11 @@ test("CLEARANCES: requested -> received (without its document, said in words) ->
   await expect(strip(dentist).getByText(/1 clearance open/)).toBeVisible();
 
   await dentist.getByRole("button", { name: `Mark as received: ${label}` }).click();
-  await dentist.getByLabel("Note (optional)").fill("Phoned through by the cardiologist's office");
-  await dentist.getByRole("button", { name: "Mark as received", exact: true }).click();
-  await expect(dentist.getByText("Received - not yet resolved")).toBeVisible();                                      // received is NOT resolved
+  const receiveDialog = dentist.getByRole("dialog", { name: `Mark as received: ${label}` });                 // ALV-N027 S3-11 (A4 F5, row 106): a modal dialog
+  await receiveDialog.getByLabel("Note (optional)").fill("Phoned through by the cardiologist's office");
+  await receiveDialog.getByRole("button", { name: "Mark as received", exact: true }).click();
+  await expect(dentist.getByText("Received - not yet resolved")).toBeVisible();
+  await expect(receiveDialog).toHaveCount(0);                                      // received is NOT resolved
   await expect(dentist.getByText(/Supporting document not yet attached\./)).toBeVisible();                          // the document is not available yet
   await expect(strip(dentist).getByText(/1 clearance open/)).toBeVisible();
   await shot(dentist, "07-clearance-received-no-document.png");
@@ -343,20 +350,24 @@ test("CLEARANCES: requested -> received (without its document, said in words) ->
   const foreign = await api(dentist, "post", `/api/safety/clearances/${ids.clearanceId}/document`, { documentId: benLetter, rowVersion: ctx.clearances[0].rowVersion });
   expect([foreign.status, Object.keys(foreign.body.fieldErrors ?? {})]).toEqual([400, ["documentId"]]);              // another patient's document is refused
   await dentist.getByRole("button", { name: `Attach document: ${label}` }).click();
-  const picker = dentist.getByLabel("Supporting document", { exact: true });
+  const attachDialog = dentist.getByRole("dialog", { name: `Attach document: ${label}` });                  // row 106: a modal dialog
+  const picker = attachDialog.getByLabel("Supporting document", { exact: true });
   await expect(picker.locator("option", { hasText: "ann-letter.png" })).toHaveCount(1);
   await expect(picker.locator("option", { hasText: "ben-letter.png" })).toHaveCount(0);
   await picker.selectOption(annLetter);
-  await dentist.getByRole("button", { name: "Attach document", exact: true }).click();
+  await attachDialog.getByRole("button", { name: "Attach document", exact: true }).click();
   await expect(dentist.getByText("Supporting document: ann-letter.png (2026-10-01)")).toBeVisible();
+  await expect(attachDialog).toHaveCount(0);
   await expect(dentist.getByText(/Supporting document not yet attached/)).toHaveCount(0);
 
   await dentist.getByRole("button", { name: `Resolve: ${label}` }).click();
-  await dentist.getByRole("button", { name: "Resolve clearance" }).click();
-  await expect(dentist.getByText("Say why.")).toBeVisible();
-  await dentist.getByLabel("Why is this clearance resolved?").fill("Cleared for extraction with epinephrine limits");
-  await dentist.getByRole("button", { name: "Resolve clearance" }).click();
+  const resolveClearanceDialog = dentist.getByRole("dialog", { name: `Resolve: ${label}` });                 // row 106: a modal dialog
+  await resolveClearanceDialog.getByRole("button", { name: "Resolve clearance" }).click();
+  await expect(resolveClearanceDialog.getByText("Say why.")).toBeVisible();                                 // the refusal is inside the dialog
+  await resolveClearanceDialog.getByLabel("Why is this clearance resolved?").fill("Cleared for extraction with epinephrine limits");
+  await resolveClearanceDialog.getByRole("button", { name: "Resolve clearance" }).click();
   await expect(dentist.getByText(new RegExp(`Resolved .* by ${NAMES.Dentist}: Cleared for extraction with epinephrine limits`))).toBeVisible();
+  await expect(resolveClearanceDialog).toHaveCount(0);
   await shot(dentist, "08-clearance-resolved.png");
 
   ctx = await safetyOf(dentist);

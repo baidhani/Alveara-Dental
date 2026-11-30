@@ -168,6 +168,9 @@ describe("the safety details", () => {
     await user.type(screen.getByLabelText(/Why is "Prosthetic heart valve" resolved\?/), "Entered on the wrong chart");
     await user.click(screen.getByRole("button", { name: "Resolve alert" }));
     expect(await screen.findByText("Resolved alerts (1)")).toBeInTheDocument();
+    // ALV-N027 F5 (row 104; owner 2026-11-29): the dialog closed; the alert moved to the resolved list, so focus is on the alerts heading
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Active alerts and safety information" })).toHaveFocus());
     expect(screen.getByText("No alerts, active allergies or current medications are recorded. This is not a statement that there are none.", { exact: false })).toBeInTheDocument();
     await user.click(screen.getByText("Resolved alerts (1)"));
     expect(screen.getByText(/Resolved .* by Dr\. Okafor: Entered on the wrong chart/)).toBeInTheDocument();
@@ -335,6 +338,54 @@ describe("clearances", () => {
     await user.click(screen.getByRole("button", { name: "Resolve clearance" }));
     expect(await screen.findByText("Someone else changed this while you were editing")).toBeInTheDocument();
     expect(screen.getByLabelText("Why is this clearance resolved?")).toHaveValue("Cleared");
+    // ALV-N027 F5 (row 106; owner 2026-11-29): the conflict stays actionable inside the same dialog - its message, the banner and Reload - and the page shows no copy
+    const dialog = within(screen.getByRole("dialog", { name: /^Resolve: / }));
+    expect(dialog.getByText("Not saved: someone else changed this.")).toBeInTheDocument();
+    expect(dialog.getByText("Someone else changed this while you were editing")).toBeInTheDocument();
+    expect(screen.getAllByText("Someone else changed this while you were editing")).toHaveLength(1);
+    expect(status()).not.toHaveTextContent("Not saved");
+    expect(dialog.getByLabelText("Why is this clearance resolved?")).toHaveFocus();
+    await user.click(dialog.getByRole("button", { name: /Reload/ }));
+    expect(screen.getByRole("dialog", { name: /^Resolve: / })).toBeInTheDocument();                     // Reload refreshes in place; the dialog and its reason stay
+    expect(screen.getByLabelText("Why is this clearance resolved?")).toHaveValue("Cleared");
+  });
+
+  it("counts a chosen supporting document as a change: Escape then asks before discarding (ALV-N027 F5, row 106)", async () => {
+    const user = userEvent.setup();
+    server.safety.addClearance(A, { kind: "Medical", reason: "Cardiac clearance" });
+    await openSafety();
+    const label = "Medical clearance: Cardiac clearance";
+    await user.click(screen.getByRole("button", { name: `Mark as received: ${label}` }));
+    expect(screen.getByRole("dialog", { name: `Mark as received: ${label}` })).toHaveAttribute("aria-modal", "true");
+    await user.keyboard("{Escape}");                                                                        // clean: closes at once, focus back on the button
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: `Mark as received: ${label}` })).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: `Mark as received: ${label}` }));
+    await user.selectOptions(await screen.findByLabelText("Supporting document (optional)"), "doc-letter");
+    await user.keyboard("{Escape}");
+    expect(await screen.findByText("Discard unsaved changes?")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Keep editing" }));
+    expect(screen.getByLabelText("Supporting document (optional)")).toHaveValue("doc-letter");           // the selection is kept
+  });
+
+  it("shows Saving… while a clearance step is sent, cannot be closed meanwhile and keeps the reason (ALV-N027 F5, row 106)", async () => {
+    const user = userEvent.setup();
+    const c = server.safety.addClearance(A, { kind: "Dental", reason: "Implant site" });
+    await openSafety();
+    const label = "Dental clearance: Implant site";
+    await user.click(screen.getByRole("button", { name: `Cancel: ${label}` }));
+    await user.type(screen.getByLabelText("Why is this clearance no longer needed?"), "Not needed");
+    const release = server.hold(`POST /api/safety/clearances/${c.id}/cancel`);
+    await user.click(screen.getByRole("button", { name: "Cancel clearance" }));
+    const dialog = within(screen.getByRole("dialog", { name: `Cancel: ${label}` }));
+    expect(await dialog.findByText("Saving…")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("dialog", { name: `Cancel: ${label}` })).toBeInTheDocument();                // closing is blocked while saving
+    expect(dialog.getByRole("button", { name: "Cancel clearance" })).toBeDisabled();                     // no second submission
+    expect(dialog.getByLabelText("Why is this clearance no longer needed?")).toHaveValue("Not needed");
+    release();
+    expect(await screen.findByText(/Cancelled .* by Dr\. Okafor: Not needed/)).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });
 
