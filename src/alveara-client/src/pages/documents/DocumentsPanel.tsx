@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "../../components/Button";
 import { ConcurrencyConflictBanner } from "../../components/ConcurrencyConflictBanner";
 import { SidePanel } from "../../components/surface/SidePanel";
+import { ModalDialog } from "../../components/surface/ModalDialog";
 import { useJustSaved } from "../../components/surface/useJustSaved";
 import { requestCloseActive } from "../../components/surface/useSurface";
 import { EmptyState, ErrorState, LoadingState } from "../../components/StatePatterns";
@@ -46,6 +47,10 @@ export function DocumentsPanel({ patient, canImport, canManage }: { patient: Pat
   const [error, setError] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);   // ALV-N027 S3-11 (A4 F2h, row 123): the import form is in a side panel
   const [saving, setSaving] = useState(false);
+  // ALV-N027 S3-11 (A4 F5, row 126; owner 2026-11-29): after an inactivation, once the list has reloaded, focus goes to the row's "More" trigger when the row is still
+  // listed (inactive documents shown), else to the Documents heading
+  const [inactivatingBusy, setInactivatingBusy] = useState(false);
+  const [focusAfter, setFocusAfter] = useState<string | null>(null);
   const justSaved = useJustSaved();
 
   useEffect(() => {
@@ -69,6 +74,13 @@ export function DocumentsPanel({ patient, canImport, canManage }: { patient: Pat
   }, [patient.id, filter, version]);
 
   const reload = useCallback(() => setVersion((v) => v + 1), []);
+  useEffect(() => {
+    if (focusAfter === null || library === null) return;
+    const id = focusAfter;
+    setFocusAfter(null);
+    const timer = window.setTimeout(() => (document.getElementById(`alv-doc-more-${id}`) ?? document.getElementById("alv-documents-title"))?.focus(), 0);
+    return () => window.clearTimeout(timer);
+  }, [library]);   // eslint-disable-line react-hooks/exhaustive-deps -- runs when the reloaded list arrives
   const find = (id: string | null) => (id ? library?.entries.find((e) => e.id === id && e.document) ?? null : null);
   const editingEntry = find(editing);
   const inactivatingEntry = find(inactivating);
@@ -157,15 +169,19 @@ export function DocumentsPanel({ patient, canImport, canManage }: { patient: Pat
               />
             )}
           </SidePanel>
+          <ModalDialog open={!!inactivatingEntry?.document} title={inactivatingEntry?.document ? `Making ${inactivatingEntry.document.originalFileName} inactive` : "Make a document inactive"}
+            busy={inactivatingBusy} onClose={() => setInactivating(null)} returnFocusTo="alv-documents-title">
           {inactivatingEntry?.document && (
             <DocumentInactivateForm
               key={inactivatingEntry.document.id + inactivatingEntry.document.rowVersion}
               document={inactivatingEntry.document}
-              onDone={() => { setMessage(`${inactivatingEntry.title} is now inactive.`); setInactivating(null); reload(); }}
+              onBusyChange={setInactivatingBusy}
+              onDone={() => { setMessage(`${inactivatingEntry.title} is now inactive.`); setFocusAfter(inactivatingEntry.id); setInactivating(null); reload(); }}
               onCancel={() => setInactivating(null)}
               onReload={() => { setInactivating(null); reload(); }}
             />
           )}
+          </ModalDialog>
           {previewEntry && (
             <section className="alv-documents__preview" aria-label={`Preview of ${previewEntry.title}`}>
               <div className="alv-documents__actions"><h3 className="alv-documents__details-title">{previewEntry.title}</h3><Button type="button" onClick={() => setPreviewing(null)}>Close preview</Button></div>

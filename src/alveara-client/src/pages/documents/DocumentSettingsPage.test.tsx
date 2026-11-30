@@ -95,31 +95,66 @@ describe("categories", () => {
     const api = stub();
     const user = userEvent.setup();
     await open();
-    await user.type(screen.getByLabelText("New category name"), "Consent copy");
-    await user.click(screen.getByRole("button", { name: "Add category" }));
+    await user.click(screen.getByRole("button", { name: "Add category" }));                              // ALV-N027 F5 (row 63): the form opens in a dialog
+    const dialog = within(screen.getByRole("dialog", { name: "Add category" }));
+    await user.type(dialog.getByLabelText("New category name"), "Consent copy");
+    await user.click(dialog.getByRole("button", { name: "Add category" }));
     await waitFor(() => expect(api.sent("POST", "/api/document-categories")).toHaveLength(1));
     expect(api.sent("POST", "/api/document-categories")[0].body).toEqual({ name: "Consent copy" });
     expect(await screen.findByRole("status")).toHaveTextContent("Added Consent copy");
-    expect(screen.getByLabelText("New category name")).toHaveValue("");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                          // closed after the add (the field starts empty next time)
   });
 
   it("names a refused category beside its box and keeps what was typed", async () => {
     stub({ addCategory: () => json({ error: "category_exists", message: "A category with that name already exists." }, 409) });
     const user = userEvent.setup();
     await open();
-    await user.type(screen.getByLabelText("New category name"), "photo");
-    await user.click(screen.getByRole("button", { name: "Add category" }));
-    expect(await screen.findByText("A category with that name already exists.")).toBeInTheDocument();
-    expect(screen.getByLabelText("New category name")).toHaveValue("photo");
+    await user.click(screen.getByRole("button", { name: "Add category" }));                              // ALV-N027 F5 (row 63): the form opens in a dialog
+    const dialog = within(screen.getByRole("dialog", { name: "Add category" }));
+    await user.type(dialog.getByLabelText("New category name"), "photo");
+    await user.click(dialog.getByRole("button", { name: "Add category" }));
+    expect(await dialog.findByText("A category with that name already exists.")).toBeInTheDocument();     // a problem with the name keeps the dialog open
+    expect(dialog.getByLabelText("New category name")).toHaveValue("photo");
   });
 
   it("asks for a name before sending anything", async () => {
     const api = stub();
     const user = userEvent.setup();
     await open();
-    await user.click(screen.getByRole("button", { name: "Add category" }));
-    expect(await screen.findByText("Enter a name for the category.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Add category" }));                              // ALV-N027 F5 (row 63): the form opens in a dialog
+    const dialog = within(screen.getByRole("dialog", { name: "Add category" }));
+    await user.click(dialog.getByRole("button", { name: "Add category" }));
+    expect(await dialog.findByText("Enter a name for the category.")).toBeInTheDocument();
     expect(api.sent("POST")).toHaveLength(0);
+  });
+
+  // ALV-N027 F5 (owner 2026-11-29): a clean dialog closes at once on Cancel or Escape and focus goes back to the button that opened it
+  it("closes a clean dialog at once on Cancel or Escape and gives focus back to its button", async () => {
+    stub();
+    const user = userEvent.setup();
+    await open();
+    await user.click(screen.getByRole("button", { name: "Add category" }));                              // ALV-N027 F5 (row 63): the form opens in a dialog
+    const dialog = within(screen.getByRole("dialog", { name: "Add category" }));
+    await user.click(dialog.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add category" })).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "Block a file type" }));
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Block a file type" })).toHaveFocus();
+  });
+
+  it("closes the dialog on a failure that is not about the name, says so on the page and gives focus back to its button", async () => {
+    stub({ addCategory: () => json({ error: "forbidden", message: "Your role cannot change document settings." }, 403) });
+    const user = userEvent.setup();
+    await open();
+    await user.click(screen.getByRole("button", { name: "Add category" }));                              // ALV-N027 F5 (row 63): the form opens in a dialog
+    const dialog = within(screen.getByRole("dialog", { name: "Add category" }));
+    await user.type(dialog.getByLabelText("New category name"), "Scans");
+    await user.click(dialog.getByRole("button", { name: "Add category" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Your role cannot change document settings.");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Add category" })).toHaveFocus());
   });
 
   it("renames with the version it read", async () => {
@@ -209,21 +244,26 @@ describe("blocked file types", () => {
     const api = stub();
     const user = userEvent.setup();
     await open();
-    await user.type(screen.getByLabelText("File type to block"), ".ISO");
-    await user.click(screen.getByRole("button", { name: "Block file type" }));
+    await user.click(screen.getByRole("button", { name: "Block a file type" }));                         // ALV-N027 F5 (row 65): the form opens in a dialog
+    const dialog = within(screen.getByRole("dialog", { name: "Block a file type" }));
+    await user.type(dialog.getByLabelText("File type to block"), ".ISO");
+    await user.click(dialog.getByRole("button", { name: "Block file type" }));
     await waitFor(() => expect(api.sent("POST", "/blocked-extensions")).toHaveLength(1));
     expect(api.sent("POST", "/blocked-extensions")[0].body).toEqual({ extension: ".ISO" });
     expect(await screen.findByRole("status")).toHaveTextContent("Blocked .iso");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("names an unusable type beside its box", async () => {
     stub({ addBlocked: () => json({ error: "metadata_invalid", message: "x", problems: [{ field: "extension", code: "invalid", message: "Enter a file type of 1 to 16 letters or digits, such as swf. Do not include a dot or other punctuation." }] }, 400) });
     const user = userEvent.setup();
     await open();
-    await user.type(screen.getByLabelText("File type to block"), "a b");
-    await user.click(screen.getByRole("button", { name: "Block file type" }));
-    expect(await screen.findByText(/Enter a file type of 1 to 16 letters or digits/)).toBeInTheDocument();
-    expect(screen.getByLabelText("File type to block")).toHaveValue("a b");
+    await user.click(screen.getByRole("button", { name: "Block a file type" }));                         // ALV-N027 F5 (row 65): the form opens in a dialog
+    const dialog = within(screen.getByRole("dialog", { name: "Block a file type" }));
+    await user.type(dialog.getByLabelText("File type to block"), "a b");
+    await user.click(dialog.getByRole("button", { name: "Block file type" }));
+    expect(await dialog.findByText(/Enter a file type of 1 to 16 letters or digits/)).toBeInTheDocument();
+    expect(dialog.getByLabelText("File type to block")).toHaveValue("a b");
   });
 
   it("unblocks a type an administrator added", async () => {

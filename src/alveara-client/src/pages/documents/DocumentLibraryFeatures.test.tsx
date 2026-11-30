@@ -227,6 +227,23 @@ describe("making a document inactive and active again", () => {
     expect(api.posts("/inactivate")[0].headers["X-CSRF-Token"]).toBe("csrf");
     expect(await screen.findByRole("status")).toHaveTextContent("bitewing.png is now inactive.");
     expect(screen.queryByRole("form", { name: "Inactivate document" })).toBeNull();
+    // ALV-N027 F5 (row 126; owner 2026-11-29): the row is still listed here, so focus goes to its More trigger once the list has reloaded
+    await waitFor(() => expect(screen.getByLabelText("More actions for bitewing.png")).toHaveFocus());
+  });
+
+  it("puts focus on the Documents heading when the inactivated document leaves the list (ALV-N027 F5, row 126)", async () => {
+    const entries = [entryOf(docOf())];
+    stub({ entries, inactivate: () => { entries.splice(0, entries.length); return json({ document: docOf({ status: "Inactive", inactiveReason: "Why.", rowVersion: "v3" }) }); } });
+    const user = userEvent.setup();
+    await open();
+    expect(screen.queryByRole("dialog", { name: "Making bitewing.png inactive" })).toBeNull();   // not open yet
+    const form = await startInactivate(user);
+    expect(screen.getByRole("dialog", { name: "Making bitewing.png inactive" })).toBeInTheDocument();   // the form is in a modal dialog titled as before
+    await user.type(form.getByLabelText("Why is this document being made inactive?"), "Wrong patient.");
+    await user.click(form.getByRole("button", { name: "Make inactive" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("bitewing.png is now inactive.");
+    await waitFor(() => expect(screen.queryByLabelText("More actions for bitewing.png")).toBeNull());
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Documents" })).toHaveFocus());
   });
 
   it("names a refused reason beside its box and keeps the form open", async () => {

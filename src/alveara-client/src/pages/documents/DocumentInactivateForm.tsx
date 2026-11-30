@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { Button } from "../../components/Button";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import { ConcurrencyConflictBanner } from "../../components/ConcurrencyConflictBanner";
 import { ApiError, isConcurrencyConflict } from "../../services/authApi";
 import { inactivateDocument, problemsOf } from "../../services/documentsApi";
@@ -11,7 +12,7 @@ const REASON_MAX = 500;
  * ALV-010-C01: making a document inactive. A document is never deleted: it is hidden from the library (it can be shown again and reactivated) and the reason, who and when are kept for ever. The reason is
  * required; the form sends the version it was opened with, so a change made by someone else in between is explained instead of overwritten.
  */
-export function DocumentInactivateForm({ document, onDone, onCancel, onReload }: { document: DocumentView; onDone: () => void; onCancel: () => void; onReload: () => void }) {
+export function DocumentInactivateForm({ document, onDone, onCancel, onReload, onBusyChange }: { document: DocumentView; onDone: () => void; onCancel: () => void; onReload: () => void; onBusyChange?: (busy: boolean) => void }) {
   const id = useId();
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -26,6 +27,7 @@ export function DocumentInactivateForm({ document, onDone, onCancel, onReload }:
     if (reason.trim().length > REASON_MAX) { setError(`The reason can be at most ${REASON_MAX} characters.`); return; }
     setError(null);
     setBusy(true);
+    onBusyChange?.(true);
     try {
       await inactivateDocument(document.id, reason, document.rowVersion);
       onDone();
@@ -36,12 +38,13 @@ export function DocumentInactivateForm({ document, onDone, onCancel, onReload }:
       if (problem) setError(problem.message); else setFormError(err.message);
     } finally {
       setBusy(false);
+      onBusyChange?.(false);
     }
   }
 
   return (
     <form className="alv-documents__edit" aria-label="Inactivate document" noValidate onSubmit={(e) => { e.preventDefault(); void save(); }}>
-      <p className="alv-documents__edit-title">Making {document.originalFileName} inactive</p>
+      {/* ALV-N027 S3-11 (A4 F5, row 126): "Making <file> inactive" is the dialog's title */}
       <p className="alv-workspace__note">The document stays on file and can be shown or made active again. It is hidden from the library until then.</p>
       {conflict && <ConcurrencyConflictBanner problem={{ error: "concurrency_conflict", ...conflict }} onReload={onReload} />}
       <div className="alv-form-field alv-documents__wide">
@@ -53,7 +56,7 @@ export function DocumentInactivateForm({ document, onDone, onCancel, onReload }:
       {formError && <p className="alv-form-field__error alv-documents__wide" role="alert">{formError}</p>}
       <div className="alv-documents__actions alv-documents__wide">
         <Button type="submit" variant="primary" disabled={busy}>{busy ? "Saving…" : "Make inactive"}</Button>
-        <Button type="button" onClick={onCancel} disabled={busy}>Cancel</Button>
+        <Button type="button" onClick={() => requestCloseActive(onCancel)} disabled={busy}>Cancel</Button>
       </div>
     </form>
   );

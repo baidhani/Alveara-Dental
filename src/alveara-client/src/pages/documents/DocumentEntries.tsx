@@ -90,7 +90,7 @@ export function EntryActions({ entry, patientId, handlers }: { entry: LibraryEnt
       <Button type="button" onClick={() => handlers.onDetails(entry.id)} aria-label={`Details ${entry.title}`}>Details</Button>
       {(handlers.canEdit || (!unusable && isPicture)) && (
         <details className="alv-documents__more">
-          <summary aria-label={`More actions for ${entry.title}`}>More</summary>
+          <summary id={`alv-doc-more-${entry.id}`} aria-label={`More actions for ${entry.title}`}>More</summary>
           <div className="alv-documents__more-items">
             {!unusable && isPicture && <Button type="button" onClick={() => handlers.onOpen(entry.id, entry.title)} aria-label={`Open ${entry.title}`}>Open in a new tab</Button>}
             {handlers.canEdit && <Button type="button" onClick={() => handlers.onEdit(entry.id)} aria-label={`Edit ${entry.title}`}>Edit</Button>}

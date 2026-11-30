@@ -409,9 +409,12 @@ test("SETTINGS: the administrator adds and renames categories, sets the size lim
   const page = admin;
   await page.goto("/admin/documents");
   await expect(page.getByRole("heading", { name: "Document settings" })).toBeVisible();
-  await page.getByLabel("New category name").fill("Consent copy");
-  await page.getByRole("button", { name: "Add category" }).click();
+  await page.getByRole("button", { name: "Add category" }).click();                                    // ALV-N027 S3-11 (A4 F5, row 63): the form opens in a dialog
+  const addCategory = page.getByRole("dialog", { name: "Add category" });
+  await addCategory.getByLabel("New category name").fill("Consent copy");
+  await addCategory.getByRole("button", { name: "Add category" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Added Consent copy" })).toBeVisible();
+  await expect(addCategory).toHaveCount(0);                                                               // closed after the add
   await page.getByRole("button", { name: "Rename Consent copy" }).click();
   await page.getByLabel("New name for Consent copy").fill("Signed consent copy");
   await page.getByRole("button", { name: "Save name" }).click();
@@ -427,9 +430,12 @@ test("SETTINGS: the administrator adds and renames categories, sets the size lim
   const list = page.getByRole("list", { name: "Blocked file types" });
   await expect(list.getByText("Locked (built in)")).toHaveCount(15);
   await expect(list.getByRole("button", { name: /Unblock \.exe/ })).toHaveCount(0);
-  await page.getByLabel("File type to block").fill(".SWF");
-  await page.getByRole("button", { name: "Block file type" }).click();
+  await page.getByRole("button", { name: "Block a file type" }).click();                               // ALV-N027 F5 (row 65): the form opens in a dialog
+  const blockType = page.getByRole("dialog", { name: "Block a file type" });
+  await blockType.getByLabel("File type to block").fill(".SWF");
+  await blockType.getByRole("button", { name: "Block file type" }).click();
   await expect(list).toContainText(".swf");
+  await expect(blockType).toHaveCount(0);                                                                 // closed after the block
   await shot(page, "06-settings.png");
   await scanBothThemes(page, "settings");
 

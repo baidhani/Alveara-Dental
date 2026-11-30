@@ -5,6 +5,8 @@ import { Button } from "../../components/Button";
 import { ConcurrencyConflictBanner } from "../../components/ConcurrencyConflictBanner";
 import { FormField } from "../../components/FormField";
 import { PageHeader } from "../../components/PageHeader";
+import { ModalDialog } from "../../components/surface/ModalDialog";
+import { requestCloseActive } from "../../components/surface/useSurface";
 import { ErrorState, LoadingState } from "../../components/StatePatterns";
 import { ApiError, isConcurrencyConflict } from "../../services/authApi";
 import type { ConcurrencyConflictProblem } from "../../services/authApi";
@@ -32,6 +34,10 @@ export function DocumentSettingsPage() {
   const [renaming, setRenaming] = useState<{ id: string; text: string } | null>(null);
   const [limit, setLimit] = useState("");
   const [newType, setNewType] = useState("");
+  // ALV-N027 S3-11 (Amendment A4 R03, F5, rows 63, 65): adding a category and blocking a file type open their forms (unchanged) in modal dialogs. A problem with the
+  // typed value keeps the dialog open with the message beside the field; any other failure closes it, the page says what happened and focus goes back to the button.
+  const [adding, setAdding] = useState<"category" | "type" | null>(null);
+  const closeAdding = () => { setAdding(null); setNewCategory(""); setNewType(""); setFieldErrors({}); };
 
   const reload = useCallback(async () => {
     try {
@@ -46,8 +52,9 @@ export function DocumentSettingsPage() {
   useEffect(() => { void reload(); }, [reload]);
 
   /** Runs one change: clears the old messages, reloads what the server now holds on success, and shows a refusal where it belongs. */
-  async function act(change: () => Promise<string>, field?: Field) {
-    if (busy) return;
+  /** Returns "ok", "field" (a problem with the typed value, shown beside the field) or "failed" (said on the page). */
+  async function act(change: () => Promise<string>, field?: Field): Promise<"ok" | "field" | "failed"> {
+    if (busy) return "failed";
     setBusy(true);
     setStatus(null);
     setActionError(null);
@@ -57,12 +64,14 @@ export function DocumentSettingsPage() {
       const done = await change();
       await reload();
       setStatus(done);
+      return "ok";
     } catch (err) {
-      if (isConcurrencyConflict(err)) { setConflict(err.body); return; }
-      if (!(err instanceof ApiError)) { setActionError("Could not reach the server. Nothing was changed. Check your connection and try again."); return; }
+      if (isConcurrencyConflict(err)) { setConflict(err.body); return "failed"; }
+      if (!(err instanceof ApiError)) { setActionError("Could not reach the server. Nothing was changed. Check your connection and try again."); return "failed"; }
       const problem = problemsOf(err)[0];
-      if (field && (problem || err.status === 409)) setFieldErrors({ [field]: problem?.message ?? err.message });
-      else setActionError(err.message);
+      if (field && (problem || err.status === 409)) { setFieldErrors({ [field]: problem?.message ?? err.message }); return "field"; }
+      setActionError(err.message);
+      return "failed";
     } finally {
       setBusy(false);
     }
@@ -83,9 +92,15 @@ export function DocumentSettingsPage() {
     void act(async () => { await setSizeLimit(Number(limit) * MB, settings.rowVersion); return "Size limit saved."; }, "limit");
   }
 
-  function saveCategory() {
+  async function saveCategory() {
     if (!newCategory.trim()) { setFieldErrors({ name: "Enter a name for the category." }); return; }
-    void act(async () => { const c = await addCategory(newCategory); setNewCategory(""); return `Added ${c.name}.`; }, "name");
+    const outcome = await act(async () => { const c = await addCategory(newCategory); setNewCategory(""); return `Added ${c.name}.`; }, "name");
+    if (outcome !== "field") closeAdding();
+  }
+
+  async function saveType() {
+    const outcome = await act(async () => { const added = await addBlocked(newType); setNewType(""); return `Blocked .${added.extension}.`; }, "extension");
+    if (outcome !== "field") closeAdding();
   }
 
   return (
@@ -137,10 +152,16 @@ export function DocumentSettingsPage() {
             ))}
           </tbody>
         </table>
-        <form className="alv-documents__inline" noValidate onSubmit={(e) => { e.preventDefault(); saveCategory(); }}>
-          <FormField label="New category name" value={newCategory} error={fieldErrors.name} onChange={(e) => setNewCategory(e.target.value)} />
-          <Button type="submit" variant="primary" disabled={busy}>Add category</Button>
-        </form>
+        <Button type="button" onClick={() => { setFieldErrors({}); setAdding("category"); }} disabled={busy}>Add category</Button>
+        <ModalDialog open={adding === "category"} title="Add category" busy={busy} onClose={closeAdding}>
+          {adding === "category" && (
+            <form className="alv-documents__inline" aria-label="Add category" noValidate onSubmit={(e) => { e.preventDefault(); void saveCategory(); }}>
+              <FormField label="New category name" value={newCategory} error={fieldErrors.name} onChange={(e) => setNewCategory(e.target.value)} />
+              <Button type="submit" variant="primary" disabled={busy}>Add category</Button>
+              <Button type="button" onClick={() => requestCloseActive(closeAdding)} disabled={busy}>Cancel</Button>
+            </form>
+          )}
+        </ModalDialog>
       </Section>
 
       <Section title="Largest file" intro="Files larger than this are refused before they are stored.">
@@ -165,10 +186,16 @@ export function DocumentSettingsPage() {
             </li>
           ))}
         </ul>
-        <form className="alv-documents__inline" noValidate onSubmit={(e) => { e.preventDefault(); void act(async () => { const added = await addBlocked(newType); setNewType(""); return `Blocked .${added.extension}.`; }, "extension"); }}>
-          <FormField label="File type to block" value={newType} hint="For example swf" error={fieldErrors.extension} onChange={(e) => setNewType(e.target.value)} />
-          <Button type="submit" variant="primary" disabled={busy}>Block file type</Button>
-        </form>
+        <Button type="button" onClick={() => { setFieldErrors({}); setAdding("type"); }} disabled={busy}>Block a file type</Button>
+        <ModalDialog open={adding === "type"} title="Block a file type" busy={busy} onClose={closeAdding}>
+          {adding === "type" && (
+            <form className="alv-documents__inline" aria-label="Block a file type" noValidate onSubmit={(e) => { e.preventDefault(); void saveType(); }}>
+              <FormField label="File type to block" value={newType} hint="For example swf" error={fieldErrors.extension} onChange={(e) => setNewType(e.target.value)} />
+              <Button type="submit" variant="primary" disabled={busy}>Block file type</Button>
+              <Button type="button" onClick={() => requestCloseActive(closeAdding)} disabled={busy}>Cancel</Button>
+            </form>
+          )}
+        </ModalDialog>
       </Section>
     </div>
   );

@@ -268,13 +268,16 @@ test("INACTIVATE: a reason is required; the document leaves the library but is k
   // ALV-N026 S2 (F-171): Edit, Inactivate and Reactivate are under the row's "More" menu
   await openMore(page, "plain.pdf");
   await rowOf(page, "plain.pdf").getByRole("button", { name: "Inactivate plain.pdf" }).click();
-  const form = page.getByRole("form", { name: "Inactivate document" });
+  const dialog = page.getByRole("dialog", { name: "Making plain.pdf inactive" });                        // ALV-N027 S3-11 (A4 F5, row 126): the form is in a modal dialog
+  const form = dialog.getByRole("form", { name: "Inactivate document" });
   await form.getByRole("button", { name: "Make inactive" }).click();
   await expect(form.getByRole("alert")).toBeVisible();                       // a reason is needed
   expect(await titles(admin)).toContain("plain.pdf");
   await form.getByLabel("Why is this document being made inactive?").fill("Scanned under the wrong patient.");
   await form.getByRole("button", { name: "Make inactive" }).click();
   await expect(rowOf(page, "plain.pdf")).toHaveCount(0);
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Documents", exact: true })).toBeFocused();            // the row left the list: focus falls back to the list heading
   expect(await titles(admin)).not.toContain("plain.pdf");
   expect(await titles(admin, "?status=Inactive")).toEqual(["plain.pdf"]);
 
