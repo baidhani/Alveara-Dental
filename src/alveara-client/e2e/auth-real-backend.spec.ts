@@ -352,10 +352,40 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
     await expect(page.getByText("No recovery key is set up")).toBeVisible();
     await expect(page.getByRole("button", { name: "Run backup now" })).toBeDisabled();
 
+    // ALV-N027 S3-11 (A4 F5 part 15, row 81; owner 2026-11-30): the recovery key in one modal dialog with two steps. Hard (business): a wrong password
+    // creates no key; the key is shown once and Escape never takes it away; Done clears it. Soft (A4 presentation, recorded on the unchanged product): the
+    // modal dialog, the refusal said inside with the password cleared and focused, Escape with a typed password asking, the "Your recovery key" heading
+    // focused, focus back on the opener after Done. The key and the passphrase are checked by pattern only and never printed; no screenshot while shown.
+    const a4: Record<string, unknown> = {};
+    const keyConfigured = async () => ((await (await page.request.get("/api/backup/status")).json()) as { settings: { recoveryKeyConfigured: boolean } }).settings.recoveryKeyConfigured;
+
     // Recovery key: shown once, acknowledged, then gone from the screen.
-    await page.getByRole("button", { name: "Set up recovery key" }).click();
+    const keyOpener = page.getByRole("button", { name: "Set up recovery key" });
+    await keyOpener.click();
     await expect(page.getByLabel("Recovery passphrase")).toHaveCount(0); // the server generates the passphrase; the user never chooses a weak one
-    await page.getByLabel("Your current password").fill("admin-password-1!");
+    const keyDialog = page.getByRole("dialog", { name: "Set up recovery key" });
+    a4.keyModal = (await keyDialog.count()) === 1 && (await keyDialog.getAttribute("aria-modal")) === "true";
+    expect.soft(a4.keyModal, "the recovery key setup is a modal dialog").toBe(true);
+    const keyPassword = page.getByLabel("Your current password");
+    await keyPassword.fill("not-the-admin-password");
+    await page.getByRole("button", { name: "Create recovery key" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "Your current password was not accepted." })).toBeVisible();
+    expect(await keyConfigured()).toBe(false);                                                 // a wrong password creates no key
+    a4.keyRefusalInside = (await keyDialog.getByText("Your current password was not accepted.").count()) === 1;
+    expect.soft(a4.keyRefusalInside, "the refusal is said inside the dialog").toBe(true);
+    a4.keyPasswordCleared = (await keyPassword.inputValue()) === "";
+    expect.soft(a4.keyPasswordCleared, "a refused password is cleared").toBe(true);
+    a4.keyPasswordFocused = await expect(keyPassword).toBeFocused({ timeout: 3000 }).then(() => true, () => false);
+    expect.soft(a4.keyPasswordFocused, "focus is back on the password").toBe(true);
+    await keyPassword.fill("typed-before-escape");
+    await page.keyboard.press("Escape");
+    a4.keyEscapeAsks = (await page.getByRole("button", { name: "Keep editing" }).count()) === 1;
+    expect.soft(a4.keyEscapeAsks, "Escape with a typed password asks first").toBe(true);
+    if (a4.keyEscapeAsks) await page.getByRole("button", { name: "Keep editing" }).click();
+    a4.keyKept = (await keyPassword.count()) === 1 && (await keyPassword.inputValue()) === "typed-before-escape";
+    expect.soft(a4.keyKept, "Keep editing keeps the typed password").toBe(true);
+    if ((await keyPassword.count()) === 0) await keyOpener.click();
+    await keyPassword.fill("admin-password-1!");
     await page.getByRole("button", { name: "Create recovery key" }).click();
     const keyBox = page.getByLabel("Recovery key file contents");
     // Gate B stabilization (review condition on the ALV-N004 R06 / Gate B reviews): the key box appears only after the SERVER has generated an RSA-3072
@@ -367,10 +397,20 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
     expect(recoveryKey).toContain("BEGIN PGP PRIVATE KEY BLOCK"); // a standard OpenPGP key block, restorable with stock tooling
     const passphrase = await page.getByLabel("Recovery passphrase (generated)").inputValue();
     expect(passphrase.length).toBeGreaterThanOrEqual(24);
+    const shownDialog = page.getByRole("dialog", { name: "Your recovery key" });
+    a4.keyShownModal = (await shownDialog.count()) === 1 && (await shownDialog.getAttribute("aria-modal")) === "true";
+    expect.soft(a4.keyShownModal, "the key is shown in the modal dialog 'Your recovery key'").toBe(true);
+    a4.keyHeadingFocused = await expect(page.getByRole("heading", { name: "Your recovery key" })).toBeFocused({ timeout: 3000 }).then(() => true, () => false);
+    expect.soft(a4.keyHeadingFocused, "focus is on the 'Your recovery key' heading").toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(keyBox).toBeVisible();                                                        // Escape never takes the one-time key away
+    expect((await keyBox.inputValue()).length).toBe(recoveryKey.length);
     await page.getByLabel(/I have stored the recovery key file/).check();
     await page.getByRole("button", { name: /Done - clear the key/ }).click();
     await expect(keyBox).toHaveCount(0);
     await expect(page.getByText("No recovery key is set up")).toHaveCount(0);
+    a4.keyDoneFocus = await expect(page.getByRole("button", { name: "Replace recovery key" })).toBeFocused({ timeout: 3000 }).then(() => true, () => false);
+    expect.soft(a4.keyDoneFocus, "after Done focus is on the opener (now Replace recovery key)").toBe(true);
 
     // A real SQL Server backup of the real database, encrypted to the recovery key.
     await page.getByRole("button", { name: "Run backup now" }).click();
@@ -399,10 +439,42 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
 
     // The drill counts as full verification; the isolated copy can then be removed (with the password).
     await expect(page.getByRole("row").filter({ hasText: "Manual" }).first()).toContainText("Fully verified (restorable)");
-    await page.getByRole("button", { name: "Remove target…" }).click();
-    await page.getByLabel("Your current password").fill("admin-password-1!");
+    // ALV-N027 S3-11 (A4 F5 part 15, row 83; owner 2026-11-30): removing the isolated target in a modal dialog. Hard (business): a wrong password drops
+    // nothing (the drill still lists its target); the correct one removes it once. Soft (A4 presentation): the row action named by the drill's start time, the
+    // modal dialog naming the database it drops, the refusal said inside with the password cleared and focused, Escape asking, focus on "Restore drills".
+    const drillsSection = page.getByRole("region", { name: "Restore drills" });
+    const removeTarget = drillsSection.getByRole("button", { name: /^(Remove target…|Remove restored copy from drill started .+)$/ });
+    await expect(removeTarget).toHaveCount(1);
+    a4.targetNamed = /^Remove restored copy from drill started \d{1,2} [A-Z][a-z]{2} \d{4} at \d{1,2}:\d{2} [AP]M$/.test((await removeTarget.getAttribute("aria-label")) ?? (await removeTarget.textContent()) ?? "");
+    expect.soft(a4.targetNamed, "the row action is named by the drill's displayed start time").toBe(true);
+    await removeTarget.click();
+    const targetDialog = page.getByRole("alertdialog", { name: /^Remove the restored copy from the drill started / });
+    a4.targetModal = (await targetDialog.count()) === 1 && (await targetDialog.getAttribute("aria-modal")) === "true"
+      && /This permanently drops database AlveraRestore_[0-9a-f]{32}\./.test((await targetDialog.textContent()) ?? "");
+    expect.soft(a4.targetModal, "a modal dialog naming the drill and the exact database it drops").toBe(true);
+    const targetPassword = page.getByLabel("Your current password");
+    await targetPassword.fill("not-the-admin-password");
+    await page.getByRole("button", { name: "Remove the restored copy" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "Your current password was not accepted." })).toBeVisible();
+    const drillsNow = (await (await page.request.get("/api/backup/restore-drills?take=50")).json()) as { outcome: string; targetRemoved: boolean }[];
+    expect(drillsNow.filter((d) => d.outcome === "Succeeded" && !d.targetRemoved)).toHaveLength(1);   // a wrong password dropped nothing
+    a4.targetRefusalInside = (await targetDialog.getByText("Your current password was not accepted.").count()) === 1;
+    expect.soft(a4.targetRefusalInside, "the refusal is said inside the dialog").toBe(true);
+    a4.targetPasswordCleared = (await targetPassword.inputValue()) === "";
+    expect.soft(a4.targetPasswordCleared, "a refused password is cleared").toBe(true);
+    a4.targetPasswordFocused = await expect(targetPassword).toBeFocused({ timeout: 3000 }).then(() => true, () => false);
+    expect.soft(a4.targetPasswordFocused, "focus is back on the password").toBe(true);
+    await targetPassword.fill("typed-before-escape");
+    await page.keyboard.press("Escape");
+    a4.targetEscapeAsks = (await page.getByRole("button", { name: "Keep editing" }).count()) === 1;
+    expect.soft(a4.targetEscapeAsks, "Escape with a typed password asks first").toBe(true);
+    if (a4.targetEscapeAsks) await page.getByRole("button", { name: "Keep editing" }).click();
+    await targetPassword.fill("admin-password-1!");
     await page.getByRole("button", { name: "Remove the restored copy" }).click();
     await expect(page.getByText("The isolated restore target was removed.")).toBeVisible();
+    a4.targetDoneFocus = await expect(drillsSection.getByRole("heading", { name: "Restore drills" })).toBeFocused({ timeout: 3000 }).then(() => true, () => false);
+    expect.soft(a4.targetDoneFocus, "after the removal focus is on the 'Restore drills' heading").toBe(true);
+    console.log(`BACKUP DIALOGS outcome ${JSON.stringify(a4)}`);
 
     // Disaster recovery: the retained file is discoverable and restorable WITHOUT using the backup history at all.
     const archivePanel = page.getByRole("region", { name: "Recover from a retained backup file" });
@@ -423,9 +495,17 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
     await archiveWizard.getByRole("button", { name: "Close" }).click();
 
     // This walkthrough owns the second isolated copy too: it removes it the same way as the first, so a run leaves no AlveraRestore_ database behind (TESTSPEED-P2 Gate 2 review).
-    await page.getByRole("button", { name: "Remove target…" }).click();
-    await page.getByLabel("Your current password").fill("admin-password-1!");
-    await page.getByRole("button", { name: "Remove the restored copy" }).click();
+    // ALV-N027 F5 part 15 (row 83, test-only repair): the archive drill's row is found by its displayed target database, then its action by the name pattern
+    // (no first(), fixed ordinal or exact time: the ordinal can change once another row is removed); the password goes into the dialog.
+    const archiveDrill = ((await (await page.request.get("/api/backup/restore-drills?take=50")).json()) as { sourceKind: string; targetRemoved: boolean; targetDatabase: string | null }[])
+      .find((d) => d.sourceKind === "Archive" && !d.targetRemoved);
+    expect(archiveDrill?.targetDatabase).toMatch(/^AlveraRestore_[0-9a-f]{32}$/);
+    const archiveRow = page.getByRole("region", { name: "Restore drills" }).getByRole("row").filter({ hasText: archiveDrill!.targetDatabase! });
+    await archiveRow.getByRole("button", { name: /^Remove restored copy from drill started / }).click();
+    const archiveRemoval = page.getByRole("alertdialog", { name: /^Remove the restored copy from the drill started / });
+    await expect(archiveRemoval).toContainText(`This permanently drops database ${archiveDrill!.targetDatabase}.`);
+    await archiveRemoval.getByLabel("Your current password").fill("admin-password-1!");
+    await archiveRemoval.getByRole("button", { name: "Remove the restored copy" }).click();
     await expect(page.getByRole("cell", { name: "removed", exact: true })).toHaveCount(2);   // BOTH drills now show their target as removed (the toast text alone is still on the page from the first removal)
 
     // Audited through the shared audit path.

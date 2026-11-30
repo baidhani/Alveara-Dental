@@ -492,6 +492,58 @@ test("UNREFERENCED FILES: a stray file is listed once it is old, a fresh one is 
   expect((await page.request.get(`/api/documents/${await documentId("tooth16.png")}/content`)).status()).toBe(200);   // referenced files are never touched
 });
 
+// ALV-N027 S3-11 (A4 F5 part 15, row 79b; owner 2026-11-30): the removal confirmation as a modal dialog. Hard (business): Cancel removes nothing and keeps
+// the selection; the confirmed removal deletes exactly the selected file, once, and is logged once; the unselected file stays. Soft (A4 presentation, recorded
+// on the unchanged product): a modal dialog, Cancel returning focus to "Remove selected files", and after the removal focus on the "Stored files nothing
+// points to" heading with the result said as a quiet status (every selected file reconciled).
+test("REMOVAL DIALOG: removing unreferenced files asks in a modal dialog; Cancel keeps the selection; one removal; focus follows", async () => {
+  const outcome: Record<string, unknown> = {};
+  const page = sessions.OfficeManager.page;
+  const names = ["11111111222233334444555555555555", "66666666777788889999aaaaaaaaaaaa"];
+  const files = names.map((n) => path.join(storageRoot(), n));
+  const old = new Date(Date.now() - 3 * 60 * 60 * 1000);
+  for (const f of files) { writeFileSync(f, "left behind by an interrupted import"); utimesSync(f, old, old); }
+  const before = (await auditOf("DocumentOrphanRemoved")).length;
+
+  await page.goto("/admin/document-storage");
+  const list = page.getByRole("list", { name: "Stored files nothing points to" });
+  await expect(list).toContainText("11111111-2222-3333-4444-555555555555");
+  await expect(list).toContainText("66666666-7777-8888-9999-aaaaaaaaaaaa");
+  const first = list.getByRole("listitem").filter({ hasText: "11111111-2222-3333-4444-555555555555" }).getByRole("checkbox");
+  await first.check();
+  const removeSelected = page.getByRole("button", { name: "Remove selected files" });
+  await removeSelected.click();
+  const dialog = page.getByRole("alertdialog", { name: "Remove 1 stored file?" });
+  await expect(dialog).toContainText("cannot be undone");
+  outcome.modal = (await dialog.getAttribute("aria-modal")) === "true";
+  expect.soft(outcome.modal, "the removal confirmation is a modal dialog").toBe(true);
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(existsSync(files[0])).toBe(true);                                           // Cancel removed nothing ...
+  await expect(first).toBeChecked();                                                 // ... and kept the selection
+  outcome.cancelFocus = await expect(removeSelected).toBeFocused({ timeout: 3000 }).then(() => true, () => false);
+  expect.soft(outcome.cancelFocus, "after Cancel focus is back on 'Remove selected files'").toBe(true);
+
+  await removeSelected.click();
+  await page.getByRole("alertdialog", { name: "Remove 1 stored file?" }).getByRole("button", { name: /^Remove 1 file$/ }).click();
+  await expect(page.locator("p.alv-documents__status")).toContainText("Removed 1 file.");
+  expect(existsSync(files[0])).toBe(false);
+  expect(existsSync(files[1])).toBe(true);                                           // the unselected file is untouched
+  await expect(list).not.toContainText("11111111-2222-3333-4444-555555555555");
+  expect((await auditOf("DocumentOrphanRemoved")).length - before).toBe(1);         // one removal, logged once
+  outcome.quietStatus = (await page.locator("p.alv-documents__status").getAttribute("role")) === "status";
+  expect.soft(outcome.quietStatus, "a fully reconciled removal is said as a quiet status").toBe(true);
+  outcome.headingFocus = await expect(page.getByRole("heading", { name: "Stored files nothing points to" })).toBeFocused({ timeout: 3000 }).then(() => true, () => false);
+  expect.soft(outcome.headingFocus, "after the removal focus is on the 'Stored files nothing points to' heading").toBe(true);
+
+  await list.getByRole("checkbox").first().check();                                 // tidy up: the second stray file goes the same way
+  await removeSelected.click();
+  await page.getByRole("alertdialog", { name: "Remove 1 stored file?" }).getByRole("button", { name: /^Remove 1 file$/ }).click();
+  await expect(page.getByText("No stored file is unreferenced")).toBeVisible();
+  expect(existsSync(files[1])).toBe(false);
+  console.log(`REMOVAL DIALOG outcome ${JSON.stringify(outcome)}`);
+});
+
 test("THE LOG: every action is recorded with who and when, and none of it names a file, a reason or the patient", async () => {
   const log = JSON.stringify((await api(admin, "get", "/api/auth/audit-log?take=1000")).body);
   for (const type of ["DocumentInactivated", "DocumentReactivated", "DocumentStorageChecked", "DocumentOrphanRemoved"]) expect(log, type).toContain(type);

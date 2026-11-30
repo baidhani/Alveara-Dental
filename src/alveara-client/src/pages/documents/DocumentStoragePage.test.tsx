@@ -164,7 +164,7 @@ describe("files nothing points to", () => {
     await user.click(within(confirm).getByRole("button", { name: "Remove 1 file" }));
     await waitFor(() => expect(api.sent("/orphans/remove")).toHaveLength(1));
     expect(api.sent("/orphans/remove")[0].body).toEqual({ blobIds: ["b1"] });
-    expect(await screen.findByRole("status")).toHaveTextContent("Removed 1 file. 1 was too new to remove (it may be an import in progress).");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Removed 1 file. 1 was too new to remove (it may be an import in progress).");   // ALV-N027 F5 part 15: a kept file makes it an alert
   });
 
   it("cancelling the confirmation removes nothing", async () => {
@@ -197,7 +197,7 @@ describe("files nothing points to", () => {
     await user.click(screen.getByRole("button", { name: "Select all" }));
     await user.click(screen.getByRole("button", { name: "Remove selected files" }));
     await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Remove 3 files" }));
-    const status = await screen.findByRole("status");
+    const status = await screen.findByRole("alert");                                   // ALV-N027 F5 part 15: kept files make the result an alert
     expect(status).toHaveTextContent("Removed 0 files.");
     expect(status).toHaveTextContent("1 was already gone");
     expect(status).toHaveTextContent("1 is now used by a document and was kept");
