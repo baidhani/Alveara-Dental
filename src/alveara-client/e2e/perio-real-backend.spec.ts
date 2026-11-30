@@ -4,6 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createAccount } from "./support/testAccounts";
+import { openShellMenuIfFolded } from "./support/shellMenu";
 
 // STORY-012 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
 // Excluded from the default mocked run (playwright.config.ts) and run with playwright.perio.config.ts against an API the caller started (see docs/testing/REAL_BACKEND_E2E.md).
@@ -49,6 +50,7 @@ async function signIn(page: Page, username: string, password: string) {
 }
 
 async function setTheme(page: Page, theme: "light" | "dark") {
+  await openShellMenuIfFolded(page);                                                               // ALV-N027 (F-161 coverage gap): at tablet width the toggle is behind "Menu"; no effect when open or wide
   await page.getByRole("button", { name: /Light|Dark/ }).waitFor();
   if ((await page.locator("html").getAttribute("data-theme")) !== theme) await page.getByRole("button", { name: /Light|Dark/ }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
