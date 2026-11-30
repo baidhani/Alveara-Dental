@@ -14,6 +14,8 @@ interface Props {
   diagnosis: Diagnosis;
   onLinked: (diagnosis: Diagnosis, text: string) => void;
   onCancel: () => void;
+  /** ALV-N027 F5: the hosting dialog blocks closing while this is saving. */
+  onBusyChange?: (busy: boolean) => void;
 }
 
 const when = (iso: string) => showInstant(iso, "date");
@@ -24,7 +26,7 @@ const findingText = (f: Finding) => `${f.conditionLabel} on tooth ${f.toothKey}$
  * records are offered (the server refuses anything else, in the same words, whether or not it exists for someone else). Linking is permanent and adds to the diagnosis; a link already made is not
  * offered again. If a list cannot be loaded the form says so rather than showing it as empty.
  */
-export function DiagnosisLinkForm({ diagnosis: d, onLinked, onCancel }: Props) {
+export function DiagnosisLinkForm({ diagnosis: d, onLinked, onCancel, onBusyChange }: Props) {
   const id = useId();
   const [findings, setFindings] = useState<Finding[] | null>(null);
   const [charts, setCharts] = useState<PerioChart[] | null>(null);
@@ -50,8 +52,10 @@ export function DiagnosisLinkForm({ diagnosis: d, onLinked, onCancel }: Props) {
   ];
 
   async function submit() {
+    if (busy) return;
     const [type, target] = choice.split(":");
     setBusy(true);
+    onBusyChange?.(true);
     setNote(null);
     try {
       onLinked(await linkDiagnosis(d.id, type as DiagnosisLink["linkType"], target), "Diagnosis linked.");
@@ -62,6 +66,7 @@ export function DiagnosisLinkForm({ diagnosis: d, onLinked, onCancel }: Props) {
       else setNote(`Not linked: ${err instanceof ApiError ? err.message : "something went wrong."}`);
     } finally {
       setBusy(false);
+      onBusyChange?.(false);
     }
   }
 
@@ -73,7 +78,7 @@ export function DiagnosisLinkForm({ diagnosis: d, onLinked, onCancel }: Props) {
         ? <p className="alv-clinical__meta" role="note">There is nothing left to link: this patient has no findings or periodontal charts that are not already linked.</p>
         : (
           <label htmlFor={id}>Link to
-            <select id={id} value={choice} onChange={(e) => setChoice(e.target.value)}>
+            <select id={id} value={choice} onChange={(e) => setChoice(e.target.value)} disabled={busy}>
               <option value="">Choose a finding or chart</option>
               {options.map((o) => <option key={o.value} value={o.value}>{o.text}</option>)}
             </select>
@@ -81,8 +86,9 @@ export function DiagnosisLinkForm({ diagnosis: d, onLinked, onCancel }: Props) {
         )}
       <div className="alv-clinical__row-actions">
         <button type="submit" className="btn btn-primary" disabled={busy || choice === ""}>Link diagnosis</button>
-        <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>Cancel</button>
+        <button type="button" className="btn btn-outline-secondary" onClick={onCancel} disabled={busy}>Cancel</button>
       </div>
+      {busy && <p className="alv-clinical__meta">Saving…</p>}
     </form>
   );
 }

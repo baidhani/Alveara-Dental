@@ -337,7 +337,15 @@ describe("the condition catalogue", () => {
     await user.click(screen.getByRole("button", { name: "Retire the Sealant condition" }));
     await user.type(screen.getByLabelText(/Why is/), "Not used");
     await user.click(screen.getByRole("button", { name: "Retire condition" }));
-    await waitFor(() => expect(status()).toHaveTextContent("Not saved: someone else changed this."));
+    // ALV-N027 F5 (row 99; owner rule 2026-11-29): the failure is said once, inside the open dialog, and focus moves to the field it concerns
+    const dialog = within(screen.getByRole("dialog", { name: "Retire condition: Sealant" }));
+    expect(await dialog.findByRole("alert")).toHaveTextContent("Not saved: someone else changed this.");
+    expect(dialog.getByLabelText(/Why is/)).toHaveFocus();
+    expect(dialog.getByLabelText(/Why is/)).toHaveValue("Not used");                                      // what was typed is kept
+    expect(screen.queryByText("This condition type record was updated by someone else", { exact: false })).not.toBeInTheDocument();   // no second copy on the page yet
+    await user.click(dialog.getByRole("button", { name: "Cancel" }));
+    await user.click(screen.getByRole("button", { name: "Discard changes" }));                         // the typed reason makes the dialog ask first
+    // once the dialog has closed the page shows the conflict banner with its Reload
     expect(screen.getByRole("alert")).toHaveTextContent("This condition type record was updated by someone else");
     await user.click(screen.getByRole("button", { name: /Reload/ }));
     await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());

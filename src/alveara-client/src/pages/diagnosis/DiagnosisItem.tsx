@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { SidePanel } from "../../components/surface/SidePanel";
+import { ModalDialog } from "../../components/surface/ModalDialog";
+import { FocusFirstError } from "../../components/surface/FocusFirstError";
 import { JustSavedLabel } from "../../components/surface/JustSavedLabel";
 import { justSavedRowId } from "../../components/surface/useJustSaved";
 import { requestCloseActive } from "../../components/surface/useSurface";
@@ -69,9 +71,17 @@ interface Props {
 export function DiagnosisItem({ diagnosis: d, encounters, numbering, canWrite, onChanged, onConflict, justSaved = false }: Props) {
   const [mode, setMode] = useState<Mode>("none");
   const [saving, setSaving] = useState(false);
-  const close = () => setMode("none");
+  // ALV-N027 S3-11 (A4 F5, rows 94-95): a conflict in a reason or link dialog is said inside the dialog; the page's conflict banner (with Reload) follows once it has closed
+  const conflictPending = useRef(false);
+  const close = () => { setMode("none"); if (conflictPending.current) { conflictPending.current = false; onConflict(); } };
+  const dialogConflict = () => { conflictPending.current = true; };
   const toggle = (next: Mode) => setMode(mode === next ? "none" : next);
-  const done = (saved: Diagnosis, text: string) => { setMode("none"); onChanged(saved, text); };
+  const done = (saved: Diagnosis, text: string) => {
+    setMode("none"); conflictPending.current = false; onChanged(saved, text);
+    // F5 (owner 2026-11-29): a withdrawn diagnosis loses its actions (or leaves the list), so focus goes to the list heading once the list has updated
+    if (saved.status === "Withdrawn") window.setTimeout(() => document.getElementById("alv-dx-list-title")?.focus(), 0);
+  };
+  const dialogTitle = mode === "link" ? `Link ${d.label}` : mode === "withdraw" ? "Withdraw this diagnosis" : mode === "resolve" ? "Mark this diagnosis resolved" : "Make this diagnosis active again";
 
   const encounter = encounters.find((e) => e.id === d.encounterId);
   const open = d.status !== "Withdrawn";
@@ -116,19 +126,24 @@ export function DiagnosisItem({ diagnosis: d, encounters, numbering, canWrite, o
       <SidePanel open={mode === "amend"} title={`Amend ${d.label}`} busy={saving} onClose={close} returnFocusTo="alv-dx-list-title">
         {mode === "amend" && <DiagnosisAmendForm diagnosis={d} numbering={numbering} onSaved={done} onConflict={onConflict} onCancel={() => requestCloseActive(close)} onBusyChange={setSaving} />}
       </SidePanel>
-      {mode === "link" && <DiagnosisLinkForm diagnosis={d} onLinked={done} onCancel={() => setMode("none")} />}
-      {mode === "withdraw" && (
-        <DiagnosisReasonForm title="Withdraw this diagnosis" hint="Withdrawing marks a wrong diagnosis as withdrawn. It stays in the record and its history, treatment plan reference included; nothing is deleted."
-          question="Why is this diagnosis being withdrawn?" button="Withdraw diagnosis" past="withdrawn" act={(r) => withdrawDiagnosis(d, r)} onDone={(s) => done(s, "Diagnosis withdrawn.")} onConflict={onConflict} onCancel={() => setMode("none")} />
-      )}
-      {mode === "resolve" && (
-        <DiagnosisReasonForm title="Mark this diagnosis resolved" hint="Resolved means the condition is no longer present. The diagnosis stays on the list and in the history, and it can be made active again."
-          question="Why is this diagnosis resolved?" button="Mark resolved" past="resolved" act={(r) => resolveDiagnosis(d, r)} onDone={(s) => done(s, "Diagnosis marked resolved.")} onConflict={onConflict} onCancel={() => setMode("none")} />
-      )}
-      {mode === "reactivate" && (
-        <DiagnosisReasonForm title="Make this diagnosis active again" hint="This diagnosis was marked resolved. Making it active again records that the condition is present."
-          question="Why is this diagnosis active again?" button="Make active again" past="reactivated" act={(r) => reactivateDiagnosis(d, r)} onDone={(s) => done(s, "Diagnosis made active again.")} onConflict={onConflict} onCancel={() => setMode("none")} />
-      )}
+      {/* ALV-N027 S3-11 (Amendment A4 R03, F5, rows 94-95): link and the reason steps are modal dialogs (the forms unchanged); focus returns to the opener, or to the list heading when it is gone */}
+      <ModalDialog open={mode === "link" || mode === "withdraw" || mode === "resolve" || mode === "reactivate"} title={dialogTitle} busy={saving} onClose={close} returnFocusTo="alv-dx-list-title">
+        <FocusFirstError>
+          {mode === "link" && <DiagnosisLinkForm diagnosis={d} onLinked={done} onCancel={() => requestCloseActive(close)} onBusyChange={setSaving} />}
+          {mode === "withdraw" && (
+            <DiagnosisReasonForm title="Withdraw this diagnosis" hint="Withdrawing marks a wrong diagnosis as withdrawn. It stays in the record and its history, treatment plan reference included; nothing is deleted."
+              question="Why is this diagnosis being withdrawn?" button="Withdraw diagnosis" past="withdrawn" act={(r) => withdrawDiagnosis(d, r)} onDone={(s) => done(s, "Diagnosis withdrawn.")} onConflict={dialogConflict} onCancel={() => requestCloseActive(close)} onBusyChange={setSaving} />
+          )}
+          {mode === "resolve" && (
+            <DiagnosisReasonForm title="Mark this diagnosis resolved" hint="Resolved means the condition is no longer present. The diagnosis stays on the list and in the history, and it can be made active again."
+              question="Why is this diagnosis resolved?" button="Mark resolved" past="resolved" act={(r) => resolveDiagnosis(d, r)} onDone={(s) => done(s, "Diagnosis marked resolved.")} onConflict={dialogConflict} onCancel={() => requestCloseActive(close)} onBusyChange={setSaving} />
+          )}
+          {mode === "reactivate" && (
+            <DiagnosisReasonForm title="Make this diagnosis active again" hint="This diagnosis was marked resolved. Making it active again records that the condition is present."
+              question="Why is this diagnosis active again?" button="Make active again" past="reactivated" act={(r) => reactivateDiagnosis(d, r)} onDone={(s) => done(s, "Diagnosis made active again.")} onConflict={dialogConflict} onCancel={() => requestCloseActive(close)} onBusyChange={setSaving} />
+          )}
+        </FocusFirstError>
+      </ModalDialog>
       {mode === "history" && <DiagnosisHistory id={d.id} numbering={numbering} />}
     </li>
   );

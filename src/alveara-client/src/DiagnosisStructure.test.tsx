@@ -264,6 +264,14 @@ describe("resolving and reactivating", () => {
     await user.click(resolve.getByRole("button", { name: "Mark resolved" }));
     expect(await screen.findByText("Not resolved: someone else changed this diagnosis. Reload and try again.")).toBeInTheDocument();
     expect(resolve.getByLabelText("Why is this diagnosis resolved?")).toHaveValue("Healed");
+    // ALV-N027 F5 (row 95; owner rule 2026-11-29): said once, inside the dialog, with focus on the message; the page banner (with Reload) follows the close
+    const dialog = within(screen.getByRole("dialog", { name: "Mark this diagnosis resolved" }));
+    expect(dialog.getByRole("alert")).toHaveFocus();
+    expect(screen.queryByRole("button", { name: /Reload/ })).not.toBeInTheDocument();
+    await user.click(resolve.getByRole("button", { name: "Cancel" }));
+    await user.click(screen.getByRole("button", { name: "Discard changes" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /Reload/ })).toBeInTheDocument();
   });
 
   it("a withdrawn diagnosis offers none of it", async () => {

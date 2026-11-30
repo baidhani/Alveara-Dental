@@ -401,7 +401,17 @@ test("A STALE CATALOGUE CHANGE: the conflict banner names a condition type, the 
   await conditionRow(dentist, "Root canal").getByRole("button", { name: "Retire the Root canal condition" }).click();   // still holding the old version
   await dentist.getByRole("form", { name: "Retire condition: Root canal" }).getByLabel(/Why is/).fill("Also not done here");
   await dentist.getByRole("form", { name: "Retire condition: Root canal" }).getByRole("button", { name: "Retire condition" }).click();
-  await expect(statusLine(dentist)).toHaveText("Not saved: someone else changed this.");
+  // ALV-N027 S3-11 (A4 F5, row 99; owner rule 2026-11-29): the failure is said once, inside the open dialog, with focus on the reason field and the reason kept;
+  // the page shows no copy until the dialog has closed, then its conflict banner (with Reload)
+  const retire = dentist.getByRole("dialog", { name: "Retire condition: Root canal" });
+  await expect(retire.getByRole("alert")).toHaveText("Not saved: someone else changed this.");
+  await expect(retire.getByLabel(/Why is/)).toBeFocused();
+  await expect(retire.getByLabel(/Why is/)).toHaveValue("Also not done here");
+  await expect(statusLine(dentist)).not.toContainText("Not saved");
+  await shot(dentist, "07-catalogue-conflict-in-dialog.png");
+  await retire.getByRole("button", { name: "Cancel" }).click();
+  await dentist.getByRole("button", { name: "Discard changes" }).click();                       // the typed reason makes the dialog ask first
+  await expect(retire).toHaveCount(0);
   await expect(dentist.getByRole("alert")).toContainText("This condition type record was updated by someone else");
   await shot(dentist, "07-catalogue-conflict.png");
   await dentist.getByRole("button", { name: /Reload/ }).click();

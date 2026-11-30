@@ -11,6 +11,9 @@ import { useUnsavedChangesWarning } from "../../hooks/useUnsavedChangesWarning";
 import { CONDITION_DENTITIONS, CONDITION_SCOPES, TOOTH_EFFECTS, createConditionType, getConditionTypeHistory, reactivateConditionType, retireConditionType } from "../../services/odontogramApi";
 import type { ConditionType, ConditionTypeEvent, ConditionTypeInput } from "../../services/odontogramApi";
 import { ReasonForm } from "../safety/SafetyForms";
+import { ModalDialog } from "../../components/surface/ModalDialog";
+import { FocusFirstError } from "../../components/surface/FocusFirstError";
+import { useOdontogramDialog } from "./odontogramDialog";
 import type { SaveResult } from "../safety/SafetyForms";
 import { when } from "./odontogramText";
 
@@ -52,7 +55,9 @@ function ConditionHistory({ type }: { type: ConditionType }) {
 }
 
 function ConditionRow({ type, canManage, busy, run, justSaved = false }: { type: ConditionType; canManage: boolean; busy: boolean; run: RunTypes; justSaved?: boolean }) {
-  const [mode, setMode] = useState<"view" | "retire" | "reactivate">("view");
+  const [mode, setModeState] = useState<"view" | "retire" | "reactivate">("view");
+  const dialog = useOdontogramDialog();
+  const setMode = (next: "view" | "retire" | "reactivate") => { setModeState(next); if (next === "view") dialog.closed(); else dialog.opened(); };
   const effect = EFFECT_TEXT[type.toothEffect];
   return (
     <li className="alv-odonto__condition" id={justSavedRowId(type.id)}>
@@ -63,23 +68,29 @@ function ConditionRow({ type, canManage, busy, run, justSaved = false }: { type:
       <p className="alv-odonto__finding-meta">
         Code {type.code} · recorded on {SCOPE_TEXT[type.scope]} · for {DENTITION_TEXT[type.appliesTo]}{effect ? ` · ${effect}` : ""} · added by {type.createdByName ?? "Staff member"} on {when(type.createdAtUtc)}.
       </p>
-      {canManage && mode === "view" && (
+      {canManage && (
         <div className="alv-clinical__row-actions">
           {type.isActive
             ? <Button type="button" onClick={() => setMode("retire")} disabled={busy} aria-label={`Retire the ${type.label} condition`}>Retire</Button>
             : <Button type="button" onClick={() => setMode("reactivate")} disabled={busy} aria-label={`Reactivate the ${type.label} condition`}>Reactivate</Button>}
         </div>
       )}
+      {/* ALV-N027 S3-11 (Amendment A4 R03, F5, row 99): retire and reactivate are modal dialogs (ReasonForm unchanged); a failure is said inside it; focus returns to the row's button */}
+      <ModalDialog open={mode !== "view"} title={mode === "retire" ? `Retire condition: ${type.label}` : `Reactivate condition: ${type.label}`} busy={busy} onClose={() => setMode("view")} returnFocusTo="alv-odonto-title">
+      <FocusFirstError>
       {mode === "retire" && (
         <ReasonForm label={`Why is "${type.label}" being retired?`} hint="New findings can no longer use it. Findings already recorded keep it, and it stays in the list." required submitLabel="Retire condition" ariaLabel={`Retire condition: ${type.label}`} busy={busy}
-          onCancel={() => setMode("view")}
+          onCancel={() => requestCloseActive(() => setMode("view"))}
           onSubmit={async (reason) => { const refused = await run(() => retireConditionType(type.id, reason, type.rowVersion), `${type.label} retired.`); if (!refused) setMode("view"); return refused; }} />
       )}
       {mode === "reactivate" && (
         <ReasonForm label={`Why is "${type.label}" being reactivated? (optional)`} required={false} submitLabel="Reactivate condition" ariaLabel={`Reactivate condition: ${type.label}`} busy={busy}
-          onCancel={() => setMode("view")}
+          onCancel={() => requestCloseActive(() => setMode("view"))}
           onSubmit={async (reason) => { const refused = await run(() => reactivateConditionType(type.id, reason, type.rowVersion), `${type.label} reactivated.`); if (!refused) setMode("view"); return refused; }} />
       )}
+      {mode !== "view" && busy && <p className="alv-clinical__meta">Saving…</p>}
+      </FocusFirstError>
+      </ModalDialog>
       <ConditionHistory type={type} />
     </li>
   );

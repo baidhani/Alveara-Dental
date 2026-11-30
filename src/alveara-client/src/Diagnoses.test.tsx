@@ -287,6 +287,8 @@ describe("withdrawing a diagnosis", () => {
     await user.click(f.getByRole("button", { name: "Withdraw diagnosis" }));
     await waitFor(() => expect(status()).toHaveTextContent("Diagnosis withdrawn."));
     expect(screen.queryByRole("listitem", { name: "Diagnosis: Caries" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                        // ALV-N027 F5 (row 95): the dialog closed
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Diagnoses on record" })).toHaveFocus());   // the row left the list: the list heading
     await user.click(screen.getByLabelText("Show withdrawn diagnoses"));
     const li = await screen.findByRole("listitem", { name: "Diagnosis: Caries" });
     expect(li).toHaveTextContent("Withdrawn");

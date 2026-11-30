@@ -5,6 +5,10 @@ import { Button } from "../../components/Button";
 import { LINK_LABELS, changeFindingState, withdrawFinding } from "../../services/odontogramApi";
 import type { Chart, Finding } from "../../services/odontogramApi";
 import { ReasonForm } from "../safety/SafetyForms";
+import { ModalDialog } from "../../components/surface/ModalDialog";
+import { FocusFirstError } from "../../components/surface/FocusFirstError";
+import { requestCloseActive } from "../../components/surface/useSurface";
+import { useOdontogramDialog } from "./odontogramDialog";
 import type { SaveResult } from "../safety/SafetyForms";
 import { FindingHistory } from "./FindingHistory";
 import { describeFinding, stateClass, when } from "./odontogramText";
@@ -21,6 +25,8 @@ interface Props {
   run: RunChange;
   /** ALV-N027 S3-11 (A4 D-10): this finding was just recorded; it shows the "Just saved" label. */
   justSaved?: boolean;
+  /** ALV-N027 F5 (row 97): where focus goes when a withdrawn finding has left the chart (a focusable heading). */
+  fallbackFocusId?: string;
 }
 
 /**
@@ -28,8 +34,10 @@ interface Props {
  * a Planned one completed; Existing and Completed are final (to correct one, withdraw it and record it again). Withdrawing needs a reason and keeps the finding in its history. The
  * controls are drawn only for people who may change the chart; the server checks every call regardless.
  */
-export function FindingRow({ finding, toothLabel, canWrite, busy, run, justSaved = false }: Props) {
-  const [withdrawing, setWithdrawing] = useState(false);
+export function FindingRow({ finding, toothLabel, canWrite, busy, run, justSaved = false, fallbackFocusId = "alv-odonto-tooth-title" }: Props) {
+  const [withdrawing, setWithdrawingState] = useState(false);
+  const dialog = useOdontogramDialog();
+  const setWithdrawing = (open: boolean) => { setWithdrawingState(open); if (open) dialog.opened(); else dialog.closed(); };
   const surfaceName = finding.surface ? SURFACE_NAMES[finding.surface] : null;
   const name = describeFinding(finding.conditionLabel, surfaceName);
   const canPlan = finding.state === "Diagnosed";
@@ -54,13 +62,16 @@ export function FindingRow({ finding, toothLabel, canWrite, busy, run, justSaved
           ))}
         </ul>
       )}
-      {canWrite && !withdrawing && (
+      {canWrite && (
         <div className="alv-clinical__row-actions">
           {canPlan && <Button type="button" onClick={() => move("Planned")} disabled={busy} aria-label={`Plan: ${name}`}>Plan</Button>}
           {canComplete && <Button type="button" onClick={() => move("Completed")} disabled={busy} aria-label={`Complete: ${name}`}>Complete</Button>}
           <Button type="button" onClick={() => setWithdrawing(true)} disabled={busy} aria-label={`Withdraw: ${name}`}>Withdraw</Button>
         </div>
       )}
+      {/* ALV-N027 S3-11 (Amendment A4 R03, F5, row 97): the reason step is a modal dialog (ReasonForm unchanged); a failure is said inside it */}
+      <ModalDialog open={withdrawing} title={`Withdraw finding: ${name}`} busy={busy} onClose={() => setWithdrawing(false)} returnFocusTo={fallbackFocusId}>
+      <FocusFirstError>
       {withdrawing && (
         <ReasonForm
           label={`Why is "${name}" being withdrawn?`}
@@ -69,14 +80,20 @@ export function FindingRow({ finding, toothLabel, canWrite, busy, run, justSaved
           submitLabel="Withdraw finding"
           ariaLabel={`Withdraw finding: ${name}`}
           busy={busy}
-          onCancel={() => setWithdrawing(false)}
+          onCancel={() => requestCloseActive(() => setWithdrawing(false))}
           onSubmit={async (reason) => {
             const refused = await run(() => withdrawFinding(finding.id, reason, finding.rowVersion), `${name} on tooth ${toothLabel} withdrawn.`);
-            if (!refused) setWithdrawing(false);
+            if (!refused) {
+              setWithdrawing(false);
+              window.setTimeout(() => document.getElementById(fallbackFocusId)?.focus(), 0);   // F5: the withdrawn finding has left the chart; focus the tooth's heading
+            }
             return refused;
           }}
         />
       )}
+      {withdrawing && busy && <p className="alv-clinical__meta">Saving…</p>}
+      </FocusFirstError>
+      </ModalDialog>
       <FindingHistory id={finding.id} name={name} label={finding.conditionLabel} version={`${finding.rowVersion}:${finding.links.length}`} />
     </li>
   );

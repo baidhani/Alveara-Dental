@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SafeLink } from "../../components/SafeLink";
 import { ConcurrencyConflictBanner } from "../../components/ConcurrencyConflictBanner";
 import { ErrorState, LoadingState } from "../../components/StatePatterns";
@@ -11,6 +11,7 @@ import type { Chart, ConditionType, Finding } from "../../services/odontogramApi
 import type { PatientDetail } from "../../services/patientsApi";
 import type { SaveResult } from "../safety/SafetyForms";
 import { ConditionTypesPanel } from "./ConditionTypesPanel";
+import { OdontogramDialogContext } from "./odontogramDialog";
 import { DENTITION_VIEWS, keysInView } from "./dentition";
 import type { DentitionView } from "./dentition";
 import { ToothChart } from "./ToothChart";
@@ -78,6 +79,11 @@ export function OdontogramPanel({ patient, numbering = DEFAULT_NUMBERING, canWri
   const drawn = useMemo(() => keysInView(effectiveView), [effectiveView]);
   const notDrawn: Finding[] = findings.filter((f) => !drawn.has(f.toothKey));
   const busy = saving.kind === "saving";
+  // ALV-N027 S3-11 (A4 F5, rows 97, 99; owner 2026-11-29): while a reason dialog is open a failed save is said inside it only (returned to the form as its message);
+  // the page shows no copy at the same time, and a conflict's banner (with Reload) is shown on the page once the dialog has closed
+  const dialogOpen = useRef(false);
+  const [dialogShown, setDialogShown] = useState(false);
+  const dialogContext = useMemo(() => ({ opened: () => { dialogOpen.current = true; setDialogShown(true); }, closed: () => { dialogOpen.current = false; setDialogShown(false); } }), []);
 
   async function exec<T>(change: () => Promise<T>, adopt: (value: T) => void, savedText: string, entity: string, textFor?: (value: T) => string): Promise<SaveResult> {
     setSaving({ kind: "saving" });
@@ -87,15 +93,22 @@ export function OdontogramPanel({ patient, numbering = DEFAULT_NUMBERING, canWri
       setSaving({ kind: "saved", text: textFor ? textFor(value) : savedText });
       return null;
     } catch (err) {
+      let text: string;
       if (isConcurrencyConflict(err)) {
         setConflict({ ...err.body, entityType: entity });                          // the shared banner prints the entity name as given, so give it words, not "ToothFinding"
-        setSaving({ kind: "failed", text: "Not saved: someone else changed this." });
+        text = "Not saved: someone else changed this.";
       } else if (isNetworkFailure(err)) {
-        setSaving({ kind: "failed", text: "Not saved: the connection dropped. What you typed is still here; try again." });
+        text = "Not saved: the connection dropped. What you typed is still here; try again.";
       } else {
-        setSaving({ kind: "failed", text: `Not saved: ${err instanceof ApiError ? err.message : "something went wrong."}` });
+        text = `Not saved: ${err instanceof ApiError ? err.message : "something went wrong."}`;
       }
-      return clinicalFieldErrorsOf(err);
+      const fields = clinicalFieldErrorsOf(err);
+      if (dialogOpen.current) {                                                   // F5: said once, inside the open dialog
+        setSaving({ kind: "idle" });
+        return Object.keys(fields).length > 0 ? fields : { note: text };
+      }
+      setSaving({ kind: "failed", text });
+      return fields;
     }
   }
   // ALV-N022 A3 (F-094): an identical repeat changes nothing on the server (a quiet repeat); say so instead of claiming a save
@@ -122,14 +135,15 @@ export function OdontogramPanel({ patient, numbering = DEFAULT_NUMBERING, canWri
   if (chart === null) return <LoadingState label="Loading the odontogram…" />;
 
   // ALV-N027 S3-11 (A4 P-4, F2e): a failed save is reported on the page; while a modal panel is open the same report (and the conflict banner's Reload) is drawn inside it
-  const feedback = saving.kind === "failed" || conflict
+  const feedback = !dialogShown && (saving.kind === "failed" || conflict)
     ? <>{saving.kind === "failed" && <p className="alv-form-field__error" role="alert">{saving.text}</p>}{conflict && <ConcurrencyConflictBanner problem={conflict} onReload={() => void reload()} />}</>
     : null;
 
   return (
-    <SurfaceFeedbackProvider value={feedback}>
+    <OdontogramDialogContext.Provider value={dialogContext}>
+    <SurfaceFeedbackProvider value={feedback || null}>
     <section className="alv-clinical alv-odonto" aria-labelledby="alv-odonto-title">
-      <h2 id="alv-odonto-title" className="alv-workspace__section-title">Odontogram</h2>
+      <h2 id="alv-odonto-title" className="alv-workspace__section-title" tabIndex={-1}>Odontogram</h2>
       <p className="alv-clinical__meta">
         Teeth numbered with the {numbering === "Fdi" ? "FDI" : numbering} system. The word under each number is the state of what is recorded on that tooth. An empty tooth means
         nothing is recorded, not that it is healthy.
@@ -137,7 +151,7 @@ export function OdontogramPanel({ patient, numbering = DEFAULT_NUMBERING, canWri
       <p className="alv-clinical__status" role="status" aria-live="polite">
         {saving.kind === "saving" ? "Saving…" : saving.kind === "idle" ? (canWrite ? "Every change is saved as you make it." : "You can read this but your role cannot change it.") : saving.text}
       </p>
-      {conflict && <ConcurrencyConflictBanner problem={conflict} onReload={() => void reload()} />}
+      {conflict && !dialogShown && <ConcurrencyConflictBanner problem={conflict} onReload={() => void reload()} />}
 
       <div className="alv-odonto__views" role="group" aria-label="Teeth shown">
         {DENTITION_VIEWS.map((v) => (
@@ -195,5 +209,6 @@ export function OdontogramPanel({ patient, numbering = DEFAULT_NUMBERING, canWri
       <ConditionTypesPanel types={types} canManage={canManageConditions} busy={busy} run={runTypes} />
     </section>
     </SurfaceFeedbackProvider>
+    </OdontogramDialogContext.Provider>
   );
 }

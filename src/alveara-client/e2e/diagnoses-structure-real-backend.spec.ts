@@ -444,11 +444,13 @@ test("ACCESSIBILITY AND TABLET: axe finds no critical or serious issue with chip
   await li.getByRole("button", { name: "Mark resolved", exact: true }).first().click();
   await expect(page.getByRole("form", { name: "Mark this diagnosis resolved" })).toBeVisible();
   await scanBothThemes(page, "resolve-form");
-  await li.getByRole("button", { name: "Mark resolved", exact: true }).first().click();
+  await page.getByRole("form", { name: "Mark this diagnosis resolved" }).getByRole("button", { name: "Cancel" }).click();   // ALV-N027 F5 (row 95): a modal dialog, closed with its own Cancel
+  await expect(page.locator("[aria-modal='true']")).toHaveCount(0);
   await li.getByRole("button", { name: "Link", exact: true }).click();
   await expect(page.getByRole("form", { name: "Link this diagnosis" })).toBeVisible();
   await scanBothThemes(page, "link-form");
-  await li.getByRole("button", { name: "Link", exact: true }).click();
+  await page.getByRole("form", { name: "Link this diagnosis" }).getByRole("button", { name: "Cancel" }).click();            // ALV-N027 F5 (row 94): closed with its own Cancel
+  await expect(page.locator("[aria-modal='true']")).toHaveCount(0);
   await li.getByRole("button", { name: "History" }).click();
   await scanBothThemes(page, "history");
   await page.setViewportSize({ width: 768, height: 1024 });
