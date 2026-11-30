@@ -218,10 +218,14 @@ test("REPLACE: a replacement needs a reason, gets the next number and supersedes
 test("REVERSE: once the payment is reversed the list says so beside its receipt", async () => {
   await gotoBilling(billing);
   await billing.getByRole("button", { name: "Reverse entry 3", exact: true }).click();
-  const form = billing.getByRole("form", { name: "Reverse entry 3" });
+  const dialog = billing.getByRole("dialog", { name: /^Reverse payment 3 / });                              // ALV-N027 S3-11 (A4 F5, row 138): a modal dialog
+  await expect(dialog).toHaveAttribute("aria-modal", "true");
+  const form = dialog.getByRole("form", { name: "Reverse entry 3" });
   await form.getByLabel("Why is it being reversed?").fill("Recorded on the wrong account");
   await form.getByRole("button", { name: "Reverse entry", exact: true }).click();
   await expect(statusLine(billing)).toContainText("Payment 3 reversed.");
+  await expect(dialog).toHaveCount(0);
+  await expect(billing.getByRole("button", { name: "Reverse entry 3", exact: true })).toHaveCount(0);       // it cannot be reversed again
   await expect(docRow(billing, "Receipt 2")).toContainText("Payment reversed");
   await shot(billing, "05-payment-reversed.png");
 });

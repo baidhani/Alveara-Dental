@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ConcurrencyConflictBanner } from "../../components/ConcurrencyConflictBanner";
 import { SidePanel } from "../../components/surface/SidePanel";
 import { SurfaceFeedbackProvider } from "../../components/surface/SurfaceFeedback";
+import { ModalDialog } from "../../components/surface/ModalDialog";
+import { FocusFirstError } from "../../components/surface/FocusFirstError";
+import { DialogMessageScope, useDialogMessageScope, useRoutedDialog } from "../../components/surface/dialogMessageRouting";
 import { useJustSaved } from "../../components/surface/useJustSaved";
 import { requestCloseActive } from "../../components/surface/useSurface";
 import { ErrorState, LoadingState } from "../../components/StatePatterns";
@@ -22,7 +25,7 @@ import { BillingAging, BillingTimeline } from "./BillingTimelineAging";
 import { BillingLedger } from "./BillingLedger";
 import { BillingPaymentForm } from "./BillingPaymentForm";
 import { BillingResponsibilityPanel } from "./BillingResponsibilityPanel";
-import { BillingReverseForm } from "./BillingReverseForm";
+import { BillingReverseForm, reverseTitle } from "./BillingReverseForm";
 import { GuarantorSummary } from "./GuarantorSummary";
 import { PaymentMethodsSettings } from "./PaymentMethodsSettings";
 import "../diagnosis/Diagnosis.css";
@@ -58,6 +61,10 @@ export function BillingPanel({ patient, canWrite = false, canCollect = false, ca
   const [status, setStatus] = useState<string | null>(null);
   const [conflict, setConflict] = useState(false);
   const [reversing, setReversing] = useState<number | null>(null);
+  // ALV-N027 S3-11 (Amendment A4 R03, F5, row 138): reversing an entry is a modal dialog; while it is open its conflict is held for it and drawn inside it with Reload,
+  // the page stays quiet, and on close a conflict still held returns to the page (components/surface/dialogMessageRouting)
+  const dialogs = useDialogMessageScope<true>(() => setConflict(true));
+  const [reverseSaving, setReverseSaving] = useState(false);
   const [applying, setApplying] = useState<number | null>(null);
   const [correcting, setCorrecting] = useState<{ kind: "refund" | "move" | "correct"; entry: number } | null>(null);
   const documents = useRef<BillingDocumentsControl>(null);
@@ -94,7 +101,9 @@ export function BillingPanel({ patient, canWrite = false, canCollect = false, ca
     setAdjusting(false);
     setAccount(updated);
     setConflict(false);
+    dialogs.setDialogConflict(null);
     setStatus(text);
+    if (reversing !== null) window.setTimeout(() => document.getElementById("alv-bill-history-title")?.focus(), 0);   // F5: the reversal action no longer exists
     setReversing(null);
     setApplying(null);
     setCorrecting(null);
@@ -125,18 +134,23 @@ export function BillingPanel({ patient, canWrite = false, canCollect = false, ca
   const conflictBanner = conflict
     ? <ConcurrencyConflictBanner problem={{ error: "concurrency_conflict", entityType: "billing account", entityId: patient.id }} onReload={() => { setConflict(false); setStatus("Reloaded."); load(); }} />
     : null;
+  const dialogBanner = dialogs.dialogConflict
+    ? <ConcurrencyConflictBanner problem={{ error: "concurrency_conflict", entityType: "billing account", entityId: patient.id }} onReload={() => { dialogs.setDialogConflict(null); load(); }} />
+    : null;
   const closeRow = () => { setApplying(null); setCorrecting(null); };
   const ask = (close: () => void) => () => requestCloseActive(close);
 
   return (
-    <SurfaceFeedbackProvider value={conflictBanner}>
+    <DialogMessageScope scope={dialogs}>
+    <ReverseDialogPresence open={canWrite && !!reversingEntry} />
+    <SurfaceFeedbackProvider value={dialogs.dialogShown ? dialogBanner : conflictBanner}>
     <section className="alv-clinical alv-dx alv-bill" aria-labelledby="alv-bill-title">
       <h2 id="alv-bill-title" className="alv-workspace__section-title" tabIndex={-1}>Billing</h2>
       <p className="alv-clinical__meta">
         Charges, payments, adjustments and reversals for this patient. Nothing recorded is ever edited or deleted: a mistake is corrected with an adjustment or a reversal that says why. The balance owed is calculated from the history every time.
       </p>
       <p className="alv-clinical__status" role="status" aria-live="polite">{status ?? (canWrite ? "Nothing has been recorded in this visit." : canCollect ? "You can take and apply payments. Other billing changes need the billing role." : "You can read this but your role cannot change it.")}</p>
-      {conflictBanner}
+      {!dialogs.dialogShown && conflictBanner}
       {failed && <p className="alv-clinical__meta" role="alert">Could not refresh the account. What is shown may be out of date.</p>}
       {readyFailed && <p className="alv-clinical__meta" role="alert">Could not load the procedures ready to bill. The list shown may be out of date.</p>}
 
@@ -170,7 +184,12 @@ export function BillingPanel({ patient, canWrite = false, canCollect = false, ca
           onCorrect={canWrite ? (e) => { starting(); setReversing(null); setApplying(null); setCorrecting({ kind: "correct", entry: e.entryNumber }); } : undefined}
           onReceipt={(e) => documents.current?.previewReceipt(e.entryNumber)} />}
 
-      {canWrite && reversingEntry && <BillingReverseForm account={account} entry={reversingEntry} onDone={changed} onConflict={() => setConflict(true)} onCancel={() => setReversing(null)} />}
+      <ModalDialog open={canWrite && !!reversingEntry} title={reversingEntry ? reverseTitle(reversingEntry) : "Reverse an entry"} busy={reverseSaving} onClose={() => setReversing(null)} returnFocusTo="alv-bill-history-title">
+        <FocusFirstError>
+          {canWrite && reversingEntry && <BillingReverseForm account={account} entry={reversingEntry} onDone={changed}
+            onConflict={() => { if (dialogs.inDialog()) dialogs.setDialogConflict(true); else setConflict(true); }} onCancel={ask(() => setReversing(null))} onBusyChange={setReverseSaving} />}
+        </FocusFirstError>
+      </ModalDialog>
       <SidePanel open={canWrite && !!correctingEntry && correcting?.kind === "refund"} title={`Refund payment ${correcting?.entry ?? ""}`} busy={saving} onClose={closeRow} returnFocusTo="alv-bill-history-title">
         {canWrite && correctingEntry && correcting?.kind === "refund" && <BillingRefundForm account={account} entry={correctingEntry} recipient={recipient} methods={activeMethods} onDone={changed} onConflict={() => setConflict(true)} onCancel={ask(closeRow)} onBusyChange={setSaving} />}
       </SidePanel>
@@ -194,5 +213,12 @@ export function BillingPanel({ patient, canWrite = false, canCollect = false, ca
       {canWrite && methods && <PaymentMethodsSettings methods={methods} onChanged={(m, text) => { setMethods(m); setStatus(text); }} />}
     </section>
     </SurfaceFeedbackProvider>
+    </DialogMessageScope>
   );
+}
+
+/** ALV-N027 F5 (row 138): declares the reversal dialog open to the panel's message scope (a hook must sit inside the scope's provider). */
+function ReverseDialogPresence({ open }: { open: boolean }) {
+  useRoutedDialog(open);
+  return null;
 }

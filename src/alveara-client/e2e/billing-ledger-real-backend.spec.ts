@@ -119,9 +119,12 @@ async function pay(page: Page, amount: string, method = "Cash", opts: { charge?:
   await form.getByRole("button", { name: "Record payment" }).click();
 }
 
+// ALV-N027 S3-11 (A4 F5, row 138): the reversal opens in a modal dialog titled with the entry ("Reverse payment 9 ($...)")
+const reverseDialog = (page: Page, entry: number) => page.getByRole("dialog", { name: new RegExp(`^Reverse \\w+ ${entry} `) });
 async function reverse(page: Page, entry: number, reason: string) {
   await page.getByRole("button", { name: `Reverse entry ${entry}`, exact: true }).click();
-  const form = page.getByRole("form", { name: `Reverse entry ${entry}` });
+  await expect(reverseDialog(page, entry)).toHaveAttribute("aria-modal", "true");
+  const form = reverseDialog(page, entry).getByRole("form", { name: `Reverse entry ${entry}` });
   await form.getByLabel("Why is it being reversed?").fill(reason);
   await form.getByRole("button", { name: "Reverse entry", exact: true }).click();
 }
@@ -266,7 +269,9 @@ test("A charge that payments are applied to cannot be reversed until they are; t
   expect((await account(page)).entries).toHaveLength(5);                                // nothing was added
   await shot(page, "05-charge-with-payments-cannot-be-reversed.png");
 
-  await page.getByRole("button", { name: "Cancel" }).click();
+  await reverseDialog(page, 1).getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("button", { name: "Discard changes" }).click();                      // A4 F5: a typed reason makes Cancel ask first
+  await expect(reverseDialog(page, 1)).toHaveCount(0);
   await reverse(page, 5, "Wrong amount");
   await expect(statusLine(page)).toContainText("Payment 5 reversed. Balance owed is now $190.00.");
   await reverse(page, 1, "Billed in error");
@@ -353,12 +358,15 @@ test("a payment made from an out-of-date second screen is a conflict that record
 
   await reverse(stale, 9, "Venmo payment returned");
   await expect(stale.getByRole("form", { name: "Reverse entry 9" }).getByRole("alert")).toContainText("Not recorded: someone else changed this account");
-  await expect(stale.getByText("Someone else changed this while you were editing")).toBeVisible();
+  await expect(reverseDialog(stale, 9).getByText("Someone else changed this while you were editing")).toBeVisible();   // A4 F5: inside the dialog, once
+  await expect(stale.getByText("Someone else changed this while you were editing")).toHaveCount(1);
   await shot(stale, "10-stale-screen-conflict.png");
   expect((await account(billing)).entries).toHaveLength(10);
-  await stale.getByRole("button", { name: /reload/i }).click();
-  await reverse(stale, 9, "Venmo payment returned");
+  await reverseDialog(stale, 9).getByRole("button", { name: /reload/i }).click();                       // Reload is reachable inside the dialog
+  await expect(reverseDialog(stale, 9).getByLabel("Why is it being reversed?")).toHaveValue("Venmo payment returned");   // the reason is kept
+  await reverseDialog(stale, 9).getByRole("button", { name: "Reverse entry", exact: true }).click();
   await expect(statusLine(stale)).toContainText("Payment 9 reversed. Balance owed is now $59.00.");
+  await expect(reverseDialog(stale, 9)).toHaveCount(0);
 });
 
 test("FAILURE PATH: when the log cannot be written nothing is recorded and billing is told so, then the same reversal works", async () => {

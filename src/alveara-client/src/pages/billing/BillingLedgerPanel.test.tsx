@@ -240,6 +240,75 @@ describe("reversing an entry", () => {
     expect(await screen.findByText(/Not recorded: someone else changed this account/)).toBeInTheDocument();
     expect(screen.getByText("Someone else changed this while you were editing")).toBeInTheDocument();
   });
+
+  // ALV-N027 S3-11 (A4 F5, row 138; owner 2026-11-29): reversing is a modal dialog
+  const reverseDialog = () => screen.getByRole("dialog", { name: /^Reverse payment 3 / });
+
+  it("is a modal dialog naming the entry; a typed reason makes Escape ask, and Keep editing keeps it", async () => {
+    const user = userEvent.setup();
+    stubApi();
+    await openPanel(true);
+    await user.click(screen.getByRole("button", { name: "Reverse entry 3" }));
+    expect(reverseDialog()).toHaveAttribute("aria-modal", "true");
+    await user.type(within(reverseDialog()).getByLabelText("Why is it being reversed?"), "Wrong account");
+    await user.keyboard("{Escape}");
+    expect(await screen.findByText("Discard unsaved changes?")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Keep editing" }));
+    expect(within(reverseDialog()).getByLabelText("Why is it being reversed?")).toHaveValue("Wrong account");
+  });
+
+  it("keeps a conflict inside the dialog (once, with Reload); Reload refreshes the account and keeps the reason; the retry uses the new version, then focus is on the ledger heading", async () => {
+    const user = userEvent.setup();
+    const api = stubApi();
+    let stale = true;
+    api.post["/reversals"] = () => (stale ? json({ error: "concurrency_conflict", message: "stale" }, 409) : json({ ...reversed(), balanceOwed: 170, rowVersion: "v3" }));
+    await openPanel(true);
+    await user.click(screen.getByRole("button", { name: "Reverse entry 3" }));
+    const dialog = within(reverseDialog());
+    await user.type(dialog.getByLabelText("Why is it being reversed?"), "Wrong account");
+    await user.click(dialog.getByRole("button", { name: "Reverse entry" }));
+    expect(await dialog.findByText(/Not recorded: someone else changed this account/)).toBeInTheDocument();
+    expect(dialog.getByText("Someone else changed this while you were editing")).toBeInTheDocument();
+    expect(screen.getAllByText("Someone else changed this while you were editing")).toHaveLength(1);     // no copy on the page
+    expect(reverseDialog()).toContainElement(document.activeElement as HTMLElement);                       // focus stays inside, on the problem
+
+    api.account = { ...unapplied(), rowVersion: "v2" };                                                    // what the server holds now
+    const before = api.calls.length;
+    await user.click(dialog.getByRole("button", { name: /Reload/ }));
+    await screen.findByText("Balance owed: $110.00");
+    expect(api.calls.length).toBeGreaterThan(before);                                                      // the account was read again
+    expect(reverseDialog()).toBeInTheDocument();                                                           // not remounted, not closed
+    expect(dialog.getByLabelText("Why is it being reversed?")).toHaveValue("Wrong account");
+    expect(screen.queryByText("Someone else changed this while you were editing")).not.toBeInTheDocument();
+
+    stale = false;
+    await user.click(dialog.getByRole("button", { name: "Reverse entry" }));
+    expect(await screen.findByText("Payment 3 reversed. Balance owed is now $170.00.")).toBeInTheDocument();
+    expect(posts(api, "/reversals").at(-1)?.body).toMatchObject({ entryNumber: 3, reason: "Wrong account", rowVersion: "v2" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await vi.waitFor(() => expect(screen.getByRole("heading", { name: "Account history" })).toHaveFocus());
+  });
+
+  it("shows Saving… while the reversal is sent; it cannot be sent twice or closed meanwhile, and the reason is kept", async () => {
+    const user = userEvent.setup();
+    const api = stubApi();
+    let release: (r: Response) => void = () => {};
+    const pending = new Promise<Response>((resolve) => { release = resolve; });
+    api.post["/reversals"] = () => pending as unknown as Response;
+    await openPanel(true);
+    await user.click(screen.getByRole("button", { name: "Reverse entry 3" }));
+    const dialog = within(reverseDialog());
+    await user.type(dialog.getByLabelText("Why is it being reversed?"), "Wrong account");
+    await user.click(dialog.getByRole("button", { name: "Reverse entry" }));
+    expect(await dialog.findByText("Saving…")).toBeInTheDocument();
+    expect(dialog.getByRole("button", { name: "Reverse entry" })).toBeDisabled();
+    await user.keyboard("{Escape}");
+    expect(reverseDialog()).toBeInTheDocument();
+    expect(dialog.getByLabelText("Why is it being reversed?")).toHaveValue("Wrong account");
+    expect(posts(api, "/reversals")).toHaveLength(1);
+    release(json({ ...reversed(), balanceOwed: 170 }));
+    expect(await screen.findByText("Payment 3 reversed. Balance owed is now $170.00.")).toBeInTheDocument();
+  });
 });
 
 describe("applying what a payment still holds", () => {
