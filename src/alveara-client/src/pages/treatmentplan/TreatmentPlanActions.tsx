@@ -53,7 +53,7 @@ export function WithdrawItemControl({ plan, item, onChanged, onConflict }: Chang
  * ALV-N027 F5 (owner 2026-11-29): after a save whose opener disappears once the plans reload (the code is set once, a withdrawn procedure loses its control, a
  * withdrawn plan may leave the list), focus goes to a stable heading. The reload is asynchronous, so the heading is focused after it has had time to render.
  */
-function focusAfterSave(headingId: string, fallbackId = "alv-tp-list-title") {
+export function focusAfterSave(headingId: string, fallbackId = "alv-tp-list-title") {
   window.setTimeout(() => (document.getElementById(headingId) ?? document.getElementById(fallbackId))?.focus(), 0);
 }
 
@@ -125,7 +125,7 @@ export function TreatmentPlanActions({ plan, diagnoses, procedures, onChanged, o
   const heading = `alv-tp-plan-${plan.id}`;      // focus goes back here when the opener has gone (D-4)
   // ALV-N027 S3-11 (Amendment A4 R03, F5, rows 112, 114, 116): rename, the reference code and withdrawing the plan are modal dialogs; the action row stays visible
   // while one is open (focus returns to its button), and the panel routes the dialog's messages into it (components/surface/dialogMessageRouting)
-  const dialogMode = mode === "rename" || mode === "code" || mode === "withdraw";
+  const dialogMode = mode === "rename" || mode === "code" || mode === "withdraw" || mode === "accept" || mode === "decline";
   useRoutedDialog(dialogMode);
   const shown = mode === null || dialogMode;
 
@@ -164,8 +164,6 @@ export function TreatmentPlanActions({ plan, diagnoses, procedures, onChanged, o
       <SidePanel open={mode === "add"} title={`Add a procedure to ${plan.title}`} busy={saving} onClose={cancel} returnFocusTo={heading}>
         {mode === "add" && <TreatmentPlanAddItemForm plan={plan} diagnoses={diagnoses} procedures={procedures} onDone={(p) => done(p, "Procedure added to the plan.")} onConflict={onConflict} onCancel={ask} onBusyChange={setSaving} />}
       </SidePanel>
-      {mode === "accept" && <TreatmentPlanDecisionForm plan={plan} decision="Accepted" onDone={done} onConflict={onConflict} onCancel={cancel} />}
-      {mode === "decline" && <TreatmentPlanDecisionForm plan={plan} decision="Declined" onDone={done} onConflict={onConflict} onCancel={cancel} />}
       <SidePanel open={mode === "adopt"} title={`Adopt an earlier completion into ${plan.title}`} busy={saving} onClose={cancel} returnFocusTo={heading}>
         {mode === "adopt" && <TreatmentPlanAdoptCompletion plan={plan} onChanged={onChanged} onConflict={onConflict} onClose={cancel} onBusyChange={setSaving} />}
       </SidePanel>
@@ -175,10 +173,14 @@ export function TreatmentPlanActions({ plan, diagnoses, procedures, onChanged, o
       <SidePanel open={mode === "revise"} title={plan.locked ? `Revise ${plan.title} anyway` : `Revise ${plan.title}`} busy={saving} onClose={cancel} returnFocusTo={heading}>
         {mode === "revise" && <TreatmentPlanReviseForm plan={plan} reviseAnyway={plan.locked === true} onDone={done} onConflict={onConflict} onCancel={ask} onBusyChange={setSaving} />}
       </SidePanel>
-      <ModalDialog open={dialogMode} title={mode === "rename" ? `Rename ${plan.title}` : mode === "code" ? `Set the reference code of ${plan.title}` : `Withdraw ${plan.title}`}
+      <ModalDialog open={dialogMode} title={mode === "rename" ? `Rename ${plan.title}` : mode === "code" ? `Set the reference code of ${plan.title}` : mode === "accept" ? `Accept all unanswered procedures of ${plan.title}`
+        : mode === "decline" ? `Decline all unanswered procedures of ${plan.title}` : `Withdraw ${plan.title}`}
         busy={saving} onClose={cancel} returnFocusTo={heading}>
         <FocusFirstError>
           {mode === "code" && <TreatmentPlanReferenceCodeForm plan={plan} onDone={(p, text) => { done(p, text); focusAfterSave(heading); }} onConflict={onConflict} onCancel={ask} onBusyChange={setSaving} />}
+          {/* F5 (row 115): the whole-plan answer; it removes the answered buttons, so focus then goes to the plan heading */}
+          {mode === "accept" && <TreatmentPlanDecisionForm plan={plan} decision="Accepted" onDone={(p, text) => { done(p, text); focusAfterSave(heading); }} onConflict={onConflict} onCancel={ask} onBusyChange={setSaving} />}
+          {mode === "decline" && <TreatmentPlanDecisionForm plan={plan} decision="Declined" onDone={(p, text) => { done(p, text); focusAfterSave(heading); }} onConflict={onConflict} onCancel={ask} onBusyChange={setSaving} />}
           {mode === "rename" && <RenameForm plan={plan} onChanged={done} onConflict={onConflict} onCancel={ask} onBusyChange={setSaving} />}
           {mode === "withdraw" && (
             <TreatmentPlanReasonForm title="Withdraw this treatment plan" hint="The plan is kept, marked Withdrawn with your reason, and can no longer be changed." question="Why is this plan being withdrawn?"

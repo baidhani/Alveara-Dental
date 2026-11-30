@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { P, json, patient, plan, stubApi } from "../../test/treatmentPlanFixtures";
@@ -94,18 +94,24 @@ describe("choosing the plan for a reference that has no safe match", () => {
     await within(section()).findByRole("list", { name: "Old diagnosis references" });
     return { user, api };
   };
+  // ALV-N027 F5 (row 122): each row's "Choose the plan…" button opens the choice in a modal dialog; its name says which diagnosis and reference
+  const openChoice = async (user: ReturnType<typeof userEvent.setup>, label: string) => {
+    await user.click(screen.getByRole("button", { name: (name) => name.startsWith(`Choose the plan for ${label} (reference `) }));
+    expect(screen.getByRole("dialog", { name: `Choose the plan for ${label}` })).toHaveAttribute("aria-modal", "true");
+    return within(screen.getByRole("form", { name: `Choose the plan for ${label}` }));
+  };
 
   it("offers only this patient's plans, marks a withdrawn one, and offers nothing for a reference that already matches", async () => {
-    await review();
-    expect(screen.queryByRole("form", { name: "Choose the plan for Chronic periodontitis" })).not.toBeInTheDocument();
-    const choose = within(screen.getByRole("form", { name: "Choose the plan for Caries" }));
+    const { user } = await review();
+    expect(screen.queryByRole("button", { name: /^Choose the plan for Chronic periodontitis/ })).not.toBeInTheDocument();
+    const choose = await openChoice(user, "Caries");
     const options = choose.getAllByRole("option").map((o) => o.textContent);
     expect(options).toEqual(["Choose a plan", "Gum health plan (PLAN-7)", "Older plan - withdrawn"]);
   });
 
   it("will not tie without a chosen plan, then ties and shows the result in place", async () => {
     const { user, api } = await review({ "/resolve-plan-reference": () => json({ ...nomatch, outcome: "Resolved", planId: "pl1", planTitle: "Gum health plan", method: "Chosen", reason: null }) });
-    const choose = within(screen.getByRole("form", { name: "Choose the plan for Caries" }));
+    const choose = await openChoice(user, "Caries");
     await user.click(choose.getByRole("button", { name: "Tie to this plan" }));
     expect(choose.getByRole("alert")).toHaveTextContent("Not tied: choose the plan this reference belongs to.");
     expect(posts(api)).toHaveLength(1);                                                                    // only the review has been sent
@@ -115,15 +121,51 @@ describe("choosing the plan for a reference that has no safe match", () => {
     expect(posts(api)[1].body).toEqual({ planId: "pl1" });
     expect(await screen.findByText("Tied to “Gum health plan”.")).toBeInTheDocument();
     expect(screen.queryByRole("form", { name: "Choose the plan for Caries" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                          // closed after the tie
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Old diagnosis references" })).toHaveFocus());   // its button is gone: the section heading
   });
 
   it("shows the server's refusal beside the choice and keeps the plan chosen", async () => {
     const { user } = await review({ "/resolve-plan-reference": () => json({ error: "already_resolved", message: "This diagnosis's reference has already been tied to a different treatment plan, and that is final." }, 409) });
-    const choose = within(screen.getByRole("form", { name: "Choose the plan for Caries" }));
+    const choose = await openChoice(user, "Caries");
     await user.selectOptions(choose.getByLabelText(/^Plan for/), "pl2");
     await user.click(choose.getByRole("button", { name: "Tie to this plan" }));
     expect(await choose.findByRole("alert")).toHaveTextContent("Not tied: This diagnosis's reference has already been tied to a different treatment plan, and that is final.");
     expect(choose.getByLabelText(/^Plan for/)).toHaveValue("pl2");
+  });
+
+  // ALV-N027 F5 (row 122; owner 2026-11-29): every "Choose the plan…" button names its own diagnosis and reference
+  it("gives every Choose the plan button its own accessible name", async () => {
+    await review();
+    const names = screen.getAllByRole("button", { name: /^Choose the plan for / }).map((b) => b.getAttribute("aria-label"));
+    expect(names).toEqual(["Choose the plan for Caries (reference old note)", "Choose the plan for Gingivitis (reference dup)"]);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it("asks before discarding a chosen plan, and Keep editing keeps it", async () => {
+    const { user } = await review();
+    const choose = await openChoice(user, "Caries");
+    await user.selectOptions(choose.getByLabelText(/^Plan for/), "pl1");
+    await user.keyboard("{Escape}");
+    expect(await screen.findByText("Discard unsaved changes?")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Keep editing" }));
+    expect(choose.getByLabelText(/^Plan for/)).toHaveValue("pl1");
+  });
+
+  it("shows Saving… while the tie is sent, and the dialog cannot be closed or sent twice meanwhile", async () => {
+    let release: (r: Response) => void = () => {};
+    const pending = new Promise<Response>((resolve) => { release = resolve; });
+    const { user, api } = await review({ "/resolve-plan-reference": () => pending as unknown as Response });
+    const choose = await openChoice(user, "Caries");
+    await user.selectOptions(choose.getByLabelText(/^Plan for/), "pl1");
+    await user.click(choose.getByRole("button", { name: "Tie to this plan" }));
+    expect(await choose.findByText("Saving…")).toBeInTheDocument();
+    expect(choose.getByRole("button", { name: "Tie to this plan" })).toBeDisabled();
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("dialog", { name: "Choose the plan for Caries" })).toBeInTheDocument();
+    expect(posts(api).filter((c) => c.url.includes("/resolve-plan-reference"))).toHaveLength(1);
+    release(json({ ...nomatch, outcome: "Resolved", planId: "pl1", planTitle: "Gum health plan", method: "Chosen", reason: null }));
+    expect(await screen.findByText("Tied to “Gum health plan”.")).toBeInTheDocument();
   });
 
   it("has no accessibility violations", async () => {

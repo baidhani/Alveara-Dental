@@ -9,6 +9,8 @@ interface Props {
   item: PlanItem;
   onDone: (plan: TreatmentPlan, text: string) => void;
   onCancel: () => void;
+  /** ALV-N027 F5: the hosting dialog blocks closing while this is saving. */
+  onBusyChange?: (busy: boolean) => void;
 }
 
 /**
@@ -16,7 +18,7 @@ interface Props {
  * not booked" follow-up (only a linked appointment does). A date is needed to save; a date that has passed is saved only after the person confirms it, and is then shown as overdue. Clearing it is
  * recorded too. A refusal is shown with what was typed kept.
  */
-export function TreatmentPlanScheduleForm({ plan, item, onDone, onCancel }: Props) {
+export function TreatmentPlanScheduleForm({ plan, item, onDone, onCancel, onBusyChange }: Props) {
   const [date, setDate] = useState(item.plannedDate ?? "");
   const [note, setNote] = useState<string | null>(null);
   const [pastPending, setPastPending] = useState(false);
@@ -25,8 +27,10 @@ export function TreatmentPlanScheduleForm({ plan, item, onDone, onCancel }: Prop
   const hasTarget = item.scheduling === "Scheduled";
 
   async function save(wanted: boolean, confirmPast = false) {
+    if (busy) return;
     if (wanted && date === "") { setNote("Not saved: choose the target date, or clear it."); return; }
     setBusy(true);
+    onBusyChange?.(true);
     setNote(null);
     try {
       onDone(await scheduleItem(plan.id, item.id, wanted, wanted ? date : null, confirmPast),
@@ -39,6 +43,7 @@ export function TreatmentPlanScheduleForm({ plan, item, onDone, onCancel }: Prop
       else setNote(`Not saved: ${err instanceof ApiError ? err.message : "something went wrong."}`);
     } finally {
       setBusy(false);
+      onBusyChange?.(false);
     }
   }
 
@@ -47,15 +52,16 @@ export function TreatmentPlanScheduleForm({ plan, item, onDone, onCancel }: Prop
       <p className="alv-clinical__meta">A target date is only a plan for when {item.procedureCode} should happen. It does not book an appointment; link an appointment to book it.</p>
       {note && <p className="alv-dx__message" role="alert">{note}</p>}
       <label htmlFor={id}>Target date
-        <input id={id} type="date" value={date} onChange={(e) => { setDate(e.target.value); setNote(null); setPastPending(false); }} />
+        <input id={id} type="date" value={date} onChange={(e) => { setDate(e.target.value); setNote(null); setPastPending(false); }} readOnly={busy} />
       </label>
       <div className="alv-clinical__row-actions">
         {pastPending
           ? <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void save(true, true)}>Save as overdue</button>
           : <button type="submit" className="btn btn-primary" disabled={busy}>Save target date</button>}
         {hasTarget && <button type="button" className="btn btn-outline-secondary" disabled={busy} onClick={() => void save(false)}>Clear target date</button>}
-        <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>Cancel</button>
+        <button type="button" className="btn btn-outline-secondary" onClick={onCancel} disabled={busy}>Cancel</button>
       </div>
+      {busy && <p className="alv-clinical__meta">Saving…</p>}
     </form>
   );
 }

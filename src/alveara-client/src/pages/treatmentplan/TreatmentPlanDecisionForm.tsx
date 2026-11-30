@@ -12,6 +12,8 @@ interface Props {
   onDone: (plan: TreatmentPlan, text: string) => void;
   onConflict: () => void;
   onCancel: () => void;
+  /** ALV-N027 F5: the hosting dialog blocks closing while this is saving. */
+  onBusyChange?: (busy: boolean) => void;
 }
 
 /**
@@ -19,7 +21,7 @@ interface Props {
  * with the plan's version, so what is recorded is what was on screen. Answering the whole plan never overwrites an opposite answer: the server refuses and says how many procedures already have one, and this form
  * shows that and keeps what was typed. Nothing is recorded by a refusal, a stale copy or a dropped connection.
  */
-export function TreatmentPlanDecisionForm({ plan, item, decision, onDone, onConflict, onCancel }: Props) {
+export function TreatmentPlanDecisionForm({ plan, item, decision, onDone, onConflict, onCancel, onBusyChange }: Props) {
   const [reason, setReason] = useState("");
   const [by, setBy] = useState("");
   const [note, setNote] = useState<string | null>(null);
@@ -31,8 +33,10 @@ export function TreatmentPlanDecisionForm({ plan, item, decision, onDone, onConf
   const needsReason = decision === "Declined";
 
   async function save() {
+    if (busy) return;
     if (needsReason && reason.trim() === "") return setNote("Not recorded: say why it was declined.");
     setBusy(true);
+    onBusyChange?.(true);
     setNote(null);
     const input = { decision, reason: needsReason ? reason.trim() : null, decidedByName: by.trim() || null };
     try {
@@ -46,6 +50,7 @@ export function TreatmentPlanDecisionForm({ plan, item, decision, onDone, onConf
       else setNote(`Not recorded: ${err instanceof ApiError ? err.message : "something went wrong."}`);
     } finally {
       setBusy(false);
+      onBusyChange?.(false);
     }
   }
 
@@ -57,18 +62,19 @@ export function TreatmentPlanDecisionForm({ plan, item, decision, onDone, onConf
       </p>
       {note && <p className="alv-dx__message" role="alert">{note}</p>}
       <label htmlFor={`${uid}-by`}>Who gave this answer? (optional)
-        <input id={`${uid}-by`} type="text" maxLength={140} value={by} onChange={(e) => { setBy(e.target.value); setNote(null); }} />
+        <input id={`${uid}-by`} type="text" maxLength={140} value={by} onChange={(e) => { setBy(e.target.value); setNote(null); }} readOnly={busy} />
         <span className="alv-clinical__meta">For example the patient or a guardian, with their name. You are recorded as the person who entered it.</span>
       </label>
       {needsReason && (
         <label htmlFor={`${uid}-reason`}>Why was it declined?
-          <input id={`${uid}-reason`} type="text" maxLength={500} value={reason} onChange={(e) => { setReason(e.target.value); setNote(null); }} />
+          <input id={`${uid}-reason`} type="text" maxLength={500} value={reason} onChange={(e) => { setReason(e.target.value); setNote(null); }} readOnly={busy} />
         </label>
       )}
       <div className="alv-clinical__row-actions">
         <button type="submit" className="btn btn-primary" disabled={busy}>{decision === "Accepted" ? "Record acceptance" : "Record decline"}</button>
-        <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>Cancel</button>
+        <button type="button" className="btn btn-outline-secondary" onClick={onCancel} disabled={busy}>Cancel</button>
       </div>
+      {busy && <p className="alv-clinical__meta">Saving…</p>}
     </form>
   );
 }

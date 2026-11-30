@@ -229,21 +229,26 @@ test("ANSWERS: a decline needs a reason, an answer carries who gave it, and the 
   const page = sessions.Dentist.page;
   await gotoTab(page);
   await row(page, "PERIO-1").getByRole("button", { name: "Accept PERIO-1" }).click();
-  const accept = page.getByRole("form", { name: "Accept PERIO-1" });
+  const acceptDialog = page.getByRole("dialog", { name: "Accept PERIO-1" });                                   // ALV-N027 S3-11 (A4 F5, row 115): a modal dialog naming the procedure
+  await expect(acceptDialog).toHaveAttribute("aria-modal", "true");
+  const accept = acceptDialog.getByRole("form", { name: "Accept PERIO-1" });
   await accept.getByLabel(/^Who gave this answer/).fill("Ann Alder (patient)");
   await accept.getByRole("button", { name: "Record acceptance" }).click();
   await expect(statusLine(page)).toContainText("PERIO-1 accepted.");
+  await expect(acceptDialog).toHaveCount(0);
   await expect(row(page, "PERIO-1")).toContainText("Accepted");
   await expect(row(page, "PERIO-1")).toContainText("Answer given by Ann Alder (patient).");
   await expect(row(page, "PERIO-1")).toContainText(`Entered by ${NAMES.Dentist}`);
 
   await row(page, "SCALE-1").getByRole("button", { name: "Decline SCALE-1" }).click();
-  const decline = page.getByRole("form", { name: "Decline SCALE-1" });
+  const declineDialog = page.getByRole("dialog", { name: "Decline SCALE-1" });                                 // row 115
+  const decline = declineDialog.getByRole("form", { name: "Decline SCALE-1" });
   await decline.getByRole("button", { name: "Record decline" }).click();
   await expect(decline.getByRole("alert")).toContainText("Not recorded: say why it was declined.");
   await decline.getByLabel("Why was it declined?").fill("Cannot afford it now");
   await decline.getByRole("button", { name: "Record decline" }).click();
   await expect(statusLine(page)).toContainText("SCALE-1 declined.");
+  await expect(declineDialog).toHaveCount(0);
   await expect(row(page, "SCALE-1")).toContainText("Reason: Cannot afford it now");
   await expect(card(page, "Gum health plan")).toContainText("Patient's answer: Partly accepted");
 
@@ -251,9 +256,11 @@ test("ANSWERS: a decline needs a reason, an answer carries who gave it, and the 
   // ALV-N023 (DR-4): the whole-plan answer applies to the unanswered procedures only and leaves the answers already given as they are
   await expect(row(page, "POL-1")).toContainText("Not yet answered");
   await card(page, "Gum health plan").getByRole("button", { name: "Accept all unanswered" }).click();
-  const all = page.getByRole("form", { name: "Accept all unanswered procedures" });
+  const allDialog = page.getByRole("dialog", { name: "Accept all unanswered procedures of Gum health plan" });  // row 115: the whole-plan answer
+  const all = allDialog.getByRole("form", { name: "Accept all unanswered procedures" });
   await all.getByRole("button", { name: "Record acceptance" }).click();
   await expect(statusLine(page)).toContainText("1 unanswered procedure accepted. Answers already given were left as they were.");
+  await expect(allDialog).toHaveCount(0);
   await shot(page, "03-accept-all-unanswered.png");
   await expect(row(page, "SCALE-1")).toContainText("Declined");
   await expect(card(page, "Gum health plan").getByRole("button", { name: "Accept all unanswered" })).toHaveCount(0);   // hidden when nothing is left unanswered
@@ -269,10 +276,13 @@ test("PROGRESS: only an accepted procedure is scheduled, completing is final, an
   await gotoTab(page);
   await expect(row(page, "SCALE-1").getByRole("button", { name: /target date|completed/ })).toHaveCount(0);      // declined: nothing to schedule
   await row(page, "PERIO-1").getByRole("button", { name: "Set target date of PERIO-1" }).click();            // ALV-N023 (PD-15): a target date, never a booking
-  const sched = page.getByRole("form", { name: "Target date of PERIO-1" });
+  const schedDialog = page.getByRole("dialog", { name: "Target date of PERIO-1" });                           // row 117
+  await expect(schedDialog).toHaveAttribute("aria-modal", "true");
+  const sched = schedDialog.getByRole("form", { name: "Target date of PERIO-1" });
   await expect(sched.getByText(/It does not book an appointment/)).toBeVisible();
   await sched.getByLabel("Target date").fill("2030-06-15");
   await sched.getByRole("button", { name: "Save target date" }).click();
+  await expect(schedDialog).toHaveCount(0);                                                                 // closed after the save
   await expect(statusLine(page)).toContainText("Target date for PERIO-1 saved. It does not book an appointment.");
   await expect(row(page, "PERIO-1")).toContainText("Target date");
 
@@ -391,11 +401,16 @@ test("OLD REFERENCES: a reference is tied to the right plan and never to another
   await expect(refs.getByRole("button", { name: /Tie \d+ matching/ })).toHaveCount(0);
 
   // choosing: only this patient's plans are offered, never Bo's
-  const choose = refs.getByRole("form", { name: "Choose the plan for Caries" });
+  // ALV-N027 S3-11 (A4 F5, row 122): the choice opens from the row's own "Choose the plan…" button (its name names the diagnosis and reference) in a modal dialog
+  await refs.getByRole("button", { name: /^Choose the plan for Caries \(reference / }).click();
+  const chooseDialog = page.getByRole("dialog", { name: "Choose the plan for Caries" });
+  await expect(chooseDialog).toHaveAttribute("aria-modal", "true");
+  const choose = chooseDialog.getByRole("form", { name: "Choose the plan for Caries" });
   expect(await choose.getByRole("option").allTextContents()).toEqual(["Choose a plan", "Gum health plan (PLAN-7)"]);
   await choose.getByLabel(/^Plan for/).selectOption({ label: "Gum health plan (PLAN-7)" });
   await choose.getByRole("button", { name: "Tie to this plan" }).click();
   await expect(item("Caries")).toContainText("Tied to “Gum health plan”.");
+  await expect(chooseDialog).toHaveCount(0);
   await expect(item("Bruxism")).toContainText("No matching plan. It stays unresolved.");
   await shot(page, "10-references-tied.png");
   await scanBothThemes(page, "references");

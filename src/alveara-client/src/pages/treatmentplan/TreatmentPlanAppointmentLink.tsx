@@ -10,6 +10,8 @@ interface Props {
   item: PlanItem;
   onDone: (plan: TreatmentPlan, text: string) => void;
   onCancel: () => void;
+  /** ALV-N027 F5: the hosting dialog blocks closing while this is saving. */
+  onBusyChange?: (busy: boolean) => void;
 }
 
 /** After a link or unlink (whose answer is deliberately minimal), the plan is read again so the screen shows what the server now holds. */
@@ -22,7 +24,7 @@ async function reloaded(plan: TreatmentPlan): Promise<TreatmentPlan> {
  * ALV-N023 (owner decision DR-1): book an accepted procedure by linking one of the patient's real, still-scheduled appointments, or remove the link with a reason. A target date is separate and never
  * books anything. The appointment itself is not changed; a later move is followed and a cancellation or no-show shows the procedure as not booked.
  */
-export function TreatmentPlanAppointmentLink({ plan, item, onDone, onCancel }: Props) {
+export function TreatmentPlanAppointmentLink({ plan, item, onDone, onCancel, onBusyChange }: Props) {
   const id = useId();
   const linked = item.appointment?.live ? item.appointment : null;
   const [appointments, setAppointments] = useState<LinkableAppointment[] | null>(null);
@@ -39,7 +41,9 @@ export function TreatmentPlanAppointmentLink({ plan, item, onDone, onCancel }: P
   }, [plan.patientId, linked]);
 
   async function act(run: () => Promise<unknown>, text: string) {
+    if (busy) return;
     setBusy(true);
+    onBusyChange?.(true);
     setNote(null);
     try {
       await run();
@@ -51,6 +55,7 @@ export function TreatmentPlanAppointmentLink({ plan, item, onDone, onCancel }: P
       else setNote(`Not saved: ${err instanceof ApiError ? err.message : "something went wrong."}`);
     } finally {
       setBusy(false);
+      onBusyChange?.(false);
     }
   }
 
@@ -64,12 +69,13 @@ export function TreatmentPlanAppointmentLink({ plan, item, onDone, onCancel }: P
         <p className="alv-clinical__meta">{item.procedureCode} is booked by the appointment on {when(linked.startUtc)}{linked.providerName ? ` with ${linked.providerName}` : ""}. Unlinking does not cancel the appointment.</p>
         {note && <p className="alv-dx__message" role="alert">{note}</p>}
         <label htmlFor={`${id}-why`}>Why is this appointment no longer booking the procedure?
-          <input id={`${id}-why`} type="text" maxLength={500} value={reason} onChange={(e) => { setReason(e.target.value); setNote(null); }} />
+          <input id={`${id}-why`} type="text" maxLength={500} value={reason} onChange={(e) => { setReason(e.target.value); setNote(null); }} readOnly={busy} />
         </label>
         <div className="alv-clinical__row-actions">
           <button type="submit" className="btn btn-primary" disabled={busy}>Unlink appointment</button>
-          <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>Cancel</button>
+          <button type="button" className="btn btn-outline-secondary" onClick={onCancel} disabled={busy}>Cancel</button>
         </div>
+        {busy && <p className="alv-clinical__meta">Saving…</p>}
       </form>
     );
   }
@@ -86,7 +92,7 @@ export function TreatmentPlanAppointmentLink({ plan, item, onDone, onCancel }: P
         : appointments.length === 0 ? <p className="alv-clinical__meta">This patient has no scheduled appointment to link. Book one in the calendar first.</p>
         : (
           <label htmlFor={`${id}-appt`}>Appointment
-            <select id={`${id}-appt`} value={chosen} onChange={(e) => { setChosen(e.target.value); setNote(null); }}>
+            <select id={`${id}-appt`} value={chosen} onChange={(e) => { setChosen(e.target.value); setNote(null); }} disabled={busy}>
               <option value="">Choose an appointment</option>
               {appointments.map((a) => <option key={a.appointmentId} value={a.appointmentId}>{when(a.startUtc)}{a.providerName ? ` with ${a.providerName}` : ""} ({a.durationMinutes} min)</option>)}
             </select>
@@ -95,8 +101,9 @@ export function TreatmentPlanAppointmentLink({ plan, item, onDone, onCancel }: P
       <div className="alv-clinical__row-actions">
         <button type="submit" className="btn btn-primary" disabled={busy || !appointments?.length}>Link appointment</button>
         <a className="btn btn-outline-secondary" href="/calendar">Book in calendar</a>
-        <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>Cancel</button>
+        <button type="button" className="btn btn-outline-secondary" onClick={onCancel} disabled={busy}>Cancel</button>
       </div>
+      {busy && <p className="alv-clinical__meta">Saving…</p>}
     </form>
   );
 }

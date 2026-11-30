@@ -136,10 +136,13 @@ test("ACCEPT: the dentist records the patient's acceptance; the procedure is acc
   await gotoPlan(page);
   await expect(card(page).getByTestId("plan-state")).toHaveText("Proposed");
   await row(page, "CROWN-1").getByRole("button", { name: "Accept CROWN-1" }).click();
-  const f = page.getByRole("form", { name: "Accept CROWN-1" });
+  const acceptDialog = page.getByRole("dialog", { name: "Accept CROWN-1" });                                   // ALV-N027 S3-11 (A4 F5, row 115): a modal dialog
+  await expect(acceptDialog).toHaveAttribute("aria-modal", "true");
+  const f = acceptDialog.getByRole("form", { name: "Accept CROWN-1" });
   await f.getByLabel(/^Who gave this answer/).fill("Ann Alder (patient)");
   await f.getByRole("button", { name: "Record acceptance" }).click();
   await expect(statusLine(page)).toContainText("CROWN-1 accepted.");
+  await expect(acceptDialog).toHaveCount(0);
   await expect(row(page, "CROWN-1").getByTestId("booking")).toHaveText("Not booked.");
   await shot(page, "01-accepted-not-booked.png");
   evidence.accepted = { planState: (await thePlan(page)).planState };
@@ -184,6 +187,42 @@ test("BOOK (OQ-1, DR-1): the front desk books an appointment for the accepted pr
   evidence.booked = { appointmentId: ids.appointment, linked: items.map((i) => i.procedureCode) };
 });
 
+// ALV-N027 S3-11 (A4 F5, row 118; owner 2026-11-29): the plan's own link and unlink flows, in the browser, with the appointment BOOK made. It is linked already, so it is
+// unlinked first (a reason is required, as before) and then linked again from the plan - the scenario ends exactly as BOOK left it, for CANCEL and the rest.
+test("LINK AND UNLINK (DR-1): from the plan the appointment is unlinked with a reason and linked again, and the plan shows each state", async () => {
+  const page = sessions.Dentist.page;
+  await gotoPlan(page);
+  await row(page, "CROWN-1").getByRole("button", { name: "Unlink appointment of CROWN-1" }).click();
+  const unlinkDialog = page.getByRole("dialog", { name: "Unlink the appointment of CROWN-1" });               // ALV-N027 S3-11 (A4 F5, row 118): a modal dialog, the same reason form
+  await expect(unlinkDialog).toHaveAttribute("aria-modal", "true");
+  const unlink = unlinkDialog.getByRole("form", { name: "Unlink the appointment of CROWN-1" });
+  await unlink.getByRole("button", { name: "Unlink appointment" }).click();
+  await expect(unlink.getByRole("alert")).toHaveText("Say why.");                                         // a reason is required, nothing is sent
+  await unlink.getByLabel("Why is this appointment no longer booking the procedure?").fill("Booked for the wrong procedure");
+  await unlink.getByRole("button", { name: "Unlink appointment" }).click();
+  await expect(statusLine(page)).toContainText("CROWN-1 is no longer booked by that appointment.");
+  await expect(unlinkDialog).toHaveCount(0);
+  await expect(row(page, "CROWN-1").getByTestId("booking")).not.toContainText("Booked:");                // the link is removed
+  let books = (await api(page, "get", `/api/appointments/${ids.appointment}/treatment-items`)).body;
+  expect(((books.items ?? books) as any[]).map((i) => i.procedureCode)).toEqual([]);
+
+  await row(page, "CROWN-1").getByRole("button", { name: "Link appointment to CROWN-1" }).click();
+  const linkDialog = page.getByRole("dialog", { name: "Link an appointment to CROWN-1" });                     // row 118: a modal dialog
+  await expect(linkDialog).toHaveAttribute("aria-modal", "true");
+  const link = linkDialog.getByRole("form", { name: "Link an appointment to CROWN-1" });
+  const picker = link.getByLabel("Appointment");
+  await expect(picker.locator("option")).toHaveCount(2);                                                 // "Choose an appointment" and the one eligible appointment of this patient
+  await picker.selectOption({ index: 1 });
+  await link.getByRole("button", { name: "Link appointment" }).click();
+  await expect(statusLine(page)).toContainText("CROWN-1 is booked.");
+  await expect(linkDialog).toHaveCount(0);
+  await expect(row(page, "CROWN-1").getByTestId("booking")).toContainText("Booked:");                    // the link appears in the updated plan
+  await expect(row(page, "CROWN-1").getByTestId("booking")).toContainText(`with ${dentistName}`);
+  books = (await api(page, "get", `/api/appointments/${ids.appointment}/treatment-items`)).body;
+  expect(((books.items ?? books) as any[]).map((i) => i.procedureCode)).toEqual(["CROWN-1"]);
+  evidence.linkUnlink = { unlinked: true, linkedAgain: true };
+});
+
 test("CANCEL (DR-1): cancelling the appointment leaves the procedure not booked, and the plan says why", async () => {
   const desk = sessions.FrontDesk.page;
   const cancelled = await api(desk, "post", `/api/appointments/${ids.appointment}/cancel`, { category: "patient", note: null, rowVersion: ids.appointmentVersion });
@@ -201,13 +240,16 @@ test("TARGET DATE (PD-15): a past target date is saved only after confirming, sh
   const page = sessions.Dentist.page;
   await gotoPlan(page);
   await row(page, "CROWN-1").getByRole("button", { name: "Set target date of CROWN-1" }).click();
-  const f = page.getByRole("form", { name: "Target date of CROWN-1" });
+  const dateDialog = page.getByRole("dialog", { name: "Target date of CROWN-1" });                             // row 117: a modal dialog
+  const f = dateDialog.getByRole("form", { name: "Target date of CROWN-1" });
   await f.getByLabel("Target date").fill(PAST);
   await f.getByRole("button", { name: "Save target date" }).click();
   await expect(f.getByRole("alert")).toHaveText("That date has passed. Save it anyway as an overdue target date?");
   expect((await thePlan(page)).items[0].plannedDate).toBeNull();                                           // nothing saved before the confirmation
+  await expect(page.getByRole("dialog")).toHaveCount(1);                                                    // the overdue confirmation is a step of the same dialog
   await f.getByRole("button", { name: "Save as overdue" }).click();
   await expect(statusLine(page)).toContainText("Target date for CROWN-1 saved (overdue). It does not book an appointment.");
+  await expect(dateDialog).toHaveCount(0);
   await expect(row(page, "CROWN-1")).toContainText("Overdue");
   await expect(row(page, "CROWN-1").getByTestId("booking")).toContainText("not booked");                  // a target date is not a booking
   await shot(page, "05-overdue-target.png");
