@@ -1,3 +1,4 @@
+import { DialogMessageScope, useDialogMessageScope } from "../../components/surface/dialogMessageRouting";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "../../components/Button";
 import { ConcurrencyConflictBanner } from "../../components/ConcurrencyConflictBanner";
@@ -54,11 +55,16 @@ export function EncounterView({ patient, encounterId }: { patient: PatientDetail
   const latest = useRef<EncounterDetail | null>(null);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
 
+  // ALV-N027 S3-11 (Amendment A4 R03, F5, rows 85b, 86, 89): while one of the encounter's dialogs is open its failure is said inside it (as the form's message), its
+  // conflict and Reload are drawn inside it, and a failed Reload is said there too; the page stays quiet; on close a conflict still held returns to the page
+  const dialogs = useDialogMessageScope<{ problem: ConcurrencyConflictProblem | null; reloadFailed: boolean }>((m) => { if (m.problem) setConflict(m.problem); });
+  const { setDialogConflict } = dialogs;
   const adopt = useCallback((encounter: EncounterDetail) => {
     latest.current = encounter;
     setLoad({ kind: "loaded", encounter });
     setConflict(null);
-  }, []);
+    setDialogConflict(null);
+  }, [setDialogConflict]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -93,6 +99,17 @@ export function EncounterView({ patient, encounterId }: { patient: PatientDetail
       setSaving({ kind: "saved", text: savedText });
       return null;
     } catch (err) {
+      const inDialog = dialogs.inDialog();
+      if (inDialog && !existingItemOf(err) && !(err instanceof ApiError && err.code === "documentation_incomplete")) {
+        // F5: said once, inside the open dialog (an add refused as "already on the chart" and finalizing keep their own page handling)
+        const text = isConcurrencyConflict(err) ? "Not saved: someone else changed this note."
+          : isNetworkFailure(err) ? "Not saved: the connection dropped. What you typed is still here; try again."
+          : `Not saved: ${err instanceof ApiError ? err.message : "something went wrong."}`;
+        if (isConcurrencyConflict(err)) dialogs.setDialogConflict({ problem: err.body, reloadFailed: false });
+        setSaving({ kind: "idle" });
+        const fields = clinicalFieldErrorsOf(err);
+        return Object.keys(fields).length > 0 ? fields : { note: text };
+      }
       if (isConcurrencyConflict(err)) {
         setConflict(err.body);
         setSaving({ kind: "failed", text: "Not saved: someone else changed this note." });
@@ -109,6 +126,30 @@ export function EncounterView({ patient, encounterId }: { patient: PatientDetail
       }
       return clinicalFieldErrorsOf(err);
     }
+  }
+
+  /**
+   * F5: Reload from inside a dialog - in place; the action is re-checked on the refreshed encounter (a chart item still on it, a reading not yet voided, no template
+   * applied yet); a failure is said in the dialog.
+   */
+  async function reloadInDialog() {
+    const held = dialogs.dialogConflict;
+    let next: EncounterDetail;
+    try {
+      next = await getEncounter(encounterId);
+    } catch (err) {
+      console.warn("Reloading the encounter failed", err);
+      dialogs.setDialogConflict({ problem: held?.problem ?? null, reloadFailed: true });
+      return;
+    }
+    const subject = dialogs.dialogSubject() ?? "";
+    adopt(next);
+    const [kind, id] = subject.split(":");
+    const still = kind === "chart" ? next.sections.some((s) => (s.chartItems ?? []).some((i) => i.id === id))
+      : kind === "vitals" ? next.vitals.some((v) => v.id === id && !v.isVoided)
+      : kind === "template" ? next.templateId === null
+      : true;
+    setSaving(still ? { kind: "idle" } : { kind: "failed", text: "This can no longer be done: it was changed by someone else in the meantime. What is shown is the current record." });
   }
 
   /** Re-reads the encounter without leaving the screen: open forms and typed text stay exactly as they are. */
@@ -138,7 +179,13 @@ export function EncounterView({ patient, encounterId }: { patient: PatientDetail
   const canAct = draft && canWrite; // may review, sign, unsign and finalize (a signed draft is locked for editing, not for finalizing)
 
   // ALV-N027 S3-11 (A4 P-4): a failed save is also shown inside an open side panel, where the page behind it cannot be reached
-  const feedback = saving.kind === "failed" || conflict ? (
+  const inDialogMessage = dialogs.dialogConflict ? (
+    <>
+      {dialogs.dialogConflict.reloadFailed && <p className="alv-clinical__note" role="alert">Could not reload. Check your connection and try again.</p>}
+      {dialogs.dialogConflict.problem && <ConcurrencyConflictBanner problem={dialogs.dialogConflict.problem} onReload={() => void reloadInDialog()} />}
+    </>
+  ) : null;
+  const feedback = dialogs.dialogShown ? inDialogMessage : saving.kind === "failed" || conflict ? (
     <>
       {saving.kind === "failed" && <p className="alv-clinical__note" role="alert">{saving.text}</p>}
       {conflict && <ConcurrencyConflictBanner problem={conflict} onReload={() => void reload()} />}
@@ -146,6 +193,7 @@ export function EncounterView({ patient, encounterId }: { patient: PatientDetail
   ) : null;
 
   return (
+    <DialogMessageScope scope={dialogs}>
     <SurfaceFeedbackProvider value={feedback}>
     <article className="alv-clinical" aria-labelledby="alv-clinical-title">
       <SafeLink to={`/patients/${patient.id}/clinical`} className="alv-workspace__link alv-clinical__back">All encounters</SafeLink>
@@ -160,10 +208,10 @@ export function EncounterView({ patient, encounterId }: { patient: PatientDetail
       </header>
 
       <p className="alv-clinical__status" role="status" aria-live="polite">
-        {saving.kind === "saving" ? "Saving…" : saving.kind === "saved" ? saving.text : saving.kind === "failed" ? saving.text : draft ? (e.isSigned ? "This note is signed and locked." : "Every change is saved as you make it.") : "This note is finalized."}
+        {saving.kind === "saving" && !dialogs.dialogShown ? "Saving…" : saving.kind === "saved" ? saving.text : saving.kind === "failed" ? saving.text : draft ? (e.isSigned ? "This note is signed and locked." : "Every change is saved as you make it.") : "This note is finalized."}
       </p>
 
-      {conflict && <ConcurrencyConflictBanner problem={conflict} onReload={() => void reload()} />}
+      {conflict && !dialogs.dialogShown && <ConcurrencyConflictBanner problem={conflict} onReload={() => void reload()} />}
 
       {!draft && (
         <p className="alv-clinical__note">
@@ -254,5 +302,6 @@ export function EncounterView({ patient, encounterId }: { patient: PatientDetail
       </details>
     </article>
     </SurfaceFeedbackProvider>
+    </DialogMessageScope>
   );
 }

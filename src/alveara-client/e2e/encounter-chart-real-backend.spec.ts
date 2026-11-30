@@ -106,6 +106,8 @@ test.afterAll(async () => {
   for (const c of contexts) await c.close();
 });
 
+let encounterPage = "";
+
 test("ONE RECORD: an encounter writes the allergy to the chart, the one banner refreshes without a reload, and a resolved match is reactivated only by the user's explicit choice", async () => {
   const page = dentist;
   await page.goto(`/patients/${annId}/clinical`);
@@ -122,8 +124,10 @@ test("ONE RECORD: an encounter writes the allergy to the chart, the one banner r
 
   // 2. resolved from the encounter (the user picks the status)
   await allergies(page).getByRole("button", { name: "Change status of Penicillin" }).click();
-  await allergies(page).getByLabel(/New status for Penicillin/).selectOption("Resolved");
-  await allergies(page).getByRole("button", { name: "Save status" }).click();
+  const statusDialog = page.getByRole("dialog", { name: "Change status of Penicillin" });       // ALV-N027 S3-11 (A4 F5, row 85b): a modal dialog naming the item
+  await statusDialog.getByLabel(/New status for Penicillin/).selectOption("Resolved");
+  await statusDialog.getByRole("button", { name: "Save status" }).click();
+  await expect(statusDialog).toHaveCount(0);
   await expect(banner(page)).not.toContainText("active allergy");
 
   // 3. added again (different case and spacing): pointed to the resolved record; cancel changes nothing
@@ -140,23 +144,26 @@ test("ONE RECORD: an encounter writes the allergy to the chart, the one banner r
   // 4. sent again from the still-open form, then reactivated: nothing preselected, nothing saved until the user chooses
   await panel(page).getByRole("button", { name: "Add allergy", exact: true }).click();
   await matchNotice(page).getByRole("button", { name: "Reactivate or update the existing item" }).click();
-  await expect(panel(page)).toHaveCount(0);                                         // A4 F2c: choosing the existing item closes the add panel
-  const choice = allergies(page).getByLabel(/New status for Penicillin/);
+  const reactivate = page.getByRole("dialog", { name: "Change status of Penicillin" });          // A4 F2c: the add panel closed; F5 (row 85b): the status step is its own dialog
+  await expect(page.getByRole("dialog")).toHaveCount(1);
+  const choice = reactivate.getByLabel(/New status for Penicillin/);
   await expect(choice).toHaveValue("");
-  await expect(allergies(page).getByRole("button", { name: "Save status" })).toBeDisabled();
+  await expect(reactivate.getByRole("button", { name: "Save status" })).toBeDisabled();
   await choice.selectOption("Active");
-  await allergies(page).getByRole("button", { name: "Save status" }).click();
+  await reactivate.getByRole("button", { name: "Save status" }).click();
+  await expect(reactivate).toHaveCount(0);
   await expect(banner(page)).toContainText("1 active allergy");
   await shot(page, "02-reactivated.png");
 
   const items = await chartAllergies();
   expect(items.map((i) => [i.name, i.status])).toEqual([["Penicillin", "Active"]]); // still ONE record
   const encounterUrl = page.url().replace(/^.*\/clinical\//, "/api/encounters/");
+  encounterPage = page.url();                                                           // the REMOVE test returns to this encounter
 
   // 5. the Safety tab shows the same chart, reached in-app from the banner (no reload)
   // ALV-N027 S3-11 (A4 F2c): the add panel closed when the user chose the existing item, so no form is left open and leaving asks nothing
   // (before A4 the refused add's inline form stayed open and leaving asked to discard its text)
-  await expect(panel(page)).toHaveCount(0);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(allergies(page).getByLabel("Name")).toHaveCount(0);
   const loads: string[] = [];
   page.on("load", () => loads.push(page.url()));
@@ -170,4 +177,28 @@ test("ONE RECORD: an encounter writes the allergy to the chart, the one banner r
   const here = enc.sections.find((s: any) => s.kind === "Allergy").recordedHere.map((p: any) => p.changeType);
   expect(here).toEqual(["Added", "StatusChanged", "StatusChanged"]);
   evidence.oneRecord = { records: items.length, provenance: here, cancelChangedNothing: true, nothingPreselected: true, bannerRefreshedWithoutReload: true, safetyTabShowsItWithoutReload: true, leavingWithTypedTextAsksFirst: true };
+});
+
+// ALV-N027 S3-11 (A4 F5, row 85b; owner 2026-11-29): removing an item this encounter added - a disposable allergy, so nothing later depends on it
+test("REMOVE: an allergy added in this encounter is removed as entered in error with a reason; it leaves the chart and Penicillin stays", async () => {
+  const page = dentist;
+  await page.goto(encounterPage);
+  await expect(page.getByRole("heading", { name: /^Encounter on/ })).toBeVisible();
+  await addAllergy(page, "Latex");
+  await expect(allergies(page).getByText("Latex", { exact: false }).first()).toBeVisible();
+  expect((await chartAllergies()).map((i) => i.name).sort()).toEqual(["Latex", "Penicillin"]);
+
+  await allergies(page).getByRole("button", { name: "Remove Latex" }).click();
+  const removeDialog = page.getByRole("dialog", { name: "Remove Latex" });                       // ALV-N027 S3-11 (A4 F5, row 85b): a modal dialog naming the item
+  await expect(removeDialog).toHaveAttribute("aria-modal", "true");
+  const reason = removeDialog.getByLabel(/Why is Latex being removed\?/);
+  await expect(removeDialog.getByRole("button", { name: "Remove as entered in error" })).toBeDisabled();   // nothing is sent without a reason
+  await reason.fill("Recorded for the wrong patient");
+  await removeDialog.getByRole("button", { name: "Remove as entered in error" }).click();
+  await expect(removeDialog).toHaveCount(0);
+  await expect(allergies(page).getByRole("button", { name: "Remove Latex" })).toHaveCount(0);
+  await expect(allergies(page).getByRole("list").first()).not.toContainText("Latex");                  // no longer on the chart (UI)
+  await expect(allergies(page).getByRole("list").first()).toContainText("Penicillin");
+  expect((await chartAllergies()).map((i) => [i.name, i.status])).toEqual([["Penicillin", "Active"]]); // and the server agrees
+  evidence.remove = { removed: "Latex", keptOnChart: ["Penicillin"] };
 });

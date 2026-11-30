@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ChartSectionPanel } from "./ChartSectionPanel";
 import { resetSurfacesForTests } from "../../components/surface/useSurface";
@@ -149,4 +149,76 @@ describe("ChartSectionPanel - the refused add while the add panel is open", () =
     expect(within(add).queryByText(/already on the chart/)).not.toBeInTheDocument();
     expect(within(add).getByLabelText("Name")).toHaveValue("penicillin");
   });
+
+  // ---------- ALV-N027 S3-11 (Amendment A4 R03, F5, row 85b; owner 2026-11-29) ----------
+  const latexHere = () => section({
+    status: "Recorded", chartItems: [item(), item({ id: "i2", name: "Latex" })],
+    recordedHere: [{ itemId: "i2", versionNumber: 1, changeType: "Added", name: "Latex", status: "Active", occurredAtUtc: "2026-11-17T09:00:00Z", actorName: "Dee Dentist" }],
+  });
+
+  it("F5: Change status and Remove are modal dialogs naming the item; a change makes Escape ask and Keep editing keeps it", async () => {
+    setup(latexHere());
+    await userEvent.click(screen.getByRole("button", { name: "Change status of Penicillin" }));
+    const status = within(screen.getByRole("dialog", { name: "Change status of Penicillin" }));
+    expect(screen.getByRole("dialog", { name: "Change status of Penicillin" })).toHaveAttribute("aria-modal", "true");
+    await userEvent.selectOptions(status.getByLabelText(/New status for Penicillin/), "Resolved");
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(await screen.findByRole("button", { name: "Keep editing" }));
+    expect(status.getByLabelText(/New status for Penicillin/)).toHaveValue("Resolved");
+    await userEvent.click(status.getByRole("button", { name: "Cancel" }));
+    await userEvent.click(screen.getByRole("button", { name: "Discard changes" }));
+
+    await userEvent.click(screen.getByRole("button", { name: "Remove Latex" }));
+    const remove = within(screen.getByRole("dialog", { name: "Remove Latex" }));
+    await userEvent.type(remove.getByLabelText(/Why is Latex being removed/), "Wrong patient");
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(await screen.findByRole("button", { name: "Keep editing" }));
+    expect(remove.getByLabelText(/Why is Latex being removed/)).toHaveValue("Wrong patient");
+  });
+
+  it("F5: a refused removal is said inside the dialog and focused; nothing closes", async () => {
+    const p = setup(latexHere());
+    (p.onRemove as unknown as { mockImplementation: (f: () => Promise<Record<string, string>>) => void }).mockImplementation(async () => ({ note: "Not saved: someone else changed this note." }));
+    await userEvent.click(screen.getByRole("button", { name: "Remove Latex" }));
+    const remove = within(screen.getByRole("dialog", { name: "Remove Latex" }));
+    await userEvent.type(remove.getByLabelText(/Why is Latex being removed/), "Wrong patient");
+    await userEvent.click(remove.getByRole("button", { name: "Remove as entered in error" }));
+    expect(await remove.findByRole("alert")).toHaveTextContent("Not saved: someone else changed this note.");
+    expect(remove.getByRole("alert")).toHaveFocus();
+    expect(screen.getByRole("dialog", { name: "Remove Latex" })).toBeInTheDocument();
+  });
+
+  it("F5: while busy the dialog shows Saving… once, blocks the send and cannot be closed", async () => {
+    const props = { onDismissExisting: vi.fn(), onAdd: vi.fn(async () => null), onUpdate: vi.fn(async () => null), onSetStatus: vi.fn(async () => null), onRemove: vi.fn(async () => null),
+      onConfirm: vi.fn(async () => {}), onMarkNone: vi.fn(async () => {}), onClearReview: vi.fn(async () => {}) };
+    let setBusy: (b: boolean) => void = () => {};
+    function Host() { const [busy, set] = useState(false); setBusy = set; return <ChartSectionPanel section={latexHere()} editable busy={busy} existing={null} {...props} />; }
+    render(<Host />);
+    await userEvent.click(screen.getByRole("button", { name: "Remove Latex" }));
+    const remove = within(screen.getByRole("dialog", { name: "Remove Latex" }));
+    await userEvent.type(remove.getByLabelText(/Why is Latex being removed/), "Wrong patient");
+    act(() => setBusy(true));
+    expect(remove.getByText("Saving…")).toBeInTheDocument();
+    expect(screen.getAllByText("Saving…")).toHaveLength(1);
+    expect(remove.getByRole("button", { name: "Remove as entered in error" })).toBeDisabled();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.getByRole("dialog", { name: "Remove Latex" })).toBeInTheDocument();
+  });
+
+  it("F5 regression: the 'already on the chart' prompt is unchanged - it stays on the page, opens the status dialog, and is still actionable afterwards", async () => {
+    const resolved = item({ status: "Resolved" });
+    const p = setup(section({ chartItems: [resolved] }), { id: "i1", kind: "Allergy", status: "Resolved" });
+    const prompt = screen.getByRole("alert");
+    expect(prompt.closest("[role='dialog']")).toBeNull();                                      // the prompt itself is not a dialog
+    await userEvent.click(within(prompt).getByRole("button", { name: "Reactivate or update the existing item" }));
+    const status = within(screen.getByRole("dialog", { name: "Change status of Penicillin" }));
+    expect(status.queryByRole("alert")).toBeNull();                                            // no message carried into the dialog
+    await userEvent.click(status.getByRole("button", { name: "Cancel" }));                     // clean: closes at once
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("alert")).toHaveTextContent("Penicillin is already on the chart as resolved. Nothing was added.");
+    await userEvent.click(within(screen.getByRole("alert")).getByRole("button", { name: "Cancel" }));   // still actionable
+    expect(p.onDismissExisting).toHaveBeenCalled();
+    noWrites(p);
+  });
 });
+

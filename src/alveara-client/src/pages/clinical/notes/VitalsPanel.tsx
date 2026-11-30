@@ -1,3 +1,8 @@
+import { ModalDialog } from "../../../components/surface/ModalDialog";
+import { FocusFirstError } from "../../../components/surface/FocusFirstError";
+import { useRoutedDialog } from "../../../components/surface/dialogMessageRouting";
+import { focusHeadingIfLost } from "../../../components/surface/focusTrap";
+import { useEffect } from "react";
 import { useId, useState } from "react";
 import { Button } from "../../../components/Button";
 import { SidePanel } from "../../../components/surface/SidePanel";
@@ -52,6 +57,11 @@ export function VitalsPanel({ encounter, editable, busy, run }: Props) {
   const [reason, setReason] = useState("");
   const [reasonError, setReasonError] = useState<string | null>(null);
   const reasonId = useId();
+  // ALV-N027 S3-11 (Amendment A4 R03, F5, row 89): voiding a reading is a modal dialog naming it; it closes by itself if a refresh shows the reading already voided
+  const voidingReading = encounter.vitals.find((v) => v.id === voiding) ?? null;
+  useRoutedDialog(voidingReading !== null && !voidingReading.isVoided, voidingReading ? `vitals:${voidingReading.id}` : null);
+  useEffect(() => { if (voidingReading?.isVoided) { setVoiding(null); setReason(""); setReasonError(null); } }, [voidingReading?.isVoided]);
+  const closeVoid = () => { setVoiding(null); setReason(""); setReasonError(null); };
 
   async function confirmVoid(vitalsId: string) {
     if (busy) return;
@@ -64,7 +74,8 @@ export function VitalsPanel({ encounter, editable, busy, run }: Props) {
     if (refused === null) {
       setVoiding(null);
       setReason("");
-    } else setReasonError(refused.reason ?? "Could not void the reading.");
+      focusHeadingIfLost("alv-clinical-vitals-title");                          // its Void button is gone
+    } else setReasonError(refused.reason ?? refused.note ?? "Could not void the reading.");
   }
 
   if (!editable && encounter.vitals.length === 0) return null;
@@ -88,21 +99,8 @@ export function VitalsPanel({ encounter, editable, busy, run }: Props) {
                   Recorded by {v.recordedByName ?? "a staff member"}
                   {v.isVoided ? ` · Voided by ${v.voidedByName ?? "a staff member"}${v.voidedAtUtc ? ` on ${when(v.voidedAtUtc)}` : ""}: ${v.voidReason ?? ""}` : ""}
                 </p>
-                {voiding === v.id && (
-                  <div className="alv-clinical__entry-form">
-                    <div className="alv-form-field">
-                      <label htmlFor={reasonId} className="alv-form-field__label">Why is this reading being voided?</label>
-                      <textarea id={reasonId} className="alv-form-field__input alv-clinical__details" rows={2} maxLength={500} value={reason} aria-invalid={reasonError ? true : undefined} onChange={(e) => setReason(e.target.value)} />
-                      {reasonError && <p className="alv-form-field__error" role="alert">{reasonError}</p>}
-                    </div>
-                    <div className="alv-clinical__row-actions">
-                      <Button type="button" variant="primary" disabled={busy} onClick={() => void confirmVoid(v.id)}>Void reading</Button>
-                      <Button type="button" disabled={busy} onClick={() => { setVoiding(null); setReason(""); setReasonError(null); }}>Cancel</Button>
-                    </div>
-                  </div>
-                )}
               </div>
-              {editable && !v.isVoided && voiding !== v.id && (
+              {editable && !v.isVoided && (
                 <div className="alv-clinical__row-actions">
                   <Button type="button" disabled={busy} onClick={() => { setVoiding(v.id); setReason(""); setReasonError(null); }} aria-label={`Void the reading measured ${when(v.measuredAtUtc)}`}>Void</Button>
                 </div>
@@ -111,6 +109,26 @@ export function VitalsPanel({ encounter, editable, busy, run }: Props) {
           ))}
         </ul>
       )}
+
+      <ModalDialog open={editable && !!voidingReading && !voidingReading.isVoided} title={voidingReading ? `Void the reading measured ${when(voidingReading.measuredAtUtc)}` : "Void a reading"} busy={busy}
+        onClose={closeVoid} returnFocusTo="alv-clinical-vitals-title">
+        <FocusFirstError>
+          {voidingReading && (
+            <div className="alv-clinical__entry-form">
+              <div className="alv-form-field">
+                <label htmlFor={reasonId} className="alv-form-field__label">Why is this reading being voided?</label>
+                <textarea id={reasonId} className="alv-form-field__input alv-clinical__details" rows={2} maxLength={500} value={reason} aria-invalid={reasonError ? true : undefined} onChange={(e) => setReason(e.target.value)} readOnly={busy} />
+                {reasonError && <p className="alv-form-field__error" role="alert">{reasonError}</p>}
+              </div>
+              <div className="alv-clinical__row-actions">
+                <Button type="button" variant="primary" disabled={busy} onClick={() => void confirmVoid(voidingReading.id)}>Void reading</Button>
+                <Button type="button" disabled={busy} onClick={() => requestCloseActive(closeVoid)}>Cancel</Button>
+              </div>
+              {busy && <p className="alv-clinical__meta">Saving…</p>}
+            </div>
+          )}
+        </FocusFirstError>
+      </ModalDialog>
 
       {editable && (
         <div className="alv-clinical__section-actions">

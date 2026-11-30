@@ -158,9 +158,12 @@ test("RECORD: allergies, medications and history are captured across encounters 
   const hyg = sessions.Hygienist.page;
   await hyg.goto(`/patients/${ids.ann}/clinical`);
   await card(hyg, "Allergies").getByRole("button", { name: "Change status of Penicillin" }).click();
-  await card(hyg, "Allergies").getByLabel("Status of Penicillin").selectOption("Resolved");
-  await card(hyg, "Allergies").getByLabel("Reason (optional)").fill("Tolerated a challenge dose");
-  await card(hyg, "Allergies").getByRole("button", { name: "Save status" }).click();
+  const penStatus = hyg.getByRole("dialog", { name: "Change status of Penicillin" });          // ALV-N027 S3-11 (A4 F5, row 85a): a modal dialog naming the item
+  await expect(penStatus).toHaveAttribute("aria-modal", "true");
+  await penStatus.getByLabel("Status of Penicillin").selectOption("Resolved");
+  await penStatus.getByLabel("Reason (optional)").fill("Tolerated a challenge dose");
+  await penStatus.getByRole("button", { name: "Save status" }).click();
+  await expect(penStatus).toHaveCount(0);
   await expect(card(hyg, "Allergies").getByText("Resolved", { exact: true })).toBeVisible();
   await card(hyg, "Medications").getByRole("button", { name: "Correct details of Lisinopril" }).click();
   await panel(hyg).getByLabel("Dose", { exact: true }).fill("20 mg");
@@ -183,8 +186,11 @@ test("RECORD: allergies, medications and history are captured across encounters 
 
   await scanBothThemes(hyg, "clinical-record");
   await card(hyg, "Allergies").getByRole("button", { name: "Entered in error: Penicillin" }).click();
+  const penRemove = hyg.getByRole("dialog", { name: "Entered in error: Penicillin" });        // row 85a: a modal dialog
+  await expect(penRemove).toHaveAttribute("aria-modal", "true");
   await scanBothThemes(hyg, "clinical-record-remove-form-open");
-  await card(hyg, "Allergies").getByRole("button", { name: "Cancel" }).click();
+  await penRemove.getByRole("button", { name: "Cancel" }).click();                            // clean: closes at once
+  await expect(penRemove).toHaveCount(0);
 });
 
 test("UNKNOWN / NOT REVIEWED / NONE KNOWN: three different statements, none of them an invented item; a confirmed list goes stale when an item changes", async () => {
@@ -219,8 +225,10 @@ test("UNKNOWN / NOT REVIEWED / NONE KNOWN: three different statements, none of t
   const hyg = sessions.Hygienist.page;
   await hyg.goto(`/patients/${ids.ann}/clinical`);
   await card(hyg, "Medications").getByRole("button", { name: "Change status of Lisinopril" }).click();
-  await card(hyg, "Medications").getByLabel("Status of Lisinopril").selectOption("Inactive");
-  await card(hyg, "Medications").getByRole("button", { name: "Save status" }).click();
+  const lisStatus = hyg.getByRole("dialog", { name: "Change status of Lisinopril" });          // row 85a
+  await lisStatus.getByLabel("Status of Lisinopril").selectOption("Inactive");
+  await lisStatus.getByRole("button", { name: "Save status" }).click();
+  await expect(lisStatus).toHaveCount(0);
   await expect(card(hyg, "Medications").getByText(/Changed since .* reviewed it on/)).toBeVisible();
   expect(section(await record(page), "Medication").status).toBe("NeedsReview");
   evidence.semantics = { noneKnown: "NoneKnown with 0 items", unknown: "Unknown with 0 items", notReviewed: "NotReviewed (no statement)", addingAnItemWithdrawsTheStatement: true, confirmedListGoesStale: true };
@@ -234,8 +242,10 @@ test("UNKNOWN / NOT REVIEWED / NONE KNOWN: three different statements, none of t
   await card(second, "Medical history").getByRole("button", { name: "Correct details of Hypertension" }).click();
   await panel(second).getByLabel("Details", { exact: true }).fill("Stable on lisinopril");
   await card(first, "Medical history").getByRole("button", { name: "Change status of Hypertension" }).click();
-  await card(first, "Medical history").getByLabel("Status of Hypertension").selectOption("Inactive");
-  await card(first, "Medical history").getByRole("button", { name: "Save status" }).click();
+  const hypStatus = first.getByRole("dialog", { name: "Change status of Hypertension" });      // row 85a
+  await hypStatus.getByLabel("Status of Hypertension").selectOption("Inactive");
+  await hypStatus.getByRole("button", { name: "Save status" }).click();
+  await expect(hypStatus).toHaveCount(0);
   await expect(card(first, "Medical history").getByText("Inactive", { exact: true })).toBeVisible();
   await panel(second).getByRole("button", { name: "Save changes" }).click();
   await expect(panel(second).getByText("Someone else changed this while you were editing")).toBeVisible();   // A4 P-4: the banner is in the open panel
@@ -293,8 +303,11 @@ test("ENCOUNTER: a template shapes the SOAP and treatment notes; required notes 
   for (const [name] of [["Medical history"], ["Dental history"], ["Allergies"], ["Medications"]]) await region(page, name).getByRole("button", { name: `Reviewed - none reported: ${name}` }).click();
   await expect(region(page, "Medications").getByText("Reviewed - none reported", { exact: true })).toBeVisible();
 
-  await page.getByLabel("Start from a template").selectOption({ label: `SOAP visit ${stamp}` });
-  await page.getByRole("button", { name: "Use template" }).click();
+  await page.getByRole("button", { name: "Start from a template…" }).click();                 // ALV-N027 S3-11 (A4 F5, row 86): the choice opens in a modal dialog
+  const templateDialog = page.getByRole("dialog", { name: "Start from a template" });
+  await templateDialog.getByLabel("Start from a template").selectOption({ label: `SOAP visit ${stamp}` });
+  await templateDialog.getByRole("button", { name: "Use template" }).click();
+  await expect(templateDialog).toHaveCount(0);
   await expect(page.getByText(`Template: SOAP visit ${stamp}`)).toBeVisible();
   await expect(page.getByLabel("Subjective (required by the template)")).toHaveValue("Chief complaint:");
   await expect(page.getByText("Starter text only - write the note.")).toBeVisible();
@@ -333,8 +346,10 @@ test("ENCOUNTER: a template shapes the SOAP and treatment notes; required notes 
   await page.getByRole("button", { name: "Record vital signs" }).click();
   await expect(page.getByText(/BP 190\/110 mmHg · Pulse 96 bpm/)).toBeVisible();
   await page.getByRole("button", { name: /^Void the reading measured/ }).click();
-  await page.getByLabel("Why is this reading being voided?").fill("Typed into the wrong patient");
-  await page.getByRole("button", { name: "Void reading" }).click();
+  const voidDialog = page.getByRole("dialog", { name: /^Void the reading measured/ });         // ALV-N027 S3-11 (A4 F5, row 89): a modal dialog naming the reading
+  await voidDialog.getByLabel("Why is this reading being voided?").fill("Typed into the wrong patient");
+  await voidDialog.getByRole("button", { name: "Void reading" }).click();
+  await expect(voidDialog).toHaveCount(0);
   await expect(page.getByText("Voided", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Add vital signs" }).click();
   await page.getByLabel("Systolic (mmHg)").fill("122");

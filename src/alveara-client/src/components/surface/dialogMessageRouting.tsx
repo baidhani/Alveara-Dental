@@ -14,7 +14,7 @@ import type { ReactNode } from "react";
  * Used by the odontogram (rows 97, 99), patient safety (rows 104, 106) and treatment plans (rows 112, 114, 116).
  */
 interface Router {
-  open: () => number;
+  open: (subject?: string | null) => number;
   close: (token: number) => void;
 }
 
@@ -29,15 +29,17 @@ export function useDialogMessageScope<P>(onReleasedConflict: (problem: P) => voi
   const current = useRef<number | null>(null);
   const next = useRef(0);
   const [openToken, setOpenToken] = useState<number | null>(null);
+  const subjectRef = useRef<string | null>(null);   // F5 part 10: what the open dialog acts on (for example a record item id), for a Reload that must re-check it
   const [conflict, setConflictState] = useState<{ token: number; problem: P } | null>(null);
   const conflictRef = useRef<{ token: number; problem: P } | null>(null);
   const released = useRef(onReleasedConflict);
   released.current = onReleasedConflict;
 
   const router = useMemo<Router>(() => ({
-    open: () => {
+    open: (subject?: string | null) => {
       const token = ++next.current;
       current.current = token;
+      subjectRef.current = subject ?? null;
       conflictRef.current = null;
       setConflictState(null);
       setOpenToken(token);
@@ -46,6 +48,7 @@ export function useDialogMessageScope<P>(onReleasedConflict: (problem: P) => voi
     close: (token: number) => {
       if (current.current !== token) return;                            // a later dialog owns the scope now
       current.current = null;
+      subjectRef.current = null;
       const held = conflictRef.current;
       conflictRef.current = null;
       setConflictState(null);
@@ -54,6 +57,8 @@ export function useDialogMessageScope<P>(onReleasedConflict: (problem: P) => voi
     },
   }), []);
 
+  /** What the open dialog acts on, if it said (read at Reload time); null when none is open. */
+  const dialogSubject = useCallback(() => subjectRef.current, []);
   /** True while a dialog of this panel is open (read at failure time). */
   const inDialog = useCallback(() => current.current !== null, []);
   /** Keeps a conflict for the dialog that is open now. */
@@ -70,18 +75,19 @@ export function useDialogMessageScope<P>(onReleasedConflict: (problem: P) => voi
     inDialog,
     /** A dialog is open: the page shows no copy of its messages. */
     dialogShown: openToken !== null,
+    dialogSubject,
     /** The open dialog's own conflict, or null. */
     dialogConflict: conflict && conflict.token === openToken ? conflict.problem : null,
     setDialogConflict,
   };
 }
 
-/** The dialog side: declare the dialog open while `open` is true; closing or unmounting releases it. */
-export function useRoutedDialog(open: boolean): void {
+/** The dialog side: declare the dialog open while `open` is true (optionally naming what it acts on); closing or unmounting releases it. */
+export function useRoutedDialog(open: boolean, subject?: string | null): void {
   const router = useContext(RouterContext);
   useEffect(() => {
     if (!open || !router) return;
-    const token = router.open();
+    const token = router.open(subject);
     return () => router.close(token);
-  }, [open, router]);
+  }, [open, router, subject]);
 }

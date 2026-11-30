@@ -147,9 +147,10 @@ describe("changing the record", () => {
     server.record.addItem(A, { kind: "Allergy", name: "Penicillin" });
     await openRecord();
     await user.click(within(card("Allergies")).getByRole("button", { name: "Change status of Penicillin" }));
-    await user.selectOptions(within(card("Allergies")).getByLabelText("Status of Penicillin"), "Resolved");
-    await user.type(within(card("Allergies")).getByLabelText("Reason (optional)"), "Tolerated a challenge dose");
-    await user.click(within(card("Allergies")).getByRole("button", { name: "Save status" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Change status of Penicillin" }));                                // ALV-N027 F5 (row 85a): a modal dialog naming the item
+    await user.selectOptions(dialog.getByLabelText("Status of Penicillin"), "Resolved");
+    await user.type(dialog.getByLabelText("Reason (optional)"), "Tolerated a challenge dose");
+    await user.click(dialog.getByRole("button", { name: "Save status" }));
 
     expect(await within(card("Allergies")).findByText("Resolved")).toBeInTheDocument();
     expect(screen.getByText("Penicillin is now resolved.")).toBeInTheDocument();
@@ -163,9 +164,10 @@ describe("changing the record", () => {
     server.record.addItem(A, { kind: "Allergy", name: "Latex" });
     await openRecord();
     await user.click(within(card("Medications")).getByRole("button", { name: "Change status of Lisinopril" }));
-    expect(within(within(card("Medications")).getByLabelText("Status of Lisinopril")).getAllByRole("option").map((o) => o.textContent)).toEqual(["Active", "Inactive", "Discontinued"]);
+    expect(within(within(screen.getByRole("dialog", { name: "Change status of Lisinopril" })).getByLabelText("Status of Lisinopril")).getAllByRole("option").map((o) => o.textContent)).toEqual(["Active", "Inactive", "Discontinued"]);
+    await user.keyboard("{Escape}");                                                                      // ALV-N027 F5: close the clean dialog first
     await user.click(within(card("Allergies")).getByRole("button", { name: "Change status of Latex" }));
-    expect(within(within(card("Allergies")).getByLabelText("Status of Latex")).getAllByRole("option").map((o) => o.textContent)).toEqual(["Active", "Inactive", "Resolved"]);
+    expect(within(within(screen.getByRole("dialog", { name: "Change status of Latex" })).getByLabelText("Status of Latex")).getAllByRole("option").map((o) => o.textContent)).toEqual(["Active", "Inactive", "Resolved"]);
   });
 
   it("corrects an item's details and the history keeps what it said before", async () => {
@@ -192,12 +194,13 @@ describe("changing the record", () => {
     const item = server.record.addItem(A, { kind: "Allergy", name: "Latex" });
     await openRecord();
     await user.click(within(card("Allergies")).getByRole("button", { name: "Entered in error: Latex" }));
-    await user.click(within(card("Allergies")).getByRole("button", { name: "Remove as entered in error" }));
-    expect(within(card("Allergies")).getByText("Say why.")).toBeInTheDocument();
+    const dialog = within(screen.getByRole("dialog", { name: "Entered in error: Latex" }));                                    // ALV-N027 F5 (row 85a): a modal dialog naming the item
+    await user.click(dialog.getByRole("button", { name: "Remove as entered in error" }));
+    expect(dialog.getByText("Say why.")).toBeInTheDocument();
     expect(server.callsToClinical("POST", "/remove")).toHaveLength(0);
 
-    await user.type(within(card("Allergies")).getByLabelText("Why was it entered in error?"), "Wrong patient");
-    await user.click(within(card("Allergies")).getByRole("button", { name: "Remove as entered in error" }));
+    await user.type(dialog.getByLabelText("Why was it entered in error?"), "Wrong patient");
+    await user.click(dialog.getByRole("button", { name: "Remove as entered in error" }));
     await waitFor(() => expect(within(card("Allergies")).queryByText("Latex")).not.toBeInTheDocument());
     expect(item.removed).toBe(true);
     expect(item.versions.at(-1)).toMatchObject({ changeType: "RemovedInError", reason: "Wrong patient" });

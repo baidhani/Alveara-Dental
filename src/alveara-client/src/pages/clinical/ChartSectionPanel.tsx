@@ -1,3 +1,8 @@
+import { ModalDialog } from "../../components/surface/ModalDialog";
+import { FocusFirstError } from "../../components/surface/FocusFirstError";
+import { useRoutedDialog } from "../../components/surface/dialogMessageRouting";
+import { requestCloseActive } from "../../components/surface/useSurface";
+import { focusHeadingIfLost } from "../../components/surface/focusTrap";
 import { useId, useState } from "react";
 import { Button } from "../../components/Button";
 import { ENTRY_NOUNS, SECTION_LABELS, SECTION_STATUS_LABELS, entryInputOf } from "../../services/clinicalApi";
@@ -38,15 +43,21 @@ const CHANGE_WORDS: Record<string, string> = { Added: "added", Changed: "changed
 function StatusForm({ item, busy, onSubmit, onCancel }: { item: RecordItem; busy: boolean; onSubmit: (status: string) => Promise<SaveResult>; onCancel: () => void }) {
   const id = useId();
   const [status, setStatus] = useState("");
+  const [message, setMessage] = useState<string | null>(null);   // F5: a refusal routed into the dialog is said here
   return (
-    <form className="alv-clinical__section-actions" onSubmit={async (ev) => { ev.preventDefault(); if (status && !(await onSubmit(status))) onCancel(); }}>
+    <form className="alv-clinical__section-actions" aria-label={`Status of ${item.name}`} onSubmit={async (ev) => {
+      ev.preventDefault(); if (!status || busy) return; setMessage(null);
+      const r = await onSubmit(status); if (!r) onCancel(); else setMessage(r.note ?? Object.values(r)[0] ?? null);
+    }}>
+      {message && <p className="alv-form-field__error" role="alert">{message}</p>}
       <label htmlFor={id} className="alv-form-field__label">New status for {item.name} (now {item.status.toLowerCase()})</label>
       <select id={id} value={status} onChange={(ev) => setStatus(ev.target.value)} disabled={busy}>
         <option value="">Choose a status</option>
         {statusesFor(item.kind).filter((s) => s !== item.status).map((s) => <option key={s} value={s}>{s}</option>)}
       </select>
       <Button type="submit" variant="primary" disabled={busy || !status}>Save status</Button>
-      <Button type="button" onClick={onCancel} disabled={busy}>Cancel</Button>
+      <Button type="button" onClick={() => requestCloseActive(onCancel)} disabled={busy}>Cancel</Button>
+      {busy && <p className="alv-clinical__meta">Saving…</p>}
     </form>
   );
 }
@@ -55,12 +66,18 @@ function StatusForm({ item, busy, onSubmit, onCancel }: { item: RecordItem; busy
 function RemoveForm({ item, busy, onSubmit, onCancel }: { item: RecordItem; busy: boolean; onSubmit: (reason: string) => Promise<SaveResult>; onCancel: () => void }) {
   const id = useId();
   const [reason, setReason] = useState("");
+  const [message, setMessage] = useState<string | null>(null);   // F5: a refusal routed into the dialog is said here
   return (
-    <form className="alv-clinical__section-actions" onSubmit={async (ev) => { ev.preventDefault(); if (reason.trim() && !(await onSubmit(reason.trim()))) onCancel(); }}>
+    <form className="alv-clinical__section-actions" aria-label={`Remove ${item.name}`} onSubmit={async (ev) => {
+      ev.preventDefault(); if (!reason.trim() || busy) return; setMessage(null);
+      const r = await onSubmit(reason.trim()); if (!r) onCancel(); else setMessage(r.note ?? r.reason ?? Object.values(r)[0] ?? null);
+    }}>
+      {message && <p className="alv-form-field__error" role="alert">{message}</p>}
       <label htmlFor={id} className="alv-form-field__label">Why is {item.name} being removed? It stays in the history as entered in error.</label>
       <input id={id} value={reason} onChange={(ev) => setReason(ev.target.value)} disabled={busy} maxLength={500} />
       <Button type="submit" variant="primary" disabled={busy || !reason.trim()}>Remove as entered in error</Button>
-      <Button type="button" onClick={onCancel} disabled={busy}>Cancel</Button>
+      <Button type="button" onClick={() => requestCloseActive(onCancel)} disabled={busy}>Cancel</Button>
+      {busy && <p className="alv-clinical__meta">Saving…</p>}
     </form>
   );
 }
@@ -85,6 +102,11 @@ export function ChartSectionPanel(props: Props) {
   const anyActive = chart.some((i) => i.status === "Active");
   const addedHere = (id: string) => here.some((p) => p.itemId === id && p.versionNumber === 1);
   const existingItem = existing ? chart.find((i) => i.id === existing.id) ?? null : null;
+  // ALV-N027 S3-11 (Amendment A4 R03, F5, row 85b): Change status and Remove are modal dialogs naming the item; the row stays as it is meanwhile
+  const statusItem = chart.find((i) => i.id === statusId) ?? null;
+  const removingItem = chart.find((i) => i.id === removingId) ?? null;
+  const dialogItem = statusItem ?? removingItem;
+  useRoutedDialog(!!dialogItem, dialogItem ? `chart:${dialogItem.id}` : null);
   const closeExisting = () => props.onDismissExisting();
   // ALV-N027 S3-11 (A4 F2c, row 84): add and change open a side panel; the row stays as it is meanwhile
   const titleId = useId();
@@ -125,11 +147,7 @@ export function ChartSectionPanel(props: Props) {
         <ul className="alv-clinical__entries">
           {chart.map((item) => (
             <li key={item.id} className="alv-clinical__entry" id={justSavedRowId(item.id)}>
-              {statusId === item.id ? (
-                <StatusForm item={item} busy={busy} onCancel={() => setStatusId(null)} onSubmit={async (s) => { const r = await props.onSetStatus(item, s); if (!r) closeExisting(); return r; }} />
-              ) : removingId === item.id ? (
-                <RemoveForm item={item} busy={busy} onCancel={() => setRemovingId(null)} onSubmit={(reason) => props.onRemove(item, reason)} />
-              ) : (
+              {(
                 <>
                   <div className="alv-clinical__entry-main">
                     <p className="alv-clinical__entry-name">{item.name} <span className="alv-clinical__meta">({item.status.toLowerCase()})</span>{saved.is(item.id) && <> <JustSavedLabel /></>}</p>
@@ -148,6 +166,14 @@ export function ChartSectionPanel(props: Props) {
           ))}
         </ul>
       )}
+      <ModalDialog open={!!dialogItem} title={statusItem ? `Change status of ${statusItem.name}` : removingItem ? `Remove ${removingItem.name}` : "Change an item"} busy={busy}
+        onClose={() => { setStatusId(null); setRemovingId(null); }} returnFocusTo={titleId}>
+        <FocusFirstError>
+          {statusItem && <StatusForm item={statusItem} busy={busy} onCancel={() => setStatusId(null)} onSubmit={async (s) => { const r = await props.onSetStatus(statusItem, s); if (!r) closeExisting(); return r; }} />}
+          {!statusItem && removingItem && <RemoveForm item={removingItem} busy={busy} onCancel={() => setRemovingId(null)}
+            onSubmit={async (reason) => { const r = await props.onRemove(removingItem, reason); if (!r) focusHeadingIfLost(titleId); return r; }} />}
+        </FocusFirstError>
+      </ModalDialog>
 
       {existing && !adding && existingNotice}
 

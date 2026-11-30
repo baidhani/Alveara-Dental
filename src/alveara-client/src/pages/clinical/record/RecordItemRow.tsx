@@ -1,3 +1,8 @@
+import { ModalDialog } from "../../../components/surface/ModalDialog";
+import { FocusFirstError } from "../../../components/surface/FocusFirstError";
+import { useRoutedDialog } from "../../../components/surface/dialogMessageRouting";
+import { requestCloseActive } from "../../../components/surface/useSurface";
+import { focusHeadingIfLost } from "../../../components/surface/focusTrap";
 import { useId, useState } from "react";
 import type { FormEvent } from "react";
 import { Button } from "../../../components/Button";
@@ -45,21 +50,22 @@ function ReasonForm({ label, hint, required, submitLabel, busy, onSubmit, onCanc
     }
     setError(null);
     const refused = await onSubmit(reason.trim());
-    if (refused) setError(refused.reason ?? null);
+    if (refused) setError(refused.reason ?? refused.note ?? null);                    // F5: a failure routed into the dialog is said here
   }
   return (
     <form className="alv-clinical__entry-form" onSubmit={submit} noValidate aria-label={submitLabel}>
       {children}
       <div className="alv-form-field">
         <label htmlFor={id} className="alv-form-field__label">{label}</label>
-        <textarea id={id} className="alv-form-field__input alv-clinical__details" rows={2} maxLength={500} value={reason} aria-invalid={error ? true : undefined} onChange={(e) => setReason(e.target.value)} />
+        <textarea id={id} className="alv-form-field__input alv-clinical__details" rows={2} maxLength={500} value={reason} aria-invalid={error ? true : undefined} onChange={(e) => setReason(e.target.value)} readOnly={busy} />
         {hint && !error && <p className="alv-form-field__hint">{hint}</p>}
         {error && <p className="alv-form-field__error" role="alert">{error}</p>}
       </div>
       <div className="alv-clinical__row-actions">
         <Button type="submit" variant="primary" disabled={busy}>{submitLabel}</Button>
-        <Button type="button" onClick={onCancel} disabled={busy}>Cancel</Button>
+        <Button type="button" onClick={() => requestCloseActive(onCancel)} disabled={busy}>Cancel</Button>
       </div>
+      {busy && <p className="alv-clinical__meta">Saving…</p>}
     </form>
   );
 }
@@ -75,6 +81,8 @@ export function RecordItemRow({ item, canWrite, busy, run }: Props) {
   const statusId = useId();
   const text = details(item);
   const saved = useJustSaved();
+  // ALV-N027 S3-11 (Amendment A4 R03, F5, row 85a): Change status and Entered in error are modal dialogs naming the item; the row's buttons stay
+  useRoutedDialog(mode === "status" || mode === "remove", item.id);
 
   return (
     <li className="alv-clinical__entry" id={justSavedRowId(item.id)}>
@@ -98,6 +106,9 @@ export function RecordItemRow({ item, canWrite, busy, run }: Props) {
               {item.updatedAtUtc ? ` · Last changed by ${item.updatedByName ?? "a staff member"} on ${when(item.updatedAtUtc)}` : ""}
             </p>
             <ItemHistory itemId={item.id} itemName={item.name} version={item.rowVersion} />
+            <ModalDialog open={mode === "status" || mode === "remove"} title={mode === "remove" ? `Entered in error: ${item.name}` : `Change status of ${item.name}`} busy={busy} onClose={() => setMode("view")}
+              returnFocusTo="alv-record-title">
+            <FocusFirstError>
             {mode === "status" && (
               <ReasonForm
                 label="Reason (optional)"
@@ -129,13 +140,15 @@ export function RecordItemRow({ item, canWrite, busy, run }: Props) {
                 onCancel={() => setMode("view")}
                 onSubmit={async (reason) => {
                   const refused = await run(() => removeRecordItem(item.id, item.rowVersion, reason), `${item.name} removed as entered in error.`);
-                  if (!refused) setMode("view");
+                  if (!refused) { setMode("view"); focusHeadingIfLost("alv-record-title"); }   // the item leaves the list
                   return refused;
                 }}
               />
             )}
+            </FocusFirstError>
+            </ModalDialog>
           </div>
-          {canWrite && (mode === "view" || mode === "edit") && (
+          {canWrite && (mode === "view" || mode === "edit" || mode === "status" || mode === "remove") && (
             <div className="alv-clinical__row-actions">
               <Button type="button" onClick={() => setMode("edit")} disabled={busy} aria-label={`Correct details of ${item.name}`}>Correct details</Button>
               <Button type="button" onClick={() => { setStatus(item.status); setMode("status"); }} disabled={busy} aria-label={`Change status of ${item.name}`}>Change status</Button>

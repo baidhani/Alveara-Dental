@@ -39,6 +39,12 @@ afterEach(() => vi.unstubAllGlobals());
 
 // ---------- templates and notes ----------
 
+/** ALV-N027 S3-11 (A4 F5, row 86): "Start from a template…" opens the choice in a modal dialog; returns its picker. */
+async function openTemplateChoice(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole("button", { name: "Start from a template…" }));
+  return within(screen.getByRole("dialog", { name: "Start from a template" })).getByLabelText("Start from a template");
+}
+
 describe("notes and templates", () => {
   it("starts from a template: its sections appear with their starter text and the required ones are marked", async () => {
     const user = userEvent.setup();
@@ -46,14 +52,14 @@ describe("notes and templates", () => {
     server.addEncounter(A, { id: "e1", entries: FOUR });
     await openEncounter("e1");
 
-    await user.selectOptions(await screen.findByLabelText("Start from a template"), "SOAP note");
+    await user.selectOptions(await openTemplateChoice(user), "SOAP note");
     await user.click(screen.getByRole("button", { name: "Use template" }));
 
     expect(await screen.findByText("Template: SOAP note")).toBeInTheDocument();
     expect(note("Subjective (required by the template)")).toHaveValue("Chief complaint:");
     expect(note("Plan (required by the template)")).toHaveValue("");
     expect(screen.getByText("Starter text only - write the note.")).toBeInTheDocument();
-    expect(screen.queryByLabelText("Start from a template")).not.toBeInTheDocument(); // a note uses one template
+    expect(screen.queryByRole("button", { name: "Start from a template…" })).not.toBeInTheDocument(); // a note uses one template (ALV-N027 F5: the opener is gone)
     expect(screen.getByText("Template applied.")).toBeInTheDocument();
   });
 
@@ -162,10 +168,10 @@ describe("notes and templates", () => {
     server.addEncounter(A, { id: "e1" });
     await openEncounter("e1");
     server.failClinical("POST /api/encounters/e1/template", json(409, { error: "template_inactive", message: "That template is no longer in use.", fieldErrors: {} }));
-    await user.selectOptions(await screen.findByLabelText("Start from a template"), "SOAP note");
+    await user.selectOptions(await openTemplateChoice(user), "SOAP note");
     await user.click(screen.getByRole("button", { name: "Use template" }));
     expect(await screen.findByText("Not saved: That template is no longer in use.")).toBeInTheDocument();
-    expect(screen.getByLabelText("Start from a template")).toBeInTheDocument();
+    expect(within(screen.getByRole("dialog", { name: "Start from a template" })).getByLabelText("Start from a template")).toBeInTheDocument();   // the dialog stays open with the picker
     expect(server.encounters.get("e1")!.templateId).toBeNull();
   });
 });
@@ -178,7 +184,7 @@ describe("signing", () => {
     server.addEncounter(A, { id, entries: FOUR });
     await openEncounter(id);
     const user = userEvent.setup();
-    await user.selectOptions(await screen.findByLabelText("Start from a template"), "SOAP note");
+    await user.selectOptions(await openTemplateChoice(user), "SOAP note");
     await user.click(screen.getByRole("button", { name: "Use template" }));
     await screen.findByText("Template: SOAP note");
     return user;
@@ -452,7 +458,7 @@ describe("accessibility (axe, jsdom)", () => {
     server.record.addTemplate({ name: "SOAP note" });
     server.addEncounter(A, { id: "e1", entries: FOUR });
     const { container } = await openEncounter("e1");
-    await user.selectOptions(await screen.findByLabelText("Start from a template"), "SOAP note");
+    await user.selectOptions(await openTemplateChoice(user), "SOAP note");
     await user.click(screen.getByRole("button", { name: "Use template" }));
     await screen.findByText("Template: SOAP note");
     await user.click(screen.getByRole("button", { name: "Add vital signs" }));                         // A4 F2c (row 88): the form opens in a side panel

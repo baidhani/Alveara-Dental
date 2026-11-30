@@ -1,3 +1,4 @@
+import { DialogMessageScope, useDialogMessageScope } from "../../../components/surface/dialogMessageRouting";
 import { useCallback, useEffect, useState } from "react";
 import { ConcurrencyConflictBanner } from "../../../components/ConcurrencyConflictBanner";
 import { SurfaceFeedbackProvider } from "../../../components/surface/SurfaceFeedback";
@@ -31,10 +32,15 @@ export function ClinicalRecordPanel({ patient }: { patient: PatientDetail }) {
   const [saving, setSaving] = useState<Saving>({ kind: "idle" });
   const [conflict, setConflict] = useState<ConcurrencyConflictProblem | null>(null);
 
+  // ALV-N027 S3-11 (Amendment A4 R03, F5, row 85a): while a record dialog is open its failure is said inside it (as the form's message), its conflict and Reload
+  // are drawn inside it, and a failed Reload is said there too; the page stays quiet; on close a conflict still held returns to the page
+  const dialogs = useDialogMessageScope<{ problem: ConcurrencyConflictProblem | null; reloadFailed: boolean }>((m) => { if (m.problem) setConflict(m.problem); });
+  const { setDialogConflict } = dialogs;
   const adopt = useCallback((next: ClinicalRecord) => {
     setRecord(next);
     setConflict(null);
-  }, []);
+    setDialogConflict(null);
+  }, [setDialogConflict]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -56,15 +62,22 @@ export function ClinicalRecordPanel({ patient }: { patient: PatientDetail }) {
       setSaving({ kind: "saved", text: savedText });
       return null;
     } catch (err) {
+      let text: string;
       if (isConcurrencyConflict(err)) {
-        setConflict(err.body);
-        setSaving({ kind: "failed", text: "Not saved: someone else changed this record." });
+        if (dialogs.inDialog()) dialogs.setDialogConflict({ problem: err.body, reloadFailed: false }); else setConflict(err.body);
+        text = "Not saved: someone else changed this record.";
       } else if (isNetworkFailure(err)) {
-        setSaving({ kind: "failed", text: "Not saved: the connection dropped. What you typed is still here; try again." });
+        text = "Not saved: the connection dropped. What you typed is still here; try again.";
       } else {
-        setSaving({ kind: "failed", text: `Not saved: ${err instanceof ApiError ? err.message : "something went wrong."}` });
+        text = `Not saved: ${err instanceof ApiError ? err.message : "something went wrong."}`;
       }
-      return clinicalFieldErrorsOf(err);
+      const fields = clinicalFieldErrorsOf(err);
+      if (dialogs.inDialog()) {                                                   // F5: said once, inside the open dialog
+        setSaving({ kind: "idle" });
+        return Object.keys(fields).length > 0 ? fields : { note: text };
+      }
+      setSaving({ kind: "failed", text });
+      return fields;
     }
   }
 
@@ -77,11 +90,34 @@ export function ClinicalRecordPanel({ patient }: { patient: PatientDetail }) {
     }
   }
 
+  /** F5: Reload from inside a dialog - in place; the action is re-checked on the refreshed record (the item must still be on it); a failure is said in the dialog. */
+  async function reloadInDialog() {
+    const held = dialogs.dialogConflict;
+    let next: ClinicalRecord;
+    try {
+      next = await getRecord(patient.id);
+    } catch (err) {
+      console.warn("Reloading the clinical record failed", err);
+      dialogs.setDialogConflict({ problem: held?.problem ?? null, reloadFailed: true });
+      return;
+    }
+    const subject = dialogs.dialogSubject();
+    adopt(next);
+    const still = subject === null || next.sections.some((s) => s.items.some((i) => i.id === subject));
+    setSaving(still ? { kind: "idle" } : { kind: "failed", text: "This can no longer be done: it was changed by someone else in the meantime. What is shown is the current record." });
+  }
+
   if (failed) return <ErrorState title="Could not load the clinical record" description="Check your connection and reload the page." />;
   if (record === null) return <LoadingState label="Loading the clinical record…" />;
 
   // ALV-N027 S3-11 (A4 P-4): a failed save is also shown inside an open side panel, where the page behind it cannot be reached
-  const feedback = saving.kind === "failed" || conflict ? (
+  const inDialogMessage = dialogs.dialogConflict ? (
+    <>
+      {dialogs.dialogConflict.reloadFailed && <p className="alv-clinical__note" role="alert">Could not reload. Check your connection and try again.</p>}
+      {dialogs.dialogConflict.problem && <ConcurrencyConflictBanner problem={dialogs.dialogConflict.problem} onReload={() => void reloadInDialog()} />}
+    </>
+  ) : null;
+  const feedback = dialogs.dialogShown ? inDialogMessage : saving.kind === "failed" || conflict ? (
     <>
       {saving.kind === "failed" && <p className="alv-clinical__note" role="alert">{saving.text}</p>}
       {conflict && <ConcurrencyConflictBanner problem={conflict} onReload={() => void reload()} />}
@@ -89,18 +125,20 @@ export function ClinicalRecordPanel({ patient }: { patient: PatientDetail }) {
   ) : null;
 
   return (
+    <DialogMessageScope scope={dialogs}>
     <SurfaceFeedbackProvider value={feedback}>
     <section className="alv-clinical alv-clinical__record" aria-labelledby="alv-record-title">
-      <h3 id="alv-record-title" className="alv-clinical__section-title">Clinical record</h3>
+      <h3 id="alv-record-title" className="alv-clinical__section-title" tabIndex={-1}>Clinical record</h3>
       <p className="alv-clinical__meta">What is on this patient's chart now, across encounters. A change keeps what it replaced, with who changed it and when.</p>
       <p className="alv-clinical__status" role="status" aria-live="polite">
-        {saving.kind === "saving" ? "Saving…" : saving.kind === "idle" ? (canWrite ? "Every change is saved as you make it." : "You can read the record but your role cannot change it.") : saving.text}
+        {saving.kind === "saving" && !dialogs.dialogShown ? "Saving…" : saving.kind === "idle" || saving.kind === "saving" ? (canWrite ? "Every change is saved as you make it." : "You can read the record but your role cannot change it.") : saving.text}
       </p>
-      {conflict && <ConcurrencyConflictBanner problem={conflict} onReload={() => void reload()} />}
+      {conflict && !dialogs.dialogShown && <ConcurrencyConflictBanner problem={conflict} onReload={() => void reload()} />}
       {record.sections.map((section) => (
         <RecordSectionCard key={section.kind} patientId={patient.id} section={section} canWrite={canWrite} busy={busy} run={run} />
       ))}
     </section>
     </SurfaceFeedbackProvider>
+    </DialogMessageScope>
   );
 }
