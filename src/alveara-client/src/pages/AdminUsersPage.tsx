@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { PageHeader } from "../components/PageHeader";
 import { LoadingState, ErrorState, EmptyState } from "../components/StatePatterns";
@@ -45,6 +45,10 @@ export function AdminUsersPage() {
   // ALV-N027 (U-053): the signed-in account's own row (usernames are unique); its Disable control is off, the server refuses regardless
   const isSelf = (user: AdminUserSummary) => auth.kind === "signed-in" && user.username === auth.username;
   const [transferOpen, setTransferOpen] = useState(false);
+  // ALV-N027 F5 part 14 (row 68): after a transfer the list reloads (the opener is briefly gone), so focus is applied once, after the render that shows the
+  // loaded list again: the opener if it is still offered, otherwise the page heading.
+  const transferOpenerRef = useRef<HTMLButtonElement>(null);
+  const [focusAfterTransfer, setFocusAfterTransfer] = useState(false);
   const [ownerKey, setOwnerKey] = useState(0);
   // ALV-N030: the Practice Owner's staff name, for the label (only a Manage users holder may read it; others see no owner label)
   const [ownerName, setOwnerName] = useState<string | null>(null);
@@ -77,6 +81,14 @@ export function AdminUsersPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    if (!focusAfterTransfer || state.kind !== "loaded") return;
+    setFocusAfterTransfer(false);
+    if (transferOpenerRef.current) { transferOpenerRef.current.focus(); return; }
+    const heading = document.querySelector<HTMLElement>(".alv-page-header__title");
+    if (heading) { heading.tabIndex = -1; heading.focus(); }
+  }, [focusAfterTransfer, state]);
 
   async function handleRoleChange(userId: string, role: string) {
     try {
@@ -127,8 +139,9 @@ export function AdminUsersPage() {
     <>
       <PageHeader title="Security administration" description={hasPermission("ManageUsers") ? "Manage user accounts, roles, and sessions." : "The accounts your role may act on: you can see only accounts whose role holds no permission that yours lacks, never an administrator."} />
 
-      {isDeploymentAdministrator && ownerName && state.kind === "loaded" && !transferOpen && (
-        <Button onClick={() => setTransferOpen(true)}>Transfer Practice Owner</Button>
+      {/* ALV-N027 F5 part 14 (row 68): the opener stays on the page while the modal dialog is open, so focus can return to it */}
+      {isDeploymentAdministrator && ownerName && state.kind === "loaded" && (
+        <Button ref={transferOpenerRef} onClick={() => setTransferOpen(true)}>Transfer Practice Owner</Button>
       )}
       {transferOpen && state.kind === "loaded" && (
         <TransferPracticeOwnerDialog
@@ -137,6 +150,7 @@ export function AdminUsersPage() {
           onCancel={() => setTransferOpen(false)}
           onDone={async (name) => {
             setTransferOpen(false);
+            setFocusAfterTransfer(true);
             notify("success", `${name} is now the Practice Owner.`);
             setOwnerKey((k) => k + 1);
             await refreshIdentity();

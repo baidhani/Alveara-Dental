@@ -290,6 +290,54 @@ test("HEALTH: an invalid stored row is shown and repaired on screen with a reaso
   evidence.health = { shown: true, repairedOnScreen: true, roleRestored: true };
 });
 
+// ALV-N027 S3-11 (A4 F5 part 14, row 74; owner 2026-11-30): removing an invalid row in a dialog. Hard (business): Cancel/Discard removes nothing and the role
+// stays denied; the removal with a reason restores the role. Soft (A4 presentation, recorded on the unchanged product): a modal dialog named with the role, the
+// permission and the displayed Where value; a typed reason makes Escape ask; Keep editing keeps it; Cancel returns focus to the row's Remove; after the removal
+// focus is on the Policy health heading.
+test("HEALTH DIALOG: an invalid row is removed through a dialog; Escape asks; Cancel removes nothing; focus follows", async () => {
+  const outcome: Record<string, unknown> = {};
+  const billing = sessions.Billing.page;
+  sql(`BEGIN TRAN; UPDATE PermissionPolicyState SET Version = Version + 1, UpdatedAtUtc = SYSDATETIMEOFFSET() WHERE Id = 1; INSERT INTO RolePermissionOverrides (Id, Role, Permission, Effect, Reason, ChangedByUserId, ChangedAtUtc) VALUES (NEWID(), N'Billing', N'NoSuchPermissionTwo', N'Revoke', N'corrupt', '${ids.adminId}', SYSDATETIMEOFFSET()); COMMIT;`);
+  expect((await api(billing, "get", "/api/billing/payment-methods")).body.error).toBe("permission_policy_repair_required");
+  await admin.goto("/admin/permissions");
+  await expect(admin.getByRole("alert").filter({ hasText: "Permission policy needs repair: 1 invalid row" })).toBeVisible();
+  const where = (await admin.getByRole("region", { name: "Invalid policy rows (table)" }).locator("tbody tr td").first().textContent())?.trim() ?? "";
+  outcome.where = where;
+  const removeButton = admin.getByRole("button", { name: /^Remove the invalid row for Billing.*NoSuchPermissionTwo/ });
+  await removeButton.click();
+  const reason = admin.getByLabel(/^Reason/);
+  await expect(reason).toBeVisible();
+  const named = admin.getByRole("dialog", { name: `Remove the invalid row for Billing / NoSuchPermissionTwo from ${where}?` });
+  outcome.dialogNamed = (await named.count()) === 1 && (await named.getAttribute("aria-modal")) === "true";
+  expect.soft(outcome.dialogNamed, "a modal dialog named with role / permission and the Where value").toBe(true);
+
+  await reason.fill("Corrupt row found again");
+  await admin.keyboard.press("Escape");
+  outcome.escapeAsks = (await admin.getByRole("button", { name: "Keep editing" }).count()) === 1;
+  expect.soft(outcome.escapeAsks, "Escape with a typed reason asks first").toBe(true);
+  if (outcome.escapeAsks) await admin.getByRole("button", { name: "Keep editing" }).click();
+  outcome.reasonKept = (await reason.count()) === 1 && (await reason.inputValue()) === "Corrupt row found again";
+  expect.soft(outcome.reasonKept, "Keep editing keeps the reason").toBe(true);
+
+  await admin.getByRole("button", { name: "Cancel" }).click();
+  if ((await admin.getByRole("button", { name: "Discard changes" }).count()) === 1) await admin.getByRole("button", { name: "Discard changes" }).click();
+  await expect(reason).toHaveCount(0);
+  expect((await api(admin, "get", "/api/permissions/health")).body.invalidRowCount).toBe(1);       // Cancel removed nothing
+  expect((await api(billing, "get", "/api/billing/payment-methods")).body.error).toBe("permission_policy_repair_required");
+  outcome.cancelFocusOnRemove = await expect(removeButton).toBeFocused({ timeout: 3000 }).then(() => true, () => false);
+  expect.soft(outcome.cancelFocusOnRemove, "after Cancel focus is back on the row's Remove").toBe(true);
+
+  await removeButton.click();
+  await reason.fill("Corrupt row found again");
+  await admin.getByRole("button", { name: "Remove the row" }).click();
+  await expect(admin.getByText(/The stored permission policy is healthy/)).toBeVisible();
+  expect((await api(billing, "get", "/api/billing/payment-methods")).status).not.toBe(403);
+  outcome.removedFocusOnHeading = await expect(admin.getByRole("heading", { name: "Policy health" })).toBeFocused({ timeout: 3000 }).then(() => true, () => false);
+  expect.soft(outcome.removedFocusOnHeading, "after the removal focus is on the Policy health heading").toBe(true);
+  await shot(admin, "07b-health-dialog-removed.png");
+  console.log(`HEALTH DIALOG outcome ${JSON.stringify(outcome)}`);
+});
+
 test("REFRESH: a change made in another session shows on the open screen within 30 seconds (measured), and the history lists the changes", async () => {
   test.setTimeout(90_000);
   await admin.goto("/admin/permissions");

@@ -254,6 +254,7 @@ test("BREAK-GLASS: one message opens only with a reason and a confirmation, ever
   const sent = await api(sessions.Dentist.page, "get", "/api/messages?box=sent");
   const urgent = (sent.body.items as any[]).find((m) => m.subject === "Confidential-urgent-subject");
   await admin.goto("/admin/notifications");
+  await admin.getByRole("button", { name: "Open a message for review…" }).click();                  // ALV-N027 F5 part 14 (row 76): the form is in a dialog
   await admin.getByLabel("Message id").fill(urgent.id);
   await admin.getByRole("button", { name: "Open", exact: true }).click();
   await expect(admin.getByRole("alert").filter({ hasText: /reason/i })).toBeVisible();
@@ -279,6 +280,88 @@ test("BREAK-GLASS: one message opens only with a reason and a confirmation, ever
   const dentistTry = await api(sessions.Dentist.page, "post", "/api/admin/messages/break-glass", { messageId: urgent.id, reason: "x", confirmed: true });
   expect(dentistTry.status).toBe(403);
   evidence.breakGlass = { attempted: 3, refused: 2, succeeded: 1, textInAudit: false, nonAdmin: 403 };
+});
+
+// ALV-N027 S3-11 (A4 F5 part 14, row 76; owner 2026-11-30): opening a private message for review through a dialog. Hard (business): nothing private shows
+// before the server authorizes; a refusal and a success are each audited once; Cancel sends nothing; the opened message is shown once (replaced, never
+// accumulated). Soft (A4 presentation, recorded on the unchanged product): the opener "Open a message for review…", a modal dialog, the refusal said inside,
+// Escape with a reason asks, after success the dialog closes, its fields are cleared and focus is on the "Opened for review: message …" heading.
+test("BREAK-GLASS DIALOG: the review opens through a dialog; a refusal is said inside; Escape asks; the result shows on the page once", async () => {
+  const outcome: Record<string, unknown> = {};
+  const sent = await api(sessions.Dentist.page, "get", "/api/messages?box=sent");
+  const urgent = (sent.body.items as any[]).find((m) => m.subject === "Confidential-urgent-subject");
+  const auditCount = async () => {
+    const audit = (await api(admin, "get", "/api/auth/audit-log?take=1000")).body as any[];
+    return (t: string) => audit.filter((e) => e.eventType === t).length;
+  };
+  const before = await auditCount();
+  // F5 part 14 test-only repair (owner 2026-11-30): wait for the page and the panel before looking for the opener (a count does not wait for the render)
+  await admin.goto("/admin/notifications");
+  await expect(admin).toHaveURL(/\/admin\/notifications$/);
+  await expect(admin.getByRole("heading", { name: "Notification history" })).toBeVisible();
+  await expect(admin.getByRole("heading", { name: "Open a private message (audited)" })).toBeVisible();
+  const opener = admin.getByRole("button", { name: "Open a message for review…" });
+  await expect(opener).toBeVisible();
+  outcome.opener = true;
+  const openDialog = async () => { await expect(opener).toBeVisible(); await opener.click(); };
+  await openDialog();
+  const dialog = admin.getByRole("dialog", { name: /^Open a message for review/ });
+  outcome.modal = (await dialog.count()) === 1 && (await dialog.getAttribute("aria-modal")) === "true";
+  expect.soft(outcome.modal, "a modal dialog 'Open a message for review…'").toBe(true);
+
+  // 1. a reason, Escape asks, Keep editing keeps it
+  await admin.getByLabel("Message id").fill(urgent.id);
+  await admin.getByLabel("Reason (required)").fill("Complaint review 43");
+  await admin.keyboard.press("Escape");
+  outcome.escapeAsks = (await admin.getByRole("button", { name: "Keep editing" }).count()) === 1;
+  expect.soft(outcome.escapeAsks, "Escape with entered values asks first").toBe(true);
+  if (outcome.escapeAsks) await admin.getByRole("button", { name: "Keep editing" }).click();
+  outcome.reasonKept = (await admin.getByLabel("Reason (required)").inputValue()) === "Complaint review 43";
+  expect.soft(outcome.reasonKept, "Keep editing keeps the reason").toBe(true);
+
+  // 2. not confirmed: refused by the server, nothing private shows
+  await admin.getByRole("button", { name: "Open", exact: true }).click();
+  await expect(admin.getByRole("alert").filter({ hasText: /confirm/i })).toBeVisible();
+  await expect(admin.getByText("Confidential-urgent-body.")).toHaveCount(0);
+  outcome.refusalInside = (await dialog.getByRole("alert").filter({ hasText: /confirm/i }).count()) === 1
+    && (await admin.getByRole("alert").filter({ hasText: /confirm/i }).count()) === 1;
+  expect.soft(outcome.refusalInside, "the refusal is said once, inside the dialog").toBe(true);
+
+  // 3. confirmed: opened once, shown on the page
+  await admin.getByLabel(/I confirm I am opening private messages/).check();
+  await admin.getByRole("button", { name: "Open", exact: true }).click();
+  await expect(admin.getByText("Confidential-urgent-body.")).toHaveCount(1);
+  outcome.dialogClosed = (await dialog.count()) === 0;
+  expect.soft(outcome.dialogClosed, "after success the dialog closes").toBe(true);
+  const heading = admin.getByRole("heading", { name: /^Opened for review: message/ });
+  outcome.focusOnResultHeading = await expect(heading).toBeFocused({ timeout: 3000 }).then(() => true, () => false);
+  expect.soft(outcome.focusOnResultHeading, "focus is on the 'Opened for review: message …' heading").toBe(true);
+
+  // 4. open it again: the dialog starts empty; the result is replaced, not added to
+  await openDialog();
+  outcome.fieldsCleared = (await admin.getByLabel("Message id").inputValue()) === "" && (await admin.getByLabel("Reason (required)").inputValue()) === ""
+    && !(await admin.getByLabel(/I confirm I am opening private messages/).isChecked());
+  expect.soft(outcome.fieldsCleared, "after success the dialog's id, reason and confirmation are cleared").toBe(true);
+  await admin.getByLabel("Message id").fill(urgent.id);
+  await admin.getByLabel("Reason (required)").fill("Complaint review 43, second look");
+  if (!(await admin.getByLabel(/I confirm I am opening private messages/).isChecked())) await admin.getByLabel(/I confirm I am opening private messages/).check();
+  await admin.getByRole("button", { name: "Open", exact: true }).click();
+  await expect(admin.getByRole("article", { name: /^Message from/ })).toHaveCount(1);
+  await expect(admin.getByText("Confidential-urgent-body.")).toHaveCount(1);                        // replaced, never accumulated
+
+  // 5. Cancel sends nothing
+  await openDialog();
+  if (outcome.opener) {
+    await admin.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
+    await expect(admin.getByRole("dialog")).toHaveCount(0);
+  }
+  await shot(admin, "08b-break-glass-dialog.png");
+
+  const after = await auditCount();
+  expect(after("MessageBreakGlassAttempted") - before("MessageBreakGlassAttempted")).toBe(3);
+  expect(after("MessageBreakGlassRefused") - before("MessageBreakGlassRefused")).toBe(1);
+  expect(after("MessageBreakGlassSucceeded") - before("MessageBreakGlassSucceeded")).toBe(2);
+  console.log(`BREAK-GLASS DIALOG outcome ${JSON.stringify(outcome)}`);
 });
 
 test("DB: the database itself refuses to change or delete a message or a notification, and to hide an unread one", async () => {

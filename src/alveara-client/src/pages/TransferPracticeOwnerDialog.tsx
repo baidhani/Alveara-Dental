@@ -2,6 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Button } from "../components/Button";
 import { FormField } from "../components/FormField";
+import { FocusFirstError } from "../components/surface/FocusFirstError";
+import { ModalDialog } from "../components/surface/ModalDialog";
+import { requestCloseActive } from "../components/surface/useSurface";
 import { ApiError } from "../services/authApi";
 import type { AdminUserSummary } from "../services/authApi";
 import { getPracticeOwner, transferPracticeOwner } from "../services/accountsApi";
@@ -27,7 +30,13 @@ const TRANSFER_ERRORS: Record<string, string> = {
  * ALV-N030-C01 (brief 18.5, 18.8): the Deployment Administrator's "Transfer Practice Owner" dialog. It shows the current owner and sends that designation's id
  * back as <c>expectedDesignationId</c> (R09-2), so a transfer confirmed against an owner who has since changed is refused (409 owner_changed) instead of moving
  * ownership again. Destinations: active staff members whose login is an enabled Administrator, the current owner excluded. A reason, the password (and the
- * authenticator code when MFA is on), and the confirmation are required; errors keep everything typed. The server is the control for every rule.
+ * authenticator code when MFA is on), and the confirmation are required. The server is the control for every rule.
+ *
+ * ALV-N027 S3-11 (A4 R03 F5 part 14, row 68; owner 2026-11-30): a real modal dialog (the shared ModalDialog). Anything entered makes Escape, Cancel and the
+ * backdrop ask first, and Keep editing keeps EVERY value, the password and the code too (the form stays mounted; nothing is cleared and rebuilt). The
+ * security rules are unchanged: a refused transfer clears the password and the code (the other values stay); owner_changed also clears the confirmation and
+ * re-reads the current owner (a failed re-read is said inside, with Reload); Discard or success unmounts the dialog, so everything is gone. While the
+ * transfer is sent the dialog cannot close and the button cannot be pressed again. The password and the code are never logged, stored or put in a URL.
  */
 export function TransferPracticeOwnerDialog({ users, mfaEnabled, onDone, onCancel }: {
   users: AdminUserSummary[]; mfaEnabled: boolean; onDone: (newOwnerName: string) => void; onCancel: () => void;
@@ -43,16 +52,23 @@ export function TransferPracticeOwnerDialog({ users, mfaEnabled, onDone, onCance
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [ownerReloadFailed, setOwnerReloadFailed] = useState(false);
   const key = useRef(crypto.randomUUID());
-  const headingRef = useRef<HTMLHeadingElement>(null);
+  // owned here and handed straight to the surface: it is current at the very next key press (no effect, no parent update)
+  const dirty = destination !== "" || reason !== "" || password !== "" || code !== "" || disableFormer || confirmed;
 
   async function loadOwner() {
-    const r = await getPracticeOwner();
-    setOwner(r.owner);
+    setOwnerReloadFailed(false);
+    try {
+      const r = await getPracticeOwner();
+      setOwner(r.owner);
+    } catch (reloadErr) {
+      console.warn("Reloading the Practice Owner failed", reloadErr);
+      setOwnerReloadFailed(true);
+    }
   }
 
   useEffect(() => {
-    headingRef.current?.focus();
     let cancelled = false;
     Promise.all([getPracticeOwner(), listStaff(false)])
       .then(([o, s]) => { if (!cancelled) { setOwner(o.owner); setStaff(s); } })
@@ -88,7 +104,7 @@ export function TransferPracticeOwnerDialog({ users, mfaEnabled, onDone, onCance
       if (codeName === "owner_changed") {
         key.current = crypto.randomUUID();   // a new intent: the next confirmation is a new request
         setConfirmed(false);
-        await loadOwner().catch((reloadErr) => console.warn("Reloading the Practice Owner failed", reloadErr));
+        await loadOwner();
       }
     } finally {
       setBusy(false);
@@ -96,14 +112,20 @@ export function TransferPracticeOwnerDialog({ users, mfaEnabled, onDone, onCance
   }
 
   return (
-    <section className="alv-config-panel__form" role="dialog" aria-modal="false" aria-labelledby="transfer-owner-title">
-      <h2 id="transfer-owner-title" ref={headingRef} tabIndex={-1} className="alv-config-panel__form-title">Transfer Practice Owner</h2>
+    <ModalDialog open title="Transfer Practice Owner" dirty={dirty} busy={busy} onClose={onCancel}>
+      <FocusFirstError>
       {loadError && <p role="alert">The current owner or the staff list could not be loaded. Close this and try again.</p>}
       {owner === null && <p>There is no Practice Owner to transfer from.</p>}
       {owner && (
         <form onSubmit={submit} noValidate aria-label="Transfer Practice Owner">
           <p>Current Practice Owner: <strong>{owner.displayName}</strong></p>
           {error && <div className="alv-login__banner alv-login__banner--danger" role="alert">{error}</div>}
+          {ownerReloadFailed && (
+            <div className="alv-login__banner alv-login__banner--danger" role="alert">
+              The current Practice Owner could not be re-read. Reload it before you confirm again.{" "}
+              <Button type="button" onClick={() => void loadOwner()} disabled={busy}>Reload the current owner</Button>
+            </div>
+          )}
           <div className="alv-form-field">
             <label className="alv-form-field__label" htmlFor="transfer-destination">New Practice Owner</label>
             <select id="transfer-destination" className="alv-form-field__input" value={destination} onChange={(e) => setDestination(e.target.value)} disabled={busy}>
@@ -134,10 +156,12 @@ export function TransferPracticeOwnerDialog({ users, mfaEnabled, onDone, onCance
           </div>
           <div className="alv-config-panel__form-actions">
             <Button type="submit" variant="primary" disabled={busy || destination === "" || !confirmed}>{busy ? "Transferring…" : "Transfer"}</Button>
-            <Button type="button" onClick={onCancel} disabled={busy}>Cancel</Button>
+            <Button type="button" onClick={() => requestCloseActive(onCancel)} disabled={busy}>Cancel</Button>
           </div>
         </form>
       )}
-    </section>
+      {(loadError || owner === null) && <Button type="button" onClick={onCancel}>Close</Button>}
+      </FocusFirstError>
+    </ModalDialog>
   );
 }

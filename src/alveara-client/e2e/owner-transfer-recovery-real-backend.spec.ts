@@ -133,6 +133,61 @@ test("C01-b the Deployment Administrator transfers ownership; the former owner's
   await expect(ownerPage).toHaveURL(/\/login/);
 });
 
+// ALV-N027 S3-11 (A4 F5 part 14, row 68; owner 2026-11-30): the transfer dialog as a real modal. Hard (business): a wrong password transfers nothing, the
+// password and the code are cleared after the refusal while the reason stays, and Cancel/Discard transfers nothing. Soft (A4 presentation, recorded on the
+// unchanged product): modal, the refusal said inside, Escape asks first, Keep editing keeps every value (password and code too), focus back on the opener.
+// Placed before C01-c, after the real transfer, so ownerB stays the owner and ownerA stays an ordinary Administrator for C01-c.
+test("C01-b2 TRANSFER DIALOG: a refused transfer moves nothing and clears the secrets; Escape asks; Keep editing keeps everything; Cancel moves nothing", async () => {
+  const outcome: Record<string, unknown> = {};
+  const ownerNow = async () => ((await (await deploy.request.get("/api/practice-owner")).json()) as { owner: { displayName: string } | null }).owner?.displayName;
+  expect(await ownerNow()).toBe(ownerB);
+  await deploy.goto("/admin/users");
+  const opener = deploy.getByRole("button", { name: "Transfer Practice Owner" });
+  await opener.click();
+  const dialog = deploy.getByRole("dialog", { name: "Transfer Practice Owner" });
+  await expect(dialog.getByText(ownerB)).toBeVisible();
+  outcome.modal = (await dialog.getAttribute("aria-modal")) === "true";
+  expect.soft(outcome.modal, "the transfer dialog is modal").toBe(true);
+  const reason = dialog.getByLabel(/^Reason/);
+  const password = dialog.getByLabel(/^Your password/);
+  const code = dialog.getByLabel(/^Authenticator code/);
+  await dialog.getByLabel("New Practice Owner").selectOption({ label: ownerA });
+  await reason.fill("Walkthrough: a refused transfer attempt.");
+  await password.fill("Not-The-Password-1!");
+  await code.fill(totpCode(deployKey));
+  await dialog.getByLabel(/I am transferring the Practice Owner designation/).check();
+  await dialog.getByRole("button", { name: "Transfer" }).click();
+  const refusal = deploy.getByRole("alert").filter({ hasText: /not correct|authenticator|locked/ });
+  await expect(refusal).toBeVisible();
+  const refusalText = (await refusal.first().textContent()) ?? "";
+  outcome.refusalText = refusalText;
+  expect(await ownerNow()).toBe(ownerB);                                                          // nothing moved
+  await expect(password).toHaveValue("");                                                         // the secrets are cleared after a refusal ...
+  await expect(code).toHaveValue("");
+  await expect(reason).toHaveValue("Walkthrough: a refused transfer attempt.");                   // ... the reason stays
+  outcome.refusalInside = (await dialog.getByText(refusalText).count()) === 1 && (await deploy.getByText(refusalText).count()) === 1;
+  expect.soft(outcome.refusalInside, "the refusal is said once, inside the dialog").toBe(true);
+
+  await password.fill("Typed-Again-1!");
+  await code.fill("123456");
+  await deploy.keyboard.press("Escape");
+  outcome.escapeAsks = (await deploy.getByRole("button", { name: "Keep editing" }).count()) === 1;
+  expect.soft(outcome.escapeAsks, "Escape with entered values asks first").toBe(true);
+  if (outcome.escapeAsks) await deploy.getByRole("button", { name: "Keep editing" }).click();
+  outcome.keptEverything = (await reason.count()) === 1 && (await reason.inputValue()) === "Walkthrough: a refused transfer attempt."
+    && (await password.inputValue()) === "Typed-Again-1!" && (await code.inputValue()) === "123456";
+  expect.soft(outcome.keptEverything, "Keep editing keeps every value, the password and the code too").toBe(true);
+
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  if ((await deploy.getByRole("button", { name: "Discard changes" }).count()) === 1) await deploy.getByRole("button", { name: "Discard changes" }).click();
+  await expect(deploy.getByRole("dialog", { name: "Transfer Practice Owner" })).toHaveCount(0);
+  expect(await ownerNow()).toBe(ownerB);                                                          // Cancel moved nothing
+  outcome.focusOnOpener = await expect(opener).toBeFocused({ timeout: 3000 }).then(() => true, () => false);
+  expect.soft(outcome.focusOnOpener, "after Cancel focus is back on Transfer Practice Owner").toBe(true);
+  await shot(deploy, "02b-transfer-dialog-cancelled.png");
+  console.log(`TRANSFER DIALOG outcome ${JSON.stringify(outcome)}`);
+});
+
 test("C01-c a console token resets a disabled Deployment Administrator, who then signs in with the new password", async () => {
   const deployId = ((await (await deploy.request.get("/api/auth/users")).json()) as { id: string; username: string }[]).find((u) => u.username === DEPLOY.username)!.id;
   await signIn(ownerPage, ownerA, PASSWORD);                                                      // an ordinary Administrator now

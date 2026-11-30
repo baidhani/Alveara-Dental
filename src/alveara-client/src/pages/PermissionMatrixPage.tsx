@@ -95,7 +95,7 @@ export function PermissionMatrixPage() {
                     onSaved={changed} onCancel={() => requestCloseActive(() => setSelected(null))} onStale={() => { setSelected(null); void load(); }} />
                 )}
               </SidePanel>
-              <PolicyHealthPanel health={state.policy.health} onRepaired={changed} />
+              <PolicyHealthPanel health={state.policy.health} onRepaired={changed} onReloaded={changed} />
               <DelegationAdminPanel refreshKey={refreshKey} onSaved={changed} />
             </>
           ) : isDelegate ? null : (

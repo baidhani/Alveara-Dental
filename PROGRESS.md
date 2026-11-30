@@ -4629,3 +4629,39 @@
       - The new Reload buttons lacked type="button", so Reload re-sent the undo.
     - AppointmentPanel.tsx is now 371 lines, above the 300-line soft target and below the 500-line ceiling.
     - Not pushed (only the authorized checkpoint branch was pushed).
+
+- [x] ALV-N027 S3-11 A4 F5 part 14: Transfer Practice Owner (row 68), remove an invalid policy row (row 74) and break-glass review (row 76) as modal dialogs
+  - Date: 2026-11-30
+  - Session: CC-20261123-q4vn
+  - What changed:
+    - Row 68 (TransferPracticeOwnerDialog, AdminUsersPage):
+      - The transfer is a real modal dialog (shared ModalDialog). The opener stays on the page.
+      - Anything entered makes Escape, Cancel and the backdrop ask first. Keep editing keeps every value, the password and the code too.
+      - Security rules unchanged: a refusal clears the password and the code; owner_changed also clears the confirmation and re-reads the owner (a failed re-read is now said inside, with "Reload the current owner"); Discard or success unmounts, so everything is gone.
+      - Busy blocks closing. After a transfer, focus goes to the opener once the list has reloaded (post-render; page heading as fallback).
+      - Dirty is derived from the dialog's own state and handed straight to its surface (no effect, no parent update during render).
+    - Row 74 (PolicyHealthPanel, PermissionMatrixPage):
+      - Remove opens a modal dialog "Remove the invalid row for {role} / {permission} from {where}?". A short ordinal ("2 of 2") is added only when two displayed rows still read the same; no row id is shown.
+      - The row's Remove button keeps its earlier wording and adds "from {where}" (and the ordinal), so repeated Remove buttons have distinct names.
+      - A typed reason makes closing ask; busy blocks closing; refusals said once, inside.
+      - row_changed / row_not_found offer Reload: kept (dialog stays, reason kept, new row version), gone (dialog closes, panel re-read), failed (said inside, Reload again).
+      - Cancel returns focus to the row's Remove; after a removal or gone, focus goes to the Policy health heading (post-render).
+    - Row 76 (new BreakGlassPanel extracted from AdminNotificationsPage):
+      - The panel offers "Open a message for review…"; the form is in a modal dialog. No checks added on screen, so every attempt still reaches the server and the audit.
+      - Refusals are said once, inside, and show nothing private. After the server authorizes, the dialog closes and clears its id, reason and confirmation; the content shows on the page under "Opened for review: message …", focused after render.
+      - A new review replaces the previous one; the previous one is removed as soon as a new one is asked for. Busy: one request, no close.
+  - Verification:
+    - Baselines at c4f4157: permission-policy-admin 8/8 (80 s), notifications 10/10 (70 s), owner-transfer 3/3 (41 s; first measured duration, run alone, owner approval for unknown duration).
+    - New scenarios on the unchanged product: every hard business check held. A4 checks that differed as expected: owner-transfer 3, policy 4, notifications 6. The later tests in each serial spec did not run after the soft failures (expected).
+    - After-runs: owner-transfer 4/4 (38 s); permission-policy-admin 9/9 (74 s); notifications 8/11 (89 s, kept as evidence), then 11/11 (68 s) after a test-only repair approved by the owner.
+      - Notifications failure: the new BREAK-GLASS DIALOG scenario counted the opener straight after navigation; a count does not wait for the page to render, so the dialog never opened and the next fill timed out. The existing BREAK-GLASS test in the same run opened the dialog in 850 ms.
+      - Repair (test only, no product change): assert the URL and the Notification history heading, wait for "Open a private message (audited)", require the opener to be visible, then click. No sleep, retry, forced click or loosened assertion.
+    - Planned test change: the existing BREAK-GLASS e2e presses "Open a message for review…" before filling; its assertions and audit counts are unchanged.
+    - Unit tests: new TransferPracticeOwnerDialog.test.tsx (6), PolicyHealthRemoveDialog.test.tsx (8), BreakGlassPanel.test.tsx (7). Related groups 71/71 in 7 files (11 s); tsc clean.
+      - Caught before the after-runs: the first Remove button rename ("Dentist / ManageUsers from …") broke the existing unit selector; fixed in product code (the button keeps its earlier wording plus "from {where}"), the test unchanged.
+    - Full client unit run 2534/2535 (222 s). Not a green suite: the 1 failure is the known U-054 MFA test (MfaEnrollmentRequired), untouched here.
+    - Mocked Playwright 171 passed, 33 skipped (26 s); vite build ok.
+  - Notes:
+    - Browser-proven: row 68 modal, refusal inside, secrets cleared after refusal, Escape asks, Keep editing keeps all values, Cancel transfers nothing, focus on the opener; row 74 dialog name with Where, Escape asks, reason kept, Cancel removes nothing with focus on the row's Remove, removal with focus on Policy health; row 76 opener, modal, Escape asks, refusal inside, dialog closes, fields cleared, result heading focused, result shown once, audit counts (3 attempted, 1 refused, 2 succeeded).
+    - Unit-only: busy blocking for all three; paste-then-Escape for all three; Reload kept/gone/failed (row 74); failed owner re-read with Reload (row 68); no password or code in console, URL or storage (row 68); the previous review removed while a new one is asked for (row 76); ordinals for identical rows (row 74).
+    - Not pushed.
