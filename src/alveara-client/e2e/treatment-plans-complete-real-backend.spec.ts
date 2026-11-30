@@ -365,10 +365,13 @@ test("OLD REFERENCES: a reference is tied to the right plan and never to another
   const page = sessions.Dentist.page;
   await gotoTab(page);
   await card(page, "Gum health plan").getByRole("button", { name: "Set reference code" }).click();
-  const code = page.getByRole("form", { name: "Set the reference code of this treatment plan" });
+  const codeDialog = page.getByRole("dialog", { name: "Set the reference code of Gum health plan" });         // ALV-N027 S3-11 (A4 F5, row 114): a modal dialog
+  await expect(codeDialog).toHaveAttribute("aria-modal", "true");
+  const code = codeDialog.getByRole("form", { name: "Set the reference code of this treatment plan" });
   await code.getByLabel("Reference code").fill("PLAN-7");
   await code.getByRole("button", { name: "Set reference code" }).click();
   await expect(statusLine(page)).toContainText("Reference code set.");
+  await expect(codeDialog).toHaveCount(0);
   await expect(card(page, "Gum health plan")).toContainText("Reference code PLAN-7");
 
   const refs = page.getByRole("region", { name: "Old diagnosis references" });

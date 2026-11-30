@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ConcurrencyConflictBanner } from "../../components/ConcurrencyConflictBanner";
 import { SidePanel } from "../../components/surface/SidePanel";
 import { SurfaceFeedbackProvider } from "../../components/surface/SurfaceFeedback";
+import { DialogMessageScope, useDialogMessageScope } from "../../components/surface/dialogMessageRouting";
 import { useJustSaved } from "../../components/surface/useJustSaved";
 import { requestCloseActive } from "../../components/surface/useSurface";
 import { ErrorState, LoadingState } from "../../components/StatePatterns";
@@ -37,6 +38,10 @@ export function TreatmentPlansPanel({ patient, canWrite = false }: Props) {
   const [showWithdrawn, setShowWithdrawn] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [conflict, setConflict] = useState(false);
+  // ALV-N027 S3-11 (A4 F5, rows 112, 114, 116; owner 2026-11-29): while a plan dialog is open its conflict is held for it and drawn inside it with Reload; the page
+  // stays quiet; on close a conflict still held returns to the page (components/surface/dialogMessageRouting)
+  const dialogs = useDialogMessageScope<true>(() => setConflict(true));
+  const onConflict = () => { if (dialogs.inDialog()) dialogs.setDialogConflict(true); else setConflict(true); };
   const [historyKey, setHistoryKey] = useState(0);
   const [creating, setCreating] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -69,6 +74,7 @@ export function TreatmentPlansPanel({ patient, canWrite = false }: Props) {
   function changed(plan: TreatmentPlan, text: string) {
     justSaved.mark(plan.id);   // ALV-N027 S3-11 (A4 D-10)
     setConflict(false);
+    dialogs.setDialogConflict(null);
     setStatus(text);
     setHistoryKey((k) => k + 1);
     load(showWithdrawn);
@@ -81,16 +87,20 @@ export function TreatmentPlansPanel({ patient, canWrite = false }: Props) {
   const conflictBanner = conflict
     ? <ConcurrencyConflictBanner problem={{ error: "concurrency_conflict", entityType: "treatment plan", entityId: patient.id }} onReload={() => { setConflict(false); setStatus("Reloaded."); load(showWithdrawn); }} />
     : null;
+  const dialogBanner = dialogs.dialogConflict
+    ? <ConcurrencyConflictBanner problem={{ error: "concurrency_conflict", entityType: "treatment plan", entityId: patient.id }} onReload={() => { dialogs.setDialogConflict(null); load(showWithdrawn); }} />
+    : null;
 
   return (
-    <SurfaceFeedbackProvider value={conflictBanner}>
+    <DialogMessageScope scope={dialogs}>
+    <SurfaceFeedbackProvider value={dialogs.dialogShown ? dialogBanner : conflictBanner}>
     <section className="alv-clinical alv-dx alv-tp" aria-labelledby="alv-tp-title">
       <h2 id="alv-tp-title" className="alv-workspace__section-title">Treatment plan</h2>
       <p className="alv-clinical__meta">
         A treatment plan proposes catalog procedures for this patient's diagnoses, with the practice's fee for each. It is never deleted: a wrong procedure or plan is withdrawn with a reason, and the history is kept.
       </p>
       <p className="alv-clinical__status" role="status" aria-live="polite">{status ?? (canWrite ? "" : "You can read this but your role cannot change it.")}</p>
-      {conflictBanner}
+      {!dialogs.dialogShown && conflictBanner}
       {failed && <p className="alv-clinical__meta" role="alert">Could not refresh the treatment plans. What is shown may be out of date.</p>}
       {canWrite && catalogFailed && <p className="alv-clinical__meta" role="alert">The procedure catalog could not be loaded, so a plan cannot be created now. Reload the page to try again.</p>}
 
@@ -103,10 +113,11 @@ export function TreatmentPlansPanel({ patient, canWrite = false }: Props) {
       <label className="alv-dx__showall"><input type="checkbox" checked={showWithdrawn} onChange={(e) => toggleWithdrawn(e.target.checked)} /> Show withdrawn plans</label>
       {plans.length === 0
         ? <p className="alv-clinical__meta">No treatment plan has been created for this patient. That means none has been created, not that no treatment is needed.</p>
-        : <ul className="alv-dx__list" aria-label="Treatment plans">{plans.map((p) => <TreatmentPlanCard key={p.id} plan={p} canWrite={canWrite} diagnoses={diagnoses} procedures={procedures} patientName={[patient.firstName, patient.lastName].filter(Boolean).join(" ")} onChanged={changed} onConflict={() => setConflict(true)} justSaved={justSaved.is(p.id)} />)}</ul>}
+        : <ul className="alv-dx__list" aria-label="Treatment plans">{plans.map((p) => <TreatmentPlanCard key={p.id} plan={p} canWrite={canWrite} diagnoses={diagnoses} procedures={procedures} patientName={[patient.firstName, patient.lastName].filter(Boolean).join(" ")} onChanged={changed} onConflict={onConflict} justSaved={justSaved.is(p.id)} />)}</ul>}
       {canWrite && <TreatmentPlanReferences patientId={patient.id} plans={plans} />}
       <ClinicalHistorySection patientId={patient.id} refreshKey={historyKey} />
     </section>
     </SurfaceFeedbackProvider>
+    </DialogMessageScope>
   );
 }

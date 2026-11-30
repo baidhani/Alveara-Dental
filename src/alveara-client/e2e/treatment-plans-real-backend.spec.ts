@@ -227,12 +227,15 @@ test("a procedure is withdrawn only with a reason and leaves the estimate total"
   const page = sessions.Dentist.page;
   await gotoTab(page);
   await page.getByRole("button", { name: "Withdraw FILL-1" }).click();
-  const f = page.getByRole("form", { name: "Withdraw FILL-1 from this plan" });
+  const dialog = page.getByRole("dialog", { name: "Withdraw FILL-1 from this plan" });                       // ALV-N027 S3-11 (A4 F5, row 116): a modal dialog
+  await expect(dialog).toHaveAttribute("aria-modal", "true");
+  const f = dialog.getByRole("form", { name: "Withdraw FILL-1 from this plan" });
   await f.getByRole("button", { name: "Withdraw procedure" }).click();                                          // ALV-N023 (F-186): an empty reason is explained, not a greyed-out button
   await expect(f.getByRole("alert")).toHaveText("Say why.");
   await f.getByLabel("Why is this procedure being withdrawn?").fill("Patient declined");
   await f.getByRole("button", { name: "Withdraw procedure" }).click();
   await expect(statusLine(page)).toContainText("FILL-1 withdrawn from the plan.");
+  await expect(dialog).toHaveCount(0);
   const c = card(page, "Gum health plan");
   await expect(c).toContainText("Patient declined");
   await expect(c).toContainText("Estimate total: $120.00");
@@ -243,11 +246,14 @@ test("a plan can be renamed", async () => {
   const page = sessions.Dentist.page;
   await gotoTab(page);
   await page.getByRole("button", { name: "Rename plan" }).click();
-  const f = page.getByRole("form", { name: "Rename this treatment plan" });
+  const dialog = page.getByRole("dialog", { name: /^Rename / });                                              // ALV-N027 S3-11 (A4 F5, row 112): a modal dialog
+  await expect(dialog).toHaveAttribute("aria-modal", "true");
+  const f = dialog.getByRole("form", { name: "Rename this treatment plan" });
   await f.getByLabel("New title").fill("Periodontal care plan");
   await f.getByLabel("Why is it being renamed?").fill("Clearer name for the patient");               // ALV-N023 (DR-5): a rename needs a reason
   await f.getByRole("button", { name: "Save title" }).click();
   await expect(statusLine(page)).toContainText("Treatment plan renamed.");
+  await expect(dialog).toHaveCount(0);
   await expect(card(page, "Periodontal care plan")).toBeVisible();
 });
 
@@ -307,12 +313,15 @@ test("a plan is withdrawn only with a reason, stays on record, and can no longer
   const page = sessions.Dentist.page;
   await gotoTab(page);
   await page.getByRole("button", { name: "Withdraw plan" }).click();
-  const f = page.getByRole("form", { name: "Withdraw this treatment plan" });
+  const dialog = page.getByRole("dialog", { name: /^Withdraw / });                                            // ALV-N027 S3-11 (A4 F5, row 116): a modal dialog
+  await expect(dialog).toHaveAttribute("aria-modal", "true");
+  const f = dialog.getByRole("form", { name: "Withdraw this treatment plan" });
   await f.getByRole("button", { name: "Withdraw plan" }).click();                                          // ALV-N023 (F-186): an empty reason is explained, not a greyed-out button
   await expect(f.getByRole("alert")).toHaveText("Say why.");
   await f.getByLabel("Why is this plan being withdrawn?").fill("Entered on the wrong patient");
   await f.getByRole("button", { name: "Withdraw plan" }).click();
   await expect(statusLine(page)).toContainText("Treatment plan withdrawn.");
+  await expect(dialog).toHaveCount(0);
   await expect(page.getByText("No treatment plan has been created for this patient.")).toBeVisible();          // hidden by default
   await page.getByLabel("Show withdrawn plans").check();
   const c = card(page, "Fresh");

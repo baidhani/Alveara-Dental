@@ -17,21 +17,25 @@ interface Props {
   onDone: (plan: TreatmentPlan) => void;
   onConflict: () => void;
   onCancel: () => void;
+  /** ALV-N027 F5: the hosting dialog blocks closing while this is saving. */
+  onBusyChange?: (busy: boolean) => void;
 }
 
 /**
  * STORY-015: a change to a plan that is made for a reason and nothing else (withdrawing a procedure or the whole plan). The button stays off until a reason is given; a refusal, a stale change or a dropped
  * connection says so, says the plan was not changed, and keeps the reason that was typed.
  */
-export function TreatmentPlanReasonForm({ title, hint, question, button, past, act, onDone, onConflict, onCancel }: Props) {
+export function TreatmentPlanReasonForm({ title, hint, question, button, past, act, onDone, onConflict, onCancel, onBusyChange }: Props) {
   const [reason, setReason] = useState("");
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const id = useId();
 
   async function submit() {
+    if (busy) return;
     if (reason.trim() === "") return setNote("Say why.");   // ALV-N023 (F-186): explained, not a greyed-out button
     setBusy(true);
+    onBusyChange?.(true);
     setNote(null);
     try {
       onDone(await act(reason.trim()));
@@ -43,6 +47,7 @@ export function TreatmentPlanReasonForm({ title, hint, question, button, past, a
       else setNote(`Not ${past}: ${err instanceof ApiError ? err.message : "something went wrong."}`);
     } finally {
       setBusy(false);
+      onBusyChange?.(false);
     }
   }
 
@@ -51,12 +56,13 @@ export function TreatmentPlanReasonForm({ title, hint, question, button, past, a
       <p className="alv-clinical__meta">{hint}</p>
       {note && <p className="alv-dx__message" role="alert">{note}</p>}
       <label htmlFor={id}>{question}
-        <input id={id} type="text" maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />
+        <input id={id} type="text" maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} readOnly={busy} />
       </label>
       <div className="alv-clinical__row-actions">
         <button type="submit" className="btn btn-primary" disabled={busy}>{button}</button>
-        <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>Cancel</button>
+        <button type="button" className="btn btn-outline-secondary" onClick={onCancel} disabled={busy}>Cancel</button>
       </div>
+      {busy && <p className="alv-clinical__meta">Saving…</p>}
     </form>
   );
 }

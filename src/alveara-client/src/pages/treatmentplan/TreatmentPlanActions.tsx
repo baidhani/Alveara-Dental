@@ -1,5 +1,8 @@
 import { useId, useState } from "react";
 import { SidePanel } from "../../components/surface/SidePanel";
+import { ModalDialog } from "../../components/surface/ModalDialog";
+import { FocusFirstError } from "../../components/surface/FocusFirstError";
+import { useRoutedDialog } from "../../components/surface/dialogMessageRouting";
 import { requestCloseActive } from "../../components/surface/useSurface";
 import { ApiError, isConcurrencyConflict } from "../../services/authApi";
 import { isNetworkFailure } from "../../services/clinicalApi";
@@ -25,14 +28,36 @@ export interface ChangeProps {
 /** The control on one active procedure: withdraw it, with a reason (a procedure is never edited or deleted). */
 export function WithdrawItemControl({ plan, item, onChanged, onConflict }: ChangeProps & { plan: TreatmentPlan; item: PlanItem }) {
   const [open, setOpen] = useState(false);
-  if (!open) return <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setOpen(true)}>Withdraw {item.procedureCode}</button>;
+  const [saving, setSaving] = useState(false);
+  // ALV-N027 S3-11 (Amendment A4 R03, F5, row 116): the reason form (unchanged) is a modal dialog; its messages are routed into it while it is open
+  useRoutedDialog(open);
+  const heading = `alv-tp-plan-${plan.id}`;
   return (
-    <TreatmentPlanReasonForm title={`Withdraw ${item.procedureCode} from this plan`} hint="The procedure stays on the plan, marked Withdrawn with your reason, and its fee leaves the estimate total." question="Why is this procedure being withdrawn?"
-      button="Withdraw procedure" past="withdrawn" act={(reason) => withdrawPlanItem(plan, item.id, reason)} onDone={(p) => { setOpen(false); onChanged(p, `${item.procedureCode} withdrawn from the plan.`); }} onConflict={onConflict} onCancel={() => setOpen(false)} />
+    <>
+      <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setOpen(true)}>Withdraw {item.procedureCode}</button>
+      <ModalDialog open={open} title={`Withdraw ${item.procedureCode} from this plan`} busy={saving} onClose={() => setOpen(false)} returnFocusTo={heading}>
+        <FocusFirstError>
+          {open && (
+            <TreatmentPlanReasonForm title={`Withdraw ${item.procedureCode} from this plan`} hint="The procedure stays on the plan, marked Withdrawn with your reason, and its fee leaves the estimate total." question="Why is this procedure being withdrawn?"
+              button="Withdraw procedure" past="withdrawn" act={(reason) => withdrawPlanItem(plan, item.id, reason)}
+              onDone={(p) => { setOpen(false); onChanged(p, `${item.procedureCode} withdrawn from the plan.`); focusAfterSave(heading); }}
+              onConflict={onConflict} onCancel={() => requestCloseActive(() => setOpen(false))} onBusyChange={setSaving} />
+          )}
+        </FocusFirstError>
+      </ModalDialog>
+    </>
   );
 }
 
-function RenameForm({ plan, onChanged, onConflict, onCancel }: ChangeProps & { plan: TreatmentPlan; onCancel: () => void }) {
+/**
+ * ALV-N027 F5 (owner 2026-11-29): after a save whose opener disappears once the plans reload (the code is set once, a withdrawn procedure loses its control, a
+ * withdrawn plan may leave the list), focus goes to a stable heading. The reload is asynchronous, so the heading is focused after it has had time to render.
+ */
+function focusAfterSave(headingId: string, fallbackId = "alv-tp-list-title") {
+  window.setTimeout(() => (document.getElementById(headingId) ?? document.getElementById(fallbackId))?.focus(), 0);
+}
+
+function RenameForm({ plan, onChanged, onConflict, onCancel, onBusyChange }: ChangeProps & { plan: TreatmentPlan; onCancel: () => void; onBusyChange?: (busy: boolean) => void }) {
   const [title, setTitle] = useState(plan.title);
   const [reason, setReason] = useState("");   // ALV-N023 (DR-5)
   const [note, setNote] = useState<string | null>(null);
@@ -40,10 +65,12 @@ function RenameForm({ plan, onChanged, onConflict, onCancel }: ChangeProps & { p
   const id = useId();
 
   async function save() {
+    if (busy) return;
     const gap = titleGap(title);
     if (gap) return setNote(`Not renamed: ${gap}`);
     if (title.trim() !== plan.title && reason.trim() === "") return setNote("Not renamed: say why the plan is being renamed.");
     setBusy(true);
+    onBusyChange?.(true);
     setNote(null);
     try {
       onChanged(await renameTreatmentPlan(plan, title.trim(), reason.trim()), "Treatment plan renamed.");
@@ -55,6 +82,7 @@ function RenameForm({ plan, onChanged, onConflict, onCancel }: ChangeProps & { p
       else setNote(`Not renamed: ${err instanceof ApiError ? err.message : "something went wrong."}`);
     } finally {
       setBusy(false);
+      onBusyChange?.(false);
     }
   }
 
@@ -62,15 +90,16 @@ function RenameForm({ plan, onChanged, onConflict, onCancel }: ChangeProps & { p
     <form className="alv-dx__form" aria-label="Rename this treatment plan" onSubmit={(e) => { e.preventDefault(); void save(); }}>
       {note && <p className="alv-dx__message" role="alert">{note}</p>}
       <label htmlFor={id}>New title
-        <input id={id} type="text" maxLength={250} value={title} onChange={(e) => setTitle(e.target.value)} />
+        <input id={id} type="text" maxLength={250} value={title} onChange={(e) => setTitle(e.target.value)} readOnly={busy} />
       </label>
       <label htmlFor={`${id}-why`}>Why is it being renamed?
-        <input id={`${id}-why`} type="text" maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />
+        <input id={`${id}-why`} type="text" maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} readOnly={busy} />
       </label>
       <div className="alv-clinical__row-actions">
         <button type="submit" className="btn btn-primary" disabled={busy}>Save title</button>
-        <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>Cancel</button>
+        <button type="button" className="btn btn-outline-secondary" onClick={onCancel} disabled={busy}>Cancel</button>
       </div>
+      {busy && <p className="alv-clinical__meta">Saving…</p>}
     </form>
   );
 }
@@ -94,19 +123,24 @@ export function TreatmentPlanActions({ plan, diagnoses, procedures, onChanged, o
   // successful save (and from the result screen), so they get the plain close; Escape and the close button still ask there.
   const ask = () => requestCloseActive(cancel);
   const heading = `alv-tp-plan-${plan.id}`;      // focus goes back here when the opener has gone (D-4)
+  // ALV-N027 S3-11 (Amendment A4 R03, F5, rows 112, 114, 116): rename, the reference code and withdrawing the plan are modal dialogs; the action row stays visible
+  // while one is open (focus returns to its button), and the panel routes the dialog's messages into it (components/surface/dialogMessageRouting)
+  const dialogMode = mode === "rename" || mode === "code" || mode === "withdraw";
+  useRoutedDialog(dialogMode);
+  const shown = mode === null || dialogMode;
 
   return (
     <div className="alv-tp__actions">
       {/* ALV-N023 (PD-14, addendum 01): a locked plan (finished, with completed care) offers only the warned Revise anyway, and (addendum 01 amendment 01) the
           reconciliation action Adopt earlier completions while the server reports a legacy completion to adopt; adopting does not unlock the plan */}
-      {mode === null && plan.locked && (
+      {shown && plan.locked && (
         <div className="alv-tp__action-group" role="group" aria-label="Plan actions">
           <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setMode("revise")}>Revise anyway…</button>
           {plan.hasAdoptable && <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => setMode("adopt")}>Adopt earlier completions…</button>}
         </div>
       )}
       {/* D-03: the plan's answers, its content changes and Withdraw are grouped apart; only buttons that can act are shown (F-178, F-180, F-187, F-189, F-222) */}
-      {mode === null && !plan.locked && (
+      {shown && !plan.locked && (
         <>
           {((plan.unansweredCount ?? 0) > 0 || acceptedOpenItems(plan).length > 0 || plan.hasAdoptable) && (
             <div className="alv-tp__action-group" role="group" aria-label="Answers and completion">
@@ -141,12 +175,17 @@ export function TreatmentPlanActions({ plan, diagnoses, procedures, onChanged, o
       <SidePanel open={mode === "revise"} title={plan.locked ? `Revise ${plan.title} anyway` : `Revise ${plan.title}`} busy={saving} onClose={cancel} returnFocusTo={heading}>
         {mode === "revise" && <TreatmentPlanReviseForm plan={plan} reviseAnyway={plan.locked === true} onDone={done} onConflict={onConflict} onCancel={ask} onBusyChange={setSaving} />}
       </SidePanel>
-      {mode === "code" && <TreatmentPlanReferenceCodeForm plan={plan} onDone={done} onConflict={onConflict} onCancel={cancel} />}
-      {mode === "rename" && <RenameForm plan={plan} onChanged={done} onConflict={onConflict} onCancel={cancel} />}
-      {mode === "withdraw" && (
-        <TreatmentPlanReasonForm title="Withdraw this treatment plan" hint="The plan is kept, marked Withdrawn with your reason, and can no longer be changed." question="Why is this plan being withdrawn?"
-          button="Withdraw plan" past="withdrawn" act={(reason) => withdrawTreatmentPlan(plan, reason)} onDone={(p) => done(p, "Treatment plan withdrawn.")} onConflict={onConflict} onCancel={cancel} />
-      )}
+      <ModalDialog open={dialogMode} title={mode === "rename" ? `Rename ${plan.title}` : mode === "code" ? `Set the reference code of ${plan.title}` : `Withdraw ${plan.title}`}
+        busy={saving} onClose={cancel} returnFocusTo={heading}>
+        <FocusFirstError>
+          {mode === "code" && <TreatmentPlanReferenceCodeForm plan={plan} onDone={(p, text) => { done(p, text); focusAfterSave(heading); }} onConflict={onConflict} onCancel={ask} onBusyChange={setSaving} />}
+          {mode === "rename" && <RenameForm plan={plan} onChanged={done} onConflict={onConflict} onCancel={ask} onBusyChange={setSaving} />}
+          {mode === "withdraw" && (
+            <TreatmentPlanReasonForm title="Withdraw this treatment plan" hint="The plan is kept, marked Withdrawn with your reason, and can no longer be changed." question="Why is this plan being withdrawn?"
+              button="Withdraw plan" past="withdrawn" act={(reason) => withdrawTreatmentPlan(plan, reason)} onDone={(p) => { done(p, "Treatment plan withdrawn."); focusAfterSave("alv-tp-list-title"); }} onConflict={onConflict} onCancel={ask} onBusyChange={setSaving} />
+          )}
+        </FocusFirstError>
+      </ModalDialog>
     </div>
   );
 }
