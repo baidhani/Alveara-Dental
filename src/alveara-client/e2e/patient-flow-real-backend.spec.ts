@@ -318,8 +318,25 @@ test("STALE EDIT: a second user moves the patient first; a repeat of their move 
   expect((await load(desk, e.id)).flowState).toBe("Ready");   // not undone on top of the other change
   expect((await historyOf(desk, e.id)).filter((x) => x.eventType === "CheckInUndone")).toHaveLength(0);
 
+  // ALV-N027 F5 part 13 (row 25, owner 2026-11-30): Reload inside the undo step. Undo is still offered at Ready, so the step is KEPT with the typed reason
+  // (the approved kept/gone/failed rule); pressing Reload sends no undo; Back to appointment asks first, and after Discard the details show Ready.
+  const undoSent: string[] = [];
+  const countUndo = (r: { method(): string; url(): string }) => { if (r.method() === "POST" && r.url().includes(`/api/visits/${e.id}/undo-check-in`)) undoSent.push(r.url()); };
+  desk.on("request", countUndo);
+  const reloaded = desk.waitForResponse((r) => r.url().endsWith(`/api/appointments/${e.id}`) && r.request().method() === "GET");
   await desk.getByRole("button", { name: /Reload/ }).click();
-  await expect(drawerOf(desk).getByTestId("flow-badge")).toHaveText("Ready");
+  expect((await reloaded).status()).toBe(200);                                                       // 1. Reload succeeds
+  await expect(desk.getByText("Someone else changed this while you were editing")).toHaveCount(0);
+  await expect(drawerOf(desk).getByRole("heading", { name: "Undo check-in for Ed Enamel" })).toBeVisible();   // 2. the step stays open
+  await expect(drawerOf(desk).getByLabel("Reason (required)")).toHaveValue("Arrived early by mistake");      // 3. the reason is unchanged
+  expect(undoSent).toHaveLength(0);                                                                  // 4. Reload sent no undo
+  await drawerOf(desk).getByRole("button", { name: "Back to appointment" }).click();
+  await expect(desk.getByRole("button", { name: "Keep editing" })).toBeVisible();                    // 5. Back asks first
+  await desk.getByRole("button", { name: "Discard changes" }).click();
+  await expect(drawerOf(desk).getByTestId("flow-badge")).toHaveText("Ready");                         // 6. the authoritative state
+  desk.off("request", countUndo);
+  expect(undoSent).toHaveLength(0);
+  expect((await historyOf(desk, e.id)).filter((x) => x.eventType === "CheckInUndone")).toHaveLength(0);
   await drawerOf(desk).getByRole("button", { name: "Close panel" }).click();
   evidence.staleEdit = { repeatWasQuietNoOp: true, differentMoveReported: true, notAppliedOnTop: true };
 });
@@ -391,4 +408,94 @@ test("ACCEPTANCE: every status change is in the audit log with the user, and in 
   expect(h.find((x) => x.eventType === "TreatmentStarted")?.actorUserId).toBe(users.dentist);
   expect(h.find((x) => x.eventType === "Completed")?.actorUserId).toBe(users.desk);
   evidence.audit = Object.fromEntries(["PatientCheckedIn", "PatientTreatmentStarted", "PatientTreatmentCompleted", "PatientCheckInUndone"].map((t) => [t, by(t).length]));
+});
+
+// ALV-N027 S3-11 (A4 F5 part 13, row 25; owner 2026-11-30): the reason flows of the Calendar drawer as steps of the panel. The business checks (nothing undone on
+// a conflict, Back stores nothing, the undo and the cancellation are stored once) are hard. The A4 presentation expectations (the step replaces the body, "Back to
+// appointment", the discard step, the conflict said inside the step and Reload keeping it, heading focus) are soft, so the run on the unchanged product records
+// which of them differ. Placed last so the audit counts above are unaffected.
+test("REASON STEPS: undo check-in and cancel are steps of the drawer; a typed reason is kept; a conflict is said inside and Reload keeps the step; Back stores nothing", async () => {
+  const outcome: Record<string, unknown> = {};
+  const drawer = drawerOf(desk);
+  const reason = drawer.getByLabel("Reason (required)");
+  const bodyShown = async () => (await drawer.getByRole("table", { name: /what happened/i }).count()) + (await drawer.getByRole("form", { name: "Appointment note" }).count());
+  const focusedOn = async (name: string) => expect(drawer.getByRole("heading", { name, exact: true })).toBeFocused({ timeout: 3000 }).then(() => true, () => false);
+
+  // 1. undo check-in: the step, a typed reason, Escape
+  const h = await book(ids.cy, `${DAY}T10:00`, `flow-h-${stamp}`, ids.op2, ids.patel);
+  await walk(admin, h.id, ["Confirmed", "CheckedIn"]);
+  await openDrawer(desk, h.id);
+  await drawer.getByRole("button", { name: "Undo check-in" }).click();
+  await expect(reason).toBeVisible();
+  outcome.undoStepReplacesBody = (await bodyShown()) === 0;
+  expect.soft(outcome.undoStepReplacesBody, "the undo step replaces the appointment body (no history, no note form)").toBe(true);
+  outcome.backLabel = (await drawer.getByRole("button", { name: "Back to appointment" }).count()) === 1;
+  expect.soft(outcome.backLabel, "the step's way back is 'Back to appointment'").toBe(true);
+  await reason.fill("Arrived for the wrong day");
+  await desk.keyboard.press("Escape");
+  outcome.escapeAsks = (await desk.getByRole("button", { name: "Keep editing" }).count()) === 1;
+  expect.soft(outcome.escapeAsks, "Escape with a typed reason asks first").toBe(true);
+  if (outcome.escapeAsks) await desk.getByRole("button", { name: "Keep editing" }).click();
+  else { await openDrawer(desk, h.id); await drawer.getByRole("button", { name: "Undo check-in" }).click(); }   // the unchanged drawer closed: start the step again
+  outcome.reasonKeptAfterEscape = (await reason.inputValue()) === "Arrived for the wrong day";
+  expect.soft(outcome.reasonKeptAfterEscape, "Keep editing keeps the typed reason").toBe(true);
+  if (!outcome.reasonKeptAfterEscape) await reason.fill("Arrived for the wrong day");
+
+  // 2. someone else saves a note meanwhile (the visit stays checked in): the undo is a conflict and nothing is undone
+  const now = await load(admin, h.id);
+  expect((await call(admin, "put", `/api/appointments/${h.id}/notes`, { notes: "Bring the x-rays", rowVersion: now.rowVersion })).status).toBe(200);
+  await drawer.getByRole("button", { name: "Undo check-in" }).click();
+  await expect(desk.getByText("Someone else changed this while you were editing")).toBeVisible();
+  expect((await load(admin, h.id)).flowState).toBe("CheckedIn");
+  expect((await historyOf(admin, h.id)).filter((x) => x.eventType === "CheckInUndone")).toHaveLength(0);
+  const undoStep = drawer.getByRole("form", { name: /^Undo check-in for Cy Crown/ });
+  outcome.conflictInsideStep = (await undoStep.getByText("Someone else changed this while you were editing").count()) === 1;
+  expect.soft(outcome.conflictInsideStep, "the conflict is said inside the undo step").toBe(true);
+  await drawer.getByRole("button", { name: /Reload/ }).first().click();
+  await expect(desk.getByText("Someone else changed this while you were editing")).toHaveCount(0);
+  outcome.reloadKeptStep = (await reason.count()) === 1 && (await reason.inputValue()) === "Arrived for the wrong day";
+  expect.soft(outcome.reloadKeptStep, "Reload keeps the step and the reason while undo is still offered").toBe(true);
+  if (!outcome.reloadKeptStep) {
+    if ((await reason.count()) === 0) await drawer.getByRole("button", { name: "Undo check-in" }).click();
+    await reason.fill("Arrived for the wrong day");
+  }
+
+  // 3. the undo, stored once
+  await drawer.getByRole("button", { name: "Undo check-in" }).click();
+  await expect(drawer.getByText(/^Check-in undone\./)).toBeVisible();
+  const undone = (await historyOf(admin, h.id)).filter((x) => x.eventType === "CheckInUndone");
+  expect(undone).toHaveLength(1);
+  expect(undone[0].actorUserId).toBe(users.desk);
+  outcome.undoFocusOnHeading = await focusedOn("Cy Crown");
+  expect.soft(outcome.undoFocusOnHeading, "after the undo focus is on the appointment heading").toBe(true);
+
+  // 4. cancel: the step, Back with a chosen category, then a stored cancellation
+  const i = await book(ids.di, `${DAY}T12:00`, `flow-i-${stamp}`, ids.op2, ids.patel);
+  await openDrawer(desk, i.id);
+  const category = drawer.getByLabel("Why is it cancelled? (required)");
+  await drawer.getByRole("button", { name: "Cancel appointment" }).click();
+  await expect(category).toBeVisible();
+  outcome.cancelStepReplacesBody = (await bodyShown()) === 0;
+  expect.soft(outcome.cancelStepReplacesBody, "the cancel step replaces the appointment body").toBe(true);
+  await category.selectOption({ index: 1 });
+  await drawer.getByRole("button", { name: /^(Back to appointment|Keep appointment)$/ }).click();
+  outcome.backAsks = (await desk.getByRole("button", { name: "Keep editing" }).count()) === 1;
+  expect.soft(outcome.backAsks, "Back with a chosen category asks first").toBe(true);
+  if (outcome.backAsks) {
+    await desk.getByRole("button", { name: "Keep editing" }).click();
+    outcome.categoryKept = (await category.inputValue()) !== "";
+    expect.soft(outcome.categoryKept, "Keep editing keeps the chosen category").toBe(true);
+    await drawer.getByRole("button", { name: "Back to appointment" }).click();
+    await desk.getByRole("button", { name: "Discard changes" }).click();
+  }
+  await expect(category).toHaveCount(0);
+  expect((await load(admin, i.id)).status).toBe("Scheduled");                                     // Back stored nothing
+  await drawer.getByRole("button", { name: "Cancel appointment" }).click();
+  await category.selectOption({ index: 1 });
+  await drawer.getByRole("button", { name: "Confirm cancellation" }).click();
+  await expect(drawer.getByText(/^Appointment cancelled\./)).toBeVisible();
+  expect((await load(admin, i.id)).status).toBe("Cancelled");
+  outcome.cancelFocusOnHeading = await focusedOn("Di Denture");
+  expect.soft(outcome.cancelFocusOnHeading, "after cancelling focus is on the appointment heading").toBe(true);
+  evidence.reasonSteps = outcome;
 });

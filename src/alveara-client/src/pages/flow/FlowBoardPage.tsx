@@ -8,12 +8,14 @@ import { isConcurrencyConflict } from "../../services/authApi";
 import type { ConcurrencyConflictProblem } from "../../services/authApi";
 import { getSchedulingSnapshot } from "../../services/configApi";
 import type { SchedulingSnapshot } from "../../services/configApi";
-import { dateOf } from "../../services/schedulingApi";
+import { dateOf, getAppointment } from "../../services/schedulingApi";
 import type { Appointment, PatientFlowState } from "../../services/schedulingApi";
 import { assignVisit, getAppointmentActions, getVisitBoard, keepDespiteBlock, moveVisit, undoCheckIn } from "../../services/visitsApi";
 import type { VisitBoard, VisitCard } from "../../services/visitsApi";
 import { addDays, dayLabel } from "../calendar/calendarLayout";
 import { VisitCardView } from "./VisitCardView";
+import { VisitReasonDialog } from "./VisitReasonDialog";
+import type { ReasonOutcome } from "./VisitReasonDialog";
 import { DONE_LABELS, STATE_LABELS, explainVisitRefusal } from "./visitLabels";
 import { boardNowMs } from "./visitTime";
 import { sessionNow, sessionToday, showInstant } from "../../time/practiceTime";
@@ -55,6 +57,8 @@ export function FlowBoardPage({ pollMs = POLL_MS }: { pollMs?: number }) {
   const [announcement, setAnnouncement] = useState("");
   const busy = useRef(false);
   const focusAfter = useRef<string | null>(null);
+  /** ALV-N027 F5 part 13 (row 28): the visit whose reason dialog is open (the card as it was when opened, used only if it has left the board). */
+  const [reasonFor, setReasonFor] = useState<{ card: VisitCard; kind: "undo" | "keep" } | null>(null);
   const dateId = useId();
 
   useEffect(() => {
@@ -161,14 +165,49 @@ export function FlowBoardPage({ pollMs = POLL_MS }: { pollMs?: number }) {
   const onAssign = (card: VisitCard, providerId: string, operatoryId: string, reason: string | undefined) =>
     void act(card, () => assignVisit(card.appointment.id, providerId, operatoryId, card.appointment.rowVersion ?? "", reason),
       providerId !== card.appointment.providerId ? "was moved to another provider" : "was moved to another room", operatoryId);
+  // ALV-N027 F5 part 13 (row 28): a reason action answers its dialog instead of writing to the card or the page. On success the board update is handed back,
+  // so the card closes the dialog and applies it in one render; the effect above then focuses the visit's heading wherever the card now is.
+  async function actForReason(card: VisitCard, work: () => Promise<Appointment>, done: string): Promise<ReasonOutcome> {
+    if (busy.current) return { kind: "refused", text: "Another change is being saved. Try again in a moment." };
+    const id = card.appointment.id;
+    busy.current = true;
+    setBusyId(id);
+    try {
+      const updated = await work();
+      const actions = await getAppointmentActions(id).catch(() => null);
+      return {
+        kind: "done",
+        apply: () => {
+          setBoard((b) => (b ? { ...b, visits: b.visits.map((v) => (v.appointment.id === id ? { ...v, appointment: updated, readiness: null, actions } : v)) } : b));
+          setAnnouncement(`${card.appointment.patientName} ${done}.${actions?.nextActorText ? ` ${actions.nextActorText}` : ""}`);
+          focusAfter.current = id;
+          refresh();
+        },
+      };
+    } catch (err) {
+      if (isConcurrencyConflict(err)) return { kind: "conflict", problem: err.body };
+      return { kind: "refused", text: explainVisitRefusal(err, {}) };
+    } finally {
+      busy.current = false;
+      setBusyId(null);
+    }
+  }
+  const onReloadCard = async (card: VisitCard, code: string): Promise<"kept" | "gone"> => {
+    const id = card.appointment.id;
+    const [appointment, actions] = await Promise.all([getAppointment(id), getAppointmentActions(id)]);
+    setBoard((b) => (b ? { ...b, visits: b.visits.map((v) => (v.appointment.id === id ? { ...v, appointment, actions } : v)) } : b));
+    if (actions.actions.some((x) => x.code === code && x.enabled)) return "kept";
+    refresh();
+    return "gone";
+  };
   const onUndoCheckIn = (card: VisitCard, reason: string) =>
-    void act(card, () => undoCheckIn(card.appointment.id, reason, card.appointment.rowVersion ?? ""), "is no longer checked in");
+    actForReason(card, () => undoCheckIn(card.appointment.id, reason, card.appointment.rowVersion ?? ""), "is no longer checked in");
   const onCheckoutRecorded = (card: VisitCard) => {
     const id = card.appointment.id;
     void getAppointmentActions(id).then((actions) => setBoard((b) => (b ? { ...b, visits: b.visits.map((v) => (v.appointment.id === id ? { ...v, actions } : v)) } : b))).catch(() => refresh());
   };
   const onKeep = (card: VisitCard, reason: string) =>
-    void act(card, () => keepDespiteBlock(card.appointment.id, reason, card.appointment.rowVersion ?? ""), "keeps the appointment despite the blocked time");
+    actForReason(card, () => keepDespiteBlock(card.appointment.id, reason, card.appointment.rowVersion ?? ""), "keeps the appointment despite the blocked time");
 
   const nowMs = shown ? boardNowMs(shown.serverNowUtc, fetchedAt, clientNow) : clientNow;
   const inChain = (v: VisitCard, s: string) => v.appointment.status === "Scheduled" && (v.appointment.flowState ?? "Scheduled") === s;
@@ -176,12 +215,21 @@ export function FlowBoardPage({ pollMs = POLL_MS }: { pollMs?: number }) {
   const cardFor = (v: VisitCard) => (
     <li key={v.appointment.id}>
       <VisitCardView card={v} nowMs={nowMs} snapshot={snapshot} busy={busyId !== null} error={errors[v.appointment.id] || null}
-        onMove={onMove} onAssign={onAssign} onUndoCheckIn={onUndoCheckIn} onKeep={onKeep} onCheckoutRecorded={onCheckoutRecorded} />
+        onMove={onMove} onAssign={onAssign} onAskReason={(card, kind) => setReasonFor({ card, kind })} onCheckoutRecorded={onCheckoutRecorded} />
     </li>
   );
 
+  // the dialog works on the visit as the board shows it now (a Reload or a re-read may have changed it)
+  const reasonCard = reasonFor ? (shown?.visits.find((v) => v.appointment.id === reasonFor.card.appointment.id) ?? reasonFor.card) : null;
+
   return (
     <div className="flow-board">
+      {reasonFor && reasonCard && (
+        <VisitReasonDialog key={`${reasonCard.appointment.id}-${reasonFor.kind}`} kind={reasonFor.kind} card={reasonCard} returnFocusTo={`visit-title-${reasonCard.appointment.id}`}
+          onClose={() => setReasonFor(null)}
+          onSubmit={(r) => (reasonFor.kind === "undo" ? onUndoCheckIn(reasonCard, r) : onKeep(reasonCard, r))}
+          onReload={() => onReloadCard(reasonCard, reasonFor.kind === "undo" ? "undo_check_in" : "keep_despite_block")} />
+      )}
       <PageHeader title="Visit board" description="Where every patient is today and what happens next. It refreshes on its own, so what one person does shows for everyone." />
       <div className="flow-toolbar" role="toolbar" aria-label="Board controls">
         <div className="flow-toolbar__group" role="group" aria-label="Move">

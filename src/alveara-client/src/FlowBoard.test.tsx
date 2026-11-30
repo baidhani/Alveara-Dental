@@ -244,15 +244,20 @@ describe("making a move", () => {
     await openBoard();
     server.moveBehindTheScenes(a.id, "Ready"); // the assistant marked the patient ready while this card was on screen
 
+    // ALV-N027 F5 part 13 (row 28): the reason is asked in a dialog; the conflict and its Reload are inside it
     await userEvent.click(within(card(a.id)).getByRole("button", { name: "Undo check-in Ann Lee" }));
-    await userEvent.type(within(card(a.id)).getByLabelText("Reason (required)"), "Wrong patient");
-    await userEvent.click(within(card(a.id)).getByRole("button", { name: "Undo check-in" }));
+    const dialog = screen.getByRole("dialog", { name: /^Undo check-in for Ann Lee, 09:30/ });
+    await userEvent.type(within(dialog).getByLabelText("Reason (required)"), "Wrong patient");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Undo check-in" }));
 
-    expect(await screen.findByText("Someone else changed this while you were editing")).toBeInTheDocument();
+    expect(await within(dialog).findByText("Someone else changed this while you were editing")).toBeInTheDocument();
+    expect(screen.getAllByText("Someone else changed this while you were editing")).toHaveLength(1);   // once, inside
     expect(a.flowState).toBe("Ready"); // not undone on top of their change
-    await userEvent.click(screen.getByRole("button", { name: /Reload/ }));
+    await userEvent.click(within(dialog).getByRole("button", { name: /Reload/ }));
+    // kept: undo is still offered at Ready, so the dialog stays with the reason; the board behind it shows the visit as it is now
+    await waitFor(() => expect(within(dialog).queryByText("Someone else changed this while you were editing")).not.toBeInTheDocument());
+    expect(within(dialog).getByLabelText("Reason (required)")).toHaveValue("Wrong patient");
     await waitFor(() => expect(within(column(/^Ready \(1\)$/)).getByRole("heading", { name: "Ann Lee" })).toBeInTheDocument());
-    expect(screen.queryByText("Someone else changed this while you were editing")).not.toBeInTheDocument();
   });
 
   it("says it cannot tell when the connection drops after the server applied the move, and pressing again does not move the patient twice", async () => {
@@ -329,7 +334,7 @@ describe("undo check-in, blocked time and checkout (ALV-N021 A2)", () => {
     await openBoard();
 
     await userEvent.click(within(card(a.id)).getByRole("button", { name: "Undo check-in Ann Lee" }));
-    const form = within(card(a.id)).getByRole("form", { name: "Undo check-in for Ann Lee" });
+    const form = within(screen.getByRole("dialog", { name: /^Undo check-in for Ann Lee/ })).getByRole("form", { name: "Undo check-in for Ann Lee" });
     await userEvent.click(within(form).getByRole("button", { name: "Undo check-in" }));
     expect(within(form).getByRole("alert")).toHaveTextContent("Give a reason.");
     expect(posts(`/${a.id}/undo-check-in`)).toHaveLength(0);
@@ -354,7 +359,7 @@ describe("undo check-in, blocked time and checkout (ALV-N021 A2)", () => {
     expect(within(card(a.id)).getByText(/the front desk must reschedule, reassign, cancel or keep it/)).toBeInTheDocument();
 
     await userEvent.click(within(card(a.id)).getByRole("button", { name: "Keep despite blocked time Ann Lee" }));
-    const form = within(card(a.id)).getByRole("form", { name: "Keep the appointment for Ann Lee" });
+    const form = within(screen.getByRole("dialog", { name: /^Keep the appointment for Ann Lee/ })).getByRole("form", { name: "Keep the appointment for Ann Lee" });
     await userEvent.type(within(form).getByLabelText("Reason (required)"), "Dr. Rivera will see her before the course");
     await userEvent.click(within(form).getByRole("button", { name: "Keep appointment" }));
 

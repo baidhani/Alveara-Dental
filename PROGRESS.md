@@ -4563,3 +4563,69 @@
       - Row 16: modal dialog, discard step with the reason kept, cancel stores nothing, dismissal removes the pair with the notice, heading focus.
     - Unit-only: conflict Reload kept/gone/failed, busy states, the required reason inside, focus with other pairs remaining, no focus theft on later re-renders.
     - Not pushed.
+
+- [x] Off-machine backup checkpoint of main at f8337ca (owner-authorized 2026-11-30)
+  - Date: 2026-11-30
+  - Session: CC-20261123-q4vn
+  - What changed: no repository content; two backups of the 128 unpushed commits.
+  - Verification:
+    - OneDrive bundle at C:\Users\firas\OneDrive\Alveara-backup\20261130-f8337ca\
+      - alveara-main-f8337ca-20261130.bundle, SHA-256 85884dee4198ad9793477895a606d5d7b0b6217d0be8dd2bd52b5e9a3ee40df5; head refs/heads/main = f8337cabfcffaafc9d2d0d464c7de94257951582.
+      - git bundle verify: exit 0, "The bundle records a complete history." (verify.txt).
+      - dist/: the 204 handoff ZIPs from .alveara/dist (304 MB), hashes in dist-src.sha256; copies re-checked with sha256sum -c, all OK.
+      - MANIFEST.md records the above. The three excluded working-tree files were not copied.
+      - OneDrive was not running; started it in the background. Explorer availability status then reached "Available on this device" for all 208 files (0 pending).
+    - GitHub checkpoint: pushed f8337ca to the new branch checkpoint/alv-n027-f8337ca-20261130 (no earlier checkpoint branch existed; no force). git ls-remote shows it at f8337cabfcffaafc9d2d0d464c7de94257951582; origin/main unchanged at 959b457.
+  - Notes: generated backup files are outside the repository and not committed.
+
+- [x] ALV-N027 S3-11 A4 F5 part 13: Calendar reason flows as drawer steps (row 25) and Visit board reason dialogs (row 28)
+  - Date: 2026-11-30
+  - Session: CC-20261123-q4vn
+  - Precondition confirmed: the owner-authorized OneDrive bundle (SHA-256 85884dee4198ad9793477895a606d5d7b0b6217d0be8dd2bd52b5e9a3ee40df5, git bundle verify passed, OneDrive sync status reached "Available on this device" for all 208 files) and the GitHub checkpoint branch checkpoint/alv-n027-f8337ca-20261130 (ls-remote = f8337ca) were both verified BEFORE this commit was created (entry above).
+  - What changed:
+    - Row 25 (AppointmentPanel, CalendarPage, ReasonForm, CancelForm):
+      - Cancel, Undo check-in and Keep despite blocked time are steps that replace the drawer body (A4 R03 D-5), each with its own focused heading.
+      - The way back is "Back to appointment" (the cancel step's "Keep appointment" back button is renamed, so it cannot be mistaken for the real Keep appointment action).
+      - Back, Escape, Close panel and choosing another appointment all ask before discarding entered values; Keep editing keeps them.
+      - While saving, closing, Back, switching appointments and replacing the context are all blocked.
+      - Refusals and conflicts are said once, inside the step. Reload is kept (step stays, new version) / gone (details, with a note) / failed (said inside, Reload again).
+      - Focus is applied after render: the step heading on entry, the opening action after Back, the appointment heading after success (page heading as fallback).
+    - Row 28 (new VisitReasonDialog, VisitCardView, FlowBoardPage):
+      - Undo check-in and Keep despite blocked time ask in a modal dialog named with the patient and the time, e.g. "Undo check-in for Ann Lee, 09:30–10:30?".
+      - Internal callbacks return an outcome (done / refused / conflict). On success the dialog closes and the board update is applied in one render; the existing post-render effect then focuses the moved card's heading.
+      - The board page owns the dialog, so a card that changes column keeps the dialog and the reason.
+      - Reload is kept / gone / failed, as for row 25.
+    - Not changed (recorded as U-071 for a separately approved inventory correction): drawer Reschedule, Change provider or room, drawer Complete confirmation, card Complete confirmation.
+  - Verification:
+    - Baselines at f8337ca: calendar 12/12 (real clock, 59 s), patient-flow 10/10 (49 s), visit-board 16/16 (89 s); injected clock 2030-01-14T13:30:00Z for flow and board.
+      - My first flow and board attempts were launched without the injected clock (invocation error). Each spec's own guard stopped it at SETUP and no tests ran. Kept as evidence.
+    - New scenarios on the unchanged product: every hard business check held.
+      - Flow REASON STEPS: 8 A4 checks differed as expected.
+      - Board REASON DIALOG: 5 A4 checks differed as expected.
+    - After-runs, in order (all kept as evidence):
+      - patient-flow 5/11 (48 s): the existing STALE EDIT test expected the old Reload reset. Repaired, test only, on approval: Reload succeeds, the step stays, the reason is unchanged, Reload sends no undo, Back asks, and after Discard the details show Ready.
+      - patient-flow 10/11 (49 s): STALE EDIT passed, but Escape straight after a filled reason closed the drawer without asking.
+        - Root cause: the dirty signal reached the drawer through after-paint effects.
+        - Repaired on approval: the form reports dirty from its input/change handlers in the same event, and the drawer keys the reported state by appointment.
+        - No render-phase updates, timers, polling or flushSync.
+        - Regression tests written first: 4 failed on the unchanged code (paste then immediate Escape, Back, switch, and the leak check), and clean Escape passed.
+      - patient-flow 11/11 (46 s); calendar 12/12 (real clock, 56 s); visit-board 17/17 (87 s).
+    - Unit tests:
+      - New AppointmentReasonSteps.test.tsx (14 tests, including 5 dirty-state race tests that assert no render-phase warning) and VisitReasonDialog.test.tsx (8 tests).
+      - FlowBoard and PatientFlow tests updated for the dialog and the kept Reload rule.
+      - Related groups 294/294 in 17 files (33 s); tsc clean.
+    - Full client unit run 2513/2514 (222 s). This is not a green suite: the 1 failure is the known U-054 MFA test, which this part does not touch.
+    - Mocked Playwright 171 passed (25 s); vite build ok (13 s).
+  - Notes:
+    - Browser-proven:
+      - Row 25: the step replaces the body, Back to appointment, Escape and Back asking, the reason kept, the conflict inside the step, Reload keeping the step, Back stores nothing, the undo and the cancellation each stored once, heading focus.
+      - Row 28: modal dialog named with the patient and time, Escape asking, the reason kept, the conflict inside the dialog, Reload keeping the dialog, the undo stored once, the card moving and focus following.
+    - Unit-only:
+      - Refusals said inside, Reload gone and failed, busy blocking (Escape, Back, Close panel, switching).
+      - The keep-despite-block step and dialog, two visits of one patient with distinct names, Cancel returning focus to the card button.
+      - The pasted-input races, and no dirty leak after Discard.
+    - Two defects were caught by unit tests and fixed before the after-runs:
+      - The board dialog lived inside the card, so it was lost when the card changed column.
+      - The new Reload buttons lacked type="button", so Reload re-sent the undo.
+    - AppointmentPanel.tsx is now 371 lines, above the 300-line soft target and below the 500-line ceiling.
+    - Not pushed (only the authorized checkpoint branch was pushed).

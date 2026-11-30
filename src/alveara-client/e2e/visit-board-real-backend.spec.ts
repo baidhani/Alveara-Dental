@@ -650,3 +650,63 @@ test("ACCEPTANCE: every state and assignment change is in the audit log with use
   }
   evidence.audit = Object.fromEntries(["PatientConfirmed", "PatientCheckedIn", "PatientCheckInUndone", "PatientReady", "PatientSeated", "PatientTreatmentStarted", "PatientCheckedOut", "PatientTreatmentCompleted", "AppointmentProviderReassigned", "FormTemplateRequirementChanged"].map((t) => [t, by(t).length]));
 });
+
+// ALV-N027 S3-11 (A4 F5 part 13, row 28; owner 2026-11-30): a card's reason flows as a modal dialog named with the patient and the time. The business checks (nothing
+// undone on a conflict, the undo stored once, the card leaves Checked in) are hard; the A4 presentation expectations are soft, so the run on the unchanged product
+// records which of them differ. Placed last so the audit counts above are unaffected.
+test("REASON DIALOG: undo check-in on a card asks in a modal dialog named with the patient and time; a typed reason is kept; a conflict is said inside; success moves the card and focus follows", async () => {
+  const outcome: Record<string, unknown> = {};
+  const desk = pages.desk;
+  const a = await book("cy", `${DAY}T11:00`, `board-r1-${stamp}`, ids.patel, ids.op2);
+  await walk(pages.desk2, a.id, ["Confirmed", "CheckedIn"]);
+  await gotoBoard(desk);
+  const reason = desk.getByLabel("Reason (required)");
+  const dialog = desk.getByRole("dialog", { name: /Undo check-in/ });
+  const submit = () => desk.getByRole("button", { name: "Undo check-in", exact: true }).click();
+
+  // 1. the dialog, a typed reason, Escape
+  await press(desk, a.id, "Undo check-in", NAMES.cy);
+  await expect(reason).toBeVisible();
+  outcome.isModalDialog = (await dialog.count()) === 1 && (await dialog.getAttribute("aria-modal")) === "true";
+  expect.soft(outcome.isModalDialog, "undo check-in opens a modal dialog").toBe(true);
+  outcome.dialogNamedWithTime = (await desk.getByRole("dialog", { name: /Cy Crown.*11:00/ }).count()) === 1;
+  expect.soft(outcome.dialogNamedWithTime, "the dialog is named with the patient and the time").toBe(true);
+  await reason.fill("Checked in the wrong patient");
+  await desk.keyboard.press("Escape");
+  outcome.escapeAsks = (await desk.getByRole("button", { name: "Keep editing" }).count()) === 1;
+  expect.soft(outcome.escapeAsks, "Escape with a typed reason asks first").toBe(true);
+  if (outcome.escapeAsks) await desk.getByRole("button", { name: "Keep editing" }).click();
+  await expect(reason).toHaveValue("Checked in the wrong patient");
+
+  // 2. someone else saves a note meanwhile: the undo is a conflict; nothing is undone
+  const now = await load(desk, a.id);
+  expect((await call(pages.desk2, "put", `/api/appointments/${a.id}/notes`, { notes: "Bring the x-rays", rowVersion: now.rowVersion })).status).toBe(200);
+  await submit();
+  await expect(desk.getByText("Someone else changed this while you were editing")).toBeVisible();
+  expect((await load(desk, a.id)).flowState).toBe("CheckedIn");
+  expect((await historyOf(desk, a.id)).filter((x) => x.eventType === "CheckInUndone")).toHaveLength(0);
+  outcome.conflictInsideDialog = (await dialog.getByText("Someone else changed this while you were editing").count()) === 1;
+  expect.soft(outcome.conflictInsideDialog, "the conflict is said inside the dialog").toBe(true);
+  const reloadInside = dialog.getByRole("button", { name: /Reload/ });
+  if ((await reloadInside.count()) > 0) await reloadInside.first().click(); else await desk.getByRole("button", { name: /Reload/ }).first().click();
+  await expect(desk.getByText("Someone else changed this while you were editing")).toHaveCount(0);
+  outcome.reloadKeptDialog = (await dialog.count()) === 1 && (await reason.count()) === 1 && (await reason.inputValue()) === "Checked in the wrong patient";
+  expect.soft(outcome.reloadKeptDialog, "Reload keeps the dialog and the reason while undo is still offered").toBe(true);
+  if (!outcome.reloadKeptDialog) {
+    await expect(inColumn(desk, "Checked in", NAMES.cy)).toBeVisible();
+    await press(desk, a.id, "Undo check-in", NAMES.cy);
+    await reason.fill("Checked in the wrong patient");
+  }
+
+  // 3. the undo, stored once; the card leaves Checked in and focus follows it
+  await submit();
+  await expect(inColumn(desk, "Checked in", NAMES.cy)).toHaveCount(0);
+  await expect(cardOf(desk, a.id)).toBeVisible();
+  const undone = (await historyOf(desk, a.id)).filter((x) => x.eventType === "CheckInUndone");
+  expect(undone).toHaveLength(1);
+  expect(undone[0].actorUserId).toBeTruthy();
+  outcome.dialogClosed = (await dialog.count()) === 0;
+  outcome.focusOnCard = await expect(cardOf(desk, a.id).getByRole("heading", { name: NAMES.cy })).toBeFocused({ timeout: 3000 }).then(() => true, () => false);
+  expect.soft(outcome.focusOnCard, "after the undo focus is on the moved card's heading").toBe(true);
+  evidence.reasonDialog = outcome;
+});

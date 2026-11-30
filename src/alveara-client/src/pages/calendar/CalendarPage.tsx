@@ -45,6 +45,9 @@ export function CalendarPage() {
   const [blocksFailed, setBlocksFailed] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [drawer, setDrawer] = useState<Drawer>({ kind: "none" });
+  // ALV-N027 F5 part 13 (row 25): what the appointment view reports - a reason step holding unsaved input (dirty) and a change being saved (busy)
+  // keyed by appointment: what an earlier appointment reported never counts for the next one
+  const [panelState, setPanelState] = useState({ appointmentId: "", dirty: false, busy: false });
   const [announcement, setAnnouncement] = useState("");
   const drawerRef = useRef<HTMLDivElement>(null);
   const ids = { provider: useId(), operatory: useId() };
@@ -102,7 +105,9 @@ export function CalendarPage() {
   // ALV-N027 S3-11 (Amendment A4 R03 §2.2, F3a, rows 24, 25, 30): the drawer is the shared SidePanel, NON-MODAL (OQ-1): the grid stays usable, Escape and the
   // discard step come from the panel, and choosing another appointment or slot replaces its context through requestReplace (asks first when something was typed)
   const drawerOpen = drawer.kind !== "none";
-  const openDrawer = (next: Drawer) => (drawerOpen ? requestReplace(() => setDrawer(next)) : setDrawer(next));
+  const shownPanel = drawer.kind === "appointment" && panelState.appointmentId === drawer.appointment.id ? panelState : { dirty: false, busy: false };
+  // while a change is being saved the drawer cannot be closed, and another appointment or slot cannot replace it (F5 part 13)
+  const openDrawer = (next: Drawer) => { if (shownPanel.busy) return; if (drawerOpen) requestReplace(() => setDrawer(next)); else setDrawer(next); };
   // the appointment view starts on its own heading (the patient's name), as the drawer did; booking starts on its first field (D-4)
   const appointmentHeading = { get current() { return document.getElementById("cal-drawer-title"); } };
 
@@ -194,7 +199,8 @@ export function CalendarPage() {
         // a fresh panel per context, so an earlier context's typing never counts as unsaved in the next; the appointment view saves each action as it is made and
         // tracks no unsaved input (as the drawer did); booking tracks it and asks before discarding (ALV-N027 F3a assumption, logged)
         key={drawer.kind === "appointment" ? `appointment-${drawer.appointment.id}` : drawer.kind === "new" ? `new-${drawer.date}-${drawer.time}-${drawer.providerId ?? ""}-${drawer.rebook?.patientId ?? ""}` : "none"}
-        dirty={drawer.kind === "appointment" ? false : undefined}
+        dirty={drawer.kind === "appointment" ? shownPanel.dirty : undefined}
+        busy={shownPanel.busy}
         initialFocus={drawer.kind === "appointment" ? appointmentHeading : undefined}
         modal={false}
         open={drawer.kind !== "none"}
@@ -204,7 +210,7 @@ export function CalendarPage() {
         <div ref={drawerRef} className="cal-drawer__body">
           <div className="cal-drawer__bar">
             <span className="cal-drawer__kicker">{drawer.kind === "new" ? "New appointment" : "Appointment"}</span>
-            <Button onClick={() => requestCloseActive(closeDrawer)}>Close panel</Button>
+            <Button onClick={() => requestCloseActive(closeDrawer)} disabled={shownPanel.busy}>Close panel</Button>
           </div>
           {drawer.kind === "new" && (
             <>
@@ -229,6 +235,7 @@ export function CalendarPage() {
               canManage={canManage}
               nowLocal={nowLocal}
               onChanged={replace}
+              onStateChange={setPanelState}
               onRebook={(a) => {
                 // the same provider and time of day, on the appointment's own day or today if that has passed; the booking route decides whether it is free
                 const date = dateOf(a.startLocal) >= today ? dateOf(a.startLocal) : today;

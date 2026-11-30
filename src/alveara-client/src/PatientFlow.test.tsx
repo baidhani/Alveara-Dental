@@ -145,8 +145,14 @@ describe("blocked actions, reasons and refusals", () => {
     await userEvent.type(d.getByLabelText("Reason (required)"), "Wrong patient");
     await userEvent.click(d.getByRole("button", { name: "Undo check-in" }));
     expect(await screen.findByText("Someone else changed this while you were editing")).toBeInTheDocument();
+    expect(d.getByRole("form", { name: "Undo check-in for Ann Lee" })).toContainElement(screen.getByText("Someone else changed this while you were editing"));   // inside the step (F5 part 13)
     expect(a.flowState).toBe("Ready");
     await userEvent.click(screen.getByRole("button", { name: /Reload/ }));
+    // kept: undo is still offered at Ready, so the step stays with the reason; Back (and Discard) then shows the current appointment
+    await waitFor(() => expect(screen.queryByText("Someone else changed this while you were editing")).not.toBeInTheDocument());
+    expect(d.getByLabelText("Reason (required)")).toHaveValue("Wrong patient");
+    await userEvent.click(d.getByRole("button", { name: "Back to appointment" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Discard changes" }));
     await waitFor(() => expect(d.getByTestId("flow-badge")).toHaveTextContent("Ready"));
   });
 

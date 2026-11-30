@@ -10,7 +10,6 @@ import { requestCloseActive } from "../../components/surface/useSurface";
 import { AssignPanel } from "./AssignPanel";
 import { CheckoutPanel } from "./CheckoutPanel";
 import { ReadinessCue } from "./ReadinessCue";
-import { ReasonForm } from "./ReasonForm";
 import { elapsedCue } from "./visitTime";
 
 interface Props {
@@ -21,13 +20,14 @@ interface Props {
   error: string | null;
   onMove: (card: VisitCard, target: PatientFlowState) => void;
   onAssign: (card: VisitCard, providerId: string, operatoryId: string, reason: string | undefined) => void;
-  onUndoCheckIn: (card: VisitCard, reason: string) => void;
-  onKeep: (card: VisitCard, reason: string) => void;
+  /** ALV-N027 F5 part 13 (row 28): undo check-in and keep despite blocked time ask for a reason in a dialog the board owns (so a card moving to another
+   *  column while it is open does not close it or lose the reason). */
+  onAskReason: (card: VisitCard, kind: "undo" | "keep") => void;
   /** A checkout outcome was recorded: re-read this card's actions (Complete may now be enabled). */
   onCheckoutRecorded: (card: VisitCard) => void;
 }
 
-type Open = { kind: "none" } | { kind: "complete"; target: PatientFlowState } | { kind: "assign" } | { kind: "undo" } | { kind: "keep" };
+type Open = { kind: "none" } | { kind: "complete"; target: PatientFlowState } | { kind: "assign" };
 
 /** The visit-flow actions the board offers; reschedule, cancel and no-show are done in the calendar. */
 const BOARD_CODES = new Set(["confirm", "check_in", "mark_ready", "seat", "start_treatment", "end_treatment", "complete", "undo_check_in", "keep_despite_block"]);
@@ -38,7 +38,7 @@ const BOARD_CODES = new Set(["confirm", "check_in", "mark_ready", "seat", "start
  * blocked time, completion with open checkout items) stays visible but disabled, with the server's reason beside it. The card also says who the visit waits for.
  * Completing is final, so it asks first; undo check-in, keep and a provider change ask for a reason.
  */
-export function VisitCardView({ card, nowMs, snapshot, busy, error, onMove, onAssign, onUndoCheckIn, onKeep, onCheckoutRecorded }: Props) {
+export function VisitCardView({ card, nowMs, snapshot, busy, error, onMove, onAssign, onAskReason, onCheckoutRecorded }: Props) {
   const a = card.appointment;
   const [open, setOpen] = useState<Open>({ kind: "none" });
   const [checkoutShown, setCheckoutShown] = useState(false);
@@ -57,8 +57,8 @@ export function VisitCardView({ card, nowMs, snapshot, busy, error, onMove, onAs
 
   const press = (x: VisitAction) => {
     if (x.code === "complete" && x.targetState) setOpen({ kind: "complete", target: x.targetState });
-    else if (x.code === "undo_check_in") setOpen({ kind: "undo" });
-    else if (x.code === "keep_despite_block") setOpen({ kind: "keep" });
+    else if (x.code === "undo_check_in") onAskReason(card, "undo");
+    else if (x.code === "keep_despite_block") onAskReason(card, "keep");
     else if (x.targetState) onMove(card, x.targetState);
   };
 
@@ -103,12 +103,6 @@ export function VisitCardView({ card, nowMs, snapshot, busy, error, onMove, onAs
             <Button disabled={busy} onClick={close}>Keep it open</Button>
           </div>
         </div>
-      ) : open.kind === "undo" ? (
-        <ReasonForm title={`Undo check-in for ${a.patientName}`} explanation="The patient goes back to the state before check-in. The check-in stays in the history."
-          submitLabel="Undo check-in" busy={busy} onSubmit={(r) => { close(); onUndoCheckIn(card, r); }} onCancel={close} />
-      ) : open.kind === "keep" ? (
-        <ReasonForm title={`Keep the appointment for ${a.patientName}`} explanation="The appointment stays where it is despite the provider's blocked time, and can be checked in."
-          submitLabel="Keep appointment" busy={busy} onSubmit={(r) => { close(); onKeep(card, r); }} onCancel={close} />
       ) : (
         (shown.length > 0 || allowProvider || allowRoom) && (
           <div className="flow-actions">
