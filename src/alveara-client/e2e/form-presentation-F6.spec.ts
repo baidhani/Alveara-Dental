@@ -7,6 +7,21 @@ import { signedInSession } from "./support/signedInSession";
 // row; Cancel returns focus to the opener; the router asks before unsaved typing is lost; a 375 px width has no horizontal scroll.
 
 const json = (route: Route, body: unknown, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+
+/**
+ * ALV-N027 F6 (test-mechanics fix, diagnosed from a trace 2026-12-01): a click that triggers the leave question cannot finish until the question is answered
+ * (Playwright waits for the navigation the guard is holding), so the question is answered INSIDE a handler that runs while the click is still pending.
+ */
+async function answerLeaveQuestion(page: Page, click: () => Promise<void>, answer: "accept" | "dismiss") {
+  await Promise.all([
+    (async () => {
+      const dialog = await page.waitForEvent("dialog");
+      expect(dialog.message()).toBe("You have unsaved changes. Discard them?");
+      await (answer === "accept" ? dialog.accept() : dialog.dismiss());
+    })(),
+    click(),
+  ]);
+}
 const version = (n: number, title: string) => ({ id: `v${n}`, versionNumber: n, title, body: "We protect your information.", fields: [], contentHash: `h${n}`, changeNote: null, createdAtUtc: "2026-10-01T00:00:00Z", integrityVerified: true });
 
 async function mockTemplates(page: Page, puts: unknown[]) {
@@ -54,15 +69,10 @@ test("template editor page: a direct load and a refresh read the template; Cance
   await expect(page.getByLabel("Title *")).toHaveValue("Privacy notice");
 
   await page.getByLabel("Title *").fill("Half typed");
-  // the leave question is raised after the click (the router guard's effect): wait for it, then answer it
-  let question = page.waitForEvent("dialog");
-  await page.getByRole("button", { name: "Cancel" }).click();
-  await (await question).dismiss();                                                                     // decline: stay
+  await answerLeaveQuestion(page, () => page.getByRole("button", { name: "Cancel" }).click(), "dismiss");   // decline: stay
   await expect(page).toHaveURL(/\/admin\/form-templates\/t1$/);
   await expect(page.getByLabel("Title *")).toHaveValue("Half typed");
-  question = page.waitForEvent("dialog");
-  await page.getByRole("button", { name: "Cancel" }).click();
-  await (await question).accept();                                                                      // discard
+  await answerLeaveQuestion(page, () => page.getByRole("button", { name: "Cancel" }).click(), "accept");    // discard
   const row = page.getByRole("button", { name: /^Privacy notice/ });
   await expect(row).toBeVisible();
   await expect(row).toBeFocused();
@@ -133,5 +143,61 @@ test("restore page: at a 375 px phone width there is no horizontal scroll", asyn
   await mockRestore(page, [], []);
   await page.goto(`/admin/backup/restore?backupId=${BACKUP}`);
   await expect(page.getByRole("region", { name: "Restore wizard" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+// ALV-N027 F6 row 12: Details is read-only; Edit details opens /patients/{id}/details/edit. Save returns to Details with focus on its heading; Cancel
+// focuses Edit details; a deep link and a refresh load the form; 375 px has no horizontal scroll. Other workspace reads get empty answers (not under test).
+const PATIENT = "aaaaaaaa-0000-0000-0000-000000000001";
+async function mockPatient(page: Page, puts: unknown[]) {
+  const patient = { id: PATIENT, mrn: 1001, firstName: "Ann", middleName: "", lastName: "Lee", dateOfBirth: "1985-03-09", sex: "Female", phone: "555-010-0100", email: "",
+    addressLine1: "1 Main St", addressLine2: "", city: "Austin", state: "TX", postalCode: "78701", country: "US", createdAtUtc: "2026-10-01T12:00:00Z", updatedAtUtc: null,
+    isActive: true, rowVersion: "v1", guarantorId: null, householdId: null, householdRelationship: null, mergedAtUtc: null };
+  await page.route(/\/api\//, (route) => json(route, route.request().url().includes("?") ? [] : {}));   // everything else: empty (registered first, so the routes below win)
+  await page.route("**/api/auth/permissions", (route) => json(route, signedInSession({ username: "e2e-desk", role: "FrontDesk", permissions: ["ViewPatientRecords", "EditPatients"], sessionExpiresAtUtc: new Date(Date.now() + 8 * 3600_000).toISOString() })));
+  await page.route("**/api/auth/csrf-token", (route) => json(route, { token: "e2e-csrf" }));
+  await page.route(new RegExp(`/api/patients/${PATIENT}$`), async (route) => {
+    if (route.request().method() === "PUT") {
+      const body = route.request().postDataJSON() as Record<string, unknown>;
+      puts.push(body);
+      Object.assign(patient, body, { rowVersion: "v2" });
+    }
+    return json(route, patient);
+  });
+}
+
+test("patient details: Edit details opens its own page; Save is sent once and returns with focus on the Details heading", async ({ page }) => {
+  const puts: unknown[] = [];
+  await mockPatient(page, puts);
+  await page.goto(`/patients/${PATIENT}`);
+  await expect(page.getByRole("textbox", { name: "City *" })).toHaveCount(0);                              // read-only
+  await page.getByRole("button", { name: "Edit details" }).click();
+  await expect(page).toHaveURL(new RegExp(`/patients/${PATIENT}/details/edit$`));
+  await page.getByLabel("City *").fill("Dallas");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page).toHaveURL(new RegExp(`/patients/${PATIENT}$`));
+  await expect(page.getByText("Patient details saved.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Details", exact: true })).toBeFocused();
+  expect(puts).toHaveLength(1);
+  expect(puts[0]).toMatchObject({ city: "Dallas", rowVersion: "v1" });
+});
+
+test("patient details: a deep link and a refresh load the edit page; Cancel focuses Edit details", async ({ page }) => {
+  await mockPatient(page, []);
+  await page.goto(`/patients/${PATIENT}/details/edit`);
+  await expect(page.getByLabel("City *")).toHaveValue("Austin");
+  await page.reload();
+  await expect(page.getByLabel("City *")).toHaveValue("Austin");
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  const opener = page.getByRole("button", { name: "Edit details" });
+  await expect(opener).toBeVisible();
+  await expect(opener).toBeFocused();
+});
+
+test("patient details: at a 375 px phone width the edit page has no horizontal scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await mockPatient(page, []);
+  await page.goto(`/patients/${PATIENT}/details/edit`);
+  await expect(page.getByLabel("City *")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

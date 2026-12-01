@@ -4771,3 +4771,31 @@
   - What changed: e2e/patient-registration-real-backend.spec.ts only. ACCEPTANCE 1 asserts the success screen shows the MRN and does not show "Patient ID:" (U-024), takes the internal id from the registration response (fallback: the unique MRN), and checks the response's MRN equals the displayed one; keyboard-only chooses the required Country before State; ACCEPTANCE 3 finds the audit entry by its table row (the filter list has an option of the same name). Stored-field, duplicate-refusal, audit-content and permission assertions unchanged.
   - Verification: baseline on the unchanged product at 9948940 failed (2 passed, 1 failed, 4 did not run; f6_12_base_patients.log kept). Repair runs, each uncovering the next stale step that the serial file had been skipping: 34 s (my own MRN type comparison, number vs text, corrected), 41 s (Country), 44 s (audit option); final 7/7 (33 s). No product change.
   - Notes: recorded as U-076, assigned to ALV-N027 and fixed. Not pushed.
+- [x] ALV-N027 S3-11 A4 F6 row 12: patient Details as a read-only view and an own edit page (/patients/:patientId/details/edit)
+  - Date: 2026-12-01
+  - Session: CC-20261123-q4vn
+  - What changed:
+    - New PatientDetailsView (read-only; MRN, merged and view-only notes; "Edit details" only with EditPatients and a record not merged; Patient status stays here, owner Q1 (a)), PatientFieldsView (the form's groups and labels without the required mark; empty optional fields "Not recorded", empty Sex "Not specified"), PatientStatusSection (moved unchanged), patientDetailsValues.ts (moved mapping).
+    - PatientDetailsPanel is the edit form on the new PatientDetailsEditPage: same fields, validation, updatePatient call with the row version, conflict banner, error mapping; Discard changes replaced by Cancel. Route details/edit under RequirePermission("EditPatients") inside the workspace's ViewPatientRecords guard (App.tsx); a merged record shows no form and offers the way back; the Details tab stays current on the edit page.
+    - Save returns to Details with "Patient details saved." and focus on the Details heading; Cancel focuses Edit details; the navigation state is cleared by naming the current path and query (no "?index").
+    - Owner-approved correction of A4 R03 §1.4 (Q2 (a)): Household & guarantor stay in their own tab, the authoritative presentation, and are not duplicated on Details (recorded in docs/design/ALV-N027_A4_F6_EVIDENCE.md and the form inventory rows 12, 14, 15).
+  - Verification:
+    - Baselines at 9948940: workspace 15/15 (74 s); patients after the U-076 repair (620478a) 7/7.
+    - New DETAILS PAGE scenario on the unchanged product: hard checks held (one save stored with the same fields; Cancel and a declined leave stored nothing; a dentist sent nothing); 6 soft differences. First pre-run kept (an earlier test leaves Gus in "Plano"; my scenario then used "Garland").
+    - Save-body baseline recorded on the unchanged product (temporary worktree at 620478a, removed): {"firstName":"Ann","middleName":"","lastName":"Lee","dateOfBirth":"1985-03-09","sex":"Female","phone":"555-010-0100","email":"","addressLine1":"1 Main St","addressLine2":"","city":"Dallas","state":"TX","postalCode":"78701","country":"US","rowVersion":"v1"}; the new test asserts toEqual.
+    - Converted-flow unit failures (9, kept) adapted test-only on approval (opening step, values read from the view, view-only edit address asserts no PUT); PatientWorkspace + PatientRequirements 36/36 (one adapted line of mine corrected: two status regions). New PatientDetailsEdit.test.tsx 6/6; with the no-query assertion the row 12 files 42/42.
+    - Mocked F6 row 12 cases found "?index" after Save (my defect, fixed on approval).
+    - Walkthroughs: workspace 16/16 (76 s; two further read-the-value steps, INACTIVATE DIALOG and ACCESSIBILITY, read from the view; earlier after-runs 8/16 and 14/16 kept); patients 7/7 (42 s); auth 15/15 (68 s).
+    - F6 mocked spec 20/20 in five consecutive runs after the test-mechanics fix below.
+    - Full client unit run 2595/2596 (224 s). Not a green suite: known U-054 (MfaEnrollmentRequired, 1 test). An earlier full run on the converted code also hit the intermittent U-077 (AppShell.menuGroups; recorded, unassigned).
+    - Mocked Playwright 191 passed, 33 skipped (27 s); build ok; tsc clean.
+  - Notes:
+    - Browser-proven (real backend): read-only Details with Edit details, own URL, Details tab current, one save with the same fields, Save return and heading focus, path and query clean, Cancel with the leave question and Edit details focus, deep link and refresh, a declined leave keeping the typing, a dentist with no Edit details and the permission page with no update, 375 px.
+    - Unit-only: the exact save body against the baseline, Cancel without typing, the merged edit address, Patient status on the view.
+    - Not pushed.
+- [x] ALV-N027 F6 test-mechanics defect (diagnosed from a trace, fixed): the leave-question deadlock in the dialog steps
+  - Date: 2026-12-01
+  - Session: CC-20261123-q4vn
+  - What changed: e2e/form-presentation-F6.spec.ts (row 60 template test, two steps) and e2e/patient-workspace-real-backend.spec.ts (row 12 DETAILS PAGE, three steps): a shared answerLeaveQuestion helper answers the question inside a handler that runs while the click is pending (Promise.all), and checks its exact message. No assertion, wait or timeout changed.
+  - Verification: the row 60 mocked test failed intermittently (tablet twice, then desktop under trace). The trace (kept: f6_12_trace_1_results) showed the fill done, the confirm "You have unsaved changes. Discard them?" raised, waitForEvent resolved, and click() stuck "waiting for scheduled navigations to finish" because the test answered only after the click returned. After the fix: F6 spec 20/20 in 5 of 5 runs; workspace 16/16; auth 15/15. The tolerated startup-mode 502s in the mocked spec were not changed.
+  - Notes: the product's unsaved-change protection behaved correctly in every trace; no U-078 was created. The row 82 RESTORE PAGE scenario has no such step (an earlier statement of mine said it had). Not pushed.

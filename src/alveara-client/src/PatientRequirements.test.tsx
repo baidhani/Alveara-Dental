@@ -78,6 +78,7 @@ describe("registration form with practice requirements", () => {
   it("the details editor prompts for a newly required field on a patient who lacks it", async () => {
     server.settings = { requireEmail: true, requireSex: false, rowVersion: "s1", updatedAtUtc: "2026-10-01T00:00:00Z" };
     open(`/patients/${P}`);
+    await userEvent.click(await screen.findByRole("button", { name: "Edit details" }));   // ALV-N027 F6 (row 12): editing is its own page
     const city = await screen.findByLabelText("City *");
     await userEvent.clear(city);
     await userEvent.type(city, "Dallas");

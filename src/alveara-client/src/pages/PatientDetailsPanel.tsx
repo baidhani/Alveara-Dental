@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { PatientInactivateDialog } from "./PatientInactivateDialog";
 import type { FormEvent } from "react";
 import { Button } from "../components/Button";
 import { ConcurrencyConflictBanner } from "../components/ConcurrencyConflictBanner";
@@ -12,23 +11,20 @@ import { usePatientRequirements } from "../contexts/patientRequirementsStore";
 import { useUnsavedChangesWarning } from "../hooks/useUnsavedChangesWarning";
 import { ApiError, isConcurrencyConflict } from "../services/authApi";
 import type { ConcurrencyConflictProblem } from "../services/authApi";
-import { existingPatientIdOf, fieldErrorsOf, setPatientActive, updatePatient } from "../services/patientsApi";
+import { existingPatientIdOf, fieldErrorsOf, updatePatient } from "../services/patientsApi";
 import type { PatientDetail } from "../services/patientsApi";
 import "./PatientWorkspace.css";
 
-const toValues = (p: PatientDetail): PatientValues => ({
-  firstName: p.firstName, middleName: p.middleName ?? "", lastName: p.lastName, dateOfBirth: p.dateOfBirth, sex: p.sex ?? "",
-  phone: p.phone, email: p.email ?? "", addressLine1: p.addressLine1, addressLine2: p.addressLine2 ?? "", city: p.city, state: p.state, postalCode: p.postalCode,
-  country: p.country ?? "",
-});
+import { patientValuesOf as toValues } from "./patientDetailsValues";
 
 /**
- * ALV-003-C01: view and safely edit one patient's demographics and contact details, and inactivate/reactivate them.
- * Every save carries the version the form was loaded from: if someone else changed the patient meanwhile the save is
- * refused and the user is told (never silently overwritten); "Reload" re-reads the current record. Inactivating keeps the
- * record, its history and its relationships. Without EditPatients the form is read-only.
+ * ALV-003-C01: safely edit one patient's demographics and contact details. Every save carries the version the form was loaded from: if someone else
+ * changed the patient meanwhile the save is refused and the user is told (never silently overwritten); "Reload" re-reads the current record.
+ * ALV-N027 S3-11 (A4 R03 F6, row 12): this form is now the edit page (/patients/{id}/details/edit); the read-only view and Patient status are
+ * PatientDetailsView. Validation, the save call, the version, the conflict handling and the error mapping are unchanged. Save success and Cancel are
+ * handed to the page (onSaved, onCancel); Discard changes is replaced by Cancel.
  */
-export function PatientDetailsPanel({ patient, onChanged }: { patient: PatientDetail; onChanged: () => void }) {
+export function PatientDetailsPanel({ patient, onChanged, onSaved, onCancel }: { patient: PatientDetail; onChanged: () => void; onSaved: (notice: string) => void; onCancel: () => void }) {
   const { hasPermission } = useAuth();
   const merged = !!patient.mergedAtUtc;                                // a record merged into another cannot be changed or reactivated (the database refuses it); the banner above says where it went
   const canEdit = hasPermission("EditPatients") && !merged;
@@ -38,7 +34,6 @@ export function PatientDetailsPanel({ patient, onChanged }: { patient: PatientDe
   const [formError, setFormError] = useState<{ message: string; existingId: string | null } | null>(null);
   const [conflict, setConflict] = useState<ConcurrencyConflictProblem | null>(null);
   const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   // The form always starts from, and returns to, the server's current version of THIS patient.
@@ -55,7 +50,6 @@ export function PatientDetailsPanel({ patient, onChanged }: { patient: PatientDe
   useUnsavedChangesWarning(dirty);
 
   const onChange = (name: keyof PatientValues) => (e: { target: { value: string } }) => {
-    setNotice(null);
     setValues((v) => ({ ...v, [name]: e.target.value }));
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: "" }));
   };
@@ -68,7 +62,6 @@ export function PatientDetailsPanel({ patient, onChanged }: { patient: PatientDe
     event.preventDefault();
     if (saving || !canEdit) return;
     setFormError(null);
-    setNotice(null);
     const found = missingRequiredFields(values, requirements);
     if (Object.keys(found).length > 0) {
       setErrors(found);
@@ -79,8 +72,7 @@ export function PatientDetailsPanel({ patient, onChanged }: { patient: PatientDe
     setSaving(true);
     try {
       await updatePatient(patient.id, values, version);
-      setNotice("Patient details saved.");
-      onChanged();
+      onSaved("Patient details saved.");
     } catch (err) {
       const fields = fieldErrorsOf(err);
       if (isConcurrencyConflict(err)) setConflict(err.body);
@@ -94,37 +86,10 @@ export function PatientDetailsPanel({ patient, onChanged }: { patient: PatientDe
     }
   }
 
-  // ALV-N025 (F-042): inactivating is asked in the page, not by the browser
-  const [confirmingInactivate, setConfirmingInactivate] = useState(false);
-
-  // ALV-N027 S3-11 (A4 F5, row 13): inactivating runs inside PatientInactivateDialog (failures and conflicts stay there); reactivating stays immediate here
-  async function toggleActive() {
-    if (saving || !canEdit) return;
-    const next = !patient.isActive;
-    if (!next) { setNotice(null); setConfirmingInactivate(true); return; }
-    setFormError(null);
-    setNotice(null);
-    setSaving(true);
-    try {
-      await setPatientActive(patient.id, next, version);
-      setNotice(next ? "Patient reactivated." : "Patient inactivated.");
-      onChanged();
-    } catch (err) {
-      if (isConcurrencyConflict(err)) setConflict(err.body);
-      else setFormError({ message: err instanceof ApiError ? err.message : "Could not change the status. Check your connection and try again.", existingId: null });
-    } finally {
-      setSaving(false);
-    }
-  }
-
   return (
-    <section aria-labelledby="alv-details-title">
-      <h2 id="alv-details-title" className="alv-workspace__section-title">Details</h2>
+    <section aria-labelledby="alv-details-edit-title">
+      <h2 id="alv-details-edit-title" className="alv-workspace__section-title" tabIndex={-1}>Edit details</h2>
       <p className="alv-workspace__note" data-testid="patient-mrn">Patient number (MRN): {patient.mrn}</p>
-      {merged && <p className="alv-workspace__note">This record was merged into another and can no longer be changed. Open the record it was merged into to make changes.</p>}
-      {!canEdit && !merged && <p className="alv-workspace__note">You can view this patient but not change them.</p>}
-      {/* Saved confirmations are inline, announced politely, and use the same text-on-tint treatment as the status badges. */}
-      <p className={notice ? "alv-workspace__saved" : "alv-workspace__saved-slot"} role="status">{notice}</p>
       <form ref={formRef} className="alv-workspace__form" onSubmit={save} noValidate aria-label="Patient details">
         {conflict && <ConcurrencyConflictBanner problem={conflict} onReload={onChanged} />}
         {formError && (
@@ -143,32 +108,12 @@ export function PatientDetailsPanel({ patient, onChanged }: { patient: PatientDe
             <Button type="submit" variant="primary" disabled={!dirty || saving}>
               {saving ? "Saving…" : "Save changes"}
             </Button>
-            <Button type="button" onClick={() => { setValues(toValues(patient)); setErrors({}); setFormError(null); }} disabled={!dirty || saving}>
-              Discard changes
-            </Button>
+            <Button type="button" onClick={onCancel} disabled={saving}>Cancel</Button>
             {dirty && <span className="alv-workspace__dirty">Unsaved changes</span>}
           </div>
         )}
       </form>
 
-      {canEdit && (
-        <div className="alv-workspace__status">
-          <h3 className="alv-workspace__subtitle">Patient status</h3>
-          <p className="alv-workspace__note">
-            {patient.isActive
-              ? "This patient is active. Inactivating hides them from search by default; nothing is deleted."
-              : "This patient is inactive. Their record and history are kept; reactivate them to use them as a guarantor or household anchor."}
-          </p>
-          {/* the button stays mounted while the dialog is open, so focus returns to it, then labelled "Reactivate patient" */}
-          <Button type="button" variant={patient.isActive ? "danger" : "primary"} onClick={() => void toggleActive()} disabled={saving}>
-            {patient.isActive ? "Inactivate patient" : "Reactivate patient"}
-          </Button>
-          {confirmingInactivate && (
-            <PatientInactivateDialog patient={patient} onClose={() => setConfirmingInactivate(false)} onReloaded={onChanged}
-              onInactivated={() => { setConfirmingInactivate(false); setNotice("Patient inactivated."); onChanged(); }} />
-          )}
-        </div>
-      )}
     </section>
   );
 }

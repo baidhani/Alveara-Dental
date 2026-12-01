@@ -99,6 +99,23 @@ async function registerViaUi(p: { first: string; last: string; dob: string; phon
 
 const header = (page: Page) => page.getByRole("region", { name: "Patient context" });
 
+/**
+ * ALV-N027 F6 (test-mechanics fix, diagnosed from a trace 2026-12-01): a click that triggers the leave question cannot finish until the question is answered
+ * (Playwright waits for the navigation the guard is holding), so the question is answered INSIDE a handler that runs while the click is still pending.
+ */
+async function answerLeaveQuestion(page: Page, click: () => Promise<void>, answer: "accept" | "dismiss") {
+  await Promise.all([
+    (async () => {
+      const dialog = await page.waitForEvent("dialog");
+      expect(dialog.message()).toBe("You have unsaved changes. Discard them?");
+      await (answer === "accept" ? dialog.accept() : dialog.dismiss());
+    })(),
+    click(),
+  ]);
+}
+/** ALV-N027 F6 (row 12): a value on the read-only Details view, by its label. */
+const fact = (page: Page, label: string) => page.locator("dt", { hasText: new RegExp(`^${label}$`) }).locator("xpath=following-sibling::dd[1]");
+
 test.beforeAll(async ({ browser }: { browser: Browser }) => {
   const stamp = Date.now();
   deskUsername = `desk-${stamp}`;
@@ -194,14 +211,15 @@ test("WORKSPACE: the header shows the identity and every screen keeps it; edits 
   await expect(header(desk)).toContainText("Mia Lee");
   await expect(header(desk)).toContainText("DOB 1980-01-01");
   await expect(header(desk)).toContainText("555-010-0001");
-  await expect(desk.getByLabel("First name *")).toHaveValue("Mia");
+  await expect(fact(desk, "First name")).toHaveText("Mia");   // ALV-N027 F6 (row 12): Details is read-only
   await desk.getByRole("tab", { name: "Record history" }).click();
   await expect(header(desk)).toContainText("Mia Lee"); // the patient stays in context across tabs
   await desk.getByRole("tab", { name: "Details" }).click();
 
+  await desk.getByRole("button", { name: "Edit details" }).click();   // ALV-N027 F6 (row 12): editing is its own page
   await desk.getByLabel("City *").fill("Dallas");
   await desk.getByRole("button", { name: "Save changes" }).click();
-  await expect(desk.getByLabel("City *")).toHaveValue("Dallas");
+  await expect(fact(desk, "City")).toHaveText("Dallas");
   await expect(desk.getByText("Unsaved changes")).toHaveCount(0);
 
   await desk.getByRole("tab", { name: "Record history" }).click();
@@ -215,6 +233,7 @@ test("WORKSPACE: the header shows the identity and every screen keeps it; edits 
 
 test("CONCURRENCY: a stale edit cannot silently overwrite another user's change", async ({ browser }) => {
   await desk.goto(`/patients/${ids.cal}`);
+  await desk.getByRole("button", { name: "Edit details" }).click();   // ALV-N027 F6 (row 12): editing is its own page
   await expect(desk.getByLabel("City *")).toHaveValue("Austin");
 
   // a second front-desk user saves a change to the same patient first
@@ -222,6 +241,7 @@ test("CONCURRENCY: a stale edit cannot silently overwrite another user's change"
   const other = await ctx2.newPage();
   await signIn(other, `desk2-${evidence.stamp}`, "front-desk-pass-1!");
   await other.goto(`/patients/${ids.cal}`);
+  await other.getByRole("button", { name: "Edit details" }).click();   // ALV-N027 F6 (row 12): editing is its own page
   await other.getByLabel("City *").fill("Houston");
   await other.getByRole("button", { name: "Save changes" }).click();
   await expect(other.getByRole("status").filter({ hasText: "Patient details saved." })).toBeVisible(); // wait for the save to land before closing their session
@@ -318,9 +338,10 @@ test("ACTIVE/INACTIVE: an inactivated patient is kept, hidden from default searc
   await expect(header(desk)).toContainText("Inactive");
 
   // later edits do not reactivate them
+  await desk.getByRole("button", { name: "Edit details" }).click();   // ALV-N027 F6 (row 12): editing is its own page
   await desk.getByLabel("City *").fill("Plano");
   await desk.getByRole("button", { name: "Save changes" }).click();
-  await expect(desk.getByLabel("City *")).toHaveValue("Plano");
+  await expect(fact(desk, "City")).toHaveText("Plano");
   await expect(header(desk)).toContainText("Inactive");
 
   await desk.goto("/patients");
@@ -371,6 +392,7 @@ test("INACTIVATE DIALOG: a refusal stays inside and can be retried; a conflict o
   const other = await ctx2.newPage();
   await signIn(other, `desk2-${evidence.stamp}`, "front-desk-pass-1!");
   await other.goto(`/patients/${ids.mia}`);
+  await other.getByRole("button", { name: "Edit details" }).click();   // ALV-N027 F6 (row 12): editing is its own page
   await other.getByLabel("City *").fill("Irving");
   await other.getByRole("button", { name: "Save changes" }).click();
   await expect(other.getByRole("status").filter({ hasText: "Patient details saved." })).toBeVisible();
@@ -389,7 +411,7 @@ test("INACTIVATE DIALOG: a refusal stays inside and can be retried; a conflict o
     await desk.getByRole("button", { name: "Reload current version" }).click();
     await desk.getByRole("button", { name: "Inactivate patient" }).click();
   }
-  await expect(desk.getByLabel("City *")).toHaveValue("Irving");                                          // the refreshed version is on screen
+  await expect(fact(desk, "City")).toHaveText("Irving");                                                // the refreshed version is on screen (ALV-N027 F6 row 12: the read-only view)
   await ask.getByRole("button", { name: "Inactivate patient" }).click();
   await expect(ask).toHaveCount(0);
   await expect(header(desk)).toContainText("Inactive");                                                  // the UI shows the patient inactive
@@ -464,6 +486,7 @@ test("CONFIGURABLE REQUIREMENTS: a practice manager can require email; the form 
 
   // an existing patient without an email is asked for one the next time they are edited
   await desk.goto(`/patients/${ids.gus}`);
+  await desk.getByRole("button", { name: "Edit details" }).click();   // ALV-N027 F6 (row 12): editing is its own page
   await desk.getByLabel("City *").fill("Plano");
   await desk.getByRole("button", { name: "Save changes" }).click();
   await expect(desk.getByText("Email is required.")).toBeVisible();
@@ -532,7 +555,8 @@ test("PERMISSIONS: a dentist can find and read patients but has no register or e
   await expect(header(page)).toContainText("Cal Lee");
   await expect(page.getByText("You can view this patient but not change them.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(0);
-  await expect(page.getByLabel("First name *")).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Edit details" })).toHaveCount(0);   // ALV-N027 F6 (row 12): read-only view, no way into editing
+  await expect(page.getByLabel("First name *")).toHaveCount(0);
   await page.goto(`/patients/${ids.cal}/household`);
   await expect(page.getByText("You can view this patient's household and guarantor but not change them.")).toBeVisible();   // the tab is drawn
   await expect(page.getByRole("button", { name: "Set guarantor" })).toHaveCount(0);
@@ -558,10 +582,115 @@ test("ACCESSIBILITY: the registration form, details and not-found states have no
   await scanBothThemes(desk, "register-form");
 
   await desk.goto(`/patients/${ids.cal}`);
-  await expect(desk.getByLabel("First name *")).toHaveValue("Cal");
+  await expect(fact(desk, "First name")).toHaveText("Cal");   // ALV-N027 F6 (row 12): the read-only Details view
   await scanBothThemes(desk, "workspace-details");
 
   await desk.goto("/patients/00000000-0000-0000-0000-000000000000");
   await expect(desk.getByText("That patient was not found", { exact: false }).first()).toBeVisible();
   await scanBothThemes(desk, "workspace-not-found");
+});
+
+/**
+ * ALV-N027 S3-11 (A4 R03 F6, row 12; owner 2026-11-30): Details is a read-only view; "Edit details" opens /patients/{id}/details/edit. Hard checks are
+ * business facts (the save is stored once with the same fields, Cancel and a declined leave store nothing, a dentist's edit address sends nothing).
+ * Soft checks record the A4 differences (read-only view, own URL, focus targets, deep link and refresh, permission page, 375 px).
+ */
+test("DETAILS PAGE: Details is read-only; the edit page saves once, Cancel and a declined leave store nothing; a dentist cannot reach editing", async ({ browser }) => {
+  const outcome: Record<string, unknown> = {};
+  const id = ids.gus;
+  const stored = async () => (await (await desk.request.get(`/api/patients/${id}`)).json()) as { city: string; firstName: string; rowVersion: string };
+  const puts: string[] = [];
+  const onRequest = (r: import("@playwright/test").Request) => { if (r.method() === "PUT" && new URL(r.url()).pathname === `/api/patients/${id}`) puts.push(r.postData() ?? ""); };
+  desk.on("request", onRequest);
+  const editPath = `/patients/${id}/details/edit`;
+  const focusedText = () => desk.evaluate(() => (document.activeElement as HTMLElement | null)?.textContent?.trim() ?? "");
+  const openEditor = async () => {
+    const opener = desk.getByRole("button", { name: "Edit details" });
+    if ((await opener.count()) === 1) await opener.click();   // the converted product; the unchanged one edits in place
+  };
+
+  // 1. Details is read-only, with Edit details
+  await desk.goto(`/patients/${id}`);
+  await expect(header(desk)).toContainText("Gus Hale");
+  outcome.readOnly = (await desk.getByRole("textbox", { name: "First name *" }).count()) === 0 && (await desk.getByRole("button", { name: "Edit details" }).count()) === 1;
+  expect.soft(outcome.readOnly, "Details shows the fields read-only with an Edit details action").toBe(true);
+
+  // (an earlier test leaves Gus in Plano) 2. Edit, save: stored once with the change; back on Details, focus on its heading
+  await openEditor();
+  outcome.editUrl = new URL(desk.url()).pathname === editPath;
+  expect.soft(outcome.editUrl, "Edit details opens /patients/{id}/details/edit").toBe(true);
+  outcome.detailsTabCurrent = (await desk.getByRole("tab", { name: "Details" }).getAttribute("aria-selected")) === "true";
+  expect.soft(outcome.detailsTabCurrent, "the Details tab stays current on the edit page").toBe(true);
+  await desk.getByLabel("City *").fill("Garland");
+  await desk.getByRole("button", { name: "Save changes" }).click();
+  await expect(desk.getByRole("status").filter({ hasText: "Patient details saved." })).toBeVisible();
+  await expect.poll(async () => (await stored()).city).toBe("Garland");
+  expect(puts, "the save is sent once").toHaveLength(1);
+  expect(JSON.parse(puts[0])).toMatchObject({ city: "Garland", firstName: "Gus", lastName: "Hale" });
+  outcome.saveReturns = new URL(desk.url()).pathname === `/patients/${id}` && new URL(desk.url()).search === "";   // path and query (no "?index")
+  expect.soft(outcome.saveReturns, "Save returns to Details").toBe(true);
+  outcome.saveFocus = await expect(desk.getByRole("heading", { name: "Details", exact: true })).toBeFocused().then(() => true, () => false);
+  expect.soft(outcome.saveFocus, "after Save focus is on the Details heading").toBe(true);
+
+  // 3. Cancel with typing: the leave question; discarding stores nothing; focus on Edit details
+  await openEditor();
+  await desk.getByLabel("City *").fill("Irving");
+  const cancel = desk.getByRole("button", { name: "Cancel", exact: true });
+  outcome.cancelOffered = (await cancel.count()) === 1;
+  expect.soft(outcome.cancelOffered, "the edit page offers Cancel").toBe(true);
+  if (outcome.cancelOffered) {
+    await answerLeaveQuestion(desk, () => cancel.click(), "accept");
+    const opener = desk.getByRole("button", { name: "Edit details" });
+    await expect(opener).toBeVisible();
+    outcome.cancelFocus = await expect(opener).toBeFocused().then(() => true, () => false);
+    expect.soft(outcome.cancelFocus, "after Cancel focus is on Edit details").toBe(true);
+  } else {
+    await desk.getByRole("button", { name: "Discard changes" }).click();
+  }
+  expect((await stored()).city, "Cancel stored nothing").toBe("Garland");
+
+  // 4. Deep link and refresh load the edit page; a declined leave keeps the typing and stores nothing
+  await desk.goto(editPath);
+  outcome.deepLink = await desk.getByRole("textbox", { name: "City *" }).waitFor({ timeout: 5000 }).then(async () => (await desk.getByLabel("City *").inputValue()) === "Garland", () => false);
+  expect.soft(outcome.deepLink, "a deep link to the edit page loads the form").toBe(true);
+  if (outcome.deepLink) {
+    await desk.reload();
+    outcome.refresh = (await desk.getByLabel("City *").inputValue()) === "Garland";
+    expect.soft(outcome.refresh, "a refresh of the edit page reloads the form").toBe(true);
+    await desk.getByLabel("City *").fill("Frisco");
+    await answerLeaveQuestion(desk, () => desk.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Dashboard" }).click(), "dismiss");
+    outcome.leaveKept = new URL(desk.url()).pathname === editPath && (await desk.getByLabel("City *").inputValue()) === "Frisco";
+    expect.soft(outcome.leaveKept, "declining the leave question keeps the page and the typing").toBe(true);
+    await answerLeaveQuestion(desk, () => desk.getByRole("button", { name: "Cancel", exact: true }).click(), "accept");
+  }
+  expect((await stored()).city, "nothing else was stored").toBe("Garland");
+  expect(puts, "still exactly one save").toHaveLength(1);
+  desk.off("request", onRequest);
+
+  // 5. A dentist (no EditPatients) reads Details with no Edit details, and the edit address shows the permission page and sends nothing
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  await signIn(page, String((evidence.users as Record<string, string>).dentist), "front-desk-pass-1!");
+  const dentistPuts: string[] = [];
+  page.on("request", (r) => { if (r.method() === "PUT" && new URL(r.url()).pathname.startsWith("/api/patients/")) dentistPuts.push(r.url()); });
+  await page.goto(`/patients/${id}`);
+  await expect(header(page)).toContainText("Gus Hale");
+  expect(await page.getByRole("button", { name: "Edit details" }).count(), "no Edit details for a dentist").toBe(0);
+  await page.goto(editPath);
+  outcome.dentistDenied = await page.getByText(/don't have permission/i).first().waitFor({ timeout: 5000 }).then(() => true, () => false)
+    && (await page.getByRole("textbox", { name: "City *" }).count()) === 0;
+  expect.soft(outcome.dentistDenied, "the edit address shows the permission page and no form to a dentist").toBe(true);
+  expect(dentistPuts, "a dentist's visit sends no update").toHaveLength(0);
+  await ctx.close();
+
+  // 6. 375 px: no horizontal scroll on the edit page
+  await desk.setViewportSize({ width: 375, height: 800 });
+  await desk.goto(editPath);
+  await expect(desk.getByRole("heading", { level: 1 }).first()).toBeVisible();
+  outcome.narrow = await desk.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  expect.soft(outcome.narrow, "no horizontal scroll at 375 px").toBe(true);
+  await desk.setViewportSize({ width: 1280, height: 720 });
+  void focusedText;
+  console.log(`DETAILS PAGE outcome ${JSON.stringify(outcome)}`);
+  evidence.detailsPage = outcome;
 });

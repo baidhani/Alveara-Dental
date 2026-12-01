@@ -11,7 +11,8 @@ import { useAuth } from "../contexts/AuthContext";
 import { usePatientContext } from "../contexts/patientContextStore";
 import type { PatientDetail } from "../services/patientsApi";
 import { HouseholdGuarantorPanel } from "./HouseholdGuarantorPanel";
-import { PatientDetailsPanel } from "./PatientDetailsPanel";
+import { PatientDetailsView } from "./PatientDetailsView";
+export { PatientDetailsEditPage as PatientDetailsEditTab } from "./PatientDetailsEditPage";
 import { EncounterView } from "./clinical/EncounterView";
 import { SafetyPanel } from "./safety/SafetyPanel";
 import { OdontogramPanel } from "./odontogram/OdontogramPanel";
@@ -79,7 +80,8 @@ export function PatientWorkspacePage() {
   }
   const groups = arrangeWorkspace(layout, visibleWorkspaceTabs(hasPermission));
   const { pathname } = useLocation();
-  const subPath = pathname.replace(new RegExp(`^/patients/${patientId}/?`), "").split("/")[0] ?? "";
+  const firstSegment = pathname.replace(new RegExp(`^/patients/${patientId}/?`), "").split("/")[0] ?? "";
+  const subPath = firstSegment === "details" ? "" : firstSegment;   // ALV-N027 F6 (row 12): the edit page belongs to the Details tab
   useEffect(() => {
     const g = groupOfPath(groups, subPath);
     if (g) rememberSubTab(patientId, g.id, subPath);                                                  // 5.3: the last sub-tab used in each group, per patient
@@ -169,7 +171,8 @@ export function PatientDetailsTab() {
   const canExport = !patient.mergedAtUtc && (hasPermission("ExportPatientData") || hasPermission("ExportPatientReadableRecord"));
   return (
     <>
-      <PatientDetailsPanel patient={patient} onChanged={reload} />
+      {/* ALV-N027 F6 (row 12): Details is read-only; editing is its own page (details/edit) */}
+      <PatientDetailsView patient={patient} onChanged={reload} />
       {/* ALV-N027 (U-034): the patient's file and exports sit with the patient's details, not above every tab; permissions unchanged */}
       {canExport && (
         <section className="alv-workspace__exports" aria-labelledby="alv-exports-title">

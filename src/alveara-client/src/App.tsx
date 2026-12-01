@@ -29,7 +29,7 @@ import { PatientRegistrationPage } from "./pages/PatientRegistrationPage";
 import { PatientRegistrationSettingsPage } from "./pages/PatientRegistrationSettingsPage";
 import { PatientSearchPage } from "./pages/PatientSearchPage";
 import { DemographicReviewPage } from "./pages/DemographicReviewPage";
-import { PatientClinicalTab, PatientDetailsTab, PatientSafetyTab, PatientOdontogramTab, PatientPerioTab, PatientDiagnosesTab, PatientPrescriptionsTab, PatientPrescriptionComposerTab, PatientFollowUpsTab, PatientExternalCasesTab, PatientTreatmentPlanTab, PatientBillingTab, PatientEncounterTab, PatientDocumentsTab, PatientFormTab, PatientFormsTab, PatientHistoryTab, PatientHouseholdTab, PatientWorkspacePage } from "./pages/PatientWorkspacePage";
+import { PatientClinicalTab, PatientDetailsTab, PatientDetailsEditTab, PatientSafetyTab, PatientOdontogramTab, PatientPerioTab, PatientDiagnosesTab, PatientPrescriptionsTab, PatientPrescriptionComposerTab, PatientFollowUpsTab, PatientExternalCasesTab, PatientTreatmentPlanTab, PatientBillingTab, PatientEncounterTab, PatientDocumentsTab, PatientFormTab, PatientFormsTab, PatientHistoryTab, PatientHouseholdTab, PatientWorkspacePage } from "./pages/PatientWorkspacePage";
 import { PatientAppointmentsTab } from "./pages/appointments/PatientAppointmentsTab";
 import { FormTemplatesPage } from "./pages/forms/FormTemplatesPage";
 import { TemplateEditorPage } from "./pages/forms/TemplateEditorPage";
@@ -297,6 +297,8 @@ function createAppRouter() {
             }
           >
             <Route index element={<PatientDetailsTab />} />
+            {/* ALV-N027 S3-11 (A4 R03 F6, row 12): editing the details is its own page; EditPatients inside the workspace's ViewPatientRecords guard */}
+            <Route path="details/edit" element={<RequirePermission permission="EditPatients"><PatientDetailsEditTab /></RequirePermission>} />
             <Route path="household" element={<PatientHouseholdTab />} />
             <Route path="history" element={<PatientHistoryTab />} />
             <Route path="forms" element={<RequirePermission permission="ViewSignedForms"><PatientFormsTab /></RequirePermission>} />

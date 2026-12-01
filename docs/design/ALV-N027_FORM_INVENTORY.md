@@ -64,10 +64,10 @@
 |---|---|---|---|---|---|---|---|
 | 10 | Search patients | Patients | `PatientSearchPage.tsx` | 1 | ALWAYS | **INLINE (keep)** | search |
 | 11 | Register patient | `/patients/register` | `PatientRegistrationPage.tsx` + `PatientFieldsForm` | ~14 | PAGE | **OWN PAGE (keep)** | long form |
-| 12 | Patient details (edit demographics and contact) | Patient → Details | `PatientDetailsPanel.tsx` + `PatientFieldsForm` | ~14 | ALWAYS (an edit form is the tab) | **Read-only view + "Edit details" → OWN PAGE** (`/patients/:id/details/edit`, Back and Save) | long form; today the tab is a live edit form |
+| 12 | Patient details (edit demographics and contact) | Patient → Details | `PatientDetailsPanel.tsx` + `PatientFieldsForm` | ~14 | ALWAYS (an edit form is the tab) | **Read-only view + "Edit details" → OWN PAGE** (`/patients/:id/details/edit`, Back and Save) | long form; today the tab is a live edit form Done in F6 (2026-11-30); Patient status stays on the read-only view (owner Q1 (a)); Household & guarantor stay in their own tab, not on Details (owner-approved correction of A4 R03 §1.4, Q2 (a)) |
 | 13 | Inactivate or reactivate patient | Patient → Details | `PatientDetailsPanel.tsx` | 0-1 | inline confirm at the end of the form | **DIALOG** | |
-| 14 | Set guarantor (responsible party) | Patient → Details | `HouseholdGuarantorPanel.tsx` | 2 | ALWAYS (picker shown) | **SIDE PANEL** "Set guarantor" | |
-| 15 | Add household member, set relationship | Patient → Details | `HouseholdGuarantorPanel.tsx` | 2-3 | ALWAYS | **SIDE PANEL** "Add household member" | |
+| 14 | Set guarantor (responsible party) | Patient → Details | `HouseholdGuarantorPanel.tsx` | 2 | ALWAYS (picker shown) | **SIDE PANEL** "Set guarantor" | Shown in the dedicated "Household & guarantor" tab, the authoritative presentation (owner-approved correction of A4 R03 §1.4, 2026-11-30) |
+| 15 | Add household member, set relationship | Patient → Details | `HouseholdGuarantorPanel.tsx` | 2-3 | ALWAYS | **SIDE PANEL** "Add household member" | Shown in the dedicated "Household & guarantor" tab, the authoritative presentation (owner-approved correction of A4 R03 §1.4, 2026-11-30) |
 | 16 | Duplicate patients: dismiss pair (reason) | Duplicate patients | `PatientMergePage.tsx` | 1 | ROW-INLINE (reason box in each pair) | **DIALOG** | |
 | 17 | Merge review | Duplicate patients | `MergeReview.tsx` | 5 | replaces the list when a pair is chosen | **OWN PAGE (keep)** | review of two records |
 | 18 | Undo a merge | Duplicate patients | `UnmergeReview.tsx` | 2 | replaces the list | **OWN PAGE (keep)** | |

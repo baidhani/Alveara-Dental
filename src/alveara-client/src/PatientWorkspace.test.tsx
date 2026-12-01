@@ -37,6 +37,8 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 const header = () => screen.getByRole("region", { name: "Patient context" });
+/** ALV-N027 F6 (row 12): a value on the read-only Details view, found by its label. */
+const findFact = async (label: string) => (await screen.findByText(label, { selector: "dt" })).nextElementSibling as HTMLElement;
 
 describe("patient header and workspace", () => {
   it("shows the patient in context in the shared header and the details in the workspace, with only the tabs that exist", async () => {
@@ -46,7 +48,7 @@ describe("patient header and workspace", () => {
     expect(within(header()).getByText(/DOB 1985-03-09 \(40 y\)/)).toBeInTheDocument();
     expect(within(header()).getByText("Female")).toBeInTheDocument();
     expect(within(header()).getByText("555-010-0100")).toBeInTheDocument();
-    expect(await screen.findByLabelText("First name *")).toHaveValue("Ann");
+    expect(await findFact("First name")).toHaveTextContent("Ann");   // ALV-N027 F6 (row 12): Details is read-only
 
     const tabs = within(screen.getByRole("navigation", { name: "Patient workspace sections" })).getAllByRole("tab").map((l) => l.textContent);   // ALV-N027: tablist semantics
     expect(tabs).toEqual(["Patient", "Details", "Household & guarantor", "Record history"]); // ALV-N027 (D-07): the Patient group and its sub-tabs; no placeholder tabs
@@ -59,7 +61,9 @@ describe("patient header and workspace", () => {
     server.add(makePatient({ id: M, firstName: "Anne", lastName: "Lee", isActive: false, mergedAtUtc: "2026-10-25T10:00:00Z" } as never));
     open(`/patients/${M}`);
     expect(await screen.findByText(/This record was merged into another and can no longer be changed/)).toBeInTheDocument();
-    expect(await screen.findByLabelText("First name *")).toBeDisabled();
+    expect(await findFact("First name")).toHaveTextContent("Anne");                                          // ALV-N027 F6 (row 12): read-only, never a form
+    expect(screen.queryByLabelText("First name *")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Edit details" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Reactivate patient" })).not.toBeInTheDocument();
     expect(screen.queryByText("You can view this patient but not change them.")).not.toBeInTheDocument();     // the right reason is given
@@ -112,7 +116,7 @@ describe("patient header and workspace", () => {
     await act(async () => { await Promise.resolve(); });
     expect(within(header()).getByText("Ben Moss")).toBeInTheDocument();
     expect(within(header()).queryByText("Ann Lee")).not.toBeInTheDocument();
-    expect(await screen.findByLabelText("First name *")).toHaveValue("Ben");
+    expect(await findFact("First name")).toHaveTextContent("Ben");   // ALV-N027 F6 (row 12): Details is read-only
   });
 
   it("an unknown patient shows a clear not-found message instead of an empty or stale page", async () => {
@@ -133,6 +137,7 @@ describe("patient header and workspace", () => {
 describe("editing a patient", () => {
   it("saves only on request, sends the version it read, and shows the saved values", async () => {
     open(`/patients/${A}`);
+    await userEvent.click(await screen.findByRole("button", { name: "Edit details" }));   // ALV-N027 F6 (row 12): editing is its own page
     const city = await screen.findByLabelText("City *");
     // The panel re-seeds its form from the loaded patient in an effect that runs after the field first appears; an edit made before that effect has run
     // is overwritten by it (the former intermittent "AustinDallas"). Let the pending effects run first, then watch each step land before the next.
@@ -150,12 +155,15 @@ describe("editing a patient", () => {
     const put = server.callsTo("PUT", `/api/patients/${A}`)[0];
     expect(put.body).toMatchObject({ city: "Dallas", firstName: "Ann", rowVersion: "v1" });
     expect(put.headers["X-CSRF-Token"]).toBe("csrf-1");
-    await waitFor(() => expect(screen.getByLabelText("City *")).toHaveValue("Dallas"));
+    // back on the read-only Details: the saved value, the saved status, nothing unsaved
+    await waitFor(() => expect(screen.getByText("Dallas", { selector: "dd" })).toBeInTheDocument());
+    expect(await screen.findByText("Patient details saved.")).toHaveAttribute("role", "status");
     expect(screen.queryByText("Unsaved changes")).not.toBeInTheDocument();
   });
 
   it("prompts for a required field that was cleared and sends nothing", async () => {
     open(`/patients/${A}`);
+    await userEvent.click(await screen.findByRole("button", { name: "Edit details" }));   // ALV-N027 F6 (row 12): editing is its own page
     await userEvent.clear(await screen.findByLabelText("Phone *"));
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
 
@@ -167,6 +175,7 @@ describe("editing a patient", () => {
   it("shows the server's field messages for values it rejects", async () => {
     server.fail(`PUT /api/patients/${A}`, json(400, { error: "validation_failed", message: "x", fieldErrors: { email: "Email must look like name@example.com." } }));
     open(`/patients/${A}`);
+    await userEvent.click(await screen.findByRole("button", { name: "Edit details" }));   // ALV-N027 F6 (row 12): editing is its own page
     await userEvent.type(await screen.findByLabelText("Email"), "nope");
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
     expect(await screen.findByText("Email must look like name@example.com.")).toBeInTheDocument();
@@ -174,6 +183,7 @@ describe("editing a patient", () => {
 
   it("a conflicting edit by someone else is never overwritten: the user is told, and Reload brings in the current version", async () => {
     open(`/patients/${A}`);
+    await userEvent.click(await screen.findByRole("button", { name: "Edit details" }));   // ALV-N027 F6 (row 12): editing is its own page
     const city = await screen.findByLabelText("City *");
     server.patients.get(A)!.city = "Houston"; // someone else saves first...
     server.patients.get(A)!.version = 2;      // ...which moves the version on
@@ -196,9 +206,18 @@ describe("editing a patient", () => {
     open(`/patients/${A}`);
 
     expect(await screen.findByText("You can view this patient but not change them.")).toBeInTheDocument();
-    expect(screen.getByLabelText("First name *")).toBeDisabled();
+    expect(screen.queryByLabelText("First name *")).not.toBeInTheDocument();                                   // ALV-N027 F6 (row 12): read-only view
+    expect(screen.queryByRole("button", { name: "Edit details" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Inactivate patient" })).not.toBeInTheDocument();
+  });
+
+  it("without EditPatients a direct visit to the edit address shows the permission page, no form, and sends no update (ALV-N027 F6, row 12)", async () => {
+    server.permissions = ["ViewPatientRecords"];
+    open(`/patients/${A}/details/edit`);
+    await waitFor(() => expect(screen.getByText(/don't have permission/i)).toBeInTheDocument());
+    expect(screen.queryByLabelText("First name *")).not.toBeInTheDocument();
+    expect(server.callsTo("PUT", "/api/patients")).toHaveLength(0);
   });
 
   it("inactivating asks first, keeps the record, and the header then shows Inactive; reactivating restores it", async () => {
