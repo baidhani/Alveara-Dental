@@ -14,6 +14,7 @@ import { assignVisit, getAppointmentActions, getVisitBoard, keepDespiteBlock, mo
 import type { VisitBoard, VisitCard } from "../../services/visitsApi";
 import { addDays, dayLabel } from "../calendar/calendarLayout";
 import { VisitCardView } from "./VisitCardView";
+import { VisitCompleteDialog } from "./VisitCompleteDialog";
 import { VisitReasonDialog } from "./VisitReasonDialog";
 import type { ReasonOutcome } from "./VisitReasonDialog";
 import { DONE_LABELS, STATE_LABELS, explainVisitRefusal } from "./visitLabels";
@@ -57,6 +58,9 @@ export function FlowBoardPage({ pollMs = POLL_MS }: { pollMs?: number }) {
   const [announcement, setAnnouncement] = useState("");
   const busy = useRef(false);
   const focusAfter = useRef<string | null>(null);
+  /** ALV-N027 F5 part 16 (row 28b): where focus goes when the moved card is no longer on the board (its destination column heading, else the page heading). */
+  const focusFallback = useRef<string | null>(null);
+  const [completeFor, setCompleteFor] = useState<{ card: VisitCard; target: PatientFlowState } | null>(null);
   /** ALV-N027 F5 part 13 (row 28): the visit whose reason dialog is open (the card as it was when opened, used only if it has left the board). */
   const [reasonFor, setReasonFor] = useState<{ card: VisitCard; kind: "undo" | "keep" } | null>(null);
   const dateId = useId();
@@ -119,8 +123,13 @@ export function FlowBoardPage({ pollMs = POLL_MS }: { pollMs?: number }) {
 
   useEffect(() => {
     if (focusAfter.current) {
-      document.getElementById(`visit-title-${focusAfter.current}`)?.focus(); // the pressed button is gone or changed: keep keyboard focus on the visit
+      // the pressed button is gone or changed: keep keyboard focus on the visit, or (F5 part 16) on where it went, or on the page heading
+      const target = document.getElementById(`visit-title-${focusAfter.current}`)
+        ?? (focusFallback.current ? document.getElementById(focusFallback.current) : null) ?? document.querySelector<HTMLElement>(".alv-page-header__title");
+      if (target && target.tabIndex < 0 && !target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+      target?.focus();
       focusAfter.current = null;
+      focusFallback.current = null;
     }
   });
 
@@ -206,6 +215,10 @@ export function FlowBoardPage({ pollMs = POLL_MS }: { pollMs?: number }) {
     const id = card.appointment.id;
     void getAppointmentActions(id).then((actions) => setBoard((b) => (b ? { ...b, visits: b.visits.map((v) => (v.appointment.id === id ? { ...v, actions } : v)) } : b))).catch(() => refresh());
   };
+  const onComplete = (card: VisitCard, target: PatientFlowState) => {
+    focusFallback.current = `flow-col-${target}`;
+    return actForReason(card, () => moveVisit(card.appointment.id, target, card.appointment.rowVersion ?? ""), `is now ${DONE_LABELS[target] ?? target}`);
+  };
   const onKeep = (card: VisitCard, reason: string) =>
     actForReason(card, () => keepDespiteBlock(card.appointment.id, reason, card.appointment.rowVersion ?? ""), "keeps the appointment despite the blocked time");
 
@@ -215,12 +228,14 @@ export function FlowBoardPage({ pollMs = POLL_MS }: { pollMs?: number }) {
   const cardFor = (v: VisitCard) => (
     <li key={v.appointment.id}>
       <VisitCardView card={v} nowMs={nowMs} snapshot={snapshot} busy={busyId !== null} error={errors[v.appointment.id] || null}
-        onMove={onMove} onAssign={onAssign} onAskReason={(card, kind) => setReasonFor({ card, kind })} onCheckoutRecorded={onCheckoutRecorded} />
+        onMove={onMove} onAssign={onAssign} onAskReason={(card, kind) => setReasonFor({ card, kind })}
+        onAskComplete={(card, target) => setCompleteFor({ card, target })} onCheckoutRecorded={onCheckoutRecorded} />
     </li>
   );
 
   // the dialog works on the visit as the board shows it now (a Reload or a re-read may have changed it)
   const reasonCard = reasonFor ? (shown?.visits.find((v) => v.appointment.id === reasonFor.card.appointment.id) ?? reasonFor.card) : null;
+  const completeCard = completeFor ? (shown?.visits.find((v) => v.appointment.id === completeFor.card.appointment.id) ?? completeFor.card) : null;
 
   return (
     <div className="flow-board">
@@ -229,6 +244,10 @@ export function FlowBoardPage({ pollMs = POLL_MS }: { pollMs?: number }) {
           onClose={() => setReasonFor(null)}
           onSubmit={(r) => (reasonFor.kind === "undo" ? onUndoCheckIn(reasonCard, r) : onKeep(reasonCard, r))}
           onReload={() => onReloadCard(reasonCard, reasonFor.kind === "undo" ? "undo_check_in" : "keep_despite_block")} />
+      )}
+      {completeFor && completeCard && (
+        <VisitCompleteDialog key={completeCard.appointment.id} card={completeCard} returnFocusTo={`visit-title-${completeCard.appointment.id}`}
+          onClose={() => setCompleteFor(null)} onConfirm={() => onComplete(completeCard, completeFor.target)} onReload={() => onReloadCard(completeCard, "complete")} />
       )}
       <PageHeader title="Visit board" description="Where every patient is today and what happens next. It refreshes on its own, so what one person does shows for everyone." />
       <div className="flow-toolbar" role="toolbar" aria-label="Board controls">
@@ -262,7 +281,7 @@ export function FlowBoardPage({ pollMs = POLL_MS }: { pollMs?: number }) {
               const here = shown.visits.filter((v) => inChain(v, s));
               return (
                 <section key={s} className={`flow-column${here.length === 0 ? " flow-column--empty" : ""}`} aria-labelledby={`flow-col-${s}`}>
-                  <h3 id={`flow-col-${s}`} className="flow-column__title">{STATE_LABELS[s]} <span className="flow-column__count">({here.length})</span></h3>
+                  <h3 id={`flow-col-${s}`} className="flow-column__title" tabIndex={-1}>{STATE_LABELS[s]} <span className="flow-column__count">({here.length})</span></h3>
                   {here.length === 0 ? <p className="flow-column__empty">No patients</p> : <ul className="flow-list">{here.map(cardFor)}</ul>}
                 </section>
               );

@@ -23,11 +23,13 @@ interface Props {
   /** ALV-N027 F5 part 13 (row 28): undo check-in and keep despite blocked time ask for a reason in a dialog the board owns (so a card moving to another
    *  column while it is open does not close it or lose the reason). */
   onAskReason: (card: VisitCard, kind: "undo" | "keep") => void;
+  /** ALV-N027 F5 part 16 (row 28b): Complete visit asks in a confirmation the board owns (the card may move while it is open). */
+  onAskComplete: (card: VisitCard, target: PatientFlowState) => void;
   /** A checkout outcome was recorded: re-read this card's actions (Complete may now be enabled). */
   onCheckoutRecorded: (card: VisitCard) => void;
 }
 
-type Open = { kind: "none" } | { kind: "complete"; target: PatientFlowState } | { kind: "assign" };
+type Open = { kind: "none" } | { kind: "assign" };
 
 /** The visit-flow actions the board offers; reschedule, cancel and no-show are done in the calendar. */
 const BOARD_CODES = new Set(["confirm", "check_in", "mark_ready", "seat", "start_treatment", "end_treatment", "complete", "undo_check_in", "keep_despite_block"]);
@@ -38,7 +40,7 @@ const BOARD_CODES = new Set(["confirm", "check_in", "mark_ready", "seat", "start
  * blocked time, completion with open checkout items) stays visible but disabled, with the server's reason beside it. The card also says who the visit waits for.
  * Completing is final, so it asks first; undo check-in, keep and a provider change ask for a reason.
  */
-export function VisitCardView({ card, nowMs, snapshot, busy, error, onMove, onAssign, onAskReason, onCheckoutRecorded }: Props) {
+export function VisitCardView({ card, nowMs, snapshot, busy, error, onMove, onAssign, onAskReason, onAskComplete, onCheckoutRecorded }: Props) {
   const a = card.appointment;
   const [open, setOpen] = useState<Open>({ kind: "none" });
   const [checkoutShown, setCheckoutShown] = useState(false);
@@ -56,7 +58,7 @@ export function VisitCardView({ card, nowMs, snapshot, busy, error, onMove, onAs
   const flagged = card.actions?.blockFlagged ?? a.blockFlagged ?? false;
 
   const press = (x: VisitAction) => {
-    if (x.code === "complete" && x.targetState) setOpen({ kind: "complete", target: x.targetState });
+    if (x.code === "complete" && x.targetState) onAskComplete(card, x.targetState);
     else if (x.code === "undo_check_in") onAskReason(card, "undo");
     else if (x.code === "keep_despite_block") onAskReason(card, "keep");
     else if (x.targetState) onMove(card, x.targetState);
@@ -95,16 +97,7 @@ export function VisitCardView({ card, nowMs, snapshot, busy, error, onMove, onAs
         </>
       )}
 
-      {open.kind === "complete" ? (
-        <div className="flow-confirm" role="group" aria-label={`Confirm: Complete visit for ${a.patientName}`}>
-          <p>Complete the visit for {a.patientName}? This cannot be undone.</p>
-          <div className="flow-actions">
-            <Button variant="primary" disabled={busy} onClick={() => { const t = open.target; close(); onMove(card, t); }}>Yes, complete the visit</Button>
-            <Button disabled={busy} onClick={close}>Keep it open</Button>
-          </div>
-        </div>
-      ) : (
-        (shown.length > 0 || allowProvider || allowRoom) && (
+      {(shown.length > 0 || allowProvider || allowRoom) && (
           <div className="flow-actions">
             {shown.map((x, i) => {
               const hintId = `visit-${a.id}-${x.code}-blocked`;
@@ -124,7 +117,6 @@ export function VisitCardView({ card, nowMs, snapshot, busy, error, onMove, onAs
               </Button>
             )}
           </div>
-        )
       )}
       {/* ALV-N027 S3-11 (A4 F3b, row 29): assigning a provider or a room is an ordinary form in a (modal) side panel */}
       <SidePanel open={open.kind === "assign"} title={`${allowProvider ? "Change provider or room" : "Change room"} for ${a.patientName}`} busy={busy} onClose={close} returnFocusTo={titleId}>

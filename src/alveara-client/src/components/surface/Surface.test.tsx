@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -356,3 +356,103 @@ describe("ALV-N027 S3-11 Surface: the first edit in a panel that tracks input it
     expect(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" })).toBeInTheDocument();
   });
 });
+
+// ALV-N027 F5 part 16 (owner 2026-11-30): after Discard changes the caller's action owns where focus goes; the surface never puts it back into the discarded
+// form, and uses its title only when nothing connected received focus. Keep editing still restores the exact field.
+describe("ALV-N027 F5 part 16 focus after the discard question", () => {
+  /** A panel with a Note (always there) and a step with its own field; the step's Back asks first when the step has typing. */
+  function Stepped({ focusOpener = true }: { focusOpener?: boolean }) {
+    const [step, setStep] = useState(false);
+    const [typed, setTyped] = useState("");
+    const [other, setOther] = useState("");
+    const [pending, setPending] = useState(false);
+    useEffectOnce(pending, () => { if (focusOpener) document.getElementById("opener-step")?.focus(); setPending(false); });
+    const back = () => requestReplace(() => { setStep(false); setTyped(""); setPending(true); });
+    return (
+      <SidePanel open modal={false} title="Appointment" dirty={typed !== ""} onClose={() => {}}>
+        <label>Note <textarea value={other} onChange={(e) => setOther(e.target.value)} /></label>
+        {step ? (<div><label>Step field <input value={typed} onChange={(e) => setTyped(e.target.value)} /></label>
+          <label>Second <input /></label><button onClick={back}>Back</button></div>)
+          : <button id="opener-step" onClick={() => setStep(true)}>Open step</button>}
+      </SidePanel>
+    );
+  }
+
+  it("Keep editing restores the exact field that had focus, with its value", async () => {
+    const user = userEvent.setup();
+    render(<Stepped />);
+    await user.click(screen.getByRole("button", { name: "Open step" }));
+    await user.type(screen.getByLabelText("Step field"), "11:15");
+    await user.click(screen.getByLabelText("Second"));
+    act(() => { requestCloseActive(() => {}); });
+    await user.click(within(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" })).getByRole("button", { name: "Keep editing" }));
+    expect(screen.getByLabelText("Second")).toHaveFocus();
+    expect(screen.getByLabelText("Step field")).toHaveValue("11:15");
+  });
+
+  it("discarding a step lets the caller focus the action that opened it (not the Note, not the title)", async () => {
+    const user = userEvent.setup();
+    render(<Stepped />);
+    await user.click(screen.getByRole("button", { name: "Open step" }));
+    await user.type(screen.getByLabelText("Step field"), "x");
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    await user.click(within(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" })).getByRole("button", { name: "Discard changes" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Open step" })).toHaveFocus());
+    expect(screen.getByLabelText("Note")).not.toHaveFocus();
+  });
+
+  it("when the caller's destination is genuinely unavailable, the removed field never sends focus to an unrelated first field: the title is the fallback", async () => {
+    const user = userEvent.setup();
+    render(<Stepped focusOpener={false} />);
+    await user.click(screen.getByRole("button", { name: "Open step" }));
+    await user.type(screen.getByLabelText("Step field"), "x");
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    await user.click(within(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" })).getByRole("button", { name: "Discard changes" }));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Appointment" })).toHaveFocus());
+    expect(screen.getByLabelText("Note")).not.toHaveFocus();
+  });
+
+  it("discarding while closing a modal gives focus back to its opener", async () => {
+    const user = userEvent.setup();
+    function Modal() {
+      const [open, setOpen] = useState(false);
+      const [v, setV] = useState("");
+      return (<div><button onClick={() => setOpen(true)}>Open modal</button>
+        <ModalDialog open={open} title="Edit" dirty={v !== ""} onClose={() => { setOpen(false); setV(""); }}>
+          <label>Value <input value={v} onChange={(e) => setV(e.target.value)} /></label></ModalDialog></div>);
+    }
+    render(<Modal />);
+    await user.click(screen.getByRole("button", { name: "Open modal" }));
+    await user.type(screen.getByLabelText("Value"), "x");
+    await user.keyboard("{Escape}");
+    await user.click(within(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" })).getByRole("button", { name: "Discard changes" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Open modal" })).toHaveFocus());
+  });
+
+  it("discarding during a context replacement lets the new context take focus", async () => {
+    const user = userEvent.setup();
+    function Grid() {
+      const [item, setItem] = useState("A");
+      const [note, setNote] = useState("");
+      const [pending, setPending] = useState(false);
+      useEffectOnce(pending, () => { document.getElementById("ctx-heading")?.focus(); setPending(false); });
+      const pick = (next: string) => requestReplace(() => { setItem(next); setNote(""); setPending(true); });
+      return (<div><button onClick={() => pick("B")}>Item B</button>
+        <SidePanel open modal={false} title="Item" dirty={note !== ""} onClose={() => {}}>
+          <label>Note <input value={note} onChange={(e) => setNote(e.target.value)} /></label>
+          <h3 id="ctx-heading" tabIndex={-1}>{`Details of ${item}`}</h3>
+        </SidePanel></div>);
+    }
+    render(<Grid />);
+    await user.type(screen.getByLabelText("Note"), "x");
+    await user.click(screen.getByRole("button", { name: "Item B" }));
+    await user.click(within(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" })).getByRole("button", { name: "Discard changes" }));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Details of B" })).toHaveFocus());
+    expect(screen.getByLabelText("Note")).not.toHaveFocus();
+  });
+});
+
+/** Runs `fn` after render whenever `when` is true (the post-render focus pattern the callers use). */
+function useEffectOnce(when: boolean, fn: () => void) {
+  useEffect(() => { if (when) fn(); }, [when]); // eslint-disable-line react-hooks/exhaustive-deps
+}

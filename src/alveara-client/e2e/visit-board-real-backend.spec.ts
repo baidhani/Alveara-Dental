@@ -363,11 +363,14 @@ test("WHOLE PATH: the booked dentist treats, the checkout is resolved, the manag
   await gotoBoard(manager);
   await expect(complete).toBeEnabled();
   await complete.click();
-  await expect(cardOf(manager, ids.a1)).toContainText("Complete the visit for Ann Arrival? This cannot be undone.");
-  await cardOf(manager, ids.a1).getByRole("button", { name: "Keep it open" }).click();
+  // F5 part 16 (row 28b): the question is the board's dialog
+  let completeDialog = manager.getByRole("alertdialog", { name: /^Complete the visit for Ann Arrival, / });
+  await expect(completeDialog).toContainText("This cannot be undone.");
+  await completeDialog.getByRole("button", { name: "Keep it open" }).click();
   expect((await load(manager, ids.a1)).flowState).toBe("CheckedOut"); // declining changed nothing
   await complete.click();
-  await cardOf(manager, ids.a1).getByRole("button", { name: "Yes, complete the visit" }).click();
+  completeDialog = manager.getByRole("alertdialog", { name: /^Complete the visit for Ann Arrival, / });
+  await completeDialog.getByRole("button", { name: "Yes, complete the visit" }).click();
   await expect(inColumn(manager, "Completed", NAMES.ann)).toBeVisible();
   await shot(manager, "06-completed.png");
 
@@ -709,4 +712,62 @@ test("REASON DIALOG: undo check-in on a card asks in a modal dialog named with t
   outcome.focusOnCard = await expect(cardOf(desk, a.id).getByRole("heading", { name: NAMES.cy })).toBeFocused({ timeout: 3000 }).then(() => true, () => false);
   expect.soft(outcome.focusOnCard, "after the undo focus is on the moved card's heading").toBe(true);
   evidence.reasonDialog = outcome;
+});
+
+// ALV-N027 S3-11 (A4 F5 part 16, U-071 d, new row 28b; owner 2026-11-30): a card's Complete visit asks in a modal confirmation the board owns. Hard (business):
+// Complete stays unavailable and the server refuses it while checkout work is pending; "Keep it open" changes nothing; the completion is stored once. Soft (A4
+// presentation, recorded on the unchanged product): a modal dialog named with the patient and the time, not drawn inside the card; after "Keep it open" focus is
+// back on the card's Complete; after completing focus is on the card in the Completed column. Its own room, so other tests' seated patients cannot block it.
+test("COMPLETE DIALOG: a card's Complete visit asks in a modal confirmation named with the patient and time; it waits for checkout; one completion; focus follows", async () => {
+  const outcome: Record<string, unknown> = {};
+  const manager = pages.manager, desk = pages.desk;
+  const room = (await call(pages.admin, "post", "/api/config/operatories", { name: "Op 28b" })).body.id as string;
+  const v = await book("bo", `${DAY}T10:00`, `board-c1-${stamp}`, ids.rivera, room);
+  await walk(pages.admin, v.id, ["Confirmed", "CheckedIn", "Ready", "Seated"]);
+  await walk(pages.dentist, v.id, ["InTreatment", "CheckedOut"]);
+  const completed = async () => (await historyOf(manager, v.id)).filter((x) => x.eventType === "Completed").length;
+
+  // 1. unavailable and refused while the checkout is open
+  await gotoBoard(manager);
+  const complete = cardOf(manager, v.id).getByRole("button", { name: `Complete visit ${NAMES.bo}` });
+  await expect(complete).toBeDisabled();
+  expect((await move(manager, v.id, "Completed", (await load(manager, v.id)).rowVersion)).status).not.toBe(200);
+  expect((await load(manager, v.id)).flowState).toBe("CheckedOut");
+
+  // the front desk resolves the checkout on the card's checkout panel
+  await gotoBoard(desk);
+  await cardOf(desk, v.id).getByRole("button", { name: `Checkout for ${NAMES.bo}` }).click();
+  const panel = desk.getByRole("dialog", { name: `Checkout for ${NAMES.bo}` }).getByRole("region", { name: `Checkout for ${NAMES.bo}` });
+  await panel.getByRole("form", { name: /patient has left/i }).getByRole("combobox").selectOption({ label: "Patient has left" });
+  await panel.getByRole("form", { name: /patient has left/i }).getByRole("button", { name: "Record" }).click();
+  await expect(panel).toContainText("Patient has left recorded.");
+  await panel.getByRole("form", { name: /follow-up/i }).getByRole("combobox").selectOption({ label: "Patient declined" });
+  await panel.getByRole("form", { name: /follow-up/i }).getByRole("button", { name: "Record" }).click();
+  await expect(panel).toContainText("every item is resolved");
+
+  // 2. the confirmation: a modal dialog named with the patient and the time; "Keep it open" changes nothing
+  await gotoBoard(manager);
+  await expect(complete).toBeEnabled();
+  await complete.click();
+  await expect(manager.getByRole("button", { name: "Yes, complete the visit" })).toBeVisible();
+  const dialog = manager.getByRole("alertdialog", { name: /^Complete the visit for Bo Bridge, 10:00/ });
+  outcome.modalNamedWithTime = (await dialog.count()) === 1 && (await dialog.getAttribute("aria-modal")) === "true";
+  expect.soft(outcome.modalNamedWithTime, "a modal confirmation named with the patient and the time").toBe(true);
+  outcome.notInsideCard = (await cardOf(manager, v.id).getByRole("button", { name: "Yes, complete the visit" }).count()) === 0;
+  expect.soft(outcome.notInsideCard, "the confirmation is owned by the board, not drawn inside the card").toBe(true);
+  await manager.getByRole("button", { name: "Keep it open" }).click();
+  expect((await load(manager, v.id)).flowState).toBe("CheckedOut");                          // declining changed nothing
+  expect(await completed()).toBe(0);
+  outcome.cancelFocus = await expect(complete).toBeFocused({ timeout: 3000 }).then(() => true, () => false);
+  expect.soft(outcome.cancelFocus, "after 'Keep it open' focus is back on the card's Complete").toBe(true);
+
+  // 3. complete: stored once; the card moves and focus follows it
+  await complete.click();
+  await manager.getByRole("button", { name: "Yes, complete the visit" }).click();
+  await expect(inColumn(manager, "Completed", NAMES.bo)).toBeVisible();
+  expect(await completed()).toBe(1);
+  outcome.focusOnMovedCard = await expect(cardOf(manager, v.id).getByRole("heading", { name: NAMES.bo })).toBeFocused({ timeout: 3000 }).then(() => true, () => false);
+  expect.soft(outcome.focusOnMovedCard, "after completing focus is on the card in the Completed column").toBe(true);
+  console.log(`COMPLETE DIALOG outcome ${JSON.stringify(outcome)}`);
+  evidence.completeDialog = outcome;
 });

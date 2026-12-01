@@ -462,8 +462,18 @@ describe("rescheduling", () => {
 
     expect(await screen.findByText("Someone else changed this while you were editing")).toBeInTheDocument();
     expect(a.startLocal).toBe(`${DAY}T11:00`); // their change stands
+    const putsBefore = calls("PUT", "/reschedule").length;
     await userEvent.click(screen.getByRole("button", { name: /Reload/ }));
-    expect(await d.findByText("2030-01-14 11:00–12:00 (60 min)")).toBeInTheDocument();
+    // F5 part 16 (U-071): Reschedule is still offered, so Reload keeps the step and what was typed, and shows where the appointment is now
+    const step = within(await d.findByRole("form", { name: "Reschedule appointment" }));
+    expect(step.getByLabelText("Start time *")).toHaveValue("15:00");
+    expect(await d.findByText(/^Now 2030-01-14 11:00–12:00 \(60 min\) with /)).toBeInTheDocument();
+    expect(calls("PUT", "/reschedule")).toHaveLength(putsBefore);              // Reload itself sends nothing
+    await userEvent.click(step.getByRole("button", { name: "Save new time" }));
+    await d.findByText(/^Appointment rescheduled\./);
+    expect(calls("PUT", "/reschedule")).toHaveLength(putsBefore + 1);          // the retry is sent once, on the version just read
+    expect(calls("PUT", "/reschedule").at(-1)!.body).toMatchObject({ startLocal: `${DAY}T15:00`, rowVersion: "a2" });
+    expect(a.startLocal).toBe(`${DAY}T15:00`);
   });
 
   it("a second click on Save while the request is going out sends one request", async () => {
@@ -491,13 +501,23 @@ describe("rescheduling", () => {
     expect(screen.queryByText(/^Appointment rescheduled\./)).not.toBeInTheDocument();
   });
 
-  it("Keep as it is leaves the appointment untouched", async () => {
+  it("Back to appointment leaves the appointment untouched: straight back when nothing changed, after the discard question when something did", async () => {
     const a = server.seed({ start: `${DAY}T09:00`, patientName: "Ann Lee" });
     const d = await openAppointment(a.id);
     await userEvent.click(await d.findByRole("button", { name: "Reschedule" }));
-    await userEvent.click(screen.getByRole("button", { name: "Keep as it is" }));
+    await userEvent.click(screen.getByRole("button", { name: "Back to appointment" }));
     expect(screen.queryByRole("form", { name: "Reschedule appointment" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("alertdialog", { name: "Discard unsaved changes?" })).not.toBeInTheDocument();     // nothing changed: no question
+
+    await userEvent.click(await d.findByRole("button", { name: "Reschedule" }));
+    fireEvent.change(within(screen.getByRole("form", { name: "Reschedule appointment" })).getByLabelText("Start time *"), { target: { value: "13:00" } });
+    await userEvent.click(screen.getByRole("button", { name: "Back to appointment" }));
+    const question = await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" });
+    await userEvent.click(within(question).getByRole("button", { name: "Discard changes" }));
+    expect(screen.queryByRole("form", { name: "Reschedule appointment" })).not.toBeInTheDocument();
+    expect(await d.findByRole("button", { name: "Reschedule" })).toBeInTheDocument();         // back on the details
     expect(calls("PUT", "/reschedule")).toHaveLength(0);
+    expect(a.startLocal).toBe(`${DAY}T09:00`);
   });
 });
 

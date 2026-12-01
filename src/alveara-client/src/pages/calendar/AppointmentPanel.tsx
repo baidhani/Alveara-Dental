@@ -1,6 +1,6 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { requestReplace } from "../../components/surface/useSurface";
-import type { FormEvent } from "react";
+import type { FormEvent, KeyboardEvent } from "react";
 import { Button, ButtonLink } from "../../components/Button";
 import { ConcurrencyConflictBanner } from "../../components/ConcurrencyConflictBanner";
 import type { SchedulingSnapshot } from "../../services/configApi";
@@ -20,8 +20,9 @@ import { ReasonForm } from "../flow/ReasonForm";
 import { flowWord, statusWord } from "./calendarLayout";
 import { CancelForm } from "./CancelForm";
 import { explainRefusal } from "./explainRefusal";
-import { PlacementFields } from "./PlacementFields";
 import type { Placement } from "./PlacementFields";
+import { RescheduleStep } from "./RescheduleStep";
+import { CompleteStep, COMPLETE_KEEP_ID } from "./CompleteStep";
 import { showInstant } from "../../time/practiceTime";
 
 interface Props {
@@ -40,8 +41,14 @@ interface Props {
 }
 
 type Mode = "details" | "reschedule" | "cancel" | "undo" | "keep" | "assign" | "complete";
-/** ALV-N027 F5 part 13 (A4 R03 D-5, row 25): the reason flows are steps of the drawer; each is tied to the server action that offers it. */
-const STEP_CODE: Partial<Record<Mode, string>> = { cancel: "cancel", undo: "undo_check_in", keep: "keep_despite_block" };
+/** ALV-N027 F5 part 13 (A4 R03 D-5, row 25): the reason flows are steps of the drawer; each is tied to the server action that offers it. F5 part 16 (U-071):
+ *  Reschedule and Complete visit are steps too; Change provider or room is tied to whichever of its two actions opened it. One step at a time, no stacked modal. */
+const STEP_CODE: Partial<Record<Mode, string>> = { cancel: "cancel", undo: "undo_check_in", keep: "keep_despite_block", reschedule: "reschedule", complete: "complete" };
+type AssignCode = "reassign_provider" | "change_room";
+
+/** Whether a placement differs from where the appointment is now (a duration typed counts: it would change the booking). */
+const placementDiffers = (next: Placement, now: Placement) =>
+  next.providerId !== now.providerId || next.operatoryId !== now.operatoryId || next.date !== now.date || next.time !== now.time || next.duration.trim() !== "";
 
 
 /** Visit moves and visit-level changes (the "Patient flow" group); booking changes are a separate group. */
@@ -72,16 +79,21 @@ export function AppointmentPanel({ appointment, snapshot, canManage, onChanged, 
   const [saved, setSaved] = useState<string | null>(null);
   const [conflict, setConflict] = useState<ConcurrencyConflictProblem | null>(null);
   const noteId = useId();
-  const [stepDirty, setStepDirty] = useState(false);
   const [reloadFailed, setReloadFailed] = useState(false);
   /** Where focus goes once the next render is on screen (a step heading, the details heading, or the action that opened a step): no timers. */
   const [pendingFocus, setPendingFocus] = useState<string | null>(null);
-  const stepCode = STEP_CODE[mode];
+  const [assignCode, setAssignCode] = useState<AssignCode>("reassign_provider");
+  const stepCode = mode === "assign" ? assignCode : STEP_CODE[mode];
 
   // ALV-N027 F5 part 13 regression: the drawer is told in the same event that changed the state (an input, a submit, Back, a success), never from an
   // after-paint effect - a key press straight after typing must already find the drawer dirty. The drawer keys this by appointment, so it cannot leak.
-  const stepDirtyNow = (dirty: boolean) => { setStepDirty(dirty); onStateChange?.({ appointmentId: current.id, dirty, busy }); };
-  const busyNow = (b: boolean) => { setBusy(b); onStateChange?.({ appointmentId: current.id, dirty: stepDirty, busy: b }); };
+  // F5 part 16 (U-071 e): the open step's input and the inline Note are two separate parts of that answer; the latest of each is kept in a ref, so every
+  // report (from either part, or busy) carries both at once.
+  const live = useRef({ step: false, note: false, busy: false });
+  const report = () => onStateChange?.({ appointmentId: current.id, dirty: live.current.step || live.current.note, busy: live.current.busy });
+  const stepDirtyNow = (dirty: boolean) => { live.current.step = dirty; report(); };
+  const noteDirtyNow = (dirty: boolean) => { if (live.current.note === dirty) return; live.current.note = dirty; report(); };
+  const busyNow = (b: boolean) => { live.current.busy = b; setBusy(b); report(); };
   useEffect(() => {
     if (!pendingFocus) return;
     const target = document.querySelector<HTMLElement>(pendingFocus) ?? document.getElementById("cal-drawer-title") ?? document.querySelector<HTMLElement>(".alv-page-header__title");
@@ -109,6 +121,7 @@ export function AppointmentPanel({ appointment, snapshot, canManage, onChanged, 
     setConflict(null);
     setSaved(message ?? null);
     stepDirtyNow(false);
+    noteDirtyNow(false);                 // the note now shows what is stored
     setReloadFailed(false);
     onChanged(a);
     // the button that was just used is gone or disabled, so keyboard focus would be lost: once the details are back on screen, focus the appointment's heading
@@ -139,7 +152,7 @@ export function AppointmentPanel({ appointment, snapshot, canManage, onChanged, 
   }
 
   async function reload() {
-    const code = STEP_CODE[mode];
+    const code = stepCode;
     if (!code) {
       try {
         adopt(await getAppointment(current.id));
@@ -178,14 +191,17 @@ export function AppointmentPanel({ appointment, snapshot, canManage, onChanged, 
 
   const press = (x: VisitAction) => {
     setLines([]); setSaved(null);
-    if (x.code === "cancel" || x.code === "undo_check_in" || x.code === "keep_despite_block") { stepDirtyNow(false); setConflict(null); setPendingFocus("#cal-step-title"); }
+    if (x.code === "cancel" || x.code === "undo_check_in" || x.code === "keep_despite_block" || x.code === "reschedule" || x.code === "complete") {
+      stepDirtyNow(false); setConflict(null); setReloadFailed(false);
+      setPendingFocus(x.code === "complete" ? `#${COMPLETE_KEEP_ID}` : "#cal-step-title");   // Complete: the safe action has the first focus
+    }
     switch (x.code) {
-      case "reschedule": setMode("reschedule"); return;
+      case "reschedule": setPlace(placementOf(current)); setMode("reschedule"); return;
       case "cancel": setMode("cancel"); return;
       case "undo_check_in": setMode("undo"); return;
       case "keep_despite_block": setMode("keep"); return;
       case "complete": setMode("complete"); return;
-      case "reassign_provider": case "change_room": setMode("assign"); return;
+      case "reassign_provider": case "change_room": enterAssign(x.code); return;
       case "no_show": void run(() => markNoShow(current.id, version), "Marked as a no-show."); return;
       default: if (x.targetState) { const t = x.targetState; void run(() => moveVisit(current.id, t, version), DONE[x.code] ?? "Saved."); }
     }
@@ -215,16 +231,30 @@ export function AppointmentPanel({ appointment, snapshot, canManage, onChanged, 
   const flowLabel = flowWord(current);
   const noteDirty = note.trim() !== (current.notes ?? "").trim();
   const flagged = actions?.blockFlagged ?? current.blockFlagged ?? false;
-  const back = () => { setMode("details"); setLines([]); setPlace(placementOf(current)); };
-  // ALV-N027 F5 part 13 (row 25): Back from a reason step asks first when something was entered (the drawer's discard step, as Escape and Close panel do);
-  // focus then returns to the action that opened the step, or to the appointment heading if it is no longer offered
+  function enterAssign(code: AssignCode) {
+    setLines([]); setSaved(null); setConflict(null); setReloadFailed(false); stepDirtyNow(false);
+    setAssignCode(code);
+    setMode("assign");
+    setPendingFocus("#cal-step-title");
+  }
+  const changePlace = (next: Placement) => { setPlace(next); stepDirtyNow(placementDiffers(next, placementOf(current))); };
+  // ALV-N027 F5 part 13 (row 25): Back from a step asks first when something was entered (the drawer's discard step, as Escape and Close panel do); F5 part 16:
+  // with nothing entered in the step it goes straight back (an edited Note elsewhere in the drawer is not discarded by Back). Discard clears the step's values
+  // first. Focus then returns to the action that opened the step, or to the appointment heading if it is no longer offered.
   const stepBack = () => {
     if (busy) return;
-    const code = stepCode;
-    requestReplace(() => {
-      setMode("details"); setLines([]); setConflict(null); setReloadFailed(false); stepDirtyNow(false);
-      setPendingFocus(code ? `[data-action="${code}"]` : "#cal-drawer-title");
-    });
+    const opener = mode === "assign" ? "assign" : stepCode;
+    const leave = () => {
+      setMode("details"); setLines([]); setConflict(null); setReloadFailed(false); setPlace(placementOf(current)); stepDirtyNow(false);
+      setPendingFocus(opener ? `[data-action="${opener}"]` : "#cal-drawer-title");
+    };
+    if (live.current.step) requestReplace(leave); else leave();
+  };
+  // the Complete step holds nothing editable: Escape goes back to the details (and does nothing while the completion is sent) instead of closing the drawer
+  const completeKeys = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "Escape") return;
+    event.stopPropagation();
+    if (!busy) stepBack();
   };
 
   const button = (x: VisitAction, primary: boolean) => {
@@ -253,12 +283,16 @@ export function AppointmentPanel({ appointment, snapshot, canManage, onChanged, 
       </>
     );
     const when = `${dateOf(current.startLocal)} ${timeOf(current.startLocal)}–${timeOf(current.endLocal)}`;
+    const assignTitle = `${allowProvider ? "Change provider or room" : "Change room"} for ${current.patientName}`;
+    const heading = mode === "cancel" ? `Cancel the appointment for ${current.patientName}` : mode === "undo" ? `Undo check-in for ${current.patientName}`
+      : mode === "keep" ? `Keep the appointment for ${current.patientName}` : mode === "reschedule" ? `Reschedule the appointment for ${current.patientName}`
+      : mode === "assign" ? assignTitle : `Complete the visit for ${current.patientName}`;
+    const placed = mode === "reschedule" || mode === "assign" || mode === "complete";
     return (
-      <div className="cal-panel">
-        <h3 className="alv-workspace__section-title" id="cal-step-title" tabIndex={-1}>
-          {mode === "cancel" ? `Cancel the appointment for ${current.patientName}` : mode === "undo" ? `Undo check-in for ${current.patientName}` : `Keep the appointment for ${current.patientName}`}
-        </h3>
-        <p className="alv-workspace__note">{when} with {current.providerName}</p>
+      <div className="cal-panel" onKeyDown={mode === "complete" ? completeKeys : undefined}>
+        <h3 className="alv-workspace__section-title" id="cal-step-title" tabIndex={-1}>{heading}</h3>
+        {/* where the appointment is now (after a Reload, the version just read) */}
+        <p className="alv-workspace__note">{placed ? `Now ${when} (${current.durationMinutes} min) with ${current.providerName} in ${current.operatoryName}` : `${when} with ${current.providerName}`}</p>
         {mode === "cancel" && (
           <CancelForm busy={busy} onBack={stepBack} onDirtyChange={stepDirtyNow}
             onSubmit={(category, n) => void run(() => cancelAppointment(current.id, category, n, version), "Appointment cancelled.")}>{messages}</CancelForm>
@@ -272,6 +306,19 @@ export function AppointmentPanel({ appointment, snapshot, canManage, onChanged, 
           <ReasonForm title={`Keep the appointment for ${current.patientName}`} explanation="The appointment stays where it is despite the provider's blocked time, and can be checked in."
             submitLabel="Keep appointment" busy={busy} backLabel="Back to appointment" onDirtyChange={stepDirtyNow} onCancel={stepBack}
             onSubmit={(r) => void run(() => keepDespiteBlock(current.id, r, version), "Appointment kept despite the blocked time.")}>{messages}</ReasonForm>
+        )}
+        {mode === "reschedule" && (
+          <RescheduleStep snapshot={snapshot} values={place} onChange={changePlace} durationMinutes={current.durationMinutes} busy={busy}
+            onSubmit={submitReschedule} onBack={stepBack}>{messages}</RescheduleStep>
+        )}
+        {mode === "assign" && (
+          <AssignPanel snapshot={snapshot} providerId={current.providerId} operatoryId={current.operatoryId} patientName={current.patientName}
+            allowProvider={allowProvider} allowRoom={allowRoom} busy={busy} onCancel={stepBack} onDirtyChange={stepDirtyNow} backLabel="Back to appointment"
+            onSave={(pr, o, r) => void run(() => assignVisit(current.id, pr, o, version, r), pr !== current.providerId ? "Provider changed." : "Room changed.")}>{messages}</AssignPanel>
+        )}
+        {mode === "complete" && (
+          <CompleteStep patientName={current.patientName} busy={busy} onBack={stepBack}
+            onConfirm={() => void run(() => moveVisit(current.id, "Completed", version), DONE.complete)}>{messages}</CompleteStep>
         )}
       </div>
     );
@@ -310,7 +357,9 @@ export function AppointmentPanel({ appointment, snapshot, canManage, onChanged, 
       {mode === "details" && (flowActions.length > 0 || allowProvider || allowRoom) && (
         <div className="cal-panel__actions" role="group" aria-label="Patient flow">
           {flowActions.map((x, i) => button(x, i === 0))}
-          {(allowProvider || allowRoom) && <Button onClick={() => setMode("assign")} disabled={busy}>{allowProvider ? "Change provider or room" : "Change room"}</Button>}
+          {(allowProvider || allowRoom) && (
+            <Button data-action="assign" onClick={() => enterAssign(allowProvider ? "reassign_provider" : "change_room")} disabled={busy}>{allowProvider ? "Change provider or room" : "Change room"}</Button>
+          )}
         </div>
       )}
       {mode === "details" && bookingActions.length > 0 && (
@@ -329,33 +378,11 @@ export function AppointmentPanel({ appointment, snapshot, canManage, onChanged, 
           onRecorded={() => void getAppointmentActions(current.id).then(setActions).catch(() => setActionsFailed(true))} />
       )}
 
-      {mode === "complete" && (
-        <div className="cal-panel__actions" role="group" aria-label={`Confirm: Complete visit for ${current.patientName}`}>
-          <p>Complete the visit for {current.patientName}? This cannot be undone.</p>
-          <Button variant="primary" disabled={busy} onClick={() => void run(() => moveVisit(current.id, "Completed", version), DONE.complete)}>Yes, complete the visit</Button>
-          <Button disabled={busy} onClick={back}>Keep it open</Button>
-        </div>
-      )}
-      {mode === "assign" && (
-        <AssignPanel snapshot={snapshot} providerId={current.providerId} operatoryId={current.operatoryId} patientName={current.patientName}
-          allowProvider={allowProvider} allowRoom={allowRoom} busy={busy} onCancel={back}
-          onSave={(p, o, r) => void run(() => assignVisit(current.id, p, o, version, r), p !== current.providerId ? "Provider changed." : "Room changed.")} />
-      )}
-      {mode === "reschedule" && (
-        <form className="alv-workspace__form" onSubmit={submitReschedule} noValidate aria-label="Reschedule appointment">
-          <h3 className="alv-workspace__subtitle">Move to</h3>
-          <PlacementFields snapshot={snapshot} values={place} onChange={setPlace} disabled={busy} durationHint={`Leave blank to keep ${current.durationMinutes} minutes.`} />
-          <div className="cal-panel__actions">
-            <Button type="submit" variant="primary" disabled={busy}>{busy ? "Saving…" : "Save new time"}</Button>
-            <Button type="button" onClick={back} disabled={busy}>Keep as it is</Button>
-          </div>
-        </form>
-      )}
 
       <form className="alv-workspace__form" onSubmit={submitNote} noValidate aria-label="Appointment note">
         <div className="alv-form-field">
           <label htmlFor={noteId} className="alv-form-field__label">Note</label>
-          <textarea id={noteId} className="alv-form-field__input alv-form-inputs__textarea" rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} disabled={busy || !canManage} />
+          <textarea id={noteId} className="alv-form-field__input alv-form-inputs__textarea" rows={2} maxLength={1000} value={note} onChange={(e) => { setNote(e.target.value); noteDirtyNow(e.target.value.trim() !== (current.notes ?? "").trim()); }} disabled={busy || !canManage} />
         </div>
         {canManage && <div><Button type="submit" disabled={busy || !noteDirty}>Save note</Button></div>}
       </form>

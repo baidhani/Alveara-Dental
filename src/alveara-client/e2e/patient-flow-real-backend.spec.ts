@@ -499,3 +499,113 @@ test("REASON STEPS: undo check-in and cancel are steps of the drawer; a typed re
   expect.soft(outcome.cancelFocusOnHeading, "after cancelling focus is on the appointment heading").toBe(true);
   evidence.reasonSteps = outcome;
 });
+
+// ALV-N027 S3-11 (A4 F5 part 16, U-071 a/b/c; owner 2026-11-30): Complete visit and Change provider or room as steps of the Calendar drawer. Hard (business):
+// Complete stays unavailable and the server refuses it while checkout work is pending; it is stored once; Escape/Back from Complete stores nothing; Back/discard
+// from the provider change stores nothing; the provider change is stored once with its reason. Soft (A4 presentation, recorded on the unchanged product): the
+// step replaces the body, the safe action ("Keep visit open") has the first focus, Escape from Complete returns to the details, a changed provider/reason makes
+// Escape ask, Keep editing keeps the values, Back to appointment, focus on the appointment heading after success. Placed last: earlier audit counts are unaffected.
+test("DRAWER STEPS: Complete visit and Change provider or room are steps of the drawer; Complete waits for checkout; Back stores nothing; each change is stored once", async () => {
+  const outcome: Record<string, unknown> = {};
+  const drawer = drawerOf(desk);
+  const bodyShown = async (d = drawer) => (await d.getByRole("table", { name: /what happened/i }).count()) + (await d.getByRole("form", { name: "Appointment note" }).count());
+  const completedEvents = async (id: string) => (await historyOf(admin, id)).filter((x) => x.eventType === "Completed").length;
+
+  // 1. Complete visit: unavailable and refused while the checkout is open
+  const j = await book(ids.ed, `${DAY}T10:00`, `flow-j-${stamp}`);
+  await walk(admin, j.id, ["Confirmed", "CheckedIn", "Ready", "Seated"]);
+  await walk(dentist, j.id, ["InTreatment", "CheckedOut"]);
+  await openDrawer(desk, j.id);
+  await expect(drawer.getByRole("button", { name: "Complete visit" })).toBeDisabled();
+  const early = await move(desk, j.id, "Completed", (await load(desk, j.id)).rowVersion);
+  expect(early.status).not.toBe(200);                                                         // the server refuses it too
+  expect((await load(desk, j.id)).flowState).toBe("CheckedOut");
+  const panel = drawer.getByRole("region", { name: "Checkout for Ed Enamel" });
+  await panel.getByRole("form", { name: /patient has left/i }).getByRole("combobox").selectOption({ label: "Patient has left" });
+  await panel.getByRole("form", { name: /patient has left/i }).getByRole("button", { name: "Record" }).click();
+  await expect(panel).toContainText("Patient has left recorded.");
+  await panel.getByRole("form", { name: /follow-up/i }).getByRole("combobox").selectOption({ label: "Patient declined" });
+  await panel.getByRole("form", { name: /follow-up/i }).getByRole("button", { name: "Record" }).click();
+  await expect(panel).toContainText("every item is resolved");
+
+  // 2. the confirmation: a step, safe first focus, Escape back to the details, nothing completed
+  await drawer.getByRole("button", { name: "Complete visit" }).click();
+  await expect(drawer.getByRole("button", { name: "Yes, complete the visit" })).toBeVisible();
+  outcome.completeStep = (await bodyShown()) === 0;
+  expect.soft(outcome.completeStep, "the Complete confirmation replaces the appointment body").toBe(true);
+  const keepOpen = drawer.getByRole("button", { name: "Keep visit open" });
+  outcome.keepOpenFocused = await expect(keepOpen).toBeFocused({ timeout: 3000 }).then(() => true, () => false);
+  expect.soft(outcome.keepOpenFocused, "'Keep visit open' has the first focus").toBe(true);
+  await desk.keyboard.press("Escape");
+  outcome.escapeBackToDetails = (await drawer.count()) === 1 && (await drawer.getByRole("button", { name: "Complete visit" }).count()) === 1
+    && (await drawer.getByRole("button", { name: "Yes, complete the visit" }).count()) === 0;
+  expect.soft(outcome.escapeBackToDetails, "Escape from the confirmation returns to the appointment details").toBe(true);
+  expect(await completedEvents(j.id)).toBe(0);                                                // Escape completed nothing
+  expect((await load(desk, j.id)).flowState).toBe("CheckedOut");
+  if ((await drawer.count()) === 0) await openDrawer(desk, j.id);
+  if ((await drawer.getByRole("button", { name: "Complete visit" }).count()) === 0) {
+    const back = drawer.getByRole("button", { name: /^(Keep visit open|Keep it open)$/ });
+    await back.click();
+  }
+
+  // 3. complete: stored once, focus on the appointment heading
+  await drawer.getByRole("button", { name: "Complete visit" }).click();
+  await drawer.getByRole("button", { name: "Yes, complete the visit" }).click();
+  await expect(drawer.getByTestId("flow-badge")).toHaveText("Completed");
+  expect(await completedEvents(j.id)).toBe(1);
+  outcome.completeFocus = await expect(drawer.getByRole("heading", { name: "Ed Enamel", exact: true })).toBeFocused({ timeout: 3000 }).then(() => true, () => false);
+  expect.soft(outcome.completeFocus, "after completing focus is on the appointment heading").toBe(true);
+
+  // 4. Change provider or room (an administrator holds the reassign permission); on the next day, where both providers are free at 09:00
+  const NEXT = "2030-01-15";
+  const k = await book(ids.di, `${NEXT}T09:00`, `flow-k-${stamp}`);
+  const reassigned = async () => (await historyOf(admin, k.id)).filter((x) => x.eventType === "ProviderReassigned");
+  const adminDrawer = drawerOf(admin);
+  const openK = async () => {
+    await gotoCalendar(admin, NEXT);
+    await blockOf(admin, k.id).click();
+    await expect(adminDrawer.getByRole("table", { name: /what happened/i })).toBeVisible();
+  };
+  await openK();
+  await adminDrawer.getByRole("button", { name: "Change provider or room" }).click();
+  const assignForm = adminDrawer.getByRole("form", { name: "Change provider or room for Di Denture" });
+  await expect(assignForm).toBeVisible();
+  outcome.assignStep = (await bodyShown(adminDrawer)) === 0;
+  expect.soft(outcome.assignStep, "Change provider or room replaces the appointment body").toBe(true);
+  outcome.assignBackLabel = (await adminDrawer.getByRole("button", { name: "Back to appointment" }).count()) === 1;
+  expect.soft(outcome.assignBackLabel, "the step's way back is 'Back to appointment'").toBe(true);
+  await assignForm.getByLabel("Provider").selectOption({ label: "Dr. Patel" });
+  await assignForm.getByLabel(/Reason for changing the provider/).fill("Dr. Rivera is in surgery all morning");
+  await admin.keyboard.press("Escape");
+  outcome.assignEscapeAsks = (await admin.getByRole("button", { name: "Keep editing" }).count()) === 1;
+  expect.soft(outcome.assignEscapeAsks, "Escape with a changed provider and a reason asks first").toBe(true);
+  if (outcome.assignEscapeAsks) await admin.getByRole("button", { name: "Keep editing" }).click();
+  outcome.assignKept = (await assignForm.count()) === 1 && (await assignForm.getByLabel(/Reason for changing the provider/).inputValue()) === "Dr. Rivera is in surgery all morning";
+  expect.soft(outcome.assignKept, "Keep editing keeps the provider and the reason").toBe(true);
+  if ((await adminDrawer.count()) === 0) await openK();
+  // Back (or the unchanged form's Cancel), then discard: nothing stored
+  const assignBack = adminDrawer.getByRole("button", { name: /^(Back to appointment|Cancel)$/ });
+  if ((await assignBack.count()) === 1) await assignBack.click();
+  if ((await admin.getByRole("button", { name: "Discard changes" }).count()) === 1) await admin.getByRole("button", { name: "Discard changes" }).click();
+  await expect(adminDrawer.getByRole("form", { name: "Change provider or room for Di Denture" })).toHaveCount(0);
+  expect(await reassigned()).toHaveLength(0);                                                  // Back stored nothing
+  expect((await (await admin.request.get(`/api/appointments/${k.id}`)).json()).providerId).toBe(ids.rivera);
+  outcome.assignBackFocus = await expect(adminDrawer.getByRole("button", { name: "Change provider or room" })).toBeFocused({ timeout: 3000 }).then(() => true, () => false);
+  expect.soft(outcome.assignBackFocus, "after Back focus is on 'Change provider or room'").toBe(true);
+
+  // the change, stored once with its reason
+  if ((await adminDrawer.count()) === 0) await openK();
+  await adminDrawer.getByRole("button", { name: "Change provider or room" }).click();
+  await assignForm.getByLabel("Provider").selectOption({ label: "Dr. Patel" });
+  await assignForm.getByLabel(/Reason for changing the provider/).fill("Dr. Rivera is in surgery all morning");
+  await assignForm.getByRole("button", { name: "Save" }).click();
+  await expect(adminDrawer.getByText(/^Provider changed\./)).toBeVisible();
+  const stored = await reassigned();
+  expect(stored).toHaveLength(1);
+  expect((stored[0] as Event & { reason?: string | null }).reason ?? stored[0].detail ?? "").toContain("Dr. Rivera is in surgery all morning");
+  expect((await (await admin.request.get(`/api/appointments/${k.id}`)).json()).providerId).toBe(ids.patel);
+  outcome.assignFocus = await expect(adminDrawer.getByRole("heading", { name: "Di Denture", exact: true })).toBeFocused({ timeout: 3000 }).then(() => true, () => false);
+  expect.soft(outcome.assignFocus, "after the change focus is on the appointment heading").toBe(true);
+  console.log(`DRAWER STEPS outcome ${JSON.stringify(outcome)}`);
+  evidence.drawerSteps = outcome;
+});

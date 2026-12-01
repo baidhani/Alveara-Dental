@@ -269,7 +269,8 @@ test("RESCHEDULE: moving an appointment through the drawer, a refused move, and 
   await expect(drawerOf(desk).getByRole("alert")).toContainText("Dr. Patel already has an appointment from 10:30 to 11:00.");
   await shot(desk, "06-reschedule-refused.png");
   expect((await calendarOn(desk)).find((a) => a.id === ids.a3)!.startLocal).toBe(`${DAY}T15:00`); // unchanged
-  await form.getByRole("button", { name: "Keep as it is" }).click();
+  await form.getByRole("button", { name: "Back to appointment" }).click(); // F5 part 16: the time is still changed, so Back asks first
+  await desk.getByRole("alertdialog", { name: "Discard unsaved changes?" }).getByRole("button", { name: "Discard changes" }).click();
   await closeDrawer(desk);
   evidence.reschedule = { moved: true, historyRemembersPrevious: true, refusedMoveLeftItWhereItWas: true };
 });
@@ -455,4 +456,105 @@ test("ACCEPTANCE: the audit trail holds every create, reschedule, cancel, no-sho
   expect(by("AppointmentRejected").some((e) => e.details.includes("patient_double_booked"))).toBe(true);
   expect(by("AppointmentRejected").some((e) => e.details.includes("provider_double_booked"))).toBe(true);
   evidence.audit = Object.fromEntries(["AppointmentScheduled", "AppointmentRescheduled", "AppointmentCancelled", "AppointmentNoShow", "AppointmentRejected"].map((t) => [t, by(t).length]));
+});
+
+// ALV-N027 S3-11 (A4 F5 part 16, U-071 a/e; owner 2026-11-30): Reschedule as a step of the drawer, and the inline Note protected by the drawer's discard step.
+// Hard (business): Back/discard stores no reschedule; a refused move stores nothing and keeps the existing wording; the reschedule is stored once at the intended
+// time; an unsaved note that is discarded stores nothing; a saved note is stored. Soft (A4 presentation, recorded on the unchanged product): the step replaces the
+// body, "Back to appointment", Escape with a changed time or an edited note asks, Keep editing keeps the value, the refusal said once inside the step, focus after
+// Back and after success, and no question after a note was saved. Placed last (its own day, 2030-01-16), so the audit counts above are unaffected.
+test("DRAWER STEPS: Reschedule is a step of the drawer and the Note is protected; Back and discard store nothing; the move is stored once at the new time", async () => {
+  const outcome: Record<string, unknown> = {};
+  const D2 = "2030-01-16";
+  const m = await book(desk, ids.flo, ids.rivera, ids.op1, `${D2}T09:00`, `cal-steps-m-${stamp}`);
+  await book(desk, ids.ed, ids.rivera, ids.op2, `${D2}T14:00`, `cal-steps-n-${stamp}`);
+  const server = async () => (await (await desk.request.get(`/api/appointments/${m.id}`)).json()) as Appt & { notes: string | null };
+  const rescheduled = async () => ((await (await desk.request.get(`/api/appointments/${m.id}/history`)).json()) as { eventType: string }[]).filter((x) => x.eventType === "Rescheduled").length;
+  const drawer = drawerOf(desk);
+  const bodyShown = async () => (await drawer.getByRole("table", { name: /what happened/i }).count()) + (await drawer.getByRole("form", { name: "Appointment note" }).count());
+  const openM = async () => {
+    await gotoCalendar(desk, D2);
+    await blockOf(desk, m.id).click();
+    await expect(drawer.getByRole("heading", { name: "Flo Frame", exact: true })).toBeVisible();
+  };
+  const form = drawer.getByRole("form", { name: "Reschedule appointment" });
+  const startTime = form.getByLabel("Start time *");
+
+  // 1. the step, a changed time, Escape, Keep editing
+  await openM();
+  await drawer.getByRole("button", { name: "Reschedule" }).click();
+  await expect(form).toBeVisible();
+  outcome.rescheduleStep = (await bodyShown()) === 0;
+  expect.soft(outcome.rescheduleStep, "the reschedule step replaces the appointment body").toBe(true);
+  outcome.backLabel = (await drawer.getByRole("button", { name: "Back to appointment" }).count()) === 1;
+  expect.soft(outcome.backLabel, "the step's way back is 'Back to appointment'").toBe(true);
+  await startTime.fill("11:00");
+  await desk.keyboard.press("Escape");
+  outcome.escapeAsks = (await desk.getByRole("button", { name: "Keep editing" }).count()) === 1;
+  expect.soft(outcome.escapeAsks, "Escape with a changed time asks first").toBe(true);
+  if (outcome.escapeAsks) await desk.getByRole("button", { name: "Keep editing" }).click();
+  outcome.timeKept = (await form.count()) === 1 && (await startTime.inputValue()) === "11:00";
+  expect.soft(outcome.timeKept, "Keep editing keeps the changed time").toBe(true);
+  if ((await drawer.count()) === 0) await openM();
+
+  // 2. Back, then discard: nothing stored
+  const back = drawer.getByRole("button", { name: /^(Back to appointment|Keep as it is)$/ });
+  if ((await back.count()) === 1) await back.click();
+  if ((await desk.getByRole("button", { name: "Discard changes" }).count()) === 1) await desk.getByRole("button", { name: "Discard changes" }).click();
+  await expect(form).toHaveCount(0);
+  expect((await server()).startLocal).toBe(`${D2}T09:00`);
+  expect(await rescheduled()).toBe(0);                                                         // Back stored nothing
+  outcome.backFocus = await expect(drawer.getByRole("button", { name: "Reschedule" })).toBeFocused({ timeout: 3000 }).then(() => true, () => false);
+  expect.soft(outcome.backFocus, "after Back focus is on 'Reschedule'").toBe(true);
+
+  // 3. a refused move: the existing wording, nothing stored, said once inside the step
+  if ((await drawer.count()) === 0) await openM();
+  await drawer.getByRole("button", { name: "Reschedule" }).click();
+  await startTime.fill("14:00");
+  await form.getByRole("button", { name: "Save new time" }).click();
+  await expect(drawer.getByRole("alert")).toContainText("Dr. Rivera already has an appointment from 14:00 to 15:00.");
+  expect((await server()).startLocal).toBe(`${D2}T09:00`);
+  expect(await rescheduled()).toBe(0);
+  outcome.refusalInside = (await form.getByText("Dr. Rivera already has an appointment from 14:00 to 15:00.").count()) === 1
+    && (await desk.getByText("Dr. Rivera already has an appointment from 14:00 to 15:00.").count()) === 1;
+  expect.soft(outcome.refusalInside, "the refusal is said once, inside the step").toBe(true);
+
+  // 4. the move, stored once at the intended time; focus on the appointment heading
+  await startTime.fill("11:00");
+  await form.getByRole("button", { name: "Save new time" }).click();
+  await expect(drawer.getByText("Appointment rescheduled.")).toBeVisible();
+  expect((await server()).startLocal).toBe(`${D2}T11:00`);
+  expect(await rescheduled()).toBe(1);
+  outcome.rescheduleFocus = await expect(drawer.getByRole("heading", { name: "Flo Frame", exact: true })).toBeFocused({ timeout: 3000 }).then(() => true, () => false);
+  expect.soft(outcome.rescheduleFocus, "after the move focus is on the appointment heading").toBe(true);
+
+  // 5. the Note: an edited, unsaved note asks before it is discarded, and discarding stores nothing
+  const noteBox = drawer.getByRole("form", { name: "Appointment note" }).getByLabel("Note");
+  await noteBox.fill("Bring the x-rays");
+  await desk.keyboard.press("Escape");
+  outcome.noteEscapeAsks = (await desk.getByRole("button", { name: "Keep editing" }).count()) === 1;
+  expect.soft(outcome.noteEscapeAsks, "Escape with an edited note asks first").toBe(true);
+  if (outcome.noteEscapeAsks) {
+    await desk.getByRole("button", { name: "Keep editing" }).click();
+    outcome.noteKept = (await noteBox.inputValue()) === "Bring the x-rays";
+    expect.soft(outcome.noteKept, "Keep editing keeps the note").toBe(true);
+    await desk.keyboard.press("Escape");
+    await desk.getByRole("button", { name: "Discard changes" }).click();
+  }
+  await expect(drawer).toHaveCount(0);
+  expect((await server()).notes ?? "").toBe("");                                              // the discarded note was not saved
+
+  // 6. a saved note is stored, and closing afterwards does not ask
+  await openM();
+  await noteBox.fill("Bring the x-rays");
+  await drawer.getByRole("button", { name: "Save note" }).click();
+  await expect(drawer.getByText("Note saved.")).toBeVisible();
+  expect((await server()).notes).toBe("Bring the x-rays");
+  await desk.keyboard.press("Escape");
+  outcome.savedNoteClosesQuietly = (await desk.getByRole("button", { name: "Keep editing" }).count()) === 0;
+  expect.soft(outcome.savedNoteClosesQuietly, "after a saved note, closing does not ask").toBe(true);
+  if (!outcome.savedNoteClosesQuietly) { await desk.getByRole("button", { name: "Discard changes" }).click(); }
+  await expect(drawer).toHaveCount(0);
+  console.log(`CALENDAR STEPS outcome ${JSON.stringify(outcome)}`);
+  evidence.drawerSteps = outcome;
 });

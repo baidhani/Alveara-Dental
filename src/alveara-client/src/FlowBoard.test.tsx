@@ -203,15 +203,22 @@ describe("making a move", () => {
     await openBoard();
 
     await press(a, "Complete visit");
-    expect(within(card(a.id)).getByText("Complete the visit for Ann Lee? This cannot be undone.")).toBeInTheDocument();
+    // F5 part 16 (row 28b): the question is the board's dialog, named with the patient and the time
+    let dlg = await screen.findByRole("alertdialog", { name: "Complete the visit for Ann Lee, 09:30–10:30?" });
+    expect(dlg).toHaveAccessibleDescription("This cannot be undone.");
+    expect(document.activeElement).toBe(within(dlg).getByRole("button", { name: "Keep it open" }));   // the safe action first
     expect(posts(`/${a.id}/state`)).toHaveLength(0);
-    await userEvent.click(within(card(a.id)).getByRole("button", { name: "Keep it open" }));
+    await userEvent.click(within(dlg).getByRole("button", { name: "Keep it open" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+    expect(document.activeElement).toBe(within(card(a.id)).getByRole("button", { name: "Complete visit Ann Lee" }));
     expect(posts(`/${a.id}/state`)).toHaveLength(0);
     expect(a.flowState).toBe("CheckedOut");
 
     await press(a, "Complete visit");
-    await userEvent.click(within(card(a.id)).getByRole("button", { name: "Yes, complete the visit" }));
+    dlg = await screen.findByRole("alertdialog", { name: "Complete the visit for Ann Lee, 09:30–10:30?" });
+    await userEvent.click(within(dlg).getByRole("button", { name: "Yes, complete the visit" }));
     await waitFor(() => expect(within(column(/^Completed \(1\)$/)).getByRole("heading", { name: "Ann Lee" })).toBeInTheDocument());
+    expect(posts(`/${a.id}/state`)).toHaveLength(1);
     expect(posts(`/${a.id}/state`).at(-1)!.body).toMatchObject({ target: "Completed" });
   });
 
@@ -490,5 +497,22 @@ describe("the board's today comes only from the session's practice zone (ALV-N02
     render(<App />);
     expect(await screen.findByText("Times cannot be shown")).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: /^Scheduled \(/ })).toBeNull();
+  });
+});
+
+// ALV-N027 F5 part 16 (row 28b): the Complete question belongs to the board and names the time, so two visits of one patient are told apart
+describe("the board's Complete visit question (ALV-N027 F5 part 16)", () => {
+  it("names each of two same-patient visits by its time, completes only the one asked about, and focus follows the visit", async () => {
+    const early = visit({ start: `${DAY}T09:00`, flow: "CheckedOut", name: "Ann Lee", operatory: "op-1" });
+    const late = visit({ start: `${DAY}T15:00`, flow: "CheckedOut", name: "Ann Lee", operatory: "op-2" });
+    await openBoard();
+    await press(late, "Complete visit");
+    const dlg = await screen.findByRole("alertdialog", { name: /^Complete the visit for Ann Lee, 15:00–/ });
+    expect(screen.queryByRole("alertdialog", { name: /, 09:00–/ })).not.toBeInTheDocument();
+    await userEvent.click(within(dlg).getByRole("button", { name: "Yes, complete the visit" }));
+    await waitFor(() => expect(document.activeElement).toBe(document.getElementById(`visit-title-${late.id}`)));
+    expect(posts(`/${late.id}/state`)).toHaveLength(1);
+    expect(posts(`/${early.id}/state`)).toHaveLength(0);
+    expect(early.flowState).toBe("CheckedOut");
   });
 });

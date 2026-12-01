@@ -123,16 +123,28 @@ export function Surface(props: InternalProps) {
     return registerSurface({ id: titleId, confirmDiscard, close: () => live.current.onClose() });
   }, [open, titleId, confirmDiscard]);
 
-  // Entering the discard step focuses Keep editing; leaving it restores the field that had focus.
+  // Entering the discard step focuses Keep editing. Leaving it: Keep editing restores the field that had focus (the form is visible again, values intact).
+  // ALV-N027 F5 part 16 (owner 2026-11-30): Discard changes never restores focus into the discarded form - the caller's action owns where focus goes (a step's
+  // Back: the action that opened it; a close: the opener, via the close cleanup; a context replacement: the new context). This effect runs after the caller's
+  // own focus effects of the same commit, so it only steps in when no connected element outside the vanished question received focus: then the surface title,
+  // never an arbitrary first field.
   const wasDiscarding = useRef(false);
+  const leftBy = useRef<"keep" | "discard">("keep");
   useEffect(() => {
     if (discarding) { keepRef.current?.focus(); wasDiscarding.current = true; return; }
     if (!wasDiscarding.current) return;
-    wasDiscarding.current = false;                    // Keep editing: the form is visible again, so its field can take focus back
+    wasDiscarding.current = false;
     const root = rootRef.current;
+    if (!root) return;                                // closed: the close cleanup gives focus back to the opener
+    if (leftBy.current === "discard") {
+      const active = document.activeElement;
+      const landed = active instanceof HTMLElement && active !== document.body && active.isConnected;
+      if (!landed) titleRef.current?.focus();
+      return;
+    }
     const back = resumeFocusRef.current;
-    if (back && back.isConnected && root?.contains(back)) back.focus();
-    else if (root) initialFocusTarget(root, titleRef.current)?.focus();
+    if (back && back.isConnected && root.contains(back)) back.focus();
+    else initialFocusTarget(root, titleRef.current)?.focus();
   }, [discarding]);
   useEffect(() => { if (!open) { setDiscardThen(null); setTouched(false); touchedNow.current = false; } }, [open]);
 
@@ -141,7 +153,7 @@ export function Surface(props: InternalProps) {
     if (!isolated) return;
     const onDocKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || rootRef.current?.contains(e.target as Node)) return;
-      if (discardThen !== null) setDiscardThen(null); else requestClose();
+      if (discardThen !== null) { leftBy.current = "keep"; setDiscardThen(null); } else requestClose();
     };
     document.addEventListener("keydown", onDocKey);
     return () => document.removeEventListener("keydown", onDocKey);
@@ -149,8 +161,8 @@ export function Surface(props: InternalProps) {
 
   if (!open) return null;
 
-  const keepEditing = () => setDiscardThen(null);
-  const discard = () => { const then = discardThen; setDiscardThen(null); then?.(); };
+  const keepEditing = () => { leftBy.current = "keep"; setDiscardThen(null); };
+  const discard = () => { const then = discardThen; leftBy.current = "discard"; setDiscardThen(null); then?.(); };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "Escape") { e.stopPropagation(); if (discarding) keepEditing(); else requestClose(); return; }
