@@ -79,11 +79,13 @@ describe("the appointment view lists what it books (OQ-1)", () => {
     const section = await screen.findByRole("region", { name: "Treatment this appointment books" });
     expect(section).toHaveTextContent("D2740 Crown - porcelain (tooth 19) - plan plan-2030-01, item 1");
     await userEvent.click(within(section).getByRole("button", { name: "Unlink D2740" }));
-    await userEvent.click(within(section).getByRole("button", { name: "Unlink" }));
-    expect(await within(section).findByText("Say why.")).toBeInTheDocument();
-    await userEvent.type(within(section).getByLabelText(/Why is this appointment no longer booking D2740/), "Patient will call back");
-    await userEvent.click(within(section).getByRole("button", { name: "Unlink" }));
-    expect(await within(section).findByText("D2740 is no longer booked by this appointment.")).toBeInTheDocument();
+    // ALV-N027 row 118b (U-078): the reason is a step of the drawer, no longer a form under the list
+    const drawer = within(screen.getByRole("dialog"));
+    await userEvent.click(await drawer.findByRole("button", { name: "Unlink" }));
+    expect(await drawer.findByText("Say why.")).toBeInTheDocument();
+    await userEvent.type(drawer.getByLabelText(/Why is this appointment no longer booking D2740/), "Patient will call back");
+    await userEvent.click(drawer.getByRole("button", { name: "Unlink" }));
+    expect(await drawer.findByText("D2740 is no longer booked by this appointment.")).toBeInTheDocument();
     expect(server.callsToSchedule("POST", "/api/treatment-plans/plan-1/items/item-1/appointment-unlink").at(-1)!.body).toEqual({ reason: "Patient will call back" });
   });
 });

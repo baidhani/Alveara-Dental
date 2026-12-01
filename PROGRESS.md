@@ -4805,3 +4805,23 @@
   - What changed: docs/design/ALV-N027_A4_F6_EVIDENCE.md completed (A4 R03 sec. 5.5): rows 60, 82, 12 converted, 14/15/21 unchanged with reasons, none deferred or blocked; owner decisions and the approved sec. 1.4 correction; both server addenda; every run with expected and actual duration; browser proof; suite results per row reported exactly; deep-link/refresh table; F6 findings; disclosures.
   - Verification: documents only; cross-checked against the row commits (06a9932, 9948940, 37d06ae) and their PROGRESS entries.
   - Notes: F6 is ready for the owner's closing decision; no product change. Not pushed.
+- [x] ALV-N027 S3-11 A4 row 118b (U-078; owner-approved inventory correction completed before F7): unlinking a booked procedure from the Calendar drawer is a drawer reason step
+  - Date: 2026-12-01
+  - Session: CC-20261123-q4vn
+  - What changed:
+    - Docs: U-078 recorded and handled; form inventory row 118 split into 118a (treatment-plan side, done in F5, 502a60d) and 118b (appointment side); supplemental entry S1 (ShowcasePage, dev-only PAGE, outside the 139-row count).
+    - New UnlinkTreatmentStep.tsx: the same label ("Why is this appointment no longer booking {code}?"), 500-character limit, unlinkPlanItemAppointment call with the trimmed reason, "Say why.", success and "Not unlinked: ..." wording; dirty reported from the change handler; "Back to appointment"; "Unlinking..." busy blocking a second send, Back, Escape, closing and switching; the refusal said once inside with the reason kept. No modal beyond the drawer's existing discard step.
+    - AppointmentTreatment.tsx is the list only, one "Unlink {code}" per procedure (distinct names), each carrying its item id; AppointmentPanel.tsx hosts the step, keyed by appointment and item. A successful unlink stays successful when the list cannot be read again.
+    - Focus: the step heading first (owner decision (a), 2026-12-01 - a correction of my plan statement that said the reason field, consistent with the drawer's other steps); after success the appointment heading (#cal-drawer-title); after Back (clean, or dirty then Discard) a one-shot request by appointment and item id focuses that procedure's Unlink once the list has rendered, the heading if it is no longer listed, never later.
+    - Test support: fakeScheduleServer hooks to hold an unlink, refuse it, and fail the list after it.
+  - Verification:
+    - Baselines at 71f77c3: related units 67/67; calendar 13/13; treatment-plan-integrity 8/8.
+    - New APPOINTMENT-SIDE UNLINK scenario on the unchanged product (44 s): hard checks held (an empty reason and a discard unlinked nothing; one unlink stored; the appointment stayed booked; the link restored); 5 soft differences; the 4 later tests were skipped by the serial file in that pre-run only.
+    - New CalendarUnlinkStep.test.tsx (9): distinct names, the step replacing the details, empty reason, change-then-Escape race with Keep editing, Back clean and dirty with focus, switching appointment keyed by item, busy (held by the fake), success with refresh and heading focus, refusal kept, refresh failure after success, missing-procedure fallback, no later focus theft. My first theft test reused a Note element removed by the step (a test mistake, shown by a focus trace) and used a sleep; both corrected. CalendarBookTreatment.test adapted presentation-only on approval (label, "Say why.", success wording and the { reason: "Patient will call back" } body unchanged). Related units 90/90.
+    - treatment-plan-integrity after-run 4/9 (kept: the scenario expected the reason focused and a level-2 heading); corrected on approval (step heading first; #cal-drawer-title); rerun 9/9 (43 s), every soft check true. calendar 13/13 (59 s).
+    - Full client unit run 2603/2605 (223 s). Not a green suite: known U-054 (MfaEnrollmentRequired, 2 tests).
+    - Client TypeScript check clean; build ok; mocked Playwright 191 passed, 33 skipped (29 s).
+  - Notes:
+    - Browser-proven: the step replacing the details, step-heading first focus, Escape asking, Keep editing keeping the text, Back and Discard with focus on the procedure's Unlink, one unlink stored with the appointment still booked, success focus on the appointment heading, 375 px.
+    - Unit-only: busy blocking (held by the fake), refusal in the step, refresh failure after success, switching appointment, missing-procedure fallback, no later focus theft.
+    - F7 itself makes no conversions. Not pushed.

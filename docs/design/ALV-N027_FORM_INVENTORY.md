@@ -194,7 +194,8 @@
 | 115 | Accept or decline a plan or a procedure | Plan card, procedure row | `TreatmentPlanDecisionForm.tsx` | 2 | BTN-INLINE, ROW-INLINE | **DIALOG** | |
 | 116 | Withdraw a plan or a procedure (reason) | Plan card, procedure row | `TreatmentPlanReasonForm.tsx` | 1 | BTN-INLINE, ROW-INLINE | **DIALOG** | |
 | 117 | Target date of a procedure | Procedure row | `TreatmentPlanScheduleForm.tsx` | 1 | ROW-INLINE | **DIALOG** | |
-| 118 | Link or unlink an appointment | Procedure row | `TreatmentPlanAppointmentLink.tsx` | 1 | ROW-INLINE | **DIALOG** | |
+| 118a | Link or unlink an appointment (treatment-plan side) | Procedure row | `TreatmentPlanAppointmentLink.tsx` | 1 | ROW-INLINE | **DIALOG** | Split from row 118 by the owner on 2026-12-01 (U-078); done in F5 (502a60d) |
+| 118b | Unlink a procedure from an appointment (appointment side) | Calendar appointment drawer, "Treatment this appointment books" | `AppointmentTreatment.tsx` | 1 | ROW-INLINE (reason form under the list) | **SIDE PANEL step** of the appointment drawer | Owner-approved inventory correction (U-078, 2026-12-01), completed before F7 as a corrective sub-slice; F7 itself makes no conversions |
 | 119 | Review and complete procedures | Plan card | `TreatmentPlanReviewComplete.tsx` + `CompletionReviewTable` | table | BTN-INLINE | **SIDE PANEL** (wide) | |
 | 120 | Adopt an earlier completion | Plan card | `TreatmentPlanAdoptCompletion.tsx` | 5 | BTN-INLINE | **SIDE PANEL** | |
 | 121 | Compare two revisions | Plan card | `TreatmentPlanRevisions.tsx` | 2 | BTN-INLINE | **INLINE (keep)** | view choice |
@@ -220,6 +221,14 @@
 | 137 | Move what a payment pays | Billing ledger row | `BillingMoveForm.tsx` | 4 | ROW-INLINE | **SIDE PANEL** | |
 | 138 | Reverse an entry (reason) | Billing ledger row | `BillingReverseForm.tsx` | 1 | ROW-INLINE | **DIALOG** | |
 | 139 | Void a receipt or statement (reason) | Billing → Statements and receipts | `BillingDocuments.tsx` | 1 | ROW-INLINE | **DIALOG** | |
+
+## Supplemental entries (outside the product row count)
+
+Added by the owner on 2026-12-01 for the F7 presentation guard. They are not product rows and do not change the count of product rows.
+
+| # | Form | Screen | Code | Disposition | Notes |
+|---|---|---|---|---|---|
+| S1 | Design-system field demonstration | Component Showcase (development only, `/showcase`) | `ShowcasePage.tsx` | **PAGE** (dev-only own page) | Interactive field demonstration; persists nothing |
 
 ## Totals of the proposal
 | Proposed | Rows | Of which shown open today (ALWAYS) |

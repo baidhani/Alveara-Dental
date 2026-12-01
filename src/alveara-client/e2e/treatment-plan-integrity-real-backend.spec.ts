@@ -223,6 +223,99 @@ test("LINK AND UNLINK (DR-1): from the plan the appointment is unlinked with a r
   evidence.linkUnlink = { unlinked: true, linkedAgain: true };
 });
 
+// ALV-N027 S3-11 (row 118b, U-078; owner 2026-12-01): from the Calendar drawer the front desk unlinks the procedure as a drawer step. It starts after LINK AND
+// UNLINK restored the link and ends by linking again from the plan, exactly as that test does, so CANCEL and the rest see the state BOOK left. Hard checks: an
+// empty reason and a discarded step unlink nothing; one unlink is stored and the appointment stays booked. Soft checks: the A4 drawer-step behaviour.
+test("APPOINTMENT-SIDE UNLINK (row 118b): a drawer step; an empty reason or a discard unlinks nothing; one unlink, the appointment stays booked", async () => {
+  const outcome: Record<string, unknown> = {};
+  const desk = sessions.FrontDesk.page;
+  const booked = async () => { const b = (await api(desk, "get", `/api/appointments/${ids.appointment}/treatment-items`)).body; return ((b.items ?? b) as any[]).map((i) => i.procedureCode); };
+  const appointmentStatus = async () => ((await api(desk, "get", `/api/appointments?from=${DAY}&to=${DAY}&includeAll=true`)).body as any[]).find((a) => a.id === ids.appointment).status;
+  const drawer = desk.getByRole("dialog");
+  const openDrawer = async () => {
+    await desk.goto("/calendar");
+    await expect(desk.getByRole("heading", { name: "Calendar", exact: true })).toBeVisible();
+    await desk.getByLabel("Date", { exact: true }).fill(DAY);
+    await desk.locator(`[data-appointment="${ids.appointment}"]`).click();
+    await expect(drawer.getByRole("button", { name: "Unlink CROWN-1" })).toBeVisible();
+  };
+  expect(await booked()).toEqual(["CROWN-1"]);                                                            // LINK AND UNLINK left it linked
+
+  // 1. the step replaces the details; the reason has the first focus; an empty reason is refused and sends nothing
+  await openDrawer();
+  await drawer.getByRole("button", { name: "Unlink CROWN-1" }).click();
+  const reason = drawer.getByLabel("Why is this appointment no longer booking CROWN-1?");
+  await expect(reason).toBeVisible();
+  outcome.stepReplacesDetails = (await drawer.getByRole("table", { name: /What happened/ }).count()) === 0;
+  expect.soft(outcome.stepReplacesDetails, "the unlink step replaces the appointment details").toBe(true);
+  // owner decision (a), 2026-12-01: the step heading has the first focus, as in the drawer's other steps (a correction of the earlier plan statement)
+  outcome.headingFocused = await expect(drawer.getByRole("heading", { name: "Unlink CROWN-1 from this appointment" })).toBeFocused({ timeout: 2000 }).then(() => true, () => false);
+  expect.soft(outcome.headingFocused, "the step heading has the first focus").toBe(true);
+  const submit = drawer.getByRole("button", { name: /^Unlink( CROWN-1)?$/ }).last();
+  await submit.click();
+  await expect(drawer.getByText("Say why.")).toBeVisible();
+  expect(await booked(), "an empty reason unlinks nothing").toEqual(["CROWN-1"]);
+
+  // 2. typed reason: Escape asks first; Keep editing keeps the text; Back asks and Discard unlinks nothing; focus back on the opener
+  await reason.fill("Booked for the wrong procedure");
+  await desk.keyboard.press("Escape");
+  const ask = desk.getByRole("alertdialog", { name: "Discard unsaved changes?" });
+  outcome.escapeAsks = await ask.waitFor({ timeout: 2000 }).then(() => true, () => false);
+  expect.soft(outcome.escapeAsks, "Escape with a typed reason asks first").toBe(true);
+  if (outcome.escapeAsks) {
+    await ask.getByRole("button", { name: "Keep editing" }).click();
+    outcome.kept = (await reason.inputValue()) === "Booked for the wrong procedure";
+    expect.soft(outcome.kept, "Keep editing keeps the exact reason").toBe(true);
+  } else if ((await reason.count()) === 0) {
+    await openDrawer();
+    await drawer.getByRole("button", { name: "Unlink CROWN-1" }).click();
+    await reason.fill("Booked for the wrong procedure");
+  }
+  const back = drawer.getByRole("button", { name: "Back to appointment" });
+  outcome.backOffered = (await back.count()) === 1;
+  expect.soft(outcome.backOffered, "the step's way back is 'Back to appointment'").toBe(true);
+  if (outcome.backOffered) {
+    await back.click();
+    await ask.getByRole("button", { name: "Discard changes" }).click();
+    const opener = drawer.getByRole("button", { name: "Unlink CROWN-1" });
+    await expect(opener).toBeVisible();
+    outcome.backFocus = await expect(opener).toBeFocused({ timeout: 2000 }).then(() => true, () => false);
+    expect.soft(outcome.backFocus, "after Back and Discard focus is on 'Unlink CROWN-1'").toBe(true);
+  } else {
+    await drawer.getByRole("button", { name: "Cancel", exact: true }).click();
+  }
+  expect(await booked(), "a discarded step unlinks nothing").toEqual(["CROWN-1"]);
+
+  // 3. the unlink: stored once, the appointment stays booked, the status says so
+  await drawer.getByRole("button", { name: "Unlink CROWN-1" }).click();
+  await reason.fill("Booked for the wrong procedure");
+  await drawer.getByRole("button", { name: /^Unlink( CROWN-1)?$/ }).last().click();
+  await expect(drawer.getByText("CROWN-1 is no longer booked by this appointment.")).toBeVisible();
+  await expect.poll(booked).toEqual([]);
+  expect(await appointmentStatus(), "unlinking never cancels the appointment").not.toBe("Cancelled");
+  outcome.successFocus = await expect(desk.locator("#cal-drawer-title")).toBeFocused({ timeout: 2000 }).then(() => true, () => false);   // the appointment heading (level 3)
+  expect.soft(outcome.successFocus, "after the unlink focus is on the appointment heading").toBe(true);
+
+  // 4. 375 px: no horizontal scroll with the step open
+  await desk.setViewportSize({ width: 375, height: 800 });
+  outcome.narrow = await desk.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  expect.soft(outcome.narrow, "no horizontal scroll at 375 px").toBe(true);
+  await desk.setViewportSize({ width: 1280, height: 720 });
+
+  // 5. restore the link from the plan, exactly as LINK AND UNLINK does, for CANCEL and the rest
+  const page = sessions.Dentist.page;
+  await gotoPlan(page);
+  await row(page, "CROWN-1").getByRole("button", { name: "Link appointment to CROWN-1" }).click();
+  const linkDialog = page.getByRole("dialog", { name: "Link an appointment to CROWN-1" });
+  const link = linkDialog.getByRole("form", { name: "Link an appointment to CROWN-1" });
+  await link.getByLabel("Appointment").selectOption({ index: 1 });
+  await link.getByRole("button", { name: "Link appointment" }).click();
+  await expect(statusLine(page)).toContainText("CROWN-1 is booked.");
+  expect(await booked()).toEqual(["CROWN-1"]);
+  console.log(`APPOINTMENT-SIDE UNLINK outcome ${JSON.stringify(outcome)}`);
+  evidence.appointmentSideUnlink = outcome;
+});
+
 test("CANCEL (DR-1): cancelling the appointment leaves the procedure not booked, and the plan says why", async () => {
   const desk = sessions.FrontDesk.page;
   const cancelled = await api(desk, "post", `/api/appointments/${ids.appointment}/cancel`, { category: "patient", note: null, rowVersion: ids.appointmentVersion });

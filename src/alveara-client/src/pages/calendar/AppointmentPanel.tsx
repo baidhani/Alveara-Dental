@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { requestReplace } from "../../components/surface/useSurface";
 import type { FormEvent, KeyboardEvent } from "react";
 import { Button, ButtonLink } from "../../components/Button";
@@ -9,12 +9,13 @@ import type { ConcurrencyConflictProblem } from "../../services/authApi";
 import {
   cancelAppointment, cancelCategoryLabel, dateOf, getAppointment, getAppointmentHistory, markNoShow, rescheduleAppointment, timeOf, updateAppointmentNotes,
 } from "../../services/schedulingApi";
-import type { Appointment, AppointmentEvent } from "../../services/schedulingApi";
+import type { Appointment, AppointmentEvent, BookableTreatment } from "../../services/schedulingApi";
 import { assignVisit, getAppointmentActions, keepDespiteBlock, moveVisit, undoCheckIn } from "../../services/visitsApi";
 import type { AppointmentActions, VisitAction } from "../../services/visitsApi";
 import { AssignPanel } from "../flow/AssignPanel";
 import { AppointmentHistory } from "./AppointmentHistory";
-import { AppointmentTreatment } from "./AppointmentTreatment";
+import { AppointmentTreatment, unlinkOpener } from "./AppointmentTreatment";
+import { UnlinkTreatmentStep } from "./UnlinkTreatmentStep";
 import { CheckoutPanel } from "../flow/CheckoutPanel";
 import { ReasonForm } from "../flow/ReasonForm";
 import { flowWord, statusWord } from "./calendarLayout";
@@ -40,10 +41,11 @@ interface Props {
   onStateChange?: (state: { appointmentId: string; dirty: boolean; busy: boolean }) => void;
 }
 
-type Mode = "details" | "reschedule" | "cancel" | "undo" | "keep" | "assign" | "complete";
+type Mode = "details" | "reschedule" | "cancel" | "undo" | "keep" | "assign" | "complete" | "unlink";
 /** ALV-N027 F5 part 13 (A4 R03 D-5, row 25): the reason flows are steps of the drawer; each is tied to the server action that offers it. F5 part 16 (U-071):
  *  Reschedule and Complete visit are steps too; Change provider or room is tied to whichever of its two actions opened it. One step at a time, no stacked modal. */
-const STEP_CODE: Partial<Record<Mode, string>> = { cancel: "cancel", undo: "undo_check_in", keep: "keep_despite_block", reschedule: "reschedule", complete: "complete" };
+// row 118b (U-078): unlinking a booked procedure is a step too; it is not a server visit action, so its code only marks the step
+const STEP_CODE: Partial<Record<Mode, string>> = { cancel: "cancel", undo: "undo_check_in", keep: "keep_despite_block", reschedule: "reschedule", complete: "complete", unlink: "unlink_treatment" };
 type AssignCode = "reassign_provider" | "change_room";
 
 /** Whether a placement differs from where the appointment is now (a duration typed counts: it would change the booking). */
@@ -84,6 +86,10 @@ export function AppointmentPanel({ appointment, snapshot, canManage, onChanged, 
   const [pendingFocus, setPendingFocus] = useState<string | null>(null);
   const [assignCode, setAssignCode] = useState<AssignCode>("reassign_provider");
   const stepCode = mode === "assign" ? assignCode : STEP_CODE[mode];
+  // row 118b: the procedure whose unlink step is open, and a counter that makes the treatment list read itself again after an unlink
+  const [unlinkItem, setUnlinkItem] = useState<BookableTreatment | null>(null);
+  const [treatmentRefresh, setTreatmentRefresh] = useState(0);
+  const [focusTreatmentItem, setFocusTreatmentItem] = useState<{ appointmentId: string; itemId: string } | null>(null);
 
   // ALV-N027 F5 part 13 regression: the drawer is told in the same event that changed the state (an input, a submit, Back, a success), never from an
   // after-paint effect - a key press straight after typing must already find the drawer dirty. The drawer keys this by appointment, so it cannot leak.
@@ -113,6 +119,7 @@ export function AppointmentPanel({ appointment, snapshot, canManage, onChanged, 
   }, [current.id, version]);
 
   const adopt = (a: Appointment, message?: string) => {
+    setFocusTreatmentItem(null);                                       // a pending row 118b focus request never outlives a change of the appointment
     setCurrent(a);
     setPlace(placementOf(a));
     setNote(a.notes ?? "");
@@ -231,6 +238,19 @@ export function AppointmentPanel({ appointment, snapshot, canManage, onChanged, 
   const flowLabel = flowWord(current);
   const noteDirty = note.trim() !== (current.notes ?? "").trim();
   const flagged = actions?.blockFlagged ?? current.blockFlagged ?? false;
+  function enterUnlink(item: BookableTreatment) {
+    setLines([]); setSaved(null); setConflict(null); setReloadFailed(false); stepDirtyNow(false);
+    setUnlinkItem(item);
+    setMode("unlink");
+    setPendingFocus("#cal-step-title");
+  }
+  const clearTreatmentFocus = useCallback(() => setFocusTreatmentItem(null), []);
+  const unlinked = (message: string) => {
+    setMode("details"); setUnlinkItem(null); stepDirtyNow(false);
+    setSaved(message);                                   // stored: a failed list refresh afterwards does not undo it
+    setTreatmentRefresh((n) => n + 1);
+    setPendingFocus("#cal-drawer-title");
+  };
   function enterAssign(code: AssignCode) {
     setLines([]); setSaved(null); setConflict(null); setReloadFailed(false); stepDirtyNow(false);
     setAssignCode(code);
@@ -243,10 +263,12 @@ export function AppointmentPanel({ appointment, snapshot, canManage, onChanged, 
   // first. Focus then returns to the action that opened the step, or to the appointment heading if it is no longer offered.
   const stepBack = () => {
     if (busy) return;
-    const opener = mode === "assign" ? "assign" : stepCode;
+    const opener = mode === "unlink" && unlinkItem ? unlinkOpener(unlinkItem.itemId) : mode === "assign" ? '[data-action="assign"]' : stepCode ? `[data-action="${stepCode}"]` : null;
+    const backToItem = mode === "unlink" && unlinkItem ? { appointmentId: current.id, itemId: unlinkItem.itemId } : null;
     const leave = () => {
-      setMode("details"); setLines([]); setConflict(null); setReloadFailed(false); setPlace(placementOf(current)); stepDirtyNow(false);
-      setPendingFocus(opener ? `[data-action="${opener}"]` : "#cal-drawer-title");
+      setMode("details"); setLines([]); setConflict(null); setReloadFailed(false); setPlace(placementOf(current)); stepDirtyNow(false); setUnlinkItem(null);
+      // row 118b: the treatment list is read again after the step, so it focuses its own "Unlink" once rendered
+      if (backToItem) setFocusTreatmentItem(backToItem); else setPendingFocus(opener ?? "#cal-drawer-title");
     };
     if (live.current.step) requestReplace(leave); else leave();
   };
@@ -286,8 +308,8 @@ export function AppointmentPanel({ appointment, snapshot, canManage, onChanged, 
     const assignTitle = `${allowProvider ? "Change provider or room" : "Change room"} for ${current.patientName}`;
     const heading = mode === "cancel" ? `Cancel the appointment for ${current.patientName}` : mode === "undo" ? `Undo check-in for ${current.patientName}`
       : mode === "keep" ? `Keep the appointment for ${current.patientName}` : mode === "reschedule" ? `Reschedule the appointment for ${current.patientName}`
-      : mode === "assign" ? assignTitle : `Complete the visit for ${current.patientName}`;
-    const placed = mode === "reschedule" || mode === "assign" || mode === "complete";
+      : mode === "assign" ? assignTitle : mode === "unlink" ? `Unlink ${unlinkItem?.procedureCode ?? ""} from this appointment` : `Complete the visit for ${current.patientName}`;
+    const placed = mode === "reschedule" || mode === "assign" || mode === "complete" || mode === "unlink";
     return (
       <div className="cal-panel" onKeyDown={mode === "complete" ? completeKeys : undefined}>
         <h3 className="alv-workspace__section-title" id="cal-step-title" tabIndex={-1}>{heading}</h3>
@@ -315,6 +337,10 @@ export function AppointmentPanel({ appointment, snapshot, canManage, onChanged, 
           <AssignPanel snapshot={snapshot} providerId={current.providerId} operatoryId={current.operatoryId} patientName={current.patientName}
             allowProvider={allowProvider} allowRoom={allowRoom} busy={busy} onCancel={stepBack} onDirtyChange={stepDirtyNow} backLabel="Back to appointment"
             onSave={(pr, o, r) => void run(() => assignVisit(current.id, pr, o, version, r), pr !== current.providerId ? "Provider changed." : "Room changed.")}>{messages}</AssignPanel>
+        )}
+        {mode === "unlink" && unlinkItem && (
+          <UnlinkTreatmentStep key={`${current.id}:${unlinkItem.itemId}`} item={unlinkItem} busy={busy} onBusy={busyNow} onDirtyChange={stepDirtyNow}
+            onBack={stepBack} onUnlinked={unlinked}>{messages}</UnlinkTreatmentStep>
         )}
         {mode === "complete" && (
           <CompleteStep patientName={current.patientName} busy={busy} onBack={stepBack}
@@ -387,7 +413,8 @@ export function AppointmentPanel({ appointment, snapshot, canManage, onChanged, 
         {canManage && <div><Button type="submit" disabled={busy || !noteDirty}>Save note</Button></div>}
       </form>
 
-      <AppointmentTreatment key={current.id} appointmentId={current.id} canManage={canManage} />   {/* ALV-N023 (OQ-1) */}
+      <AppointmentTreatment key={current.id} appointmentId={current.id} canManage={canManage} disabled={busy} refresh={treatmentRefresh} onUnlink={enterUnlink}
+        focusItem={focusTreatmentItem} onFocused={clearTreatmentFocus} />   {/* ALV-N023 (OQ-1) */}
       <AppointmentHistory history={history} />
     </div>
   );

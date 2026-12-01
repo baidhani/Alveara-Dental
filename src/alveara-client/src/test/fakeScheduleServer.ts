@@ -14,6 +14,11 @@ export class FakeScheduleServer extends FakePatientServer {
   bookable = new Map<string, unknown[]>();
   /** ALV-N023 (OQ-1): the procedures each appointment books, as GET /api/appointments/{id}/treatment-items returns them. */
   appointmentTreatment = new Map<string, unknown[]>();
+  /** ALV-N027 row 118b tests: hold the next unlink until released; refuse it; make the treatment list fail to load after an unlink. */
+  unlinkGate: Promise<void> | null = null;
+  unlinkRefusal: { status: number; error: string; message: string } | null = null;
+  treatmentFailsAfterUnlink = false;
+  private unlinked = false;
   appointments: Appointment[] = [];
   /** ALV-N021 A2 (F-052): blocked time as GET /api/calendar/blocked-time returns it. */
   calendarBlocks: CalendarBlock[] = [];
@@ -41,6 +46,12 @@ export class FakeScheduleServer extends FakePatientServer {
   }
 
   /** The next canned response for this request, if a test queued one (used by this fake and by fakes built on it). */
+  private finishUnlink(unlink: RegExpExecArray): Response {
+    for (const [k, v] of this.appointmentTreatment) this.appointmentTreatment.set(k, v.filter((x) => (x as { itemId: string }).itemId !== unlink[2]));
+    this.unlinked = true;
+    return json(200, { planId: unlink[1], itemId: unlink[2], appointment: null });
+  }
+
   protected takeInjected(method: string, path: string): Response | null {
     for (const [key, queue] of this.injectedSchedule) {
       const [m, prefix] = key.split(" ");
@@ -84,13 +95,15 @@ export class FakeScheduleServer extends FakePatientServer {
     const unlink = /^\/api\/treatment-plans\/([^/]+)\/items\/([^/]+)\/appointment-unlink$/.exec(path);
     if (method === "POST" && unlink) {
       this.scheduleCalls.push({ method, url: u.pathname + u.search, headers, body });
-      for (const [k, v] of this.appointmentTreatment) this.appointmentTreatment.set(k, v.filter((x) => (x as { itemId: string }).itemId !== unlink[2]));
-      return json(200, { planId: unlink[1], itemId: unlink[2], appointment: null });
+      if (this.unlinkGate) { const gate = this.unlinkGate; this.unlinkGate = null; return gate.then(() => this.finishUnlink(unlink)); }
+      if (this.unlinkRefusal) { const r = this.unlinkRefusal; this.unlinkRefusal = null; return json(r.status, { error: r.error, message: r.message }); }
+      return this.finishUnlink(unlink);
     }
     if (!path.startsWith("/api/appointments")) return null;
     this.scheduleCalls.push({ method, url: u.pathname + u.search, headers, body });
     // ALV-N023 (OQ-1): the procedures an appointment books (none unless a test sets them)
     const treatment = /^\/api\/appointments\/([^/]+)\/treatment-items$/.exec(path);
+    if (method === "GET" && treatment && this.treatmentFailsAfterUnlink && this.unlinked) return json(500, { error: "unavailable", message: "x" });
     if (method === "GET" && treatment) return json(200, { appointmentId: treatment[1], items: this.appointmentTreatment.get(treatment[1]) ?? [] });
     const injected = this.takeInjected(method, path);
     if (injected) return injected;
