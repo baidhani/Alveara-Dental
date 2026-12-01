@@ -31,6 +31,7 @@ import { DemographicReviewPage } from "./pages/DemographicReviewPage";
 import { PatientClinicalTab, PatientDetailsTab, PatientSafetyTab, PatientOdontogramTab, PatientPerioTab, PatientDiagnosesTab, PatientPrescriptionsTab, PatientPrescriptionComposerTab, PatientFollowUpsTab, PatientExternalCasesTab, PatientTreatmentPlanTab, PatientBillingTab, PatientEncounterTab, PatientDocumentsTab, PatientFormTab, PatientFormsTab, PatientHistoryTab, PatientHouseholdTab, PatientWorkspacePage } from "./pages/PatientWorkspacePage";
 import { PatientAppointmentsTab } from "./pages/appointments/PatientAppointmentsTab";
 import { FormTemplatesPage } from "./pages/forms/FormTemplatesPage";
+import { TemplateEditorPage } from "./pages/forms/TemplateEditorPage";
 import { LegacyPatientTemplatesRedirect, PracticeTemplatesPage } from "./pages/clinical/notes/PracticeTemplatesPage";
 import { SchedulePage } from "./pages/scheduling/SchedulePage";
 import { CalendarPage } from "./pages/calendar/CalendarPage";
@@ -175,6 +176,23 @@ function createAppRouter() {
             element={
               <RequirePermission permission="ManageFormTemplates">
                 <FormTemplatesPage />
+              </RequirePermission>
+            }
+          />
+          {/* ALV-N027 S3-11 (A4 R03 F6, row 60): the template editor on its own page, under the list's guard exactly */}
+          <Route
+            path="/admin/form-templates/new"
+            element={
+              <RequirePermission permission="ManageFormTemplates">
+                <TemplateEditorPage />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="/admin/form-templates/:templateId"
+            element={
+              <RequirePermission permission="ManageFormTemplates">
+                <TemplateEditorPage />
               </RequirePermission>
             }
           />

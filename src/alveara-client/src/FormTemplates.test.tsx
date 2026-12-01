@@ -72,7 +72,8 @@ describe("form template administration", () => {
     const post = server.callsToForms("POST", "/api/forms/templates")[0];
     expect(post.body).toMatchObject({ key: "treatment-consent", category: "Treatment", title: "Treatment consent", fields: [{ id: "understood", label: "I understand the risks", kind: "text", required: true }] });
     expect(post.headers["X-CSRF-Token"]).toBe("csrf-1");
-    expect(within(screen.getByRole("navigation", { name: "Form templates" })).getByText(/Treatment consent/)).toBeInTheDocument();
+    // ALV-N027 F6 (row 60): Create returns to the list, which is read again
+    expect(within(await screen.findByRole("navigation", { name: "Form templates" })).getByText(/Treatment consent/)).toBeInTheDocument();
   });
 
   it("shows the server's message for an invalid key or a duplicate key", async () => {
@@ -100,6 +101,8 @@ describe("form template administration", () => {
     expect(await screen.findByText("Version 2 published.")).toBeInTheDocument();
     const put = server.callsToForms("PUT", "/api/forms/templates/t1")[0];
     expect(put.body).toMatchObject({ body: "Reworded policy.", rowVersion: "t2" });
+    // ALV-N027 F6 (row 60): Publish returns to the list; the history is on the template's own page
+    await userEvent.click(await screen.findByRole("button", { name: /Privacy notice/ }));
     const history = await screen.findByRole("table", { name: /Published versions/ });
     expect(within(history).getByText("2 (current)")).toBeInTheDocument();
     expect(within(history).getByText("1")).toBeInTheDocument();
@@ -147,7 +150,10 @@ describe("form template administration", () => {
     expect(await screen.findByText(/This form is now required at check-in. It only shows on the visit board; nobody is blocked from checking in./)).toBeInTheDocument();
     expect(server.templates.get("t1")!.required).toBe(true);
     expect(server.templates.get("t1")!.versions).toHaveLength(1); // no new version
-    expect(screen.getByText(/Required at check-in/, { selector: "span" })).toBeInTheDocument(); // the list says so too
+    // ALV-N027 F6 (row 60): the change stays on the template's page; the list says so too
+    await userEvent.click(screen.getByRole("button", { name: "Back to form templates" }));
+    expect(await screen.findByText(/Required at check-in/, { selector: "span" })).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: /Privacy notice/ }));
     await userEvent.click(await screen.findByRole("button", { name: "Stop requiring at check-in", pressed: true }));
     await waitFor(() => expect(server.templates.get("t1")!.required).toBe(false));
     expect(await screen.findByText("This form is no longer required at check-in.")).toBeInTheDocument();
@@ -180,5 +186,88 @@ describe("form template administration", () => {
     await userEvent.click(screen.getByRole("button", { name: /Privacy notice/ }));
     await screen.findByRole("form", { name: "Edit form template" });
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+// ALV-N027 S3-11 (A4 R03 F6, row 60; owner 2026-11-30): the editor is its own page; deep links and refresh reload it; focus on return is the saved or
+// cancelled template's row, "New template" after cancelling a new one, the heading when there is no such row.
+describe("the template editor page (ALV-N027 F6, row 60)", () => {
+  const list = () => screen.findByRole("navigation", { name: "Form templates" });
+
+  it("the list shows no editor; New template opens its own page and Cancel creates nothing and focuses New template", async () => {
+    open("/admin/form-templates");
+    await list();
+    expect(screen.queryByRole("form", { name: "New form template" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "New template" }));
+    expect(window.location.pathname).toBe("/admin/form-templates/new");
+    expect(await screen.findByRole("heading", { level: 1, name: "New template" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await list();
+    await waitFor(() => expect(screen.getByRole("button", { name: "New template" })).toHaveFocus());
+    expect(server.callsToForms("POST", "/api/forms/templates")).toHaveLength(0);
+  });
+
+  it("a created template is posted once and its new row has focus on the list, with the notice", async () => {
+    open("/admin/form-templates/new");
+    await userEvent.type(await screen.findByLabelText(/Key \(cannot be changed later\)/), "treatment-consent");
+    await userEvent.type(screen.getByLabelText("Title *"), "Treatment consent");
+    await userEvent.type(screen.getByLabelText("Form text shown to the signer *"), "I consent to treatment.");
+    await userEvent.click(screen.getByRole("button", { name: "Create template" }));
+    expect(await screen.findByText("Template created as version 1.")).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/admin/form-templates");
+    await waitFor(() => expect(document.activeElement?.textContent).toMatch(/^Treatment consent/));
+    expect(server.callsToForms("POST", "/api/forms/templates")).toHaveLength(1);
+  });
+
+  it("a deep link loads the template, a refresh reloads it, Publish returns with focus on its row, and Cancel focuses its row", async () => {
+    const first = open("/admin/form-templates/t1");
+    expect(await screen.findByLabelText("Title *")).toHaveValue("Privacy notice");
+    first.unmount();
+    open("/admin/form-templates/t1");                                                        // a refresh: the page reads the template again
+    expect(await screen.findByLabelText("Title *")).toHaveValue("Privacy notice");
+    expect(server.callsToForms("GET", "/api/forms/templates/t1").length).toBeGreaterThanOrEqual(2);
+
+    await userEvent.type(screen.getByLabelText("Title *"), " (2)");
+    await userEvent.click(screen.getByRole("button", { name: "Publish new version" }));
+    expect(await screen.findByText("Version 2 published.")).toBeInTheDocument();
+    await waitFor(() => expect(document.activeElement?.id).toBe("alv-template-row-t1"));
+    expect(server.callsToForms("PUT", "/api/forms/templates/t1")).toHaveLength(1);
+
+    await userEvent.click(screen.getByRole("button", { name: /Financial policy/ }));
+    await userEvent.click(await screen.findByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(document.activeElement?.id).toBe("alv-template-row-t2"));
+  });
+
+  it("an unknown template says it is not available; going back with no such row focuses the heading", async () => {
+    open("/admin/form-templates/t-missing");
+    expect(await screen.findByText("This template is not available")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Return to form templates" }));
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Form templates" })).toHaveFocus());
+  });
+
+  it("an address that is not a template id is refused without asking the server", async () => {
+    open("/admin/form-templates/t1%2F..%2Fx");
+    expect(await screen.findByText("This template is not available")).toBeInTheDocument();
+    expect(server.callsToForms("GET", "/api/forms/templates/").filter((c) => !c.url.endsWith("/templates"))).toHaveLength(0);
+  });
+
+  it("without the permission the editor address shows nothing of the template and reads nothing", async () => {
+    server.permissions = ["ViewPatientRecords", "CompleteForms", "ViewSignedForms"];
+    open("/admin/form-templates/t1");
+    expect(await screen.findByText(/don't have permission/i)).toBeInTheDocument();
+    expect(screen.queryByLabelText("Title *")).not.toBeInTheDocument();
+    expect(server.callsToForms("GET", "/api/forms/templates")).toHaveLength(0);
+  });
+
+  it("leaving with unsaved typing asks first; declining keeps the page and the typing and publishes nothing", async () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    open("/admin/form-templates/t1");
+    await userEvent.type(await screen.findByLabelText("Title *"), " (draft)");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(confirm).toHaveBeenCalled();
+    expect(window.location.pathname).toBe("/admin/form-templates/t1");
+    expect(screen.getByLabelText("Title *")).toHaveValue("Privacy notice (draft)");
+    expect(server.callsToForms("PUT", "/api/forms/templates/t1")).toHaveLength(0);
+    confirm.mockRestore();
   });
 });

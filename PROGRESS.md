@@ -4722,3 +4722,23 @@
   - What changed: new docs/design/ALV-N027_A4_F5_CLOSURE_RECONCILIATION.md - every F5 row with its disposition (converted, already compliant, not applicable, corrected by U-071, outside scope), commit and the browser-versus-unit evidence as recorded per part; the closing evidence (focused 145/145; calendar 13/13 accepted rerun with the original U-073 failure preserved; patient flow 12/12; visit board 18/18; full client units 2565/2568 not green - U-054 x2, U-072; mocked Playwright 171 passed, 33 skipped; build passed).
   - Verification: documents only; rows cross-checked against A4 R03 §3 and the F5 commit bodies and PROGRESS entries.
   - Notes: no product change; F5 closed by the owner; U-073 remains an intermittent, not-reproduced observation. Not pushed.
+- [x] ALV-N027 S3-11 A4 F6 row 60: the form template editor as its own page (/admin/form-templates/new, /admin/form-templates/:templateId)
+  - Date: 2026-11-30
+  - Session: CC-20261123-q4vn
+  - What changed:
+    - New TemplateEditorPage.tsx under the list's ManageFormTemplates guard (App.tsx, two routes). A direct load or refresh reads the template; an unknown id or an address that is not a template id (letters, digits, hyphens; URL-encoded) shows "This template is not available" and a non-id is never sent. Create and Publish remove the editor and open the list only once nothing is unsaved; Inactivate, Require at check-in, a conflict's Reload and the version history stay on the page.
+    - FormTemplatesPage.tsx is the list only; New template and each row navigate. Focus on return (navigation state + post-render pending focus, no timer): the saved or cancelled template's row; New template after cancelling a new one; the Form templates heading when there is no such row. Back to form templates carries the same target as Cancel.
+    - TemplateEditor.tsx: save kind (saved / changed / reload), Cancel, title hidden on the page (its "Questions the signer answers" heading becomes h2 there - heading-order fix).
+  - Verification:
+    - Baselines at 0970ede: forms walkthrough 11/11 (55 s); FormTemplates.test 15/15.
+    - New TEMPLATE PAGE scenario on the unchanged product: hard checks held, 5 soft A4 differences (64 s). Three earlier runs kept as evidence, each my own scenario defect fixed before conversion: the old inline editor's leave prompt, a wrong category value ("Consent"), an unbounded deep-link read.
+    - Converted-flow unit failures (11/15, kept): 3 repaired test-only on approval (Create waits for the reloaded list; history checked on the template's page after Publish; the required tag checked on the list after Back) and 1 product heading-order fix (axe). My first GUID-only id check broke 8 tests (fixture ids "t1"); widened to a safe id shape in product code.
+    - New unit tests (7): no editor on the list; New template page and Cancel focus; create once with row focus; deep link, refresh, publish once, row focus, Cancel focus; not-available with heading focus; non-id refused without a request; no permission reads nothing; declined leave keeps typing. FormTemplates.test 22/22; tsc clean.
+    - Forms after-run 11/12 (56 s, kept): the two Cancel focus checks read focus before the list loaded. Diagnostic run with temporary logging (57 s, 12/12; logging removed) showed the right focus once the list rendered. Repaired test-only on approval (wait for the destination to be visible, then retrying toBeFocused); rerun 12/12 (58 s).
+    - New mocked spec e2e/form-presentation-F6.spec.ts: first run against a stale build (the mocked config serves the build) failed 8/8; after the build 7/8 - a race in my own dialog handling (two handlers got the same leave question; a diagnostic proved one question per click on both projects); fixed by awaiting the dialog event; 40/40 over five repeats.
+    - Full client unit run 2573/2575 (223 s). Not a green suite: known U-054 (MfaEnrollmentRequired, 1 test) and U-072 (BackupRecoveryPage notification delivery).
+    - Mocked Playwright 179 passed, 33 skipped (26 s); build ok (13 s).
+  - Notes:
+    - Browser-proven (real backend): own URLs, create once, publish once, Cancel and a declined leave store nothing, deep link and refresh, focus on the row after Create, Publish and Cancel, New template focus after Cancel, 375 px. Browser-proven (mocked): the same opener, deep-link, refresh, leave and focus paths on desktop and tablet.
+    - Unit-only: not-available page and heading fallback, non-id refusal without a request, no-permission route reads nothing.
+    - No server change. Not pushed.

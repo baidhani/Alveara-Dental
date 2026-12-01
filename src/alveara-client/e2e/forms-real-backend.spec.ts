@@ -404,3 +404,108 @@ test("PATIENT SWITCH: another patient's forms never appear under this patient, a
   await expect(desk.getByText("Pat Forms")).toHaveCount(0);
   evidence.patientSwitch = { otherPatientSeesNoForms: true, wrongPatientFormHidden: true };
 });
+
+/**
+ * ALV-N027 S3-11 (A4 R03 F6, row 60; owner 2026-11-30): the template editor is its own page (/admin/form-templates/new and /admin/form-templates/:templateId).
+ * Hard checks are business facts (a template created once, a version published once, Cancel and a declined leave store nothing). Soft checks record the A4
+ * differences (the URL, the list without the editor, focus on return, deep link and refresh, 375 px).
+ */
+test("TEMPLATE PAGE: the editor is its own page; create and publish are stored once; Cancel and a declined leave store nothing; deep links and refresh reload it", async () => {
+  const outcome: Record<string, unknown> = {};
+  const key = `f6-page-${stamp}`;
+  const listOf = async () => (await api(manager, "get", "/api/forms/templates")).body as unknown as Array<{ id: string; key: string; current?: { versionNumber: number } }>;
+  const focusedText = () => manager.evaluate(() => (document.activeElement as HTMLElement | null)?.textContent?.trim() ?? "");
+
+  // 1. New template: Cancel creates nothing and returns to the opener
+  await manager.goto("/admin/form-templates");
+  await expect(manager.getByRole("heading", { name: "Form templates", exact: true })).toBeVisible();
+  outcome.listHasNoEditor = (await manager.getByRole("heading", { name: "New template" }).count()) === 0 && (await manager.getByLabel("Title *").count()) === 0;
+  expect.soft(outcome.listHasNoEditor, "the list page shows no editor").toBe(true);
+  await manager.getByRole("button", { name: "New template" }).click();
+  outcome.newUrl = new URL(manager.url()).pathname === "/admin/form-templates/new";
+  expect.soft(outcome.newUrl, "New template opens /admin/form-templates/new").toBe(true);
+  await manager.getByLabel(/Key \(cannot be changed later\)/).fill(key);
+  await manager.getByLabel("Title *").fill("Page-made consent");
+  const cancel = manager.getByRole("button", { name: "Cancel", exact: true });
+  outcome.cancelOffered = (await cancel.count()) === 1;
+  expect.soft(outcome.cancelOffered, "the editor page offers Cancel").toBe(true);
+  if (outcome.cancelOffered) {
+    manager.once("dialog", (d) => void d.accept());                                  // the unsaved-changes question: discard
+    await cancel.click();
+    await expect(manager.getByRole("heading", { name: "Form templates", exact: true })).toBeVisible();
+    const newOpener = manager.getByRole("button", { name: "New template" });
+    await expect(newOpener).toBeVisible();                                           // the focus destination itself is the readiness condition
+    outcome.cancelNewFocus = await expect(newOpener).toBeFocused().then(() => true, () => false);
+    expect.soft(outcome.cancelNewFocus, "Cancel from a new template focuses New template").toBe(true);
+  }
+  expect((await listOf()).some((t) => t.key === key), "Cancel created nothing").toBe(false);
+
+  // 2. Create: stored once; back on the list with the notice, focus on the new row
+  if (new URL(manager.url()).pathname !== "/admin/form-templates" || (await manager.getByLabel("Title *").count()) > 0) {
+    manager.once("dialog", (d) => void d.accept());                                  // an inline editor still holding typing: leave it
+    await manager.goto("/admin/form-templates");
+  }
+  await manager.getByRole("button", { name: "New template" }).click();
+  await manager.getByLabel(/Key \(cannot be changed later\)/).fill(key);
+  await manager.getByLabel("Category *").selectOption("GeneralConsent");
+  await manager.getByLabel("Title *").fill("Page-made consent");
+  await manager.getByLabel("Form text shown to the signer *").fill("I agree to the treatment discussed.");
+  await manager.getByRole("button", { name: "Create template" }).click();
+  await expect(manager.getByText("Template created as version 1.")).toBeVisible();
+  const made = (await listOf()).filter((t) => t.key === key);
+  expect(made, "the template is created once").toHaveLength(1);
+  ids.pageTemplate = made[0].id;
+  outcome.createReturns = new URL(manager.url()).pathname === "/admin/form-templates";
+  expect.soft(outcome.createReturns, "Create returns to the list").toBe(true);
+  outcome.createFocus = (await focusedText()).startsWith("Page-made consent");
+  expect.soft(outcome.createFocus, "Create focuses the saved template's row").toBe(true);
+
+  // 3. Existing template: its own URL; refresh and a deep link reload it
+  await manager.getByRole("button", { name: /Page-made consent/ }).click();
+  outcome.editUrl = new URL(manager.url()).pathname === `/admin/form-templates/${ids.pageTemplate}`;
+  expect.soft(outcome.editUrl, "an existing template opens /admin/form-templates/{id}").toBe(true);
+  await manager.goto(`/admin/form-templates/${ids.pageTemplate}`);
+  outcome.deepLink = await manager.getByLabel("Title *").waitFor({ timeout: 5000 }).then(async () => (await manager.getByLabel("Title *").inputValue()) === "Page-made consent", () => false);
+  expect.soft(outcome.deepLink, "a deep link to the editor loads the template").toBe(true);
+  if (outcome.deepLink) {
+    await manager.reload();
+    outcome.refresh = (await manager.getByLabel("Title *").inputValue()) === "Page-made consent";
+    expect.soft(outcome.refresh, "a refresh of the editor reloads the template").toBe(true);
+  }
+
+  // 4. A changed editor asks before a shell link; declining keeps the page and publishes nothing
+  if (outcome.deepLink) {
+    await manager.getByLabel("Form text shown to the signer *").fill("I agree to the treatment discussed with my dentist.");
+    manager.once("dialog", (d) => void d.dismiss());
+    await manager.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Dashboard" }).click();
+    outcome.leaveDeclinedKeeps = new URL(manager.url()).pathname === `/admin/form-templates/${ids.pageTemplate}`
+      && (await manager.getByLabel("Form text shown to the signer *").inputValue()).endsWith("with my dentist.");
+    expect.soft(outcome.leaveDeclinedKeeps, "declining the leave question keeps the page and the typing").toBe(true);
+    expect((await listOf()).find((t) => t.id === ids.pageTemplate)!.current!.versionNumber, "declining published nothing").toBe(1);
+
+    // 5. Publish: stored once; back on the list, focus on the row
+    await manager.getByRole("button", { name: "Publish new version" }).click();
+    await expect(manager.getByText("Version 2 published.")).toBeVisible();
+    expect((await listOf()).find((t) => t.id === ids.pageTemplate)!.current!.versionNumber, "one new version").toBe(2);
+    outcome.publishFocus = new URL(manager.url()).pathname === "/admin/form-templates" && (await focusedText()).startsWith("Page-made consent");
+    expect.soft(outcome.publishFocus, "Publish returns to the list with focus on the row").toBe(true);
+
+    // 6. Cancel from an existing template: nothing published, focus on its row
+    await manager.getByRole("button", { name: /Page-made consent/ }).click();
+    await manager.getByRole("button", { name: "Cancel", exact: true }).click();
+    const row = manager.getByRole("button", { name: /^Page-made consent/ });
+    await expect(row).toBeVisible();
+    outcome.cancelEditFocus = await expect(row).toBeFocused().then(() => true, () => false);
+    expect.soft(outcome.cancelEditFocus, "Cancel from an existing template focuses its row").toBe(true);
+    expect((await listOf()).find((t) => t.id === ids.pageTemplate)!.current!.versionNumber, "Cancel published nothing").toBe(2);
+  }
+
+  // 7. 375 px: no horizontal scroll on the editor page
+  await manager.setViewportSize({ width: 375, height: 800 });
+  await manager.goto(`/admin/form-templates/${ids.pageTemplate}`);
+  await expect(manager.getByRole("heading", { level: 1 }).first()).toBeVisible();
+  outcome.narrow = await manager.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  expect.soft(outcome.narrow, "no horizontal scroll at 375 px").toBe(true);
+  await manager.setViewportSize({ width: 1280, height: 720 });
+  evidence.templatePage = outcome;
+});

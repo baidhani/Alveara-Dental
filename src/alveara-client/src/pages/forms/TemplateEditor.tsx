@@ -24,7 +24,19 @@ const toInput = (d: TemplateDetail): TemplateInput => ({
  * untouched). The form always starts from the server's current version; a save carries the template's row version, so a second
  * administrator's concurrent edit is reported, never overwritten.
  */
-export function TemplateEditor({ detail, onSaved }: { detail: TemplateDetail | null; onSaved: (d: TemplateDetail, notice?: string) => void }) {
+/** How the editor finished: "saved" (created or published - the page leaves), "changed" (a setting changed in place), "reload" (re-read after a conflict). */
+export type TemplateSaveKind = "saved" | "changed" | "reload";
+
+interface Props {
+  detail: TemplateDetail | null;
+  onSaved: (d: TemplateDetail, notice: string | undefined, kind: TemplateSaveKind) => void;
+  /** ALV-N027 F6 (row 60): the editor page's way back to the list. */
+  onCancel?: () => void;
+  /** False on the editor page, whose page heading already names the template. */
+  showTitle?: boolean;
+}
+
+export function TemplateEditor({ detail, onSaved, onCancel, showTitle = true }: Props) {
   const creating = detail === null;
   const [input, setInput] = useState<TemplateInput>(() => (detail ? toInput(detail) : blank()));
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -65,7 +77,7 @@ export function TemplateEditor({ detail, onSaved }: { detail: TemplateDetail | n
     try {
       const saved = creating ? await createTemplate(payload) : await publishTemplateVersion(detail.template.id, payload, detail.template.rowVersion);
       const published = creating || saved.template.versionCount > detail.template.versionCount;
-      onSaved(saved, creating ? "Template created as version 1." : published ? `Version ${saved.template.current?.versionNumber} published.` : "Nothing changed, so no new version was published.");
+      onSaved(saved, creating ? "Template created as version 1." : published ? `Version ${saved.template.current?.versionNumber} published.` : "Nothing changed, so no new version was published.", "saved");
     } catch (err) {
       if (isConcurrencyConflict(err)) setConflict(err.body);
       else if (err instanceof ApiError && err.code === "validation_failed") {
@@ -85,7 +97,7 @@ export function TemplateEditor({ detail, onSaved }: { detail: TemplateDetail | n
       const saved = await setTemplateRequired(detail.template.id, !detail.template.requiredAtCheckIn, detail.template.rowVersion);
       onSaved(saved, saved.template.requiredAtCheckIn
         ? "This form is now required at check-in. It only shows on the visit board; nobody is blocked from checking in."
-        : "This form is no longer required at check-in.");
+        : "This form is no longer required at check-in.", "changed");
     } catch (err) {
       if (isConcurrencyConflict(err)) setConflict(err.body);
       else setError(err instanceof ApiError ? err.message : "Could not save. Try again.");
@@ -100,7 +112,7 @@ export function TemplateEditor({ detail, onSaved }: { detail: TemplateDetail | n
     setError(null);
     try {
       const saved = await setTemplateActive(detail.template.id, !detail.template.isActive, detail.template.rowVersion);
-      onSaved(saved, saved.template.isActive ? "Template reactivated." : "Template inactivated. Forms already started or signed are unaffected.");
+      onSaved(saved, saved.template.isActive ? "Template reactivated." : "Template inactivated. Forms already started or signed are unaffected.", "changed");
     } catch (err) {
       if (isConcurrencyConflict(err)) setConflict(err.body);
       else setError(err instanceof ApiError ? err.message : "Could not save. Try again.");
@@ -111,8 +123,8 @@ export function TemplateEditor({ detail, onSaved }: { detail: TemplateDetail | n
 
   return (
     <form className="alv-workspace__form" onSubmit={save} noValidate aria-label={creating ? "New form template" : "Edit form template"}>
-      <h2 className="alv-workspace__section-title">{creating ? "New template" : `Edit ${detail.template.key}`}</h2>
-      {conflict && <ConcurrencyConflictBanner problem={conflict} onReload={() => onSaved(detail!)} />}
+      {showTitle && <h2 className="alv-workspace__section-title">{creating ? "New template" : `Edit ${detail.template.key}`}</h2>}
+      {conflict && <ConcurrencyConflictBanner problem={conflict} onReload={() => onSaved(detail!, undefined, "reload")} />}
       {!creating && (
         <p className="alv-workspace__note">
           Saving changes publishes version {detail.template.versionCount + 1}. Earlier versions, and forms already signed on them, are never changed.
@@ -139,7 +151,8 @@ export function TemplateEditor({ detail, onSaved }: { detail: TemplateDetail | n
       </fieldset>
 
       <div className="alv-template-fields">
-        <h3 className="alv-workspace__subtitle">Questions the signer answers</h3>
+        {/* one level below the editor's title: h3 under its own h2, h2 on the editor page (whose h1 names the template) */}
+        {showTitle ? <h3 className="alv-workspace__subtitle">Questions the signer answers</h3> : <h2 className="alv-workspace__subtitle">Questions the signer answers</h2>}
         {errors.fields && <p className="alv-form-field__error" role="alert">{errors.fields}</p>}
         {input.fields.length === 0 && <p className="alv-workspace__note">No questions - the form is read and signed as it is.</p>}
         {input.fields.map((f, i) => (
@@ -187,6 +200,7 @@ export function TemplateEditor({ detail, onSaved }: { detail: TemplateDetail | n
             {detail.template.requiredAtCheckIn ? "Stop requiring at check-in" : "Require at check-in"}
           </Button>
         )}
+        {onCancel && <Button type="button" onClick={onCancel} disabled={busy}>Cancel</Button>}
         {dirty && <span className="alv-workspace__dirty">Unsaved changes</span>}
       </div>
     </form>
