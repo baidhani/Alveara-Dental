@@ -21,7 +21,8 @@ export const DISPOSITIONS = ["INL", "PAGE", "KEEP-IMM", "DEF-D04", "NF", "FIELD_
 /** Owner-approved (2026-12-01): exactly these shared field component definitions; their usage sites are scanned normally. */
 export const SHARED_DEFINITIONS = ["src/components/FormField.tsx", "src/components/FormFieldInputs.tsx", "src/components/SelectField.tsx", "src/components/PatientFieldsForm.tsx", "src/components/PatientPicker.tsx"];
 
-const TAG = "(?:form|input|select|textarea|FormField|SelectField|PatientFieldsForm|[A-Z]\\w*(?:Field|Picker|Select|Input))";
+// FormFieldInputs is named explicitly: its plural name escapes the *Input suffix (closure review, owner 2026-12-01)
+const TAG = "(?:form|input|select|textarea|FormField|FormFieldInputs|SelectField|PatientFieldsForm|[A-Z]\\w*(?:Field|Picker|Select|Input))";
 const FIELD = new RegExp(`<${TAG}(?=[\\s/>])`);
 const SURFACE = /<(?:SidePanel|ModalDialog|ConfirmDialog)(?=[\s/>])/;
 
@@ -140,6 +141,10 @@ describe("form presentation guard: each allowlist rule rejects what it must", ()
     expect(run([pageWithField, piece], [ok, pageEntry])).toBe("");
   });
   it("rejects an unclassified field group", () => { expect(run([piece], [])).toMatch(/neither in a surface nor in the allowlist/); });
+  it("rejects an unclassified consumer of FormFieldInputs (its plural name is matched explicitly)", () => {
+    const consumer = src("src/pages/SignedView.tsx", 'import { FormFieldInputs } from "../components/FormFieldInputs";\nexport function SignedView() { return <FormFieldInputs fields={[]} />; }');
+    expect(run([consumer], [])).toMatch(/src\/pages\/SignedView\.tsx: a form or field group that is neither in a surface nor in the allowlist/);
+  });
   it("rejects duplicate, missing-file, missing-row and invalid-disposition entries", () => {
     expect(run([piece], [ok, ok])).toMatch(/duplicate allowlist entry/);
     expect(run([piece], [{ ...ok, file: "src/pages/Gone.tsx" }])).toMatch(/does not exist/);

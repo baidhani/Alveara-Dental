@@ -4856,3 +4856,9 @@
     - Residue after the campaign: test databases AlveraTest_ 1 (the 2026-11-16 leftover, untouched), AlveraRestore_ 0, AlveraWalk_ 0; no API process.
     - Final gates on the final tree (HEAD 023b3f0): full client unit run 2616/2616 (213 s); client TypeScript check clean; build ok; mocked Playwright 191 passed, 33 skipped (28 s). No backend run (F7 contains no server change).
   - Notes: F7 is ready for the owner's closing decision. Not pushed.
+- [x] ALV-N027 S3-11 A4 F7 closure-review corrections: the guard matches FormFieldInputs; row 118b names its three files
+  - Date: 2026-12-01
+  - Session: CC-20261123-q4vn
+  - What changed: formPresentationGuard.test.ts recognizes FormFieldInputs explicitly (its plural name escaped the *Input suffix) and a synthetic test proves an unclassified <FormFieldInputs ... /> consumer fails; the form inventory's row 118b code cell names AppointmentTreatment.tsx (list and opener), UnlinkTreatmentStep.tsx (the reason field) and AppointmentPanel.tsx (hosts the step); evidence section 3 regenerated.
+  - Verification: guard 8/8 (real tree plus 7 synthetic rule tests; FormFieldInputs' one consumer, PatientFormView, is already PAGE row 128; SignedFormView uses only the read-only FormAnswers); node scripts/formInventoryCount.mjs exit 0 (139 product rows, 140 line items, splits 76(a) and 118(ab), supplemental 76b and S1); the committed section 3 equals a fresh node scripts/formPresentationEvidence.mjs output exactly, and row 118b classifies UnlinkTreatmentStep.tsx as FIELD_PIECE; full client unit run 2616/2617 (213 s) - not a green suite: the 1 failure is the known U-054 (MfaEnrollmentRequired). No walkthrough, mocked Playwright, TypeScript, build or backend run repeated (owner: not needed for these corrections).
+  - Notes: A4/F7 closure awaits the owner. Not pushed.

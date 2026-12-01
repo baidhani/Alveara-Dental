@@ -169,7 +169,7 @@ A row's final state is the inventory's **Proposed** presentation, except where a
 | 116 | Withdraw a plan or a procedure (reason) | **DIALOG** | TreatmentPlanReasonForm.tsx | TreatmentPlanReasonForm.tsx: FIELD_PIECE | d8604d8, 502a60d, a0d8253 | d8604d8 |
 | 117 | Target date of a procedure | **DIALOG** | TreatmentPlanScheduleForm.tsx | TreatmentPlanScheduleForm.tsx: FIELD_PIECE | 502a60d | 502a60d |
 | 118a | Link or unlink an appointment (treatment-plan side) | **DIALOG** | TreatmentPlanAppointmentLink.tsx | TreatmentPlanAppointmentLink.tsx: FIELD_PIECE | 502a60d | none |
-| 118b | Unlink a procedure from an appointment (appointment side) | **SIDE PANEL step** of the appointment drawer | AppointmentTreatment.tsx | AppointmentTreatment.tsx: no field group | bab94a1 | bab94a1 |
+| 118b | Unlink a procedure from an appointment (appointment side) | **SIDE PANEL step** of the appointment drawer | AppointmentTreatment.tsx, UnlinkTreatmentStep.tsx, AppointmentPanel.tsx | AppointmentTreatment.tsx: no field group; UnlinkTreatmentStep.tsx: FIELD_PIECE; AppointmentPanel.tsx: FIELD_PIECE | bab94a1, 9e94f04, c4f4157, a205d22 | bab94a1 |
 | 119 | Review and complete procedures | **SIDE PANEL** (wide) | TreatmentPlanReviewComplete.tsx | TreatmentPlanReviewComplete.tsx: FIELD_PIECE | a0d8253, 502a60d, d8604d8 | none |
 | 120 | Adopt an earlier completion | **SIDE PANEL** | TreatmentPlanAdoptCompletion.tsx | TreatmentPlanAdoptCompletion.tsx: FIELD_PIECE | a0d8253, 502a60d, d8604d8 | none |
 | 121 | Compare two revisions | **INLINE (keep)** | TreatmentPlanRevisions.tsx | TreatmentPlanRevisions.tsx: INL | none | none |
