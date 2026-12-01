@@ -124,13 +124,24 @@ test("ACCEPTANCE 2: an incomplete registration prompts for each required field a
 test("ACCEPTANCE 1: a valid registration captures demographics and contact details (read back from the real API)", async () => {
   await desk.reload();
   await fillValid(desk, "Demo", "Patient");
+  // ALV-N027 U-076 (test-only repair): since U-024 (0c9c868) the success screen shows the MRN, never the internal id; the id comes from the registration response
+  const registration = desk.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/api/patients");
   await desk.getByRole("button", { name: "Register patient" }).click();
+  const created = (await (await registration).json()) as { id?: string; mrn?: string | number };
 
   const done = desk.getByRole("status", { name: "Registration complete" });
   await expect(done).toContainText("Demo Patient, born 1985-03-09");
-  const idText = await done.getByText(/^Patient ID:/).innerText();
-  patientId = idText.replace("Patient ID:", "").trim();
+  const mrnText = (await done.getByText(/^Patient number \(MRN\):/).innerText()).replace("Patient number (MRN):", "").trim();
+  expect(mrnText).not.toBe("");
+  await expect(done).not.toContainText("Patient ID:");                                                   // U-024: the internal id is not shown
+  if (created.id) {
+    patientId = created.id;
+  } else {                                                                                               // otherwise find it by the unique MRN shown
+    const found = (await (await desk.request.get(`/api/patients?search=${encodeURIComponent(mrnText)}`)).json()) as { items?: { id: string; mrn: string }[] } | { id: string; mrn: string }[];
+    patientId = (Array.isArray(found) ? found : found.items ?? []).filter((p) => p.mrn === mrnText).map((p) => p.id).at(0) ?? "";
+  }
   expect(patientId).toMatch(/^[0-9a-f-]{36}$/);
+  if (created.mrn !== undefined) expect(String(created.mrn)).toBe(mrnText);                             // the API sends the MRN as a number
 
   const stored = await (await desk.request.get(`/api/patients/${patientId}`)).json();
   expect(stored).toMatchObject({ firstName: "Demo", lastName: "Patient", dateOfBirth: "1985-03-09", phone: "555-010-0100", email: "demo.patient@example.test", addressLine1: "1 Main St", city: "Austin", state: "TX", postalCode: "78701" });
@@ -159,7 +170,7 @@ test("keyboard-only: the whole form can be completed and submitted without a mou
   await desk.reload();
   await desk.getByLabel("First name *").focus();
   // One field = type then Tab. Chromium's date input has an extra tab stop (its calendar button) after the year segment, hence the doubled blank after the date.
-  const keys: [string, string][] = [["", "Kay"], ["", ""], ["", "Board"], ["", "12311990"], ["", ""], ["", ""], ["", "555-020-0200"], ["", ""], ["", "2 Elm St"], ["", ""], ["", "Dallas"], ["", "TX"], ["", "75001"]];
+  const keys: [string, string][] = [["", "Kay"], ["", ""], ["", "Board"], ["", "12311990"], ["", ""], ["", ""], ["", "555-020-0200"], ["", ""], ["", "2 Elm St"], ["", ""], ["", "Dallas"], ["", "United States"], ["", "TX"], ["", "75001"]];   // ALV-N027 U-076: the required Country select (added after this walkthrough) is chosen by typing
   for (const [, text] of keys) {
     if (text) await desk.keyboard.type(text);
     await desk.keyboard.press("Tab");
@@ -181,7 +192,7 @@ test("ACCEPTANCE 3: the audit trail records each registration with the user and 
   evidence.auditEntries = registrations.map((e) => ({ eventType: e.eventType, performedBy: e.performedByUserAccountId, timestampUtc: e.timestampUtc, details: e.details }));
 
   await admin.goto("/admin/audit-log");
-  await expect(admin.getByText("PatientRegistered").first()).toBeVisible();
+  await expect(admin.getByRole("row").filter({ hasText: "PatientRegistered" }).first()).toBeVisible();   // ALV-N027 U-076: the entry's row, not the filter list's option of the same name
   await admin.screenshot({ path: path.join(OUT, "05-audit-log.png"), fullPage: true });
 });
 

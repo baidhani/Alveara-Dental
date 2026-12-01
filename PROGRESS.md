@@ -4765,3 +4765,9 @@
     - Unit-only: each missing permission separately, exact source-read counts per parameter case, the unknown-GUID and unknown-archive single reads, the deep-link heading focus (also mocked-browser), the address carrying no secrets.
     - Reviews: Addendum 01 approved (two rounds); Addendum 02 R01 changes, R02 approved then closed by its stop condition, R03 changes, R04 approved. Findings: U-074 (unassigned), U-075 closed.
     - Not pushed.
+- [x] ALV-N027 U-076 (test-only, before F6 row 12): the stale patient-registration walkthrough repaired
+  - Date: 2026-11-30
+  - Session: CC-20261123-q4vn
+  - What changed: e2e/patient-registration-real-backend.spec.ts only. ACCEPTANCE 1 asserts the success screen shows the MRN and does not show "Patient ID:" (U-024), takes the internal id from the registration response (fallback: the unique MRN), and checks the response's MRN equals the displayed one; keyboard-only chooses the required Country before State; ACCEPTANCE 3 finds the audit entry by its table row (the filter list has an option of the same name). Stored-field, duplicate-refusal, audit-content and permission assertions unchanged.
+  - Verification: baseline on the unchanged product at 9948940 failed (2 passed, 1 failed, 4 did not run; f6_12_base_patients.log kept). Repair runs, each uncovering the next stale step that the serial file had been skipping: 34 s (my own MRN type comparison, number vs text, corrected), 41 s (Country), 44 s (audit option); final 7/7 (33 s). No product change.
+  - Notes: recorded as U-076, assigned to ALV-N027 and fixed. Not pushed.
