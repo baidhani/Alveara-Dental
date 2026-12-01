@@ -4716,3 +4716,9 @@
     - Browser-proven: reschedule stored once at the intended time; Back/discard stores no reschedule or reassignment; provider change stored once with its reason; a discarded unsaved Note stores nothing; completion stored once; completion unavailable or refused while checkout is pending; board dialog naming.
     - Unit-only: the same-tick change+Escape races, Keep editing keeping exact values, busy blocking exits, Escape from the Complete step, two same-patient visits, the focus fallbacks and the shared surface focus rules.
     - Not pushed.
+- [x] ALV-N027 S3-11 A4 F5 closure (owner-accepted 2026-11-30 at 9e94f04): documents-only reconciliation of the final F5 inventory
+  - Date: 2026-11-30
+  - Session: CC-20261123-q4vn
+  - What changed: new docs/design/ALV-N027_A4_F5_CLOSURE_RECONCILIATION.md - every F5 row with its disposition (converted, already compliant, not applicable, corrected by U-071, outside scope), commit and the browser-versus-unit evidence as recorded per part; the closing evidence (focused 145/145; calendar 13/13 accepted rerun with the original U-073 failure preserved; patient flow 12/12; visit board 18/18; full client units 2565/2568 not green - U-054 x2, U-072; mocked Playwright 171 passed, 33 skipped; build passed).
+  - Verification: documents only; rows cross-checked against A4 R03 §3 and the F5 commit bodies and PROGRESS entries.
+  - Notes: no product change; F5 closed by the owner; U-073 remains an intermittent, not-reproduced observation. Not pushed.
