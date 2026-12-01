@@ -1,0 +1,987 @@
+{
+  "_comment": "ALV-N027 S3-11 (A4 R03 sec. 3.1, F7): the reviewed classification of every source file with a form or field group that is not inside a SidePanel, ModalDialog or ConfirmDialog in the same file. formPresentationGuard.test.ts checks it on every run.",
+  "entries": [
+    {
+      "file": "src/components/DuplicateComparisonPanel.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "11"
+      ],
+      "consumers": [
+        "src/pages/PatientRegistrationPage.tsx"
+      ],
+      "note": "register-anyway reason inside the registration page"
+    },
+    {
+      "file": "src/components/FormField.tsx",
+      "disposition": "SHARED_FIELD_DEFINITION",
+      "rows": [],
+      "note": "shared labelled input; its usage sites are scanned"
+    },
+    {
+      "file": "src/components/FormFieldInputs.tsx",
+      "disposition": "SHARED_FIELD_DEFINITION",
+      "rows": [],
+      "note": "shared signed-form answer inputs; usage sites scanned"
+    },
+    {
+      "file": "src/components/PatientFieldsForm.tsx",
+      "disposition": "SHARED_FIELD_DEFINITION",
+      "rows": [],
+      "note": "shared patient demographics fields; usage sites scanned"
+    },
+    {
+      "file": "src/components/PatientPicker.tsx",
+      "disposition": "SHARED_FIELD_DEFINITION",
+      "rows": [],
+      "note": "shared patient search-and-choose; usage sites scanned"
+    },
+    {
+      "file": "src/components/SelectField.tsx",
+      "disposition": "SHARED_FIELD_DEFINITION",
+      "rows": [],
+      "note": "shared labelled select; usage sites scanned"
+    },
+    {
+      "file": "src/pages/AdminUsersPage.tsx",
+      "disposition": "INL",
+      "rows": [
+        "70e"
+      ],
+      "note": "role selector per user (A4 R03 70e, INLINE)"
+    },
+    {
+      "file": "src/pages/AuditLogPage.tsx",
+      "disposition": "INL",
+      "rows": [
+        "75"
+      ],
+      "note": "audit filters"
+    },
+    {
+      "file": "src/pages/ChangePasswordPage.tsx",
+      "disposition": "PAGE",
+      "rows": [
+        "4"
+      ]
+    },
+    {
+      "file": "src/pages/LoginPage.tsx",
+      "disposition": "PAGE",
+      "rows": [
+        "1"
+      ]
+    },
+    {
+      "file": "src/pages/MfaChallengePage.tsx",
+      "disposition": "PAGE",
+      "rows": [
+        "2"
+      ]
+    },
+    {
+      "file": "src/pages/MfaSettingsPage.tsx",
+      "disposition": "PAGE",
+      "rows": [
+        "7"
+      ]
+    },
+    {
+      "file": "src/pages/PatientDetailsPanel.tsx",
+      "disposition": "PAGE",
+      "rows": [
+        "12"
+      ],
+      "note": "the edit form of /patients/:patientId/details/edit (F6)"
+    },
+    {
+      "file": "src/pages/PatientRegistrationPage.tsx",
+      "disposition": "PAGE",
+      "rows": [
+        "11"
+      ]
+    },
+    {
+      "file": "src/pages/PatientRegistrationSettingsPage.tsx",
+      "disposition": "INL",
+      "rows": [
+        "59"
+      ],
+      "note": "settings"
+    },
+    {
+      "file": "src/pages/PatientSearchPage.tsx",
+      "disposition": "INL",
+      "rows": [
+        "10"
+      ],
+      "note": "search"
+    },
+    {
+      "file": "src/pages/PatientWorkspacePage.tsx",
+      "disposition": "INL",
+      "rows": [
+        "22"
+      ],
+      "note": "workspace layout choice"
+    },
+    {
+      "file": "src/pages/RecoveryPage.tsx",
+      "disposition": "PAGE",
+      "rows": [
+        "6"
+      ]
+    },
+    {
+      "file": "src/pages/ResetPasswordPage.tsx",
+      "disposition": "PAGE",
+      "rows": [
+        "3"
+      ]
+    },
+    {
+      "file": "src/pages/SetupPage.tsx",
+      "disposition": "PAGE",
+      "rows": [
+        "5"
+      ]
+    },
+    {
+      "file": "src/pages/ShowcasePage.tsx",
+      "disposition": "PAGE",
+      "rows": [
+        "S1"
+      ],
+      "note": "development-only /showcase; persists nothing (owner 2026-12-01)"
+    },
+    {
+      "file": "src/pages/backup/BackupSettingsForm.tsx",
+      "disposition": "INL",
+      "rows": [
+        "80"
+      ],
+      "note": "settings"
+    },
+    {
+      "file": "src/pages/backup/RestoreWizard.tsx",
+      "disposition": "PAGE",
+      "rows": [
+        "82"
+      ],
+      "note": "/admin/backup/restore (F6)"
+    },
+    {
+      "file": "src/pages/billing/AllocationChooser.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "131",
+        "134"
+      ],
+      "consumers": [
+        "src/pages/billing/BillingApplyForm.tsx",
+        "src/pages/billing/BillingPaymentForm.tsx"
+      ],
+      "note": "allocation choice inside the payment and apply forms"
+    },
+    {
+      "file": "src/pages/billing/BillingAdjustmentForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "132"
+      ],
+      "consumers": [
+        "src/pages/billing/BillingPanel.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/billing/BillingApplyForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "134"
+      ],
+      "consumers": [
+        "src/pages/billing/BillingPanel.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/billing/BillingCorrectForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "136"
+      ],
+      "consumers": [
+        "src/pages/billing/BillingPanel.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/billing/BillingDocuments.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "139"
+      ],
+      "consumers": [
+        "src/pages/billing/BillingPanel.tsx"
+      ],
+      "note": "the replacement-reason step"
+    },
+    {
+      "file": "src/pages/billing/BillingMoveForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "137"
+      ],
+      "consumers": [
+        "src/pages/billing/BillingPanel.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/billing/BillingPaymentForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "131"
+      ],
+      "consumers": [
+        "src/pages/billing/BillingPanel.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/billing/BillingRefundForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "135"
+      ],
+      "consumers": [
+        "src/pages/billing/BillingPanel.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/billing/BillingReverseForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "138"
+      ],
+      "consumers": [
+        "src/pages/billing/BillingPanel.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/calendar/AppointmentPanel.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "24",
+        "25"
+      ],
+      "consumers": [
+        "src/pages/calendar/CalendarPage.tsx"
+      ],
+      "note": "the appointment drawer's content and steps"
+    },
+    {
+      "file": "src/pages/calendar/BookableTreatmentField.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "24"
+      ],
+      "consumers": [
+        "src/pages/calendar/NewAppointmentPanel.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/calendar/CancelForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "25"
+      ],
+      "consumers": [
+        "src/pages/calendar/AppointmentPanel.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/calendar/NewAppointmentPanel.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "24"
+      ],
+      "consumers": [
+        "src/pages/calendar/CalendarPage.tsx",
+        "src/pages/scheduling/SchedulePage.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/calendar/PlacementFields.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "24",
+        "25"
+      ],
+      "consumers": [
+        "src/pages/calendar/NewAppointmentPanel.tsx",
+        "src/pages/calendar/RescheduleStep.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/calendar/RescheduleStep.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "25"
+      ],
+      "consumers": [
+        "src/pages/calendar/AppointmentPanel.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/calendar/UnlinkTreatmentStep.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "118b"
+      ],
+      "consumers": [
+        "src/pages/calendar/AppointmentPanel.tsx"
+      ],
+      "note": "row 118b (U-078)"
+    },
+    {
+      "file": "src/pages/clinical/EntryForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "84"
+      ],
+      "consumers": [
+        "src/pages/clinical/EntryPanel.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/clinical/notes/NoteEditor.tsx",
+      "disposition": "PAGE",
+      "rows": [
+        "87"
+      ],
+      "note": "the note editor's own page (keep)"
+    },
+    {
+      "file": "src/pages/clinical/notes/TemplateForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "67"
+      ],
+      "consumers": [
+        "src/pages/clinical/notes/TemplatesPage.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/clinical/notes/VitalsForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "88"
+      ],
+      "consumers": [
+        "src/pages/clinical/notes/VitalsPanel.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/configuration/AddBackgroundForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "55"
+      ],
+      "consumers": [
+        "src/pages/configuration/SignInScreenTab.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/configuration/PracticeTab.tsx",
+      "disposition": "INL",
+      "rows": [
+        "46"
+      ],
+      "note": "settings"
+    },
+    {
+      "file": "src/pages/configuration/VisitWorkflowPanel.tsx",
+      "disposition": "INL",
+      "rows": [
+        "47"
+      ],
+      "note": "settings"
+    },
+    {
+      "file": "src/pages/diagnosis/DiagnosisAmendForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "93"
+      ],
+      "consumers": [
+        "src/pages/diagnosis/DiagnosisItem.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/diagnosis/DiagnosisForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "91",
+        "92"
+      ],
+      "consumers": [
+        "src/pages/diagnosis/DiagnosesPanel.tsx",
+        "src/pages/diagnosis/DiagnosisItem.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/diagnosis/DiagnosisLinkForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "94"
+      ],
+      "consumers": [
+        "src/pages/diagnosis/DiagnosisItem.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/diagnosis/DiagnosisReasonForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "95"
+      ],
+      "consumers": [
+        "src/pages/diagnosis/DiagnosisItem.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/diagnosis/DiagnosisStructureFields.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "91",
+        "93"
+      ],
+      "consumers": [
+        "src/pages/diagnosis/DiagnosisAmendForm.tsx",
+        "src/pages/diagnosis/DiagnosisForm.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/documents/DocumentContextFields.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "123",
+        "125"
+      ],
+      "consumers": [
+        "src/pages/documents/DocumentEditForm.tsx",
+        "src/pages/documents/DocumentImportForm.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/documents/DocumentEditForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "125"
+      ],
+      "consumers": [
+        "src/pages/documents/DocumentsPanel.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/documents/DocumentFilters.tsx",
+      "disposition": "INL",
+      "rows": [
+        "124"
+      ],
+      "note": "list filters (kept inline; U-056 elsewhere)"
+    },
+    {
+      "file": "src/pages/documents/DocumentImportForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "123"
+      ],
+      "consumers": [
+        "src/pages/documents/DocumentsPanel.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/documents/DocumentInactivateForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "126"
+      ],
+      "consumers": [
+        "src/pages/documents/DocumentsPanel.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/exports/ExportCenterPage.tsx",
+      "disposition": "PAGE",
+      "rows": [
+        "20"
+      ]
+    },
+    {
+      "file": "src/pages/externalcases/CaseEditForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "37"
+      ],
+      "consumers": [
+        "src/pages/externalcases/ExternalCaseDetailPage.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/externalcases/CaseFields.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "36",
+        "37"
+      ],
+      "consumers": [
+        "src/pages/externalcases/CaseEditForm.tsx",
+        "src/pages/externalcases/NewCaseForm.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/externalcases/ExternalCasesPage.tsx",
+      "disposition": "INL",
+      "rows": [
+        "40"
+      ],
+      "note": "list filters"
+    },
+    {
+      "file": "src/pages/externalcases/NewCaseForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "36"
+      ],
+      "consumers": [
+        "src/pages/externalcases/PatientExternalCasesPanel.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/flow/AssignPanel.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "25",
+        "29"
+      ],
+      "consumers": [
+        "src/pages/calendar/AppointmentPanel.tsx",
+        "src/pages/flow/VisitCardView.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/flow/CheckoutPanel.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "30"
+      ],
+      "consumers": [
+        "src/pages/calendar/AppointmentPanel.tsx",
+        "src/pages/flow/VisitCardView.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/flow/FlowBoardPage.tsx",
+      "disposition": "INL",
+      "rows": [
+        "27"
+      ],
+      "note": "board filters"
+    },
+    {
+      "file": "src/pages/flow/ReasonForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "25",
+        "28",
+        "95",
+        "116"
+      ],
+      "consumers": [
+        "src/pages/calendar/AppointmentPanel.tsx",
+        "src/pages/flow/VisitReasonDialog.tsx"
+      ],
+      "note": "the shared reason form of drawer steps and dialogs"
+    },
+    {
+      "file": "src/pages/followups/FollowUpForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "34"
+      ],
+      "consumers": [
+        "src/pages/followups/FollowUpsPanel.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/followups/QueueRowEditor.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "32"
+      ],
+      "consumers": [
+        "src/pages/followups/WorkQueuePage.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/followups/RecallSettingsPage.tsx",
+      "disposition": "INL",
+      "rows": [
+        "61"
+      ],
+      "note": "settings"
+    },
+    {
+      "file": "src/pages/forms/FormSignReview.tsx",
+      "disposition": "PAGE",
+      "rows": [
+        "129"
+      ],
+      "note": "own-page step (keep)"
+    },
+    {
+      "file": "src/pages/forms/PatientFormView.tsx",
+      "disposition": "PAGE",
+      "rows": [
+        "128"
+      ],
+      "note": "own page (keep)"
+    },
+    {
+      "file": "src/pages/forms/TemplateEditor.tsx",
+      "disposition": "PAGE",
+      "rows": [
+        "60"
+      ],
+      "note": "/admin/form-templates/new and /:templateId (F6)"
+    },
+    {
+      "file": "src/pages/imports/CommitStep.tsx",
+      "disposition": "PAGE",
+      "rows": [
+        "78"
+      ]
+    },
+    {
+      "file": "src/pages/imports/ImportRowsTable.tsx",
+      "disposition": "PAGE",
+      "rows": [
+        "78"
+      ]
+    },
+    {
+      "file": "src/pages/imports/MappingStep.tsx",
+      "disposition": "PAGE",
+      "rows": [
+        "78"
+      ]
+    },
+    {
+      "file": "src/pages/notifications/AdminNotificationsPage.tsx",
+      "disposition": "INL",
+      "rows": [
+        "76b"
+      ],
+      "note": "status filter (owner 2026-12-01)"
+    },
+    {
+      "file": "src/pages/notifications/ComposeMessage.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "41",
+        "42"
+      ],
+      "consumers": [
+        "src/pages/notifications/MessagesPage.tsx"
+      ],
+      "note": "row 42 (reply) stays inline under the thread by owner decision"
+    },
+    {
+      "file": "src/pages/odontogram/RecordFindingForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "96"
+      ],
+      "consumers": [
+        "src/pages/odontogram/ToothDetail.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/patientmerge/MergeReview.tsx",
+      "disposition": "PAGE",
+      "rows": [
+        "17"
+      ]
+    },
+    {
+      "file": "src/pages/patientmerge/UnmergeReview.tsx",
+      "disposition": "PAGE",
+      "rows": [
+        "18"
+      ]
+    },
+    {
+      "file": "src/pages/perio/PerioComparisonPanel.tsx",
+      "disposition": "INL",
+      "rows": [
+        "100"
+      ],
+      "note": "display filter within charting (owner 2026-12-01)"
+    },
+    {
+      "file": "src/pages/perio/PerioEntryForm.tsx",
+      "disposition": "INL",
+      "rows": [
+        "100"
+      ],
+      "note": "charting"
+    },
+    {
+      "file": "src/pages/perio/PerioGrid.tsx",
+      "disposition": "INL",
+      "rows": [
+        "100"
+      ],
+      "note": "charting"
+    },
+    {
+      "file": "src/pages/perio/PerioToothControls.tsx",
+      "disposition": "INL",
+      "rows": [
+        "100"
+      ],
+      "note": "charting"
+    },
+    {
+      "file": "src/pages/permissions/CellEditor.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "71"
+      ],
+      "consumers": [
+        "src/pages/PermissionMatrixPage.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/portability/PatientImportPage.tsx",
+      "disposition": "PAGE",
+      "rows": [
+        "19"
+      ]
+    },
+    {
+      "file": "src/pages/prescription/PrescriptionForm.tsx",
+      "disposition": "DEF-D04",
+      "rows": [
+        "107"
+      ],
+      "note": "excluded under D-04"
+    },
+    {
+      "file": "src/pages/prescription/workflow/DraftComposer.tsx",
+      "disposition": "DEF-D04",
+      "rows": [
+        "108"
+      ],
+      "note": "excluded under D-04"
+    },
+    {
+      "file": "src/pages/prescription/workflow/PrescriptionRecordList.tsx",
+      "disposition": "INL",
+      "rows": [
+        "109"
+      ]
+    },
+    {
+      "file": "src/pages/procedures/ProcedureForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "57"
+      ],
+      "consumers": [
+        "src/pages/ProcedureCatalogPage.tsx",
+        "src/pages/procedures/ProcedureRow.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/reports/ComparisonSection.tsx",
+      "disposition": "INL",
+      "rows": [
+        "45"
+      ]
+    },
+    {
+      "file": "src/pages/reports/ReportFilterBar.tsx",
+      "disposition": "INL",
+      "rows": [
+        "43"
+      ]
+    },
+    {
+      "file": "src/pages/safety/DocumentPicker.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "106"
+      ],
+      "consumers": [
+        "src/pages/safety/ClearanceCard.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/safety/SafetyForms.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "103",
+        "104",
+        "106"
+      ],
+      "consumers": [
+        "src/pages/odontogram/ConditionTypesPanel.tsx",
+        "src/pages/odontogram/FindingRow.tsx",
+        "src/pages/procedures/ProcedureRow.tsx",
+        "src/pages/safety/ClearanceCard.tsx",
+        "src/pages/safety/SafetyEntryRow.tsx",
+        "src/pages/safety/SafetyPanel.tsx"
+      ],
+      "note": "the safety entry, resolve and clearance forms"
+    },
+    {
+      "file": "src/pages/treatmentplan/CompletionReviewTable.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "119"
+      ],
+      "consumers": [
+        "src/pages/treatmentplan/TreatmentPlanReviewComplete.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/treatmentplan/TreatmentPlanAddItemForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "111"
+      ],
+      "consumers": [
+        "src/pages/treatmentplan/TreatmentPlanActions.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/treatmentplan/TreatmentPlanAdoptCompletion.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "120"
+      ],
+      "consumers": [
+        "src/pages/treatmentplan/TreatmentPlanActions.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/treatmentplan/TreatmentPlanAppointmentLink.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "118a"
+      ],
+      "consumers": [
+        "src/pages/treatmentplan/TreatmentPlanStateControls.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/treatmentplan/TreatmentPlanDecisionForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "115"
+      ],
+      "consumers": [
+        "src/pages/treatmentplan/TreatmentPlanActions.tsx",
+        "src/pages/treatmentplan/TreatmentPlanStateControls.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/treatmentplan/TreatmentPlanForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "110"
+      ],
+      "consumers": [
+        "src/pages/treatmentplan/TreatmentPlansPanel.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/treatmentplan/TreatmentPlanItemFields.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "110",
+        "111"
+      ],
+      "consumers": [
+        "src/pages/treatmentplan/TreatmentPlanAddItemForm.tsx",
+        "src/pages/treatmentplan/TreatmentPlanForm.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/treatmentplan/TreatmentPlanPhaseEditor.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "113"
+      ],
+      "consumers": [
+        "src/pages/treatmentplan/TreatmentPlanReviseForm.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/treatmentplan/TreatmentPlanReasonForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "116"
+      ],
+      "consumers": [
+        "src/pages/treatmentplan/TreatmentPlanActions.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/treatmentplan/TreatmentPlanReferenceCodeForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "114"
+      ],
+      "consumers": [
+        "src/pages/treatmentplan/TreatmentPlanActions.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/treatmentplan/TreatmentPlanReviewComplete.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "119"
+      ],
+      "consumers": [
+        "src/pages/treatmentplan/TreatmentPlanActions.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/treatmentplan/TreatmentPlanReviseForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "113"
+      ],
+      "consumers": [
+        "src/pages/treatmentplan/TreatmentPlanActions.tsx"
+      ]
+    },
+    {
+      "file": "src/pages/treatmentplan/TreatmentPlanRevisions.tsx",
+      "disposition": "INL",
+      "rows": [
+        "121"
+      ]
+    },
+    {
+      "file": "src/pages/treatmentplan/TreatmentPlanScheduleForm.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "117"
+      ],
+      "consumers": [
+        "src/pages/treatmentplan/TreatmentPlanStateControls.tsx"
+      ]
+    }
+  ]
+}

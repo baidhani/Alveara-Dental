@@ -144,7 +144,8 @@
 | 73 | Document import permission (delegation card) | Permission matrix | `DocumentImportCard.tsx` | 2 | ALWAYS | **SIDE PANEL** | |
 | 74 | Remove an invalid policy row | Permission matrix | `PolicyHealthPanel.tsx` | 1 | ROW-INLINE | **DIALOG** | |
 | 75 | Audit log filters | Audit log | `AuditLogPage.tsx` | 3 | ALWAYS | **INLINE (keep)** | filter |
-| 76 | Break-glass: open one message for review (reason, confirm) | Notification history | `AdminNotificationsPage.tsx` (`BreakGlassPanel`) | 4 | ALWAYS | **DIALOG** "Open a message for review..." | sensitive, audited |
+| 76a | Break-glass: open one message for review (reason, confirm) (split by the owner on 2026-12-01: 76a) | Notification history | `AdminNotificationsPage.tsx` (`BreakGlassPanel`) | 4 | ALWAYS | **DIALOG** "Open a message for review..." | sensitive, audited |
+| 76b | Filter the notification history by status | Notification history | `AdminNotificationsPage.tsx` | 1 | ALWAYS (above the list) | **INLINE (keep)** - a view filter; it saves nothing | Owner-approved supplemental subrow (2026-12-01), outside the original 139-row count |
 | 77 | Data import: send a file | Data import | `ImportBatchesPage.tsx` | 3 | ALWAYS (above the batch list) | **SIDE PANEL** "Import a file" | |
 | 78 | Data import batch: column mapping, commit, row filter | Data import batch | `MappingStep.tsx`, `CommitStep.tsx`, `ImportRowsTable.tsx` | 1-3 each | PAGE (steps) | **OWN PAGE (keep)** | wizard |
 | 79 | Document storage | Document storage | `DocumentStoragePage.tsx` | 1 | ALWAYS | **INLINE (keep)** | filter *(to verify)* |
