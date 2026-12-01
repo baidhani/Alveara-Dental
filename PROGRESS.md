@@ -4799,3 +4799,9 @@
   - What changed: e2e/form-presentation-F6.spec.ts (row 60 template test, two steps) and e2e/patient-workspace-real-backend.spec.ts (row 12 DETAILS PAGE, three steps): a shared answerLeaveQuestion helper answers the question inside a handler that runs while the click is pending (Promise.all), and checks its exact message. No assertion, wait or timeout changed.
   - Verification: the row 60 mocked test failed intermittently (tablet twice, then desktop under trace). The trace (kept: f6_12_trace_1_results) showed the fill done, the confirm "You have unsaved changes. Discard them?" raised, waitForEvent resolved, and click() stuck "waiting for scheduled navigations to finish" because the test answered only after the click returned. After the fix: F6 spec 20/20 in 5 of 5 runs; workspace 16/16; auth 15/15. The tolerated startup-mode 502s in the mocked spec were not changed.
   - Notes: the product's unsaved-change protection behaved correctly in every trace; no U-078 was created. The row 82 RESTORE PAGE scenario has no such step (an earlier statement of mine said it had). Not pushed.
+- [x] ALV-N027 S3-11 A4 F6 evidence step: inventory map, run routes, browser proof and deep-link checks (documents only)
+  - Date: 2026-12-01
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N027_A4_F6_EVIDENCE.md completed (A4 R03 sec. 5.5): rows 60, 82, 12 converted, 14/15/21 unchanged with reasons, none deferred or blocked; owner decisions and the approved sec. 1.4 correction; both server addenda; every run with expected and actual duration; browser proof; suite results per row reported exactly; deep-link/refresh table; F6 findings; disclosures.
+  - Verification: documents only; cross-checked against the row commits (06a9932, 9948940, 37d06ae) and their PROGRESS entries.
+  - Notes: F6 is ready for the owner's closing decision; no product change. Not pushed.
