@@ -50,7 +50,20 @@ export function TreatmentPlanReviewComplete({ plan, onChanged, onConflict, onClo
   const uid = useId();
 
   const [reloads, setReloads] = useState(0);
-  const load = () => setReloads((n) => n + 1);
+  // ALV-N027 U-079 (pre-existing race, fixed in F7): while the review is read again, Confirm and Reload are disabled, so nothing can be sent with the version
+  // the read is replacing. After a conflict the review is known to be stale: Confirm stays disabled until a reload succeeds; a failed reload keeps it so.
+  const [reloading, setReloading] = useState(false);
+  const [stale, setStale] = useState(false);
+  const reloadingNow = useRef(false);
+  const clearNoteOnReload = useRef(false);
+  /** Read the review again. `asked`: the user pressed Reload, so the message it answered is cleared once the new review is shown. */
+  const load = (asked = false) => {
+    if (reloadingNow.current) return;                                   // no second read while one is pending
+    reloadingNow.current = true;
+    clearNoteOnReload.current = asked;
+    setReloading(true);
+    setReloads((n) => n + 1);
+  };
 
   useEffect(() => {
     const controller = new AbortController();
@@ -58,11 +71,16 @@ export function TreatmentPlanReviewComplete({ plan, onChanged, onConflict, onClo
       .then((r) => {
         const initial = first.current;                                  // read now: the updater below runs later, after this is cleared
         first.current = false;
+        // adopted together, in one render: the new readiness (and its version), then Confirm is allowed again
         setReadiness(r);
         setLoadFailed(false);
+        setStale(false);
+        setReloading(false);
+        if (clearNoteOnReload.current) setNote(null);
+        reloadingNow.current = false;
         setSelected((was) => new Set(r.items.filter((i) => i.ready && (initial || was.has(i.itemId))).map((i) => i.itemId)));
       })
-      .catch(() => { if (!controller.signal.aborted) setLoadFailed(true); });
+      .catch(() => { if (!controller.signal.aborted) { setLoadFailed(true); setReloading(false); reloadingNow.current = false; } });
     return () => controller.abort();
   }, [plan.id, reloads]);
 
@@ -72,7 +90,7 @@ export function TreatmentPlanReviewComplete({ plan, onChanged, onConflict, onClo
       <div className="alv-dx__form">
         <p className="alv-dx__message" role="alert">Could not load what completing would do, so nothing can be completed now. Check your connection and try again.</p>
         <div className="alv-clinical__row-actions">
-          <button type="button" className="btn btn-outline-primary" onClick={load}>Try again</button>
+          <button type="button" className="btn btn-outline-primary" onClick={() => load()}>Try again</button>
           <button type="button" className="btn btn-outline-secondary" onClick={onClose}>Cancel</button>
         </div>
       </div>
@@ -84,7 +102,7 @@ export function TreatmentPlanReviewComplete({ plan, onChanged, onConflict, onClo
   const toggle = (id: string) => setSelected((was) => { const next = new Set(was); if (next.has(id)) next.delete(id); else next.add(id); return next; });
 
   async function submit() {
-    if (readiness === null) return;
+    if (readiness === null || reloadingNow.current || reloading || stale || busy) return;   // never sent while the review is stale or being read again
     const utc = performedLocalText(performed);   // ALV-N021 A3: plain practice-local text (sent as performedAtLocal)
     const gaps = formGaps(providerId, encounterId, utc, selected.size);
     setNote(null);
@@ -104,7 +122,7 @@ export function TreatmentPlanReviewComplete({ plan, onChanged, onConflict, onClo
     } catch (err) {
       setBusy(false);
       const fields = withPerformedErrors(planFieldErrorsOf(err));
-      if (isConcurrencyConflict(err)) { setNote("Nothing was completed: this plan changed since you opened this screen. Reload the review and look again."); onConflict(); }
+      if (isConcurrencyConflict(err)) { setStale(true); setNote("Nothing was completed: this plan changed since you opened this screen. Reload the review and look again."); onConflict(); }
       else if (err instanceof ApiError && refusedItemsOf(err).length > 0) { setItemNotes(itemNotesOf(err)); setNote(`Nothing was completed: ${err.message}`); load(); }
       else if (Object.keys(fields).some((f) => FIELDS.includes(f))) { setErrors(Object.fromEntries(Object.entries(fields).filter(([f]) => FIELDS.includes(f)))); setNote("Nothing was completed: check the fields marked below."); }
       else if (isNetworkFailure(err)) setNote("Nothing was completed: the connection dropped. What you entered is still here; try again (the same request is safe to repeat).");
@@ -120,6 +138,8 @@ export function TreatmentPlanReviewComplete({ plan, onChanged, onConflict, onClo
         Choose the procedures that were done, who did them, when and for which visit. Each completion is final: it is recorded with the plan revision, the provider and the encounter, moves the chart where a finding is linked, and charges the plan&apos;s fee.
       </p>
       {note && <p className="alv-dx__message" role="alert">{note}</p>}
+      {loadFailed && <p className="alv-dx__message" role="alert">Could not load what completing would do, so nothing can be completed now. Check your connection and try again.</p>}
+      {reloading && <p className="alv-clinical__meta" role="status">Reloading the review…</p>}
       {fieldError("itemIds")}
       <CompletionReviewTable items={readiness.items} selected={selected} onToggle={toggle} notes={itemNotes} />
       <label htmlFor={`${uid}-provider`}>Provider</label>
@@ -139,9 +159,9 @@ export function TreatmentPlanReviewComplete({ plan, onChanged, onConflict, onClo
       {fieldError("performedAtUtc")}
       <p className="alv-clinical__meta" aria-live="polite">{summaryWords(summary)}</p>
       <div className="alv-clinical__row-actions">
-        <button type="submit" className="btn btn-primary" disabled={busy || summary.count === 0}>Confirm completion of {summary.count} procedure{summary.count === 1 ? "" : "s"}</button>
+        <button type="submit" className="btn btn-primary" disabled={busy || reloading || stale || summary.count === 0}>Confirm completion of {summary.count} procedure{summary.count === 1 ? "" : "s"}</button>
         <button type="button" className="btn btn-outline-secondary" onClick={onClose}>Cancel</button>
-        {note && <button type="button" className="btn btn-outline-primary" onClick={() => { setNote(null); load(); }}>Reload the review</button>}
+        {(note || stale || loadFailed) && <button type="button" className="btn btn-outline-primary" disabled={reloading} onClick={() => load(true)}>Reload the review</button>}
       </div>
     </form>
   );

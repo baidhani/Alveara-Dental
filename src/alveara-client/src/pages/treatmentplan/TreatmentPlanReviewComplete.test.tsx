@@ -280,3 +280,89 @@ describe("the clinical history", () => {
     expect(old).not.toHaveTextContent("Performed by");
   });
 });
+
+// ALV-N027 U-079 (pre-existing race, fixed in F7): reloading a stale review disables Confirm and Reload until the new readiness is adopted; a failed reload keeps
+// Confirm disabled (the review is still stale) and lets the person retry the reload.
+describe("reloading a stale review (U-079)", () => {
+  const conflictThenReview = async (readinessAnswers: Array<() => Response | Promise<Response>>, complete: () => Response) => {
+    const user = userEvent.setup();
+    let n = 0;
+    const api = stubApi({ plans: [acceptedPlan()], respond: {
+      "/completion-readiness": () => (readinessAnswers[Math.min(n++, readinessAnswers.length - 1)]() as unknown as Response),
+      "/complete-procedures": complete,
+    } });
+    const f = await openReview(api, user);
+    await fill(f, user);
+    return { user, api, f };
+  };
+  const conflict = () => json({ error: "concurrency_conflict", entityType: "TreatmentPlan", entityId: "pl1" }, 409);
+
+  it("while the review is read again, Confirm and Reload are disabled, it says so, and a second press reads nothing more", async () => {
+    let release!: () => void;
+    const held = new Promise<Response>((r) => (release = () => r(json({ ...readinessOf([row()]), rowVersion: "R2" }))));
+    let sent = 0;
+    const { user, api, f } = await conflictThenReview([() => json(readinessOf([row()])), () => held], () => { sent += 1; return sent === 1 ? conflict() : json(resultOf()); });
+    await user.click(f.getByRole("button", { name: "Confirm completion of 1 procedure" }));
+    await f.findByText(/this plan changed since you opened this screen/);
+    expect(f.getByRole("button", { name: "Confirm completion of 1 procedure" })).toBeDisabled();       // stale: no Confirm before a reload
+    await user.click(f.getByRole("button", { name: "Reload the review" }));
+    expect(await f.findByText("Reloading the review…")).toBeInTheDocument();
+    expect(f.getByRole("button", { name: "Confirm completion of 1 procedure" })).toBeDisabled();
+    expect(f.getByRole("button", { name: "Reload the review" })).toBeDisabled();
+    expect(readinessCalls(api)).toHaveLength(2);
+    release();
+    await vi.waitFor(() => expect(f.getByRole("button", { name: "Confirm completion of 1 procedure" })).toBeEnabled());
+    expect(readinessCalls(api)).toHaveLength(2);                                                       // no duplicate reload
+  });
+
+  it("no submission while the reload is pending, even by Enter or a programmatic submit", async () => {
+    let release!: () => void;
+    const held = new Promise<Response>((r) => (release = () => r(json({ ...readinessOf([row()]), rowVersion: "R2" }))));
+    const { user, api, f } = await conflictThenReview([() => json(readinessOf([row()])), () => held], conflict);
+    await user.click(f.getByRole("button", { name: "Confirm completion of 1 procedure" }));
+    await f.findByText(/this plan changed since you opened this screen/);
+    await user.click(f.getByRole("button", { name: "Reload the review" }));
+    (screen.getByRole("form", { name: "Review and complete procedures" }) as HTMLFormElement).requestSubmit();
+    expect(completes(api)).toHaveLength(1);                                                            // only the first, refused one
+    release();
+    await vi.waitFor(() => expect(f.queryByText("Reloading the review…")).not.toBeInTheDocument());
+  });
+
+  it("after a successful reload the confirmation carries the new version and completes", async () => {
+    let sent = 0;
+    const { user, api, f } = await conflictThenReview([() => json(readinessOf([row()])), () => json({ ...readinessOf([row()]), rowVersion: "R2" })],
+      () => { sent += 1; return sent === 1 ? conflict() : json(resultOf()); });
+    await user.click(f.getByRole("button", { name: "Confirm completion of 1 procedure" }));
+    await f.findByText(/this plan changed since you opened this screen/);
+    await user.click(f.getByRole("button", { name: "Reload the review" }));
+    await vi.waitFor(() => expect(f.getByRole("button", { name: "Confirm completion of 1 procedure" })).toBeEnabled());
+    expect(f.queryByText(/this plan changed since you opened this screen/)).not.toBeInTheDocument();
+    await user.click(f.getByRole("button", { name: "Confirm completion of 1 procedure" }));
+    expect(await screen.findByRole("region", { name: "Completion recorded" })).toBeInTheDocument();
+    expect(completes(api)).toHaveLength(2);
+    expect((completes(api)[0].body as { rowVersion: string }).rowVersion).toBe("R1");
+    expect((completes(api)[1].body as { rowVersion: string }).rowVersion).toBe("R2");
+  });
+
+  it("a failed reload keeps Confirm disabled and the review stale; Reload works again and a successful retry allows the new version", async () => {
+    let sent = 0;
+    const { user, api, f } = await conflictThenReview([
+      () => json(readinessOf([row()])),
+      () => json({ error: "unavailable", message: "x" }, 503),
+      () => json({ ...readinessOf([row()]), rowVersion: "R3" }),
+    ], () => { sent += 1; return sent === 1 ? conflict() : json(resultOf()); });
+    await user.click(f.getByRole("button", { name: "Confirm completion of 1 procedure" }));
+    await f.findByText(/this plan changed since you opened this screen/);
+    await user.click(f.getByRole("button", { name: "Reload the review" }));
+    expect(await f.findByText(/Could not load what completing would do/)).toBeInTheDocument();
+    expect(f.getByRole("button", { name: "Confirm completion of 1 procedure" })).toBeDisabled();       // still stale
+    expect(f.getByRole("button", { name: "Reload the review" })).toBeEnabled();
+    expect(completes(api)).toHaveLength(1);
+    await user.click(f.getByRole("button", { name: "Reload the review" }));
+    await vi.waitFor(() => expect(f.getByRole("button", { name: "Confirm completion of 1 procedure" })).toBeEnabled());
+    await user.click(f.getByRole("button", { name: "Confirm completion of 1 procedure" }));
+    await screen.findByRole("region", { name: "Completion recorded" });
+    expect((completes(api)[1].body as { rowVersion: string }).rowVersion).toBe("R3");
+    expect(readinessCalls(api)).toHaveLength(3);
+  });
+});
