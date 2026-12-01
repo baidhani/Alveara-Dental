@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "../components/Button";
 import { PageHeader } from "../components/PageHeader";
 import { PermissionDenied } from "../components/PermissionDenied";
@@ -15,7 +16,8 @@ import { BackupStatusPanel } from "./backup/BackupStatusPanel";
 import { RecoveryKeyPanel } from "./backup/RecoveryKeyPanel";
 import { BackupSettingsForm } from "./backup/BackupSettingsForm";
 import { BackupHistory, NotificationList, RestoreDrillList } from "./backup/BackupLists";
-import { RestoreWizard } from "./backup/RestoreWizard";
+import { RESTORE_OPENER_ATTR, openerKey, restoreUrl } from "./backup/restoreLinks";
+import type { BackupPageReturn, RestoreOpenState, RestoreSource } from "./backup/restoreLinks";
 import { describeBackupError } from "./backup/backupMessages";
 import "./BackupRecoveryPage.css";
 
@@ -40,8 +42,12 @@ export function BackupRecoveryPage() {
   const { notify } = useNotifications();
   const canManage = hasPermission("ManageBackups");
   const [state, setState] = useState<PageState>({ kind: "loading" });
-  const [wizardFor, setWizardFor] = useState<BackupRecord | null>(null);
-  const [archiveWizardFor, setArchiveWizardFor] = useState<ArchiveInfo | null>(null);
+  const navigate = useNavigate();
+  const location = useLocation();
+  // ALV-N027 F6 (row 82): the restore wizard is its own page; coming back, focus goes to the action that opened it once the page has rendered,
+  // or to this page's heading (a direct deep link, or the row is gone). The navigation state is then dropped so a refresh does not repeat it.
+  const [pendingFocus, setPendingFocus] = useState<BackupPageReturn["focus"] | null>((location.state as BackupPageReturn | null)?.focus ?? null);
+  const openRestore = (source: RestoreSource) => navigate(restoreUrl(source), { state: { fromBackupPage: true } satisfies RestoreOpenState });
   const [running, setRunning] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const generation = useRef(0);
@@ -84,6 +90,17 @@ export function BackupRecoveryPage() {
   }, [canManage, load]);
 
   const refresh = useCallback(() => load(false), [load]);
+
+  useEffect(() => {
+    if (!pendingFocus || state.kind === "loading") return;
+    const opener = pendingFocus.kind === "heading" ? null
+      : document.querySelector<HTMLElement>(`[${RESTORE_OPENER_ATTR}="${CSS.escape(openerKey(pendingFocus))}"]`);
+    const target = opener ?? document.querySelector<HTMLElement>(".alv-page-header__title");
+    if (target && target.tagName === "H1" && !target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+    target?.focus();
+    setPendingFocus(null);
+    navigate(".", { replace: true, state: null });
+  }, [pendingFocus, state.kind, navigate]);
 
   // ALV-N026 (F-154): the result of the last action stays on the page until the next one (a toast alone was easy to miss)
   const [lastResult, setLastResult] = useState<string | null>(null);
@@ -159,11 +176,9 @@ export function BackupRecoveryPage() {
           {canManage && <RecoveryKeyPanel settings={state.data.status.settings} onChanged={refresh} />}
           {canManage && <BackupSettingsForm settings={state.data.status.settings} onSaved={refresh} />}
 
-          {wizardFor && <RestoreWizard record={wizardFor} onClose={() => setWizardFor(null)} onChanged={refresh} />}
-          {archiveWizardFor && <RestoreWizard archive={archiveWizardFor} onClose={() => setArchiveWizardFor(null)} onChanged={refresh} />}
-          {canManage && <ArchivePanel archives={state.data.archives} onRestore={setArchiveWizardFor} />}
+          {canManage && <ArchivePanel archives={state.data.archives} onRestore={(a) => openRestore({ kind: "archive", ref: a.ref })} />}
 
-          <BackupHistory records={state.data.history} canManage={canManage} onChanged={refresh} onRestore={setWizardFor} />
+          <BackupHistory records={state.data.history} canManage={canManage} onChanged={refresh} onRestore={(r) => openRestore({ kind: "backup", id: r.id })} />
           {canManage && <RestoreDrillList drills={state.data.drills} onChanged={refresh} />}
           <NotificationList notifications={state.data.notifications} />
         </>

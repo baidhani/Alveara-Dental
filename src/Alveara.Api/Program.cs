@@ -502,7 +502,10 @@ if (Directory.Exists(clientBuildPath) && File.Exists(Path.Combine(clientBuildPat
     var clientFileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(clientBuildPath);
     app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = clientFileProvider });
     app.UseStaticFiles(new StaticFileOptions { FileProvider = clientFileProvider });
-    app.MapFallbackToFile("index.html", new StaticFileOptions { FileProvider = clientFileProvider });
+    // ALV-N027 F6 Addendum 02 Revision 4 (approved R04, 2026-11-30; U-075): no fallback ENDPOINT (a fallback endpoint takes part in method matching and
+    // turned API 405s into 404s). After routing and before the endpoint runs, the client page answers only a GET/HEAD that matched nothing, outside /api,
+    // not file-like; every API answer is therefore the same with and without a client build.
+    app.UseMiddleware<Alveara.Api.Architecture.Hosting.ClientShellMiddleware>(clientFileProvider);
 }
 
 app.Run();

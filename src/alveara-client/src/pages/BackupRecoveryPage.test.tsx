@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
-import { drill, jsonResponse, record, renderPage, settings, status, stubApi } from "../test/backupFixtures";
+import { BACKUP_ID, drill, jsonResponse, record, renderPage, settings, status, stubApi } from "../test/backupFixtures";
 import { signedInSession } from "../test/signedInSession";
 import type { ArchiveInfo } from "../services/backupApi";
 
@@ -231,7 +231,7 @@ describe("Disaster recovery from a retained archive (no backup history)", () => 
     });
     renderPage();
     await userEvent.click(await screen.findByRole("button", { name: "Restore from alveara-backup-lost.abk" }));
-    const dialog = await screen.findByRole("dialog", { name: "Restore wizard" });
+    const dialog = await screen.findByRole("region", { name: "Restore wizard" })   /* F6 row 82: its own page */;
     await userEvent.type(within(dialog).getByLabelText("Or paste the key file contents"), "-----BEGIN PGP PRIVATE KEY BLOCK-----");
     await userEvent.type(within(dialog).getByLabelText("Recovery passphrase"), "generated passphrase value");
     await userEvent.type(within(dialog).getByLabelText("Your current password"), "my-password");
@@ -365,7 +365,7 @@ describe("Restore wizard", () => {
 
   async function openWizard() {
     await userEvent.click(await screen.findByRole("button", { name: /Verify or restore/ }));
-    return screen.findByRole("dialog", { name: "Restore wizard" });
+    return screen.findByRole("region", { name: "Restore wizard" })   /* F6 row 82: its own page */;
   }
 
   async function fillMaterial() {
@@ -403,7 +403,7 @@ describe("Restore wizard", () => {
   });
 
   it("restores into an isolated target only after the explicit acknowledgement and lists every check", async () => {
-    const api = stubApi({ handlers: { "/preflight": () => jsonResponse(preflightOk), "/b1/restore-drill": () => jsonResponse(drill(), 201) } });
+    const api = stubApi({ handlers: { "/preflight": () => jsonResponse(preflightOk), [`/${BACKUP_ID}/restore-drill`]: () => jsonResponse(drill(), 201) } });
     renderPage();
     await openWizard();
     await fillMaterial();
@@ -417,12 +417,12 @@ describe("Restore wizard", () => {
     expect(screen.getByText("AlveraRestore_abc")).toBeInTheDocument();
     expect(screen.getByText(/Every document\/blob listed in the manifest is present/)).toBeInTheDocument();
     expect(screen.getByText(/Your live data was not touched/)).toBeInTheDocument();
-    const call = api.calls.find((c) => c.url.includes("/b1/restore-drill"))!;
+    const call = api.calls.find((c) => c.url.includes(`/${BACKUP_ID}/restore-drill`))!;
     expect(call.body).toMatchObject({ currentPassword: "my-password", passphrase: "my recovery passphrase" });
   });
 
   it("verify-only verifies the contents without restoring and says it does not count toward trust", async () => {
-    const api = stubApi({ handlers: { "/preflight": () => jsonResponse(preflightOk), "/api/backup/backups/b1/verify": () => jsonResponse(record({ verificationStatus: "FullyVerified" })) } });
+    const api = stubApi({ handlers: { "/preflight": () => jsonResponse(preflightOk), [`/api/backup/backups/${BACKUP_ID}/verify`]: () => jsonResponse(record({ verificationStatus: "FullyVerified" })) } });
     renderPage();
     await openWizard();
     await fillMaterial();
@@ -430,14 +430,14 @@ describe("Restore wizard", () => {
     await userEvent.click(await screen.findByRole("button", { name: /Verify only/ }));
     expect(await screen.findByText("Backup contents verified")).toBeInTheDocument();
     expect(screen.getByText(/does NOT prove the data restores/)).toBeInTheDocument();
-    expect(api.calls.some((c) => c.url.includes("/b1/restore-drill"))).toBe(false);
+    expect(api.calls.some((c) => c.url.includes(`/${BACKUP_ID}/restore-drill`))).toBe(false);
   });
 
   it("shows a failed drill with the reason and its failed checks (a document missing from the backup set)", async () => {
     stubApi({
       handlers: {
         "/preflight": () => jsonResponse(preflightOk),
-        "/b1/restore-drill": () =>
+        [`/${BACKUP_ID}/restore-drill`]: () =>
           jsonResponse(drill({ outcome: "Failed", failureCode: "documents_complete", failureMessage: "1 document/blob file(s) listed in the manifest are missing from the backup set.", checks: [{ name: "documents_complete", passed: false, detail: "1 document/blob file(s) listed in the manifest are missing from the backup set.", blocking: true }] }), 422),
       },
     });
@@ -455,7 +455,7 @@ describe("Restore wizard", () => {
 
   it("clears the recovery material when the wizard closes: reopening starts from an empty form", async () => {
     let finish!: (r: Response) => void;
-    stubApi({ handlers: { "/preflight": () => jsonResponse(preflightOk), "/b1/restore-drill": () => new Promise<Response>((resolve) => (finish = resolve)) as unknown as Response } });
+    stubApi({ handlers: { "/preflight": () => jsonResponse(preflightOk), [`/${BACKUP_ID}/restore-drill`]: () => new Promise<Response>((resolve) => (finish = resolve)) as unknown as Response } });
     renderPage();
     await openWizard();
     await fillMaterial();
@@ -519,7 +519,7 @@ describe("Restore wizard - ALV-N026 (F-153)", () => {
     stubApi({});
     renderPage();
     await userEvent.click(await screen.findByRole("button", { name: /Verify or restore/ }));
-    await screen.findByRole("dialog", { name: "Restore wizard" });
+    await screen.findByRole("region", { name: "Restore wizard" })   /* F6 row 82: its own page */;
     expect(screen.getByLabelText("Recovery key file").getAttribute("accept")).toContain(".asc");
   });
 });

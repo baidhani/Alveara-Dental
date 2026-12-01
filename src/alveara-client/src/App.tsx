@@ -21,6 +21,7 @@ import { PermissionMatrixPage } from "./pages/PermissionMatrixPage";
 import { AuditLogPage } from "./pages/AuditLogPage";
 import { ConfigurationHubPage } from "./pages/ConfigurationHubPage";
 import { BackupRecoveryPage } from "./pages/BackupRecoveryPage";
+import { RestoreWizardPage } from "./pages/backup/RestoreWizardPage";
 import { DocumentSettingsPage } from "./pages/documents/DocumentSettingsPage";
 import { DocumentStoragePage } from "./pages/documents/DocumentStoragePage";
 import { ProcedureCatalogPage } from "./pages/ProcedureCatalogPage";
@@ -217,6 +218,17 @@ function createAppRouter() {
             element={
               <RequirePermission permission="ViewBackupStatus">
                 <BackupRecoveryPage />
+              </RequirePermission>
+            }
+          />
+          {/* ALV-N027 S3-11 (A4 R03 F6, row 82): the restore wizard on its own page; the backup page's guard and ManageBackups, which every restore action needs */}
+          <Route
+            path="/admin/backup/restore"
+            element={
+              <RequirePermission permission="ViewBackupStatus">
+                <RequirePermission permission="ManageBackups">
+                  <RestoreWizardPage />
+                </RequirePermission>
               </RequirePermission>
             }
           />

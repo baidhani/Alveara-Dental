@@ -450,6 +450,10 @@ public class BackupService(
 
     // ---------- Status ----------
 
+    /// <summary>ALV-N027 F6 Addendum 01: one backup record by its primary key (no tracking), or null. Reads no file and is independent of the history window.</summary>
+    public Task<BackupRecord?> FindAsync(Guid id, CancellationToken ct) =>
+        db.BackupRecords.AsNoTracking().FirstOrDefaultAsync(r => r.Id == id, ct);
+
     public async Task<IReadOnlyList<BackupRecord>> HistoryAsync(int take, CancellationToken ct) =>
         await db.BackupRecords.AsNoTracking().OrderByDescending(r => r.StartedAtUtc).Take(Math.Clamp(take, 1, 200)).ToListAsync(ct);
 

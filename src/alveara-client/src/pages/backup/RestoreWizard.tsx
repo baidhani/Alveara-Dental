@@ -36,7 +36,10 @@ function CheckList({ checks }: { checks: ValidationCheck[] }) {
  * to a wizard SESSION: closing (or restarting) the wizard abandons in-flight requests, whose late results
  * are discarded rather than shown against a different session.
  */
-export function RestoreWizard({ record, archive, onClose, onChanged }: { record?: BackupRecord; archive?: ArchiveInfo; onClose: () => void; onChanged: () => void }) {
+/** ALV-N027 F6 (row 82): the wizard needs only the backup's id and start time (the restore page reads them through GET /api/backup/backups/{id}). */
+type WizardBackup = Pick<BackupRecord, "id" | "startedAtUtc">;
+
+export function RestoreWizard({ record, archive, onClose, onChanged }: { record?: WizardBackup; archive?: ArchiveInfo; onClose: () => void; onChanged: () => void }) {
   // Exactly one source: a recorded backup (history) or a retained archive file found on disk (disaster recovery, no history needed).
   const { notify } = useNotifications();
   const [stage, setStage] = useState<Stage>({ kind: "material" });
@@ -128,7 +131,7 @@ export function RestoreWizard({ record, archive, onClose, onChanged }: { record?
   }
 
   return (
-    <section className="alv-config-panel__form alv-backup-wizard" role="dialog" aria-label="Restore wizard" aria-modal="false">
+    <section className="alv-config-panel__form alv-backup-wizard" aria-label="Restore wizard">
       <h2 className="alv-config-panel__form-title">
         Restore wizard - {archive ? `retained backup file ${archive.fileName}` : `backup of ${showInstant(record!.startedAtUtc)}`}
       </h2>

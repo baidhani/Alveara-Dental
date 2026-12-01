@@ -10,6 +10,7 @@ import { removeRestoreTarget, verifyBackupHash } from "../../services/backupApi"
 import type { BackupNotification, BackupRecord, RestoreDrill, VerificationStatus } from "../../services/backupApi";
 import { assetLabel, describeBackupCode, describeBackupError, formatBytes } from "./backupMessages";
 import { showInstant } from "../../time/practiceTime";
+import { RESTORE_OPENER_ATTR, openerKey } from "./restoreLinks";
 import { drillStartLabels, drillStartText } from "./drillLabels";
 
 const when = (iso: string | null) => (iso ? showInstant(iso) : "-");
@@ -84,7 +85,7 @@ export function BackupHistory({ records, canManage, onChanged, onRestore }: { re
                       <Button disabled={busyId !== null} onClick={() => hashCheck(r)} aria-label={`Check file hash for backup of ${when(r.startedAtUtc)}`}>
                         Check file hash
                       </Button>
-                      <Button onClick={() => onRestore(r)} aria-label={`Verify or restore backup of ${when(r.startedAtUtc)}`}>
+                      <Button onClick={() => onRestore(r)} aria-label={`Verify or restore backup of ${when(r.startedAtUtc)}`} {...{ [RESTORE_OPENER_ATTR]: openerKey({ kind: "backup", id: r.id }) }}>
                         Verify / restore…
                       </Button>
                     </>

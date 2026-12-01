@@ -230,14 +230,13 @@ public class DeploymentSetupApiTests : IAsyncLifetime
     [Fact]
     public async Task Sign_up_and_the_old_first_admin_route_no_longer_exist()
     {
-        // No controller owns these paths any more. The answer is 404, or 405 when a built client exists locally: the SPA fallback
-        // (Program.cs, MapFallbackToFile) is GET-only, so a POST to an unowned path meets it and is refused with 405. Either way nothing handles it.
+        // No controller owns these paths any more, for any method, and the client fallback never answers the API space (ALV-N027 F6 Addendum 02):
+        // the answer is exactly 404, with or without a built client.
         // ALV-N030 slice 7: asked of a SET-UP installation (Normal mode); in Setup mode every other /api route answers 503 anyway.
         await _fixture.MarkSetupCompletedAsync();
         var client = _factory.CreateClient();
-        HttpStatusCode[] refused = [HttpStatusCode.NotFound, HttpStatusCode.MethodNotAllowed];
-        Assert.Contains((await client.PostAsJsonAsync("/api/auth/register", new { username = "x", password = "y" })).StatusCode, refused);
-        Assert.Contains((await client.PostAsJsonAsync("/api/auth/bootstrap-admin", new { username = "x", password = "y", secret = "z" })).StatusCode, refused);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsJsonAsync("/api/auth/register", new { username = "x", password = "y" })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsJsonAsync("/api/auth/bootstrap-admin", new { username = "x", password = "y", secret = "z" })).StatusCode);
         using var scope = _factory.Services.CreateScope();
         Assert.False(await scope.ServiceProvider.GetRequiredService<Alveara.Api.Data.AlveraDbContext>().UserAccounts.AnyAsync(u => u.Username == "x"));
     }

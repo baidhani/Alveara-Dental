@@ -404,4 +404,77 @@ public class BackupApiTests : IAsyncLifetime
         var notifications = await JsonOf(await admin.GetAsync("/api/backup/notifications"));
         Assert.Contains(notifications.EnumerateArray(), n => n.GetProperty("kind").GetString() == "TestNotification");
     }
+
+    // ---------- ALV-N027 F6 Addendum 01 (approved 2026-11-30): one backup as a restore source ----------
+
+    /// <summary>Valid rows (normal constraints, unique idempotency keys), each with a distinct start time one minute apart, oldest first.</summary>
+    private async Task<List<Guid>> SeedBackupsAsync(int count, string? fileName = null)
+    {
+        await using var db = _fixture.CreateContext();
+        var start = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        var rows = Enumerable.Range(0, count).Select(i => new BackupRecord
+        {
+            Id = Guid.NewGuid(), Kind = BackupKind.Scheduled, Status = BackupStatus.Succeeded, IdempotencyKey = $"seed:{Guid.NewGuid():N}",
+            StartedAtUtc = start.AddMinutes(i), CompletedAtUtc = start.AddMinutes(i).AddSeconds(30), FileName = fileName ?? $"seed-{i}.abk",
+        }).ToList();
+        db.BackupRecords.AddRange(rows);
+        await db.SaveChangesAsync();
+        return rows.Select(r => r.Id).ToList();
+    }
+
+    [Fact]
+    public async Task One_backup_is_read_by_ManageBackups_only_and_authorization_comes_before_any_disclosure()
+    {
+        await using var factory = CreateFactory();
+        var id = (await SeedBackupsAsync(1))[0];
+        var unknown = $"/api/backup/backups/{Guid.NewGuid()}";
+        Assert.Equal(HttpStatusCode.Unauthorized, (await factory.CreateClient().GetAsync($"/api/backup/backups/{id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await factory.CreateClient().GetAsync(unknown)).StatusCode);
+        var (admin, csrf) = await AdminAsync(factory);
+        foreach (var role in new[] { "OfficeManager", "FrontDesk", "Dentist" })   // the practice manager holds ViewBackupStatus only
+        {
+            var caller = await UserWithRoleAsync(factory, admin, csrf, role);
+            foreach (var url in new[] { $"/api/backup/backups/{id}", unknown })    // existing and unknown: both 403, so existence is not disclosed
+            {
+                var denied = await caller.GetAsync(url);
+                Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
+                Assert.Equal("ManageBackups", (await JsonOf(denied)).GetProperty("required").GetString());
+            }
+        }
+        var ok = await admin.GetAsync($"/api/backup/backups/{id}");
+        Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
+        Assert.Equal("no-store", ok.Headers.CacheControl?.ToString());
+        var body = await JsonOf(ok);
+        Assert.Equal(id, body.GetProperty("id").GetGuid());
+        Assert.Equal(["completedAtUtc", "id", "kind", "restoreProven", "startedAtUtc", "status", "verificationStatus"], body.EnumerateObject().Select(p => p.Name).Order());
+    }
+
+    [Fact]
+    public async Task An_unknown_backup_is_a_stable_uncached_not_found_and_a_non_guid_never_reaches_the_action()
+    {
+        await using var factory = CreateFactory();
+        var (admin, _) = await AdminAsync(factory);
+        var missing = await admin.GetAsync($"/api/backup/backups/{Guid.NewGuid()}");
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+        Assert.Equal("no-store", missing.Headers.CacheControl?.ToString());
+        Assert.Equal("backup_not_found", (await JsonOf(missing)).GetProperty("error").GetString());
+        var malformed = await admin.GetAsync("/api/backup/backups/not-a-guid");
+        Assert.Equal(HttpStatusCode.NotFound, malformed.StatusCode);                              // routing-level: the action did not run
+        Assert.Null(malformed.Headers.CacheControl);
+    }
+
+    [Fact]
+    public async Task A_backup_older_than_the_history_window_is_still_read_and_a_missing_file_does_not_matter()
+    {
+        await using var factory = CreateFactory();
+        var ids = await SeedBackupsAsync(205, fileName: "no-such-file.abk");                     // no file exists anywhere for these rows
+        var (admin, _) = await AdminAsync(factory);
+        var window = (await JsonOf(await admin.GetAsync("/api/backup/history?take=200"))).EnumerateArray().Select(r => r.GetProperty("id").GetGuid()).ToList();
+        Assert.Equal(200, window.Count);
+        Assert.Equal(ids[^1], window[0]);                                                         // newest first
+        Assert.DoesNotContain(ids[0], window);                                                    // the oldest is outside the window
+        var oldest = await admin.GetAsync($"/api/backup/backups/{ids[0]}");
+        Assert.Equal(HttpStatusCode.OK, oldest.StatusCode);                                       // and still read, the missing file notwithstanding
+        Assert.Equal(ids[0], (await JsonOf(oldest)).GetProperty("id").GetGuid());
+    }
 }

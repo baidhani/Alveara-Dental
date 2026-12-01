@@ -1,6 +1,7 @@
 import { Button } from "../../components/Button";
 import type { ArchiveInfo } from "../../services/backupApi";
 import { formatBytes } from "./backupMessages";
+import { RESTORE_OPENER_ATTR, openerKey } from "./restoreLinks";
 import { showInstant } from "../../time/practiceTime";
 
 /**
@@ -39,7 +40,7 @@ export function ArchivePanel({ archives, onRestore }: { archives: ArchiveInfo[];
                 <td>{formatBytes(a.sizeBytes)}</td>
                 <td>{!a.readable ? "Not a readable backup" : a.inHistory ? "In history" : "Not in history"}</td>
                 <td>
-                  <Button disabled={!a.readable} onClick={() => onRestore(a)} aria-label={`Restore from ${a.fileName}`}>
+                  <Button disabled={!a.readable} onClick={() => onRestore(a)} aria-label={`Restore from ${a.fileName}`} {...{ [RESTORE_OPENER_ATTR]: openerKey({ kind: "archive", ref: a.ref }) }}>
                     Restore from this file
                   </Button>
                 </td>

@@ -1,3 +1,4 @@
+using System.Net;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Alveara.Api.Architecture.Storage;
@@ -27,6 +28,11 @@ public class StorageIsolationTests : IClassFixture<TestDatabaseFixture>
     {
         var storageRoot = Path.Combine(AlveraTestEnvironment.StorageFolder, $"alveara-storage-isolation-test-{Guid.NewGuid():N}");
         Directory.CreateDirectory(storageRoot);
+        // ALV-N027 F6 Addendum 02 (CR-5): a known client build, so the result never depends on whether src/alveara-client/dist exists
+        const string clientMarker = "alveara-storage-isolation-client-marker";
+        var clientBuild = Path.Combine(Path.GetTempPath(), $"alveara-storage-isolation-client-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(clientBuild);
+        await File.WriteAllTextAsync(Path.Combine(clientBuild, "index.html"), $"<!doctype html><div id=\"root\">{clientMarker}</div>");
 
         try
         {
@@ -34,6 +40,7 @@ public class StorageIsolationTests : IClassFixture<TestDatabaseFixture>
             {
                 builder.UseSetting("ConnectionStrings:Alveara", _fixture.ConnectionString);
                 builder.UseSetting("StorageRoot", storageRoot);
+                builder.UseSetting("ClientBuildPath", clientBuild);
                 builder.ConfigureServices(services =>
                 {
                     // Ensure the blob storage points at our isolated temp root regardless of
@@ -55,10 +62,10 @@ public class StorageIsolationTests : IClassFixture<TestDatabaseFixture>
             var client = factory.CreateClient();
 
             // The blob file on disk is literally named by its Guid — try every plausible naive
-            // path an attacker or a misconfiguration might expose it at. Note: the SPA fallback
-            // (MapFallbackToFile) intentionally returns 200 + index.html for *any* unmatched path,
-            // so status code alone can't prove isolation — the check that matters is that the
-            // response body is never the blob's actual bytes.
+            // path an attacker or a misconfiguration might expose it at. The client page
+            // (ClientShellMiddleware) is served only for eligible NON-API, NON-FILE paths
+            // (ALV-N027 F6 Addendum 02): a guess under /api is 404, the other guesses get the client
+            // page. Either way the body must never be the blob's actual bytes.
             const string blobMarker = "blob content that must never be web-reachable";
             string[] guessedPaths =
             [
@@ -73,11 +80,22 @@ public class StorageIsolationTests : IClassFixture<TestDatabaseFixture>
                 var response = await client.GetAsync(path);
                 var body = await response.Content.ReadAsStringAsync();
                 Assert.DoesNotContain(blobMarker, body);
+                if (path.StartsWith("/api/", StringComparison.Ordinal))
+                {
+                    Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+                    Assert.DoesNotContain(clientMarker, body);
+                }
+                else
+                {
+                    Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+                    Assert.Contains(clientMarker, body);
+                }
             }
         }
         finally
         {
             if (Directory.Exists(storageRoot)) Directory.Delete(storageRoot, recursive: true);
+            if (Directory.Exists(clientBuild)) Directory.Delete(clientBuild, recursive: true);
         }
     }
 

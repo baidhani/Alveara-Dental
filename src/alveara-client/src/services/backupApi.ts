@@ -128,6 +128,17 @@ export interface BackupSettingsInput {
 }
 
 export const getBackupStatus = () => request<BackupStatus>("/api/backup/status");
+/** ALV-N027 F6 Addendum 01: the minimal metadata of one backup as a restore source (ManageBackups; 404 backup_not_found when it does not exist). */
+export interface BackupSource {
+  id: string;
+  kind: string;
+  status: string;
+  startedAtUtc: string;
+  completedAtUtc: string | null;
+  verificationStatus: string;
+  restoreProven: boolean;
+}
+export const getBackupSource = (id: string, signal?: AbortSignal) => request<BackupSource>(`/api/backup/backups/${encodeURIComponent(id)}`, { signal });
 export const getBackupHistory = (take = 50) => request<BackupRecord[]>(`/api/backup/history?take=${take}`);
 export const getRestoreDrills = (take = 50) => request<RestoreDrill[]>(`/api/backup/restore-drills?take=${take}`);
 export const getBackupNotifications = (take = 20) => request<BackupNotification[]>(`/api/backup/notifications?take=${take}`);

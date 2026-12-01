@@ -28,6 +28,17 @@ public record BackupRecordDto(
         r.VerificationStatus.ToString(), r.VerifiedAtUtc, r.VerificationFailureCode, r.RestoreProvenAtUtc is not null && r.VerificationStatus == BackupVerificationStatus.FullyVerified, r.ArchiveDefectCode);
 }
 
+/// <summary>
+/// ALV-N027 S3-11 (A4 R03 F6, Addendum 01, approved 2026-11-30): the minimal metadata that identifies a backup as a restore source - no file name, size,
+/// hash, path, failure text or key material.
+/// </summary>
+public record BackupSourceDto(Guid Id, string Kind, string Status, DateTimeOffset StartedAtUtc, DateTimeOffset? CompletedAtUtc, string VerificationStatus, bool RestoreProven)
+{
+    public static BackupSourceDto From(BackupRecord r) => new(
+        r.Id, r.Kind.ToString(), r.Status.ToString(), r.StartedAtUtc, r.CompletedAtUtc, r.VerificationStatus.ToString(),
+        r.RestoreProvenAtUtc is not null && r.VerificationStatus == BackupVerificationStatus.FullyVerified);
+}
+
 /// <summary>An archive is chosen by the "ref" the listing returned (folder + file name) - never by a free path.</summary>
 public record ArchiveRecoveryRequest(string? CurrentPassword, string? Archive, string? RecoveryKey, string? Passphrase);
 
@@ -101,6 +112,22 @@ public class BackupController(
     [RequirePermission(Permission.ViewBackupStatus)]
     public Task<IActionResult> History([FromQuery] int take = 50, CancellationToken ct = default) =>
         Run(async () => Ok((await backups.HistoryAsync(take, ct)).Select(BackupRecordDto.From)));
+
+    /// <summary>
+    /// ALV-N027 F6 Addendum 01 (approved 2026-11-30): one backup as a restore source, for the restore page's deep link and refresh. ManageBackups (as
+    /// every restore action); a non-GUID id never reaches this action (route constraint). Not cacheable, on success and on not-found. The stored file is
+    /// not inspected: preflight stays the authoritative check. No audit event (a metadata read).
+    /// </summary>
+    [HttpGet("backups/{id:guid}")]
+    [RequirePermission(Permission.ManageBackups)]
+    public Task<IActionResult> Source(Guid id, CancellationToken ct) => Run(async () =>
+    {
+        Response.Headers.CacheControl = "no-store";
+        var record = await backups.FindAsync(id, ct);
+        return record is null
+            ? NotFound(new { error = "backup_not_found", message = "That backup record does not exist." })
+            : Ok(BackupSourceDto.From(record));
+    });
 
     [HttpGet("restore-drills")]
     [RequirePermission(Permission.ManageBackups)]

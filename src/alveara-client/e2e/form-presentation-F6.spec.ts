@@ -88,3 +88,50 @@ test("template editor page: at a 375 px phone width there is no horizontal scrol
   await expect(page.getByLabel("Title *")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
+
+// ALV-N027 F6 row 82 (Addendum 01): the restore wizard's own page - deep link and refresh read the source once; an invalid source starts nothing;
+// Cancel after a direct deep link returns to the Backup & recovery heading; 375 px has no horizontal scroll.
+const BACKUP = "0b0b0b0b-0000-4000-8000-0000000000b1";
+async function mockRestore(page: Page, reads: string[], actions: string[]) {
+  await page.route("**/api/auth/permissions", (route) => json(route, signedInSession({ username: "e2e-admin", role: "Admin", permissions: ["ViewBackupStatus", "ManageBackups"], sessionExpiresAtUtc: new Date(Date.now() + 8 * 3600_000).toISOString() })));
+  await page.route("**/api/auth/csrf-token", (route) => json(route, { token: "e2e-csrf" }));
+  await page.route("**/api/health", (route) => json(route, { status: "ok" }));
+  await page.route(/\/api\/backup\/backups\/[^/]+$/, (route) => {
+    reads.push(route.request().url());
+    return json(route, { id: BACKUP, kind: "Manual", status: "Succeeded", startedAtUtc: "2026-09-30T08:00:00Z", completedAtUtc: "2026-09-30T08:01:00Z", verificationStatus: "HashVerified", restoreProven: false });
+  });
+  await page.route(/\/(preflight|verify|restore-drill)$/, (route) => { actions.push(route.request().url()); return json(route, {}, 500); });
+  await page.route(/\/api\/backup\/status$/, (route) => json(route, { error: "unavailable" }, 500));   // the backup page itself is not under test here
+}
+
+test("restore page: a deep link and a refresh read the backup once each and show the wizard; nothing is started", async ({ page }) => {
+  const reads: string[] = [], actions: string[] = [];
+  await mockRestore(page, reads, actions);
+  await page.goto(`/admin/backup/restore?backupId=${BACKUP}`);
+  await expect(page.getByRole("region", { name: "Restore wizard" })).toContainText("backup of");
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Restore wizard" })).toContainText("backup of");
+  expect(reads).toHaveLength(2);
+  expect(actions).toHaveLength(0);
+});
+
+test("restore page: an invalid source is explained and reads nothing; Cancel after a direct deep link focuses the Backup & recovery heading", async ({ page }) => {
+  const reads: string[] = [], actions: string[] = [];
+  await mockRestore(page, reads, actions);
+  await page.goto(`/admin/backup/restore?backupId=${BACKUP}&backupId=${BACKUP}`);
+  await expect(page.getByText("This is not a valid restore source")).toBeVisible();
+  expect(reads).toHaveLength(0);
+  await page.goto(`/admin/backup/restore?backupId=${BACKUP}`);
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page).toHaveURL(/\/admin\/backup$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Backup & recovery" })).toBeFocused();
+  expect(actions).toHaveLength(0);
+});
+
+test("restore page: at a 375 px phone width there is no horizontal scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await mockRestore(page, [], []);
+  await page.goto(`/admin/backup/restore?backupId=${BACKUP}`);
+  await expect(page.getByRole("region", { name: "Restore wizard" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});

@@ -1,7 +1,9 @@
 import { vi } from "vitest";
 import { render } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { BackupRecoveryPage } from "../pages/BackupRecoveryPage";
+import { RestoreWizardPage } from "../pages/backup/RestoreWizardPage";
+import { RequirePermission } from "../app/RouteGuards";
 import { AuthProvider } from "../contexts/AuthContext";
 import { NotificationProvider } from "../components/Notification";
 import type { ArchiveInfo, BackupRecord, BackupSettings, BackupStatus, RestoreDrill } from "../services/backupApi";
@@ -19,8 +21,11 @@ export const settings = (over: Partial<BackupSettings> = {}): BackupSettings => 
   requiredSuccessfulVerifications: 2, verificationCadenceDays: 30, rowVersion: "AAAA", ...over,
 });
 
+/** ALV-N027 F6 (row 82): the one backup the restore tests use - its history row, its opener, the restore address and the source read all carry this id. */
+export const BACKUP_ID = "0b0b0b0b-0000-4000-8000-0000000000b1";
+
 export const record = (over: Partial<BackupRecord> = {}): BackupRecord => ({
-  id: "b1", kind: "Manual", status: "Succeeded", startedAtUtc: "2026-09-30T08:00:00Z", completedAtUtc: "2026-09-30T08:01:00Z", fileName: "alveara-backup-1.abk",
+  id: BACKUP_ID, kind: "Manual", status: "Succeeded", startedAtUtc: "2026-09-30T08:00:00Z", completedAtUtc: "2026-09-30T08:01:00Z", fileName: "alveara-backup-1.abk",
   sizeBytes: 5_242_880, sha256: "ff", includedAssetClasses: ["database", "documents", "dataProtectionKeys"], schemaMigration: "2026", appVersion: "1",
   failureCode: null, failureMessage: null, verificationStatus: "HashVerified", verifiedAtUtc: "2026-09-30T08:01:00Z", verificationFailureCode: null, restoreProven: false, archiveDefectCode: null, ...over,
 });
@@ -58,6 +63,14 @@ export function stubApi(over: Partial<Api> = {}): Api {
       if (u.includes("/api/backup/history")) return Promise.resolve(jsonResponse(api.history));
       if (u.includes("/api/backup/restore-drills")) return Promise.resolve(jsonResponse(api.drills));
       if (u.includes("/api/backup/archives") && method === "GET") return Promise.resolve(jsonResponse(api.archives));
+      // ALV-N027 F6 Addendum 01: one backup as a restore source (GET /api/backup/backups/{id}), from the same history the page lists
+      const source = /\/api\/backup\/backups\/([^/?]+)$/.exec(u);
+      if (source && method === "GET") {
+        const found = api.history.find((r) => r.id === decodeURIComponent(source[1]));
+        return Promise.resolve(found
+          ? jsonResponse({ id: found.id, kind: found.kind, status: found.status, startedAtUtc: found.startedAtUtc, completedAtUtc: found.completedAtUtc, verificationStatus: found.verificationStatus, restoreProven: found.restoreProven })
+          : jsonResponse({ error: "backup_not_found", message: "That backup record does not exist." }, 404));
+      }
       if (u.includes("/api/backup/notifications")) return Promise.resolve(jsonResponse(api.notifications));
       return Promise.resolve(jsonResponse({}));
     })
@@ -65,12 +78,18 @@ export function stubApi(over: Partial<Api> = {}): Api {
   return api;
 }
 
-export function renderPage() {
+/** The Backup & recovery page and (ALV-N027 F6, row 82) the restore page, with the application's own routes and permission guards. */
+export function renderPage(path = "/admin/backup") {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[path]}>
       <NotificationProvider>
         <AuthProvider>
-          <BackupRecoveryPage />
+          <Routes>
+            <Route path="/admin/backup" element={<BackupRecoveryPage />} />   {/* unguarded, as before: these tests prove the page's own permission handling */}
+            <Route path="/admin/backup/restore" element={
+              <RequirePermission permission="ViewBackupStatus"><RequirePermission permission="ManageBackups"><RestoreWizardPage /></RequirePermission></RequirePermission>
+            } />
+          </Routes>
         </AuthProvider>
       </NotificationProvider>
     </MemoryRouter>

@@ -423,7 +423,7 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
 
     // The restore wizard: explicit recovery material, compatibility checks, then an ISOLATED restore.
     await historyRow.getByRole("button", { name: /Verify or restore/ }).click();
-    const wizard = page.getByRole("dialog", { name: "Restore wizard" });
+    const wizard = page.getByRole("region", { name: "Restore wizard" })   /* ALV-N027 F6 row 82: the wizard is its own page; Close returns to /admin/backup */;
     await expect(wizard).toContainText("never overwrites your live data");
     await wizard.getByLabel("Or paste the key file contents").fill(recoveryKey);
     await wizard.getByLabel("Recovery passphrase").fill(passphrase);
@@ -436,6 +436,7 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
     await expect(wizard).toContainText("AlveraRestore_");
     await expect(wizard).toContainText("Your live data was not touched");
     await wizard.getByRole("button", { name: "Close" }).click();
+    await expect(page).toHaveURL(/\/admin\/backup$/);   // ALV-N027 F6 row 82: Close returns to the Backup & recovery page
 
     // The drill counts as full verification; the isolated copy can then be removed (with the password).
     await expect(page.getByRole("row").filter({ hasText: "Manual" }).first()).toContainText("Fully verified (restorable)");
@@ -480,7 +481,7 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
     const archivePanel = page.getByRole("region", { name: "Recover from a retained backup file" });
     await expect(archivePanel).toContainText(".abk");
     await archivePanel.getByRole("button", { name: /Restore from dentalkeep-backup-/ }).first().click();
-    const archiveWizard = page.getByRole("dialog", { name: "Restore wizard" });
+    const archiveWizard = page.getByRole("region", { name: "Restore wizard" })   /* ALV-N027 F6 row 82: the wizard is its own page; Close returns to /admin/backup */;
     await expect(archiveWizard).toContainText("retained backup file");
     await archiveWizard.getByLabel("Or paste the key file contents").fill(recoveryKey);
     await archiveWizard.getByLabel("Recovery passphrase").fill(passphrase);
@@ -493,6 +494,7 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
     await expect(archiveWizard.getByText("Restore drill succeeded")).toBeVisible({ timeout: 120_000 });
     await expect(archiveWizard).toContainText("deployment settings the data was created under");
     await archiveWizard.getByRole("button", { name: "Close" }).click();
+    await expect(page).toHaveURL(/\/admin\/backup$/);   // ALV-N027 F6 row 82: Close returns to the Backup & recovery page
 
     // This walkthrough owns the second isolated copy too: it removes it the same way as the first, so a run leaves no AlveraRestore_ database behind (TESTSPEED-P2 Gate 2 review).
     // ALV-N027 F5 part 15 (row 83, test-only repair): the archive drill's row is found by its displayed target database, then its action by the name pattern
@@ -513,6 +515,7 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
     for (const eventType of ["RecoveryKeyConfigured", "BackupCreated", "RestoreDrillCompleted", "RestoreTargetRemoved"])
       await expect(page.getByRole("row").filter({ hasText: eventType }).first()).toBeVisible();
   });
+
 
   // ---------- ALV-N009: authorization-aware navigation, session UX, identity context ----------
 
@@ -582,6 +585,96 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
     await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
     await expect(page.getByText(/your session expired/i)).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Security administration" })).toHaveCount(0);
+  });
+  /**
+   * ALV-N027 S3-11 (A4 R03 F6, row 82; Addendum 01 approved 2026-11-30): the restore wizard on its own page, /admin/backup/restore?backupId= or ?archiveRef=.
+   * Hard checks are business facts: nothing in this scenario starts a restore drill or a verification. Soft checks record the A4 differences (the URL, a
+   * refresh reloading the source, the invalid-source page, focus on return, the new source endpoint, 375 px).
+   */
+  test("RESTORE PAGE: the wizard is its own page; refresh reloads the source; invalid sources start nothing; focus returns to the opener", async ({ browser }: { browser: Browser }) => {
+    // runs last (a soft difference fails a serial test and would skip those after it); the shared page is signed out by then, so this scenario uses its own
+    // context and a second administrator, created and signed in exactly as the first one; the backup and the retained file from the backup test are reused
+    const ownContext = await browser.newContext();
+    const page = await ownContext.newPage();
+    const restoreAdmin = `admin2-${Date.now()}`;
+    expect((await createAccount(page.request, { username: restoreAdmin, password: "admin-password-1!", role: "Admin" })).ok()).toBeTruthy();
+    await page.goto("/login");
+    await page.getByLabel("Username").fill(restoreAdmin);
+    await page.getByLabel("Password").fill("admin-password-1!");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+    const outcome: Record<string, unknown> = {};
+    const drills = async () => ((await (await page.request.get("/api/backup/restore-drills?take=200")).json()) as unknown[]).length;
+    const before = await drills();
+    const backupId = ((await (await page.request.get("/api/backup/history?take=50")).json()) as { id: string; kind: string; status: string }[])
+      .find((r) => r.kind === "Manual" && r.status === "Succeeded")!.id;
+
+    // 1. From the history row: its own address, reloadable
+    await page.goto("/admin/backup");
+    const historyRow = page.getByRole("row").filter({ hasText: "Manual" }).first();
+    const opener = historyRow.getByRole("button", { name: /Verify or restore/ });
+    await opener.click();
+    const url = new URL(page.url());
+    outcome.ownUrl = url.pathname === "/admin/backup/restore" && [...url.searchParams.keys()].join(",") === "backupId" && url.searchParams.get("backupId") === backupId;
+    expect.soft(outcome.ownUrl, "the wizard opens /admin/backup/restore?backupId={id}").toBe(true);
+    if (outcome.ownUrl) {
+      await page.reload();
+      outcome.refresh = await page.getByRole("heading", { name: /Restore wizard - backup of / }).waitFor({ timeout: 5000 }).then(() => true, () => false);
+      expect.soft(outcome.refresh, "a refresh reloads the backup source").toBe(true);
+      await page.getByRole("button", { name: "Cancel" }).click();
+      const back = page.getByRole("row").filter({ hasText: "Manual" }).first().getByRole("button", { name: /Verify or restore/ });
+      await expect(back).toBeVisible();
+      outcome.cancelFocus = await expect(back).toBeFocused().then(() => true, () => false);
+      expect.soft(outcome.cancelFocus, "Cancel returns to /admin/backup with focus on the row's action").toBe(true);
+    }
+
+    // 2. The source endpoint: minimal, not cached
+    const src = await page.request.get(`/api/backup/backups/${backupId}`);
+    outcome.sourceEndpoint = src.status() === 200 && src.headers()["cache-control"] === "no-store"
+      && JSON.stringify(Object.keys(await src.json()).sort()) === JSON.stringify(["completedAtUtc", "id", "kind", "restoreProven", "startedAtUtc", "status", "verificationStatus"]);
+    expect.soft(outcome.sourceEndpoint, "GET /api/backup/backups/{id}: 200, no-store, exactly the minimal fields").toBe(true);
+
+    // 3. Invalid and unknown sources: an explanation, nothing started
+    for (const [name, query] of [["duplicate", `backupId=${backupId}&backupId=${backupId}`], ["both", `backupId=${backupId}&archiveRef=x`], ["neither", ""],
+      ["malformed", "backupId=not-a-guid"], ["unknown", "backupId=00000000-0000-0000-0000-000000000001"]] as const) {
+      await page.goto(`/admin/backup/restore${query ? `?${query}` : ""}`);
+      const shown = await page.getByText(/not available|cannot be restored from|not a valid/i).first().waitFor({ timeout: 5000 }).then(() => true, () => false);
+      outcome[`invalid_${name}`] = shown && (await page.getByLabel("Recovery passphrase").count()) === 0;
+      expect.soft(outcome[`invalid_${name}`], `${name}: the source is explained as unavailable and no wizard is offered`).toBe(true);
+    }
+
+    // 4. From a retained archive: its own address; Cancel returns focus to its action
+    await page.goto("/admin/backup");
+    const archiveOpener = page.getByRole("region", { name: "Recover from a retained backup file" }).getByRole("button", { name: /Restore from dentalkeep-backup-/ }).first();
+    const archiveName = (await archiveOpener.getAttribute("aria-label"))!;   // its accessible name, "Restore from {file name}"
+    await archiveOpener.click();
+    const aUrl = new URL(page.url());
+    outcome.archiveUrl = aUrl.pathname === "/admin/backup/restore" && [...aUrl.searchParams.keys()].join(",") === "archiveRef";
+    expect.soft(outcome.archiveUrl, "the archive wizard opens /admin/backup/restore?archiveRef={ref}").toBe(true);
+    if (outcome.archiveUrl) {
+      await page.reload();
+      outcome.archiveRefresh = await page.getByRole("heading", { name: /Restore wizard - retained backup file / }).waitFor({ timeout: 5000 }).then(() => true, () => false);
+      expect.soft(outcome.archiveRefresh, "a refresh reloads the archive source").toBe(true);
+      await page.getByRole("button", { name: "Cancel" }).click();
+      const back = page.getByRole("region", { name: "Recover from a retained backup file" }).getByRole("button", { name: archiveName, exact: true });
+      await expect(back).toBeVisible();
+      outcome.archiveCancelFocus = await expect(back).toBeFocused().then(() => true, () => false);
+      expect.soft(outcome.archiveCancelFocus, "Cancel returns focus to the archive's action").toBe(true);
+    } else {
+      await page.getByRole("button", { name: "Cancel" }).click();
+    }
+
+    // 5. 375 px: no horizontal scroll on the wizard page
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto(`/admin/backup/restore?backupId=${backupId}`);
+    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    outcome.narrow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+    expect.soft(outcome.narrow, "no horizontal scroll at 375 px").toBe(true);
+    await page.setViewportSize({ width: 1280, height: 720 });
+
+    expect(await drills(), "nothing in this scenario started a restore drill").toBe(before);
+    console.log(`RESTORE PAGE outcome ${JSON.stringify(outcome)}`);
+    await ownContext.close();
   });
 });
 
