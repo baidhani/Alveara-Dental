@@ -4934,3 +4934,9 @@
   - What changed: ImportIntakeService (GetAsync/ListAsync) and ExportHistoryService (ListAsync) resolve the creator/requester through ClinicalNames.ResolveAsync (staff display name, else username or "Deployment Administrator") instead of the staff profile only; new ClinicalNames.NameOrUnknown keeps "Unknown staff member" only for an id with no account; AuthController.ListUsers unchanged (owner-approved brief correction recorded in ALV-N027_OWNER_DECISION_RECORD.md addendum 11); ExportHistoryServiceTests and ImportIntakeServiceTests adapted (no-profile account -> its username); new ClinicalNamesTests (missing-account fallback, resolved names kept); bulk-import walkthrough check added. DTOs unchanged.
   - Verification: baseline on unchanged product - backend 16/16 (113 s), bulk-import 13 existing passed and the new check failed only its 4 soft checks (F-143 reproduced); after - backend 18/18 (102 s), bulk-import 14/14 (98 s), patient-export-package 10/10 (46 s), tsc clean, build ok; residue AlveraTest_ 1 (2026-11-16 leftover), AlveraWalk_ 0. Full client units not run (no client code change).
   - Notes: Not pushed.
+- [x] ALV-N027 slice 5: Addenda 03 and 04 review round R02 recorded (both APPROVED FOR IMPLEMENTATION)
+  - Date: 2026-12-01
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/reviews/ALV-N027/ALV-N027_S5_ADDENDUM_03_REVIEW_R02.md and _04_REVIEW_R02.md committed unchanged (reviews of 8b1e780).
+  - Verification: committed byte-for-byte as received (sha256 prefixes: A03 add0190091c85089;A04 9eae5d2d58f6697e).
+  - Notes: Addenda 02, 03 and 04 all approved; implementation stays within each review's stop conditions. Part A proposal next; no code before its approval.
