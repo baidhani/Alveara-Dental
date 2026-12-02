@@ -82,6 +82,8 @@ public class RecallAdminService(AlveraDbContext db, IPracticeClock clock)
 
         var plan = await db.PatientRecallPlans.FirstOrDefaultAsync(p => p.PatientId == patientId, ct);
         var now = clock.UtcNow;
+        // ALV-N027 slice 5 Part D2 (F-136): the audit names the fields whose stored value changed, never a value or the patient id
+        var fields = RecallAuditText.Changed(plan is null ? null : (plan.IntervalDays, plan.OptedOut, plan.Reason), (r.IntervalDays, r.OptedOut, reason));
         if (plan is null)
         {
             db.PatientRecallPlans.Add(new PatientRecallPlan { PatientId = patientId, IntervalDays = r.IntervalDays, OptedOut = r.OptedOut, Reason = reason, UpdatedAtUtc = now, UpdatedByUserId = actor });
@@ -92,7 +94,7 @@ public class RecallAdminService(AlveraDbContext db, IPracticeClock clock)
             db.Entry(plan).Property(x => x.RowVersion).OriginalValue = Version(r.RowVersion);
             plan.IntervalDays = r.IntervalDays; plan.OptedOut = r.OptedOut; plan.Reason = reason; plan.UpdatedAtUtc = now; plan.UpdatedByUserId = actor;
         }
-        AuditService.Record(db, AuditEventTypes.RecallPlanChanged, "PatientRecallPlan", patientId, actor, $"Recall plan set for patient {patientId}: interval {(r.IntervalDays?.ToString() ?? "default")}, opted out {r.OptedOut}.");
+        AuditService.Record(db, AuditEventTypes.RecallPlanChanged, "PatientRecallPlan", patientId, actor, RecallAuditText.Format(fields));
         await SaveAsync(patientId, ct);
         return await GetPatientAsync(patientId, ct);
     }
@@ -104,7 +106,7 @@ public class RecallAdminService(AlveraDbContext db, IPracticeClock clock)
         if (plan is null) return await GetPatientAsync(patientId, ct);                                          // already on the default: a quiet replay
         db.Entry(plan).Property(x => x.RowVersion).OriginalValue = Version(r.RowVersion);
         db.PatientRecallPlans.Remove(plan);
-        AuditService.Record(db, AuditEventTypes.RecallPlanReset, "PatientRecallPlan", patientId, actor, $"Recall plan reset to the practice default for patient {patientId}.");
+        AuditService.Record(db, AuditEventTypes.RecallPlanReset, "PatientRecallPlan", patientId, actor, RecallAuditText.Reset);
         await SaveAsync(patientId, ct);
         return await GetPatientAsync(patientId, ct);
     }

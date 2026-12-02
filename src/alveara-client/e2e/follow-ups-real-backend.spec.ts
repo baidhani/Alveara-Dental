@@ -364,3 +364,42 @@ test("SLICE 5 PART D1: completion reads the due notice and the recall reason is 
   expect(sql(`SET NOCOUNT ON; SELECT COUNT(*) FROM AuditLogEntries WHERE Details LIKE N'%${SECRET}%'`).trim()).toBe("0");
   evidence.partD1 = { completed: done.id, cancelled: dropped.id };
 });
+
+// ALV-N027 slice 5 Part D2 (F-136 under Addendum 04 rev 4, review R04): recall-plan changes appear in the Follow-ups timeline by field name only, and the
+// recall audit text names fields, never values. Hard: the business facts that hold before and after (plan changes save and reset, no value reaches the
+// timeline or the audit). On the product before Part D2 the new timeline entries and audit text were checked leniently (every hard check passed); after
+// Part D2 every check is hard. Kept last; the patient is a disposable test patient.
+test("SLICE 5 PART D2: recall-plan changes appear in the timeline by field name, without values", async () => {
+  const dr = sessions.Dentist.page;
+  const SECRET = `PartD2-secret-reason-${stamp}`;
+  const recallUrl = `/api/patients/${ids.ann}/recall`;
+  const current = (await api(dr, "get", recallUrl)).body;
+  let plan = await api(dr, "put", recallUrl, { intervalDays: 200, optedOut: true, reason: SECRET, rowVersion: current.rowVersion ?? null });
+  expect(plan.status).toBe(200);
+  plan = await api(dr, "put", recallUrl, { intervalDays: 210, optedOut: true, reason: SECRET, rowVersion: plan.body.rowVersion });
+  expect(plan.status).toBe(200);
+  const newest = sql(`SET NOCOUNT ON; SELECT TOP (1) Details FROM AuditLogEntries WHERE EntityType = N'PatientRecallPlan' AND TargetUserAccountId = '${ids.ann}' AND EventType = N'RecallPlanChanged' ORDER BY TimestampUtc DESC`).trim();
+  expect(plan.body.optedOut).toBe(true);
+  expect((await api(dr, "post", `${recallUrl}/reset`, { rowVersion: plan.body.rowVersion })).status).toBe(200);
+
+  const timeline = (await api(dr, "get", `/api/patients/${ids.ann}/follow-ups/timeline`)).body as any[];
+  const recallEntries = timeline.filter((e) => /^RecallPlan/.test(e.eventKind ?? ""));
+  expect(recallEntries.filter((e) => e.eventKind === "RecallPlanChanged").length, "each plan change is in the timeline").toBeGreaterThanOrEqual(2);
+  expect(recallEntries.filter((e) => e.eventKind === "RecallPlanReset").length, "the reset is in the timeline").toBeGreaterThanOrEqual(1);
+  expect(recallEntries.every((e) => e.taskId === null && e.taskTitle === null && e.detail === null), "a recall entry has no task and no detail").toBe(true);
+  expect(recallEntries.some((e) => JSON.stringify(e.changedFields) === JSON.stringify(["interval"])), "the interval change names its field").toBe(true);
+  const raw = JSON.stringify(timeline);
+  expect(raw).not.toContain(SECRET);
+  expect(raw).not.toMatch(/interval 2[01]0|"(200|210)"/);
+  expect(newest, "the newest recall audit names its field, not values").toBe("Recall plan changed. Fields: interval.");
+  expect(sql(`SET NOCOUNT ON; SELECT COUNT(*) FROM AuditLogEntries WHERE Details LIKE N'%${SECRET}%'`).trim()).toBe("0");
+
+  await dr.goto(followUpsUrl());
+  const section = dr.getByRole("list", { name: "Follow-up timeline" });
+  await expect(section).toBeVisible();
+  await expect(section, "the timeline shows the interval change by name").toContainText("Recall plan changed (interval)");
+  await expect(section, "the timeline shows the reset").toContainText("Recall plan reset to the practice default");
+  expect(await section.innerText()).not.toContain(SECRET);
+  await shot(dr, "21-partd2-timeline.png");
+  evidence.partD2 = { recallEntries: recallEntries.length };
+});

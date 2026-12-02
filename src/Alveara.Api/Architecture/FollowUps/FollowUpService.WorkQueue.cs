@@ -73,13 +73,7 @@ public partial class FollowUpService
     public async Task<IReadOnlyList<TimelineEntry>> TimelineAsync(Guid patientId, CancellationToken ct)
     {
         if (!await db.Patients.AsNoTracking().AnyAsync(p => p.Id == patientId, ct)) throw new FollowUpException("patient_not_found", "That patient was not found.", 404);
-        var rows = await (from e in db.FollowUpTaskEvents.AsNoTracking()
-                          join t in db.FollowUpTasks.AsNoTracking() on e.TaskId equals t.Id
-                          where t.PatientId == patientId
-                          orderby e.OccurredAtUtc descending, e.Id
-                          select new { e.TaskId, t.Title, t.Kind, t.Status, EventKind = e.Kind, e.ActorUserId, e.OccurredAtUtc, e.Detail }).Take(QueueFilters.MaxTimelineEntries).ToListAsync(ct);
-        var names = await NamesAsync(rows.Where(r => r.ActorUserId != null).Select(r => r.ActorUserId!.Value).Distinct().ToList(), ct);
-        return rows.Select(r => new TimelineEntry(r.TaskId, r.Title, r.Kind, r.Status, r.EventKind, r.ActorUserId, r.ActorUserId is { } a ? names.GetValueOrDefault(a) : null, r.OccurredAtUtc, r.Detail is { } d && d.StartsWith("Due ", StringComparison.Ordinal) ? d : null)).ToList();
+        return await FollowUpTimeline.ReadAsync(db, patientId, NamesAsync, ct);   // ALV-N027 slice 5 Part D2: task events and recall-plan changes, merged (FollowUpTimeline)
     }
 
     // ---------- the quick actions ----------

@@ -234,6 +234,27 @@ describe("ALV-009-C01 patient timeline", () => {
     expect(rows[1]).toHaveTextContent(/\(due /);
   });
 
+  it("ALV-N027 D2 (F-136): shows recall-plan changes by field name, a legacy change and a reset generically, with no task, link or value", async () => {
+    timeline = [
+      { taskId: null, taskTitle: null, taskKind: null, taskStatus: null, eventKind: "RecallPlanReset", actorUserId: "u1", actorName: "hana", occurredAtUtc: "2026-10-27T10:00:00Z", detail: null, changedFields: null },
+      { taskId: null, taskTitle: null, taskKind: null, taskStatus: null, eventKind: "RecallPlanChanged", actorUserId: "u1", actorName: "hana", occurredAtUtc: "2026-10-26T10:00:00Z", detail: null, changedFields: ["interval", "opt-out"] },
+      { taskId: "t1", taskTitle: "Patient recall: schedule the next visit", taskKind: "Recall", taskStatus: "Open", eventKind: "Assigned", actorUserId: "u1", actorName: "hana", occurredAtUtc: "2026-10-25T10:00:00Z", detail: null, changedFields: null },
+      { taskId: null, taskTitle: null, taskKind: null, taskStatus: null, eventKind: "RecallPlanChanged", actorUserId: null, actorName: null, occurredAtUtc: "2026-10-24T10:00:00Z", detail: null, changedFields: null },
+    ];
+    const { container } = render(<PatientFollowUpTimeline patientId="p1" version={0} />);
+    const list = await screen.findByRole("list", { name: "Follow-up timeline" });
+    const rows = within(list).getAllByRole("listitem");
+    expect(rows[0]).toHaveTextContent("Recall plan reset to the practice default by hana");
+    expect(rows[1]).toHaveTextContent("Recall plan changed (interval, opt-out) by hana");
+    expect(rows[2]).toHaveTextContent("Assigned: Patient recall: schedule the next visit by hana");
+    expect(rows[3]).toHaveTextContent(/^Recall plan changed by the system/);                    // a legacy row: generic
+    for (const r of [rows[0], rows[1], rows[3]]) {
+      expect(r.textContent).not.toMatch(/null|undefined|:\s*by/);                                  // no task title slot, nothing empty shown
+      expect(within(r).queryByRole("link")).toBeNull();
+    }
+    expect((await axe(container)).violations).toEqual([]);
+  });
+
   it("says when nothing has happened and when it could not load", async () => {
     const view = render(<PatientFollowUpTimeline patientId="p1" version={0} />);
     expect(await screen.findByText(/Nothing has happened/)).toBeInTheDocument();

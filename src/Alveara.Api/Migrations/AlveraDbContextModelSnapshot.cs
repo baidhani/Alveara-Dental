@@ -4364,11 +4364,13 @@ namespace Alveara.Api.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("EntityType")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("EventType")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<Guid?>("PerformedByUserAccountId")
                         .HasColumnType("uniqueidentifier");
@@ -4383,6 +4385,12 @@ namespace Alveara.Api.Migrations
                         .HasColumnType("datetimeoffset");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("EntityType", "TargetUserAccountId", "EventType", "TimestampUtc")
+                        .IsDescending(false, false, false, true)
+                        .HasDatabaseName("IX_AuditLogEntries_EntityType_Target_EventType_Time");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("EntityType", "TargetUserAccountId", "EventType", "TimestampUtc"), new[] { "PerformedByUserAccountId" });
 
                     b.ToTable("AuditLogEntries");
                 });

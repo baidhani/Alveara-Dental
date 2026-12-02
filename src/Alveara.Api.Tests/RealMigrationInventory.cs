@@ -34,6 +34,7 @@ public static class RealMigrationInventory
         // Real create-and-migrate path: the migration pipeline from an empty database.
         new(typeof(MigrationTests), RealMigrationReason.MigratesFromAnEmptyDatabase, true),
         new(typeof(MigrationUpgradeTests), RealMigrationReason.MigratesFromAnEmptyDatabase, true),
+        new(typeof(AlternateCollationAuditMigrationTests), RealMigrationReason.MigratesFromAnEmptyDatabase, true),   // ALV-N027 slice 5 Part D2: a database with another default collation, from empty
 
         // Real create-and-migrate path: the fixture itself (initialisation and its failures, teardown, retries, file locations).
         new(typeof(TestDatabaseInitFailureCleanupTests), RealMigrationReason.TestsTheFixtureItself, false),
@@ -73,7 +74,8 @@ public static class RealMigrationInventory
         new(typeof(MustEnrollMfaMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N030-C02: UserAccounts.MustEnrollMfa (S51)
         new(typeof(TemporaryPasswordExpiryMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N027 slice 1: AddTemporaryPasswordExpiry (U-047); listed by U-083
         new(typeof(UserPreferencesApiTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N027 slice 3: AddUserPreferences (N27-S3-10); listed by U-083
-        new(typeof(ReversibleNotificationVisibilityMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N027 slice 5 Part B: TR_Notifications_Guard allows show-again (Addendum 03)
+        new(typeof(ReversibleNotificationVisibilityMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),
+        new(typeof(IndexRecallPlanAuditMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N027 slice 5 Part D2: audit type columns nvarchar(100) and the recall index (Addendum 04 rev 4)   // ALV-N027 slice 5 Part B: TR_Notifications_Guard allows show-again (Addendum 03)
         new(typeof(MrnMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N025 slice 3 (listed by ALV-N030, U-036)
         new(typeof(DemographicsMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N025 slice 4 (listed by ALV-N030, U-036)
         new(typeof(PatientAccessTrailTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N025 slice 5: proves a rollback past AddPatientAccessAudit is refused (listed by ALV-N030, U-036)

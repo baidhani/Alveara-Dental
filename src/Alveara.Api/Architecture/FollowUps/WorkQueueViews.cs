@@ -11,8 +11,13 @@ public sealed record QueueCounts(int Overdue, int DueSoon, int Unassigned, int M
 
 public sealed record QueuePage(IReadOnlyList<QueueItem> Items, int Total, int Page, int PageSize, QueueCounts Counts, int DueSoonDays);
 
-/// <summary>One line of a patient's follow-up timeline: what happened to which task, by whom and when. <see cref="Detail"/> is only ever a due time; the task's title is shown so the line makes sense, never its note.</summary>
-public sealed record TimelineEntry(Guid TaskId, string TaskTitle, string TaskKind, string TaskStatus, string EventKind, Guid? ActorUserId, string? ActorName, DateTimeOffset OccurredAtUtc, string? Detail);
+/// <summary>
+/// One line of a patient's follow-up timeline: what happened to which task, by whom and when. <see cref="Detail"/> is only ever a due time; the task's title is shown so the line makes sense, never its note.
+/// ALV-N027 slice 5 Part D2 (F-136): a recall-plan entry (<c>RecallPlanChanged</c> or <c>RecallPlanReset</c>) has no task fields and no detail; <see cref="ChangedFields"/> names the fields it changed
+/// (null for a legacy row and for a reset). Every task entry keeps exactly its values of before.
+/// </summary>
+public sealed record TimelineEntry(Guid? TaskId, string? TaskTitle, string? TaskKind, string? TaskStatus, string EventKind, Guid? ActorUserId, string? ActorName, DateTimeOffset OccurredAtUtc, string? Detail,
+    IReadOnlyList<string>? ChangedFields = null);
 
 public sealed record AssignFollowUpRequest(Guid? AssigneeUserId, string? RowVersion);
 public sealed record ClaimFollowUpRequest(string? RowVersion);

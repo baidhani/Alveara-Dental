@@ -18,8 +18,10 @@ export interface QueuePage { items: QueueItem[]; total: number; page: number; pa
 
 export interface QueueQuery { filter: QueueFilter; priority?: FollowUpPriority | ""; kind?: FollowUpKind | ""; owner?: string; status?: "open" | "closed" | "all"; page?: number; pageSize?: number }
 
+/** ALV-N027 slice 5 Part D2 (F-136): a recall-plan entry has no task fields and no detail; changedFields names its fields (null for a legacy row or a reset). */
 export interface TimelineEntry {
-  taskId: string; taskTitle: string; taskKind: FollowUpKind; taskStatus: FollowUpStatus; eventKind: string; actorUserId: string | null; actorName: string | null; occurredAtUtc: string; detail: string | null;
+  taskId: string | null; taskTitle: string | null; taskKind: FollowUpKind | null; taskStatus: FollowUpStatus | null; eventKind: string; actorUserId: string | null; actorName: string | null; occurredAtUtc: string; detail: string | null;
+  changedFields?: string[] | null;
 }
 
 export interface RecallSettings { enabled: boolean; defaultIntervalDays: number; leadDays: number; maxVisitAgeMonths: number; dueSoonDays: number; updatedAtUtc: string; updatedByUserId: string | null; rowVersion: string }

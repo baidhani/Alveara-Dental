@@ -72,6 +72,7 @@ public class RecallReasonAndClosedListTests : SafetyTestBase
         Assert.Equal(before + 1, audit.Count);                                                                                                         // a real change, audited (today's text)
         Assert.StartsWith(AuditEventTypes.RecallPlanChanged, audit[^1], StringComparison.Ordinal);
         Assert.DoesNotContain("Test: opt out", audit[^1], StringComparison.Ordinal);
+        Assert.Equal(AuditEventTypes.RecallPlanChanged + " | Recall plan changed. Fields: opt-out reason.", audit[^1]);   // ALV-N027 D2: the cleared field is named, never its value
 
         await Recall(s => s.SetPatientAsync(S.Actor, Ann, new SetPatientRecallRequest(200, false, "anything", plan.RowVersion), default));          // now a quiet replay
         Assert.Equal(before + 1, (await RecallAuditAsync()).Count);

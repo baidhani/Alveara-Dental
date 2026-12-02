@@ -186,6 +186,17 @@ public class AlveraDbContext(DbContextOptions<AlveraDbContext> options) : DbCont
             e.Property(u => u.MustEnrollMfa).HasDefaultValue(false);   // ALV-N030-C02: existing rows get 0 (brief 19.5 item 1)
             e.HasIndex(u => u.AccountKind).IsUnique().HasFilter("[AccountKind] = 1").HasDatabaseName("UX_UserAccounts_OneDeploymentAdministrator");
         });
+        // ALV-N027 slice 5 Part D2 (F-136; Addendum 04 revision 4, review R04): the audit type columns are 100 characters so they can be index keys, and one index
+        // serves per-entity reads by event type (the recall timeline). No collation is configured: each installation keeps its own (migration IndexRecallPlanAudit).
+        modelBuilder.Entity<AuditLogEntry>(e =>
+        {
+            e.Property(a => a.EntityType).HasMaxLength(100);
+            e.Property(a => a.EventType).HasMaxLength(100);
+            e.HasIndex(a => new { a.EntityType, a.TargetUserAccountId, a.EventType, a.TimestampUtc })
+                .IsDescending(false, false, false, true)
+                .IncludeProperties(a => a.PerformedByUserAccountId)
+                .HasDatabaseName("IX_AuditLogEntries_EntityType_Target_EventType_Time");
+        });
 
         // ALV-N027 (N27-S3-10, brief 5.4): one row per account; the layout is from an allow-list, enforced by a CHECK as well
         modelBuilder.Entity<UserPreference>(e =>
