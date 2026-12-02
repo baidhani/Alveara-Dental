@@ -5006,3 +5006,9 @@
   - What changed: UpdateReferralAsync and UpdateLabAsync compute partyChanged before ChangePartyAsync and use it for the party change and the no-change decision (the old check compared against the already-changed entity, an older defect); new real-database test for party-only edits of both kinds (exact "Changed: laboratory." / "Changed: referred to.", no party name or id in any event or audit row). Evidence §4 in docs/design/ALV-N027_S5_PARTE_EVIDENCE.md.
   - Verification: field tests 17/17; negative control (old check planted in 2 places) 16/17 with only the new test failing, file restored identical (sha256 bc845ca9...0170); five external-case classes 95/95 (14, 25, 15, 39, 2); residue AlveraTest_ 1 (2026-11-16 leftover).
   - Notes: real-database coverage of each field alone is still partial (listed in evidence §4). Client and walkthrough not rerun (backend-only). Not pushed.
+- [x] ALV-N027 slice 5 Part E: one real-database edit per field (owner direction after the repair review)
+  - Date: 2026-12-02
+  - Session: CC-20261123-q4vn
+  - What changed: test-only; two sequential real-database tests in ExternalCaseChangedFieldsTests edit each remaining field alone (lab: what is made, due date, treatment plan item, material, shade, notes; referral: reason, due date, visit, notes) and assert only that stored field changes, the note names exactly it, audit wording is unchanged, and no submitted value or identifier reaches history or audit. Plan-item fixture on the case's own tooth so no tooth change is derived. Evidence §5 in docs/design/ALV-N027_S5_PARTE_EVIDENCE.md.
+  - Verification: field tests 19/19 (127 s); negative control (material not saved) 18/19 with only the new lab test failing, file restored identical (sha256 bc845ca9...0170); restored rerun 19/19 (105 s); residue AlveraTest_ 1 (2026-11-16 leftover).
+  - Notes: client and walkthrough not rerun (owner: unnecessary). Not pushed.

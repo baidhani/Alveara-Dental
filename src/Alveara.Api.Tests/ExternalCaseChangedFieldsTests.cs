@@ -1,6 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 using Alveara.Api.Architecture.ExternalCases;
+using Alveara.Api.Architecture.Identity;
+using Alveara.Api.Architecture.Procedures;
+using Alveara.Api.Architecture.Treatment;
 using L = Alveara.Api.Architecture.ExternalCases.ExternalCaseChangedFields.LabValues;
 using R = Alveara.Api.Architecture.ExternalCases.ExternalCaseChangedFields.ReferralValues;
 
@@ -130,5 +133,114 @@ public class ExternalCaseChangedFieldsTests : TreatmentPlanTestBase
         }
         Assert.Equal(1, await db.AuditLogEntries.CountAsync(a => a.TargetUserAccountId == lc.Id && a.Details == "Lab case changed."));
         Assert.Equal(1, await db.AuditLogEntries.CountAsync(a => a.TargetUserAccountId == rc.Id && a.Details == "Referral changed."));
+    }
+
+    // ---------- one edit per field through the service and database (owner requirement after the Part E review) ----------
+
+    private static string?[] LabRow(LabCase c) => [c.PartyId.ToString(), c.Title, c.DueOn?.ToString("O"), c.ToothKey, c.TreatmentPlanItemId?.ToString(), c.Material, c.Shade, c.Notes];
+    private static readonly string[] LabColumns = ["laboratory", "what is made", "due date", "tooth", "treatment plan item", "material", "shade", "notes"];
+    private static string?[] ReferralRow(ReferralCase c) => [c.PartyId.ToString(), c.Reason, c.DueOn?.ToString("O"), c.EncounterId?.ToString(), c.Notes];
+    private static readonly string[] ReferralColumns = ["referred to", "reason", "due date", "visit", "notes"];
+
+    private static List<string> Differences(string?[] before, string?[] after, string[] columns) =>
+        Enumerable.Range(0, columns.Length).Where(i => before[i] != after[i]).Select(i => columns[i]).ToList();
+
+    /// <summary>The plan item carries the case's own tooth ("36") and the request repeats it, so choosing the item cannot change the tooth as well.</summary>
+    private async Task<Guid> PlanItemOnTooth36Async()
+    {
+        var plan = new TreatmentPlan { Id = Guid.NewGuid(), PatientId = Ann, IdempotencyKey = $"plan-{Guid.NewGuid():N}", Title = "Plan", Status = TreatmentPlanStatuses.Proposed, CreatedAtUtc = DateTimeOffset.UtcNow, CreatedByUserId = S.Actor };
+        var procedure = await ProcedureAsync($"LOCAL-{Guid.NewGuid():N}"[..14], ProcedureScopes.Tooth, ProcedureDentitions.Both);
+        var item = new TreatmentPlanItem
+        {
+            Id = Guid.NewGuid(), PlanId = plan.Id, PatientId = Ann, ItemNumber = 1, IdempotencyKey = "item-1", DiagnosisId = await DiagnosisAsync(Ann), ProcedureId = procedure.Summary.Id,
+            ProcedureVersionId = procedure.Versions[0].VersionId, Fee = procedure.Versions[0].Fee, ToothKey = "36", CreatedAtUtc = DateTimeOffset.UtcNow, CreatedByUserId = S.Actor,
+        };
+        await using var db = Fixture.CreateContext();
+        db.AddRange(plan, item);
+        await db.SaveChangesAsync();
+        return item.Id;
+    }
+
+    private async Task<string> StoredTextAsync(Guid caseId)
+    {
+        await using var db = Fixture.CreateContext();
+        return string.Join("|", await db.ExternalCaseEvents.AsNoTracking().Where(e => e.LabCaseId == caseId || e.ReferralCaseId == caseId).Select(e => e.Note ?? "").ToListAsync())
+               + "|" + string.Join("|", await db.AuditLogEntries.AsNoTracking().Where(a => a.TargetUserAccountId == caseId).Select(a => a.Details + "|" + a.Reason).ToListAsync());
+    }
+
+    private static void AssertNoValue(string stored, IEnumerable<string> values)
+    {
+        foreach (var v in values) Assert.DoesNotContain(v, stored, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Each_lab_field_edited_alone_changes_only_that_stored_field_and_is_named_alone_with_no_value_and_the_audit_text_unchanged()
+    {
+        var lab = await PartyAsync(ExternalPartyKinds.LabVendor);
+        var item = await PlanItemOnTooth36Async();
+        var due = Today.AddDays(21);
+        var c = (await Cases(s => s.CreateLabAsync(S.Actor, Ann, new CreateLabRequest(lab.Id, "Crown, zirconia", null, "36", null, "Zirconia", "A1", null), Guid.NewGuid().ToString("N"), default))).Case;
+        var r = new UpdateLabRequest(lab.Id, "Crown, zirconia", null, "36", null, "Zirconia", "A1", null, c.RowVersion);
+        var steps = new (string Field, Func<UpdateLabRequest, UpdateLabRequest> Edit)[]
+        {
+            ("what is made", x => x with { Title = "Q9TITLE Bridge" }),
+            ("due date", x => x with { DueOn = due }),
+            ("treatment plan item", x => x with { TreatmentPlanItemId = item }),
+            ("material", x => x with { Material = "Q9MATERIAL Emax" }),
+            ("shade", x => x with { Shade = "Q9SHADE B2" }),
+            ("notes", x => x with { Notes = "Q9NOTES call the lab" }),
+        };
+        foreach (var (field, edit) in steps)
+        {
+            string?[] before; await using (var db = Fixture.CreateContext()) before = LabRow(await db.LabCases.AsNoTracking().SingleAsync(x => x.Id == c.Id));
+            r = edit(r) with { RowVersion = c.RowVersion };
+            var request = r;
+            c = (await Cases(s => s.UpdateLabAsync(S.Actor, c.Id, request, default))).Case;
+            string?[] after; await using (var db = Fixture.CreateContext()) after = LabRow(await db.LabCases.AsNoTracking().SingleAsync(x => x.Id == c.Id));
+            Assert.Equal(new[] { field }, Differences(before, after, LabColumns));                                                      // only the intended stored field changed
+            Assert.Equal($"Changed: {field}.", (await EventsAsync(c.Id)).Last(e => e.Kind == ExternalCaseEventKinds.Edited).Note);      // and only it is named
+        }
+
+        Assert.Equal(steps.Select(s => $"Changed: {s.Field}."), (await EventsAsync(c.Id)).Where(e => e.Kind == ExternalCaseEventKinds.Edited).Select(e => e.Note));
+        await using (var db = Fixture.CreateContext())
+        {
+            var changes = await db.AuditLogEntries.AsNoTracking().Where(a => a.TargetUserAccountId == c.Id && a.EventType == AuditEventTypes.LabCaseChanged).Select(a => a.Details).ToListAsync();
+            Assert.Equal(Enumerable.Repeat("Lab case changed.", steps.Length), changes);                                                  // the audit wording is unchanged
+        }
+        AssertNoValue(await StoredTextAsync(c.Id), ["Q9TITLE", "Q9MATERIAL", "Q9SHADE", "Q9NOTES", item.ToString(), item.ToString("N"), due.ToString("O"), due.ToString("d"), lab.Name, lab.Id.ToString()]);
+    }
+
+    [Fact]
+    public async Task Each_referral_field_edited_alone_changes_only_that_stored_field_and_is_named_alone_with_no_value_and_the_audit_text_unchanged()
+    {
+        var provider = await PartyAsync(ExternalPartyKinds.ReferralProvider);
+        var due = Today.AddDays(21);
+        var c = (await Cases(s => s.CreateReferralAsync(S.Actor, Ann, new CreateReferralRequest(provider.Id, "Retreatment of tooth 19", null, null, null), Guid.NewGuid().ToString("N"), default))).Case;
+        var r = new UpdateReferralRequest(provider.Id, "Retreatment of tooth 19", null, null, null, c.RowVersion);
+        var steps = new (string Field, Func<UpdateReferralRequest, UpdateReferralRequest> Edit)[]
+        {
+            ("reason", x => x with { Reason = "Q9REASON implant review" }),
+            ("due date", x => x with { DueOn = due }),
+            ("visit", x => x with { EncounterId = AnnEncounter }),
+            ("notes", x => x with { Notes = "Q9NOTES send the film" }),
+        };
+        foreach (var (field, edit) in steps)
+        {
+            string?[] before; await using (var db = Fixture.CreateContext()) before = ReferralRow(await db.ReferralCases.AsNoTracking().SingleAsync(x => x.Id == c.Id));
+            r = edit(r) with { RowVersion = c.RowVersion };
+            var request = r;
+            c = (await Cases(s => s.UpdateReferralAsync(S.Actor, c.Id, request, default))).Case;
+            string?[] after; await using (var db = Fixture.CreateContext()) after = ReferralRow(await db.ReferralCases.AsNoTracking().SingleAsync(x => x.Id == c.Id));
+            Assert.Equal(new[] { field }, Differences(before, after, ReferralColumns));
+            Assert.Equal($"Changed: {field}.", (await EventsAsync(c.Id)).Last(e => e.Kind == ExternalCaseEventKinds.Edited).Note);
+        }
+
+        Assert.Equal(steps.Select(s => $"Changed: {s.Field}."), (await EventsAsync(c.Id)).Where(e => e.Kind == ExternalCaseEventKinds.Edited).Select(e => e.Note));
+        await using (var db = Fixture.CreateContext())
+        {
+            var changes = await db.AuditLogEntries.AsNoTracking().Where(a => a.TargetUserAccountId == c.Id && a.EventType == AuditEventTypes.ReferralCaseChanged).Select(a => a.Details).ToListAsync();
+            Assert.Equal(Enumerable.Repeat("Referral changed.", steps.Length), changes);
+        }
+        AssertNoValue(await StoredTextAsync(c.Id), ["Q9REASON", "Q9NOTES", AnnEncounter.ToString(), AnnEncounter.ToString("N"), due.ToString("O"), due.ToString("d"), provider.Name, provider.Id.ToString()]);
     }
 }

@@ -76,10 +76,7 @@
 **The defect (owner finding):** both update methods made the "no change" decision after `ChangePartyAsync` had already replaced `c.PartyId`. An edit that changed only the referral provider or the laboratory was therefore refused with `no_change` (409).
 - The defect was older than Part E: the no-change check already ran after the party change.
 - §2's real-database tests missed it because each edit changed the party together with another field. A party-only edit was never sent.
-- **Coverage gap still open:** the real-database tests do not exercise every field on its own. Each field alone is covered only by the pure helper tests (13 cases). On the real database:
-  - **On their own:** the tooth, and now the laboratory and referred-to.
-  - **Only alongside other fields:** due date, shade, notes and reason.
-  - **Not at all:** what is made, treatment plan item, material, and the referral's visit and due date.
+- **Coverage gap (found at this point):** the real-database tests did not yet exercise every field on its own, as the approved plan required. On the owner's direction, §5 closes it.
 
 **Repair:** in `UpdateReferralAsync` and `UpdateLabAsync`:
 - `partyChanged = partyId != previousParty` is computed before `ChangePartyAsync`.
@@ -104,3 +101,41 @@
 One run is not counted above: my first negative-control attempt planted nothing, because PowerShell could not resolve the bracketed path. It ran the unchanged code (17/17, 87 s) and was redone with Python.
 
 **Not rerun:** client tests and walkthrough. The repair is backend-only, and the screen, API shape and messages are unchanged.
+
+## 5. One edit per field through the service and database (owner direction, 2026-12-02)
+
+**Two new sequential real-database tests** in `ExternalCaseChangedFieldsTests`, test-only (no product change):
+- **Lab case:** what is made, due date, treatment plan item, material, shade, notes, one edit each.
+- **Referral:** reason, due date, visit, notes, one edit each.
+
+**For each edit:**
+- **Stored row:** a snapshot of every stored field, before and after. Exactly the intended field changes.
+- **History:** the newest `Edited` note is exactly "Changed: <that field>.", and the whole sequence of notes is in order.
+- **Audit:** one change row per edit, each with the unchanged wording "Lab case changed." / "Referral changed.".
+- **No value:** none of the following appears in any event note or audit row (details and reason):
+  - the submitted text (distinctive `Q9…` markers)
+  - the due date (ISO and short form)
+  - the plan item's or visit's id (both formats)
+  - the party's name or id
+
+**Fixtures:**
+- **Treatment plan item:** the item is on tooth 36, the case's own tooth, and the request repeats tooth "36". The service fills the tooth from the plan item only when the request has no tooth, so the tooth does not change. No second field is derived, so only "treatment plan item" is named.
+- **Visit:** Ann's own encounter from the test base. Choosing it changes nothing else.
+- Earlier steps' values stay in later requests, so each step changes exactly one field.
+
+**Coverage now on the real database, each field alone:**
+- **Lab:** laboratory (§4), what is made, due date, tooth (§2), treatment plan item, material, shade, notes.
+- **Referral:** referred to (§4), reason, due date, visit, notes.
+
+**Negative control:** the lab update was changed to stop saving the material (`c.Material = material;` removed, 1 place).
+- Result: 18/19, and only the new lab test failed. The note named "material", but the stored material did not change.
+- The file was restored byte-identically (sha256 `bc845ca9…0170`), and the test build was redone from the restored source.
+
+| Run (one at a time) | Result | Duration |
+|---|---|---|
+| `ExternalCaseChangedFieldsTests` (expanded) | 19/19 | 127 s (with build) |
+| Negative control (material not saved) | 18/19, only the new lab test failed | 104 s |
+| `ExternalCaseChangedFieldsTests` (restored) | 19/19 | 105 s |
+| Residue | AlveraTest_ 1 (the 2026-11-16 leftover); AlveraWalk_ 0 | |
+
+**Not rerun:** client tests and walkthrough (owner: unnecessary for this test-only addition). The five other external-case classes are unaffected by a test-only change; their last run on this product code was §4 (95/95).
