@@ -130,7 +130,7 @@
 | 63 | Document settings: new category | Document settings | `DocumentSettingsPage.tsx` | 1 | ALWAYS (under the table) | **DIALOG** "Add category" | |
 | 64 | Document settings: upload size limit | Document settings | `DocumentSettingsPage.tsx` | 1 | ALWAYS (settings) | **INLINE settings (keep)** | |
 | 65 | Document settings: block a file type | Document settings | `DocumentSettingsPage.tsx` | 1 | ALWAYS | **DIALOG** "Block a file type" | |
-| 66 | Billing settings: add a payment method | Patient Billing tab today (moves to "Billing settings", F-193, slice 4) | `PaymentMethodsSettings.tsx` | 2 | COLLAPSED | **SIDE PANEL** | with slice 4 |
+| 66 | Billing settings: add a payment method | Billing settings page (Practice setup, `/admin/billing-settings`, ManageBilling); moved from the patient Billing tab | `PaymentMethodsSettings.tsx` (rendered by `BillingSettingsPage.tsx`) | 2 | COLLAPSED | **SIDE PANEL** (unchanged) | Slice 4 owner-approved relocation (F-193, N27-S4-02, bac16ea; owner 2026-12-01); A4 evidence section 3 stays frozen and still shows the closure-time location |
 | 67 | Clinical note templates: new or edit | Clinical note templates | `TemplateForm.tsx` | 5 | BTN-INLINE, ROW-INLINE | **SIDE PANEL** | |
 
 ### G. Administration
