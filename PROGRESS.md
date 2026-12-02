@@ -4898,3 +4898,9 @@
   - What changed: docs/design/ALV-N027_FORM_INVENTORY.md row 66 (add a payment method): screen = Billing settings page (Practice setup, /admin/billing-settings, ManageBilling), code rendered by BillingSettingsPage.tsx, disposition SIDE PANEL unchanged, note records the slice 4 owner-approved relocation (F-193, bac16ea). A4 evidence section 3 not regenerated (it stays the frozen closure record, U-082).
   - Verification: node scripts/formInventoryCount.mjs exit 0 (139 product rows, 140 line items); presentation guard 8/8.
   - Notes: owner 2026-12-01: freezing evidence section 3 does not freeze the inventory. Not pushed (push follows by owner order).
+- [x] ALV-N027 slice 4: Addendum 01 independent review R01 recorded (APPROVED FOR IMPLEMENTATION)
+  - Date: 2026-12-01
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/reviews/ALV-N027/ALV-N027_S4_ADDENDUM_01_REVIEW_R01.md committed unchanged (decision APPROVED FOR IMPLEMENTATION; clarifications: separate self-responsible-MRN and no-account tests; mrn validated as a safe integer; stop conditions and required evidence as written).
+  - Verification: file committed byte-for-byte as received (sha256 in the commit body).
+  - Notes: precondition for Part 3 (the review requires the record in the repository first). Not pushed.
