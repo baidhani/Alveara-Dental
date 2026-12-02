@@ -307,3 +307,53 @@ test("AUDIT: the audit trail names every action and holds no reason or note", as
   expect(types).toEqual(expect.arrayContaining(["CaseDocumentLinked", "ExternalPartyCreated", "LabCaseCreated", "LabCaseStatusChanged", "ReferralCaseCreated", "ReferralCaseStatusChanged"]));
   expect(Number(sql(`SELECT COUNT(*) FROM AuditLogEntries WHERE Details LIKE N'%${REASON}%' OR Details LIKE N'%Margin open%' OR Details LIKE N'%Report reviewed%'`))).toBe(0);
 });
+
+// ALV-N027 slice 5 Part E (N27-S5-14 Q-5br, N27-S5-15 Q-5bt): a lab case's history names the fields an edit changed, never their values; and after a remake
+// "Went out" shows the new date and "Came back" is cleared, also after a reload. Hard: the business facts that hold before and after (the edit saves, no
+// value reaches the history, the remake moves the dates). On the product before Part E the field names were checked leniently (every hard check passed);
+// after Part E every check is hard. Kept last; the patient is a disposable test patient.
+test("SLICE 5 PART E: an edit names its changed fields in the history, and a remake shows the new dates after a reload", async () => {
+  const dr = sessions.Dentist.page;
+  const partyId = sql(`SET NOCOUNT ON; SELECT TOP (1) CONVERT(varchar(36), Id) FROM ExternalParties WHERE Name = N'${VENDOR}'`).trim();
+  const title = `Part E bridge ${stamp}`;
+  const created = await api(dr, "post", `/api/patients/${ids.ann}/lab-cases`, { partyId, title, dueOn: null, toothKey: "36", treatmentPlanItemId: null, material: "Zirconia", shade: "A1", notes: null }, { "Idempotency-Key": `parte-${stamp}` });
+  expect([200, 201]).toContain(created.status);
+  let c = created.body.case;
+
+  // Q-5br: change the shade and the notes only
+  const edited = await api(dr, "put", `/api/lab-cases/${c.id}`, { partyId, title, dueOn: null, toothKey: "36", treatmentPlanItemId: null, material: "Zirconia", shade: "SECRET-SHADE-A3", notes: "Private note about the margin", rowVersion: c.rowVersion });
+  expect(edited.status).toBe(200);
+  c = edited.body.case;
+  const history = (await api(dr, "get", `/api/lab-cases/${c.id}/history`)).body as any[];
+  const edit = history.find((e) => e.kind === "Edited");
+  expect(edit).toBeTruthy();
+  expect(JSON.stringify(edit)).not.toContain("SECRET-SHADE-A3");                                     // never a value
+  expect(JSON.stringify(edit)).not.toContain("Private note");
+  expect(edit.note, "the history names the changed fields").toBe("Changed: shade, notes.");
+
+  // Q-5bt: out ten days ago, back three days ago, then out again today for a remake
+  const day = (offset: number) => { const d = new Date(); d.setDate(d.getDate() + offset); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  for (const [toStatus, date, note] of [["Sent", day(-10), null], ["Received", day(-3), null], ["Sent", null, "Margin open on the mesial"]] as const) {
+    const moved = await api(dr, "post", `/api/lab-cases/${c.id}/status`, { toStatus, note, date, rowVersion: c.rowVersion });
+    expect(moved.status, `move to ${toStatus}`).toBe(200);
+    c = moved.body.case;
+  }
+  expect(c.receivedOn).toBeNull();
+  expect(c.sentOn).not.toBe(day(-10));                                                                 // the remake's own date
+
+  await dr.goto(`/external-cases/lab-cases/${c.id}`);
+  await dr.reload();                                                                                    // what a person sees after a reload
+  const facts = dr.locator("dl.alv-fu-facts");
+  const shown = (label: string) => facts.locator(`dt:text-is("${label}") + dd`);
+  const firstOut = await dr.evaluate((d) => { const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); }, day(-10));
+  const remakeOut = await dr.evaluate((d) => { const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); }, c.sentOn as string);
+  await expect(shown("Went out")).toHaveText(remakeOut);
+  await expect(shown("Went out")).not.toHaveText(firstOut);
+  await expect(shown("Came back")).toHaveText("Not set");
+
+  const row = dr.getByRole("list", { name: "Case history" }).getByRole("listitem").filter({ hasText: "Edited" });
+  await expect(row, "the history row shows the changed fields").toContainText("Changed: shade, notes.");
+  await expect(row).not.toContainText("SECRET-SHADE-A3");
+  await shot(dr, "20-parte-history-and-dates.png");
+  evidence.partE = { caseId: c.id, sentOn: c.sentOn };
+});

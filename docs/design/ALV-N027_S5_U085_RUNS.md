@@ -42,4 +42,9 @@ Kept in this session's scratchpad (`u085/`), which is not durable:
 
 ## What would explain it next time
 
-Keep the API's output and a Playwright trace for this walkthrough whenever it fails. Then the request that failed, its status and its body can be read directly. Whether to add that capture to the shared walkthrough script is the owner's decision (it is shared infrastructure).
+Keep the API's output and a Playwright trace for this walkthrough whenever it fails. Then the request that failed, its status and its body can be read directly.
+
+**Owner ruling (2026-12-02, D2 review):** do not permanently enable traces or API logs in the shared walkthrough; those artifacts can contain sensitive operational data. If the failure recurs, stop and report, then use the diagnostic procedure above:
+- a temporary, untracked copy of the script that writes the API output with one log line per request
+- a temporary config that adds only `trace: "on"`
+- one unchanged rerun, then delete both temporary files

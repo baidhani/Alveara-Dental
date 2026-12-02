@@ -94,13 +94,17 @@ public partial class ExternalCaseService(AlveraDbContext db, IPracticeClock cloc
         var partyId = r.PartyId ?? throw new ExternalCaseException("party_required", "Choose who the patient is being referred to.", 400);
         var c = await db.ReferralCases.FirstOrDefaultAsync(x => x.Id == id, ct) ?? throw NotFound();
         RequireOpen(c);
+        var previousParty = c.PartyId;
         if (partyId != c.PartyId) await ChangePartyAsync(c, partyId, ExternalPartyKinds.ReferralProvider, ct);
         if (r.EncounterId is { } enc && enc != c.EncounterId) await RequireEncounterAsync(enc, c.PatientId, ct);
         if (partyId == c.PartyId && reason == c.Reason && due == c.DueOn && r.EncounterId == c.EncounterId && notes == c.Notes) throw NoChange();
 
+        // ALV-N027 slice 5 Part E (Q-5br): the history names the fields that changed (a fixed allowlist, never a value); the party was compared before it was changed
+        var changed = ExternalCaseChangedFields.Note(ExternalCaseChangedFields.Referral(
+            new(previousParty, c.Reason, c.DueOn, c.EncounterId, c.Notes), new(partyId, reason, due, r.EncounterId, notes)));
         db.Entry(c).Property(x => x.RowVersion).OriginalValue = version;
         c.Reason = reason; c.DueOn = due; c.EncounterId = r.EncounterId; c.Notes = notes; c.UpdatedAtUtc = clock.UtcNow;
-        AddEvent(ExternalCaseKinds.Referral, c.Id, ExternalCaseEventKinds.Edited, actor, c.UpdatedAtUtc);
+        AddEvent(ExternalCaseKinds.Referral, c.Id, ExternalCaseEventKinds.Edited, actor, c.UpdatedAtUtc, note: changed);
         AuditService.Record(db, AuditEventTypes.ReferralCaseChanged, "ReferralCase", c.Id, actor, "Referral changed.");
         await SaveAsync(c.Id, ct);
         return new ExternalCaseResult(await ViewAsync(c, ct), false);
@@ -118,13 +122,18 @@ public partial class ExternalCaseService(AlveraDbContext db, IPracticeClock cloc
         var partyId = r.PartyId ?? throw new ExternalCaseException("party_required", "Choose the laboratory the work is going to.", 400);
         var c = await db.LabCases.FirstOrDefaultAsync(x => x.Id == id, ct) ?? throw NotFound();
         RequireOpen(c);
+        var previousParty = c.PartyId;
         if (partyId != c.PartyId) await ChangePartyAsync(c, partyId, ExternalPartyKinds.LabVendor, ct);
         if (r.TreatmentPlanItemId is { } item && item != c.TreatmentPlanItemId) tooth ??= await RequirePlanItemAsync(item, c.PatientId, ct);
         if (partyId == c.PartyId && title == c.Title && due == c.DueOn && tooth == c.ToothKey && r.TreatmentPlanItemId == c.TreatmentPlanItemId && material == c.Material && shade == c.Shade && notes == c.Notes) throw NoChange();
 
+        // ALV-N027 slice 5 Part E (Q-5br): the history names the fields that changed (a fixed allowlist, never a value)
+        var changed = ExternalCaseChangedFields.Note(ExternalCaseChangedFields.Lab(
+            new(previousParty, c.Title, c.DueOn, c.ToothKey, c.TreatmentPlanItemId, c.Material, c.Shade, c.Notes),
+            new(partyId, title, due, tooth, r.TreatmentPlanItemId, material, shade, notes)));
         db.Entry(c).Property(x => x.RowVersion).OriginalValue = version;
         c.Title = title; c.DueOn = due; c.ToothKey = tooth; c.TreatmentPlanItemId = r.TreatmentPlanItemId; c.Material = material; c.Shade = shade; c.Notes = notes; c.UpdatedAtUtc = clock.UtcNow;
-        AddEvent(ExternalCaseKinds.Lab, c.Id, ExternalCaseEventKinds.Edited, actor, c.UpdatedAtUtc);
+        AddEvent(ExternalCaseKinds.Lab, c.Id, ExternalCaseEventKinds.Edited, actor, c.UpdatedAtUtc, note: changed);
         AuditService.Record(db, AuditEventTypes.LabCaseChanged, "LabCase", c.Id, actor, "Lab case changed.");
         await SaveAsync(c.Id, ct);
         return new ExternalCaseResult(await ViewAsync(c, ct), false);

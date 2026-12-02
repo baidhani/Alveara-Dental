@@ -159,6 +159,20 @@ describe("ALV-009-C02 case detail", () => {
     expect(screen.getByRole("button", { name: "Cancel the case" })).toBeInTheDocument();
   });
 
+  it("ALV-N027 E (Q-5br): an edit shows the fields it changed, and an older edit without them still reads Edited", async () => {
+    events = [
+      { id: "e1", kind: "Created", fromStatus: null, toStatus: "Draft", documentId: null, actorUserId: "u1", actorName: "hana", occurredAtUtc: "2026-10-09T10:00:00Z", note: null },
+      { id: "e2", kind: "Edited", fromStatus: null, toStatus: null, documentId: null, actorUserId: "u1", actorName: "hana", occurredAtUtc: "2026-10-10T10:00:00Z", note: null },
+      { id: "e3", kind: "Edited", fromStatus: null, toStatus: null, documentId: null, actorUserId: "u1", actorName: "hana", occurredAtUtc: "2026-10-11T10:00:00Z", note: "Changed: due date, shade." },
+    ];
+    detail();
+    const history = await screen.findByRole("list", { name: "Case history" });
+    const rows = within(history).getAllByRole("listitem");
+    expect(rows[2]).toHaveTextContent(/^Edited by hana .* — Changed: due date, shade\.$/);
+    expect(rows[1]).toHaveTextContent(/^Edited by hana · /);
+    expect(rows[1].textContent).not.toContain("Changed");
+  });
+
   it("moves the case with its date and the version it was showing and says what happened", async () => {
     detail();
     await userEvent.click(await screen.findByRole("button", { name: "Report received" }));
