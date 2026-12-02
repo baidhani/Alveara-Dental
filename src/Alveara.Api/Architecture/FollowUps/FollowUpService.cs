@@ -122,7 +122,14 @@ public partial class FollowUpService(AlveraDbContext db, IPracticeClock clock, I
             AddEvent(task.Id, FollowUpEventKinds.RecallCreated, actor, now, $"Recall {recall.Id}");
             AuditService.Record(db, AuditEventTypes.FollowUpCreated, "FollowUpTask", recall.Id, actor, $"Recall created for patient {task.PatientId} after follow-up {task.Id}, assigned to {recipient}, due {recall.DueAtUtc:O}.");
         }
-        await SaveAsync(task.Id, ct);
+        // ALV-N027 slice 5 Part D1 (S5-12): the task's own due notices are read in the same explicit transaction as the completion, so a stale task, a refused
+        // save or an audit failure rolls the notices back with it. Cancelling (CancelAsync) never reads them.
+        await using (var tx = await db.Database.BeginTransactionAsync(ct))
+        {
+            await FollowUpCompletionNotices.ReadDueNoticesAsync(db, task.Id, now, ct);
+            await SaveAsync(task.Id, ct);
+            await tx.CommitAsync(ct);
+        }
         return new FollowUpResult(await ViewAsync(task, ct), false, recallId);
     }
 

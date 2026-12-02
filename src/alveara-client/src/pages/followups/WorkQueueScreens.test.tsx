@@ -5,6 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import { axe } from "jest-axe";
 import { PatientFollowUpTimeline } from "./PatientFollowUpTimeline";
 import { PatientRecallCard } from "./PatientRecallCard";
+import { onNotificationsChanged } from "../../services/notificationSignals";
 import { RecallSettingsPage } from "./RecallSettingsPage";
 import { QUEUE_REFRESH_MS, WorkQueuePage } from "./WorkQueuePage";
 
@@ -176,6 +177,26 @@ describe("ALV-009-C01 work queue page", () => {
     expect(await screen.findByText("Cancelled: Accepted treatment is not scheduled.")).toBeInTheDocument();
   });
 
+  it("ALV-N027 D1 (S5-12): the queue signals the bell, with no data, only after a completion succeeded and never for a cancellation", async () => {
+    let heard = 0;
+    const stop = onNotificationsChanged(() => { heard++; });
+    reply = (c) => (c.method === "POST" && /\/complete$/.test(c.url) && calls.filter((x) => /\/complete$/.test(x.url)).length === 1 ? json({ error: "task_changed", message: "Someone else changed this follow-up." }, 409) : null);
+    queue();
+    await userEvent.click(await screen.findByRole("button", { name: "Complete Urgent overdue recall" }));
+    await userEvent.click(screen.getByRole("button", { name: "Mark complete" }));
+    expect(await screen.findByText(/Someone else changed this follow-up/)).toBeInTheDocument();
+    expect(heard).toBe(0);                                                                // refused: nothing sent
+    await userEvent.click(screen.getByRole("button", { name: "Mark complete" }));
+    expect(await screen.findByText("Completed: Patient recall: schedule the next visit.")).toBeInTheDocument();
+    expect(heard).toBe(1);
+    await userEvent.click(await screen.findByRole("button", { name: "Cancel Accepted treatment is not scheduled" }));
+    await userEvent.type(screen.getByLabelText(/^Reason/), "Handled by phone");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel the follow-up" }));
+    expect(await screen.findByText("Cancelled: Accepted treatment is not scheduled.")).toBeInTheDocument();
+    expect(heard).toBe(1);                                                                // a cancellation sends none
+    stop();
+  });
+
   it("refreshes itself every minute unless a form is open", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     queue();
@@ -248,12 +269,40 @@ describe("ALV-009-C01 patient recall card", () => {
     expect(sent("PUT", /recall$/)).toHaveLength(0);
     await userEvent.clear(screen.getByLabelText(/^Own interval/));
     await userEvent.type(screen.getByLabelText(/^Own interval/), "90");
-    await userEvent.type(screen.getByLabelText(/^Reason/), "Gum disease");
+    expect(screen.queryByLabelText(/^Reason/)).toBeNull();                       // ALV-N027 D1 (F-135): no reason without the opt-out (was: a reason was typed and sent)
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByText("Saved this patient's recall arrangement.")).toBeInTheDocument();
-    expect(sent("PUT", /recall$/)[0].body).toEqual({ intervalDays: 90, optedOut: false, reason: "Gum disease", rowVersion: null });
+    expect(sent("PUT", /recall$/)[0].body).toEqual({ intervalDays: 90, optedOut: false, reason: null, rowVersion: null });
     expect(await screen.findByText(/this patient's own interval/)).toBeInTheDocument();
     expect(changed).toHaveBeenCalled();
+  });
+
+  it("ALV-N027 D1 (F-135): offers the reason only with the opt-out, clears it when the opt-out is removed, and sends none without it", async () => {
+    recall = { ...recall, hasPlan: true, ownIntervalDays: 60, optedOut: true, reason: "Gum disease", rowVersion: "P0", effectiveIntervalDays: 60, verdict: "OptedOut" };
+    card();
+    expect(await screen.findByText("Reason: Gum disease")).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: /Arrange this patient/ }));
+    expect(screen.getByLabelText(/^Reason/)).toHaveValue("Gum disease");
+    await userEvent.click(screen.getByRole("checkbox", { name: /Do not recall/ }));          // opt back in
+    expect(screen.queryByLabelText(/^Reason/)).toBeNull();
+    await userEvent.click(screen.getByRole("checkbox", { name: /Do not recall/ }));          // and out again: the old reason is gone
+    expect(screen.getByLabelText(/^Reason/)).toHaveValue("");
+    await userEvent.click(screen.getByRole("checkbox", { name: /Do not recall/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await screen.findByText("Saved this patient's recall arrangement.");
+    expect(sent("PUT", /recall$/)[0].body).toEqual({ intervalDays: 60, optedOut: false, reason: null, rowVersion: "P0" });
+    expect(screen.queryByText(/^Reason:/)).toBeNull();
+  });
+
+  it("ALV-N027 D1 (F-135): never shows a stale reason of a patient who is not opted out", async () => {
+    recall = { ...recall, hasPlan: true, ownIntervalDays: 60, optedOut: false, reason: "Test: opt out", rowVersion: "P0", effectiveIntervalDays: 60 };
+    card();
+    expect(await screen.findByText(/this patient's own interval/)).toBeInTheDocument();
+    expect(screen.queryByText(/Test: opt out/)).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: /Arrange this patient/ }));
+    expect(screen.queryByLabelText(/^Reason/)).toBeNull();
+    await userEvent.click(screen.getByRole("checkbox", { name: /Do not recall/ }));
+    expect(screen.getByLabelText(/^Reason/)).toHaveValue("");                                // the stale text is not carried into the field
   });
 
   it("opts a patient out and resets them to the practice default with the version it was showing", async () => {

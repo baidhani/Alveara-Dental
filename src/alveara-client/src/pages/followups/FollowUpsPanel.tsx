@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { signalNotificationsChanged } from "../../services/notificationSignals";
 import { Button } from "../../components/Button";
 import { SidePanel } from "../../components/surface/SidePanel";
 import { useJustSaved } from "../../components/surface/useJustSaved";
@@ -89,7 +90,7 @@ export function FollowUpsPanel({ patientId, canManage }: { patientId: string; ca
       </SidePanel>
       {editor?.kind === "complete" && (
         <FollowUpActionForm mode="complete" task={editor.task} onCancel={() => setEditor(null)} onStale={reload}
-          onSubmit={async (note) => { const r = await completeFollowUp(editor.task.id, note, editor.task.rowVersion); done(r.recallTaskId ? `Completed: ${r.task.title}. The next follow-up was created.` : `Completed: ${r.task.title}.`); }} />
+          onSubmit={async (note) => { const r = await completeFollowUp(editor.task.id, note, editor.task.rowVersion); signalNotificationsChanged(); done(r.recallTaskId ? `Completed: ${r.task.title}. The next follow-up was created.` : `Completed: ${r.task.title}.`); }} />
       )}
       {editor?.kind === "cancel" && (
         <FollowUpActionForm mode="cancel" task={editor.task} onCancel={() => setEditor(null)} onStale={reload}

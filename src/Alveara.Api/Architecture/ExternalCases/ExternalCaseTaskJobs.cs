@@ -144,6 +144,8 @@ public sealed class ExternalCaseTaskCloseJobHandler(IPracticeClock clock) : IBac
             ExternalCaseRules.Draft => (false, $"The {what} is back to a draft."),
             _ => (false, $"The {what} has a new due date."),
         };
-        SystemTaskWriter.Close(db, task, completed, note, clock.UtcNow);
+        var now = clock.UtcNow;
+        if (SystemTaskWriter.Close(db, task, completed, note, now) && completed)
+            await FollowUpCompletionNotices.ReadDueNoticesAsync(db, task.Id, now, ct);   // ALV-N027 S5-12: completion only, in the runner's transaction
     }
 }

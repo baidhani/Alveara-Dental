@@ -65,7 +65,8 @@ public class RecallAdminService(AlveraDbContext db, IPracticeClock clock)
         var open = await db.FollowUpTasks.AsNoTracking().AnyAsync(t => t.PatientId == patientId && t.Kind == FollowUpKinds.Recall && t.Status == FollowUpStatuses.Open, ct);
         var booked = await db.Appointments.AsNoTracking().AnyAsync(a => a.PatientId == patientId && a.Status == AppointmentStatuses.Scheduled && a.StartUtc > now, ct);
         var decision = RecallCalculator.Evaluate(new RecallInput(last, settings.DefaultIntervalDays, plan?.IntervalDays, plan?.OptedOut ?? false, settings.LeadDays, settings.MaxVisitAgeMonths, open, booked), now, clock);
-        return new PatientRecallView(patientId, plan is not null, plan?.IntervalDays, plan?.OptedOut ?? false, plan?.Reason, decision.IntervalDays ?? settings.DefaultIntervalDays, last, decision.NextDueUtc, decision.Verdict.ToString(),
+        return new PatientRecallView(patientId, plan is not null, plan?.IntervalDays, plan?.OptedOut ?? false, plan is { OptedOut: true } ? plan.Reason : null,   // F-135: a stale reason of a plan that is not opted out is never shown
+            decision.IntervalDays ?? settings.DefaultIntervalDays, last, decision.NextDueUtc, decision.Verdict.ToString(),
             plan is null ? null : Convert.ToBase64String(plan.RowVersion));
     }
 
@@ -77,6 +78,7 @@ public class RecallAdminService(AlveraDbContext db, IPracticeClock clock)
         var reason = r.Reason?.Trim();
         if (string.IsNullOrEmpty(reason)) reason = null;
         if (reason is not null && (reason.Length > 200 || reason.Any(char.IsControl))) throw new RecallException("reason_invalid", "The reason is up to 200 characters of plain text.", 400);
+        if (!r.OptedOut) reason = null;   // ALV-N027 slice 5 Part D1 (F-135): the reason is the opt-out's only; a reason sent without the opt-out is dropped, not stored
 
         var plan = await db.PatientRecallPlans.FirstOrDefaultAsync(p => p.PatientId == patientId, ct);
         var now = clock.UtcNow;

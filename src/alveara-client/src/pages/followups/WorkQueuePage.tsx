@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { signalNotificationsChanged } from "../../services/notificationSignals";
 import { Link } from "react-router-dom";
 import { Button } from "../../components/Button";
 import { EmptyState, ErrorState, LoadingState } from "../../components/StatePatterns";
@@ -116,7 +117,7 @@ export function WorkQueuePage() {
       </SidePanel>
       {editor?.kind === "complete" && (
         <FollowUpActionForm mode="complete" task={editor.task} onCancel={() => setEditor(null)} onStale={reload}
-          onSubmit={async (note) => { const r = await completeFollowUp(editor.task.id, note, editor.task.rowVersion); done(`Completed: ${r.task.title}.`); }} />
+          onSubmit={async (note) => { const r = await completeFollowUp(editor.task.id, note, editor.task.rowVersion); signalNotificationsChanged(); done(`Completed: ${r.task.title}.`); }} />
       )}
       {editor?.kind === "cancel" && (
         <FollowUpActionForm mode="cancel" task={editor.task} onCancel={() => setEditor(null)} onStale={reload}

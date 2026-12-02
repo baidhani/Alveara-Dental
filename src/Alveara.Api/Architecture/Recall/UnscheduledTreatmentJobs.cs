@@ -170,6 +170,9 @@ public sealed class UnscheduledTreatmentCloseJobHandler(IPracticeClock clock) : 
         var judgement = await UnscheduledTreatmentRules.JudgeAsync(db, itemId, ct);
         if (judgement is { Waiting: true } && UnscheduledTreatmentRules.SameEpisode(task.SourceKey!, itemId, judgement.Sequence, judgement.LinkSequence, judgement.Ended)) return;
         var day = judgement?.BookedForUtc is { } at ? clock.ToPracticeLocal(at).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) : "";
-        SystemTaskWriter.Close(db, task, judgement?.Settled ?? false, UnscheduledTreatmentRules.ClosureNote(judgement, day), clock.UtcNow);
+        var completed = judgement?.Settled ?? false;
+        var now = clock.UtcNow;
+        if (SystemTaskWriter.Close(db, task, completed, UnscheduledTreatmentRules.ClosureNote(judgement, day), now) && completed)
+            await FollowUpCompletionNotices.ReadDueNoticesAsync(db, task.Id, now, ct);   // ALV-N027 S5-12: completion only, in the runner's transaction
     }
 }

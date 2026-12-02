@@ -6,6 +6,7 @@ import { axe } from "jest-axe";
 import { FollowUpsPanel } from "./FollowUpsPanel";
 import { MyFollowUpsPage } from "./MyFollowUpsPage";
 import { validate } from "./followUpFormat";
+import { onNotificationsChanged } from "../../services/notificationSignals";
 
 // STORY-009 screens against a small in-memory server that answers like the real API (stale check, stable error codes, idempotency key and body recorded).
 
@@ -173,6 +174,21 @@ describe("STORY-009 follow-ups panel", () => {
     await userEvent.click(screen.getByRole("button", { name: "Mark complete" }));
     expect(await screen.findByText("Completed: Call about the crown. The next follow-up was created.")).toBeInTheDocument();
     expect(sent("POST", /t1\/complete$/)!.body).toEqual({ note: "recall", rowVersion: "AAEC" });
+  });
+
+  it("ALV-N027 D1 (S5-12): signals the bell, with no data, only after the completion succeeded", async () => {
+    let heard = 0;
+    const stop = onNotificationsChanged(() => { heard++; });
+    reply = (c) => (c.method === "POST" && c.url.endsWith("/complete") && calls.filter((x) => x.url.endsWith("/complete")).length === 1 ? json({ error: "task_changed", message: "Someone else changed this follow-up." }, 409) : null);
+    panel();
+    await userEvent.click(await screen.findByRole("button", { name: "Complete Call about the crown" }));
+    await userEvent.click(screen.getByRole("button", { name: "Mark complete" }));
+    expect(await screen.findByText(/Someone else changed this follow-up/)).toBeInTheDocument();
+    expect(heard).toBe(0);                                                                // a refused completion sends nothing
+    await userEvent.click(screen.getByRole("button", { name: "Mark complete" }));
+    expect(await screen.findByText("Completed: Call about the crown.")).toBeInTheDocument();
+    expect(heard).toBe(1);
+    stop();
   });
 
   it("tells the person a next follow-up will be made when completing a task that repeats", async () => {

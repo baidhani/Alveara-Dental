@@ -306,3 +306,61 @@ test("ACCESSIBILITY: the follow-up screens pass an axe scan in both themes", asy
   await expect(dr.getByRole("heading", { name: "My follow-ups" })).toBeVisible();
   await scanBothThemes(dr, "my-follow-ups");
 });
+
+// ALV-N027 slice 5 Part D1 (S5-12 / Q-5bo, F-135; F-136 is Part D2 under Addendum 04 rev 3): completing a task reads its due notices (Cancel does not), and the
+// recall reason belongs to the opt-out only. Hard: the business facts that hold before and after (tasks complete and cancel, recall changes save, Cancel
+// leaves the due notice unread, the audit holds no reason text). On the product before Part D the new behaviour was checked leniently (every hard check
+// passed); after Part D1 every check is hard. Kept last; the patient is a disposable test patient.
+test("SLICE 5 PART D1: completion reads the due notice and the recall reason is the opt-out's only", async () => {
+  const dr = sessions.Dentist.page;
+  const hana = sessions.Hygienist.page;
+  const SECRET = `PartD-secret-reason-${stamp}`;
+  const create = async (title: string) => {
+    const r = await api(dr, "post", `/api/patients/${ids.ann}/follow-ups`, { title, note: null, dueAtUtc: new Date(Date.now() - 120_000).toISOString(), assigneeUserId: ids.Hygienist, recallIntervalDays: null }, { "Idempotency-Key": `partd-${title.replace(/\W/g, "")}-${stamp}` });
+    expect(r.status).toBe(200);
+    return r.body.task as { id: string; rowVersion: string };
+  };
+  const noticeRead = (taskId: string) => sql(`SET NOCOUNT ON; SELECT CASE WHEN COUNT(*) = 0 THEN 'none' WHEN SUM(CASE WHEN ReadAtUtc IS NULL THEN 1 ELSE 0 END) = 0 THEN 'read' ELSE 'unread' END FROM Notifications WHERE Kind = 'followup.due' AND SourceKey LIKE 'followup.due:${taskId.replace(/-/g, "")}:%'`).trim();
+
+  // S5-12: two tasks already due for the hygienist; wait until the reminder job has delivered both notices
+  const done = await create(`Part D complete ${stamp}`);
+  const dropped = await create(`Part D cancel ${stamp}`);
+  await expect.poll(() => [noticeRead(done.id), noticeRead(dropped.id)], { message: "both due notices delivered", timeout: 45_000, intervals: [1000] }).toEqual(["unread", "unread"]);
+
+  await hana.goto(followUpsUrl());
+  await hana.getByRole("button", { name: `Complete Part D complete ${stamp}` }).click();
+  await hana.getByRole("button", { name: "Mark complete" }).click();
+  await expect(hana.getByRole("status").filter({ hasText: `Completed: Part D complete ${stamp}.` })).toBeVisible();
+  expect(sql(`SELECT Status FROM FollowUpTasks WHERE Id = '${done.id}'`)).toBe("Completed");
+  expect(noticeRead(done.id), "completing the task read its due notice").toBe("read");
+  const cancelled = await api(hana, "post", `/api/follow-ups/${dropped.id}/cancel`, { note: "No longer needed", rowVersion: dropped.rowVersion });
+  expect(cancelled.status).toBe(200);
+  expect(noticeRead(dropped.id), "Cancel leaves the due notice unread").toBe("unread");
+
+  // F-135: opt out with a reason, then opt back in; an older client still sending the reason must not keep it
+  const recallUrl = `/api/patients/${ids.ann}/recall`;
+  let plan = await api(dr, "put", recallUrl, { intervalDays: 200, optedOut: true, reason: SECRET, rowVersion: null });
+  expect(plan.status).toBe(200);
+  plan = await api(dr, "put", recallUrl, { intervalDays: 200, optedOut: false, reason: SECRET, rowVersion: plan.body.rowVersion });
+  expect(plan.status).toBe(200);
+  expect(plan.body.reason, "the reason is gone once the patient is no longer opted out").toBeNull();
+  expect(sql(`SET NOCOUNT ON; SELECT ISNULL(Reason, N'(null)') FROM PatientRecallPlans WHERE PatientId = '${ids.ann}'`).trim(), "no reason is stored without the opt-out").toBe("(null)");
+
+  await dr.goto(followUpsUrl());
+  await dr.getByRole("button", { name: "Arrange this patient's recall" }).click();
+  const panel = dr.getByRole("dialog", { name: "Arrange this patient's recall" });
+  await expect(panel.getByText("Do not recall this patient automatically")).toBeVisible();
+  await expect(panel.getByLabel(/^Reason/), "the reason field is offered only with the opt-out").toHaveCount(0);
+  await panel.getByText("Do not recall this patient automatically").click();
+  await expect(panel.getByLabel(/^Reason/)).toBeVisible();
+  await panel.getByText("Do not recall this patient automatically").click();
+  await expect(panel.getByLabel(/^Reason/), "unticking the opt-out removes the reason").toHaveCount(0);
+  await panel.getByRole("button", { name: "Cancel" }).click();
+
+  // the plan still saves and resets (hard); the audit holds no reason text (hard). F-136 (timeline, value-free audit text) is checked in Part D2.
+  plan = await api(dr, "put", recallUrl, { intervalDays: 210, optedOut: false, reason: null, rowVersion: plan.body.rowVersion });
+  expect(plan.status).toBe(200);
+  expect((await api(dr, "post", `${recallUrl}/reset`, { rowVersion: plan.body.rowVersion })).status).toBe(200);
+  expect(sql(`SET NOCOUNT ON; SELECT COUNT(*) FROM AuditLogEntries WHERE Details LIKE N'%${SECRET}%'`).trim()).toBe("0");
+  evidence.partD1 = { completed: done.id, cancelled: dropped.id };
+});
