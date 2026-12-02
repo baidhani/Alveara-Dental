@@ -4916,3 +4916,9 @@
   - What changed: docs/design/ALV-N027_S5_ADDENDUM_02_MESSAGING_READ_CONTRACTS.md (MessageView.SenderUserId; Sent-only MessageListItem.Recipients; ordering, limits, naming, meaning of read incl. Mark all read), ALV-N027_S5_ADDENDUM_03_REVERSIBLE_NOTIFICATION_VISIBILITY.md (trigger migration allowing hide/unhide only; hidden list; owner-scoped Unhide; NotificationHidden/NotificationUnhidden ids-only audits; Clear history stays a bulk soft-hide behind the shared confirmation; delete trigger kept), ALV-N027_S5_ADDENDUM_04_RECALL_CHANGES_IN_FOLLOWUP_TIMELINE.md (TimelineEntry widened for task-less recall entries; patient-scoped audit query under ViewFollowUps; index migration; future field-names-only audit text; legacy rows generic, never parsed).
   - Verification: documents only; each cites the code locations found in the Part 0 verify-first report (no runs).
   - Notes: no implementation of Part A, Part B or F-136 before the corresponding approval. Not pushed.
+- [x] ALV-N027 slice 5: Addenda 02-04 independent review round R01 recorded (02 APPROVED FOR IMPLEMENTATION; 03 and 04 CHANGES REQUIRED)
+  - Date: 2026-12-01
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/reviews/ALV-N027/ALV-N027_S5_ADDENDUM_02_REVIEW_R01.md, _03_REVIEW_R01.md, _04_REVIEW_R01.md committed unchanged (reviews of 943c464).
+  - Verification: committed byte-for-byte as received (sha256 prefixes: A02 ca05de6f56ddeb5a;A03 1be14a97c075b212;A04 7a8da0916ab741c1).
+  - Notes: Part A may start after Part C (Addendum 02 approved). Addendum 03 revision 2 (unconditional Down) and Addendum 04 revision 2 (EventType as index key, cross-source tie-breaker, metadata and sargable-query tests) follow; no Part B or F-136 implementation before their review. Not pushed.
