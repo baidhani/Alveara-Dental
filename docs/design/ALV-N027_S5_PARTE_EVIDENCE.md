@@ -24,8 +24,8 @@
 
 ## 2. Tests
 
-**Backend:** `ExternalCaseChangedFieldsTests` (new, 16):
-- each lab field (8) and each referral field (5) named alone when only it changed
+**Backend:** `ExternalCaseChangedFieldsTests` (new, 16; 17 after the §4 repair):
+- each lab field (8) and each referral field (5) named alone when only it changed (pure helper tests, no database; see §4 for the real-database coverage)
 - several fields in the fixed order; an unchanged save names nothing; the longest note fits the note column
 - **Service, real SQL Server:**
   - a lab edit of due date, shade and notes, then of the tooth, gives exactly "Changed: due date, shade, notes." and "Changed: tooth."
@@ -70,3 +70,37 @@
 **Total:** about 22 minutes, inside the approved 20–26.
 
 **Not in Part E:** no schema change, no migration, no permission change, no audit-text change. No ledger row.
+
+## 4. Repair after the owner's review (2026-12-02)
+
+**The defect (owner finding):** both update methods made the "no change" decision after `ChangePartyAsync` had already replaced `c.PartyId`. An edit that changed only the referral provider or the laboratory was therefore refused with `no_change` (409).
+- The defect was older than Part E: the no-change check already ran after the party change.
+- §2's real-database tests missed it because each edit changed the party together with another field. A party-only edit was never sent.
+- **Coverage gap still open:** the real-database tests do not exercise every field on its own. Each field alone is covered only by the pure helper tests (13 cases). On the real database:
+  - **On their own:** the tooth, and now the laboratory and referred-to.
+  - **Only alongside other fields:** due date, shade, notes and reason.
+  - **Not at all:** what is made, treatment plan item, material, and the referral's visit and due date.
+
+**Repair:** in `UpdateReferralAsync` and `UpdateLabAsync`:
+- `partyChanged = partyId != previousParty` is computed before `ChangePartyAsync`.
+- The party change and the no-change decision both use `partyChanged`, not the already-changed entity.
+
+**Test:** `A_party_only_edit_is_accepted_for_both_kinds_and_names_only_the_party_field_without_any_party_value` (real SQL Server). A party-only edit of a lab case and of a referral:
+- each succeeds, and the stored party is the new one
+- the notes are exactly "Changed: laboratory." and "Changed: referred to."
+- neither party's name or id (either format), old or new, appears in any event note or audit row
+- one audit row each, with the unchanged texts "Lab case changed." and "Referral changed."
+
+**Negative control:** the old check (`partyId == c.PartyId && …`) was put back in both methods (2 places). Field tests 16/17: only the new test failed. The file was restored byte-identically (sha256 `bc845ca9…0170` before and after), and the test build was redone from the restored source.
+
+| Run (one at a time) | Result | Duration |
+|---|---|---|
+| `ExternalCaseChangedFieldsTests` (repaired) | 17/17 | 104 s (with build) |
+| Negative control (old check planted) | 16/17, the new test failed | 94 s |
+| `ExternalCaseChangedFieldsTests` (restored, fresh build) | 17/17 | 81 s |
+| `ExternalCaseApiTests`, `ExternalCaseServiceTests`, `ExternalCaseSchemaTests`, `ExternalCaseRulesTests`, `ExternalCaseControllerPermissionTests` | 14, 25, 15, 39, 2 = 95/95 | 89, 120, 90, 4, 33 s |
+| Residue | AlveraTest_ 1 (the 2026-11-16 leftover); AlveraWalk_ 0 | |
+
+One run is not counted above: my first negative-control attempt planted nothing, because PowerShell could not resolve the bracketed path. It ran the unchanged code (17/17, 87 s) and was redone with Python.
+
+**Not rerun:** client tests and walkthrough. The repair is backend-only, and the screen, API shape and messages are unchanged.

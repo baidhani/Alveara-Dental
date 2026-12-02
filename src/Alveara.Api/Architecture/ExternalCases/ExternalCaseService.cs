@@ -95,9 +95,11 @@ public partial class ExternalCaseService(AlveraDbContext db, IPracticeClock cloc
         var c = await db.ReferralCases.FirstOrDefaultAsync(x => x.Id == id, ct) ?? throw NotFound();
         RequireOpen(c);
         var previousParty = c.PartyId;
-        if (partyId != c.PartyId) await ChangePartyAsync(c, partyId, ExternalPartyKinds.ReferralProvider, ct);
+        // ALV-N027 slice 5 Part E repair: decided before ChangePartyAsync replaces c.PartyId, so a party-only edit is not refused as no_change
+        var partyChanged = partyId != previousParty;
+        if (partyChanged) await ChangePartyAsync(c, partyId, ExternalPartyKinds.ReferralProvider, ct);
         if (r.EncounterId is { } enc && enc != c.EncounterId) await RequireEncounterAsync(enc, c.PatientId, ct);
-        if (partyId == c.PartyId && reason == c.Reason && due == c.DueOn && r.EncounterId == c.EncounterId && notes == c.Notes) throw NoChange();
+        if (!partyChanged && reason == c.Reason && due == c.DueOn && r.EncounterId == c.EncounterId && notes == c.Notes) throw NoChange();
 
         // ALV-N027 slice 5 Part E (Q-5br): the history names the fields that changed (a fixed allowlist, never a value); the party was compared before it was changed
         var changed = ExternalCaseChangedFields.Note(ExternalCaseChangedFields.Referral(
@@ -123,9 +125,11 @@ public partial class ExternalCaseService(AlveraDbContext db, IPracticeClock cloc
         var c = await db.LabCases.FirstOrDefaultAsync(x => x.Id == id, ct) ?? throw NotFound();
         RequireOpen(c);
         var previousParty = c.PartyId;
-        if (partyId != c.PartyId) await ChangePartyAsync(c, partyId, ExternalPartyKinds.LabVendor, ct);
+        // ALV-N027 slice 5 Part E repair: decided before ChangePartyAsync replaces c.PartyId, so a party-only edit is not refused as no_change
+        var partyChanged = partyId != previousParty;
+        if (partyChanged) await ChangePartyAsync(c, partyId, ExternalPartyKinds.LabVendor, ct);
         if (r.TreatmentPlanItemId is { } item && item != c.TreatmentPlanItemId) tooth ??= await RequirePlanItemAsync(item, c.PatientId, ct);
-        if (partyId == c.PartyId && title == c.Title && due == c.DueOn && tooth == c.ToothKey && r.TreatmentPlanItemId == c.TreatmentPlanItemId && material == c.Material && shade == c.Shade && notes == c.Notes) throw NoChange();
+        if (!partyChanged && title == c.Title && due == c.DueOn && tooth == c.ToothKey && r.TreatmentPlanItemId == c.TreatmentPlanItemId && material == c.Material && shade == c.Shade && notes == c.Notes) throw NoChange();
 
         // ALV-N027 slice 5 Part E (Q-5br): the history names the fields that changed (a fixed allowlist, never a value)
         var changed = ExternalCaseChangedFields.Note(ExternalCaseChangedFields.Lab(

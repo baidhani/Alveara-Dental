@@ -100,4 +100,35 @@ public class ExternalCaseChangedFieldsTests : TreatmentPlanTestBase
         var edits = (await EventsAsync(c.Id)).Where(e => e.Kind == ExternalCaseEventKinds.Edited).Select(e => e.Note).ToList();
         Assert.Equal(new string?[] { null, "Changed: referred to, reason, notes." }, edits);
     }
+
+    [Fact]
+    public async Task A_party_only_edit_is_accepted_for_both_kinds_and_names_only_the_party_field_without_any_party_value()
+    {
+        // Part E repair: the no-change check used to run after ChangePartyAsync had replaced PartyId, so a party-only edit was refused as no_change
+        var lab = await PartyAsync(ExternalPartyKinds.LabVendor);
+        var lab2 = await PartyAsync(ExternalPartyKinds.LabVendor);
+        var provider = await PartyAsync(ExternalPartyKinds.ReferralProvider);
+        var provider2 = await PartyAsync(ExternalPartyKinds.ReferralProvider);
+        var lc = (await Cases(s => s.CreateLabAsync(S.Actor, Ann, new CreateLabRequest(lab.Id, "Crown, zirconia", null, "36", null, "Zirconia", "A1", null), Guid.NewGuid().ToString("N"), default))).Case;
+        var rc = (await Cases(s => s.CreateReferralAsync(S.Actor, Ann, new CreateReferralRequest(provider.Id, "Retreatment of tooth 19", null, null, null), Guid.NewGuid().ToString("N"), default))).Case;
+
+        lc = (await Cases(s => s.UpdateLabAsync(S.Actor, lc.Id, new UpdateLabRequest(lab2.Id, "Crown, zirconia", null, "36", null, "Zirconia", "A1", null, lc.RowVersion), default))).Case;
+        rc = (await Cases(s => s.UpdateReferralAsync(S.Actor, rc.Id, new UpdateReferralRequest(provider2.Id, "Retreatment of tooth 19", null, null, null, rc.RowVersion), default))).Case;
+
+        Assert.Equal(new string?[] { "Changed: laboratory." }, (await EventsAsync(lc.Id)).Where(e => e.Kind == ExternalCaseEventKinds.Edited).Select(e => e.Note).ToList());
+        Assert.Equal(new string?[] { "Changed: referred to." }, (await EventsAsync(rc.Id)).Where(e => e.Kind == ExternalCaseEventKinds.Edited).Select(e => e.Note).ToList());
+        await using var db = Fixture.CreateContext();
+        Assert.Equal(lab2.Id, (await db.LabCases.AsNoTracking().SingleAsync(x => x.Id == lc.Id)).PartyId);
+        Assert.Equal(provider2.Id, (await db.ReferralCases.AsNoTracking().SingleAsync(x => x.Id == rc.Id)).PartyId);
+        var stored = string.Join("|", await db.ExternalCaseEvents.AsNoTracking().Where(e => e.LabCaseId == lc.Id || e.ReferralCaseId == rc.Id).Select(e => e.Note ?? "").ToListAsync())
+                     + "|" + string.Join("|", await db.AuditLogEntries.AsNoTracking().Where(a => a.TargetUserAccountId == lc.Id || a.TargetUserAccountId == rc.Id).Select(a => a.Details + "|" + a.Reason).ToListAsync());
+        foreach (var party in new[] { lab, lab2, provider, provider2 })
+        {
+            Assert.DoesNotContain(party.Name, stored, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain(party.Id.ToString(), stored, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain(party.Id.ToString("N"), stored, StringComparison.OrdinalIgnoreCase);
+        }
+        Assert.Equal(1, await db.AuditLogEntries.CountAsync(a => a.TargetUserAccountId == lc.Id && a.Details == "Lab case changed."));
+        Assert.Equal(1, await db.AuditLogEntries.CountAsync(a => a.TargetUserAccountId == rc.Id && a.Details == "Referral changed."));
+    }
 }
