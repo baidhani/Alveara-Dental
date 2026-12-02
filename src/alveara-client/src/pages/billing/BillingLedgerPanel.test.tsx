@@ -638,7 +638,7 @@ describe("ALV-N024 R02 (CR-2): client proofs for F-207 and F-195", () => {
     await openPanel(false);
     expect(screen.getByText(/^Every entry on this account in the order it was recorded, with the balance after it/)).toBeInTheDocument();
     await openBillingSection(userEvent.setup(), "Timeline");                                                   // slice 4: the timeline is on its own sub-tab
-    expect(await screen.findByText(/^The same history as the account history above, told as dated events/)).toBeInTheDocument();
+    expect(await screen.findByText(/^The same history as the account history on the Account sub-tab, told as dated events/)).toBeInTheDocument();   // slice 4 (owner 2026-12-01): "above" became "on the Account sub-tab"
   });
 });
 

@@ -4880,3 +4880,9 @@
   - What changed: BillingLedgerPanel.test.tsx F-207 test: after the row action the reversal dialog is closed, the payment form reopened and a second payment recorded; the test asserts the real status line is shown (BEFORE), still shown after switching to Statements & receipts, and gone after the document action (AFTER). U-081 marked fixed in the findings register. No product change.
   - Verification: BillingLedgerPanel.test.tsx 36/36; tsc clean; negative control - with onAction removed from BillingDocuments.startPreview the repaired test fails at the final AFTER assertion; the file was restored from a copy and its git blob hash verified identical (0892ab99f8b9065bc0c62b06d6d9eddb74204d16 before and after).
   - Notes: owner decision 2026-12-01 (separate test-only commit before Part 2). Not pushed.
+- [x] ALV-N027 slice 4: timeline sentence corrected for the sub-tab split; U-082 decision recorded (A4 evidence section 3 frozen)
+  - Date: 2026-12-01
+  - Session: CC-20261123-q4vn
+  - What changed: BillingTimelineAging.tsx: "The same history as the account history above" -> "...on the Account sub-tab" (owner-approved; the account history is no longer above it); the F-195 assertion in BillingLedgerPanel.test.tsx updated to the new wording with the same meaning (two distinct sentences, one per view); ALV-N027_FORM_PRESENTATION_EVIDENCE.md section 6 records the owner's U-082 decision (section 3 is a frozen closure record of 735e3d7; the generator cannot reproduce a historical snapshot); U-082 stays OPEN for a tooling correction.
+  - Verification: billing unit files 110/110 (incl. F-195); no other use of the old sentence in src or e2e; tsc clean.
+  - Notes: Not pushed.
