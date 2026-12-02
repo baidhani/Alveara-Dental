@@ -71,6 +71,8 @@ public static class RealMigrationInventory
         new(typeof(BillingDocumentReplacementMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N024: receipt replacement and payer eligibility (51294-51297, 51142)
         new(typeof(AccountBootstrapMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N030: account kind, setup tokens, Practice Owner (51311)
         new(typeof(MustEnrollMfaMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N030-C02: UserAccounts.MustEnrollMfa (S51)
+        new(typeof(TemporaryPasswordExpiryMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N027 slice 1: AddTemporaryPasswordExpiry (U-047); listed by U-083
+        new(typeof(UserPreferencesApiTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N027 slice 3: AddUserPreferences (N27-S3-10); listed by U-083
         new(typeof(MrnMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N025 slice 3 (listed by ALV-N030, U-036)
         new(typeof(DemographicsMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N025 slice 4 (listed by ALV-N030, U-036)
         new(typeof(PatientAccessTrailTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N025 slice 5: proves a rollback past AddPatientAccessAudit is refused (listed by ALV-N030, U-036)
