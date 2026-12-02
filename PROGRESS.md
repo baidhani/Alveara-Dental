@@ -4940,3 +4940,9 @@
   - What changed: .alveara/reviews/ALV-N027/ALV-N027_S5_ADDENDUM_03_REVIEW_R02.md and _04_REVIEW_R02.md committed unchanged (reviews of 8b1e780).
   - Verification: committed byte-for-byte as received (sha256 prefixes: A03 add0190091c85089;A04 9eae5d2d58f6697e).
   - Notes: Addenda 02, 03 and 04 all approved; implementation stays within each review's stop conditions. Part A proposal next; no code before its approval.
+- [x] ALV-N027 slice 5 Part A (S5-03..S5-07; F-140, F-141, F-142, Q-5bw, Q-5by): messaging under Addendum 02
+  - Date: 2026-12-01
+  - Session: CC-20261123-q4vn
+  - What changed: server - MessageView.SenderUserId; MessageListItem.Recipients (Sent: one bounded recipient query and one read query for the page's ids, name-then-id order, counts derived from the same rows; Inbox: [] on the server); client - Reply pre-fills the original sender under a visible Selected list (names only; follows the current target; never overwrites the person's selection), Sent row "to A, B, C +k · read by ...", the thread as a conversation (data-mine, You, time), a late answer for an earlier message ignored; new MessageReadContractTests (8), ComposeMessage/MessagesPage/messagePresentation tests (19), the Part A walkthrough scenario (all hard after the change). Evidence: docs/design/ALV-N027_S5_PARTA_EVIDENCE.md.
+  - Verification: before - backend 36/36, notifications 11 existing passed + only the new soft checks failed; after - existing classes 36 passed unchanged, MessageReadContractTests 8/8, client notifications tests 33/33, notifications 12/12 (all hard), slice2-matrix 10/10, full client unit run 2674/2676 - not a green suite: 2 = U-054 (MFA); build ok; mocked Playwright 191 passed, 33 skipped; two negative controls (stale answer, pre-fill overwrite) each caught, files restored identical; residue AlveraTest_ 1 (2026-11-16 leftover), AlveraWalk_ 0.
+  - Notes: Addendum 02 R01 stop conditions not reached. Not pushed.

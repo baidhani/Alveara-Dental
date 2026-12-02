@@ -163,12 +163,34 @@ public class MessageService(AlveraDbContext db, IPracticeClock clock)
         var total = await q.CountAsync(ct);
         var rows = await q.OrderByDescending(m => m.CreatedAtUtc).ThenBy(m => m.Id).Skip((p - 1) * size).Take(size).ToListAsync(ct);
         var ids = rows.Select(r => r.Id).ToList();
-        var counts = await db.MessageRecipients.AsNoTracking().Where(r => ids.Contains(r.MessageId)).GroupBy(r => r.MessageId).Select(g => new { Id = g.Key, Count = g.Count() }).ToListAsync(ct);
-        var readCounts = await db.Notifications.AsNoTracking().Where(n => n.MessageId != null && ids.Contains(n.MessageId.Value) && n.ReadAtUtc != null).GroupBy(n => n.MessageId!.Value).Select(g => new { Id = g.Key, Count = g.Count() }).ToListAsync(ct);
         var mine = await db.Notifications.AsNoTracking().Where(n => n.RecipientUserId == userId && n.MessageId != null && ids.Contains(n.MessageId.Value)).Select(n => new { Id = n.MessageId!.Value, n.ReadAtUtc }).ToListAsync(ct);
-        var names = await ClinicalNames.ResolveAsync(db, rows.Select(r => (Guid?)r.SenderUserId), ct);
-        var items = rows.Select(r => new MessageListItem(r.Id, r.ThreadId, ClinicalNames.Name(names, r.SenderUserId)!, r.SenderUserId == userId, r.Subject, r.Priority, r.CreatedAtUtc,
-            counts.FirstOrDefault(c => c.Id == r.Id)?.Count ?? 0, readCounts.FirstOrDefault(c => c.Id == r.Id)?.Count ?? 0, mine.Any(n => n.Id == r.Id && n.ReadAtUtc == null))).ToList();
+        bool Unread(Guid id) => mine.Any(n => n.Id == id && n.ReadAtUtc == null);
+
+        if (box == Inbox)
+        {
+            var counts = await db.MessageRecipients.AsNoTracking().Where(r => ids.Contains(r.MessageId)).GroupBy(r => r.MessageId).Select(g => new { Id = g.Key, Count = g.Count() }).ToListAsync(ct);
+            var readCounts = await db.Notifications.AsNoTracking().Where(n => n.MessageId != null && ids.Contains(n.MessageId.Value) && n.ReadAtUtc != null).GroupBy(n => n.MessageId!.Value).Select(g => new { Id = g.Key, Count = g.Count() }).ToListAsync(ct);
+            var senders = await ClinicalNames.ResolveAsync(db, rows.Select(r => (Guid?)r.SenderUserId), ct);
+            var inbox = rows.Select(r => new MessageListItem(r.Id, r.ThreadId, ClinicalNames.Name(senders, r.SenderUserId)!, r.SenderUserId == userId, r.Subject, r.Priority, r.CreatedAtUtc,
+                counts.FirstOrDefault(c => c.Id == r.Id)?.Count ?? 0, readCounts.FirstOrDefault(c => c.Id == r.Id)?.Count ?? 0, Unread(r.Id), [])).ToList();   // Addendum 02: no recipients in the inbox
+            return new MessagePage(inbox, total, p, size);
+        }
+
+        // ALV-N027 slice 5 (Addendum 02, review R01): the sent list names each recipient and their read time - one recipient query and one read query for the
+        // messages on this page only, one name lookup for all of them; RecipientCount and ReadCount are derived from the same rows and keep their meaning
+        var recipientRows = await db.MessageRecipients.AsNoTracking().Where(r => ids.Contains(r.MessageId)).Select(r => new { r.MessageId, r.RecipientUserId }).ToListAsync(ct);
+        var reads = await db.Notifications.AsNoTracking().Where(n => n.MessageId != null && ids.Contains(n.MessageId.Value)).Select(n => new { MessageId = n.MessageId!.Value, n.RecipientUserId, n.ReadAtUtc }).ToListAsync(ct);
+        var names = await ClinicalNames.ResolveAsync(db, rows.Select(r => (Guid?)r.SenderUserId).Concat(recipientRows.Select(r => (Guid?)r.RecipientUserId)), ct);
+        var readAt = reads.GroupBy(n => (n.MessageId, n.RecipientUserId)).ToDictionary(g => g.Key, g => g.First().ReadAtUtc);
+        var byMessage = recipientRows.GroupBy(r => r.MessageId).ToDictionary(g => g.Key, g => g.Select(r => r.RecipientUserId).ToList());
+        var items = rows.Select(r =>
+        {
+            var recipients = (byMessage.TryGetValue(r.Id, out var list) ? list : [])
+                .Select(id => new MessageRecipientView(id, ClinicalNames.Name(names, id)!, readAt.TryGetValue((r.Id, id), out var at) ? at : null))
+                .OrderBy(v => v.Name, StringComparer.OrdinalIgnoreCase).ThenBy(v => v.UserId).ToList();
+            return new MessageListItem(r.Id, r.ThreadId, ClinicalNames.Name(names, r.SenderUserId)!, r.SenderUserId == userId, r.Subject, r.Priority, r.CreatedAtUtc,
+                recipients.Count, reads.Count(n => n.MessageId == r.Id && n.ReadAtUtc != null), Unread(r.Id), recipients);
+        }).ToList();
         return new MessagePage(items, total, p, size);
     }
 
@@ -214,6 +236,6 @@ public class MessageService(AlveraDbContext db, IPracticeClock clock)
         var recipients = recipientIds.Select(id => new MessageRecipientView(id, ClinicalNames.Name(names, id)!, isSender ? reads.FirstOrDefault(r => r.RecipientUserId == id)?.ReadAtUtc : null))
             .OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase).ToList();
         return new MessageView(m.Id, m.ThreadId, m.InReplyToMessageId, ClinicalNames.Name(names, m.SenderUserId)!, isSender, m.Subject, m.Body, m.Priority, m.CreatedAtUtc, m.RelatedPatientId != null, recipients,
-            reads.FirstOrDefault(r => r.RecipientUserId == callerId)?.ReadAtUtc);
+            reads.FirstOrDefault(r => r.RecipientUserId == callerId)?.ReadAtUtc, m.SenderUserId);   // Addendum 02: participants only (every caller of ViewAsync is a participant)
     }
 }

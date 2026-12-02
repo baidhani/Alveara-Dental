@@ -8,6 +8,7 @@ import { ApiError } from "../../services/authApi";
 import { getMessage, getThread, listMessages, messagePatientLink } from "../../services/notificationsApi";
 import type { MessageListItem, MessageView, Paged } from "../../services/notificationsApi";
 import { ComposeMessage } from "./ComposeMessage";
+import { sentRowText } from "./messagePresentation";
 import { SidePanel } from "../../components/surface/SidePanel";
 import { useNavigateAfterClose } from "../../components/surface/useNavigateAfterClose";
 import "./Notifications.css";
@@ -57,7 +58,7 @@ export function MessagesPage() {
           {state.data.items.map((m) => (
             <li key={m.id}>
               <Link to={`/messages/${m.id}`} className="alv-notif__link">{m.isUnread ? <strong>{m.subject ?? "(no subject)"}</strong> : (m.subject ?? "(no subject)")}</Link>{" "}
-              {m.priority !== "Normal" && <em>{m.priority}</em>} {box === "inbox" ? `from ${m.senderName}` : `to ${m.recipientCount}, read by ${m.readCount}`} <small>{when(m.sentAtUtc)}</small>
+              {m.priority !== "Normal" && <em>{m.priority}</em>} {box === "inbox" ? `from ${m.senderName}` : sentRowText(m)} <small>{when(m.sentAtUtc)}</small>
             </li>
           ))}
         </ul>
@@ -74,15 +75,18 @@ export function MessageDetailPage() {
   const [state, setState] = useState<{ kind: "loading" } | { kind: "missing" } | { kind: "error" } | { kind: "loaded"; message: MessageView; thread: MessageView[] }>({ kind: "loading" });
   const [replying, setReplying] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const latest = useRef(0);                                // ALV-N027 slice 5 (F-140): an answer for a message opened earlier never replaces the current one
 
   const load = useCallback(async () => {
+    const mine = ++latest.current;
     setState({ kind: "loading" });
     try {
       const message = await getMessage(id!);
       const thread = await getThread(message.threadId);
-      setState({ kind: "loaded", message, thread });
-    } catch (err) { setState(err instanceof ApiError && err.status === 404 ? { kind: "missing" } : { kind: "error" }); }
+      if (mine === latest.current) setState({ kind: "loaded", message, thread });
+    } catch (err) { if (mine === latest.current) setState(err instanceof ApiError && err.status === 404 ? { kind: "missing" } : { kind: "error" }); }
   }, [id]);
+  useEffect(() => { setReplying(false); }, [id]);          // a reply belongs to the message it was opened on
   useEffect(() => { void load(); }, [load]);
 
   async function openPatient(messageId: string) {
@@ -100,7 +104,8 @@ export function MessageDetailPage() {
       <PageHeader title={state.message.subject ?? "(no subject)"} actions={<ButtonLink to="/messages">Back to messages</ButtonLink>} />
       {note && <p role="status">{note}</p>}
       {state.thread.map((m) => (
-        <article key={m.id} aria-label={`Message from ${m.senderName}`}>
+        // ALV-N027 slice 5 (F-141): the thread as a conversation - the person's own messages on one side, everyone else's on the other; sender and time on each
+        <article key={m.id} aria-label={`Message from ${m.senderName}`} data-mine={m.isFromMe ? "true" : "false"} className={`alv-msg ${m.isFromMe ? "alv-msg--mine" : "alv-msg--theirs"}`}>
           <p><strong>{m.isFromMe ? "You" : m.senderName}</strong> <small>{when(m.sentAtUtc)}</small> {m.priority !== "Normal" && <em>{m.priority}</em>}</p>
           <p style={{ whiteSpace: "pre-wrap" }}>{m.body}</p>
           {m.hasPatientLink && <Button onClick={() => openPatient(m.id)}>Open patient</Button>}

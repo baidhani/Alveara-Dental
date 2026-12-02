@@ -397,3 +397,54 @@ test("ACCESSIBILITY: the bell, notifications, messages, thread, compose and admi
   await expect(sessions.OfficeManager.page.getByRole("status").filter({ hasText: "important notification" })).toBeVisible();
   await scanBothThemes(sessions.OfficeManager.page, "banner");
 });
+
+// ALV-N027 slice 5 Part A (Addendum 02, review R01): who a sent message went to and who read it, Reply addressed to the sender, and the thread as a
+// conversation. Hard: the business facts that hold before and after (delivery, counts, reading); soft (expect.soft): the new contract and presentation,
+// which the product before Part A does not have. After Part A every check passes. Kept last.
+test("SLICE 5 PART A: the Sent row names recipients and readers, Reply is addressed to the sender, and the thread reads as a conversation", async () => {
+  const dentist = sessions.Dentist.page;
+  const desk = sessions.FrontDesk.page;
+  const subject = `Part A ${stamp}`;
+  const sent = await api(dentist, "post", "/api/messages", { recipientUserIds: [ids.OfficeManagerUser, ids.FrontDeskUser], subject, body: "Please check room 2.", priority: "Normal" }, { "Idempotency-Key": `parta-${stamp}` });
+  expect(sent.status).toBe(201);
+  const messageId = sent.body.message?.id ?? sent.body.id;
+  expect((await api(desk, "get", `/api/messages/${messageId}`)).status).toBe(200);              // the front desk reads it
+
+  // hard: delivered to two, read by one (today's counts); soft: the named recipients and readers (new)
+  const sentRow = ((await api(dentist, "get", "/api/messages?box=sent")).body.items as any[]).find((m) => m.id === messageId);
+  expect([sentRow.recipientCount, sentRow.readCount]).toEqual([2, 1]);
+  expect(sentRow.recipients?.map((r: any) => r.name), "Sent row names its recipients in order").toEqual([names.FrontDesk, names.OfficeManager].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "accent" })));
+  expect(sentRow.recipients?.filter((r: any) => r.readAtUtc).map((r: any) => r.name), "Sent row names its reader").toEqual([names.FrontDesk]);
+  const inboxRow = ((await api(desk, "get", "/api/messages?box=inbox")).body.items as any[]).find((m) => m.id === messageId);
+  expect(inboxRow).toBeTruthy();
+  expect(inboxRow.recipients, "an Inbox row carries no recipients").toEqual([]);
+
+  await dentist.goto("/messages");
+  await dentist.getByRole("tab", { name: "Sent" }).click();
+  const row = dentist.getByRole("listitem").filter({ has: dentist.getByRole("link", { name: subject }) });
+  await expect(row).toBeVisible();
+  await expect(row).toContainText(names.FrontDesk);
+  await expect(row).toContainText(names.OfficeManager);
+  await expect(row).toContainText(`read by ${names.FrontDesk}`);
+  expect(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(await row.innerText()), "no id as text").toBe(false);
+  await shot(dentist, "20-parta-sent-row.png");
+
+  // Reply from the front desk: addressed to the dentist (soft before Part A: today the writer picks recipients again)
+  await desk.goto(`/messages/${messageId}`);
+  await desk.getByRole("button", { name: "Reply" }).click();
+  const reply = desk.getByRole("form", { name: "Reply" });
+  await expect(reply).toBeVisible();
+  await expect(reply.getByRole("list", { name: "Selected" })).toContainText(names.Dentist);
+  await reply.getByLabel(/Message \(plain text/).fill("Done, room 2 is ready.");
+  const before = ((await api(dentist, "get", "/api/messages?box=inbox")).body.total as number);
+  await reply.getByRole("button", { name: "Send" }).click();
+  await expect.poll(async () => (await api(dentist, "get", "/api/messages?box=inbox")).body.total as number, { message: "the reply reached the original sender", timeout: 10_000 }).toBe(before + 1);
+
+  // the thread as a conversation (soft): the front desk's own messages are marked as theirs
+  await desk.goto(`/messages/${messageId}`);
+  await expect(desk.getByRole("article").first()).toBeVisible();
+  await expect(desk.locator("article[data-mine='true']").first()).toBeVisible();
+  await expect(desk.locator("article[data-mine='false']").first()).toContainText(names.Dentist);
+  await shot(desk, "21-parta-thread.png");
+  evidence.partA = { messageId, recipientCount: sentRow.recipientCount, readCount: sentRow.readCount };
+});

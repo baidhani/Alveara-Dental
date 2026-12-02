@@ -2,3 +2,28 @@
 .alv-notif__link {
   color: var(--color-info);
 }
+
+/* ALV-N027 slice 5 (F-141): a thread reads as a conversation - the person's own messages on the right, everyone else's on the left; theme tokens only. */
+.alv-msg {
+  max-width: 44rem;
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+}
+.alv-msg--mine {
+  margin-left: auto;
+  background: var(--color-surface-raised);
+  border-color: var(--color-border-strong);
+}
+.alv-msg--theirs {
+  margin-right: auto;
+}
+.alv-msg-selected {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

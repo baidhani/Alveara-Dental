@@ -20,10 +20,14 @@ export interface MessageRecipientView { userId: string; name: string; readAtUtc:
 export interface MessageView {
   id: string; threadId: string; inReplyToMessageId: string | null; senderName: string; isFromMe: boolean; subject: string | null; body: string;
   priority: Priority; sentAtUtc: string; hasPatientLink: boolean; recipients: MessageRecipientView[]; myReadAtUtc: string | null;
+  /** ALV-N027 slice 5 (Addendum 02): the sender's account id, for addressing a reply; used for selection and requests only, never shown. */
+  senderUserId: string;
 }
 export interface MessageListItem {
   id: string; threadId: string; senderName: string; isFromMe: boolean; subject: string | null; priority: Priority; sentAtUtc: string;
   recipientCount: number; readCount: number; isUnread: boolean;
+  /** ALV-N027 slice 5 (Addendum 02): who a SENT message went to and when each read it, in name-then-id order; always empty in the inbox. */
+  recipients: MessageRecipientView[];
 }
 export interface RecipientChoice { userId: string; name: string; role: string }
 export interface Problem { field: string; code: string; message: string }

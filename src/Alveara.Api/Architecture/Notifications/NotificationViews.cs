@@ -29,12 +29,16 @@ public sealed record NotificationResult(int Changed);
 public sealed record PatientLinkTarget(string Path);
 
 /// <summary>A message the caller wrote or received. Read receipts are shown to the sender only.</summary>
+/// ALV-N027 slice 5 (Addendum 02, review R01): <see cref="SenderUserId"/> lets a participant address a reply to the sender; it is returned only on the participant-scoped reads.
 public sealed record MessageView(Guid Id, Guid ThreadId, Guid? InReplyToMessageId, string SenderName, bool IsFromMe, string? Subject, string Body, string Priority, DateTimeOffset SentAtUtc, bool HasPatientLink,
-    IReadOnlyList<MessageRecipientView> Recipients, DateTimeOffset? MyReadAtUtc);
+    IReadOnlyList<MessageRecipientView> Recipients, DateTimeOffset? MyReadAtUtc, Guid SenderUserId);
 
 public sealed record MessageRecipientView(Guid UserId, string Name, DateTimeOffset? ReadAtUtc);
 
-public sealed record MessageListItem(Guid Id, Guid ThreadId, string SenderName, bool IsFromMe, string? Subject, string Priority, DateTimeOffset SentAtUtc, int RecipientCount, int ReadCount, bool IsUnread);
+/// <summary>A row of the inbox or the sent list. ALV-N027 slice 5 (Addendum 02, review R01): <see cref="Recipients"/> names who a SENT message went to and when each read it,
+/// ordered by name then id; it is always empty in the inbox (read receipts are the sender's only). <see cref="RecipientCount"/> and <see cref="ReadCount"/> keep their meaning.</summary>
+public sealed record MessageListItem(Guid Id, Guid ThreadId, string SenderName, bool IsFromMe, string? Subject, string Priority, DateTimeOffset SentAtUtc, int RecipientCount, int ReadCount, bool IsUnread,
+    IReadOnlyList<MessageRecipientView> Recipients);
 
 public sealed record MessagePage(IReadOnlyList<MessageListItem> Items, int Total, int Page, int PageSize);
 
