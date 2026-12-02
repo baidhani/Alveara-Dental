@@ -1,11 +1,11 @@
 # ALV-N027 Slice 5 – Addendum 04: Recall changes in the follow-up timeline
 
 - **Story:** ALV-N027, slice 5 Part D. Item N27-S5-11 (F-136): recall-plan changes are shown in the patient's Follow-ups timeline, read from the existing recall audit rows.
-- **Revision:** 2 (applies review R01, `.alveara/reviews/ALV-N027/ALV-N027_S5_ADDENDUM_04_REVIEW_R01.md`, CHANGES REQUIRED: the index keys EventType; a defined cross-source tie-breaker; metadata and query-shape tests instead of plan assertions; see §8)
-- **Status:** PROPOSED for independent review (revision 2). **No F-136 implementation before approval.** The rest of Part D (F-132, F-135, S5-12) is approved without an addendum.
+- **Revision:** 3 (supersedes the migration design approved in review R02, `.alveara/reviews/ALV-N027/ALV-N027_S5_ADDENDUM_04_REVIEW_R02.md`: the approved key columns were found to be `nvarchar(max)`, which SQL Server cannot use as index keys; see §4 and §8)
+- **Status:** PROPOSED for independent review R03. **No F-136 (Part D2) implementation before approval.** Part D1 (F-132, F-135 reason handling, S5-12, the completion bell signal) proceeds separately by owner direction of 2026-12-02 and does not touch this addendum's scope.
 - **Session:** CC-20261123-q4vn
-- **Base:** `main` at f28c20c
-- **Migration:** **one, an index only** (§4). This is an exception to the brief's "no migration", proposed because the verify-first report found no bounded way to read the audit table per patient.
+- **Base:** `main` at 5c7877f
+- **Migration:** **one** (§4): it constrains `AuditLogEntries.EntityType` and `EventType` from `nvarchar(max)` to `nvarchar(100)`, behind a preflight, and then creates the index approved in R02. This is an exception to the brief's "no migration", proposed because the verify-first report found no bounded way to read the audit table per patient.
 - **Permission change:** none
 
 ## 1. What exists
@@ -79,7 +79,40 @@ Every candidate entry gets an **internal** sort key. It is never sent to the cli
 
 The task query today orders `OccurredAtUtc DESC, Id`; it keeps that order. Only the in-memory merge is new.
 
-## 4. The index (migration `IndexRecallPlanAudit`)
+## 4. The migration (`IndexRecallPlanAudit`): constrain two columns, then the index
+
+### 4.0 Why the columns change (new in revision 3)
+
+`AuditLogEntries.EntityType` and `EventType` are `nvarchar(max)`. SQL Server refuses an `nvarchar(max)` column as an index key (error 1919, "is of a type that is invalid for use as a key column in an index"). This was confirmed on 2026-12-02 on a development database inside a rolled-back transaction. The index approved in R02 therefore cannot be created as written. Both columns are constrained to `nvarchar(100)` in the same migration, before the index.
+
+Current facts (development database, 899 rows): the longest `EntityType` is 27 characters, the longest `EventType` is 34. Every `EventType` and `EntityType` constant in the code is far below 100 characters.
+
+| Column | Today | After Up |
+|---|---|---|
+| `EntityType` | `nvarchar(max) NULL`, `SQL_Latin1_General_CP1_CI_AS` | `nvarchar(100) NULL`, same collation |
+| `EventType` | `nvarchar(max) NOT NULL`, `SQL_Latin1_General_CP1_CI_AS` | `nvarchar(100) NOT NULL`, same collation |
+
+Nullability, collation and every stored value are preserved. The EF model gets `HasMaxLength(100)` for both properties, so the snapshot matches the database.
+
+### 4.1 Up, in this order
+
+1. **Preflight** (refuses before any schema change). It uses `DATALENGTH`, not `LEN` (`LEN` ignores trailing spaces; `DATALENGTH` counts the stored bytes, 2 per UTF-16 code unit, so 200 bytes = 100 code units):
+
+```sql
+IF EXISTS (SELECT 1 FROM [AuditLogEntries] WHERE DATALENGTH([EntityType]) > 200 OR DATALENGTH([EventType]) > 200)
+    THROW 51312, 'Upgrade refused: an audit entry has an EntityType or EventType longer than 100 characters. Nothing was changed. Contact support before upgrading.', 1;
+```
+
+   - **Error 51312** is a new, stable number (the next free one after 51311), with the fixed message above. The upgrade tooling and support can recognise it.
+   - The migration runs in EF Core's migration transaction, so when the preflight refuses, no column is altered and no index is created.
+2. **Constrain the columns**, explicitly stating nullability and collation so neither can drift:
+
+```sql
+ALTER TABLE [AuditLogEntries] ALTER COLUMN [EntityType] nvarchar(100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL;
+ALTER TABLE [AuditLogEntries] ALTER COLUMN [EventType] nvarchar(100) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL;
+```
+
+3. **Create the index** (unchanged from R02):
 
 ```sql
 CREATE NONCLUSTERED INDEX [IX_AuditLogEntries_EntityType_Target_EventType_Time]
@@ -92,9 +125,27 @@ INCLUDE ([PerformedByUserAccountId]);
 - `Details` is not included in the index (it is long text). For the at most 200 rows per seek, it is read by key lookup and used only for the server-side format check in §5.
 - The query becomes a bounded seek per patient and event type, instead of a full scan of the audit table on every timeline load.
 - It is general enough to serve any later per-entity audit read. It is not used to widen access.
-- It is created with the default options (SQL Express has no online index builds). A one-off build on an existing database is expected to take seconds. The upgrade preflight is unaffected.
-- **Down** drops the index. Nothing depends on it for correctness.
-- **Ledger:** the migration and its Up/Down test go into the ALV-N028 regression ledger.
+- It is created with the default options (SQL Express has no online index builds).
+- **Key size:** the largest possible key is `EntityType` 200 bytes + `TargetUserAccountId` 16 + `EventType` 200 + `TimestampUtc` (`datetimeoffset(7)`) 10 = **426 bytes**, well below SQL Server's 1,700-byte limit for a nonclustered index key. No warning about key size can occur.
+
+### 4.2 Down, in this order (unconditional)
+
+1. Drop the index.
+2. Restore both columns to `nvarchar(max)`, with the same nullability and collation:
+
+```sql
+ALTER TABLE [AuditLogEntries] ALTER COLUMN [EntityType] nvarchar(max) COLLATE SQL_Latin1_General_CP1_CI_AS NULL;
+ALTER TABLE [AuditLogEntries] ALTER COLUMN [EventType] nvarchar(max) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL;
+```
+
+Down has no preflight and no condition: widening can never lose data, and it changes no value.
+
+### 4.3 Operational risk (new in revision 3)
+
+- **Size-of-data operation.** Changing a column from `nvarchar(max)` to `nvarchar(100)` makes SQL Server read and check every row, and may rewrite the rows. Down (back to `max`) is metadata-heavy as well. Both take time proportional to the size of `AuditLogEntries`.
+- **Locking and downtime.** Each `ALTER COLUMN` takes a schema-modification lock on `AuditLogEntries` for its whole duration. Every audited action in the application writes to that table, so **the application must not be in use while the upgrade runs**. This matches the existing upgrade procedure, which stops the service before migrating. On SQL Express there are no online operations. Expected time on a small practice database (thousands to low hundreds of thousands of audit rows) is seconds to a few minutes; it is measured on a populated copy as an ALV-N028 obligation.
+- **Required backup and preflight point.** The upgrade's existing pre-upgrade backup must complete before this migration runs. The 51312 preflight is the first statement of the migration, so a refusal leaves the database exactly as it was, and the backup is the recovery point for any other failure.
+- **Ledger:** the migration and its tests go into the ALV-N028 regression ledger, including the timing on a populated copy.
 - **Rejected alternative:** a bounded query without an index (for example TOP over a time window). It still scans the table and cannot be made bounded by patient.
 
 ## 5. Future recall audit text: field names only
@@ -127,6 +178,14 @@ Recall plan changed. Fields: <comma-separated allowlisted names in fixed order>.
 - **Legacy rows:** a seeded old-format row shows as generic with `ChangedFields = null`.
 - **Reset:** entry shape correct; no patient id in the new text.
 - **Index metadata (pass/fail):** after Up, `sys.indexes` / `sys.index_columns` show `IX_AuditLogEntries_EntityType_Target_EventType_Time` as non-unique, non-clustered, with key columns in order `EntityType`, `TargetUserAccountId`, `EventType`, `TimestampUtc` (the last descending) and included column `PerformedByUserAccountId`. After Down it is absent.
+- **Migration tests (new in revision 3, pass/fail; one class, in the migration inventory):**
+  - **Values preserved byte for byte:** seeded audit rows (including a null `EntityType`, non-ASCII text and trailing spaces) are read as `varbinary` before Up, after Up and after Down, and are identical each time.
+  - **Exactly 100 UTF-16 code units** in each column passes the preflight and survives Up and Down unchanged.
+  - **Over the limit:** a value of 101 code units makes Up fail with 51312 and the fixed message, and afterwards the column types are still `nvarchar(max)` and the index does not exist (no schema change).
+  - **Column metadata after Up and after Down:** type, `max_length` (200 bytes, then -1), nullability and collation, read from `sys.columns`.
+  - **Index metadata:** as above.
+  - **Up → Down → Up** succeeds, and the final state equals the first Up.
+  - **Row counts and audit contents unchanged** across the whole cycle (every row compared column by column).
 - **Query shape (pass/fail):** the generated SQL of each recall query (EF `ToQueryString()`) has plain equality predicates on `EntityType`, `TargetUserAccountId` and `EventType`, with no function or conversion applied to those columns (sargable). It has `ORDER BY [TimestampUtc] DESC, [Id]` and `TOP`. It has no `OR`/`IN` across event types and no leading-wildcard `LIKE`.
 - **Tie-breaker:** task and recall entries with identical timestamps come out in the §3.1 order. A fixture with more than 200 entries and ties at the cut-off returns exactly the expected first 200, the same on repeated calls.
 - **Supporting evidence only:** a representative SHOWPLAN capture on a seeded database, kept with the slice evidence. It is not an automated pass/fail test, because the optimizer's choice on small test databases is not a correctness signal.
@@ -141,7 +200,8 @@ Recall plan changed. Fields: <comma-separated allowlisted names in fixed order>.
 
 ## 7. Stop conditions
 
-- More than the one index, the `TimelineEntry` widening, and the `RecallAdminService` audit text change.
+- More than the two column constraints, the one index, the `TimelineEntry` widening, and the `RecallAdminService` audit text change.
+- Any stored audit value would need to change, or the preflight would need to truncate or rewrite data.
 - Any permission change.
 - Any audit `Details` or value would reach the client.
 - Parsing of legacy text would be needed.
@@ -159,3 +219,14 @@ Recall plan changed. Fields: <comma-separated allowlisted names in fixed order>.
 3. Index-metadata and sargable query-shape tests are pass/fail; SHOWPLAN is supporting evidence only (§6).
 
 The non-blocking scope accepted in R01 is unchanged: nullable task fields, the recall event kinds, the patient-scoped ViewFollowUps read, generic legacy wording, value-free future audit text, the fixed field-name allowlist, and no parsing of legacy text.
+
+**Revision 2** was approved in R02 (APPROVED FOR IMPLEMENTATION).
+
+**Revision 3** (2026-12-02) supersedes R02's migration design. At the start of implementation the approved index could not be created: `EntityType` and `EventType` are `nvarchar(max)`, which SQL Server refuses as index keys (error 1919, confirmed on a development database inside a rolled-back transaction). No D2 code was written. By owner decision (option 1 of three: constrain the columns; the alternatives were persisted computed copies, or keying the index on the patient id only, which is not bounded per patient), revision 3:
+- constrains both columns to `nvarchar(100)` in the same migration, preserving nullability, collation and every value, with `HasMaxLength(100)` in the EF model (§4.0);
+- adds a `DATALENGTH` preflight with the stable error 51312 that refuses before any schema change (§4.1);
+- fixes the Up order (preflight, columns, index) and the unconditional Down order (index, then columns back to `nvarchar(max)`) (§4.1, §4.2);
+- documents the key size (426 bytes, under 1,700), the size-of-data rewrite, the locking and downtime risk, and the backup and preflight point (§4.1, §4.3);
+- adds the migration tests for values, the 100-unit boundary, the refusal, column and index metadata, Up → Down → Up and unchanged audit contents (§6), and two stop conditions (§7).
+
+Everything else is as approved in R02: the index definition, the two equality seeks, the cross-source order and limit, the response widening, the audit-text change, the permission and scope rules, and the remaining tests.
