@@ -615,10 +615,22 @@ describe("ALV-N024 R02 (CR-2): client proofs for F-207 and F-195", () => {
     await user.click(screen.getByRole("button", { name: "Reverse entry 3" }));                 // a row action
     expect(status()).not.toHaveTextContent("Payment of $10.00 recorded");
 
-    await user.click(form.getByRole("button", { name: "Record payment" }));                                   // a new status line ...
+    // U-081 (owner 2026-12-01): the second half must start from a status line that really exists. Since A4 F2i the payment form closes after a save, so the
+    // form captured above is detached; the reversal dialog is closed, the form reopened and a second payment recorded to put a real line back on the page.
+    await user.keyboard("{Escape}");                                                                           // nothing typed in the reversal, so it closes without asking
+    expect(await screen.findByRole("heading", { name: "Account history" })).toBeVisible();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await openForm("Record a payment");
+    const again = within(screen.getByRole("form", { name: "Record a payment" }));
+    await user.type(again.getByLabelText(/^Amount/), "10");
+    await user.selectOptions(again.getByLabelText("How it was received"), "Cash");
+    await user.click(again.getByRole("button", { name: "Record payment" }));
+    expect(await screen.findByRole("status")).toHaveTextContent(/Payment of \$10\.00 recorded/);         // BEFORE: a real older status line is shown ...
+    expect(posts(api, "/billing/payments")).toHaveLength(2);
     await openBillingSection(user, "Statements & receipts");                                                   // slice 4: documents are on their own sub-tab
-    await user.click(screen.getByRole("button", { name: "Preview a statement" }));                            // ... and a document action
-    expect(status()).not.toHaveTextContent(/Payment of|Not recorded/);
+    expect(status()).toHaveTextContent(/Payment of \$10\.00 recorded/);                                       // ... and opening a sub-tab alone does not clear it
+    await user.click(screen.getByRole("button", { name: "Preview a statement" }));                            // the document action
+    expect(status()).not.toHaveTextContent(/Payment of|Not recorded/);                                         // AFTER: that line is gone because the action started
   });
 
   it("explains the account history and the timeline in two distinct sentences (F-195)", async () => {
