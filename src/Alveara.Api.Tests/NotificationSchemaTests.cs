@@ -304,7 +304,7 @@ public class NotificationSchemaTests : SafetyTestBase
     }
 
     [Fact]
-    public async Task A_notification_can_be_marked_read_once_and_then_hidden_once_and_nothing_else_about_it_can_change()
+    public async Task A_notification_can_be_marked_read_once_and_then_hidden_and_shown_again_but_never_re_dated_and_nothing_else_about_it_can_change()
     {
         var m = await SentAsync();
         var n = MessageNotification(m);
@@ -312,7 +312,7 @@ public class NotificationSchemaTests : SafetyTestBase
         var read = DateTimeOffset.UtcNow.AddSeconds(1);
         var hidden = read.AddSeconds(1);
 
-        await SqlRefusalAsync($"UPDATE [Notifications] SET [DeletedAtUtc] = {hidden} WHERE [Id] = {n.Id}");     // not before it is read
+        Assert.Equal(547, (await SqlRefusalAsync($"UPDATE [Notifications] SET [DeletedAtUtc] = {hidden} WHERE [Id] = {n.Id}")).Number);     // not before it is read (the check constraint; the API answers 409 notification_unread)
         await using (var db = Fixture.CreateContext()) await db.Database.ExecuteSqlAsync($"UPDATE [Notifications] SET [ReadAtUtc] = {read} WHERE [Id] = {n.Id}");
         await using (var db = Fixture.CreateContext()) await db.Database.ExecuteSqlAsync($"UPDATE [Notifications] SET [ReadAtUtc] = {read} WHERE [Id] = {n.Id}");      // the same value again is quiet
         await using (var db = Fixture.CreateContext()) await db.Database.ExecuteSqlAsync($"UPDATE [Notifications] SET [DeletedAtUtc] = {hidden} WHERE [Id] = {n.Id}");
@@ -320,10 +320,14 @@ public class NotificationSchemaTests : SafetyTestBase
         Refused(await SqlRefusalAsync($"UPDATE [Notifications] SET [ReadAtUtc] = {read.AddMinutes(1)} WHERE [Id] = {n.Id}"));          // a read time never changes (the trigger, or the deleted-after-read constraint that already refuses the new shape)
         Refused(await SqlRefusalAsync($"UPDATE [Notifications] SET [ReadAtUtc] = NULL WHERE [Id] = {n.Id}"));                           // and is never cleared
         Assert.Equal(51199, (await SqlRefusalAsync($"UPDATE [Notifications] SET [DeletedAtUtc] = {hidden.AddMinutes(1)} WHERE [Id] = {n.Id}")).Number);       // a deleted time never changes
-        Assert.Equal(51199, (await SqlRefusalAsync($"UPDATE [Notifications] SET [DeletedAtUtc] = NULL WHERE [Id] = {n.Id}")).Number);                        // and a hidden entry never comes back
+        // ALV-N027 slice 5 Part B (Addendum 03): a hidden entry can be shown again, and hidden again; it stays read
+        await using (var db = Fixture.CreateContext()) await db.Database.ExecuteSqlAsync($"UPDATE [Notifications] SET [DeletedAtUtc] = NULL WHERE [Id] = {n.Id}");
+        await using (var db = Fixture.CreateContext()) { var shown = await db.Notifications.AsNoTracking().SingleAsync(); Assert.Equal((read, (DateTimeOffset?)null), (shown.ReadAtUtc, shown.DeletedAtUtc)); }
+        var again = hidden.AddMinutes(2);
+        await using (var db = Fixture.CreateContext()) await db.Database.ExecuteSqlAsync($"UPDATE [Notifications] SET [DeletedAtUtc] = {again} WHERE [Id] = {n.Id}");
         await using var check = Fixture.CreateContext();
         var stored = await check.Notifications.AsNoTracking().SingleAsync();
-        Assert.Equal((read, hidden), (stored.ReadAtUtc, stored.DeletedAtUtc));
+        Assert.Equal((read, again), (stored.ReadAtUtc, stored.DeletedAtUtc));
     }
 
     [Theory]

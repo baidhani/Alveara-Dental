@@ -14,6 +14,8 @@ export interface NotificationSummary { unread: number; unreadImportant: number; 
 export interface NotificationView {
   id: string; kind: string; priority: Priority; createdAtUtc: string; readAtUtc: string | null;
   messageId: string | null; senderName: string | null; hasPatientLink: boolean;
+  /** ALV-N027 slice 5 Part B: set only in the hidden list. */
+  hiddenAtUtc?: string | null;
 }
 export interface Paged<T> { items: T[]; total: number; page: number; pageSize: number }
 export interface MessageRecipientView { userId: string; name: string; readAtUtc: string | null }
@@ -45,10 +47,13 @@ export function problemsOf(err: unknown): Problem[] {
 }
 
 export const getSummary = () => request<NotificationSummary>("/api/notifications/summary");
-export const listNotifications = (status: "unread" | "history", page = 1) => request<Paged<NotificationView>>(`/api/notifications?status=${status}&page=${page}`);
+export type NotificationStatus = "unread" | "history" | "hidden";
+export const listNotifications = (status: NotificationStatus, page = 1) => request<Paged<NotificationView>>(`/api/notifications?status=${status}&page=${page}`);
 export const markRead = (id: string) => requestWithCsrf<{ changed: number }>(`/api/notifications/${id}/read`, "POST");
 export const markAllRead = () => requestWithCsrf<{ changed: number }>("/api/notifications/read-all", "POST");
 export const hideNotification = (id: string) => requestWithCsrf<{ changed: number }>(`/api/notifications/${id}`, "DELETE");
+/** ALV-N027 slice 5 Part B (Addendum 03): shows one of the caller's own hidden notices again. */
+export const unhideNotification = (id: string) => requestWithCsrf<{ changed: number }>(`/api/notifications/${id}/unhide`, "POST");
 export const clearHistory = () => requestWithCsrf<{ changed: number }>("/api/notifications/history", "DELETE");
 export const notificationPatientLink = (id: string) => request<{ path: string }>(`/api/notifications/${id}/patient-link`);
 export const messagePatientLink = (id: string) => request<{ path: string }>(`/api/messages/${id}/patient-link`);

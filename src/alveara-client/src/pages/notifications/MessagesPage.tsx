@@ -6,6 +6,7 @@ import { LoadingState, EmptyState, ErrorState } from "../../components/StatePatt
 import { useAuth } from "../../contexts/AuthContext";
 import { ApiError } from "../../services/authApi";
 import { getMessage, getThread, listMessages, messagePatientLink } from "../../services/notificationsApi";
+import { signalNotificationsChanged } from "../../services/notificationSignals";
 import type { MessageListItem, MessageView, Paged } from "../../services/notificationsApi";
 import { ComposeMessage } from "./ComposeMessage";
 import { sentRowText } from "./messagePresentation";
@@ -82,6 +83,7 @@ export function MessageDetailPage() {
     setState({ kind: "loading" });
     try {
       const message = await getMessage(id!);
+      signalNotificationsChanged();                        // ALV-N027 slice 5 Part B (F-134): opening a message read its notice on the server
       const thread = await getThread(message.threadId);
       if (mine === latest.current) setState({ kind: "loaded", message, thread });
     } catch (err) { if (mine === latest.current) setState(err instanceof ApiError && err.status === 404 ? { kind: "missing" } : { kind: "error" }); }

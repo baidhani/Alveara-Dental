@@ -448,3 +448,107 @@ test("SLICE 5 PART A: the Sent row names recipients and readers, Reply is addres
   await shot(desk, "21-parta-thread.png");
   evidence.partA = { messageId, recipientCount: sentRow.recipientCount, readCount: sentRow.readCount };
 });
+
+// ALV-N027 slice 5 Part B (Addendum 03 rev 2, review R02; F-134; Q-5bx): hidden notices can be listed and shown again (audited, ids only), Clear history
+// asks first, the bell follows the page's own actions at once, and the help text says a due follow-up does not repeat. Hard: the business rules that hold
+// before and after (only read notices are hidden, Clear history leaves unread ones, nothing is deleted, a hidden time is never re-dated). The new contract
+// and presentation were soft checks on the product before Part B (13 soft failures, every hard check passed); after Part B every check is hard. Kept last.
+test("SLICE 5 PART B: hidden notices are listed and shown again, Clear history asks first, and the bell follows the page at once", async () => {
+  const dentist = sessions.Dentist.page;
+  const desk = sessions.FrontDesk.page;
+  const send = async (subject: string) => {
+    const r = await api(dentist, "post", "/api/messages", { recipientUserIds: [ids.FrontDeskUser], subject, body: "Part B check.", priority: "Normal" }, { "Idempotency-Key": `partb-${subject.replace(/\W/g, "")}` });
+    expect(r.status).toBe(201);
+    return (r.body.message?.id ?? r.body.id) as string;
+  };
+  const noticeOf = async (status: string, messageId: string) => ((await api(desk, "get", `/api/notifications?status=${status}&pageSize=100`)).body.items as any[] | undefined)?.find((n) => n.messageId === messageId);
+  const unread = async () => (await api(desk, "get", "/api/notifications/summary")).body.unread as number;
+  const historyTotal = async () => (await api(desk, "get", "/api/notifications?status=history")).body.total as number;
+  const hiddenTotal = async () => (await api(desk, "get", "/api/notifications?status=hidden")).body.total as number;
+  const bellZero = bellOf(desk, "Notifications, 0 unread");
+
+  const a = await send(`Part B A ${stamp}`);
+  const b = await send(`Part B B ${stamp}`);
+  expect((await api(desk, "get", `/api/messages/${a}`)).status).toBe(200);                    // A read; B unread
+
+  // F-134: Mark all read on the page; hard: the server count is 0; the bell says so at once (well inside the 60-second poll)
+  await desk.goto("/notifications");
+  await expect(desk.getByText("Loading notifications…")).toHaveCount(0);
+  await desk.getByRole("button", { name: "Mark all read" }).click();
+  await expect.poll(unread, { message: "Mark all read reached the server" }).toBe(0);
+  await expect(bellZero, "the bell drops to 0 straight after Mark all read").toBeVisible({ timeout: 5_000 });
+
+  // hide (existing, hard) and the hidden list
+  const nA = (await noticeOf("history", a)).id as string;
+  const nB = (await noticeOf("history", b)).id as string;
+  expect((await api(desk, "delete", `/api/notifications/${nA}`)).body.changed).toBe(1);
+  expect(await noticeOf("history", a)).toBeUndefined();
+  const hiddenA = await noticeOf("hidden", a);
+  expect(hiddenA, "the Hidden list holds the hidden notice").toBeTruthy();
+  expect(typeof hiddenA?.hiddenAtUtc, "the Hidden list says when it was hidden").toBe("string");
+
+  // Unhide over the API: a shown notice is quiet, a hidden one comes back once
+  const unhide = async (id: string) => api(desk, "post", `/api/notifications/${id}/unhide`, {});
+  expect((await unhide(nB)).body.changed, "Unhide of a shown notice changes nothing").toBe(0);
+  expect((await api(desk, "delete", `/api/notifications/${nB}`)).body.changed).toBe(1);
+  expect((await unhide(nB)).body.changed, "Unhide of a hidden notice shows it again").toBe(1);
+  expect((await unhide(nB)).body.changed, "a repeat Unhide is quiet").toBe(0);
+  expect(await noticeOf("history", b), "the shown-again notice is back in history, still read").toBeTruthy();
+
+  // the Hidden view and Show again
+  await desk.goto("/notifications");
+  const hiddenTab = desk.getByRole("tab", { name: "Hidden" });
+  await expect(hiddenTab, "a Hidden view").toBeVisible({ timeout: 5_000 });
+  await hiddenTab.click();
+  const showAgain = desk.getByRole("button", { name: "Show again" });
+  await expect(showAgain.first(), "each hidden notice offers Show again").toBeVisible();
+  const before = await hiddenTotal();
+  await showAgain.first().click();
+  await expect.poll(hiddenTotal, { message: "Show again moved one notice out of Hidden" }).toBe(before - 1);
+  await shot(desk, "22-partb-hidden.png");
+
+  // Clear history asks first; hard: it hides only read notices and the unread one stays
+  const c = await send(`Part B C ${stamp}`);
+  expect(await noticeOf("unread", c)).toBeTruthy();
+  await desk.goto("/notifications");
+  await desk.getByRole("tab", { name: "History" }).click();
+  await expect(desk.getByText("Loading notifications…")).toHaveCount(0);
+  const beforeClear = await historyTotal();
+  expect(beforeClear).toBeGreaterThan(0);
+  await desk.getByRole("button", { name: "Clear history" }).click();
+  const dialog = desk.getByRole("alertdialog");
+  await expect(dialog, "Clear history asks first").toBeVisible({ timeout: 5_000 });
+  await expect(dialog, "the dialog says nothing is deleted").toContainText(/nothing is deleted/i);
+  await shot(desk, "23-partb-clear-confirm.png");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  expect(await historyTotal(), "Cancel sends nothing").toBe(beforeClear);
+  await desk.getByRole("button", { name: "Clear history" }).click();
+  await desk.getByRole("alertdialog").getByRole("button", { name: "Clear history" }).click();
+  await expect.poll(historyTotal, { message: "Clear history hid every read notice" }).toBe(0);
+  expect(await noticeOf("unread", c), "Clear history leaves an unread notice alone").toBeTruthy();
+
+  // Q-5bx help text
+  await expect(desk.getByText(/does not repeat/), "the help text says a due follow-up does not repeat").toBeVisible({ timeout: 5_000 });
+
+  // F-134 from the page's Open message: hard: the server marks it read and the message opens; the bell follows at once
+  await desk.goto("/notifications");
+  await expect(desk.getByText("Loading notifications…")).toHaveCount(0);
+  await expect(bellOf(desk, /Notifications, [1-9]\d* unread/)).toBeVisible();
+  await desk.getByRole("listitem").filter({ hasText: "New message" }).getByRole("button", { name: "Open message" }).first().click();
+  await expect(desk.getByRole("heading", { name: `Part B C ${stamp}` })).toBeVisible();
+  await expect.poll(unread, { message: "opening the message read its notice" }).toBe(0);
+  await expect(bellZero, "the bell drops to 0 straight after Open message").toBeVisible({ timeout: 5_000 });
+
+  // the database (hard, before and after): nothing is deleted, and a hidden time is never re-dated
+  const refused = (statement: string) => { try { sql(statement); return false; } catch { return true; } };
+  expect(refused("DELETE FROM Notifications")).toBe(true);
+  expect(refused(`UPDATE Notifications SET DeletedAtUtc = DATEADD(minute, 1, DeletedAtUtc) WHERE Id = '${nA}'`)).toBe(true);
+
+  // the audit: Hide and Unhide are recorded; no notification audit entry carries message text
+  const count = (event: string) => Number(sql(`SET NOCOUNT ON; SELECT COUNT(*) FROM AuditLogEntries WHERE EventType = '${event}' AND PerformedByUserAccountId = '${ids.FrontDeskUser}'`).trim());
+  expect(count("NotificationHidden"), "Hide is audited").toBeGreaterThanOrEqual(2);
+  expect(count("NotificationUnhidden"), "Unhide is audited").toBeGreaterThanOrEqual(1);
+  const details = sql(`SET NOCOUNT ON; SELECT Details FROM AuditLogEntries WHERE EventType LIKE 'Notification%' AND PerformedByUserAccountId = '${ids.FrontDeskUser}'`);
+  expect(details).not.toContain("Part B");
+  evidence.partB = { a, b, c, nA, nB };
+});

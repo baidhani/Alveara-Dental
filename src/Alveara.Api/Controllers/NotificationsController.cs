@@ -61,6 +61,11 @@ public class NotificationsController(NotificationService notifications, MessageS
     [RequireCsrfToken]
     public Task<IActionResult> Hide(Guid id, CancellationToken ct) => Run(async () => Ok(await notifications.HideAsync(Actor, id, ct)));
 
+    /// <summary>ALV-N027 slice 5 Part B (Addendum 03): shows one of the caller's own hidden notifications again. No permission, like Hide.</summary>
+    [HttpPost("notifications/{id:guid}/unhide")]
+    [RequireCsrfToken]
+    public Task<IActionResult> Unhide(Guid id, CancellationToken ct) => Run(async () => Ok(await notifications.UnhideAsync(Actor, id, ct)));
+
     [HttpDelete("notifications/history")]
     [RequireCsrfToken]
     public Task<IActionResult> ClearHistory(CancellationToken ct) => Run(async () => Ok(await notifications.ClearHistoryAsync(Actor, ct)));

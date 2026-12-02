@@ -18,8 +18,13 @@ public class NotificationService(AlveraDbContext db, IPracticeClock clock)
     public const int MaxPageSize = 100;
     public const string Unread = "unread";
     public const string History = "history";
+    public const string Hidden = "hidden";
+    private const string StatusHelp = "Ask for unread, history or hidden.";
 
     private IQueryable<Notification> Own(Guid userId) => db.Notifications.AsNoTracking().Where(n => n.RecipientUserId == userId && n.DeletedAtUtc == null);
+
+    /// <summary>ALV-N027 slice 5 Part B (Addendum 03): the caller's own hidden entries.</summary>
+    private IQueryable<Notification> OwnHidden(Guid userId) => db.Notifications.AsNoTracking().Where(n => n.RecipientUserId == userId && n.DeletedAtUtc != null);
 
     /// <summary>The bell and the banner: three counts and a time, read from an index, never from the list.</summary>
     public async Task<NotificationSummary> SummaryAsync(Guid userId, CancellationToken ct)
@@ -34,13 +39,20 @@ public class NotificationService(AlveraDbContext db, IPracticeClock clock)
 
     public async Task<NotificationPage> ListAsync(Guid userId, string? status, int? page, int? pageSize, CancellationToken ct)
     {
-        if (status is not (Unread or History))
-            throw new NotificationException("invalid_status", "Ask for unread or history.", 400, [new NotificationProblem("status", "invalid_status", "Ask for unread or history.")]);
+        if (status is not (Unread or History or Hidden))
+            throw new NotificationException("invalid_status", StatusHelp, 400, [new NotificationProblem("status", "invalid_status", StatusHelp)]);
         var (p, size) = Paging(page, pageSize);
-        var q = Own(userId);
-        q = status == Unread ? q.Where(n => n.ReadAtUtc == null) : q.Where(n => n.ReadAtUtc != null);
+        var q = status switch
+        {
+            Unread => Own(userId).Where(n => n.ReadAtUtc == null),
+            History => Own(userId).Where(n => n.ReadAtUtc != null),
+            _ => OwnHidden(userId),
+        };
         var total = await q.CountAsync(ct);
-        var rows = await q.OrderByDescending(n => n.CreatedAtUtc).ThenBy(n => n.Id).Skip((p - 1) * size).Take(size).ToListAsync(ct);
+        var ordered = status == Hidden
+            ? q.OrderByDescending(n => n.DeletedAtUtc).ThenByDescending(n => n.CreatedAtUtc).ThenBy(n => n.Id)      // newest hidden first
+            : q.OrderByDescending(n => n.CreatedAtUtc).ThenBy(n => n.Id);
+        var rows = await ordered.Skip((p - 1) * size).Take(size).ToListAsync(ct);
 
         var messageIds = rows.Where(r => r.MessageId != null).Select(r => r.MessageId!.Value).Distinct().ToList();
         var messages = messageIds.Count == 0 ? [] : await db.Messages.AsNoTracking().Where(m => messageIds.Contains(m.Id)).Select(m => new { m.Id, m.SenderUserId }).ToListAsync(ct);
@@ -49,7 +61,8 @@ public class NotificationService(AlveraDbContext db, IPracticeClock clock)
         var items = rows.Select(r =>
         {
             var m = r.MessageId is { } id && byMessage.TryGetValue(id, out var found) ? found : null;
-            return new NotificationView(r.Id, r.Kind, r.Priority, r.CreatedAtUtc, r.ReadAtUtc, r.MessageId, m is null ? null : ClinicalNames.Name(names, m.SenderUserId), r.RelatedPatientId != null);
+            return new NotificationView(r.Id, r.Kind, r.Priority, r.CreatedAtUtc, r.ReadAtUtc, r.MessageId, m is null ? null : ClinicalNames.Name(names, m.SenderUserId), r.RelatedPatientId != null,
+                status == Hidden ? r.DeletedAtUtc : null);
         }).ToList();
         return new NotificationPage(items, total, p, size);
     }
@@ -73,18 +86,54 @@ public class NotificationService(AlveraDbContext db, IPracticeClock clock)
         return new NotificationResult(changed);
     }
 
-    /// <summary>Hides one read entry from the caller's own list. An unread entry cannot be hidden. Hiding it again changes nothing. The entry and the message stay stored.</summary>
+    /// <summary>
+    /// Hides one read entry from the caller's own list. An unread entry cannot be hidden. Hiding it again changes nothing. The entry and the message stay stored.
+    /// ALV-N027 slice 5 Part B (Addendum 03): the conditional update and its <c>NotificationHidden</c> audit (ids only, only when a row changed) are one explicit
+    /// transaction: if either fails, neither persists.
+    /// </summary>
     public async Task<NotificationResult> HideAsync(Guid userId, Guid notificationId, CancellationToken ct)
     {
         var now = clock.UtcNow;
-        var changed = await db.Notifications.Where(n => n.Id == notificationId && n.RecipientUserId == userId && n.ReadAtUtc != null && n.DeletedAtUtc == null)
-            .ExecuteUpdateAsync(s => s.SetProperty(n => n.DeletedAtUtc, n => n.ReadAtUtc > now ? n.ReadAtUtc : now), ct);
+        var changed = await ChangeAndAuditAsync(
+            c => db.Notifications.Where(n => n.Id == notificationId && n.RecipientUserId == userId && n.ReadAtUtc != null && n.DeletedAtUtc == null)
+                .ExecuteUpdateAsync(s => s.SetProperty(n => n.DeletedAtUtc, n => n.ReadAtUtc > now ? n.ReadAtUtc : now), c),
+            AuditEventTypes.NotificationHidden, notificationId, userId, "A notification was hidden from the person's own list.", ct);
         if (changed > 0) return new NotificationResult(changed);
 
         var own = await RequireOwnAsync(userId, notificationId, ct);
         if (own.ReadAtUtc == null)
             throw new NotificationException("notification_unread", "Read this notification before removing it from your list.", 409);
         return new NotificationResult(0);                                                                    // already hidden: quiet
+    }
+
+    /// <summary>
+    /// ALV-N027 slice 5 Part B (Addendum 03): shows one of the caller's own hidden entries again. It stays read. One conditional update and its
+    /// <c>NotificationUnhidden</c> audit (ids only, only when a row changed) in one explicit transaction. Showing an entry that is already shown changes nothing;
+    /// another person's id is the same not-found as an id that does not exist.
+    /// </summary>
+    public async Task<NotificationResult> UnhideAsync(Guid userId, Guid notificationId, CancellationToken ct)
+    {
+        var changed = await ChangeAndAuditAsync(
+            c => db.Notifications.Where(n => n.Id == notificationId && n.RecipientUserId == userId && n.DeletedAtUtc != null)
+                .ExecuteUpdateAsync(s => s.SetProperty(n => n.DeletedAtUtc, (DateTimeOffset?)null), c),
+            AuditEventTypes.NotificationUnhidden, notificationId, userId, "A notification was shown again in the person's own list.", ct);
+        if (changed > 0) return new NotificationResult(changed);
+        await RequireOwnAsync(userId, notificationId, ct);
+        return new NotificationResult(0);                                                                    // already shown: quiet
+    }
+
+    /// <summary>One conditional update and, only when it changed a row, its audit entry, in one explicit transaction (if either fails, neither persists).</summary>
+    private async Task<int> ChangeAndAuditAsync(Func<CancellationToken, Task<int>> conditionalUpdate, string eventType, Guid notificationId, Guid userId, string details, CancellationToken ct)
+    {
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        var changed = await conditionalUpdate(ct);
+        if (changed > 0)
+        {
+            AuditService.Record(db, eventType, nameof(Notification), notificationId, userId, details);
+            await db.SaveChangesAsync(ct);
+        }
+        await tx.CommitAsync(ct);
+        return changed;
     }
 
     /// <summary>Hides every read entry of the caller's own list. Only the count is audited. Nothing else is touched.</summary>

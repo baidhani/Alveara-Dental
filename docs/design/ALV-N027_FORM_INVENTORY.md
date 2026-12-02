@@ -146,6 +146,7 @@
 | 75 | Audit log filters | Audit log | `AuditLogPage.tsx` | 3 | ALWAYS | **INLINE (keep)** | filter |
 | 76a | Break-glass: open one message for review (reason, confirm) (split by the owner on 2026-12-01: 76a) | Notification history | `AdminNotificationsPage.tsx` (`BreakGlassPanel`) | 4 | ALWAYS | **DIALOG** "Open a message for review..." | sensitive, audited |
 | 76b | Filter the notification history by status | Notification history | `AdminNotificationsPage.tsx` | 1 | ALWAYS (above the list) | **INLINE (keep)** - a view filter; it saves nothing | Owner-approved supplemental subrow (2026-12-01), outside the original 139-row count |
+| 76c | Clear my notification history (confirm) | My notifications | `NotificationsPage.tsx` | 0 | on "Clear history" | **DIALOG** (shared `ConfirmDialog`) "Clear your notification history?" | ALV-N027 slice 5 Part B (Addendum 03 §4.3, review R02): added deliberately; outside the original 139-row count. Nothing is deleted; the notices move to Hidden |
 | 77 | Data import: send a file | Data import | `ImportBatchesPage.tsx` | 3 | ALWAYS (above the batch list) | **SIDE PANEL** "Import a file" | |
 | 78 | Data import batch: column mapping, commit, row filter | Data import batch | `MappingStep.tsx`, `CommitStep.tsx`, `ImportRowsTable.tsx` | 1-3 each | PAGE (steps) | **OWN PAGE (keep)** | wizard |
 | 79 | Document storage | Document storage | `DocumentStoragePage.tsx` | 1 | ALWAYS | **INLINE (keep)** | filter *(to verify)* |

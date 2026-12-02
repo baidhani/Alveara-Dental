@@ -125,6 +125,9 @@ public static class AuditEventTypes
     public const string MessageSent = "MessageSent";
     public const string MessageRead = "MessageRead";
     public const string NotificationsCleared = "NotificationsCleared";
+    // ALV-N027 slice 5 Part B (Addendum 03): one notice hidden from, or shown again in, the person's own list. Ids only.
+    public const string NotificationHidden = "NotificationHidden";
+    public const string NotificationUnhidden = "NotificationUnhidden";
     public const string MessageBreakGlassAttempted = "MessageBreakGlassAttempted";
     public const string MessageBreakGlassSucceeded = "MessageBreakGlassSucceeded";
     public const string AccountActionRefused = "AccountActionRefused";

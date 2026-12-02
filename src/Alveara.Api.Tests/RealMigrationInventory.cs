@@ -73,6 +73,7 @@ public static class RealMigrationInventory
         new(typeof(MustEnrollMfaMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N030-C02: UserAccounts.MustEnrollMfa (S51)
         new(typeof(TemporaryPasswordExpiryMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N027 slice 1: AddTemporaryPasswordExpiry (U-047); listed by U-083
         new(typeof(UserPreferencesApiTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N027 slice 3: AddUserPreferences (N27-S3-10); listed by U-083
+        new(typeof(ReversibleNotificationVisibilityMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N027 slice 5 Part B: TR_Notifications_Guard allows show-again (Addendum 03)
         new(typeof(MrnMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N025 slice 3 (listed by ALV-N030, U-036)
         new(typeof(DemographicsMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N025 slice 4 (listed by ALV-N030, U-036)
         new(typeof(PatientAccessTrailTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N025 slice 5: proves a rollback past AddPatientAccessAudit is refused (listed by ALV-N030, U-036)
