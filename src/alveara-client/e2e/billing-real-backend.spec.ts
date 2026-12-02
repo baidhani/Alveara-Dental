@@ -410,3 +410,87 @@ test("SLICE 4: the Billing sub-tabs each have their own address, show the same a
   expect(after.rowVersion).toBe(before.rowVersion);
   evidence.slice4 = { entries: after.entries.length, balanceOwed: after.balanceOwed, unchanged: true };
 });
+
+// ALV-N027 slice 4 Part 3 (N27-S4-03, D-10, Addendum 01 approved in review R01): the read-only Guarantor account sub-tab. Ann (billed above) becomes Gus's dependent:
+// billing records Gus as responsible for her account. Hard checks are business facts true before and after Part 3 (the server's summary for Gus names Ann with her
+// balance; looking records nothing); soft checks (expect.soft) are the new sub-tab, which the product before Part 3 does not have. Kept last.
+test("SLICE 4 PART 3: a dependent and their guarantor each see the guarantor's whole summary, read-only, with MRNs as text and links to each patient's Billing", async () => {
+  test.setTimeout(120_000);                // before Part 3 each soft check waits out its 5 s timeout; the hard checks at the end must still run
+  const billing = sessions.Billing.page;
+  const front = sessions.FrontDesk.page;
+  const g = await api(front, "post", "/api/patients", { firstName: "Gus", lastName: "Garner", dateOfBirth: "1960-02-02", sex: "Male", phone: "555-010-0200", addressLine1: "2 Main St", city: "Austin", state: "TX", postalCode: "78701" }, { "Idempotency-Key": `bill-gus-${stamp}` });
+  const n = await api(front, "post", "/api/patients", { firstName: "Nia", lastName: "Noguard", dateOfBirth: "1990-04-04", sex: "Female", phone: "555-010-0300", addressLine1: "3 Main St", city: "Austin", state: "TX", postalCode: "78701" }, { "Idempotency-Key": `bill-nia-${stamp}` });
+  expect([g.status, n.status]).toEqual([201, 201]);
+  const gusId = g.body.id as string;
+  const niaId = n.body.id as string;
+  const annMrn = (await api(front, "get", `/api/patients/${patientId}`)).body.mrn as number;
+  expect(Number.isSafeInteger(annMrn)).toBe(true);
+  const before = await account(billing);
+  const recorded = await api(billing, "post", `/api/patients/${patientId}/billing/responsibility`, { responsiblePatientId: gusId, reason: "Gus pays for Ann", rowVersion: before.rowVersion });
+  expect(recorded.status).toBe(200);
+  const atStart = await account(billing);
+
+  // the server's summary for the guarantor (hard: unchanged by Part 3 except the added mrn field)
+  const summary = (await api(billing, "get", `/api/patients/${gusId}/billing/guarantor-summary`)).body;
+  expect(summary.guarantorPatientId).toBe(gusId);
+  expect(summary.accounts.map((a: any) => a.patientId)).toContain(patientId);
+  expect(summary.accounts.find((a: any) => a.patientId === patientId).balanceOwed).toBe(atStart.balanceOwed);
+  expect.soft(summary.accounts.find((a: any) => a.patientId === patientId).mrn, "the summary carries Ann's MRN").toBe(annMrn);
+
+  const section = (page: Page) => page.locator("section[aria-labelledby='alv-bill-guarantor-title']");
+  const tab = (page: Page) => page.getByRole("tablist", { name: "Billing sections" }).getByRole("tab", { name: "Guarantor account", exact: true });
+  async function checkSummary(page: Page, label: string) {
+    await expect.soft(tab(page), `${label}: the Guarantor account sub-tab is offered`).toBeVisible();
+    if (!(await tab(page).count())) return;
+    await tab(page).click();
+    await expect.soft(page).toHaveURL(new RegExp(`/billing/guarantor$`));
+    const table = section(page).getByRole("table", { name: "Accounts this guarantor is responsible for" });
+    await expect.soft(section(page)).toContainText("Gus Garner");                                         // the guarantor is named
+    await expect.soft(table).toContainText("Ann Alder");                                                   // the whole summary: the dependent's own row too
+    await expect.soft(table).toContainText(String(annMrn));                                                // the MRN as text
+    const link = table.getByRole("link", { name: /Ann Alder/ });
+    await expect.soft(link).toHaveAttribute("href", `/patients/${patientId}/billing`);                    // the link uses that row's patient id ...
+    const hrefs = await section(page).getByRole("link").evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""));
+    expect.soft(hrefs.some((h) => h.includes(String(annMrn))), `${label}: no MRN in any link`).toBe(false);   // ... and never the MRN
+    expect.soft(hrefs.every((h) => /^\/patients\/[0-9a-f-]{36}\/billing$/.test(h)), `${label}: every link goes to a patient's Billing`).toBe(true);
+    const text = (await section(page).innerText()) ?? "";
+    expect.soft(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(text), `${label}: no patient id shown as text`).toBe(false);
+    await expect.soft(section(page).getByRole("button")).toHaveCount(0);                                  // read-only
+    await expect.soft(section(page).locator("input, select, textarea, form")).toHaveCount(0);
+  }
+
+  // the dependent's Billing: the guarantor's whole summary (soft); the Account sub-tab no longer shows it (soft)
+  await billing.goto(`/patients/${patientId}/billing`);
+  await expect(billing.getByRole("heading", { name: "Billing", exact: true })).toBeVisible();
+  await checkSummary(billing, "dependent");
+  await shot(billing, "13-slice4-guarantor-dependent.png");
+
+  // the guarantor's own Billing (soft); following the dependent's link opens Ann's Billing (soft)
+  await billing.goto(`/patients/${gusId}/billing`);
+  await expect(billing.getByRole("heading", { name: "Billing", exact: true })).toBeVisible();
+  await expect.soft(billing.getByRole("table", { name: "Accounts this patient is responsible for" }), "the summary is no longer on Account").toHaveCount(0);
+  await checkSummary(billing, "guarantor");
+  if (await tab(billing).count()) {
+    await section(billing).getByRole("link", { name: /Ann Alder/ }).click();
+    await expect.soft(billing).toHaveURL(new RegExp(`/patients/${patientId}/billing$`));
+  }
+
+  // a patient with no guarantor and responsible for nobody: no sub-tab, and its address opens Account (soft)
+  await billing.goto(`/patients/${niaId}/billing`);
+  await expect(billing.getByRole("heading", { name: "Billing", exact: true })).toBeVisible();
+  await expect.soft(billing.getByRole("tablist", { name: "Billing sections" }).getByRole("tab")).toHaveCount(4);
+  await billing.goto(`/patients/${niaId}/billing/guarantor`);
+  await expect.soft(billing).toHaveURL(new RegExp(`/patients/${niaId}/billing$`));
+  await expect.soft(billing.getByRole("heading", { name: "Account history" })).toBeVisible();
+
+  // a reader without billing powers sees the same read-only summary (soft); the API still refuses a hygienist (hard)
+  await checkSummary(await (async () => { const d = sessions.Dentist.page; await d.goto(`/patients/${patientId}/billing`); await expect(d.getByRole("heading", { name: "Billing", exact: true })).toBeVisible(); return d; })(), "reader");
+  const refused = await api(sessions.Hygienist.page, "get", `/api/patients/${gusId}/billing/guarantor-summary`);
+  expect(refused.status).toBe(403);
+  expect(JSON.stringify(refused.body)).not.toContain(String(annMrn));
+
+  // looking recorded nothing (hard)
+  const after = await account(billing);
+  expect([after.entries.length, after.balanceOwed, after.rowVersion]).toEqual([atStart.entries.length, atStart.balanceOwed, atStart.rowVersion]);
+  evidence.slice4part3 = { annMrn, guarantorAccounts: summary.accounts.length, unchanged: true };
+});

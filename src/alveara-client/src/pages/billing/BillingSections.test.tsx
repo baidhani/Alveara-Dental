@@ -64,7 +64,7 @@ afterEach(() => {
 
 describe("the sub-tab addresses (pure)", () => {
   it("names each sub-tab's address and reads it back; the plain address is Account", () => {
-    expect(BILLING_SECTIONS.map((s) => s.label)).toEqual(["Account", "Procedures to bill", "Statements & receipts", "Timeline"]);
+    expect(BILLING_SECTIONS.map((s) => s.label)).toEqual(["Account", "Procedures to bill", "Statements & receipts", "Timeline", "Guarantor account"]);   // Part 3: the last is offered only when it applies
     for (const s of BILLING_SECTIONS) expect(billingSectionOf(billingSectionPath(s.id).replace(/^billing\/?/, ""))).toBe(s.id);
     expect(billingSectionPath("account")).toBe("billing");
     expect(billingSectionOf(undefined)).toBe("account");

@@ -6,7 +6,7 @@ import { useRoutedDialog } from "../../components/surface/dialogMessageRouting";
 import type { useDialogMessageScope } from "../../components/surface/dialogMessageRouting";
 import { requestCloseActive } from "../../components/surface/useSurface";
 import { formatMoney } from "../../services/billingApi";
-import type { BillingAccount, BillingEntry, GuarantorSummary as Summary, PayerChoices, PaymentMethod, Responsibility } from "../../services/billingApi";
+import type { BillingAccount, BillingEntry, PayerChoices, PaymentMethod, Responsibility } from "../../services/billingApi";
 import type { PatientDetail } from "../../services/patientsApi";
 import { BillingAdjustmentForm } from "./BillingAdjustmentForm";
 import { BillingApplyForm } from "./BillingApplyForm";
@@ -18,7 +18,6 @@ import { BillingLedger } from "./BillingLedger";
 import { BillingPaymentForm } from "./BillingPaymentForm";
 import { BillingResponsibilityPanel } from "./BillingResponsibilityPanel";
 import { BillingReverseForm, reverseTitle } from "./BillingReverseForm";
-import { GuarantorSummary } from "./GuarantorSummary";
 
 interface Props {
   patient: PatientDetail;
@@ -26,7 +25,6 @@ interface Props {
   canWrite: boolean;
   canPay: boolean;
   responsibility: Responsibility | null;
-  summary: Summary | null;
   methods: PaymentMethod[] | null;
   payerChoices: PayerChoices | null;
   dialogs: ReturnType<typeof useDialogMessageScope<true>>;
@@ -42,12 +40,12 @@ interface Props {
 }
 
 /**
- * ALV-N027 slice 4 (N27-S4-01, D-09): the Account sub-tab - the balance, who is responsible (and, for a guarantor, what they answer for), aging, the payment and
+ * ALV-N027 slice 4 (N27-S4-01, D-09): the Account sub-tab - the balance, who is responsible, aging, the payment and
  * adjustment forms, and the account history with its correction forms. Moved unchanged from BillingPanel: the same components, the same permission checks
  * (canWrite = ManageBilling, canPay = ManageBilling or CollectPayments), the same side panels and reversal dialog (A4).
  */
 export function BillingAccountSection(props: Props) {
-  const { patient, account, canWrite, canPay, responsibility, summary, methods, payerChoices, dialogs, onConflict, onStart } = props;
+  const { patient, account, canWrite, canPay, responsibility, methods, payerChoices, dialogs, onConflict, onStart } = props;
   const [reversing, setReversing] = useState<number | null>(null);
   const [reverseSaving, setReverseSaving] = useState(false);
   const [applying, setApplying] = useState<number | null>(null);
@@ -85,7 +83,6 @@ export function BillingAccountSection(props: Props) {
       )}
 
       {responsibility && <BillingResponsibilityPanel patient={patient} responsibility={responsibility} accountVersion={account.rowVersion} canWrite={canWrite} accountExists={account.hasAccount} onChanged={props.onResponsibilityChanged} onConflict={onConflict} />}
-      {summary && <GuarantorSummary summary={summary} />}
 
       <BillingAging patientId={patient.id} version={account.rowVersion} />
 

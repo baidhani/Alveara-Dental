@@ -15,7 +15,8 @@ import { BillingAccountSection } from "./BillingAccountSection";
 import { BillingDocuments } from "./BillingDocuments";
 import { BillingSectionNav } from "./BillingSectionNav";
 import { BillingTimeline } from "./BillingTimelineAging";
-import { billingSectionOf, billingSectionPath } from "./billingSections";
+import { billingSectionOf, billingSectionPath, guarantorVisibility } from "./billingSections";
+import { BillingGuarantorSection } from "./BillingGuarantorSection";
 import "../diagnosis/Diagnosis.css";
 import "./Billing.css";
 
@@ -43,7 +44,12 @@ const isReceiptRequest = (x: unknown): x is ReceiptRequest => typeof x === "obje
  * ALV-N027 slice 4 (N27-S4-01, D-09): the content is arranged in sub-tabs (billingSections.ts), each at its own address; this shell loads the account once for all of them
  * and keeps the status line and the conflict banner above the sub-tabs, so a change made on one sub-tab is reflected on the others.
  */
-export function BillingPanel({ patient, canWrite = false, canCollect = false, canViewClinical = false }: Props) {
+export function BillingPanel(props: Props) {
+  // ALV-N027 slice 4 (N27-S4-03): everything read for one patient starts afresh for the next, so no decision or figure from the previous patient is ever shown
+  return <BillingPanelForPatient key={props.patient.id} {...props} />;
+}
+
+function BillingPanelForPatient({ patient, canWrite = false, canCollect = false, canViewClinical = false }: Props) {
   const canPay = canWrite || canCollect;
   const section = billingSectionOf(useParams()["*"]);
   const location = useLocation();
@@ -51,7 +57,10 @@ export function BillingPanel({ patient, canWrite = false, canCollect = false, ca
   const [account, setAccount] = useState<BillingAccount | null>(null);
   const [ready, setReady] = useState<BillableProcedure[] | null>(null);
   const [responsibility, setResponsibility] = useState<Responsibility | null>(null);
-  const [summary, setSummary] = useState<Summary | null>(null);
+  const [summary, setSummary] = useState<Summary | null>(null);   // the patient's OWN summary: used only to decide whether the Guarantor account sub-tab is offered
+  // N27-S4-03: whether each of the two reads behind that decision has answered (either way); until both have, the decision is pending
+  const [responsibilitySettled, setResponsibilitySettled] = useState(false);
+  const [summarySettled, setSummarySettled] = useState(false);
   const [methods, setMethods] = useState<PaymentMethod[] | null>(null);
   const [payerChoices, setPayerChoices] = useState<PayerChoices | null>(null);
   const [failed, setFailed] = useState(false);
@@ -64,8 +73,8 @@ export function BillingPanel({ patient, canWrite = false, canCollect = false, ca
   const justSaved = useJustSaved();
 
   const loadSecondary = useCallback((signal?: AbortSignal) => {
-    getResponsibility(patient.id, signal).then((r) => setResponsibility(isResponsibility(r) ? r : null)).catch(() => undefined);
-    getGuarantorSummary(patient.id, signal).then((s) => setSummary(isGuarantorSummary(s) ? s : null)).catch(() => undefined);
+    getResponsibility(patient.id, signal).then((r) => setResponsibility(isResponsibility(r) ? r : null)).catch(() => undefined).finally(() => { if (!signal?.aborted) setResponsibilitySettled(true); });
+    getGuarantorSummary(patient.id, signal).then((s) => setSummary(isGuarantorSummary(s) ? s : null)).catch(() => undefined).finally(() => { if (!signal?.aborted) setSummarySettled(true); });
     if (canPay) listPaymentMethods(true, signal).then((m) => setMethods(isPaymentMethodList(m) ? m : null)).catch(() => undefined);
     if (canPay) getPayerChoices(patient.id, signal).then((p) => setPayerChoices(isPayerChoices(p) ? p : null)).catch(() => undefined);   // ALV-N024 (PD-18)
   }, [patient.id, canPay]);
@@ -110,7 +119,13 @@ export function BillingPanel({ patient, canWrite = false, canCollect = false, ca
     loadSecondary();
   }
 
+  // N27-S4-03: whether the Guarantor account sub-tab is offered - decided from the responsibility and the patient's own summary, never from the sub-tab's own load
+  const guarantor = guarantorVisibility(patient.id,
+    { settled: responsibilitySettled, responsiblePatientId: responsibility?.responsiblePatientId ?? null },
+    { settled: summarySettled, hasOthers: !!summary && summary.accounts.some((a) => a.patientId !== patient.id) });
+
   if (section === null) return <Navigate to={`/patients/${patient.id}/billing`} replace />;   // an address under billing/ that names no sub-tab opens Account
+  if (section === "guarantor" && guarantor.state === "hidden") return <Navigate to={`/patients/${patient.id}/billing`} replace />;   // only once it is known to be hidden
   if (failed && account === null) return <ErrorState title="Could not load the billing account" description="Do not assume nothing is owed. Check your connection and reload the page." />;
   if (account === null || ready === null) return <LoadingState label="Loading the billing account…" />;
 
@@ -133,14 +148,14 @@ export function BillingPanel({ patient, canWrite = false, canCollect = false, ca
       <p className="alv-clinical__meta">
         Charges, payments, adjustments and reversals for this patient. Nothing recorded is ever edited or deleted: a mistake is corrected with an adjustment or a reversal that says why. The balance owed is calculated from the history every time.
       </p>
-      <BillingSectionNav patientId={patient.id} current={section} />
+      <BillingSectionNav patientId={patient.id} current={section} showGuarantor={guarantor.state === "shown"} />
       <p className="alv-clinical__status" role="status" aria-live="polite">{status ?? (canWrite ? "Nothing has been recorded in this visit." : canCollect ? "You can take and apply payments. Other billing changes need the billing role." : "You can read this but your role cannot change it.")}</p>
       {!dialogs.dialogShown && conflictBanner}
       {failed && <p className="alv-clinical__meta" role="alert">Could not refresh the account. What is shown may be out of date.</p>}
       {readyFailed && section === "procedures" && <p className="alv-clinical__meta" role="alert">Could not load the procedures ready to bill. The list shown may be out of date.</p>}
 
       {section === "account" && (
-        <BillingAccountSection patient={patient} account={account} canWrite={canWrite} canPay={canPay} responsibility={responsibility} summary={summary} methods={methods} payerChoices={payerChoices}
+        <BillingAccountSection patient={patient} account={account} canWrite={canWrite} canPay={canPay} responsibility={responsibility} methods={methods} payerChoices={payerChoices}
           dialogs={dialogs} justSaved={justSaved.is} onChanged={changed} onResponsibilityChanged={responsibilityChanged}
           onConflict={() => setConflict(true)} onStart={starting}
           onReceipt={(n) => navigate(`/patients/${patient.id}/${billingSectionPath("statements")}`, { state: { receipt: n } satisfies ReceiptRequest })} />
@@ -148,6 +163,9 @@ export function BillingPanel({ patient, canWrite = false, canCollect = false, ca
       {section === "procedures" && <BillableProcedures patientId={patient.id} procedures={ready} canWrite={canWrite} onBilled={changed} />}
       {section === "statements" && <BillingDocuments patientId={patient.id} canWrite={canWrite} version={account.rowVersion} onAction={starting} openReceipt={receiptRequest} onReceiptOpened={receiptOpened} />}
       {section === "timeline" && <BillingTimeline patientId={patient.id} version={account.rowVersion} canViewClinical={canViewClinical} />}
+      {section === "guarantor" && (guarantor.state === "shown"
+        ? <BillingGuarantorSection key={guarantor.summaryFor} patientId={patient.id} summaryFor={guarantor.summaryFor} role={guarantor.role} />
+        : <LoadingState label="Checking whether this patient has a guarantor account…" />)}
     </section>
     </SurfaceFeedbackProvider>
     </DialogMessageScope>

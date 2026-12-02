@@ -124,7 +124,7 @@ public partial class BillingService
             var math = ledger.Math;
             var unapplied = ledger.Entries.Where(e => e.Kind == BillingKinds.Payment).Aggregate(AppMoney.Zero, (sum, e) => sum + AppMoney.FromDecimal(BillingLedgerMath.Unapplied(math, ledger.MathAllocations, e.EntryNumber, ledger.MathReleases))).Amount;
             var open = BillingLedgerMath.OpenCharges(math, ledger.MathAllocations, ledger.MathReleases).Aggregate(AppMoney.Zero, (sum, o) => sum + AppMoney.FromDecimal(o.Open)).Amount;
-            rows.Add(new GuarantorAccountView(account.PatientId, NameOf(patients[account.PatientId]), account.PatientId == guarantorPatientId, BillingLedgerMath.Balance(math), open, unapplied));
+            rows.Add(new GuarantorAccountView(account.PatientId, NameOf(patients[account.PatientId]), account.PatientId == guarantorPatientId, BillingLedgerMath.Balance(math), open, unapplied, patients[account.PatientId].Mrn));
         }
         var total = rows.Aggregate(AppMoney.Zero, (sum, r) => sum + AppMoney.FromDecimal(r.BalanceOwed)).Amount;
         return new GuarantorSummaryView(guarantorPatientId, NameOf(guarantor), AppMoney.Currency, total, rows);

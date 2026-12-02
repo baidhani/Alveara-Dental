@@ -12,7 +12,7 @@ export async function openBillingSettings(page: Page) {
 }
 
 /** ALV-N027 slice 4 (D-09): the Billing tab's sub-tabs, by their visible names. */
-export type BillingSectionName = "Account" | "Procedures to bill" | "Statements & receipts" | "Timeline";
+export type BillingSectionName = "Account" | "Procedures to bill" | "Statements & receipts" | "Timeline" | "Guarantor account";
 
 /** Opens a Billing sub-tab through its link, as a person would, and waits until it is the current one. */
 export async function openBillingSection(page: Page, name: BillingSectionName) {

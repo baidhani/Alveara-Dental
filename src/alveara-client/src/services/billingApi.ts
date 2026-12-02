@@ -141,6 +141,8 @@ export interface GuarantorAccount {
   balanceOwed: number;
   openChargeTotal: number;
   unappliedTotal: number;
+  /** ALV-N027 S4 Addendum 01 (review R01): the patient number, shown as text only - never in a route or a request. */
+  mrn: number;
 }
 
 export interface GuarantorSummary {
@@ -206,5 +208,17 @@ export const formatMoney = (amount: number) => `${amount < 0 ? "-" : ""}$${Math.
 export const isResponsibility = (x: unknown): x is Responsibility => typeof x === "object" && x !== null && typeof (x as Responsibility).source === "string" && Array.isArray((x as Responsibility).history);
 export const isPayerChoices = (x: unknown): x is PayerChoices =>
   typeof x === "object" && x !== null && typeof (x as PayerChoices).defaultPayerId === "string" && Array.isArray((x as PayerChoices).payers);
-export const isGuarantorSummary =(x: unknown): x is GuarantorSummary => typeof x === "object" && x !== null && Array.isArray((x as GuarantorSummary).accounts);
+/** ALV-N027 S4 Addendum 01 (review R01, clarification 2): every account must carry a whole, safe-integer mrn; a missing, non-number, fractional or unsafe one makes the answer unreadable. */
+const isGuarantorAccount = (a: unknown): a is GuarantorAccount => {
+  if (typeof a !== "object" || a === null) return false;
+  const v = a as Record<string, unknown>;
+  return typeof v.patientId === "string" && typeof v.patientName === "string" && typeof v.isGuarantor === "boolean" && typeof v.balanceOwed === "number"
+    && typeof v.mrn === "number" && Number.isSafeInteger(v.mrn);
+};
+export const isGuarantorSummary = (x: unknown): x is GuarantorSummary => {
+  if (typeof x !== "object" || x === null) return false;
+  const s = x as Record<string, unknown>;
+  return typeof s.guarantorPatientId === "string" && typeof s.guarantorName === "string" && typeof s.totalOwed === "number"
+    && Array.isArray(s.accounts) && s.accounts.every(isGuarantorAccount);
+};
 export const isPaymentMethodList = (x: unknown): x is PaymentMethod[] => Array.isArray(x) && x.every((m) => typeof m === "object" && m !== null && typeof (m as PaymentMethod).name === "string");

@@ -126,7 +126,7 @@ describe("reading the ledger", () => {
   });
 
   it("shows an unapplied payment's amounts and offers a reader no way to change anything", async () => {
-    stubApi({ summary: { guarantorPatientId: P, guarantorName: "Ann Alder", currency: "USD", totalOwed: 110, accounts: [{ patientId: P, patientName: "Ann Alder", isGuarantor: true, balanceOwed: 110, openChargeTotal: 170, unappliedTotal: 60 }] } });
+    stubApi({ summary: { guarantorPatientId: P, guarantorName: "Ann Alder", currency: "USD", totalOwed: 110, accounts: [{ patientId: P, patientName: "Ann Alder", isGuarantor: true, balanceOwed: 110, openChargeTotal: 170, unappliedTotal: 60, mrn: 10000000001 }] } });
     await openPanel(false);
     expect(screen.getByText(/Applied \$0\.00, unapplied \$60\.00/)).toBeInTheDocument();
     expect(screen.queryByRole("form")).not.toBeInTheDocument();
@@ -139,16 +139,18 @@ describe("reading the ledger", () => {
     stubApi({
       responsibility: guarantorResponsible(),
       summary: { guarantorPatientId: P, guarantorName: "Ann Alder", currency: "USD", totalOwed: 210, accounts: [
-        { patientId: P, patientName: "Ann Alder", isGuarantor: true, balanceOwed: 110, openChargeTotal: 170, unappliedTotal: 60 },
-        { patientId: "d1", patientName: "Dan Alder", isGuarantor: false, balanceOwed: 100, openChargeTotal: 100, unappliedTotal: 0 }] },
+        { patientId: P, patientName: "Ann Alder", isGuarantor: true, balanceOwed: 110, openChargeTotal: 170, unappliedTotal: 60, mrn: 10000000001 },
+        { patientId: "d1", patientName: "Dan Alder", isGuarantor: false, balanceOwed: 100, openChargeTotal: 100, unappliedTotal: 0, mrn: 10000000002 }] },
     });
     await openPanel(false);
     expect(screen.getByText(/Gus Guarantor/, { selector: "strong" })).toBeInTheDocument();
     expect(screen.getByText(/recorded on this account/)).toBeInTheDocument();                              // ALV-N024 (F-198): no role named beside a table that names people
     expect(within(screen.getByRole("table", { name: "Who has been responsible" })).getByText("Gus pays for Ann")).toBeInTheDocument();
-    const table = screen.getByRole("table", { name: "Accounts this patient is responsible for" });
+    expect(screen.queryByRole("table", { name: /Accounts this (patient|guarantor) is responsible for/ })).not.toBeInTheDocument();   // slice 4 (N27-S4-03): no longer on Account ...
+    await openBillingSection(userEvent.setup(), "Guarantor account");                                     // ... but on its own sub-tab
+    const table = await screen.findByRole("table", { name: "Accounts this guarantor is responsible for" });
     expect(within(table).getByText("Dan Alder")).toBeInTheDocument();
-    expect(within(table).getByText("Ann Alder (this patient)")).toBeInTheDocument();
+    expect(within(table).getByRole("row", { name: /Ann Alder \(this patient, the guarantor\)/ })).toBeInTheDocument();
     expect(within(table).getByText("$210.00")).toBeInTheDocument();
   });
 
@@ -473,7 +475,7 @@ describe("accessibility", () => {
   it("has no violations with the responsibility form, the payment form with its charge chooser and a reversal form open (the method settings moved to Billing settings, scanned there)", async () => {
     const user = userEvent.setup();
     stubApi({ methods: [...builtIns(), venmo()], responsibility: guarantorResponsible(), summary: { guarantorPatientId: P, guarantorName: "Ann Alder", currency: "USD", totalOwed: 210, accounts: [
-      { patientId: P, patientName: "Ann Alder", isGuarantor: true, balanceOwed: 110, openChargeTotal: 170, unappliedTotal: 60 }, { patientId: "d1", patientName: "Dan Alder", isGuarantor: false, balanceOwed: 100, openChargeTotal: 100, unappliedTotal: 0 }] } });
+      { patientId: P, patientName: "Ann Alder", isGuarantor: true, balanceOwed: 110, openChargeTotal: 170, unappliedTotal: 60, mrn: 10000000001 }, { patientId: "d1", patientName: "Dan Alder", isGuarantor: false, balanceOwed: 100, openChargeTotal: 100, unappliedTotal: 0, mrn: 10000000002 }] } });
     await openPanel(true);
     await user.click(screen.getByRole("button", { name: "Reverse entry 3" }));                          // inline (F5)
     expect(await axe(document.body)).toHaveNoViolations();

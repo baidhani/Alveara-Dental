@@ -208,6 +208,65 @@ public class BillingLedgerApiTests : IAsyncLifetime
         Assert.Equal((HttpStatusCode.OK, false), (paid.Status, string.IsNullOrWhiteSpace(paid.Body.GetProperty("entries")[2].GetProperty("paidByName").GetString())));
     }
 
+    // ---------- ALV-N027 slice 4 Addendum 01 (review R01): the MRN on the guarantor summary; the authorization matrix above is unchanged ----------
+
+    private async Task<long> StoredMrnAsync(Guid patientId)
+    {
+        await using var db = _fixture.CreateContext();
+        return (await db.Patients.AsNoTracking().SingleAsync(p => p.Id == patientId)).Mrn;
+    }
+
+    [Fact]
+    public async Task The_guarantor_summary_gives_each_account_its_stored_mrn_for_the_guarantor_and_each_dependent()
+    {
+        var (billing, account) = await BilledAsync();
+        var recorded = await billing.SendAsync(HttpMethod.Post, Url("/responsibility"), new { responsiblePatientId = _bo, reason = "Bo pays for Ann", rowVersion = Version(account) });
+        Assert.Equal(HttpStatusCode.OK, recorded.Status);
+        var summary = await billing.SendAsync(HttpMethod.Get, Url("/guarantor-summary", _bo));
+        Assert.Equal(HttpStatusCode.OK, summary.Status);
+        var rows = summary.Body.GetProperty("accounts").EnumerateArray().ToArray();
+        Assert.Equal(new[] { _ann.ToString() }, rows.Select(r => r.GetProperty("patientId").GetString()).ToArray());   // Bo has no account of his own: only Ann's
+        Assert.Equal(JsonValueKind.Number, rows[0].GetProperty("mrn").ValueKind);
+        Assert.Equal(await StoredMrnAsync(_ann), rows[0].GetProperty("mrn").GetInt64());
+        Assert.Equal(170m, summary.Body.GetProperty("totalOwed").GetDecimal());                                         // totals unchanged
+    }
+
+    [Fact]
+    public async Task A_self_responsible_account_returns_its_own_stored_mrn()
+    {
+        var (billing, _) = await BilledAsync();
+        var summary = await billing.SendAsync(HttpMethod.Get, Url("/guarantor-summary", _ann));
+        Assert.Equal(HttpStatusCode.OK, summary.Status);
+        var row = Assert.Single(summary.Body.GetProperty("accounts").EnumerateArray());
+        Assert.Equal((_ann.ToString(), true), (row.GetProperty("patientId").GetString(), row.GetProperty("isGuarantor").GetBoolean()));
+        Assert.Equal(await StoredMrnAsync(_ann), row.GetProperty("mrn").GetInt64());
+    }
+
+    [Fact]
+    public async Task A_patient_with_no_billing_account_returns_an_empty_account_list()
+    {
+        var billing = await _api.SessionAsync("Billing");
+        var summary = await billing.SendAsync(HttpMethod.Get, Url("/guarantor-summary", _bo));
+        Assert.Equal(HttpStatusCode.OK, summary.Status);
+        Assert.Equal(0, summary.Body.GetProperty("accounts").GetArrayLength());
+        Assert.Equal(0m, summary.Body.GetProperty("totalOwed").GetDecimal());
+    }
+
+    [Fact]
+    public async Task A_refused_guarantor_summary_carries_no_mrn_and_two_reads_answer_the_same()
+    {
+        var (billing, _) = await BilledAsync();
+        var mrn = (await StoredMrnAsync(_ann)).ToString();
+        var hygienist = await _api.SessionAsync("Hygienist");
+        var refused = await hygienist.SendAsync(HttpMethod.Get, Url("/guarantor-summary", _ann));
+        Assert.Equal(HttpStatusCode.Forbidden, refused.Status);
+        Assert.DoesNotContain(mrn, refused.Body.ValueKind == JsonValueKind.Undefined ? "" : refused.Body.GetRawText());
+        Assert.False(refused.Body.ValueKind == JsonValueKind.Object && refused.Body.TryGetProperty("accounts", out _));
+        var first = await billing.SendAsync(HttpMethod.Get, Url("/guarantor-summary", _ann));
+        var second = await billing.SendAsync(HttpMethod.Get, Url("/guarantor-summary", _ann));
+        Assert.Equal(first.Body.GetRawText(), second.Body.GetRawText());                                               // a read changes nothing
+    }
+
     [Fact]
     public async Task Payment_methods_are_configured_by_billing_and_a_payment_can_use_a_configured_one_by_name()
     {

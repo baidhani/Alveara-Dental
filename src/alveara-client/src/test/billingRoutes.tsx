@@ -28,7 +28,7 @@ export function renderBillingPanel(ui: ReactElement, options: { patientId: strin
 }
 
 /** Opens a Billing sub-tab through its link, as a person would. */
-export async function openBillingSection(ue: UserEvent, name: "Account" | "Procedures to bill" | "Statements & receipts" | "Timeline") {
+export async function openBillingSection(ue: UserEvent, name: "Account" | "Procedures to bill" | "Statements & receipts" | "Timeline" | "Guarantor account") {
   await ue.click(screen.getByRole("tab", { name }));
 }
 

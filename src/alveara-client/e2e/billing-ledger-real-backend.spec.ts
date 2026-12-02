@@ -297,7 +297,8 @@ test("RESPONSIBILITY: a registered guarantor is followed until billing records o
   await expect(page.getByText(/the guarantor registered for this patient, until billing records otherwise/)).toBeVisible();
 
   await gotoBilling(page, boId);                                                       // Bo's own page: the account he answers for
-  const table = page.getByRole("table", { name: "Accounts this patient is responsible for" });
+  await openBillingSection(page, "Guarantor account");                                 // ALV-N027 slice 4 Part 3: the summary moved from Account to its own sub-tab
+  const table = page.getByRole("table", { name: "Accounts this guarantor is responsible for" });
   await expect(table).toContainText("Ann Alder");
   await expect(table).toContainText("$70.00");
   await shot(page, "07-guarantor-sees-the-account.png");

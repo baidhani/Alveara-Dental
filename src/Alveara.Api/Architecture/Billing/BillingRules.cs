@@ -59,7 +59,7 @@ public sealed record BillingResponsibilityView(Guid PatientId, Guid ResponsibleP
     bool Changed = true);
 
 /// <summary>One account a guarantor is responsible for: the patient it belongs to and what is owed on it.</summary>
-public sealed record GuarantorAccountView(Guid PatientId, string PatientName, bool IsGuarantor, decimal BalanceOwed, decimal OpenChargeTotal, decimal UnappliedTotal);
+public sealed record GuarantorAccountView(Guid PatientId, string PatientName, bool IsGuarantor, decimal BalanceOwed, decimal OpenChargeTotal, decimal UnappliedTotal, long Mrn);   // ALV-N027 S4 Addendum 01 (review R01): Mrn, shown as text only
 
 /// <summary>Everything one person is financially responsible for, with the total owed across those accounts (each balance is that account's own ledger figure).</summary>
 public sealed record GuarantorSummaryView(Guid GuarantorPatientId, string GuarantorName, string Currency, decimal TotalOwed, IReadOnlyList<GuarantorAccountView> Accounts);

@@ -117,7 +117,7 @@ function stubApi(over: Partial<Api> = {}): Api {
 
 const posts = (api: Api, fragment: string) => api.calls.filter((c) => c.method === "POST" && c.url.includes(fragment));
 /** ALV-N027 slice 4 (D-09): opens the Billing tab at the sub-tab that holds the behaviour under test (Account unless named). */
-const SECTION_HEADING: Record<BillingSection, string> = { account: "Account history", procedures: "Completed procedures ready to bill", statements: "Statements and receipts", timeline: "Timeline" };
+const SECTION_HEADING: Record<BillingSection, string> = { account: "Account history", procedures: "Completed procedures ready to bill", statements: "Statements and receipts", timeline: "Timeline", guarantor: "Guarantor account" };
 const openPanel = async (canWrite: boolean, canViewClinical = false, section: BillingSection = "account") => {
   const view = renderBillingPanel(<BillingPanel patient={patient} canWrite={canWrite} canViewClinical={canViewClinical} />, { patientId: P, section });
   await screen.findByRole("heading", { name: SECTION_HEADING[section] });
