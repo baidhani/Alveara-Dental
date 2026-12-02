@@ -4976,3 +4976,9 @@
   - What changed: .alveara/reviews/ALV-N027/ALV-N027_S5_ADDENDUM_04_REVIEW_R03.md committed unchanged (review of d3d435e, revision 3). Blocking finding: the hardcoded SQL_Latin1_General_CP1_CI_AS collation is not installation-invariant; revision 4 must preserve each installation column collation, verify sys.columns.collation_name before/after Up/after Down, and add an alternate-collation disposable-database test.
   - Verification: committed byte-for-byte as received (sha256 prefix 70f5b4b250129de6).
   - Notes: D2 (F-136) stays blocked until revision 4 is approved. Part D1 is unaffected.
+- [x] ALV-N027 slice 5: Addendum 04 revision 4 (apply review R03; documents only)
+  - Date: 2026-12-02
+  - Session: CC-20261123-q4vn
+  - What changed: no collation is named in the migration; Up and Down read each column collation from sys.columns, validate it against sys.fn_helpcollations() and alter with exactly that collation (new stable refusal 51313 before any change if it cannot be read); HasMaxLength(100) with no EF property collation, hand-written ALTERs instead of the generated AlterColumn; tests compare sys.columns.collation_name before Up, after Up and after Down, an alternate-collation disposable database (Latin1_General_100_CI_AS_SC, migrated from empty) survives Up -> Down -> Up, mixed collations, the 51313 probe, and a no-COLLATE-literal source check; new stop condition; History records R03.
+  - Verification: documents only; each R03 required change mapped in History items 1-6.
+  - Notes: submitted for review R04; D2 (F-136) stays blocked until approval. Not pushed.
