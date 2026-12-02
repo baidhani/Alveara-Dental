@@ -15,7 +15,7 @@ const FROZEN: [string | null, string[]][] = [
   ["Patient records", ["Register patient", "Duplicate patients", "Import a patient", "Export patient data"]],
   ["Schedule", ["Calendar", "Visit board", "Schedule"]],
   ["Daily work", ["Work queue", "My follow-ups", "Referrals & labs", "Messages", "Reports"]],
-  ["Practice setup", ["Practice configuration", "Procedures & fees", "Patient registration settings", "Form templates", "Recall settings", "Outside parties", "Document settings"]],
+  ["Practice setup", ["Practice configuration", "Procedures & fees", "Billing settings", "Patient registration settings", "Form templates", "Recall settings", "Outside parties", "Document settings"]],   // slice 4: Billing settings (F-193)
   ["Administration", ["Security administration", "Permission matrix", "Audit log", "Notification history", "Data import", "Document storage", "Backup & recovery", "System status"]],
   ["My account", ["Multi-factor authentication"]],
 ];

@@ -19,7 +19,6 @@ import { BillingPaymentForm } from "./BillingPaymentForm";
 import { BillingResponsibilityPanel } from "./BillingResponsibilityPanel";
 import { BillingReverseForm, reverseTitle } from "./BillingReverseForm";
 import { GuarantorSummary } from "./GuarantorSummary";
-import { PaymentMethodsSettings } from "./PaymentMethodsSettings";
 
 interface Props {
   patient: PatientDetail;
@@ -35,7 +34,6 @@ interface Props {
   /** The shell's answer to a recorded change: it holds the account and the status line. */
   onChanged: (updated: BillingAccount, text: string) => void;
   onResponsibilityChanged: (updated: Responsibility, text: string) => void;
-  onMethodsChanged: (methods: PaymentMethod[], text: string) => void;
   onConflict: () => void;
   /** Clears an older status line when a new action starts (ALV-N024 F-207). */
   onStart: () => void;
@@ -132,7 +130,6 @@ export function BillingAccountSection(props: Props) {
       <SidePanel open={canWrite && account.hasAccount && adjusting} title="Record an adjustment" busy={saving} onClose={() => setAdjusting(false)} returnFocusTo="alv-bill-history-title">
         {canWrite && account.hasAccount && adjusting && <BillingAdjustmentForm account={account} onDone={changed} onConflict={onConflict} onCancel={ask(() => setAdjusting(false))} onBusyChange={setSaving} />}
       </SidePanel>
-      {canWrite && methods && <PaymentMethodsSettings methods={methods} onChanged={props.onMethodsChanged} />}
     </>
   );
 }

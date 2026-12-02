@@ -451,52 +451,31 @@ describe("who is responsible, and the payment methods", () => {
     expect(screen.getByText("Only an active patient can be responsible for an account.")).toBeInTheDocument();
   });
 
-  it("lists the methods with built-ins always in use, adds a named method of one of the four kinds, and stops using one without deleting it", async () => {
+  it("is no longer where payment methods are managed: none on any Billing sub-tab, even for a billing person whose methods load (slice 4, F-193)", async () => {
     const user = userEvent.setup();
     const api = stubApi({ methods: [...builtIns(), venmo()] });
-    api.post["/payment-methods/m-venmo/active"] = () => json(venmo({ isActive: false, rowVersion: "vv2" }));
-    api.post["/api/billing/payment-methods"] = () => json(venmo({ id: "m-zelle", name: "Zelle" }));
     await openPanel(true);
-    const section = screen.getByText("Payment methods").closest("details")!;
-    await user.click(screen.getByText("Payment methods"));
-    const table = within(section).getByRole("table", { name: "Payment methods" });
-    expect(within(table).getAllByRole("button").map((b) => b.textContent)).toEqual(["Stop using Venmo"]);       // a built-in has no button
-
-    await user.click(screen.getByRole("button", { name: "Add a payment method" }));                       // ALV-N027 F3c (row 66): the form opens in a side panel
-    await user.type(screen.getByLabelText("Method name"), "Zelle");
-    await user.click(screen.getByRole("button", { name: "Add method" }));
-    expect(posts(api, "/api/billing/payment-methods").find((c) => !c.url.includes("/active"))?.body).toEqual({ name: "Zelle", kind: "Other" });
-    expect(await screen.findByText("Payment method Zelle is available.")).toBeInTheDocument();
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                          // closed after the add, the new method marked
-    expect(within(table).getByText("Zelle").closest("tr")).toHaveTextContent("Just saved");
-
-    await user.click(within(section).getByRole("button", { name: "Stop using Venmo" }));
-    expect(posts(api, "/active")[0].body).toEqual({ active: false, rowVersion: "vv1" });
-    expect(await screen.findByText("Venmo is no longer offered for new payments.")).toBeInTheDocument();
-  });
-
-  it("shows why a method could not be added and keeps what was typed", async () => {
-    const user = userEvent.setup();
-    const api = stubApi({ methods: builtIns() });
-    api.post["/api/billing/payment-methods"] = () => json({ error: "method_exists", message: "A payment method named Cash already exists (as Cash).", fieldErrors: {} }, 409);
-    await openPanel(true);
-    await user.click(screen.getByText("Payment methods"));
-    await user.click(screen.getByRole("button", { name: "Add a payment method" }));                       // ALV-N027 F3c (row 66): the form opens in a side panel
-    await user.type(screen.getByLabelText("Method name"), "cash");
-    await user.click(screen.getByRole("button", { name: "Add method" }));
-    expect(await screen.findByText(/Not added: A payment method named Cash already exists/)).toBeInTheDocument();
-    expect(screen.getByLabelText("Method name")).toHaveValue("cash");
+    expect(api.calls.some((c) => c.url.includes("/api/billing/payment-methods"))).toBe(true);           // still read: the payment form offers them
+    for (const tab of ["Account", "Procedures to bill", "Statements & receipts", "Timeline"] as const) {
+      await openBillingSection(user, tab);
+      expect(screen.queryByText("Payment methods")).not.toBeInTheDocument();
+      expect(screen.queryByRole("table", { name: "Payment methods" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Add a payment method|Stop using/ })).not.toBeInTheDocument();
+    }
+    await openBillingSection(user, "Account");
+    await openForm("Record a payment");
+    const select = within(screen.getByRole("form", { name: "Record a payment" })).getByLabelText("How it was received");
+    expect(within(select).getAllByRole("option").map((o) => o.textContent)).toContain("Venmo");              // the configured method is still offered for a payment
   });
 });
 
 describe("accessibility", () => {
-  it("has no violations with the responsibility form, the payment form with its charge chooser, a reversal form and the method settings open", async () => {
+  it("has no violations with the responsibility form, the payment form with its charge chooser and a reversal form open (the method settings moved to Billing settings, scanned there)", async () => {
     const user = userEvent.setup();
     stubApi({ methods: [...builtIns(), venmo()], responsibility: guarantorResponsible(), summary: { guarantorPatientId: P, guarantorName: "Ann Alder", currency: "USD", totalOwed: 210, accounts: [
       { patientId: P, patientName: "Ann Alder", isGuarantor: true, balanceOwed: 110, openChargeTotal: 170, unappliedTotal: 60 }, { patientId: "d1", patientName: "Dan Alder", isGuarantor: false, balanceOwed: 100, openChargeTotal: 100, unappliedTotal: 0 }] } });
     await openPanel(true);
     await user.click(screen.getByRole("button", { name: "Reverse entry 3" }));                          // inline (F5)
-    await user.click(screen.getByText("Payment methods"));
     expect(await axe(document.body)).toHaveNoViolations();
     await openForm("Record a payment");                                                                     // A4 F2i: each side panel on its own
     await user.click(screen.getByLabelText(/Choose which charges this pays/));
@@ -557,19 +536,7 @@ describe("front desk collecting payments (ALV-N021 A2, OD-27)", () => {
   });
 });
 
-describe("ALV-N024: payment methods, adjustments, refunded payments and field errors", () => {
-  it("says a payment method already existed when adding it again (F-120)", async () => {
-    const user = userEvent.setup();
-    const api = stubApi({ methods: [...builtIns(), venmo()] });
-    api.post["/api/billing/payment-methods"] = () => json({ ...venmo(), created: false });
-    await openPanel(true);
-    await user.click(screen.getByText("Payment methods"));
-    await user.click(screen.getByRole("button", { name: "Add a payment method" }));                       // ALV-N027 F3c (row 66): the form opens in a side panel
-    await user.type(screen.getByLabelText("Method name"), "venmo");
-    await user.click(screen.getByRole("button", { name: "Add method" }));
-    expect(await screen.findByText("Payment method Venmo already exists, so nothing was added. It is available.")).toBeInTheDocument();
-  });
-
+describe("ALV-N024: adjustments, refunded payments and field errors (its payment-method test moved to BillingSettingsPage.test.tsx, slice 4)", () => {
   it("explains the adjustments that are in the balance but in no age group (F-116)", async () => {
     stubApi({ account: { ...unapplied(), adjustmentTotal: -31 } });
     await openPanel(false);

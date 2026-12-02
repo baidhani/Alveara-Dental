@@ -25,7 +25,7 @@ const EXPECTED: Record<string, Menu> = {
     ["Patient records", ["Register patient", "Duplicate patients", "Import a patient", "Export patient data"]],
     SCHEDULE,
     ["Daily work", ["Work queue", "My follow-ups", "Referrals & labs", "Messages", "Reports"]],
-    ["Practice setup", ["Practice configuration", "Procedures & fees", "Patient registration settings", "Form templates", "Recall settings", "Outside parties", "Document settings"]],
+    ["Practice setup", ["Practice configuration", "Procedures & fees", "Billing settings", "Patient registration settings", "Form templates", "Recall settings", "Outside parties", "Document settings"]],   // slice 4 (F-193): ManageBilling
     ["Administration", ["Security administration", "Permission matrix", "Audit log", "Notification history", "Data import", "Document storage", "Backup & recovery", "System status"]],
     MFA,
   ],
@@ -33,13 +33,13 @@ const EXPECTED: Record<string, Menu> = {
   Hygienist: [TOP, SCHEDULE, ["Daily work", ["Work queue", "My follow-ups", "Referrals & labs", "Messages"]], MFA],
   Assistant: [TOP, SCHEDULE, ["Daily work", ["Work queue", "My follow-ups", "Referrals & labs", "Messages"]], MFA],
   FrontDesk: [TOP, ["Patient records", ["Register patient"]], SCHEDULE, ["Daily work", ["Work queue", "My follow-ups", "Referrals & labs", "Messages", "Reports"]], ["Practice setup", ["Procedures & fees"]], MFA],
-  Billing: [TOP, ["Daily work", ["Messages", "Reports"]], ["Practice setup", ["Procedures & fees"]], MFA],
+  Billing: [TOP, ["Daily work", ["Messages", "Reports"]], ["Practice setup", ["Procedures & fees", "Billing settings"]], MFA],   // slice 4 (F-193): ManageBilling
   OfficeManager: [
     TOP,
     ["Patient records", ["Register patient", "Import a patient"]],
     SCHEDULE,
     ["Daily work", ["Work queue", "My follow-ups", "Referrals & labs", "Messages", "Reports"]],
-    ["Practice setup", ["Practice configuration", "Procedures & fees", "Patient registration settings", "Form templates", "Recall settings", "Outside parties"]],
+    ["Practice setup", ["Practice configuration", "Procedures & fees", "Billing settings", "Patient registration settings", "Form templates", "Recall settings", "Outside parties"]],   // slice 4 (F-193): ManageBilling
     ["Administration", ["Permission matrix", "Audit log", "Document storage", "Backup & recovery"]],
     MFA,
   ],

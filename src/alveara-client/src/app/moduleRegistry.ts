@@ -45,7 +45,7 @@ export function modulesFor(isDevelopment: boolean): ModuleDefinition[] {
 /**
  * ALV-N027 (D-05, owner-approved 2026-11-27; ask the owner before rejecting): the frozen side menu, in this order. Dashboard and Patients stand alone above
  * the groups; every other entry belongs to one group. Every entry keeps its existing permission rule; a group with no visible entry is not shown. This list
- * is the source for the table-driven per-role menu test. "Billing settings" (F-193) joins PRACTICE SETUP with its page in slice 4.
+ * is the source for the table-driven per-role menu test. "Billing settings" (F-193) joined PRACTICE SETUP with its page in slice 4.
  */
 const baseRegistry: ModuleDefinition[] = [
   { id: "dashboard", label: "Dashboard", path: "/" },
@@ -68,6 +68,7 @@ const baseRegistry: ModuleDefinition[] = [
 
   { id: "practice-config", group: "practice-setup", label: "Practice configuration", path: "/admin/configuration", requiredPermission: "ManagePracticeConfiguration" },
   { id: "procedures", group: "practice-setup", label: "Procedures & fees", path: "/procedures", requiredPermission: "ViewBilling" },
+  { id: "billing-settings", group: "practice-setup", label: "Billing settings", path: "/admin/billing-settings", requiredPermission: "ManageBilling" },   // ALV-N027 slice 4 (F-193)
   { id: "patient-requirements", group: "practice-setup", label: "Patient registration settings", path: "/admin/patient-registration", requiredPermission: "ManagePracticeConfiguration" },
   { id: "form-templates", group: "practice-setup", label: "Form templates", path: "/admin/form-templates", requiredPermission: "ManageFormTemplates" },
   { id: "recall-settings", group: "practice-setup", label: "Recall settings", path: "/admin/recall", requiredPermission: "ManageRecallSettings" },

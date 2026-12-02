@@ -17,6 +17,7 @@
     "ViewMeasurementReports",
     "ManagePracticeConfiguration",
     "ViewBilling",
+    "ManageBilling",
     "ManageFormTemplates",
     "ManageRecallSettings",
     "ManageExternalParties",
@@ -49,6 +50,7 @@
       "ViewMeasurementReports",
       "ManagePracticeConfiguration",
       "ViewBilling",
+      "ManageBilling",
       "ManageFormTemplates",
       "ManageRecallSettings",
       "ManageExternalParties",
@@ -95,7 +97,8 @@
     "Billing": [
       "ViewPatientRecords",
       "ViewFinancialReports",
-      "ViewBilling"
+      "ViewBilling",
+      "ManageBilling"
     ],
     "OfficeManager": [
       "ViewPatientRecords",
@@ -110,6 +113,7 @@
       "ViewMeasurementReports",
       "ManagePracticeConfiguration",
       "ViewBilling",
+      "ManageBilling",
       "ManageFormTemplates",
       "ManageRecallSettings",
       "ManageExternalParties",

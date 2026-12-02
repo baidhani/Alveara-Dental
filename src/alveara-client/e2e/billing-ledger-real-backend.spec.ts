@@ -8,7 +8,7 @@ import path from "node:path";
 import { seedLegacyCompletion } from "./support/legacyCompletion";
 import { createAccount } from "./support/testAccounts";
 import { openShellMenuIfFolded } from "./support/shellMenu";
-import { openBillingSection } from "./support/billingSections";
+import { openBillingSection, openBillingSettings } from "./support/billingSections";
 
 // ALV-007-C01 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
 // Excluded from the default mocked run (playwright.config.ts) and run with playwright.billing-ledger.config.ts against an API the caller started (see docs/testing/REAL_BACKEND_E2E.md).
@@ -329,6 +329,8 @@ test("RESPONSIBILITY: a registered guarantor is followed until billing records o
 test("PAYMENT METHODS: billing adds a named method, uses it, then stops using it; the old payment keeps showing it", async () => {
   const page = sessions.Billing.page;
   await gotoBilling(page);
+  await expect(page.getByText("Payment methods", { exact: true })).toHaveCount(0);                    // ALV-N027 slice 4 (F-193): not on the patient's Billing tab ...
+  await openBillingSettings(page);                                                                     // ... but on Billing settings (Practice setup)
   await page.getByText("Payment methods", { exact: true }).click();
   const section = page.locator("details.alv-bill__methods");
   await expect(section.getByRole("table", { name: "Payment methods" })).toContainText("Card (built in)");
@@ -340,16 +342,24 @@ test("PAYMENT METHODS: billing adds a named method, uses it, then stops using it
   await expect(addPanel).toHaveCount(0);                                                               // closed after the add, the new method marked
   await expect(section.getByRole("row").filter({ hasText: "Venmo" })).toContainText("Just saved");
 
+  await gotoBilling(page);                                                                             // slice 4: the method is used on the patient's Billing tab
   await pay(page, "5", "Venmo");
   await expect(statusLine(page)).toContainText("Payment of $5.00 recorded. Balance owed is now $55.00.");
   await expect(row(page, 9)).toContainText("Venmo");
   await shot(page, "09-configured-method-used.png");
 
+  await openBillingSettings(page);                                                                     // slice 4: and stopped on Billing settings
+  await page.getByText("Payment methods", { exact: true }).click();
   await section.getByRole("button", { name: "Stop using Venmo" }).click();
   await expect(statusLine(page)).toContainText("Venmo is no longer offered for new payments.");
-  await expect(paymentForm(page).getByLabel("How it was received").locator("option", { hasText: "Venmo" })).toHaveCount(0);
-  await expect(row(page, 9)).toContainText("Venmo");                                    // the old payment still names it
   await expect(section.getByRole("button", { name: /Stop using (Cash|Card|Check|Other)/ })).toHaveCount(0);   // a built-in is always available
+  await gotoBilling(page);
+  await openBillingForm(page, "Record a payment");                                                     // slice 4: the form is opened, so the check below reads a real list (it used to read a closed form)
+  await expect(paymentForm(page).getByLabel("How it was received").locator("option", { hasText: "Cash" })).toHaveCount(1);
+  await expect(paymentForm(page).getByLabel("How it was received").locator("option", { hasText: "Venmo" })).toHaveCount(0);
+  await page.keyboard.press("Escape");                                                                 // nothing typed: the panel closes without asking
+  await expect(paymentForm(page)).toHaveCount(0);
+  await expect(row(page, 9)).toContainText("Venmo");                                    // the old payment still names it
 });
 
 test("a payment made from an out-of-date second screen is a conflict that records nothing", async () => {
@@ -412,6 +422,10 @@ test("a dentist reads the ledger with what each entry stands for but is offered 
   await expect(dentist.getByText("Payment methods", { exact: true })).toHaveCount(0);
   await expect(dentist.locator("strong", { hasText: /Bo Kim/ })).toBeVisible();     // the responsibility is readable
   await shot(dentist, "13-dentist-read-only.png");
+  await expect(dentist.getByRole("link", { name: "Billing settings", exact: true })).toHaveCount(0);   // slice 4 (F-193): no ManageBilling, no Billing settings entry ...
+  await dentist.goto("/admin/billing-settings");
+  await expect(dentist.getByText(/don't have permission/i)).toBeVisible();                             // ... and the page is refused
+  await expect(dentist.getByRole("heading", { name: "Billing settings", exact: true })).toHaveCount(0);
   const denied = await api(dentist, "post", `/api/patients/${annId}/billing/reversals`, { entryNumber: 1, reason: "x", rowVersion: "AAAA", idempotencyKey: `d-${stamp}` });
   expect(denied.status).toBe(403);
 

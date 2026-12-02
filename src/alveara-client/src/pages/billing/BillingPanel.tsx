@@ -141,7 +141,7 @@ export function BillingPanel({ patient, canWrite = false, canCollect = false, ca
 
       {section === "account" && (
         <BillingAccountSection patient={patient} account={account} canWrite={canWrite} canPay={canPay} responsibility={responsibility} summary={summary} methods={methods} payerChoices={payerChoices}
-          dialogs={dialogs} justSaved={justSaved.is} onChanged={changed} onResponsibilityChanged={responsibilityChanged} onMethodsChanged={(m, text) => { setMethods(m); setStatus(text); }}
+          dialogs={dialogs} justSaved={justSaved.is} onChanged={changed} onResponsibilityChanged={responsibilityChanged}
           onConflict={() => setConflict(true)} onStart={starting}
           onReceipt={(n) => navigate(`/patients/${patient.id}/${billingSectionPath("statements")}`, { state: { receipt: n } satisfies ReceiptRequest })} />
       )}

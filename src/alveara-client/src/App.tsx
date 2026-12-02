@@ -41,6 +41,7 @@ import { NotificationsPage } from "./pages/notifications/NotificationsPage";
 import { MyFollowUpsPage } from "./pages/followups/MyFollowUpsPage";
 import { WorkQueuePage } from "./pages/followups/WorkQueuePage";
 import { RecallSettingsPage } from "./pages/followups/RecallSettingsPage";
+import { BillingSettingsPage } from "./pages/billing/BillingSettingsPage";
 import { ExternalCasesPage } from "./pages/externalcases/ExternalCasesPage";
 import { ExternalCaseDetailPage } from "./pages/externalcases/ExternalCaseDetailPage";
 import { ExternalPartiesPage } from "./pages/externalcases/ExternalPartiesPage";
@@ -322,6 +323,8 @@ function createAppRouter() {
           <Route path="/follow-ups" element={<RequirePermission permission="ViewFollowUps"><MyFollowUpsPage /></RequirePermission>} />
           <Route path="/work-queue" element={<RequirePermission permission="ViewFollowUps"><WorkQueuePage /></RequirePermission>} />
           <Route path="/admin/recall" element={<RequirePermission permission="ManageRecallSettings"><RecallSettingsPage /></RequirePermission>} />
+          {/* ALV-N027 slice 4 (N27-S4-02, F-193): payment methods are a practice setting; ManageBilling is the permission that edits them */}
+          <Route path="/admin/billing-settings" element={<RequirePermission permission="ManageBilling"><BillingSettingsPage /></RequirePermission>} />
           <Route path="/clinical/templates" element={<RequirePermission permission="ViewClinicalDocumentation"><PracticeTemplatesPage /></RequirePermission>} />
           <Route path="/external-cases" element={<RequirePermission permission="ViewExternalCases"><ExternalCasesPage /></RequirePermission>} />
           <Route path="/external-cases/:route/:id" element={<RequirePermission permission="ViewExternalCases"><ExternalCaseDetailPage /></RequirePermission>} />
