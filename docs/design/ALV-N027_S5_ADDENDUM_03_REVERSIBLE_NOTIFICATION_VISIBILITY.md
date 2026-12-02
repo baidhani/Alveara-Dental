@@ -1,8 +1,8 @@
 # ALV-N027 Slice 5 – Addendum 03: Reversible notification visibility
 
 - **Story:** ALV-N027, slice 5 Part B. Item N27-S5-02 (F-169, owner ruling N27-2: "a Show hidden view and Unhide, reversible and audited (ids only), plus a confirmation on Clear history. Nothing is deleted").
-- **Revision:** 1
-- **Status:** PROPOSED for independent review. **No Part B implementation before approval** (this also holds F-134 and Q-5bx, which stay in Part B).
+- **Revision:** 2 (applies review R01, `.alveara/reviews/ALV-N027/ALV-N027_S5_ADDENDUM_03_REVIEW_R01.md`, CHANGES REQUIRED: Down no longer depends on audit history; see §9)
+- **Status:** PROPOSED for independent review (revision 2). **No Part B implementation before approval** (this also holds F-134 and Q-5bx, which stay in Part B).
 - **Session:** CC-20261123-q4vn
 - **Base:** `main` at f28c20c
 - **Migration:** **yes, one** (a trigger change only; no table or column change). This is an exception to the brief's "slice 5 has no migration", made because the verify-first report found Unhide impossible under the current trigger. The owner has directed that it be proposed rather than dropped.
@@ -42,7 +42,11 @@ IF EXISTS (SELECT 1 FROM inserted i JOIN deleted d ON d.[Id] = i.[Id]
 
 `TR_Notifications_NoDelete`, every check constraint and every index stay exactly as they are.
 
-**Down** restores the original trigger text. It refuses, with a stable error and no change, while any notification has been unhidden after a hide, because the old rule cannot describe that history. It detects this from the audit rows (`NotificationUnhidden` exists); see §5. With no unhide recorded, Down succeeds.
+**Down** re-creates the **original** `TR_Notifications_Guard` text from migration `20261023035521`, exactly, and **unconditionally**.
+- It does not query audit history or any notification row. It refuses nothing.
+- It leaves every notification row and every audit row untouched.
+
+**Why this is safe:** the original trigger constrains only *future* updates. A row whose `DeletedAtUtc` is currently null is valid under the original schema, whatever its past hides and unhides. A currently hidden row is valid too. Rolling back the application version also removes the Unhide operation, so the restored trigger again refuses any later value → null or re-dating change, as before.
 
 **Ledger:** the migration and its Up/Down tests go into `.alveara/PROGRAM_REGRESSION_LEDGER.md` as an ALV-N028 obligation.
 
@@ -101,7 +105,9 @@ IF EXISTS (SELECT 1 FROM inserted i JOIN deleted d ON d.[Id] = i.[Id]
 
 **Migration:**
 - Up: hide, unhide, then re-hide succeed. Re-dating a hidden entry directly is refused (51199). Clearing `ReadAtUtc` is refused. Changing any other column is refused. Physical delete is refused (51200). An unread hide is refused (`CK_Notifications_Times`).
-- Down: restores the old rule when no unhide is recorded, and refuses with a stable error when one is.
+- Down (unconditional) restores the original trigger text. Checked by reading the trigger definition back from `sys.sql_modules` and comparing it with the original migration text.
+- After Down, a row that was hidden, unhidden and is now shown stays as it is. A row still hidden stays as it is. No notification or audit row changes (row checksums before and after).
+- After Down, the original rule applies again: clearing a set `DeletedAtUtc` is refused (51199), and physical delete is still refused (51200).
 - `NotificationSchemaTests` lines 322-323 currently assert "hidden can never be cleared". They are adapted to the new rule and listed before editing.
 
 **Service/API:**
@@ -127,4 +133,15 @@ IF EXISTS (SELECT 1 FROM inserted i JOIN deleted d ON d.[Id] = i.[Id]
 - A permission changes.
 - Any audit entry would need a name or content.
 - Clear history would need to delete or touch unread entries.
-- The Down path cannot be made safe as described.
+- The Down path would need anything beyond re-creating the original trigger text.
+
+## 9. History
+
+**Revision 1** (943c464), reviewed in R01, CHANGES REQUIRED. Revision 1 proposed that Down refuse while any `NotificationUnhidden` audit row exists, on the grounds that the old rule could not describe that history. The reviewer found this unjustified: rollback would depend on application audit history, while the original trigger only constrains future updates and every current row is valid under it.
+
+**Revision 2:**
+- Removes the audit-dependent refusal and its test.
+- States that Down re-creates the original trigger unconditionally and leaves rows and audit history untouched.
+- Adds the read-back and unchanged-rows tests.
+
+Everything else is retained exactly as reviewed in R01: the Up rules, the physical-delete trigger, owner scoping, transactional audit writes, the idempotency cases, the hidden-list contract and the Clear history confirmation.

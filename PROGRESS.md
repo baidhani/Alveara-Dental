@@ -4922,3 +4922,9 @@
   - What changed: .alveara/reviews/ALV-N027/ALV-N027_S5_ADDENDUM_02_REVIEW_R01.md, _03_REVIEW_R01.md, _04_REVIEW_R01.md committed unchanged (reviews of 943c464).
   - Verification: committed byte-for-byte as received (sha256 prefixes: A02 ca05de6f56ddeb5a;A03 1be14a97c075b212;A04 7a8da0916ab741c1).
   - Notes: Part A may start after Part C (Addendum 02 approved). Addendum 03 revision 2 (unconditional Down) and Addendum 04 revision 2 (EventType as index key, cross-source tie-breaker, metadata and sargable-query tests) follow; no Part B or F-136 implementation before their review. Not pushed.
+- [x] ALV-N027 slice 5: Addendum 03 and Addendum 04 revision 2 (apply review R01; documents only)
+  - Date: 2026-12-01
+  - Session: CC-20261123-q4vn
+  - What changed: Addendum 03 rev 2 - Down re-creates the original TR_Notifications_Guard text unconditionally (no audit query, no refusal; rows and audit untouched), with read-back and unchanged-row tests. Addendum 04 rev 2 - index (EntityType, TargetUserAccountId, EventType, TimestampUtc DESC) INCLUDE (PerformedByUserAccountId); two equality seeks per event type; internal cross-source sort key (time desc, task-before-recall, SqlGuid-order id) applied before the combined 200 limit; index-metadata and sargable query-shape tests as pass/fail, SHOWPLAN as supporting evidence only. History sections record R01.
+  - Verification: documents only; every R01 required change mapped in each History section.
+  - Notes: no Part B or F-136 implementation before revision 2 is approved. Not pushed.
