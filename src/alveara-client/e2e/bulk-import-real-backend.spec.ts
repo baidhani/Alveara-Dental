@@ -488,3 +488,18 @@ test("INDEPENDENT CHECK: the database itself agrees with everything the screens 
     batchesCommitted: 4, batchesOpen: 2, acceptedRowsInAllBatches: 3 + 2 + 2 + 1, acceptedRowsWithoutResult: 0, patientsNamedQuinn: 0, jobsStillPending: 0,
   });
 });
+
+// ALV-N027 slice 5 Part C (F-143): an import made by someone without a staff profile names them by the shared actor-name rule (their username here), never
+// "Unknown staff member". Hard: the batches exist and are listed; soft (expect.soft): the name, which the product before Part C does not give. Kept last.
+test("SLICE 5 PART C: an import by an administrator without a staff profile is named by username, not 'Unknown staff member'", async () => {
+  test.setTimeout(60_000);
+  const batches = (await api(admin, "get", "/api/import-batches")).body as any[];
+  expect(Array.isArray(batches) && batches.length).toBeTruthy();                                           // hard: the history is listed
+  expect.soft(batches.some((b) => b.createdBy === `admin-${stamp}`), "a batch names the administrator by username").toBe(true);
+  expect.soft(batches.filter((b) => b.createdBy === "Unknown staff member").length, "no batch says Unknown staff member").toBe(0);
+  await admin.goto("/admin/data-import");
+  const history = admin.locator("section[aria-labelledby='import-history']");
+  await expect(history).toBeVisible();                                                                     // hard: the page shows its history
+  await expect.soft(history).toContainText(`admin-${stamp}`);
+  await expect.soft(history).not.toContainText("Unknown staff member");
+});

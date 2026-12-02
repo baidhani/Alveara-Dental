@@ -76,12 +76,13 @@ public class ExportHistoryServiceTests : MergeChartTestBase
     }
 
     [Fact]
-    public async Task The_person_is_a_staff_display_name_and_unknown_when_there_is_no_profile()
+    public async Task The_person_is_a_staff_display_name_or_the_username_when_there_is_no_profile()
     {
         var unprofiled = Guid.NewGuid();
+        var username = $"u-{Guid.NewGuid():N}";
         await using (var db = Fixture.CreateContext())
         {
-            db.UserAccounts.Add(new UserAccount { Id = unprofiled, Username = $"u-{Guid.NewGuid():N}", Role = Role.Dentist, CreatedAtUtc = DateTimeOffset.UtcNow });
+            db.UserAccounts.Add(new UserAccount { Id = unprofiled, Username = username, Role = Role.Dentist, CreatedAtUtc = DateTimeOffset.UtcNow });
             await db.SaveChangesAsync();
         }
         await RowAsync(_other, DataExportResult.Complete, TimeSpan.FromHours(2));
@@ -89,7 +90,7 @@ public class ExportHistoryServiceTests : MergeChartTestBase
 
         var items = await Service().ListAsync(S.Actor, true, 50, null, default);
 
-        Assert.Equal("Unknown staff member", items[0].RequestedBy);                                                  // an account with no staff profile
+        Assert.Equal(username, items[0].RequestedBy);                                     // ALV-N027 slice 5 (F-143): an account with no staff profile is named by its username (the shared actor-name rule)
         Assert.Equal("Dr. Other", items[1].RequestedBy);
     }
 

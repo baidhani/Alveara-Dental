@@ -4,6 +4,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Alveara.Api.Architecture.Auditing;
+using Alveara.Api.Architecture.Clinical;
 using Alveara.Api.Architecture.Identity;
 using Alveara.Api.Architecture.Time;
 using Alveara.Api.Data;
@@ -115,8 +116,10 @@ public class ImportIntakeService(AlveraDbContext db, ImportFileStorage files, IO
 
     public async Task<ImportBatchView?> GetAsync(Guid id, CancellationToken ct)
     {
-        var row = await QueryRows().Where(x => x.Batch.Id == id).SingleOrDefaultAsync(ct);
-        return row is null ? null : await WithRetryAsync(ToView(row.Batch, row.Name), row.Batch, ct);
+        var batch = await db.ImportBatches.AsNoTracking().SingleOrDefaultAsync(b => b.Id == id, ct);
+        if (batch is null) return null;
+        var names = await ClinicalNames.ResolveAsync(db, [batch.CreatedByUserId], ct);
+        return await WithRetryAsync(ToView(batch, ClinicalNames.NameOrUnknown(names, batch.CreatedByUserId)), batch, ct);
     }
 
     /// <summary>Marks a Committing batch whose commit has stopped (see <see cref="ImportRetryService"/>) so the screen can offer the retry. Only a Committing batch costs a query.</summary>
@@ -125,26 +128,19 @@ public class ImportIntakeService(AlveraDbContext db, ImportFileStorage files, IO
 
     public async Task<IReadOnlyList<ImportBatchView>> ListAsync(int limit, DateTimeOffset? before, CancellationToken ct)
     {
-        var q = QueryRows();
-        if (before is { } cursor) q = q.Where(x => x.Batch.CreatedAtUtc < cursor);
-        var rows = await q.OrderByDescending(x => x.Batch.CreatedAtUtc).ThenByDescending(x => x.Batch.Id).Take(Math.Clamp(limit, 1, MaxLimit)).ToListAsync(ct);
+        IQueryable<ImportBatch> q = db.ImportBatches.AsNoTracking();
+        if (before is { } cursor) q = q.Where(b => b.CreatedAtUtc < cursor);
+        var rows = await q.OrderByDescending(b => b.CreatedAtUtc).ThenByDescending(b => b.Id).Take(Math.Clamp(limit, 1, MaxLimit)).ToListAsync(ct);
+        // ALV-N027 slice 5 (F-143): who sent each file, by the shared actor-name rule (was: the staff profile only, so a person without one showed as unknown)
+        var names = await ClinicalNames.ResolveAsync(db, rows.Select(b => (Guid?)b.CreatedByUserId), ct);
         var views = new List<ImportBatchView>(rows.Count);
-        foreach (var r in rows) views.Add(await WithRetryAsync(ToView(r.Batch, r.Name), r.Batch, ct));
+        foreach (var b in rows) views.Add(await WithRetryAsync(ToView(b, ClinicalNames.NameOrUnknown(names, b.CreatedByUserId)), b, ct));
         return views;
     }
 
-    private IQueryable<BatchRow> QueryRows() =>
-        db.ImportBatches.AsNoTracking().Select(b => new BatchRow { Batch = b, Name = db.StaffProfiles.Where(s => s.UserAccountId == b.CreatedByUserId).Select(s => s.DisplayName).FirstOrDefault() });
-
-    private sealed class BatchRow
-    {
-        public required ImportBatch Batch { get; init; }
-        public string? Name { get; init; }
-    }
-
-    private static ImportBatchView ToView(ImportBatch b, string? name) => new(
+    private static ImportBatchView ToView(ImportBatch b, string name) => new(
         b.Id, b.SourceKind, b.SourceLabel, b.Status, b.Policy, b.FileSha256, b.FileSizeBytes, b.RowCount, JsonSerializer.Deserialize<List<string>>(b.ColumnNamesJson) ?? [],
-        b.AttemptedRows, b.AcceptedRows, b.RejectedRows, b.SkippedRows, b.UnresolvedRows, name ?? "Unknown staff member", b.CreatedAtUtc,
+        b.AttemptedRows, b.AcceptedRows, b.RejectedRows, b.SkippedRows, b.UnresolvedRows, name, b.CreatedAtUtc,
         b.CommitOutcome, b.CommitStartedAtUtc, b.CommittedAtUtc, b.CommitRound, b.MappingJson is not null, b.DryRunAtUtc, b.ValidAmount, b.AcceptedAmount);
 
     private async Task<ImportBatchView?> FindOpenAsync(string kind, string sha, CancellationToken ct)

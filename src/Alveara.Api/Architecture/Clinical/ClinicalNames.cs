@@ -30,4 +30,13 @@ internal static class ClinicalNames
     }
 
     public static string? Name(IReadOnlyDictionary<Guid, string> map, Guid? id) => id is null ? null : map.TryGetValue(id.Value, out var n) ? n : Fallback;
+
+    /// <summary>ALV-N027 slice 5 (F-143): the text the import and export histories have always shown when no account can be found for the person.</summary>
+    public const string UnknownStaffMember = "Unknown staff member";
+
+    /// <summary>
+    /// ALV-N027 slice 5 (F-143): a person named by the shared rule above (their staff display name, else their username, or "Deployment Administrator"), and
+    /// <see cref="UnknownStaffMember"/> only when no account exists for the id (accounts are never deleted, so only a damaged database can produce it).
+    /// </summary>
+    public static string NameOrUnknown(IReadOnlyDictionary<Guid, string> map, Guid id) => map.TryGetValue(id, out var n) ? n : UnknownStaffMember;
 }

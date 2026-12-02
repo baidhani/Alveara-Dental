@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Alveara.Api.Architecture.Clinical;
 using Alveara.Api.Architecture.Time;
 using Alveara.Api.Data;
 
@@ -36,13 +37,13 @@ public class ExportHistoryService(AlveraDbContext db, IPracticeClock clock, IOpt
         var query = db.DataExportHistory.AsNoTracking();
         if (!seeEveryone) query = query.Where(h => h.RequestedByUserId == actor);
         if (before is { } cursor) query = query.Where(h => h.RequestedAtUtc < cursor);
-        var rows = await query.OrderByDescending(h => h.RequestedAtUtc).ThenByDescending(h => h.Id).Take(limit)
-            .Select(h => new { Row = h, Name = db.StaffProfiles.Where(s => s.UserAccountId == h.RequestedByUserId).Select(s => s.DisplayName).FirstOrDefault() })
-            .ToListAsync(ct);
+        var rows = await query.OrderByDescending(h => h.RequestedAtUtc).ThenByDescending(h => h.Id).Take(limit).ToListAsync(ct);
+        // ALV-N027 slice 5 (F-143): who asked for each export, by the shared actor-name rule (was: the staff profile only, so a person without one showed as unknown)
+        var names = await ClinicalNames.ResolveAsync(db, rows.Select(h => (Guid?)h.RequestedByUserId), ct);
         var staleBefore = clock.UtcNow - TimeSpan.FromMinutes(_options.InterruptedAfterMinutes);
-        return rows.Select(r => new ExportHistoryItem(
-            r.Row.ExportId, r.Row.Kind, r.Row.Scope, r.Row.SubjectRecordId, r.Row.IncludesDocumentFiles, r.Name ?? "Unknown staff member", r.Row.RequestedAtUtc, r.Row.FinishedAtUtc,
-            r.Row.Result, r.Row.Result == DataExportResult.Started && r.Row.RequestedAtUtc < staleBefore, r.Row.PatientCount, r.Row.FileCount, r.Row.SizeBytes, r.Row.Sha256, r.Row.ProblemCount)).ToList();
+        return rows.Select(h => new ExportHistoryItem(
+            h.ExportId, h.Kind, h.Scope, h.SubjectRecordId, h.IncludesDocumentFiles, ClinicalNames.NameOrUnknown(names, h.RequestedByUserId), h.RequestedAtUtc, h.FinishedAtUtc,
+            h.Result, h.Result == DataExportResult.Started && h.RequestedAtUtc < staleBefore, h.PatientCount, h.FileCount, h.SizeBytes, h.Sha256, h.ProblemCount)).ToList();
     }
 
     public async Task<ExportOverview> OverviewAsync(CancellationToken ct)

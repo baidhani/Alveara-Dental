@@ -185,9 +185,10 @@ public class ImportIntakeServiceTests : IAsyncLifetime
     public async Task The_list_is_newest_first_with_a_cursor_and_names_the_maker_or_says_unknown()
     {
         var other = Guid.NewGuid();
+        var otherName = $"u-{Guid.NewGuid():N}";
         await using (var db = _fixture.CreateContext())
         {
-            db.UserAccounts.Add(new UserAccount { Id = other, Username = $"u-{Guid.NewGuid():N}", Role = Role.Admin, CreatedAtUtc = DateTimeOffset.UtcNow });
+            db.UserAccounts.Add(new UserAccount { Id = other, Username = otherName, Role = Role.Admin, CreatedAtUtc = DateTimeOffset.UtcNow });
             await db.SaveChangesAsync();                                                            // an account with no staff profile
         }
 
@@ -201,7 +202,7 @@ public class ImportIntakeServiceTests : IAsyncLifetime
         var page = await Service().ListAsync(1, c.Batch.CreatedAtUtc, default);
 
         Assert.Equal([c.Batch.Id, b.Batch.Id, a.Batch.Id], all.Select(v => v.Id));
-        Assert.Equal(["Dr. Import", "Unknown staff member", "Dr. Import"], all.Select(v => v.CreatedBy));
+        Assert.Equal(["Dr. Import", otherName, "Dr. Import"], all.Select(v => v.CreatedBy));      // ALV-N027 slice 5 (F-143): no profile -> the username (the shared actor-name rule)
         Assert.Equal([b.Batch.Id], page.Select(v => v.Id));
         Assert.Single(await Service().ListAsync(0, null, default));                                  // a limit below one is raised to one
         Assert.Null(await Service().GetAsync(Guid.NewGuid(), default));
