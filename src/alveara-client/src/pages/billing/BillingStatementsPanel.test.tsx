@@ -1,11 +1,13 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import type { PatientDetail } from "../../services/patientsApi";
 import type { BillingAccount, BillingEntry, BillingEntryStanding, PaymentMethod } from "../../services/billingApi";
 import type { AgingView, ChargeSource, DocumentPreview, IssuedDocument, IssuedDocumentDetail, StatementContent, TimelineEvent } from "../../services/billingStatementsApi";
+import { openBillingSection, renderBillingPanel } from "../../test/billingRoutes";
 import { BillingPanel } from "./BillingPanel";
+import type { BillingSection } from "./billingSections";
 
 /**
  * ALV-007-C02: the billing screen's refund, move, correction, statement, receipt, timeline and aging features against a scripted API. The rules are proven by the backend tests and the real-backend walkthrough;
@@ -114,9 +116,12 @@ function stubApi(over: Partial<Api> = {}): Api {
 }
 
 const posts = (api: Api, fragment: string) => api.calls.filter((c) => c.method === "POST" && c.url.includes(fragment));
-const openPanel = async (canWrite: boolean, canViewClinical = false) => {
-  render(<BillingPanel patient={patient} canWrite={canWrite} canViewClinical={canViewClinical} />);
-  await screen.findByRole("heading", { name: "Account history" });
+/** ALV-N027 slice 4 (D-09): opens the Billing tab at the sub-tab that holds the behaviour under test (Account unless named). */
+const SECTION_HEADING: Record<BillingSection, string> = { account: "Account history", procedures: "Completed procedures ready to bill", statements: "Statements and receipts", timeline: "Timeline" };
+const openPanel = async (canWrite: boolean, canViewClinical = false, section: BillingSection = "account") => {
+  const view = renderBillingPanel(<BillingPanel patient={patient} canWrite={canWrite} canViewClinical={canViewClinical} />, { patientId: P, section });
+  await screen.findByRole("heading", { name: SECTION_HEADING[section] });
+  return view;
 };
 const typeInto = async (label: string | RegExp, text: string) => userEvent.type(screen.getByLabelText(label), text);
 
@@ -130,7 +135,9 @@ describe("what each person is offered", () => {
     stubApi();
     await openPanel(false);
     expect(screen.getByRole("button", { name: "Receipt for payment 3" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Preview a statement" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Refund|Move payment|Correct entry|Reverse entry/ })).not.toBeInTheDocument();
+    await openBillingSection(userEvent.setup(), "Statements & receipts");                                 // slice 4: documents are on their own sub-tab
+    expect(await screen.findByRole("button", { name: "Preview a statement" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Refund|Move payment|Correct entry|Reverse entry/ })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Preview a statement" }));
     expect(await screen.findByText("Preview: not issued yet.")).toBeInTheDocument();
@@ -252,7 +259,7 @@ describe("statements and receipts", () => {
       post: { "/billing/documents": () => json(issuedDoc()) },
       detail: () => json(detailOf(["2 ledger entries have been recorded since this statement was issued; the account's current balance is 130.00 USD."])),
     });
-    await openPanel(true);
+    await openPanel(true, false, "statements");                                                            // slice 4
     await userEvent.click(screen.getByRole("button", { name: "Preview a statement" }));
     expect(await screen.findByText("Preview: not issued yet.")).toBeInTheDocument();
     expect(screen.getByText(/Addressed to: Gus Guarantor \(responsible for this account\)/)).toBeInTheDocument();
@@ -276,7 +283,7 @@ describe("statements and receipts", () => {
       preview: () => json(++previews === 1 ? preview("tok-1", "80.00") : preview("tok-2", "130.00")),
       post: { "/billing/documents": () => json({ error: "document_preview_stale", message: "The account has changed since this preview was made. Preview the document again.", fieldErrors: {} }, 409) },
     });
-    await openPanel(true);
+    await openPanel(true, false, "statements");                                                            // slice 4
     await userEvent.click(screen.getByRole("button", { name: "Preview a statement" }));
     await userEvent.click(await screen.findByRole("button", { name: "Issue this statement" }));
     expect(await screen.findByText(/nothing was issued\. Review the new preview below/)).toBeInTheDocument();
@@ -301,7 +308,7 @@ describe("statements and receipts", () => {
 
   it("says there is nothing to put on a statement before anything is billed and issues nothing", async () => {
     const api = stubApi({ preview: () => json({ error: "nothing_owed", message: "x", fieldErrors: {} }, 409) });
-    await openPanel(true);
+    await openPanel(true, false, "statements");                                                            // slice 4
     await userEvent.click(screen.getByRole("button", { name: "Preview a statement" }));
     expect(await screen.findByText(/Nothing has been billed yet/)).toBeInTheDocument();
     expect(posts(api, "/billing/documents")).toHaveLength(0);
@@ -314,7 +321,8 @@ describe("the timeline and aging", () => {
     await openPanel(false);
     const table = await screen.findByRole("table", { name: "Open charges by age" });
     expect(within(table).getByText("$80.00")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Show the timeline" }));
+    await openBillingSection(userEvent.setup(), "Timeline");                                               // slice 4: aging stays on Account, the timeline has its own sub-tab
+    await userEvent.click(await screen.findByRole("button", { name: "Show the timeline" }));
     const list = await screen.findByRole("list", { name: "Account timeline" });
     expect(within(list).getByText(/Charge for PERIO-1 Periodontal maintenance/)).toBeInTheDocument();
     expect(within(list).getByText(/Completed procedure performed 2030-01-01/)).toBeInTheDocument();
@@ -326,7 +334,8 @@ describe("the timeline and aging", () => {
     stubApi({ timeline: () => json({ error: "server_error", message: "boom" }, 500), aging: () => json({ error: "server_error", message: "boom" }, 500) });
     await openPanel(false);
     expect(screen.queryByRole("table", { name: "Open charges by age" })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Show the timeline" }));
+    await openBillingSection(userEvent.setup(), "Timeline");                                               // slice 4
+    await userEvent.click(await screen.findByRole("button", { name: "Show the timeline" }));
     expect(await screen.findByText("Could not load the timeline.")).toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "Account timeline" })).not.toBeInTheDocument();
   });
@@ -335,7 +344,7 @@ describe("the timeline and aging", () => {
 describe("the source of a charge, for someone who can read billing but not the clinical record", () => {
   it("opens the billing source of a charge from the timeline with no clinical permission, and shows nothing clinical", async () => {
     const api = stubApi();
-    await openPanel(false);
+    await openPanel(false, false, "timeline");                                                             // slice 4
     await userEvent.click(screen.getByRole("button", { name: "Show the timeline" }));
     await userEvent.click(await screen.findByRole("button", { name: "View source of charge 1" }));
     const source = await screen.findByRole("group", { name: "Source of charge 1" });
@@ -352,7 +361,7 @@ describe("the source of a charge, for someone who can read billing but not the c
 
   it("offers the direct link to the clinical history only to a person who may read the clinical record", async () => {
     stubApi();
-    await openPanel(false, true);
+    await openPanel(false, true, "timeline");                                                              // slice 4
     await userEvent.click(screen.getByRole("button", { name: "Show the timeline" }));
     const link = await screen.findByRole("link", { name: "Clinical history" });
     expect(link).toHaveAttribute("href", `/patients/${P}/history`);
@@ -361,7 +370,7 @@ describe("the source of a charge, for someone who can read billing but not the c
 
   it("says a charge completed the old way has no completion record, and says so plainly when the source cannot be loaded", async () => {
     stubApi({ source: () => json(chargeSource({ completionRecorded: false, completedProcedureId: null, completedAtUtc: null, performedAtUtc: null })) });
-    await openPanel(false);
+    await openPanel(false, false, "timeline");                                                             // slice 4
     await userEvent.click(screen.getByRole("button", { name: "Show the timeline" }));
     await userEvent.click(await screen.findByRole("button", { name: "View source of charge 1" }));
     expect(await screen.findByText(/completed the old way.*no completion record to show/)).toBeInTheDocument();
@@ -369,7 +378,7 @@ describe("the source of a charge, for someone who can read billing but not the c
 
   it("says the source could not be loaded instead of showing an empty one", async () => {
     stubApi({ source: () => json({ error: "source_not_found", message: "x", fieldErrors: {} }, 404) });
-    await openPanel(false);
+    await openPanel(false, false, "timeline");                                                             // slice 4
     await userEvent.click(screen.getByRole("button", { name: "Show the timeline" }));
     await userEvent.click(await screen.findByRole("button", { name: "View source of charge 1" }));
     expect(await screen.findByText("Could not load the source of charge 1.")).toBeInTheDocument();
@@ -379,10 +388,12 @@ describe("the source of a charge, for someone who can read billing but not the c
 describe("accessibility", () => {
   it("has no violations with the refund form and a previewed statement open", async () => {
     stubApi();
-    const { container } = render(<BillingPanel patient={patient} canWrite />);
-    await screen.findByRole("heading", { name: "Account history" });
+    const { container } = await openPanel(true);
     await userEvent.click(screen.getByRole("button", { name: "Refund payment 3" }));
-    await userEvent.click(screen.getByRole("button", { name: "Preview a statement" }));
+    await screen.findByRole("form", { name: "Refund payment 3" });
+    expect(await axe(container)).toHaveNoViolations();                                                     // slice 4: the refund form, on Account
+    await openBillingSection(userEvent.setup(), "Statements & receipts");                                 // ... and the previewed statement, on its own sub-tab
+    await userEvent.click(await screen.findByRole("button", { name: "Preview a statement" }));
     await screen.findByText("Preview: not issued yet.");
     expect(await axe(container)).toHaveNoViolations();
   });
@@ -407,7 +418,7 @@ describe("ALV-N024: one receipt per payment, replacements, document status and t
       documents: [receiptDoc()], detail: () => json(receiptDetail()), preview: () => json({ ...receiptPreview(), replacesNumber: 1 }),
       post: { "/billing/documents": () => json(receiptDoc({ id: "r2", documentNumber: 2, replacesNumber: 1 })) },
     });
-    await openPanel(true);
+    await openPanel(true, false, "statements");                                                            // slice 4
     await userEvent.click(await screen.findByRole("button", { name: "View receipt 1" }));   // U-066: wait for the documents list to finish loading
     await userEvent.click(await screen.findByRole("button", { name: /Issue a replacement for receipt 1/ }));
     expect(await screen.findByText(/It will replace receipt 1\./)).toBeInTheDocument();
@@ -429,7 +440,7 @@ describe("ALV-N024: one receipt per payment, replacements, document status and t
       receiptDoc({ supersededByNumber: 2 }), receiptDoc({ id: "r2", documentNumber: 2, replacesNumber: 1, paymentRefunded: 20 }),
       receiptDoc({ id: "r3", documentNumber: 3, paymentEntryNumber: 5, paymentReversed: true, legacyDuplicate: true }),
     ] });
-    await openPanel(false);
+    await openPanel(false, false, "statements");                                                           // slice 4
     const rows = within(await screen.findByRole("table", { name: "Issued documents" })).getAllByRole("row").slice(1);   // U-066: wait for the list to load
     expect(rows.map((r) => within(r).getAllByRole("cell")[4].textContent)).toEqual([
       "Superseded by receipt 2", "Replaces receipt 1; $20.00 refunded", "Payment reversed; Multiple legacy receipts exist for this payment",
@@ -439,7 +450,7 @@ describe("ALV-N024: one receipt per payment, replacements, document status and t
   it("marks a reversed line and explains the adjustments on a version-3 statement (F-117, F-116), and brings the preview into focus (F-113)", async () => {
     const v3 = statement();
     stubApi({ preview: () => json({ ...preview(), templateVersion: 3, statement: { ...v3, templateVersion: 3, adjustmentTotal: "-31.00", lines: [{ ...v3.lines[0], reversedByNumber: 4 }] } }) });
-    await openPanel(false);
+    await openPanel(false, false, "statements");                                                           // slice 4
     await userEvent.click(screen.getByRole("button", { name: "Preview a statement" }));
     expect(await screen.findByText("(reversed by 4)")).toBeInTheDocument();
     expect(screen.getByText(/Adjustments not applied to a charge: -\$31\.00/)).toBeInTheDocument();

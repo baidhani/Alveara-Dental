@@ -21,6 +21,10 @@ interface Props {
   version: string | null;
   /** ALV-N024 (F-207): called when a document action starts, so the page can clear an older status line. */
   onAction?: () => void;
+  /** ALV-N027 slice 4: a payment whose receipt was asked for on the Account sub-tab; opened once the issued documents are known. */
+  openReceipt?: number | null;
+  /** Called once that receipt has been opened, so the request is not repeated. */
+  onReceiptOpened?: () => void;
 }
 
 export interface BillingDocumentsControl { previewReceipt: (paymentEntryNumber: number) => void }
@@ -37,7 +41,7 @@ const errorText = (err: unknown) => (err instanceof ApiError && typeof err.body.
  * ALV-N024 (PD-17): a payment has one receipt. Asking for a payment's receipt when it has one opens that receipt; another is issued only as a deliberate replacement with a reason ("Issue a
  * replacement"), and the list then says which receipt superseded which. The preview or opened document is scrolled into view and takes focus (F-113), and its number is printed with it (Q-5av).
  */
-export function BillingDocuments({ patientId, canWrite, controlRef, version, onAction }: Props) {
+export function BillingDocuments({ patientId, canWrite, controlRef, version, onAction, openReceipt, onReceiptOpened }: Props) {
   const id = useId();
   const [issued, setIssued] = useState<IssuedDocument[] | null>(null);
   const [preview, setPreview] = useState<DocumentPreview | null>(null);
@@ -50,8 +54,11 @@ export function BillingDocuments({ patientId, canWrite, controlRef, version, onA
   const attempt = useRef<{ key: string; token: string } | null>(null);
   const shown = useRef<HTMLDivElement | null>(null);
 
+  // ALV-N027 slice 4: whether the first answer about issued documents has come back (either way), so a receipt asked for from another sub-tab is
+  // opened against the real list - the existing receipt when there is one (PD-17) - and never against a list that has not loaded yet
+  const [listSettled, setListSettled] = useState(false);
   const loadList = useCallback(() => {
-    listDocuments(patientId).then((d) => setIssued(isDocumentList(d) ? d : null)).catch(() => setIssued(null));
+    listDocuments(patientId).then((d) => setIssued(isDocumentList(d) ? d : null)).catch(() => setIssued(null)).finally(() => setListSettled(true));
   }, [patientId]);
   useEffect(() => { loadList(); }, [loadList, version]);
 
@@ -113,6 +120,15 @@ export function BillingDocuments({ patientId, canWrite, controlRef, version, onA
   }, [issued, startPreview, show, onAction]);
 
   useImperativeHandle(controlRef, () => ({ previewReceipt: receiptFor }), [receiptFor]);
+
+  // ALV-N027 slice 4 (D-09): a receipt asked for on the Account sub-tab is opened here once the list is known, exactly as the Receipt button did on the one page
+  const handledReceipt = useRef<number | null>(null);
+  useEffect(() => {
+    if (openReceipt == null || !listSettled || handledReceipt.current === openReceipt) return;
+    handledReceipt.current = openReceipt;
+    receiptFor(openReceipt);
+    onReceiptOpened?.();
+  }, [openReceipt, listSettled, receiptFor, onReceiptOpened]);
 
   async function issue() {
     if (!preview) return;

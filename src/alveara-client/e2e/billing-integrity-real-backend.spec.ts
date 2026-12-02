@@ -4,6 +4,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { seedLegacyCompletion } from "./support/legacyCompletion";
 import { createAccount } from "./support/testAccounts";
+import { openBillingSection } from "./support/billingSections";
 
 // ALV-N024 (brief revision 2 section 9 step 5), un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server, on a fresh database.
 // Run ALONE with playwright.billing-integrity.config.ts against an API the caller started (scripts/Invoke-RealBackendWalkthrough.ps1; E2E_DB_NAME names its database). One account, walked in order:
@@ -192,7 +193,8 @@ test("RECEIPT: issued once; asking again opens it, and the API refuses a second 
   await expect(billing.locator(".alv-bill__docnumber", { hasText: "Receipt 1" })).toBeVisible();          // Q-5av: the number is printed with it
 
   await billing.locator("section[aria-labelledby='alv-bill-docs-title']").getByRole("button", { name: "Close", exact: true }).click();
-  await billing.getByRole("button", { name: "Receipt for payment 3" }).click();
+  await openBillingSection(billing, "Account");                                            // ALV-N027 slice 4: the Receipt action is in the account history ...
+  await billing.getByRole("button", { name: "Receipt for payment 3" }).click();            // ... and opens on Statements & receipts
   await expect(docsStatus(billing)).toContainText("Payment 3 already has receipt 1, shown below.");
   await expect(billing.getByText("Preview: not issued yet.")).toHaveCount(0);
   const again = await api(billing, "get", `/api/patients/${ids.ann}/billing/documents/preview?type=Receipt&paymentEntryNumber=3`);
@@ -226,6 +228,7 @@ test("REVERSE: once the payment is reversed the list says so beside its receipt"
   await expect(statusLine(billing)).toContainText("Payment 3 reversed.");
   await expect(dialog).toHaveCount(0);
   await expect(billing.getByRole("button", { name: "Reverse entry 3", exact: true })).toHaveCount(0);       // it cannot be reversed again
+  await openBillingSection(billing, "Statements & receipts");                              // ALV-N027 slice 4: issued documents are on their own sub-tab
   await expect(docRow(billing, "Receipt 2")).toContainText("Payment reversed");
   await shot(billing, "05-payment-reversed.png");
 });
@@ -235,6 +238,7 @@ test("STATEMENT: version 3 marks the reversed line and explains the adjustments,
   expect((await api(billing, "post", `/api/patients/${ids.ann}/billing/adjustments`, { amount: -5, reason: "Courtesy discount", rowVersion: a.rowVersion, idempotencyKey: `n024-adj-${stamp}` })).status).toBe(200);
   await gotoBilling(billing);
   await expect(billing.getByText(/Adjustments not applied to a charge: -\$5\.00/)).toBeVisible();          // F-116 on the account screen
+  await openBillingSection(billing, "Statements & receipts");                              // ALV-N027 slice 4
   await billing.getByRole("button", { name: "Preview a statement" }).click();
   const statement = billing.getByRole("article", { name: "Statement" });
   await expect(statement).toContainText("(reversed by 4)");                                              // F-117

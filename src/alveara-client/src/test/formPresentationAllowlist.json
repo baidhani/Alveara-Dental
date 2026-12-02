@@ -190,7 +190,7 @@
         "132"
       ],
       "consumers": [
-        "src/pages/billing/BillingPanel.tsx"
+        "src/pages/billing/BillingAccountSection.tsx"
       ]
     },
     {
@@ -200,7 +200,7 @@
         "134"
       ],
       "consumers": [
-        "src/pages/billing/BillingPanel.tsx"
+        "src/pages/billing/BillingAccountSection.tsx"
       ]
     },
     {
@@ -210,19 +210,16 @@
         "136"
       ],
       "consumers": [
-        "src/pages/billing/BillingPanel.tsx"
+        "src/pages/billing/BillingAccountSection.tsx"
       ]
     },
     {
       "file": "src/pages/billing/BillingDocuments.tsx",
-      "disposition": "FIELD_PIECE",
+      "disposition": "INL",
       "rows": [
         "139"
       ],
-      "consumers": [
-        "src/pages/billing/BillingPanel.tsx"
-      ],
-      "note": "the replacement-reason step"
+      "note": "the replacement-reason step, shown inline only after 'Issue a replacement for receipt N...' is chosen; INL per the approved F5 row-139 classification (docs/design/ALV-N027_A4_F5_ROW_CLASSIFICATIONS.md); owner-approved correction, ALV-N027 slice 4 Part 1, 2026-12-01 (was FIELD_PIECE resolved only through an unrelated surface in BillingPanel - U-080)"
     },
     {
       "file": "src/pages/billing/BillingMoveForm.tsx",
@@ -231,7 +228,7 @@
         "137"
       ],
       "consumers": [
-        "src/pages/billing/BillingPanel.tsx"
+        "src/pages/billing/BillingAccountSection.tsx"
       ]
     },
     {
@@ -241,7 +238,7 @@
         "131"
       ],
       "consumers": [
-        "src/pages/billing/BillingPanel.tsx"
+        "src/pages/billing/BillingAccountSection.tsx"
       ]
     },
     {
@@ -251,7 +248,7 @@
         "135"
       ],
       "consumers": [
-        "src/pages/billing/BillingPanel.tsx"
+        "src/pages/billing/BillingAccountSection.tsx"
       ]
     },
     {
@@ -261,7 +258,7 @@
         "138"
       ],
       "consumers": [
-        "src/pages/billing/BillingPanel.tsx"
+        "src/pages/billing/BillingAccountSection.tsx"
       ]
     },
     {

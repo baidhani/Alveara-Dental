@@ -8,6 +8,7 @@ import path from "node:path";
 import { seedLegacyCompletion } from "./support/legacyCompletion";
 import { createAccount } from "./support/testAccounts";
 import { openShellMenuIfFolded } from "./support/shellMenu";
+import { openBillingSection } from "./support/billingSections";
 
 // STORY-007 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
 // Excluded from the default mocked run (playwright.config.ts) and run with playwright.billing.config.ts against an API the caller started (see docs/testing/REAL_BACKEND_E2E.md).
@@ -179,22 +180,24 @@ test("ACCEPTANCE 1: a completed procedure is billed and the charge is recorded a
   await gotoBilling(page);
   await expect(page.getByText("Balance owed: $0.00")).toBeVisible();
   await expect(page.getByText(/Nothing has been billed to this patient yet/)).toBeVisible();
+  await expect(page.getByRole("form", { name: "Record a payment" })).toHaveCount(0);        // nothing to pay yet, so no payment or adjustment form
+  await expect(page.getByRole("form", { name: "Record an adjustment" })).toHaveCount(0);    // (ALV-N024 Q-5bf: who is responsible may be recorded before anything is billed, so that form may be here)
+  await openBillingSection(page, "Procedures to bill");                                    // ALV-N027 slice 4: billing is done on its own sub-tab
   const ready = page.getByRole("list", { name: "Completed procedures ready to bill" });
   await expect(ready).toContainText("PERIO-1");
   await expect(ready).toContainText("$120.00");
   await expect(ready).not.toContainText("SCALE-1");                  // accepted but not completed: not offered
-  await expect(page.getByRole("form", { name: "Record a payment" })).toHaveCount(0);        // nothing to pay yet, so no payment or adjustment form
-  await expect(page.getByRole("form", { name: "Record an adjustment" })).toHaveCount(0);    // (ALV-N024 Q-5bf: who is responsible may be recorded before anything is billed, so that form may be here)
   await shot(page, "01-ready-to-bill.png");
 
   await page.getByRole("button", { name: "Bill PERIO-1" }).click();
   await expect(statusLine(page)).toContainText("PERIO-1 billed for $120.00. Balance owed is now $120.00.");
+  await expect(page.getByText("No completed procedure is waiting to be billed.")).toBeVisible();
+  await openBillingSection(page, "Account");                                               // slice 4: the balance and the history are on Account
   await expect(page.getByText("Balance owed: $120.00")).toBeVisible();
   const row = ledger(page).getByRole("row").nth(1);
   await expect(row).toContainText("Charge");
   await expect(row).toContainText("PERIO-1 Periodontal maintenance");
   await expect(row).toContainText(NAMES.Billing);
-  await expect(page.getByText("No completed procedure is waiting to be billed.")).toBeVisible();
   await shot(page, "02-charged.png");
   await scanBothThemes(page, "charged");
 
@@ -340,4 +343,70 @@ test("the API refuses a missing CSRF token, an unknown patient and a bad amount"
   const bad = await api(page, "post", `/api/patients/${patientId}/billing/payments`, { amount: 10.005, method: "Barter", note: null, rowVersion: current.rowVersion, idempotencyKey: `b-${stamp}` });
   expect([bad.status, bad.body.error]).toEqual([400, "validation_failed"]);
   expect(Object.keys(bad.body.fieldErrors).sort()).toEqual(["amount", "method"]);
+});
+
+// ALV-N027 slice 4 (N27-S4-01, D-09): the Billing tab in sub-tabs, each at its own address. Hard checks are business facts that hold before and after the change
+// (the server's balance is the one shown, moving between sub-tabs records nothing, a reader still gets no controls); soft checks (expect.soft) are the new presentation,
+// which the product before slice 4 does not have. Kept last: a failing soft check must not skip the older tests.
+test("SLICE 4: the Billing sub-tabs each have their own address, show the same account and record nothing by being opened", async () => {
+  test.setTimeout(120_000);                // on the product before slice 4 each soft check waits out its 5 s timeout; the hard checks at the end must still run
+  const page = sessions.Billing.page;
+  const before = await account(page);
+  const sections = page.getByRole("tablist", { name: "Billing sections" });
+  const tab = (name: string) => sections.getByRole("tab", { name, exact: true });
+
+  // the plain address: the account, with the server's balance (hard); it is the Account sub-tab (soft)
+  await gotoBilling(page);
+  await expect(page.getByText(`Balance owed: $${before.balanceOwed.toFixed(2)}`)).toBeVisible();
+  await expect(ledger(page).getByRole("row")).toHaveCount(before.entries.length + 1);
+  await expect.soft(sections.getByRole("tab")).toHaveText(["Account", "Procedures to bill", "Statements & receipts", "Timeline"]);
+  await expect.soft(tab("Account")).toHaveAttribute("aria-current", "page");
+  await expect.soft(page.getByRole("heading", { name: "Statements and receipts" }), "statements are on their own sub-tab").toHaveCount(0);
+  await shot(page, "10-slice4-account.png");
+
+  // each sub-tab through its link, as a person would (soft: the links do not exist before slice 4)
+  if (await tab("Procedures to bill").count()) {
+    await tab("Procedures to bill").click();
+    await expect.soft(page).toHaveURL(new RegExp(`/patients/${patientId}/billing/procedures$`));
+    await expect.soft(page.getByRole("heading", { name: "Completed procedures ready to bill" })).toBeVisible();
+    await expect.soft(page.getByRole("heading", { name: "Account history" })).toHaveCount(0);
+    await tab("Statements & receipts").click();
+    await expect.soft(page.getByRole("heading", { name: "Statements and receipts" })).toBeVisible();
+    await tab("Timeline").click();
+    await expect.soft(page.getByRole("button", { name: "Show the timeline" })).toBeVisible();
+    await shot(page, "11-slice4-timeline.png");
+  }
+
+  // deep links and an unknown address (soft); the Billing heading of the workspace tab is there either way after the redirect (soft before slice 4)
+  await page.goto(`/patients/${patientId}/billing/statements`);
+  await expect.soft(page.getByRole("heading", { name: "Statements and receipts" })).toBeVisible();
+  await expect.soft(tab("Statements & receipts")).toHaveAttribute("aria-current", "page");
+  await page.goto(`/patients/${patientId}/billing/no-such-section`);
+  await expect.soft(page).toHaveURL(new RegExp(`/patients/${patientId}/billing$`));
+  await expect.soft(page.getByRole("heading", { name: "Account history" })).toBeVisible();
+
+  // the receipt of a payment opens on Statements & receipts (soft); previewing it issues nothing (hard, below)
+  await gotoBilling(page);
+  const payment = before.entries.find((e: any) => e.kind === "Payment");
+  await page.getByRole("button", { name: `Receipt for payment ${payment.entryNumber}` }).click();
+  await expect.soft(page).toHaveURL(new RegExp(`/patients/${patientId}/billing/statements$`));
+  await expect.soft(page.getByRole("heading", { name: "Statements and receipts" })).toBeVisible();
+  await shot(page, "12-slice4-receipt-handoff.png");
+
+  // a reader: the same sub-tabs, and still no way to change anything on any of them (hard: no form and no Bill/Record button on the page)
+  const dentist = sessions.Dentist.page;
+  for (const path of ["", "/procedures", "/statements", "/timeline"]) {
+    await dentist.goto(`/patients/${patientId}/billing${path}`);
+    if (path === "") await expect(dentist.getByRole("heading", { name: "Billing", exact: true })).toBeVisible();
+    else await expect.soft(dentist.getByRole("heading", { name: "Billing", exact: true }), `${path} is a Billing sub-tab`).toBeVisible();   // the sub-addresses exist only from slice 4
+    await expect(dentist.getByRole("form")).toHaveCount(0);
+    await expect(dentist.getByRole("button", { name: /^Bill |^Record/ })).toHaveCount(0);
+  }
+
+  // opening sub-tabs and previewing a receipt recorded nothing (hard)
+  const after = await account(page);
+  expect(after.entries).toEqual(before.entries);
+  expect(after.balanceOwed).toBe(before.balanceOwed);
+  expect(after.rowVersion).toBe(before.rowVersion);
+  evidence.slice4 = { entries: after.entries.length, balanceOwed: after.balanceOwed, unchanged: true };
 });

@@ -5,6 +5,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { seedLegacyCompletion } from "./support/legacyCompletion";
 import { createAccount } from "./support/testAccounts";
+import { openBillingSection } from "./support/billingSections";
 
 // ALV-N027 slice 2, un-mocked: the fixed 10-page visual matrix (docs/design/ALV-N027_SLICE2_VISUAL_MATRIX.md) in a real Chromium against the real Vite
 // proxy -> real API -> real SQL Server on a throwaway database. Every page in BOTH themes at 1280 px, 390 px and 200 % zoom (a 1280 px window at 2x =
@@ -150,9 +151,12 @@ test.beforeAll(async ({ browser }: { browser: Browser }) => {
     seedLegacyCompletion(plan.body.id, item.id);
   }
   await admin.goto(`/patients/${patientId}/billing`);
+  await openBillingSection(admin, "Procedures to bill");                                   // ALV-N027 slice 4: billing is done on its own sub-tab
   await admin.getByRole("button", { name: "Bill PERIO-1" }).click();
   await expect(admin.getByText(/PERIO-1 billed for \$120\.00/)).toBeVisible();
   await admin.getByRole("button", { name: "Bill SCALE-1" }).click();
+  await expect(admin.getByText(/SCALE-1 billed/)).toBeVisible();                           // slice 4: the second charge is recorded before leaving the sub-tab
+  await openBillingSection(admin, "Account");
   await expect(admin.getByText(/^Balance owed: \$190\.00/).first()).toBeVisible();
   await openBillingForm(admin, "Record a payment");                                   // A4 F2i
   const pay = admin.getByRole("form", { name: "Record a payment" });

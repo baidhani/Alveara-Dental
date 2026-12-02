@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import type { PatientDetail } from "../../services/patientsApi";
 import type { BillingAccount, BillingEntry, BillingEntryStanding, GuarantorSummary, PayerChoices, PaymentMethod, Responsibility } from "../../services/billingApi";
+import { openBillingSection, renderBillingPanel } from "../../test/billingRoutes";
 import { BillingPanel } from "./BillingPanel";
 
 /**
@@ -95,7 +96,7 @@ function stubApi(over: Partial<Api> = {}): Api {
 
 const posts = (api: Api, fragment?: string) => api.calls.filter((c) => c.method === "POST" && !c.url.includes("csrf") && (!fragment || c.url.includes(fragment)));
 const openPanel = async (canWrite: boolean) => {
-  render(<BillingPanel patient={patient} canWrite={canWrite} />);
+  renderBillingPanel(<BillingPanel patient={patient} canWrite={canWrite} />, { patientId: P });       // ALV-N027 slice 4: the Account sub-tab
   await screen.findByRole("heading", { name: "Account history" });
 };
 /** ALV-N027 S3-11 (A4 F2i): the payment, adjustment and responsibility forms open from a button in a side panel. */
@@ -515,7 +516,7 @@ describe("accessibility", () => {
 
 describe("front desk collecting payments (ALV-N021 A2, OD-27)", () => {
   const openAsFrontDesk = async () => {
-    render(<BillingPanel patient={patient} canCollect />);
+    renderBillingPanel(<BillingPanel patient={patient} canCollect />, { patientId: P });             // ALV-N027 slice 4: the Account sub-tab
     await screen.findByRole("heading", { name: "Account history" });
   };
 
@@ -615,6 +616,7 @@ describe("ALV-N024 R02 (CR-2): client proofs for F-207 and F-195", () => {
     expect(status()).not.toHaveTextContent("Payment of $10.00 recorded");
 
     await user.click(form.getByRole("button", { name: "Record payment" }));                                   // a new status line ...
+    await openBillingSection(user, "Statements & receipts");                                                   // slice 4: documents are on their own sub-tab
     await user.click(screen.getByRole("button", { name: "Preview a statement" }));                            // ... and a document action
     expect(status()).not.toHaveTextContent(/Payment of|Not recorded/);
   });
@@ -623,7 +625,8 @@ describe("ALV-N024 R02 (CR-2): client proofs for F-207 and F-195", () => {
     stubApi();
     await openPanel(false);
     expect(screen.getByText(/^Every entry on this account in the order it was recorded, with the balance after it/)).toBeInTheDocument();
-    expect(screen.getByText(/^The same history as the account history above, told as dated events/)).toBeInTheDocument();
+    await openBillingSection(userEvent.setup(), "Timeline");                                                   // slice 4: the timeline is on its own sub-tab
+    expect(await screen.findByText(/^The same history as the account history above, told as dated events/)).toBeInTheDocument();
   });
 });
 

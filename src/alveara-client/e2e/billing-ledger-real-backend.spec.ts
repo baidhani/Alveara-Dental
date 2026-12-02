@@ -8,6 +8,7 @@ import path from "node:path";
 import { seedLegacyCompletion } from "./support/legacyCompletion";
 import { createAccount } from "./support/testAccounts";
 import { openShellMenuIfFolded } from "./support/shellMenu";
+import { openBillingSection } from "./support/billingSections";
 
 // ALV-007-C01 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
 // Excluded from the default mocked run (playwright.config.ts) and run with playwright.billing-ledger.config.ts against an API the caller started (see docs/testing/REAL_BACKEND_E2E.md).
@@ -202,9 +203,12 @@ test("SETUP: Ann has two completed procedures (PERIO-1 at 120 and SCALE-1 at 70)
 test("PAYMENT ALLOCATION: a payment is applied to the charge chosen and the rest stays unapplied; an over-allocation is refused beside its charge", async () => {
   const page = sessions.Billing.page;
   await gotoBilling(page);
+  await openBillingSection(page, "Procedures to bill");                                    // ALV-N027 slice 4: billing is done on its own sub-tab
   await page.getByRole("button", { name: "Bill PERIO-1" }).click();
   await expect(statusLine(page)).toContainText("PERIO-1 billed for $120.00");
   await page.getByRole("button", { name: "Bill SCALE-1" }).click();
+  await expect(statusLine(page)).toContainText("SCALE-1 billed");                           // slice 4: the second charge is recorded before leaving the sub-tab
+  await openBillingSection(page, "Account");
   await expect(balance(page)).toHaveText("Balance owed: $190.00");
 
   await pay(page, "100", "Cash", { charge: [2, "40"] });

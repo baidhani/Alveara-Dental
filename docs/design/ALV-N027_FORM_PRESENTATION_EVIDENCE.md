@@ -200,3 +200,14 @@ On 2026-12-01 an unclassified `<input>` was planted in `src/pages/DashboardPage.
 ## 5. Limit
 
 The guard is a text scan: it proves that every form or field group is classified, not that it is hidden until asked for. Runtime visibility is proven by each conversion's rendered tests (A4 R03 §5.2 item 1) and walkthroughs, recorded per slice in PROGRESS.md and the F5/F6 evidence files.
+
+## 6. Owner-approved corrections after the A4 closure
+
+Sections 1-5 are the A4 closure record (735e3d7) and are not rewritten. Later changes to the guard's allowlist are recorded here.
+
+| Date | Change | Decision | Effect |
+|---|---|---|---|
+| 2026-12-01 | **Row 139 (`BillingDocuments.tsx`): FIELD_PIECE (consumer `BillingPanel.tsx`) → INL.** The replacement-reason step is shown inline, inside the replacement preview, only after "Issue a replacement for receipt N…" is chosen; it is not the void action row 139 originally described (none exists). | Owner, 2026-12-01 (ALV-N027 slice 4 Part 1), citing the approved F5 row-139 classification (`docs/design/ALV-N027_A4_F5_ROW_CLASSIFICATIONS.md`, owner 2026-11-29). | The entry no longer lists a consumer. It had passed the guard only because `BillingPanel.tsx` rendered side panels for other forms; that weakness is logged separately as **U-080** and was not hidden by naming another consumer. Allowlist after the change: 107 entries, 56 field pieces (was 57), one more INL. |
+| 2026-12-01 | Billing forms of rows 131-138 (`BillingAdjustmentForm`, `BillingApplyForm`, `BillingCorrectForm`, `BillingMoveForm`, `BillingPaymentForm`, `BillingRefundForm`, `BillingReverseForm`): declared consumer `BillingPanel.tsx` → `BillingAccountSection.tsx`. | Slice 4 Part 1 (D-09 billing sub-tabs), as proposed and approved 2026-12-01. | The forms moved file unchanged with their side panels and dialog; their presentation is unchanged. |
+
+**Section 3 is not regenerated.** On 735e3d7 its output already differs at row 118b (d029e5d, the closure-correction commit, names the row), and the script follows a field piece's *current* consumers, so after slice 4 it would drop A4 commits 2defef2 and 0b42449 from rows 131-138 and show row 139 as INL with no commits. Regenerating would silently rewrite the closure record. Logged as **U-082** for an owner decision. Current output: `node scripts/formPresentationEvidence.mjs` (18 changed lines against section 3 after slice 4 Part 1, 2 of them the pre-existing 118b difference).

@@ -8,6 +8,7 @@ import path from "node:path";
 import { seedLegacyCompletion } from "./support/legacyCompletion";
 import { createAccount } from "./support/testAccounts";
 import { openShellMenuIfFolded } from "./support/shellMenu";
+import { openBillingSection } from "./support/billingSections";
 
 // ALV-007-C02 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
 // Excluded from the default mocked run (playwright.config.ts) and run with playwright.billing-statements.config.ts against an API the caller started (see docs/testing/REAL_BACKEND_E2E.md).
@@ -179,9 +180,12 @@ test("SETUP: Ann has two completed procedures (PERIO-1 at 120 and SCALE-1 at 70)
 test("REFUND: the money goes back to the original payer, the unapplied money first and then the newest application; an over-refund is refused beside the amount", async () => {
   const page = sessions.Billing.page;
   await gotoBilling(page);
+  await openBillingSection(page, "Procedures to bill");                                    // ALV-N027 slice 4: billing is done on its own sub-tab
   await page.getByRole("button", { name: "Bill PERIO-1" }).click();
   await expect(statusLine(page)).toContainText("PERIO-1 billed for $120.00");
   await page.getByRole("button", { name: "Bill SCALE-1" }).click();
+  await expect(statusLine(page)).toContainText("SCALE-1 billed");                           // slice 4: the second charge is recorded before leaving the sub-tab
+  await openBillingSection(page, "Account");
   await expect(balance(page)).toHaveText("Balance owed: $190.00");
   await pay(page, "150");                                                                // 120 to charge 1 and 30 to charge 2: nothing unapplied
   await expect(statusLine(page)).toContainText("Payment of $150.00 recorded. Balance owed is now $40.00.");
@@ -255,7 +259,8 @@ test("MOVE: part of what a payment pays is moved to another charge in one step; 
 test("RECEIPT, THEN CORRECTION: a receipt is issued for payment 5; the payment is then corrected (reversed and replaced) and the receipt still reprints as issued with the change written apart", async () => {
   const page = sessions.Billing.page;
   await gotoBilling(page);
-  await page.getByRole("button", { name: "Receipt for payment 5" }).click();
+  await page.getByRole("button", { name: "Receipt for payment 5" }).click();                  // on Account; ALV-N027 slice 4: it opens on Statements & receipts
+  await expect(page.getByRole("tablist", { name: "Billing sections" }).getByRole("tab", { name: "Statements & receipts" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("heading", { name: "Receipt for payment 5" })).toBeVisible();
   await expect(page.getByText("Amount received: $40.00")).toBeVisible();
   await page.getByRole("button", { name: "Issue this receipt" }).click();
@@ -263,6 +268,7 @@ test("RECEIPT, THEN CORRECTION: a receipt is issued for payment 5; the payment i
   await expect(page.getByText(/Shown exactly as issued/)).toBeVisible();
   await shot(page, "06-receipt-issued.png");
 
+  await openBillingSection(page, "Account");                                               // slice 4: corrections are made in the account history
   await page.getByRole("button", { name: "Correct entry 5", exact: true }).click();
   const form = page.getByRole("form", { name: "Correct payment 5" });
   await expect(form).toContainText("The replacement payment starts unapplied");
@@ -276,6 +282,7 @@ test("RECEIPT, THEN CORRECTION: a receipt is issued for payment 5; the payment i
   await expect(row(page, 7)).toContainText("Applied $0.00, unapplied $30.00");            // the replacement starts unapplied
   await shot(page, "07-payment-corrected.png");
 
+  await openBillingSection(page, "Statements & receipts");                                 // slice 4: issued documents are on their own sub-tab
   await page.getByRole("button", { name: "View receipt 1" }).click();
   await expect(page.getByText(/Shown exactly as issued/)).toBeVisible();
   await expect(page.getByText("Amount received: $40.00")).toBeVisible();                 // as issued, not as corrected
@@ -291,6 +298,8 @@ test("TIMELINE AND AGING: the history reads in order with the completed procedur
   const aging = page.getByRole("table", { name: "Open charges by age" }).first();
   await expect(aging).toBeVisible();
   await expect(aging).toContainText("$90.00");
+  await scanBothThemes(page, "aging");                                                     // slice 4: aging stays on Account, so it is scanned there (it used to share the timeline's page)
+  await openBillingSection(page, "Timeline");
   await page.getByRole("button", { name: "Show the timeline" }).click();
   const list = page.getByRole("list", { name: "Account timeline" });
   await expect(list).toBeVisible();
@@ -322,6 +331,7 @@ test("TIMELINE AND AGING: the history reads in order with the completed procedur
 test("STATEMENT: previewed, issued, reprinted as issued, exported as CSV and printed; a stale preview issues nothing and shows the new preview", async () => {
   const page = sessions.Billing.page;
   await gotoBilling(page);
+  await openBillingSection(page, "Statements & receipts");                                 // ALV-N027 slice 4
   await page.getByRole("button", { name: "Preview a statement" }).click();
   const statement = page.getByRole("article", { name: "Statement" });
   await expect(statement).toContainText("Addressed to: Ann Alder");
@@ -389,6 +399,8 @@ test("FAILURE PATH: when the log cannot be written a refund records nothing and 
 test("READ-ONLY: a dentist reads receipts and statements but is offered no way to change anything, and the API agrees", async () => {
   const page = sessions.Dentist.page;
   await gotoBilling(page);
+  await expect(page.getByRole("button", { name: /Refund payment|Move payment|Correct entry|Reverse entry/ })).toHaveCount(0);
+  await openBillingSection(page, "Statements & receipts");                                 // ALV-N027 slice 4
   await expect(page.getByRole("button", { name: "Preview a statement" })).toBeVisible();
   await expect(page.getByRole("button", { name: /Refund payment|Move payment|Correct entry|Reverse entry/ })).toHaveCount(0);
   await page.getByRole("button", { name: "Preview a statement" }).click();

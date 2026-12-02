@@ -315,7 +315,7 @@ function createAppRouter() {
             <Route path="follow-ups" element={<RequirePermission permission="ViewFollowUps"><PatientFollowUpsTab /></RequirePermission>} />
             <Route path="external-cases" element={<RequirePermission permission="ViewExternalCases"><PatientExternalCasesTab /></RequirePermission>} />
             <Route path="treatment-plan" element={<RequirePermission permission="ViewClinicalDocumentation"><PatientTreatmentPlanTab /></RequirePermission>} />
-            <Route path="billing" element={<RequirePermission permission="ViewBilling"><PatientBillingTab /></RequirePermission>} />
+            <Route path="billing/*" element={<RequirePermission permission="ViewBilling"><PatientBillingTab /></RequirePermission>} />
             <Route path="clinical/templates" element={<LegacyPatientTemplatesRedirect />} />{/* ALV-N022 A3 (Q-5j): the old patient URL redirects to the practice page */}
             <Route path="clinical/:encounterId" element={<RequirePermission permission="ViewClinicalDocumentation"><PatientEncounterTab /></RequirePermission>} />
           </Route>

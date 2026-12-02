@@ -1,10 +1,12 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import type { PatientDetail } from "../../services/patientsApi";
 import type { BillableProcedure, BillingAccount, BillingEntry } from "../../services/billingApi";
+import { openBillingSection, renderBillingPanel } from "../../test/billingRoutes";
 import { BillingPanel } from "./BillingPanel";
+import type { BillingSection } from "./billingSections";
 
 /**
  * STORY-007: the billing screen against a scripted API. The rules (the amount comes from the plan, a payment cannot exceed the balance, history is only added to) are proven by the backend tests and the
@@ -43,9 +45,10 @@ function stubApi(over: Partial<Api> = {}): Api {
 }
 
 const posts = (api: Api) => api.calls.filter((c) => c.method === "POST");
-const openPanel = async (canWrite: boolean) => {
-  render(<BillingPanel patient={patient} canWrite={canWrite} />);
-  await screen.findByRole("heading", { name: "Account history" });
+/** ALV-N027 slice 4 (D-09): opens the Billing tab at the sub-tab that holds the behaviour under test (Account unless named). */
+const openPanel = async (canWrite: boolean, section: BillingSection = "account") => {
+  renderBillingPanel(<BillingPanel patient={patient} canWrite={canWrite} />, { patientId: P, section });
+  await screen.findByRole("heading", { name: section === "procedures" ? "Completed procedures ready to bill" : "Account history" });
 };
 /** ALV-N027 S3-11 (A4 F2i): the payment, adjustment and responsibility forms open from a button in a side panel. */
 const OPENER: Record<string, string> = { "Record a payment": "Record a payment", "Record an adjustment": "Record an adjustment", "Record who is responsible": "Change responsibility" };
@@ -79,7 +82,10 @@ describe("reading the account", () => {
     expect(screen.getByRole("status")).toHaveTextContent("You can read this but your role cannot change it.");
     expect(screen.queryByRole("form")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Bill|Record/ })).not.toBeInTheDocument();
-    expect(screen.getByText(/SCALE-1/)).toBeInTheDocument();     // the list of what is ready is visible, without its buttons
+    await openBillingSection(userEvent.setup(), "Procedures to bill");          // slice 4: the list of what is ready is on its own sub-tab
+    expect(await screen.findByText(/SCALE-1/)).toBeInTheDocument();     // the list of what is ready is visible, without its buttons
+    expect(screen.queryByRole("form")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Bill|Record/ })).not.toBeInTheDocument();
   });
 
   it("says nothing has been billed rather than showing an empty ledger as settled, and offers no payment before anything is owed", async () => {
@@ -89,12 +95,13 @@ describe("reading the account", () => {
     expect(screen.getByText("Balance owed: $0.00")).toBeInTheDocument();
     expect(screen.queryByRole("form", { name: "Record a payment" })).not.toBeInTheDocument();
     expect(screen.queryByRole("form", { name: "Record an adjustment" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Bill SCALE-1" })).toBeInTheDocument();
+    await openBillingSection(userEvent.setup(), "Procedures to bill");          // slice 4
+    expect(await screen.findByRole("button", { name: "Bill SCALE-1" })).toBeInTheDocument();
   });
 
   it("a failed load says it could not load rather than showing a zero balance", async () => {
     stubApi({ respond: { "/billing": () => json({ error: "server_error", message: "boom" }, 500) } });
-    render(<BillingPanel patient={patient} />);
+    renderBillingPanel(<BillingPanel patient={patient} />, { patientId: P });
     expect(await screen.findByText("Could not load the billing account")).toBeInTheDocument();
     expect(screen.queryByText(/Balance owed/)).not.toBeInTheDocument();
   });
@@ -111,22 +118,23 @@ describe("billing a completed procedure", () => {
     const user = userEvent.setup();
     const api = stubApi({ account: account({ hasAccount: false, balanceOwed: 0, rowVersion: null, entries: [] }) });
     api.respond["/charges"] = () => { api.account = account({ balanceOwed: 70, entries: [entry({ planItemId: "i2", procedureCode: "SCALE-1", procedureDescription: "Scaling", amount: 70, balanceAfter: 70 })] }); api.ready = []; return json(api.account); };
-    await openPanel(true);
+    await openPanel(true, "procedures");                                         // slice 4: billing is done on Procedures to bill
     await user.click(screen.getByRole("button", { name: "Bill SCALE-1" }));
 
     const [post] = posts(api);
     expect(post.url).toContain(`/api/patients/${P}/billing/charges`);
     expect(Object.keys(post.body ?? {}).sort()).toEqual(["idempotencyKey", "planItemId"]);      // the amount is the plan's: there is none to send
     expect(post.body?.planItemId).toBe("i2");
-    expect(await screen.findByText("Balance owed: $70.00")).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("SCALE-1 billed for $70.00. Balance owed is now $70.00.");
+    expect(await screen.findByRole("status")).toHaveTextContent("SCALE-1 billed for $70.00. Balance owed is now $70.00.");
     expect(await screen.findByText("No completed procedure is waiting to be billed.")).toBeInTheDocument();
+    await openBillingSection(user, "Account");                                    // the new balance is on the Account sub-tab
+    expect(await screen.findByText("Balance owed: $70.00")).toBeInTheDocument();
   });
 
   it("says which procedure was not billed and why, and keeps the same key for the retry", async () => {
     const user = userEvent.setup();
     const api = stubApi({ respond: { "/charges": () => json({ error: "not_completed", message: "Only a completed procedure can be billed. Mark it completed in the treatment plan first." }, 409) } });
-    await openPanel(true);
+    await openPanel(true, "procedures");                                         // slice 4
     await user.click(screen.getByRole("button", { name: "Bill SCALE-1" }));
     expect(await screen.findByText(/SCALE-1 was not billed: Only a completed procedure can be billed/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Bill SCALE-1" }));
