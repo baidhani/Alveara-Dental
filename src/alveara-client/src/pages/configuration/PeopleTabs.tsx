@@ -14,6 +14,8 @@ import {
   updateProvider, updateStaff,
 } from "../../services/configApi";
 import type { ProviderRecord, StaffRecord } from "../../services/configApi";
+import { Button } from "../../components/Button";
+import { CATALOGUE_FAILED, useSpecialtyCatalogue } from "./specialtyCatalogue";
 
 interface TabProps {
   onDirtyChange: (dirty: boolean) => void;
@@ -184,10 +186,26 @@ export function ProvidersTab({ onDirtyChange }: TabProps) {
     return staff.filter((s) => !taken.has(s.id)).map((s) => ({ value: s.id, label: s.displayName }));
   }, [staff, providers]);
 
+  // ALV-N027 slice 6 Part B (Addendum 05 section 6): the specialty is chosen from the server's catalogue, read afresh on each opening of the form
+  const { state: catalogueState, start: startCatalogue, stop: stopCatalogue } = useSpecialtyCatalogue();
+  const onFormOpenChange = useCallback((open: boolean) => (open ? startCatalogue() : stopCatalogue()), [startCatalogue, stopCatalogue]);
+  const ready = catalogueState.kind === "ready" ? catalogueState.entries : null;
+  const requiresText = (code: string | undefined) => !!ready?.find((e) => e.code === code)?.requiresText;
+
   const providerFields: ConfigField[] = [
     { name: "staffProfileId", label: "Staff member", type: "select", required: true, createOnly: true, options },
-    { name: "specialty", label: "Specialty", type: "text", required: true, maxLength: 80 },
   ];
+  // Failed: the select is not shown as an empty list (the alert below replaces it)
+  if (catalogueState.kind !== "failed") {
+    providerFields.push(
+      { name: "specialtyCode", label: "Specialty", type: "select", required: true,
+        options: ready?.map((e) => ({ value: e.code, label: e.label })) ?? [],
+        disabled: !ready, placeholder: ready ? undefined : "Loading specialties…" },
+      { name: "specialtyCustomText", label: "Custom specialty", type: "text", required: true, minLength: 2, maxLength: 100,
+        visibleWhen: (v) => requiresText(v.specialtyCode) },
+    );
+  }
+  const customTextFor = (v: Record<string, string>) => (requiresText(v.specialtyCode) ? v.specialtyCustomText : null);
 
   return (
     <ConfigEntityPanel<ProviderRecord>
@@ -197,20 +215,44 @@ export function ProvidersTab({ onDirtyChange }: TabProps) {
       onDirtyChange={onDirtyChange}
       createDisabledReason={options.length === 0 ? "Every active staff member already has a provider profile. Add a staff profile first." : undefined}
       fields={providerFields}
+      onFormOpenChange={onFormOpenChange}
+      submitDisabled={!ready}
+      formNotice={catalogueState.kind === "failed" && (
+        <div className="alv-form-field" role="alert">
+          <p className="alv-form-field__error">{CATALOGUE_FAILED}</p>
+          <Button type="button" onClick={startCatalogue}>Try again</Button>
+        </div>
+      )}
       columns={[
-        { header: "Provider", render: (r) => r.displayName ?? "-" },
+        { header: "Provider", render: (r) => (
+          <>
+            {r.displayName ?? "-"}
+            {r.needsReview && (
+              <>
+                {" "}<span className="alv-status-badge alv-status-badge--review">Needs review</span>
+                <span className="alv-form-field__hint">{NEEDS_REVIEW}</span>
+              </>
+            )}
+          </>
+        ) },
         { header: "Specialty", render: (r) => r.specialty },
       ]}
       load={listProviders}
       create={async (v) => {
-        const created = await createProvider(v.staffProfileId, v.specialty.trim());
+        const created = await createProvider(v.staffProfileId, v.specialtyCode, customTextFor(v));
         setOptionsKey((k) => k + 1);
         return created;
       }}
-      update={(row, v) => updateProvider(row.id, v.specialty.trim(), row.rowVersion)}
+      update={(row, v) => updateProvider(row.id, v.specialtyCode, customTextFor(v), row.rowVersion)}
       setActive={(row, active) => setProviderActive(row.id, active, row.rowVersion)}
-      toValues={(r) => ({ staffProfileId: r.staffProfileId, specialty: r.specialty })}
+      // A provider that needs review can be deactivated, but not edited or reactivated (the server refuses both with 409 provider_needs_review)
+      canEdit={(r) => !r.needsReview}
+      canToggleActive={(r) => !r.needsReview || r.isActive}
+      toValues={(r) => ({ staffProfileId: r.staffProfileId, specialtyCode: r.specialtyCode, specialtyCustomText: r.specialtyCustomText ?? "" })}
       searchText={(r) => r.displayName ?? r.specialty}
     />
   );
 }
+
+/** Addendum 05 section 5: the eligibility sentence shown with the "Needs review" badge. */
+export const NEEDS_REVIEW = "This provider needs review: only a dentist or hygienist can be a provider. Change the staff member's account role to Dentist or Hygienist first.";

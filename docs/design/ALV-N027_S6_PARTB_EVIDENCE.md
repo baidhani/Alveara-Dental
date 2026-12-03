@@ -137,3 +137,83 @@ The byte-length clause refuses trailing spaces, which `=` and `IN` ignore. Refus
 
 **Not run:** the other 26 `CompletionTestBase` classes (a separate run decision); the client and walkthroughs (steps 4 onward).
 **Residue:** AlveraTest_/AlveraWalk_ = 1/0.
+
+## 5. Fixture runs: every CompletionTestBase class on the step 3 tree (1be6e3f)
+
+**Authorization:** owner Go of 2026-12-03 for the direct classes (45-minute cap, first class timed), then the 11 classes reaching `CompletionTestBase` through `MergeChartTestBase` (separate 20-minute cap), then `ReadableRecordLoaderTests` alone (5-minute cap). Each class ran alone with `--no-build` after one build of the step 3 tree.
+
+**Count correction:** the step 3 report said "26 other classes". In fact 25 classes inherit `CompletionTestBase` directly besides `CompletedProcedureServiceTests` (already run in section 4), and 11 more inherit it through `MergeChartTestBase`. All 36 use the changed `ProviderAsync` fixture.
+
+**Direct classes (all passed; 291 tests, about 31 minutes):**
+
+| Class | Result | Wall time |
+|---|---|---|
+| `BalancesReportTests` (timed first) | 8/8 | 52 s |
+| `BillingReconciliationTests` | 1/1 | 30 s |
+| `BillingTimelineAgingTests` | 5/5 | 46 s |
+| `CancellationCategoryTests` | 11/11 | 62 s |
+| `CancellationReportTests` | 6/6 | 44 s |
+| `CheckoutTests` | 22/22 | 113 s |
+| `ClinicalReportsTests` | 10/10 | 70 s |
+| `CompletedProcedureAdoptionHardeningTests` | 8/8 | 60 s |
+| `CompletedProcedureAdoptionServiceTests` | 27/27 | 140 s |
+| `CompletedProcedureAmendmentTests` | 14/14 | 87 s |
+| `CompletedProcedureEffectsTests` | 18/18 | 103 s |
+| `CompletedProcedureHistoryTests` | 5/5 | 44 s |
+| `CompletedProcedureMigrationTests` | 1/1 | 38 s |
+| `CompletedProcedureSchemaTests` | 52/52 | 246 s |
+| `CompletionAdoptionSchemaTests` | 11/11 | 89 s |
+| `CompletionChartEvidenceTests` | 22/22 | 154 s |
+| `CompletionDeadlockTests` | 10/10 | 90 s |
+| `CompletionReconciliationTests` | 11/11 | 71 s |
+| `FinancialReportsTests` | 12/12 | 83 s |
+| `FollowUpReportTests` | 7/7 | 47 s |
+| `GateCHistoryIntegrityTests` | 4/4 | 43 s |
+| `GateDHistoryIntegrityTests` | 2/2 | 34 s |
+| `MeasurementBaselineTests` | 11/11 | 64 s |
+| `MetricsTests` | 6/6 | 54 s |
+| `ProviderActivityTests` | 7/7 | 56 s |
+
+**Through `MergeChartTestBase` (all passed; 146 tests):**
+
+| Class | Result | Wall time |
+|---|---|---|
+| `AllPatientsPackageTests` (timed first) | 13/13 | 106 s |
+| `ExportHistoryServiceTests` | 6/6 | 55 s |
+| `PatientDataPackageDocumentTests` | 9/9 | 61 s |
+| `PatientDataPackageServiceTests` | 12/12 | 101 s |
+| `PatientMergeChartPreservationTests` | 1/1 | 35 s |
+| `PatientMergeHostileInputTests` | 67/67 | 484 s |
+| `PatientMergeRecoveryTests` | 6/6 | 71 s |
+| `PatientReadableRecordServiceTests` | 5/5 | 52 s |
+| `PatientUnmergeSchemaTests` | 6/6 | 65 s |
+| `PatientUnmergeServiceTests` | 13/13 | 147 s |
+| `ReadableRecordLoaderTests` (separate Go, 5-minute cap) | 8/8 | 74 s |
+
+**Estimate miss (disclosed):** the remaining-ten estimate (about 13 minutes) counted `[Fact]`/`[Theory]` attributes and `InlineData` only; `PatientMergeHostileInputTests` expands to 67 cases through member data and took 8 minutes. The run's guard stopped before `ReadableRecordLoaderTests` at about 18 of 20 minutes, which then ran under its own Go after its data-driven cases were checked (8 facts, none data-driven).
+
+**Residue:** AlveraTest_/AlveraWalk_ = 1/0.
+
+## 6. Step 4: client (provider form, catalogue read states, field errors, "Needs review")
+
+**Product changes:**
+- `configApi.ts`: `ProviderRecord` gains `specialtyCode`, `specialtyCustomText`, `needsReview` (`specialty` is the display string); new `SpecialtyOption` and `listProviderSpecialties(signal)` (returns `unknown`, validated by the caller); `createProvider`/`updateProvider` send `specialtyCode` and `specialtyCustomText` (never the legacy `specialty`).
+- New `pages/configuration/specialtyCatalogue.ts`: `parseCatalogue` (section 6 validity: non-empty array; non-empty string code and label, boolean requiresText; unique codes; exactly one requiresText entry and it is CUSTOM) and `useSpecialtyCatalogue` (Loading / Ready / Failed; each start aborts and replaces the previous read; an answer or failure for an aborted or replaced read is ignored; an aborted read shows nothing; nothing cached).
+- `PeopleTabs.tsx` `ProvidersTab`: Specialty select from the catalogue (disabled with "Loading specialties…" while loading); "Custom specialty" text (required, 2-100) shown only for the requiresText entry; custom text sent only with it; Failed shows the section 6 alert with Try again and no select; Save disabled unless Ready; the "Needs review" badge with the section 5 sentence; Edit not offered for a provider that needs review, Reactivate not offered for an inactive one, Inactivate offered.
+- `ConfigEntityPanel.tsx` (opt-in props, other tabs unchanged): `onFormOpenChange`, `submitDisabled`, `formNotice`, `canEdit`, `canToggleActive`; a server `fieldErrors` entry for a field the form shows is placed beside that field instead of the form-level message. `validateFields.ts`: `visibleWhen`, `minLength`, `disabled`, `placeholder`, and `visibleFields` (hidden fields are neither shown nor validated). 485 lines (ceiling 500).
+- `ConfigEntityPanel.css`: `.alv-status-badge--review` from the existing warning tokens.
+
+**New tests:** `ProvidersTab.test.tsx` (24): the select offers exactly the catalogue and sends a standard code with null text; custom text required and min-length, sent with CUSTOM; text dropped on switching back; field errors beside their fields (custom text via `aria-describedby`; `staffProfileId` refusal once, beside the staff select); an error without `fieldErrors` stays form-level; edit of a custom provider prefilled and sent; Loading state; Failed on 500, 403 and network failure (alert, no select, Save disabled, server text not shown, Try again succeeds, other values kept); five malformed answers Failed plus three more `parseCatalogue` refusals; late success and late failure ignored after close and reopen; closing aborts and the aborted read shows no alert; each opening reads afresh; display strings; "Needs review" active (badge, sentence, no Edit, Inactivate) and inactive (no Reactivate; an eligible inactive provider keeps it).
+
+**Runs:**
+
+| Check | Result | Wall time |
+|---|---|---|
+| `ProvidersTab.test.tsx` (new) | 24/24 | 13 s |
+| `ConfigEntityPanel.test.tsx` + `ConfigurationHubPage.test.tsx` | 55/55 | 17 s |
+| `tsc -p tsconfig.app.json --noEmit` | clean | - |
+| `vite build` | built (existing large-chunk warning only) | - |
+
+**Walkthrough fixtures (read-only check):** every walkthrough and the stage-3 chain create providers from a Dentist (or, in the chain, Hygienist) account, so the eligibility rule should not refuse them; confirmed only when the walkthroughs run.
+
+**Not run:** negative controls, the full client suite and the walkthrough (the evidence phase).

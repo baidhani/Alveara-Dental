@@ -50,7 +50,18 @@ export interface StaffRecord extends Versioned {
 export interface ProviderRecord extends Versioned {
   staffProfileId: string;
   displayName: string | null;
+  /** ALV-N027 slice 6 (Addendum 05 section 4.2): the display string - the label, "Custom: text", or "label (retired)". */
   specialty: string;
+  specialtyCode: string;
+  specialtyCustomText: string | null;
+  /** True while the provider's staff member has no Dentist or Hygienist account (computed by the server at read time). */
+  needsReview: boolean;
+}
+/** One selectable entry of the server's specialty catalogue (GET /api/config/provider-specialties). */
+export interface SpecialtyOption {
+  code: string;
+  label: string;
+  requiresText: boolean;
 }
 /** One weekly working window, in practice-local wall-clock time. dayOfWeek: 0 = Sunday .. 6 = Saturday. */
 export interface AvailabilityWindow {
@@ -140,10 +151,12 @@ export const unlinkStaffAccount = (id: string, reason: string, rowVersion: strin
 
 // ---------- Providers ----------
 export const listProviders = (includeInactive: boolean) => request<ProviderRecord[]>(`/api/config/providers${q(includeInactive)}`);
-export const createProvider = (staffProfileId: string, specialty: string) =>
-  requestWithCsrf<ProviderRecord>("/api/config/providers", "POST", { staffProfileId, specialty });
-export const updateProvider = (id: string, specialty: string, rowVersion: string) =>
-  requestWithCsrf<ProviderRecord>(`/api/config/providers/${id}`, "PUT", { specialty, rowVersion });
+/** Returns `unknown`: the caller validates the answer's shape before using it (Addendum 05 section 6, "Ready only after a valid answer"). */
+export const listProviderSpecialties = (signal: AbortSignal) => request<unknown>("/api/config/provider-specialties", { signal });
+export const createProvider = (staffProfileId: string, specialtyCode: string, specialtyCustomText: string | null) =>
+  requestWithCsrf<ProviderRecord>("/api/config/providers", "POST", { staffProfileId, specialtyCode, specialtyCustomText });
+export const updateProvider = (id: string, specialtyCode: string, specialtyCustomText: string | null, rowVersion: string) =>
+  requestWithCsrf<ProviderRecord>(`/api/config/providers/${id}`, "PUT", { specialtyCode, specialtyCustomText, rowVersion });
 export const setProviderActive = (id: string, isActive: boolean, rowVersion: string) =>
   requestWithCsrf<ProviderRecord>(`/api/config/providers/${id}/active`, "PUT", { isActive, rowVersion });
 

@@ -20,20 +20,33 @@ export interface ConfigField {
    * (e.g. the Practice Owner's role is Administrator). The server is still the control.
    */
   lockedBy?: { field: string; value: string; hint: string };
+  /** ALV-N027 slice 6 (Addendum 05 section 6): the field is shown, validated and sent only while this returns true (e.g. custom text for "Other"). */
+  visibleWhen?: (values: FormValues) => boolean;
+  minLength?: number;
+  /** A select that cannot be used yet (e.g. while its options load); `placeholder` replaces "Select…". */
+  disabled?: boolean;
+  placeholder?: string;
+}
+
+/** The fields the form shows for these values and this mode (create or edit). */
+export function visibleFields(fields: ConfigField[], values: FormValues, creating: boolean): ConfigField[] {
+  return fields.filter((f) => (creating || !f.createOnly) && (!f.visibleWhen || f.visibleWhen(values)));
 }
 
 export type FormValues = Record<string, string>;
 
 export function validateFields(fields: ConfigField[], values: FormValues, creating: boolean): Record<string, string> {
   const errors: Record<string, string> = {};
-  for (const field of fields) {
-    if (field.createOnly && !creating) continue;
+  for (const field of visibleFields(fields, values, creating)) {
     const value = (values[field.name] ?? "").trim();
     if (field.required && value === "") {
       errors[field.name] = `${field.label} is required.`;
       continue;
     }
     if (value === "") continue;
+    if (field.minLength && value.length < field.minLength) {
+      errors[field.name] = `${field.label} must be at least ${field.minLength} characters.`;
+    }
     if (field.maxLength && value.length > field.maxLength) {
       errors[field.name] = `${field.label} must be ${field.maxLength} characters or fewer.`;
     }

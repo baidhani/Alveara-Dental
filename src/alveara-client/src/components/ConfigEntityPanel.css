@@ -116,3 +116,10 @@
   background: var(--color-warning-bg);
   color: var(--color-text);
 }
+
+/* ALV-N027 slice 6 (Addendum 05 section 6): a provider whose staff member is no longer a dentist or hygienist. */
+.alv-status-badge--review {
+  background: var(--color-warning-bg);
+  border-color: var(--color-warning);
+  color: var(--color-warning-text);
+}

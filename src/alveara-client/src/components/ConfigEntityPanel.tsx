@@ -12,7 +12,7 @@ import { EmptyState, ErrorState, LoadingState } from "./StatePatterns";
 import { PermissionDenied } from "./PermissionDenied";
 import { useNotifications } from "./Notification";
 import { confirmDiscard, useUnsavedChangesWarning } from "../hooks/useUnsavedChangesWarning";
-import { validateFields } from "./validateFields";
+import { validateFields, visibleFields } from "./validateFields";
 import type { ConfigField, FormValues } from "./validateFields";
 export type { ConfigField, FormValues } from "./validateFields";
 
@@ -66,6 +66,15 @@ interface ConfigEntityPanelProps<T extends ConfigRecord> {
   rowActions?: (row: T, reload: () => Promise<void>) => ReactNode;
   /** ALV-N030-C01 (brief 18.8): when this returns a reason, the row's Inactivate/Reactivate button is disabled and the reason is shown beside it. */
   activeToggleDisabledReason?: (row: T) => string | undefined;
+  /** ALV-N027 slice 6 (Addendum 05 section 6): told each time the add/edit form opens (true) or closes (false), e.g. to start and abort a read the form needs. */
+  onFormOpenChange?: (open: boolean) => void;
+  /** While true, Save is disabled (e.g. the form's options have not loaded). */
+  submitDisabled?: boolean;
+  /** Shown at the top of the open form (e.g. an alert with Try again). */
+  formNotice?: ReactNode;
+  /** When these return false the row's Edit, or its Inactivate/Reactivate, is not offered. */
+  canEdit?: (row: T) => boolean;
+  canToggleActive?: (row: T) => boolean;
 }
 
 type LoadState<T> = { kind: "loading" } | { kind: "denied" } | { kind: "error" } | { kind: "loaded"; rows: T[] };
@@ -78,7 +87,8 @@ type LoadState<T> = { kind: "loading" } | { kind: "denied" } | { kind: "error" }
  * server error messages, and inactivate/reactivate instead of delete.
  */
 export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPanelProps<T>) {
-  const { noun, nounPlural, fields, columns, load, create, update, setActive, toValues, searchText, permission, onDirtyChange, createDisabledReason, refreshKey, beforeSetActive, rowActions, activeToggleDisabledReason } = props;
+  const { noun, nounPlural, fields, columns, load, create, update, setActive, toValues, searchText, permission, onDirtyChange, createDisabledReason, refreshKey, beforeSetActive, rowActions, activeToggleDisabledReason,
+    onFormOpenChange, submitDisabled, formNotice, canEdit, canToggleActive } = props;
   const { notify } = useNotifications();
 
   const [state, setState] = useState<LoadState<T>>({ kind: "loading" });
@@ -143,17 +153,31 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
     setConflict(null);
     setReloadError(null);
     setFormOpen(true);
+    onFormOpenChange?.(true);
+  }
+
+  function hideForm() {
+    setFormOpen(false);
+    onFormOpenChange?.(false);
   }
 
   /** Closes the form; the side panel has already asked about unsaved changes (D-3). */
   function closeForm() {
     formSession.current += 1;
     setAfterStep(null);
-    setFormOpen(false);
+    hideForm();
     setEditing(null);
     setConflict(null);
     setReloadError(null);
     setFormError(null);
+  }
+
+  /** The server's `fieldErrors` that belong to a field this form shows (others fall back to the form-level message). */
+  function besideFields(err: ApiError): Record<string, string> {
+    const sent = err.body.fieldErrors;
+    if (!sent || typeof sent !== "object") return {};
+    const shown = new Set(visibleFields(fields, values, editing === null).map((f) => f.name));
+    return Object.fromEntries(Object.entries(sent as Record<string, unknown>).filter(([k, v]) => shown.has(k) && typeof v === "string")) as Record<string, string>;
   }
 
   async function handleSubmit(event: FormEvent) {
@@ -178,8 +202,8 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
       if (editing) justSaved.mark(editing.id);   // a new record is marked when it appears in the refreshed list
       formSession.current += 1;
       const next = !editing && props.afterCreate ? props.afterCreate(created, values) : null;
-      if (next) setAfterStep(next);   // D-5: the same panel moves on to the next step instead of closing
-      else setFormOpen(false);
+      if (next) { setAfterStep(next); onFormOpenChange?.(false); }   // D-5: the same panel moves on to the next step instead of closing
+      else hideForm();
       setEditing(null);
       setInitialValues({});
       setValues({});
@@ -191,6 +215,8 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
         setConflict(err.body);
       } else if (err instanceof ApiError && err.status === 403) {
         setFormError("You don't have permission to make this change.");
+      } else if (err instanceof ApiError && Object.keys(besideFields(err)).length > 0) {
+        setErrors(besideFields(err));   // Addendum 05 section 4.3: each field error beside its own field
       } else if (err instanceof ApiError) {
         setFormError(err.message);
       } else {
@@ -239,7 +265,7 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
     } else {
       // Genuinely gone (the read succeeded and it is in neither list): nothing left to edit.
       notify("warning", `This ${noun} no longer exists. Your changes could not be saved.`);
-      setFormOpen(false);
+      hideForm();
       setEditing(null);
       setConflict(null);
       setFormError(null);
@@ -339,13 +365,17 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
                       </span>
                     </td>
                     <td className="alv-config-panel__actions">
-                      <Button onClick={() => openForm(row)} disabled={saving} aria-label={`Edit ${searchText(row)}`}>
-                        Edit
-                      </Button>
-                      <Button onClick={() => toggleActive(row)} aria-label={`${row.isActive ? "Inactivate" : "Reactivate"} ${searchText(row)}`}
-                        disabled={activeToggleDisabledReason?.(row) !== undefined}>
-                        {row.isActive ? "Inactivate" : "Reactivate"}
-                      </Button>
+                      {(canEdit?.(row) ?? true) && (
+                        <Button onClick={() => openForm(row)} disabled={saving} aria-label={`Edit ${searchText(row)}`}>
+                          Edit
+                        </Button>
+                      )}
+                      {(canToggleActive?.(row) ?? true) && (
+                        <Button onClick={() => toggleActive(row)} aria-label={`${row.isActive ? "Inactivate" : "Reactivate"} ${searchText(row)}`}
+                          disabled={activeToggleDisabledReason?.(row) !== undefined}>
+                          {row.isActive ? "Inactivate" : "Reactivate"}
+                        </Button>
+                      )}
                       {activeToggleDisabledReason?.(row) && <span className="alv-form-field__hint">{activeToggleDisabledReason(row)}</span>}
                       {rowActions?.(row, async () => { await refresh(); })}
                     </td>
@@ -367,9 +397,9 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
               {reloadError} Your edits are still here - use "Reload current version" to try again.
             </p>
           )}
+          {formNotice}
           <fieldset className="alv-config-panel__fields" disabled={saving}>
-          {fields
-            .filter((f) => editing === null || !f.createOnly)
+          {visibleFields(fields, values, editing === null)
             .map((field) =>
               field.type === "checkbox" ? (
                 <div className="alv-form-field alv-form-field--checkbox" key={field.name}>
@@ -398,12 +428,12 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
                     id={`cfg-${field.name}`}
                     className="alv-form-field__input"
                     value={values[field.name] ?? ""}
-                    disabled={isLocked(field, values)}
+                    disabled={field.disabled || isLocked(field, values)}
                     aria-invalid={errors[field.name] ? true : undefined}
                     aria-describedby={errors[field.name] ? `cfg-${field.name}-error` : isLocked(field, values) ? `cfg-${field.name}-locked` : undefined}
                     onChange={(e) => setValues({ ...values, [field.name]: e.target.value })}
                   >
-                    <option value="">{field.required ? "Select…" : "None"}</option>
+                    <option value="">{field.placeholder ?? (field.required ? "Select…" : "None")}</option>
                     {(field.optionsFor ? field.optionsFor(editing?.id ?? null) : field.options)?.map((o) => (
                       <option key={o.value} value={o.value}>
                         {o.label}
@@ -439,7 +469,7 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
             </p>
           )}
           <div className="alv-config-panel__form-actions">
-            <Button type="submit" variant="primary" busy={saving}>
+            <Button type="submit" variant="primary" busy={saving} disabled={submitDisabled}>
               {saving ? "Saving…" : editing ? "Save changes" : `Add ${noun}`}
             </Button>
             <Button type="button" onClick={() => requestCloseActive(closeForm)} disabled={saving}>
