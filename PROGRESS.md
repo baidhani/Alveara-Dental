@@ -5059,3 +5059,10 @@
   - What changed: review R03 recorded unchanged at .alveara/reviews/ALV-N027/ALV-N027_S6_ADDENDUM_05_REVIEW_R03.md (sha256 2b34d83d...f6ee6a4c); Addendum 05 revision 4: the C# example (which had held a literal tab, line break and U+3000) replaced by the complete one-line declaration with 25 visible '\uXXXX' escapes; source test narrowed to the two declarations, pinned to printable ASCII and exact syntax/order; stop-and-return rule if SQL Server refuses TRIM(CONCAT(...) FROM ...); History entry for R03.
   - Verification: documents only; byte check after editing: declaration line printable ASCII with 25 escapes, no W character other than U+0020 anywhere in the document; review file sha256 matches the supplied file; awaiting independent review of revision 4.
   - Notes: no Part B product code, fixture change, migration work or baseline campaign before approval. Not pushed.
+
+- [x] ALV-N027 slice 6 Part B: Addendum 05 review R04 recorded (APPROVED FOR IMPLEMENTATION)
+  - Date: 2026-12-02
+  - Session: CC-20261123-q4vn
+  - What changed: review R04 recorded unchanged at .alveara/reviews/ALV-N027/ALV-N027_S6_ADDENDUM_05_REVIEW_R04.md (sha256 b1d435f4...7be4c); Addendum 05 revision 4 (sha256 3e889c4c...8feeb, 6ecfd0d) is the controlling contract for N27-S6-01. Stop conditions: SQL Server refusing TRIM(CONCAT(...) FROM value), or any C#/SQL parity difference, returns to review.
+  - Verification: review file sha256 matches the supplied file.
+  - Notes: documents only. Next: measured baseline (first backend class timed and reported before the rest).
