@@ -432,4 +432,39 @@ public class UnscheduledTreatmentJobTests : TreatmentPlanTestBase
         await RunAsync();
         Assert.Single(await TasksAsync());
     }
+
+    // ---------- ALV-N027 slice 6 Part A (U-010): a null SourceKey is never the same episode; the database refuses such a row ----------
+
+    [Fact]
+    public void A_null_task_key_is_never_the_same_episode()
+    {
+        var item = Guid.NewGuid();
+        foreach (var (sequence, link, ended) in new[] { (1, 0, false), (2, 0, false), (2, 1, false), (2, 1, true) })
+        {
+            Assert.False(UnscheduledTreatmentRules.SameEpisode(null, item, sequence, link, ended));
+            Assert.True(UnscheduledTreatmentRules.SameEpisode(FollowUpRules.UnscheduledEpisodeKey(item, sequence, link, ended), item, sequence, link, ended));   // the control: a real key still matches
+        }
+    }
+
+    [Fact]
+    public async Task The_database_refuses_an_unscheduled_treatment_task_without_a_key_and_the_constraint_stays_enabled_and_trusted()
+    {
+        var (_, item) = await PlanItemAsync(Ann);
+        FollowUpTask Task(string? key) => new()
+        {
+            Id = Guid.NewGuid(), PatientId = Ann, Title = "Book the accepted treatment", DueAtUtc = Now, Status = FollowUpStatuses.Open, Kind = FollowUpKinds.UnscheduledTreatment,
+            SourcePlanItemId = item.Id, SourceKey = key, CreatedAtUtc = Now,
+        };
+
+        var e = await Assert.ThrowsAsync<DbUpdateException>(() => AddAsync(Task(null)));
+        var sql = Assert.IsType<Microsoft.Data.SqlClient.SqlException>(e.InnerException);
+        Assert.Equal(547, sql.Number);
+        Assert.Contains("CK_FollowUpTasks_Source", sql.Message);
+        await AddAsync(Task(FollowUpRules.UnscheduledEpisodeKey(item.Id, 1, 0, false)));                                                   // the control: the same row with a key is accepted
+
+        await using var db = Fixture.CreateContext();
+        var state = await db.Database.SqlQueryRaw<int>(
+            "SELECT CAST(is_disabled AS int) * 2 + CAST(is_not_trusted AS int) AS [Value] FROM sys.check_constraints WHERE name = 'CK_FollowUpTasks_Source'").ToListAsync();
+        Assert.Equal(new[] { 0 }, state);                                                                                                 // present once, enabled and trusted
+    }
 }

@@ -9,15 +9,25 @@ import { sessionToday, TIME_UNAVAILABLE } from "../../time/practiceTime";
 import { useEffect, useState } from "react";
 import { getPracticeHeader, issuePlanCopy, planCopyIssuePdfUrl } from "../../services/treatmentPlansApi";
 
-/** ALV-N023 (F-183): the practice's name, address and phone for the printed copy (null until loaded, or if it cannot be read - the copy is still usable). */
+/** The copy's words when the practice header cannot be read (ALV-N027 slice 6 Part A, U-021). */
+export const PRACTICE_HEADER_FAILED = "The practice's name, address and phone could not be loaded. The copy can still be printed without them.";
+
+/**
+ * ALV-N023 (F-183): the practice's name, address and phone for the printed copy (null until loaded, or if it cannot be read - the copy is still usable).
+ * ALV-N027 slice 6 Part A (U-021): a refused or unreachable read is reported (`failed`); an aborted read - the copy was closed first - stays quiet.
+ */
 function usePracticeHeader() {
   const [header, setHeader] = useState<{ name: string | null; phone: string | null; addressLine: string | null } | null>(null);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
-    getPracticeHeader(controller.signal).then(setHeader).catch(() => { /* the copy prints without the header; nothing to retry here */ });
+    getPracticeHeader(controller.signal).then(setHeader).catch((e: unknown) => {
+      if (controller.signal.aborted || (e instanceof DOMException && e.name === "AbortError")) return;   // closed before the answer came: nothing to say
+      setFailed(true);
+    });
     return () => controller.abort();
   }, []);
-  return header;
+  return { header, failed };
 }
 import { formatDateOnly } from "../../components/dateOnly";
 
@@ -54,7 +64,7 @@ function Row({ item }: { item: PlanItem }) {
  * what, the revision history and anything withdrawn. Nothing here claims insurance has been consulted or says what the patient will pay.
  */
 export function TreatmentPlanPatientCopy({ plan, patientName, onClose }: Props) {
-  const practice = usePracticeHeader();
+  const { header: practice, failed: practiceFailed } = usePracticeHeader();
   const [status, setStatus] = useState<string | null>(null);
   /** ALV-N026 S7: issues the copy on the server (one key per click) and opens the PDF made from that issue; the server records the print. A refusal is shown and nothing is printed. */
   async function printPdf() {
@@ -77,6 +87,7 @@ export function TreatmentPlanPatientCopy({ plan, patientName, onClose }: Props) 
         <button type="button" className="btn btn-outline-secondary btn-sm" onClick={onClose}>Close patient copy</button>
         {status && <p className="alv-tp__copy-line" role="status">{status}</p>}
       </div>
+      {practiceFailed && <p className="alv-tp__copy-line alv-tp__no-print" role="alert">{PRACTICE_HEADER_FAILED}</p>}
       {practice?.name && (
         <div className="alv-tp__copy-practice" data-testid="copy-practice">
           <p className="alv-tp__copy-line"><strong>{practice.name}</strong></p>

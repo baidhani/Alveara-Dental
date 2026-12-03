@@ -142,3 +142,66 @@ describe("the patient copy", () => {
     expect(await axe(document.body)).toHaveNoViolations();
   });
 });
+
+// ALV-N027 slice 6 Part A (U-021): a practice-header read that fails is said on the screen, and the copy stays usable; an aborted read (the copy closed first) stays quiet.
+const HEADER_FAILED = "The practice's name, address and phone could not be loaded. The copy can still be printed without them.";
+const openWithHeader = async (header: () => Response) => {
+  stubApi({ plans: [forPatient()], respond: { "/practice-header": header } });
+  render(<TreatmentPlansPanel patient={named} canWrite={false} />);
+  await screen.findByRole("heading", { name: "Plans on record" });
+  await userEvent.setup().click(screen.getByRole("button", { name: "Show patient copy" }));
+  return screen.getByRole("region", { name: "Patient copy of Gum health plan" });
+};
+
+describe("the patient copy's practice header (U-021)", () => {
+  it("says so when the server refuses the header, and the copy can still be printed", async () => {
+    const copy = await openWithHeader(() => new Response(JSON.stringify({ error: "server_error", message: "Boom" }), { status: 500, headers: { "Content-Type": "application/json" } }));
+    expect(await within(copy).findByText(HEADER_FAILED)).toBeInTheDocument();
+    expect(within(copy).getByRole("button", { name: "Print (PDF)" })).toBeEnabled();
+    expect(within(copy).getByText("Deep cleaning")).toBeInTheDocument();
+    expect(within(copy).queryByText(/Boom/)).not.toBeInTheDocument();                                  // the server's own text is not shown
+  });
+
+  it("says so when the server cannot be reached, and the copy can still be printed", async () => {
+    const copy = await openWithHeader(() => { throw new TypeError("Failed to fetch"); });
+    expect(await within(copy).findByText(HEADER_FAILED)).toBeInTheDocument();
+    expect(within(copy).getByRole("button", { name: "Print (PDF)" })).toBeEnabled();
+  });
+
+  it("closing the copy while the header is still loading aborts the read, and nothing is shown on reopening", async () => {
+    const user = userEvent.setup();
+    stubApi({ plans: [forPatient()] });
+    const scripted = globalThis.fetch;
+    const signals: AbortSignal[] = [];
+    vi.stubGlobal("fetch", (url: RequestInfo | URL, init?: RequestInit) => {
+      if (!String(url).includes("/practice-header")) return scripted(url, init);
+      const signal = init?.signal;
+      if (!signal) throw new Error("the header read must carry a signal");
+      signals.push(signal);
+      return new Promise<Response>((_, reject) => signal.addEventListener("abort", () => reject(new DOMException("The operation was aborted.", "AbortError")), { once: true }));   // pending until aborted
+    });
+    render(<TreatmentPlansPanel patient={named} canWrite={false} />);
+    await screen.findByRole("heading", { name: "Plans on record" });
+    await user.click(screen.getByRole("button", { name: "Show patient copy" }));
+    const first = screen.getByRole("region", { name: "Patient copy of Gum health plan" });
+    await user.click(within(first).getByRole("button", { name: "Close patient copy" }));
+    expect(signals).toHaveLength(1);
+    expect(signals[0].aborted).toBe(true);                                                              // the real cleanup aborted the pending read
+
+    await user.click(screen.getByRole("button", { name: "Show patient copy" }));
+    const again = screen.getByRole("region", { name: "Patient copy of Gum health plan" });
+    await new Promise((r) => setTimeout(r, 50));
+    expect(within(again).queryByText(HEADER_FAILED)).not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(signals).toHaveLength(2);
+    expect(signals[1].aborted).toBe(false);                                                             // the reopened copy's own read is still pending, not failed
+    expect(within(again).getByRole("button", { name: "Print (PDF)" })).toBeEnabled();
+  });
+
+  it("stays quiet when the read is aborted", async () => {
+    const copy = await openWithHeader(() => { throw new DOMException("The operation was aborted.", "AbortError"); });
+    await new Promise((r) => setTimeout(r, 50));
+    expect(within(copy).queryByText(HEADER_FAILED)).not.toBeInTheDocument();
+    expect(within(copy).getByRole("button", { name: "Print (PDF)" })).toBeEnabled();
+  });
+});

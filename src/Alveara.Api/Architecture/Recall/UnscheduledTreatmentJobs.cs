@@ -67,9 +67,11 @@ public static class UnscheduledTreatmentRules
     /// episode only as <c>s{seq}, l0, open</c>: old tasks were made only for an Accepted+Unscheduled state row that was then the latest, and every later change appended a higher row, so an
     /// old task can never stand for a later waiting period (briefing revision 2, section 4.4).
     /// </summary>
-    public static bool SameEpisode(string taskKey, Guid itemId, int sequence, int linkSequence, bool ended) =>
-        taskKey == FollowUpRules.UnscheduledEpisodeKey(itemId, sequence, linkSequence, ended)
-        || (linkSequence == 0 && !ended && taskKey == FollowUpRules.UnscheduledSourceKey(itemId, sequence));
+    // ALV-N027 slice 6 Part A (U-010): SourceKey is nullable on the entity; a task with no key is never the same episode (CK_FollowUpTasks_Source already refuses one for this kind)
+    public static bool SameEpisode(string? taskKey, Guid itemId, int sequence, int linkSequence, bool ended) =>
+        taskKey is not null
+        && (taskKey == FollowUpRules.UnscheduledEpisodeKey(itemId, sequence, linkSequence, ended)
+            || (linkSequence == 0 && !ended && taskKey == FollowUpRules.UnscheduledSourceKey(itemId, sequence)));
 
     public static string ClosureNote(ItemJudgement? j, string bookedDay) => j?.Why switch
     {
@@ -129,7 +131,7 @@ public class UnscheduledTreatmentScheduler(AlveraDbContext db, IBackgroundJobQue
         foreach (var t in open)
         {
             var j = await UnscheduledTreatmentRules.JudgeAsync(db, t.SourcePlanItemId!.Value, ct);
-            if (j is { Waiting: true } && UnscheduledTreatmentRules.SameEpisode(t.SourceKey!, t.SourcePlanItemId.Value, j.Sequence, j.LinkSequence, j.Ended)) continue;
+            if (j is { Waiting: true } && UnscheduledTreatmentRules.SameEpisode(t.SourceKey, t.SourcePlanItemId.Value, j.Sequence, j.LinkSequence, j.Ended)) continue;
             await queue.EnqueueAsync($"unscheduled-close:{t.Id:N}", CloseJobType, JsonSerializer.Serialize(new UnscheduledCloseJobPayload(t.Id)), ct);
             closing++;
         }

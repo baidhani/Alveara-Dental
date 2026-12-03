@@ -371,6 +371,47 @@ test("PATIENT COPY: a plain-language page without staff detail, with the estimat
   evidence.patientCopy = { staffOnlyAbsent: true, printHidesRest: true, printColours: colours };
 });
 
+// ALV-N027 slice 6 Part A (U-021): a practice header that cannot be read is said on screen, in its own full-width row that never prints; checked at 1280 px, 390 px and 200 % zoom in both themes.
+// Only the header request is made to fail (HTTP 500, routed in this browser); everything else is the real API.
+test("SLICE 6 PART A: a failed practice-header read is shown in its own row at every width and theme, the copy stays printable, and the notice is not printed", async ({ browser }: { browser: Browser }) => {
+  const HEADER_FAILED = "The practice's name, address and phone could not be loaded. The copy can still be printed without them.";
+  const state = await sessions.Dentist.context.storageState();
+  const cells: Record<string, unknown> = {};
+  for (const vp of [{ name: "1280", viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 }, { name: "390", viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 }, { name: "zoom200", viewport: { width: 640, height: 400 }, deviceScaleFactor: 2 }]) {
+    for (const theme of ["light", "dark"] as const) {
+      const context = await browser.newContext({ storageState: state, viewport: vp.viewport, deviceScaleFactor: vp.deviceScaleFactor });
+      await context.addInitScript((t) => { try { localStorage.setItem("alveara-theme", t); } catch { /* the page falls back to the system theme */ } }, theme);
+      const page = await context.newPage();
+      await page.route("**/api/treatment-plans/practice-header*", (route) => route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ error: "server_error", message: "Header store down" }) }));
+      await gotoTab(page);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      await card(page, "Gum health plan").getByRole("button", { name: "Show patient copy" }).click();
+      const copy = page.getByRole("region", { name: "Patient copy of Gum health plan" });
+      const alert = copy.getByRole("alert");
+      await expect(alert).toHaveText(HEADER_FAILED);
+      await expect(copy).not.toContainText("Header store down");                                       // the server's own text is not shown
+      await expect(copy.getByRole("button", { name: "Print (PDF)" })).toBeEnabled();
+      await expect(copy).toContainText("Your treatment plan: Gum health plan");
+      const actions = copy.locator(".alv-tp__copy-actions");
+      expect(await actions.getByRole("alert").count(), "the notice is not inside the button row").toBe(0);
+      const box = await alert.boundingBox();
+      const width = await page.evaluate(() => document.documentElement.clientWidth);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(box && box.x >= 0 && box.x + box.width <= width + 1, `${vp.name}/${theme}: the notice fits the width`).toBe(true);
+      expect(overflow, `${vp.name}/${theme}: the page scrolls sideways`).toBeLessThanOrEqual(1);
+      const blocking = (await new AxeBuilder({ page }).include(".alv-tp__copy").withTags(["wcag2a", "wcag2aa"]).analyze()).violations.filter((v) => v.impact === "critical" || v.impact === "serious");
+      expect(blocking.map((v) => v.id), `${vp.name}/${theme}: critical/serious axe violations in the copy`).toEqual([]);
+      await page.screenshot({ path: path.join(OUT, `s6a-header-failed-${vp.name}-${theme}.png`), fullPage: true });
+      await page.emulateMedia({ media: "print" });
+      await expect(alert).toBeHidden();                                                                  // the notice is for the screen only
+      await expect(copy).toBeVisible();
+      cells[`${vp.name}/${theme}`] = { overflowPx: overflow, noticeWidthPx: Math.round(box?.width ?? -1), viewportPx: width };
+      await context.close();
+    }
+  }
+  evidence.slice6PartA = cells;
+});
+
 test("OLD REFERENCES: a reference is tied to the right plan and never to another patient's, the original text is kept, and the choice offers only this patient's plans", async () => {
   const page = sessions.Dentist.page;
   await gotoTab(page);

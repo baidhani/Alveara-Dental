@@ -5024,3 +5024,10 @@
   - What changed: .alveara/reviews/ALV-N027/ALV-N027_S5_CLOSURE_REVIEW_R01.md committed unchanged (SHA-256 e8863677d0912c5e85153bda73d50716f556ab98a8dfc30b0ab0c26ae32e1a41); reviewed HEAD 3f6f6dd. Closes slice 5 only, not ALV-N027.
   - Verification: review decision "ACCEPTED - SLICE 5 CLOSED"; file checksum recorded before commit.
   - Notes: this commit is the accepted checkpoint SHA; main not pushed (separate authorization).
+
+- [x] ALV-N027 slice 6 Part A (N27-S6-12 U-010, N27-S6-11 U-021): null episode key never matches; visible practice-header failure on the patient copy
+  - Date: 2026-12-02
+  - Session: CC-20261123-q4vn
+  - What changed: UnscheduledTreatmentRules.SameEpisode takes string? and returns false for null; second caller loses its "!"; TreatmentPlanPatientCopy shows "The practice's name, address and phone could not be loaded. The copy can still be printed without them." (role=alert, own screen-only row) on a refused or unreachable header read, stays quiet on abort; 2 server tests (null rule; CK_FollowUpTasks_Source refuses a keyless UnscheduledTreatment task and stays enabled and trusted), 4 client tests (500, unreachable, real cleanup-path abort, direct abort), "SLICE 6 PART A" walkthrough scenario (1280/390/200 % in both themes); U-010 and U-021 rows DONE. Evidence: docs/design/ALV-N027_S6_PARTA_EVIDENCE.md.
+  - Verification: before - build 1 product warning (CS8604 line 121), server 28/28 with the type gap (CS8625), client 9/11 (silent failure captured); after - API build no warnings, UnscheduledTreatmentJobTests 28/28 (148 s), patient-copy client 12/12, tsc clean, treatment-plans-complete walkthrough 12/12 (67 s, 0 px overflow in all 6 cells); four negative controls each caught, files restored identical; residue AlveraTest_ 1 (2026-11-16 leftover).
+  - Notes: no migration, no guard number used. Not pushed.
