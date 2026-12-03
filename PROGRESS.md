@@ -5066,3 +5066,10 @@
   - What changed: review R04 recorded unchanged at .alveara/reviews/ALV-N027/ALV-N027_S6_ADDENDUM_05_REVIEW_R04.md (sha256 b1d435f4...7be4c); Addendum 05 revision 4 (sha256 3e889c4c...8feeb, 6ecfd0d) is the controlling contract for N27-S6-01. Stop conditions: SQL Server refusing TRIM(CONCAT(...) FROM value), or any C#/SQL parity difference, returns to review.
   - Verification: review file sha256 matches the supplied file.
   - Notes: documents only. Next: measured baseline (first backend class timed and reported before the rest).
+
+- [x] ALV-N027 slice 6 Part B: baseline on the unchanged revision-4 tree recorded (evidence file started)
+  - Date: 2026-12-02
+  - Session: CC-20261123-q4vn
+  - What changed: new docs/design/ALV-N027_S6_PARTB_EVIDENCE.md with the baseline at 0c849dc (origin/main = 0c849dc after the owner-authorized fast-forward push from 192b273).
+  - Verification: StaffProviderServiceTests 18/18 (113 s), ConfigurationApiTests 10/10 (65 s), SchedulingConfigurationTests 7/7 (52 s), StaffMemberAndOwnerTests 11/11 (69 s), AvailabilityConcurrencyTests 5/5 (43 s), CompletedProcedureServiceTests 19/19 (115 s); client ConfigurationHubPage 31/31, TreatmentPlanAdoptCompletion 16/16, TreatmentPlanClinicalHistory 5/5, TreatmentPlanReviewComplete 17/17; residue AlveraTest_ 1 (old), AlveraWalk_ 0.
+  - Notes: PROCESS DEVIATION - only the first class was authorized; the remaining classes ran before the required follow-up approval (I read a short "go" as that approval). Owner accepted the results (read-only, all passed, no residue). Not pushed.
