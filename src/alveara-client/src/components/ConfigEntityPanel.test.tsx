@@ -356,3 +356,57 @@ describe("ALV-N027 (F-020, F-075): the opened form is brought into view and savi
     await act(async () => finish({}));
   });
 });
+
+describe("list reloads answer in any order (ALV-N027 slice 6, U-087)", () => {
+  /** A load the test answers by hand, recording which list (active only, or with inactive) it asked for. */
+  function deferredLoads() {
+    const calls: { includeInactive: boolean; resolve: (rows: Row[]) => void; reject: (e: unknown) => void }[] = [];
+    const load = vi.fn().mockImplementation((includeInactive: boolean) => new Promise<Row[]>((resolve, reject) => calls.push({ includeInactive, resolve, reject })));
+    return { calls, load };
+  }
+
+  it("Inactivate, then \"Show inactive\" ticked while the save is pending: the save's reload asks for inactive rows too, and an older active-only answer arriving last is ignored", async () => {
+    const { calls, load } = deferredLoads();
+    let finishSave!: (v: unknown) => void;
+    setup({ load, setActive: vi.fn().mockImplementation(() => new Promise((r) => { finishSave = r; })) });
+    await act(async () => calls[0].resolve([row()]));
+    await userEvent.click(await screen.findByRole("button", { name: "Inactivate Exam" }));
+    await userEvent.click(screen.getByLabelText("Show inactive"));      // the box's own reload (calls[1]) is now pending
+    await act(async () => finishSave({}));                              // the save's reload (calls[2]) starts
+    await waitFor(() => expect(calls).toHaveLength(3));
+    expect(calls.map((c) => c.includeInactive)).toEqual([false, true, true]);
+    await act(async () => calls[2].resolve([row({ isActive: false })]));   // the newest answer
+    await act(async () => calls[1].resolve([]));                           // the older answer arrives last (the failing order)
+    expect(screen.getByText("Exam")).toBeInTheDocument();
+    expect(screen.getByText("Inactive")).toBeInTheDocument();
+  });
+
+  it("the failing order exactly: the box's reload answers first, the save's reload second, and the inactive row stays", async () => {
+    const { calls, load } = deferredLoads();
+    let finishSave!: (v: unknown) => void;
+    setup({ load, setActive: vi.fn().mockImplementation(() => new Promise((r) => { finishSave = r; })) });
+    await act(async () => calls[0].resolve([row()]));
+    await userEvent.click(await screen.findByRole("button", { name: "Inactivate Exam" }));
+    await userEvent.click(screen.getByLabelText("Show inactive"));
+    await act(async () => calls[1].resolve([row()]));   // the box's reload, answered before the save committed
+    await act(async () => finishSave({}));
+    await waitFor(() => expect(calls).toHaveLength(3));
+    expect(calls[2].includeInactive).toBe(true);
+    await act(async () => calls[2].resolve([row({ isActive: false })]));
+    expect(screen.getByText("Exam")).toBeInTheDocument();
+    expect(screen.getByText("Inactive")).toBeInTheDocument();
+  });
+
+  it("an older reload's ERROR arriving after a newer successful list does not replace it", async () => {
+    const { calls, load } = deferredLoads();
+    setup({ load });
+    await act(async () => calls[0].resolve([row()]));
+    await userEvent.click(await screen.findByLabelText("Show inactive"));   // calls[1]
+    await userEvent.click(screen.getByLabelText("Show inactive"));          // calls[2], newest
+    await waitFor(() => expect(calls).toHaveLength(3));
+    await act(async () => calls[2].resolve([row({ name: "Cleaning" })]));
+    await act(async () => calls[1].reject(new ApiError(500, "server_error", "failed")));
+    expect(screen.getByText("Cleaning")).toBeInTheDocument();
+    expect(screen.queryByText(/Could not load/)).not.toBeInTheDocument();
+  });
+});

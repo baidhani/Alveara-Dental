@@ -126,12 +126,20 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
     onDirtyChange?.(dirty);
   }, [dirty, onDirtyChange]);
 
+  // ALV-N027 slice 6 (U-087): a reload reads the CURRENT "Show inactive" (a save's reload was made before the box changed), and only the newest
+  // load may apply its answer or error, so an older answer arriving last can never replace a newer list.
+  const includeInactiveRef = useRef(includeInactive);
+  includeInactiveRef.current = includeInactive;
+  const loadSeq = useRef(0);
   const refresh = useCallback(async (): Promise<T[] | null> => {
+    const seq = ++loadSeq.current;
     try {
-      const rows = await load(includeInactive);
+      const rows = await load(includeInactiveRef.current);
+      if (seq !== loadSeq.current) return null;
       setState({ kind: "loaded", rows });
       return rows;
     } catch (err) {
+      if (seq !== loadSeq.current) return null;
       setState(err instanceof ApiError && err.status === 403 ? { kind: "denied" } : { kind: "error" });
       return null;
     }
@@ -239,8 +247,9 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
     setReloadError(null);
     let fresh: T | null;
     try {
+      const seq = ++loadSeq.current;
       let rows = await load(includeInactive);
-      setState({ kind: "loaded", rows });
+      if (seq === loadSeq.current) setState({ kind: "loaded", rows });
       fresh = rows.find((r) => r.id === id) ?? null;
       if (!fresh && !includeInactive) {
         // Not in the active list: it may have been inactivated by whoever changed it. Look there before concluding it is gone.
