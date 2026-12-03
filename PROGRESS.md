@@ -5136,3 +5136,10 @@
   - What changed: src/alveara-client/chain/stage-1.spec.ts createUser keepDisabled branch disables the account via PUT /api/auth/{id}/enabled and asserts 200; U-088 recorded.
   - Verification: full chain rerun (see the next entry / evidence section 9).
   - Notes: stale since ALV-N030 (test-support route creates enabled accounts); 1.04 assertion unchanged. Not pushed.
+
+- [ ] Full chain rerun after the U-088 repair - NOT green (recorded, awaiting owner)
+  - Date: 2026-12-03
+  - Session: CC-20261123-q4vn
+  - What changed: evidence section 9 addendum only.
+  - Verification: run 5d2ea2b9: 454 s, PASS 36 / FAIL 2 / SKIPPED_BLOCKED 6, exit 1; stages 0, 1, 3, 4 per the Playwright report; no leftover database.
+  - Notes: 1.04 fixed; new failures 3.09 ("Close drawer") and 3.12 ("Show checkout for ...") are chain steps stale since A4 F3a/F3b (2026-11-29); not slice 6. Not pushed.
