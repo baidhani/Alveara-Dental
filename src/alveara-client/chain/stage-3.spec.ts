@@ -179,7 +179,8 @@ test("3.10 two windows book the same free slot (Dr. Dana, Operatory 1, 15:00) fr
   const second = await fill(pages.desk2!, "Brian", "Brian Baker");
   await Promise.all([first.getByRole("button", { name: "Book appointment" }).click(), second.getByRole("button", { name: "Book appointment" }).click()]);
   // a click returns when the button is pressed, not when the booking is answered: wait until each window shows its outcome (the booked appointment, or a refusal)
-  const settled = (page: Page, patient: string) => expect(drawerOf(page).getByRole("heading", { name: patient }).or(drawerOf(page).getByRole("alert"))).toBeVisible({ timeout: 15_000 });
+  // U-089 test-only (2026-12-03): exact name - the A4 side panel title "Appointment: <name>" also matched
+  const settled = (page: Page, patient: string) => expect(drawerOf(page).getByRole("heading", { name: patient, exact: true }).or(drawerOf(page).getByRole("alert"))).toBeVisible({ timeout: 15_000 });
   await Promise.all([settled(pages.desk!, "Dev Dalton"), settled(pages.desk2!, "Brian Baker")]);
 
   const at1500 = (await dayList(admin)).filter((a) => a.status === "Scheduled" && a.startLocal === `${DAY}T15:00` && a.providerId === p.dana);
