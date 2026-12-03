@@ -23,6 +23,20 @@ public static class TestStaff
         return service;
     }
 
+    /// <summary>
+    /// ALV-N027 slice 6 Part B step 3: an enabled-role Dentist account for a provider's staff fixture. Only a staff profile whose account is a Dentist or
+    /// Hygienist may get a provider profile (Addendum 05 rev 4, section 5), so a provider fixture links its staff profile to one of these.
+    /// </summary>
+    public static async Task<Guid> NewDentistAccountAsync(this StaffProviderService service)
+    {
+        if (!Contexts.TryGetValue(service, out var db))
+            throw new InvalidOperationException("Create the StaffProviderService with TestStaff.Service so the fixture knows its database.");
+        var user = new UserAccount { Id = Guid.NewGuid(), Username = $"provider-{Guid.NewGuid():N}", Role = Role.Dentist, CreatedAtUtc = DateTimeOffset.UtcNow };
+        db.UserAccounts.Add(user);
+        await db.SaveChangesAsync();
+        return user.Id;
+    }
+
     /// <summary>Writes an active staff profile (optionally linked to an existing account) and its "created" audit entry.</summary>
     public static async Task<StaffProfile> CreateStaffAsync(this StaffProviderService service, string displayName, string? jobTitle, Guid? userAccountId, Guid actor, CancellationToken ct)
     {

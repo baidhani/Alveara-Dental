@@ -106,3 +106,34 @@ The byte-length clause refuses trailing spaces, which `=` and `IN` ignore. Refus
 **Source hygiene:** the new test file was again affected by escape conversion on writing; it was regenerated with every non-ASCII character as a `\uXXXX` escape. All new files are printable ASCII.
 
 **Residue:** `AlveraTest_` 1 (the 2026-11-16 leftover), `AlveraWalk_` 0.
+
+## 4. Step 3: API contract, fieldErrors, catalogue endpoint, eligibility
+
+**Product changes:**
+- `ConfigurationException` gains optional `FieldErrors`; `ConfigurationController.Run` adds `fieldErrors` to the body only when present (existing errors unchanged).
+- New `ProviderEligibility.cs`: `SpecialtyRequest` (code, custom text, legacy); `IsEligible` (account role Dentist or Hygienist; no account is ineligible); `NeedsReview` (computed from the current account, never stored); `Ineligible()` (400 `provider_role_ineligible`, field `staffProfileId`); `NeedsReviewRefusal()` (409 `provider_needs_review`); `ResolveSpecialty` (first error in code, custom text, legacy order at the top level; every field message in `fieldErrors`).
+- `StaffProviderService`: create and update take a `SpecialtyRequest` (the legacy-string overloads remain for existing callers and send only `specialty`); create checks eligibility after the staff checks; update refuses a provider that needs review (409); reactivation refuses one (409); deactivation, availability and blocked time are unchanged. Provider reads now load `StaffProfile.UserAccount`. The step 2 bridge method is removed.
+- `SaveProviderRequest` gains `SpecialtyCode` and `SpecialtyCustomText` (additive, optional). The provider response gains `specialtyCode`, `specialtyCustomText` and `needsReview`. New `GET /api/config/provider-specialties` (ManagePracticeConfiguration, as listing providers): the 15 selectable entries `{ code, label, requiresText }` in table order.
+
+**Fixture changes (owner-approved (a) and (b)):** a test helper `TestStaff.NewDentistAccountAsync` gives a provider's staff fixture a Dentist account, used in `CompletionTestBase.ProviderAsync`, `AvailabilityConcurrencyTests.SeedProviderAsync`, `SchedulingConfigurationTests` (four places) and `StaffProviderServiceTests` (two places). `StaffProviderServiceTests.Account_staff_and_provider_are_distinct_records...` makes its provider from a self-registered account (role Unassigned), which the rule refuses; that test now gives the seeded account the Dentist role. No business assertion changed.
+
+**New tests:**
+- `ProviderSpecialtyApiTests` (4): coded, custom and legacy requests with the display string and additive fields; the fieldErrors body (first error at the top, all fields), conflict, custom text required, and no `fieldErrors` key on existing errors (404, missing version); the ineligible create (400 on `staffProfileId`); the catalogue endpoint (15 entries in order, CUSTOM last with `requiresText`, 401 anonymous, 403 FrontDesk).
+- `ProviderEligibilityTests` (8 cases): coded/custom/agreeing storage and an edit clearing text; refusal with FieldErrors storing nothing; creation refused for no account, FrontDesk, Admin, Assistant and allowed for Dentist and Hygienist; an existing provider whose role changes needs review at once, stays in the list and the scheduling preview, can be booked, have its availability replaced and blocked time added, and be deactivated, while its specialty edit and reactivation are refused (409) and its code is unchanged; restoring an eligible role clears needs review at once and allows reactivation; a staff profile that loses its account needs review.
+
+**Runs (each class alone):**
+
+| Class | Result | Wall time |
+|---|---|---|
+| `ProviderSpecialtyApiTests` (new) | 4/4 | 41 s |
+| `ProviderEligibilityTests` (new) | 8/8 | 54 s |
+| `SpecialtyCatalogueV1Tests` | 174/174 | 3 s |
+| `ConfigurationApiTests` | 10/10 | 64 s |
+| `StaffProviderServiceTests` | 17/18 first (the self-registered account above, diagnosed: role Unassigned), then 18/18 | 87 s, 88 s |
+| `SchedulingConfigurationTests` | 7/7 | 49 s |
+| `AvailabilityConcurrencyTests` | 5/5 | 41 s |
+| `StaffMemberAndOwnerTests` | 11/11 | 67 s |
+| `CompletedProcedureServiceTests` (a `CompletionTestBase` class) | 19/19 | 113 s |
+
+**Not run:** the other 26 `CompletionTestBase` classes (a separate run decision); the client and walkthroughs (steps 4 onward).
+**Residue:** AlveraTest_/AlveraWalk_ = 1/0.

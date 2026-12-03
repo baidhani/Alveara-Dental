@@ -18,7 +18,8 @@ public record SaveAppointmentTypeRequest(string? Name, int DefaultDurationMinute
 /// <summary>ALV-N030: <see cref="UserAccountId"/> is no longer accepted; it is kept only so a request that still sends it is refused with 400 <c>link_not_editable</c>.</summary>
 public record SaveStaffRequest(string? DisplayName, string? JobTitle, Guid? UserAccountId, string? RowVersion);
 public record SavePrescriberDetailsRequest(string? CredentialLabel, string? LicenseNumber, string? LicenseJurisdiction, string? Npi, string? RowVersion);   // ALV-N026 S6
-public record SaveProviderRequest(Guid? StaffProfileId, string? Specialty, string? RowVersion);
+/// <summary>ALV-N027 slice 6 Part B (Addendum 05 rev 4, section 4.1): <c>Specialty</c> is the legacy text, kept for compatibility; the coded fields are additive.</summary>
+public record SaveProviderRequest(Guid? StaffProfileId, string? Specialty, string? RowVersion, string? SpecialtyCode = null, string? SpecialtyCustomText = null);
 public record SetActiveRequest(bool IsActive, string? RowVersion);
 public record UnlinkStaffAccountRequest(string? Reason, string? RowVersion);
 public record ReplaceAvailabilityRequest(List<AvailabilityWindow>? Windows, int? Revision);
@@ -61,7 +62,9 @@ public class ConfigurationController(
         }
         catch (ConfigurationException ex)
         {
-            return StatusCode(ex.StatusCode, new { error = ex.Code, message = ex.Message });
+            return ex.FieldErrors is null
+                ? StatusCode(ex.StatusCode, new { error = ex.Code, message = ex.Message })
+                : StatusCode(ex.StatusCode, new { error = ex.Code, message = ex.Message, fieldErrors = ex.FieldErrors });
         }
         catch (ConcurrencyConflictException ex)
         {
@@ -242,7 +245,8 @@ public class ConfigurationController(
 
     private static object ProviderDto(ProviderProfile p) => new
     {
-        p.Id, p.StaffProfileId, displayName = p.StaffProfile?.DisplayName, specialty = SpecialtyCatalogueV1.Display(p.SpecialtyCode, p.SpecialtyCustomText), p.IsActive, rowVersion = Version(p.RowVersion),
+        p.Id, p.StaffProfileId, displayName = p.StaffProfile?.DisplayName, specialty = SpecialtyCatalogueV1.Display(p.SpecialtyCode, p.SpecialtyCustomText),
+        specialtyCode = p.SpecialtyCode, specialtyCustomText = p.SpecialtyCustomText, needsReview = ProviderEligibility.NeedsReview(p), p.IsActive, rowVersion = Version(p.RowVersion),
     };
 
     [HttpGet("providers")]
@@ -262,14 +266,20 @@ public class ConfigurationController(
         {
             if (request.StaffProfileId is null)
                 throw new ConfigurationException("staff_not_found", "Select the staff member this provider profile belongs to.");
-            return StatusCode(StatusCodes.Status201Created, ProviderDto(await staffProviders.CreateProviderAsync(request.StaffProfileId.Value, request.Specialty, Actor, ct)));
+            return StatusCode(StatusCodes.Status201Created, ProviderDto(await staffProviders.CreateProviderAsync(request.StaffProfileId.Value, new SpecialtyRequest(request.SpecialtyCode, request.SpecialtyCustomText, request.Specialty), Actor, ct)));
         });
 
     [HttpPut("providers/{id:guid}")]
     [RequirePermission(Permission.ManagePracticeConfiguration)]
     [RequireCsrfToken]
     public Task<IActionResult> UpdateProvider(Guid id, [FromBody] SaveProviderRequest request, CancellationToken ct) =>
-        Run(async () => Ok(ProviderDto(await staffProviders.UpdateProviderAsync(id, request.Specialty, request.RowVersion, Actor, ct))));
+        Run(async () => Ok(ProviderDto(await staffProviders.UpdateProviderAsync(id, new SpecialtyRequest(request.SpecialtyCode, request.SpecialtyCustomText, request.Specialty), request.RowVersion, Actor, ct))));
+
+    /// <summary>ALV-N027 slice 6 Part B: catalogue v1's selectable specialties in table order (CUSTOM last), so the client offers exactly the server's list.</summary>
+    [HttpGet("provider-specialties")]
+    [RequirePermission(Permission.ManagePracticeConfiguration)]
+    public IActionResult ListProviderSpecialties() =>
+        Ok(SpecialtyCatalogueV1.Selectable.Select(e => new { code = e.Code, label = e.Label, requiresText = e.RequiresText }));
 
     [HttpPut("providers/{id:guid}/active")]
     [RequirePermission(Permission.ManagePracticeConfiguration)]

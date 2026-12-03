@@ -52,7 +52,7 @@ public class AvailabilityConcurrencyTests : IAsyncLifetime
     {
         await using var db = _fixture.CreateContext();
         var service = TestStaff.Service(db, Clock);
-        var staff = await service.CreateStaffAsync("Dr. Race", null, null, _actor, default);
+        var staff = await service.CreateStaffAsync("Dr. Race", null, await service.NewDentistAccountAsync(), _actor, default);
         return (await service.CreateProviderAsync(staff.Id, "Dentistry", _actor, default)).Id;
     }
 

@@ -42,7 +42,7 @@ public class StaffProviderServiceTests : IAsyncLifetime
         var (db, service) = NewService();
         await using (db)
         {
-            var staff = await service.CreateStaffAsync(name, "Dentist", null, _actor, default);
+            var staff = await service.CreateStaffAsync(name, "Dentist", await service.NewDentistAccountAsync(), _actor, default);
             var provider = await service.CreateProviderAsync(staff.Id, "General dentistry", _actor, default);
             return (staff.Id, provider.Id);
         }
@@ -57,6 +57,8 @@ public class StaffProviderServiceTests : IAsyncLifetime
         var (db, service) = NewService();
         await using (db)
         {
+            // ALV-N027 slice 6 Part B: only a Dentist or Hygienist account can be a provider; the self-registered account is given the Dentist role
+            await db.UserAccounts.Where(u => u.Id == account.Id).ExecuteUpdateAsync(u => u.SetProperty(x => x.Role, Role.Dentist));
             var linkedStaff = await service.CreateStaffAsync("Dr. Linked", null, account.Id, _actor, default);
             var unlinkedStaff = await service.CreateStaffAsync("Hygienist Unlinked", null, null, _actor, default);
             var provider = await service.CreateProviderAsync(linkedStaff.Id, "Dentistry", _actor, default);
@@ -110,7 +112,7 @@ public class StaffProviderServiceTests : IAsyncLifetime
             var missing = await Assert.ThrowsAsync<ConfigurationException>(() => service.CreateProviderAsync(Guid.NewGuid(), "Dentistry", _actor, default));
             Assert.Equal("staff_not_found", missing.Code);
 
-            var staff = await service.CreateStaffAsync("Dr. Rivera", null, null, _actor, default);
+            var staff = await service.CreateStaffAsync("Dr. Rivera", null, await service.NewDentistAccountAsync(), _actor, default);
             await service.CreateProviderAsync(staff.Id, "Dentistry", _actor, default);
             var duplicate = await Assert.ThrowsAsync<ConfigurationException>(() => service.CreateProviderAsync(staff.Id, "Dentistry", _actor, default));
             Assert.Equal("provider_exists", duplicate.Code);

@@ -103,23 +103,30 @@ public class StaffProviderService(AlveraDbContext db, IPracticeClock clock)
     // ---------- Providers ----------
 
     public Task<List<ProviderProfile>> ListProvidersAsync(bool includeInactive, CancellationToken ct) =>
-        db.ProviderProfiles.AsNoTracking().Include(p => p.StaffProfile)
+        db.ProviderProfiles.AsNoTracking().Include(p => p.StaffProfile).ThenInclude(s => s!.UserAccount)
             .Where(p => includeInactive || p.IsActive).OrderBy(p => p.StaffProfile!.DisplayName).ToListAsync(ct);
 
     /// <summary>Resolves a provider whether or not it is still active - historical references must keep working.</summary>
     public async Task<ProviderProfile> GetProviderAsync(Guid id, CancellationToken ct) =>
-        await db.ProviderProfiles.AsNoTracking().Include(p => p.StaffProfile).SingleOrDefaultAsync(p => p.Id == id, ct)
+        await db.ProviderProfiles.AsNoTracking().Include(p => p.StaffProfile).ThenInclude(s => s!.UserAccount).SingleOrDefaultAsync(p => p.Id == id, ct)
         ?? throw PracticeConfigurationService.NotFound("Provider profile");
 
-    public async Task<ProviderProfile> CreateProviderAsync(Guid staffProfileId, string? specialty, Guid actor, CancellationToken ct)
+    /// <summary>Legacy-text form, kept for existing callers: the same as sending only <c>specialty</c>.</summary>
+    public Task<ProviderProfile> CreateProviderAsync(Guid staffProfileId, string? specialty, Guid actor, CancellationToken ct) =>
+        CreateProviderAsync(staffProfileId, SpecialtyRequest.FromLegacy(specialty), actor, ct);
+
+    /// <summary>ALV-N027 slice 6 Part B: the specialty is resolved first (field errors), then the staff checks, then eligibility (section 5).</summary>
+    public async Task<ProviderProfile> CreateProviderAsync(Guid staffProfileId, SpecialtyRequest specialty, Guid actor, CancellationToken ct)
     {
-        var (code, customText) = ResolveLegacySpecialty(specialty);
-        var staff = await db.StaffProfiles.AsNoTracking().SingleOrDefaultAsync(s => s.Id == staffProfileId, ct)
+        var (code, customText) = ProviderEligibility.ResolveSpecialty(specialty);
+        var staff = await db.StaffProfiles.AsNoTracking().Include(s => s.UserAccount).SingleOrDefaultAsync(s => s.Id == staffProfileId, ct)
             ?? throw new ConfigurationException("staff_not_found", "The selected staff profile does not exist.");
         if (!staff.IsActive)
             throw new ConfigurationException("staff_inactive", "The selected staff profile is inactive.");
         if (await db.ProviderProfiles.AnyAsync(p => p.StaffProfileId == staffProfileId, ct))
             throw new ConfigurationException("provider_exists", "That staff member already has a provider profile.", 409);
+        if (!ProviderEligibility.IsEligible(staff))
+            throw ProviderEligibility.Ineligible();
 
         var provider = new ProviderProfile { Id = Guid.NewGuid(), StaffProfileId = staffProfileId, SpecialtyCode = code, SpecialtyCustomText = customText, IsActive = true, CreatedAtUtc = clock.UtcNow };
         db.ProviderProfiles.Add(provider);
@@ -128,10 +135,18 @@ public class StaffProviderService(AlveraDbContext db, IPracticeClock clock)
         return await GetProviderAsync(provider.Id, ct);
     }
 
-    public async Task<ProviderProfile> UpdateProviderAsync(Guid id, string? specialty, string? rowVersion, Guid actor, CancellationToken ct)
+    /// <summary>Legacy-text form, kept for existing callers: the same as sending only <c>specialty</c>.</summary>
+    public Task<ProviderProfile> UpdateProviderAsync(Guid id, string? specialty, string? rowVersion, Guid actor, CancellationToken ct) =>
+        UpdateProviderAsync(id, SpecialtyRequest.FromLegacy(specialty), rowVersion, actor, ct);
+
+    /// <summary>ALV-N027 slice 6 Part B: a provider that needs review cannot have its specialty edited (409) until its account role is fixed.</summary>
+    public async Task<ProviderProfile> UpdateProviderAsync(Guid id, SpecialtyRequest specialty, string? rowVersion, Guid actor, CancellationToken ct)
     {
-        var (code, customText) = ResolveLegacySpecialty(specialty);
-        var provider = await db.ProviderProfiles.SingleOrDefaultAsync(p => p.Id == id, ct) ?? throw PracticeConfigurationService.NotFound("Provider profile");
+        var (code, customText) = ProviderEligibility.ResolveSpecialty(specialty);
+        var provider = await db.ProviderProfiles.Include(p => p.StaffProfile).ThenInclude(s => s!.UserAccount).SingleOrDefaultAsync(p => p.Id == id, ct)
+            ?? throw PracticeConfigurationService.NotFound("Provider profile");
+        if (ProviderEligibility.NeedsReview(provider))
+            throw ProviderEligibility.NeedsReviewRefusal();
         ConfigurationWrite.ApplyExpectedVersion(db, provider, rowVersion);
         provider.SpecialtyCode = code;
         provider.SpecialtyCustomText = customText;
@@ -140,25 +155,15 @@ public class StaffProviderService(AlveraDbContext db, IPracticeClock clock)
         return await GetProviderAsync(id, ct);
     }
 
-    /// <summary>
-    /// ALV-N027 slice 6 Part B step 2: TEMPORARY compile bridge (owner-approved Option A). The existing legacy specialty string goes through the approved
-    /// catalogue-v1 adapter; on refusal only the first deterministic error (code, then custom text, then legacy) is thrown. The coded request fields,
-    /// fieldErrors and eligibility arrive with the API step.
-    /// </summary>
-    private static (string Code, string? CustomText) ResolveLegacySpecialty(string? specialty)
-    {
-        var r = SpecialtyCatalogueV1.Resolve(null, null, specialty);
-        if (!r.Succeeded) throw new ConfigurationException(r.Errors[0].Code, r.Errors[0].Message);
-        return (r.Code!, r.CustomText);
-    }
-
     public async Task<ProviderProfile> SetProviderActiveAsync(Guid id, bool active, string? rowVersion, Guid actor, CancellationToken ct)
     {
-        var provider = await db.ProviderProfiles.Include(p => p.StaffProfile).SingleOrDefaultAsync(p => p.Id == id, ct)
+        var provider = await db.ProviderProfiles.Include(p => p.StaffProfile).ThenInclude(s => s!.UserAccount).SingleOrDefaultAsync(p => p.Id == id, ct)
             ?? throw PracticeConfigurationService.NotFound("Provider profile");
         if (provider.IsActive == active) return provider;
         if (active && provider.StaffProfile is { IsActive: false })
             throw new ConfigurationException("staff_inactive", "This provider's staff profile is inactive. Reactivate it first.", 409);
+        if (active && ProviderEligibility.NeedsReview(provider))   // ALV-N027 slice 6 Part B: deactivating stays allowed; reactivating waits for an eligible role
+            throw ProviderEligibility.NeedsReviewRefusal();
         ConfigurationWrite.ApplyExpectedVersion(db, provider, rowVersion);
         provider.IsActive = active;
         ConfigurationWrite.Audit(db, active ? ConfigurationAuditEvents.Reactivated : ConfigurationAuditEvents.Inactivated,

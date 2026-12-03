@@ -37,7 +37,7 @@ public class SchedulingConfigurationTests : IAsyncLifetime
         var location = await practice.CreateLocationAsync("Main Office", _actor, default);
         var operatory = await practice.CreateOperatoryAsync("Op 1", _actor, default);
         var type = await practice.CreateAppointmentTypeAsync("New patient exam", 60, _actor, default);
-        var staff = await people.CreateStaffAsync("Dr. Rivera", "Dentist", null, _actor, default);
+        var staff = await people.CreateStaffAsync("Dr. Rivera", "Dentist", await people.NewDentistAccountAsync(), _actor, default);
         var provider = await people.CreateProviderAsync(staff.Id, "General dentistry", _actor, default);
         await people.ReplaceCurrentAsync(provider.Id, [new AvailabilityWindow(DayOfWeek.Wednesday, "08:00", "16:00")], _actor);
 
@@ -64,7 +64,7 @@ public class SchedulingConfigurationTests : IAsyncLifetime
         await practice.CreateLocationAsync("Main Office", _actor, default);
         var operatory = await practice.CreateOperatoryAsync("Op 1", _actor, default);
         var type = await practice.CreateAppointmentTypeAsync("Cleaning", 45, _actor, default);
-        var staff = await people.CreateStaffAsync("Hyg. Chen", null, null, _actor, default);
+        var staff = await people.CreateStaffAsync("Hyg. Chen", null, await people.NewDentistAccountAsync(), _actor, default);
         var provider = await people.CreateProviderAsync(staff.Id, "Hygiene", _actor, default);
 
         await practice.SetOperatoryActiveAsync(operatory.Id, false, Version(operatory.RowVersion), _actor, default);
@@ -93,7 +93,7 @@ public class SchedulingConfigurationTests : IAsyncLifetime
         var people = TestStaff.Service(db, Clock);
         var scheduling = new SchedulingConfiguration(db, Clock);
 
-        var staff = await people.CreateStaffAsync("Dr. Rivera", null, null, _actor, default);
+        var staff = await people.CreateStaffAsync("Dr. Rivera", null, await people.NewDentistAccountAsync(), _actor, default);
         var provider = await people.CreateProviderAsync(staff.Id, "Dentistry", _actor, default);
         await people.ReplaceCurrentAsync(provider.Id, [new AvailabilityWindow(DayOfWeek.Tuesday, "09:00", "17:00")], _actor);
         // Tuesday 2026-01-13, block 12:00-13:00 local (CST) = 18:00Z-19:00Z.
@@ -115,7 +115,7 @@ public class SchedulingConfigurationTests : IAsyncLifetime
     private async Task<(SchedulingConfiguration Scheduling, Guid ProviderId)> ConfigureAsync(Alveara.Api.Data.AlveraDbContext db, params AvailabilityWindow[] windows)
     {
         var people = TestStaff.Service(db, Clock);
-        var staff = await people.CreateStaffAsync("Dr. Rivera", null, null, _actor, default);
+        var staff = await people.CreateStaffAsync("Dr. Rivera", null, await people.NewDentistAccountAsync(), _actor, default);
         var provider = await people.CreateProviderAsync(staff.Id, "Dentistry", _actor, default);
         await people.ReplaceCurrentAsync(provider.Id, windows, _actor);
         return (new SchedulingConfiguration(db, Clock), provider.Id);

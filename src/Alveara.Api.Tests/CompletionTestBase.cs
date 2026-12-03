@@ -88,7 +88,7 @@ public abstract class CompletionTestBase : BillingTestBase
     protected Task<ProviderProfile> ProviderAsync(string name = "Dr. Provider") => WithDb(async db =>
     {
         var people = TestStaff.Service(db, Clock);
-        var staff = await people.CreateStaffAsync(name, null, null, S.Actor, default);
+        var staff = await people.CreateStaffAsync(name, null, await people.NewDentistAccountAsync(), S.Actor, default);
         return await people.CreateProviderAsync(staff.Id, "General dentistry", S.Actor, default);
     });
 

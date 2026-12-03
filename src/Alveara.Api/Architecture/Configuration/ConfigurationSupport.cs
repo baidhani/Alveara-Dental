@@ -10,11 +10,14 @@ namespace Alveara.Api.Architecture.Configuration;
 /// ALV-N003: a configuration rule was violated. <see cref="Code"/> is the stable machine-readable
 /// reason the UI maps to an inline message; <see cref="StatusCode"/> is the HTTP status the
 /// controller returns (400 invalid input, 404 missing, 409 conflicts with existing state).
+/// ALV-N027 slice 6 Part B (Addendum 05 rev 4, section 4.3): optional <see cref="FieldErrors"/> (request field name to message); when present
+/// the response body gains <c>fieldErrors</c>. Existing errors carry none, so their body is unchanged.
 /// </summary>
-public sealed class ConfigurationException(string code, string message, int statusCode = 400) : Exception(message)
+public sealed class ConfigurationException(string code, string message, int statusCode = 400, IReadOnlyDictionary<string, string>? fieldErrors = null) : Exception(message)
 {
     public string Code { get; } = code;
     public int StatusCode { get; } = statusCode;
+    public IReadOnlyDictionary<string, string>? FieldErrors { get; } = fieldErrors;
 }
 
 /// <summary>Audit event names for material configuration changes (written through the shared AuditService).</summary>
