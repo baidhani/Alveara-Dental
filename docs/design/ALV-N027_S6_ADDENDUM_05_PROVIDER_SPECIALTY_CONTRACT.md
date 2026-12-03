@@ -2,7 +2,7 @@
 
 - **Session:** CC-20261123-q4vn
 - **Date:** 2026-12-02
-- **Revision:** 1
+- **Revision:** 2 (answers review R01, CHANGES REQUIRED; see §11 History)
 - **Status:** PROPOSED for independent review. **No Part B product code, fixture change or migration run before approval.**
 - **Amends:** `ALV-N027_PRE_IMPLEMENTATION_BRIEF.md` §6 (specialty catalogue, PD-31) and §11 (the endpoints and responses summary). The brief itself is not edited; once approved, this addendum is the authority for N27-S6-01 (F-023, F-024).
 - **Owner direction (2026-12-02):** the recommendations and corrections listed in §10. Owner rulings are marked **(owner)**.
@@ -82,10 +82,30 @@
 
 **Implementation:** `SpecialtyCatalogue.V1` is one immutable constant in the API (codes, labels, aliases, retired flags; none retired in v1), with a test that pins the table above exactly. Any later change is a new catalogue version through a reviewed brief.
 
-**Normalization (one function, used everywhere: migration, API, adapter):**
-1. Trim.
-2. Collapse each run of internal whitespace to one space.
-3. Compare **case-insensitively and accent-sensitively**: upper-case both sides and compare ordinally (in SQL, `UPPER(...)` with `COLLATE Latin1_General_BIN2`), so the result does not depend on any installation's collation.
+**Two implementations of one rule, proved equal (R01 finding 1):**
+- **C#:** one helper, `SpecialtyCatalogueV1` (`Trim`, `MatchKey`, `Resolve`), used by every current API path: the coded request, the compatibility adapter and the reclassification of custom text.
+- **SQL:** one self-contained, **frozen** catalogue-v1 mapping written inside the migration (its own labels, aliases and expressions as literals). The migration never calls the runtime helper, so a later helper change cannot alter what this migration did.
+- **Parity tests** run one shared case list through both and compare the resulting code and custom text exactly (§8).
+
+**Whitespace (W), one fixed set for trimming and collapsing:** exactly the 25 code points for which .NET `char.IsWhiteSpace` is true:
+U+0009–U+000D, U+0020, U+0085, U+00A0, U+1680, U+2000–U+200A, U+2028, U+2029, U+202F, U+205F, U+3000.
+- Anything else, including U+200B (zero-width space) and U+FEFF, is an ordinary character.
+- C# uses an explicit `char[]` of W, never the parameterless `string.Trim()`. SQL uses a literal `N'…'` holding exactly these characters, always against text cast to `COLLATE Latin1_General_BIN2` so that matching is by code point.
+- The pin test checks the C# array against `char.IsWhiteSpace` over all 65,536 UTF-16 code units, and checks the SQL literal's code points against the same list.
+
+**Rule, step by step:**
+1. **Trim:** remove W characters at both ends. This is the stored form of custom text.
+2. **Match key** (for matching only, never stored): replace every W character with U+0020, then collapse each run of spaces to one.
+3. **Match:** a key matches a label or alias only if **every character is printable ASCII (U+0020–U+007E)** and it equals the label or alias **ignoring ASCII letter case only**.
+   - All catalogue-v1 labels and aliases are printable ASCII, so this is exact, accent-sensitive ("Pédiatric" is CUSTOM) and independent of any culture or collation. A non-ASCII letter that some casing tables fold to ASCII (for example "ı", U+0131) can never match.
+   - **C#:** `key.All(c => c >= ' ' && c <= '~') && string.Equals(key, label, StringComparison.OrdinalIgnoreCase)`. With the ASCII gate, `OrdinalIgnoreCase` folds only a–z.
+   - **SQL, exact expression** (the fixed collation is applied **before** case conversion and before the range test):
+     ```sql
+     k.MatchKey COLLATE Latin1_General_BIN2 NOT LIKE N'%[^ -~]%'
+     AND UPPER(k.MatchKey COLLATE Latin1_General_BIN2) = UPPER(c.Term COLLATE Latin1_General_BIN2)
+     ```
+     Under `Latin1_General_BIN2` the range `[ -~]` is code points 0x20–0x7E. After that gate the operand is ASCII only, and `UPPER` changes only a–z under any collation. The migration test pins this expression text (it reads it back from the migration source) and pins its result on the parity cases.
+   - **SQL collapse:** the migration copies the trimmed value into a temporary work table, replaces each W character with a space (`REPLACE` over `… COLLATE Latin1_General_BIN2`), then repeats `REPLACE(MatchKey, N'  ', N' ')` while any row still contains two spaces. The loop is bounded: each pass at least halves the longest run, and the input is at most 80 characters.
 
 **No fuzzy matching.** Only an exact normalized label or alias becomes a standard code. A typo such as "Genral Dentistry" becomes CUSTOM with its own text, shown as "Custom: Genral Dentistry". It is never a standard-looking code **(owner)**.
 
@@ -99,13 +119,23 @@
 **Database constraints:**
 - `CK_ProviderProfiles_SpecialtyCode`: the code is one of the 15 catalogue-v1 codes.
 - `CK_ProviderProfiles_SpecialtyCustom`:
-  - when the code is `CUSTOM`: the text is not null and, after trimming, at least 1 character
+  - when the code is `CUSTOM`: the text is not null, at least 1 character, **and already equal to its own trimmed form** (R01 finding 3)
   - for any other code: the text is null
+  - Exact expression (W is the §2 literal; lengths are compared by `DATALENGTH`, because `=` on strings ignores trailing spaces):
+    ```sql
+    ([SpecialtyCode] = N'CUSTOM' AND [SpecialtyCustomText] IS NOT NULL
+       AND DATALENGTH([SpecialtyCustomText]) >= 2
+       AND DATALENGTH([SpecialtyCustomText])
+           = DATALENGTH(TRIM(N'<W>' FROM [SpecialtyCustomText] COLLATE Latin1_General_BIN2)))
+    OR ([SpecialtyCode] <> N'CUSTOM' AND [SpecialtyCustomText] IS NULL)
+    ```
+    `TRIM` removes characters only at the ends, so equal byte lengths mean nothing was trimmed. Padded text, or text that is all W, is refused.
   - The database allows a 1-character custom text **only so that migrated data stays valid**. API writes require 2–100 (§4) **(owner)**.
 
 **Up** (one transaction):
 1. Add both new columns, nullable.
-2. Populate them from `Specialty` with the §2 normalization against the frozen v1 labels and aliases. A match gets its code and a null text. Anything else becomes `CUSTOM` with the original text, trimmed: a 1-character legacy value stays as it is **(owner)**.
+2. Populate them from `Specialty` with the migration's frozen SQL mapping (§2) against the v1 labels and aliases. A match gets its code and a null text. Anything else becomes `CUSTOM` with the W-trimmed text, internal whitespace kept as it is: a 1-character legacy value stays as it is **(owner)**.
+   - **A legacy value that is empty or all W** (the old column had no database trim rule, so a direct write could have stored one) becomes `CUSTOM` with empty text. Step 3's CHECK then refuses it (error 547, naming `CK_ProviderProfiles_SpecialtyCustom`), and the whole migration rolls back: the old schema, every row and the audit log are unchanged. The operator fixes the row and re-runs. No guess is made.
 3. Make `SpecialtyCode` `NOT NULL` and add both CHECK constraints.
    - This **validates** every populated row.
    - A row that does not fit fails the statement, and the whole migration rolls back with no partial change.
@@ -119,7 +149,7 @@
    - standard codes from their **catalogue-v1 label**
    - `CUSTOM` from its text
 3. Make it `NOT NULL`, then drop both constraints and both new columns.
-4. The count-report audit row is not removed, because the audit log is append-only. Down writes no audit row.
+4. The count-report audit row is not removed, because the audit log is append-only. Down writes no audit row. A later Up **appends a new, truthful row** for that run; it never rewrites or deletes an earlier one (R01 finding 4).
 
 **Rollback fidelity (stated explicitly) (owner):** Down preserves meaning, not bytes.
 - A legacy alias returns as its catalogue label: "Hygiene" → "Dental Hygiene"; "General dentistry" → "General Dentistry".
@@ -140,14 +170,26 @@
 - `specialty` (legacy, kept for compatibility) **(owner)**
 - unchanged: `staffProfileId` (POST) and `rowVersion` (PUT)
 
+**Presence of each field (R01 finding 2).** "Blank" means empty or all W (§2).
+
+| Field | Omitted or JSON `null` | Blank string | Other string |
+|---|---|---|---|
+| `specialtyCode` | absent | **supplied and invalid**: `specialty_code_invalid` | supplied; matched **exactly and case-sensitively** against the selectable codes (`"gen"` and `" GEN"` are invalid) |
+| `specialtyCustomText` | absent | absent (a form may send `""` beside a standard code) | supplied; its W-trimmed form is the candidate text |
+| `specialty` (legacy) | absent | **supplied and empty**: `specialty_required` on `specialty` | supplied; goes through the adapter |
+
 **Resolution (one deterministic function):**
 
 | Supplied | Result |
 |---|---|
-| `specialtyCode` only (with `specialtyCustomText` for `CUSTOM`) | That code, after validation (below). |
-| `specialty` only | The **compatibility adapter**: the §2 normalization against the frozen v1 labels and aliases. A match gives that code and no text; anything else gives `CUSTOM` with the trimmed text, which must then pass the custom-text rule. |
-| Both | The adapter's result must **equal** the coded result (same code; same normalized text for `CUSTOM`). If not, the request is refused (`specialty_conflict`), never silently resolved **(owner)**. |
+| `specialtyCode` only (with `specialtyCustomText` for `CUSTOM`) | **The coded result:** that code, after validation (below). For `CUSTOM`, the text is the trimmed `specialtyCustomText`. If that text's match key matches a label or alias, it is reclassified to that code with no text (brief §6). |
+| `specialty` only | **The adapter's result:** the §2 rule against the v1 labels and aliases. A match gives that code and no text. Anything else gives `CUSTOM` with the W-trimmed `specialty`, which must then pass the custom-text rule. |
+| Both | Both are resolved as above, and they must **agree**: the same code and, for `CUSTOM`, match keys equal ignoring ASCII letter case only (non-ASCII characters compared exactly). If they disagree, the request is refused (`specialty_conflict`), never silently resolved **(owner)**. **When they agree, the coded fields are authoritative:** the stored text is the trimmed `specialtyCustomText`. The legacy field only corroborates and is never stored. |
 | Neither | Refused: `specialty_required`. |
+
+**Stored custom text:** trimmed at both ends with W; **internal whitespace is kept as sent** (not collapsed). Collapsing is used only for matching and agreement. Length is counted in UTF-16 code units on the stored form.
+
+**Example of agreement:** `specialtyCode: "CUSTOM"`, `specialtyCustomText: " Sleep  medicine "`, `specialty: "SLEEP MEDICINE"` agree, and `Sleep  medicine` is stored (two internal spaces kept). The same request with `specialty: "Sleep medicin"` is refused with `specialty_conflict`.
 
 **Validation** (each a field error, §4.3):
 
@@ -159,6 +201,9 @@
 | custom text not 2–100 characters after trimming | `specialtyCustomText` (or `specialty` when it came through the adapter) | `specialty_custom_length` |
 | old and new fields disagree | `specialty` | `specialty_conflict` |
 | none supplied | `specialtyCode` | `specialty_required` |
+| `specialty` supplied but blank | `specialty` | `specialty_required` |
+
+**Order:** each field's own errors are checked first. `specialty_conflict` is reported only when both forms are individually valid.
 
 - **API writes always enforce 2–100 for custom text.** A migrated 1-character value stays readable. An edit of that provider must supply a valid specialty, because the request always restates it.
 - Custom text that normalizes to a standard label or alias is **stored as that code** with no text (brief §6).
@@ -213,6 +258,12 @@
   - a Specialty select filled from the new endpoint
   - choosing "Other / custom specialty" shows a required text field (2–100 characters)
   - each field error is shown beside its field
+- **Catalogue read states (R01 finding 5).** Each opening of the provider form starts its own read, with its own `AbortController`. The form has exactly one of three states:
+  - **Loading:** the select is disabled and says "Loading specialties…"; Save is disabled.
+  - **Ready:** only after a **valid** answer. Valid means: a non-empty array; every entry has a non-empty string `code` and `label` and a boolean `requiresText`; codes are unique; and exactly one entry, `CUSTOM`, has `requiresText: true`.
+  - **Failed:** a refusal (any `ApiError`), an unreachable server (`TypeError`) or an answer that is not valid. The form shows a `role="alert"` message, "The list of specialties could not be loaded. Try again, or close the form and open it again.", with a **Try again** button that starts a new read. The select is not shown as an empty list, and **Save is disabled**. The server's error text is not shown. The form's other values are kept.
+  - **Late answers:** closing the form aborts its read. An answer or failure that arrives for a closed form, or for a read replaced by Try again or by reopening, is ignored and never changes the current form's state. An aborted read is not a failure and shows nothing.
+  - **Never stale:** each opening reads afresh. Nothing is cached across openings, so a save never uses another form's catalogue.
 - **Provider list:** shows the display string. A provider that needs review carries a "Needs review" badge and the eligibility sentence. Its Edit and Reactivate actions are not offered, and Deactivate is.
 - **Elsewhere:** the scheduling preview, availability and completion screens show the display string, unchanged in code.
 - **Wording (PD-34):** the slice's Part F sweep covers the user-facing text here as well.
@@ -225,9 +276,14 @@
 - `TargetUserAccountId` `Guid.Empty` (practice-wide)
 - `PerformedByUserAccountId` null
 - `Reason` null
-- `Details`, a fixed sentence with numbers only, for example: "Upgrade (ALV-N027 slice 6): provider specialties coded with catalogue version 1. GEN=1, HYG=1, CUSTOM=0, other standard codes=0. Providers needing review: 0. Actor: system (upgrade)."
-  - The per-code list names every code with a non-zero count, in table order.
-  - **No name, id, or specialty text.**
+- `Details`: **one exact sentence (R01 finding 4)**. It lists **all 15** catalogue-v1 codes in table order, **zeros included**, with no aggregate, then the needing-review count:
+
+  `Upgrade (ALV-N027 slice 6): provider specialties coded with catalogue version 1. GEN=<n>, HYG=<n>, ANES=<n>, DPH=<n>, ENDO=<n>, OMFP=<n>, OMFR=<n>, OMFS=<n>, OMED=<n>, OFP=<n>, ORTH=<n>, PED=<n>, PERIO=<n>, PROS=<n>, CUSTOM=<n>. Providers needing review: <n>. Actor: system (upgrade).`
+
+  - Each `<n>` is a base-10 integer with no grouping or padding. The counts cover all provider rows, active and inactive.
+  - "Needing review" uses the §5 rule at upgrade time: no account, or a role other than Dentist (0) or Hygienist (1).
+  - **No name, id or specialty text.**
+- **Repeats:** each Up writes its own row. After Down and a later Up, there are two rows, each true for its own run; the earlier one is never rewritten or deleted.
 
 **Why an audit row:**
 - It is durable and append-only.
@@ -243,14 +299,28 @@ A `PRINT` would be discarded.
 
 **Catalogue:**
 - the pin test (codes, labels, aliases, order)
-- normalization cases: trim, internal whitespace, case, accents not folded
+- the W pin: the C# array equals `char.IsWhiteSpace` over all UTF-16 code units, and the migration's SQL literal holds exactly the same 25 code points
 - the typo stays CUSTOM
+
+**C#/SQL parity (R01 finding 1).** One shared case list runs through `SpecialtyCatalogueV1.Resolve` and, on a disposable database, through the migration's frozen SQL mapping (the real migrator over seeded legacy rows). The resulting code and custom text must be **identical, byte for byte**. The list covers:
+- every label and every alias, as written, all upper case, all lower case, and in mixed case
+- repeated internal spaces, a tab, CR/LF, and leading and trailing W
+- U+00A0, U+2003, U+3000 and U+0085 as separators (they match after collapsing)
+- U+200B and U+FEFF (not W, so CUSTOM, kept as sent)
+- accents: "Pédiatric dentistry", "Endodontícs" (CUSTOM)
+- non-ASCII letters that fold to ASCII in some casing tables: "Perıodontist" (U+0131), "ＧＥＮＥＲＡＬ" (full-width) (CUSTOM)
+- a typo, a 1-character value, an 80-character value, and internal whitespace kept in the stored custom text
+- the pinned SQL match expression, read back from the migration source and compared with §2's text
 
 **Adapter and validation** (unit):
 - every alias and label maps to its code
 - an unmatched value becomes CUSTOM
 - every row of §4.1's resolution and validation tables, including the conflict and the 2–100 boundaries (1, 2, 100 and 101 characters)
 - custom text equal to a label is stored as the code
+- **presence states (R01 finding 2)**, each of the three fields omitted, `null`, `""` and all-W, against the §4.1 presence table
+- agreeing dual-field custom values that differ only in case, in surrounding whitespace, or in internal whitespace: accepted, and the trimmed `specialtyCustomText` is what is stored
+- dual-field values that differ in a non-ASCII letter's case, or in an accent: refused with `specialty_conflict`
+- a field error and a disagreement together: the field error wins
 
 **Service and API** (real SQL Server):
 - create and edit with code, with legacy text, and with both (agreeing and disagreeing)
@@ -262,8 +332,11 @@ A `PRINT` would be discarded.
 
 **Migration** (`[RealMigrations]`, real migrator, disposable databases):
 - legacy rows covering every alias, a label in odd case and spacing, an unmatched value, a 1-character value, and an 80-character value: the expected codes and texts
-- the audit row's exact `Details`, with no name, id or text
+- the audit row's **complete** `Details` sentence pinned exactly, with all 15 codes including zeros. It must contain no seeded provider name, account name, id or specialty text (each seeded value is searched for)
 - an empty database writes no audit row
+- Up → Down → Up leaves **two** audit rows; the first is unchanged
+- **a legacy whitespace-only value** (and an empty one): Up refuses with 547 naming `CK_ProviderProfiles_SpecialtyCustom`, and the schema (the `Specialty` column present, the new columns and constraints absent), every row and the audit log are unchanged, with the migration not recorded in `__EFMigrationsHistory`
+- the custom CHECK refuses padded text (leading space, trailing space, trailing U+00A0, trailing tab) and all-W text, using the W set
 - Down reconstructs labels and custom text
 - Down with a custom text of 81 characters refuses with 51314 and changes nothing (schema and rows compared before and after)
 - Up → Down → Up gives identical codes and texts
@@ -273,6 +346,11 @@ A `PRINT` would be discarded.
 
 **Client:**
 - the form: select, custom text, field errors
+- **catalogue failures (R01 finding 5):**
+  - refusal (HTTP 500 and 403) and network failure: the alert is shown, no empty select, Save is disabled; Try again then succeeds and enables Save
+  - malformed answers (not an array, an empty array, a missing label, duplicate codes, no `CUSTOM`): treated as failed
+  - a late answer: the form is closed and reopened while the first read is pending; the first read's answer (success, and separately failure) arrives last and does not change the second form's state
+  - an aborted read shows no alert
 - the "Needs review" badge, with Edit and Reactivate hidden and Deactivate shown
 - the display strings
 
@@ -288,7 +366,10 @@ A `PRINT` would be discarded.
 |---|---|
 | A rollback after new custom text longer than 80 characters | Down refuses with 51314; never truncates. |
 | Rollback changes alias text to labels | Disclosed (§3); meaning preserved. |
-| An installation's collation changes matching | Matching uses `UPPER` + `Latin1_General_BIN2`, not the column collation. |
+| An installation's collation changes matching | `Latin1_General_BIN2` is applied before the ASCII gate and `UPPER`, so only ASCII a–z is case-folded (§2). |
+| C# and SQL drift apart | The migration's SQL is frozen; parity tests compare both on one case list (§8). |
+| A legacy blank value blocks the upgrade | Up refuses as a whole, with no partial change (§3); the operator fixes the row and re-runs. |
+| The catalogue read fails in the form | A visible failure with Try again; Save is disabled; no empty list (§6). |
 | A role change makes a provider ineligible | Shown at once as "Needs review"; still schedulable; Deactivate stays available. |
 | Old clients send `specialty` text | The compatibility adapter; conflicts refused. |
 | Count report lost | It is an audit row in the same transaction as the change, so it exists exactly when the change committed. |
@@ -312,3 +393,20 @@ A `PRINT` would be discarded.
 - the count mechanism, specified and tested (§7)
 - ineligible-provider behaviour (§5)
 - the adapter uses only the frozen v1 rules, with no fuzzy matching
+
+## 11. History
+
+| Revision | Date | Change |
+|---|---|---|
+| 1 | 2026-12-02 | First draft (`2f2e245`, sha256 `c85b7939…f0e1`). Review R01: **CHANGES REQUIRED**, five blocking findings. Recorded unchanged as `.alveara/reviews/ALV-N027/ALV-N027_S6_ADDENDUM_05_REVIEW_R01.md` (sha256 `3b49a3eb8d8551ef555b2912ea34606c0cd2d206b4ed6b4133b3048b81b79e99`). |
+| 2 | 2026-12-02 | Answers R01 as below. The scope R01 accepted is unchanged. |
+
+**How each R01 finding is answered:**
+
+| R01 finding | Correction in revision 2 |
+|---|---|
+| 1. One function cannot serve both C# and migration SQL; the case rule and "whitespace" are undefined | §2: one C# helper for the API paths, plus one frozen, self-contained SQL mapping in the migration, proved equal by parity tests (§8). W is defined as 25 exact code points. Case folding is ASCII a–z only, behind a printable-ASCII gate, with `Latin1_General_BIN2` applied **before** `UPPER`; the exact SQL expression is stated and pinned. The parity set covers labels, every alias, odd case, repeated whitespace, accents and Unicode edge cases. |
+| 2. Dual-field resolution leaves the stored text and the presence states ambiguous | §4.1: a presence table (omitted, `null`, empty, all-W) for each field; the agreement rule; the coded fields are authoritative and the trimmed `specialtyCustomText` is stored; internal whitespace is kept. §8: boundary tests for each presence state and each kind of agreeing difference. |
+| 3. The CHECK does not enforce trimmed storage | §3: the CHECK also requires the text to equal its W-trimmed form (compared by `DATALENGTH`). A legacy empty or all-W value makes Up refuse as a whole. §8: the migration-failure test (schema, rows and audit unchanged) and padded-text CHECK tests. |
+| 4. The count-report format is not deterministic | §7: one exact sentence with all 15 codes in table order, zeros included, no aggregate, then the needing-review count. The test pins the complete sentence and searches for every seeded value. A later Up appends a new row; nothing is rewritten. |
+| 5. No client failure contract for the catalogue read | §6: Loading, Ready and Failed states; a validity rule for the answer; a visible alert with Try again; Save disabled; late and aborted answers ignored; no cache across openings. §8: tests for refusal, network failure, malformed answers and a late answer. |

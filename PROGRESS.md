@@ -5038,3 +5038,10 @@
   - What changed: new docs/design/ALV-N027_S6_ADDENDUM_05_PROVIDER_SPECIALTY_CONTRACT.md, revision 1: verify-first facts; catalogue v1 and normalization (UPPER + Latin1_General_BIN2, no fuzzy matching); migration (Up populates and validates the coded fields, drops Specialty; Down rebuilds labels/custom text, guard 51314 refuses custom text over 80 characters, semantic not byte-exact rollback); API (legacy-compatible requests, conflict refused, field errors, additive specialtyCode/specialtyCustomText/needsReview, GET /api/config/provider-specialties, additive fieldErrors); eligibility table per owner ruling; count report as one value-free audit row ProviderSpecialtiesCoded; tests; risks; owner decisions applied.
   - Verification: documents only; awaiting independent review.
   - Notes: no Part B product code, fixture change or migration run before approval. Not pushed.
+
+- [x] ALV-N027 slice 6 Part B: Addendum 05 review R01 recorded (CHANGES REQUIRED) and revision 2 drafted (documents only)
+  - Date: 2026-12-02
+  - Session: CC-20261123-q4vn
+  - What changed: review R01 recorded unchanged at .alveara/reviews/ALV-N027/ALV-N027_S6_ADDENDUM_05_REVIEW_R01.md (sha256 3b49a3eb...9e79b99); Addendum 05 revision 2 answers its five blocking findings: C# helper + frozen migration SQL with parity tests, exact whitespace set W (25 code points) and ASCII-only case rule with BIN2 applied before UPPER; field presence table, coded fields authoritative, trimmed custom text stored with internal whitespace kept; CHECK requires trimmed storage (DATALENGTH), legacy blank value makes Up refuse as a whole; exact 15-code count sentence with zeros, re-Up appends; client catalogue Loading/Ready/Failed contract with Try again, Save disabled, late answers ignored; §11 History maps each finding.
+  - Verification: documents only; review file sha256 matches the supplied file; awaiting independent review of revision 2.
+  - Notes: no Part B product code, fixture change, migration run or baseline campaign before approval. Not pushed.
