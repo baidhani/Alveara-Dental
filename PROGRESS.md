@@ -5129,3 +5129,10 @@
   - What changed: evidence section 9 only.
   - Verification: run 3f5c24bf: 42 s, PASS 12 / FAIL 3 / SKIPPED_BLOCKED 27, exit 1; report lists stage-0, 1, 3, 4; no leftover database.
   - Notes: root failure 1.04 - the test-support account route creates enabled accounts since ALV-N030 (2026-11-24), so the "still disabled" fixture signs in; 3.00 and 3.11 follow from 2.01 being blocked. Pre-existing, not slice 6. Not pushed.
+
+- [x] Chain stage 1 test-only repair (U-088, not slice 6 product work): the keep-disabled fixture is disabled explicitly
+  - Date: 2026-12-03
+  - Session: CC-20261123-q4vn
+  - What changed: src/alveara-client/chain/stage-1.spec.ts createUser keepDisabled branch disables the account via PUT /api/auth/{id}/enabled and asserts 200; U-088 recorded.
+  - Verification: full chain rerun (see the next entry / evidence section 9).
+  - Notes: stale since ALV-N030 (test-support route creates enabled accounts); 1.04 assertion unchanged. Not pushed.

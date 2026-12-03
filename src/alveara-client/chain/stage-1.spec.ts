@@ -64,7 +64,10 @@ async function createUser(username: string, role: string, keepDisabled = false):
   const reg = await createAccount(admin.request, { username, password: PASSWORD, role: "Unassigned" });
   expect(reg.status(), `register ${username}`).toBe(201);
   const id = (await reg.json()).id as string;
-  if (!keepDisabled) {
+  if (keepDisabled) {
+    // Test-only repair (2026-12-03): the test-support route creates ENABLED accounts since ALV-N030 (2026-11-24), so this fixture is disabled explicitly.
+    expect((await call(admin, "put", `/api/auth/${id}/enabled`, { enabled: false })).status, `disable ${username}`).toBe(200);
+  } else {
     expect((await call(admin, "put", `/api/auth/${id}/role`, { role })).status).toBe(200);
     expect((await call(admin, "put", `/api/auth/${id}/enabled`, { enabled: true })).status).toBe(200);
   }
