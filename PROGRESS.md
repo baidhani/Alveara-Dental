@@ -5150,3 +5150,10 @@
   - What changed: chain/stage-3.spec.ts 3.09 "Close drawer" -> "Close panel"; chain/stage-4.spec.ts 3.12 checkout opened via "Checkout for Alice Anderson" in its side panel, complete confirmed in the board alertdialog, keep-despite-block reason in its dialog; business assertions unchanged; U-089 recorded.
   - Verification: tsc clean; run 80d09dc7 unfiltered: 400 s (cap 480), PASS 41 / FAIL 1 / SKIPPED_BLOCKED 2, exit 1; 3.09 and all six 3.12 checks pass; stages 0, 1, 3, 4; no new leftover database (AlveraTest_ 1 old, AlveraWalk_ 0, AlveraChain 0).
   - Notes: new failure 3.10 (strict-mode: two "Dev Dalton" headings in the side panel; stale since A4 F1), blocking 3.13, 3.14; not repaired. Not pushed.
+
+- [x] Chain test-only repair U-089 (3.10 settle check exact heading) + full chain rerun - GREEN
+  - Date: 2026-12-03
+  - Session: CC-20261123-q4vn
+  - What changed: chain/stage-3.spec.ts 3.10 settle check uses the exact inner patient heading (the A4 side panel title "Appointment: <name>" also matched); settle and business assertions unchanged; U-089 marked FIXED (ec0ded7).
+  - Verification: run c55f3e27 unfiltered: 396 s (cap 480), runner PASS 44 / FAIL 0 / TRACKED_EXCEPTION 0 / SKIPPED_BLOCKED 0, exit 0; Playwright report 40/40 (stage-0 7, stage-1 13, stage-3 13, stage-4 7); no new leftover database (AlveraTest_ 1 old, AlveraWalk_ 0, AlveraChain 0).
+  - Notes: test-only; not slice 6 product work. Not pushed.
