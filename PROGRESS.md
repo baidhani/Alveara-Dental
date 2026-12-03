@@ -5122,3 +5122,10 @@
   - What changed: scripts/Invoke-AccumulatedChain.ps1 -OnlyStage (Get-ChainStageFilter; default command unchanged; onlyStage in meta.json); evidence section 8.
   - Verification: parse 0 errors; filter output checked; --list unfiltered = stages 0,1,3,4, -OnlyStage 0 = stage 0 only; stage 0 run PASS 9 / FAIL 0 in 29 s; worktree removed after the junction, main node_modules intact.
   - Notes: a falsy-@(0) bug in the first version caught by the pre-run check. Remaining stages not run (awaiting owner). Not pushed.
+
+- [ ] ALV-N027 slice 6: full unfiltered chain run - NOT green (recorded, awaiting owner)
+  - Date: 2026-12-03
+  - Session: CC-20261123-q4vn
+  - What changed: evidence section 9 only.
+  - Verification: run 3f5c24bf: 42 s, PASS 12 / FAIL 3 / SKIPPED_BLOCKED 27, exit 1; report lists stage-0, 1, 3, 4; no leftover database.
+  - Notes: root failure 1.04 - the test-support account route creates enabled accounts since ALV-N030 (2026-11-24), so the "still disabled" fixture signs in; 3.00 and 3.11 follow from 2.01 being blocked. Pre-existing, not slice 6. Not pushed.

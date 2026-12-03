@@ -257,3 +257,14 @@ The byte-length clause refuses trailing spaces, which `=` and `IN` ignore. Refus
 **Stage 0 alone** (`-OnlyStage 0 -SkipBuild`, cap 5 min): **PASS 9, FAIL 0** (S-09a-d, C-01, B-01, B-02, E10, CLEAN), Playwright 7 passed in 4.7 s, **29 s** in all; runner exit 0; `meta.json` onlyStage [0]; its database dropped. Test counts by `--list`: stage 0 = 7, stage 1 = 13, stage 3 = 13, stage 4 = 7.
 
 **Baseline worktree removed:** the `node_modules` junction removed first (`rmdir`, junction only), the main `node_modules` verified (121 entries before and after; @playwright/test, vitest, vite, typescript, react present; `vitest --version` and `playwright --version` run), then `git worktree remove --force C:\tmp\ps6base`.
+
+## 9. Full unfiltered chain run (owner Go 2026-12-03, cap 8 min)
+
+**Run** `3f5c24bfc6514cb9b5a9e773b92eef41` (`-SkipBuild`, injected clock): **42 s; PASS 12, FAIL 3, TRACKED_EXCEPTION 0, SKIPPED_BLOCKED 27; runner exit 1. Not green.** Playwright: 10 passed, 3 failed, 27 did not run. Leftover databases after the run: AlveraTest_ 1 (old), AlveraWalk_ 0, AlveraChain 0.
+
+**Stages:** `meta.json` records `onlyStage: []` (the unfiltered default, so no filter was applied); the stages actually run are in `playwright-report.json`: stage-0, stage-1, stage-3 and stage-4 (`stage: 0` in `meta.json` is the runner's fixed label).
+
+**Failures:**
+- **1.04** "an account that is still disabled cannot sign in" (stage 1): the account `chain-pending`, made by `createUser(..., keepDisabled = true)` through `POST /api/test-support/accounts`, signed in and reached the Dashboard; the "this account has been disabled" text never appeared. Since ALV-N030 (commit 4109925, 2026-11-24) that fixture route "creates an enabled account directly", so `keepDisabled` no longer yields a disabled account. The last full chain runs on record (2026-11-15 and 2026-11-16) predate that change. Not related to slice 6 (no identity, account or fixture-route change in this slice). Not fixed: awaiting an owner decision.
+- **3.00** (stage 3 setup) and **3.11** (stage 4): "Alice Anderson is registered" - undefined. Alice is registered by stage check 2.01, which was SKIPPED_BLOCKED after 1.04 failed (serial chain); consequences of 1.04, not separate causes.
+- Stage 0 passed in this run as in section 8. The provider-related setup in stage 3 (Dr. Dana and Harper as providers with `specialty: title`) was not reached.
