@@ -76,8 +76,8 @@ test("3.12 Complete waits for the checkout; the desk resolves it on the board an
   expect([refused.status, refused.body.error]).toEqual([409, "checkout_incomplete"]);
 
   await gotoBoard(desk);
-  await cardOf(desk, alice).getByRole("button", { name: "Show checkout for Alice Anderson" }).click();
-  const panel = cardOf(desk, alice).getByRole("region", { name: "Checkout for Alice Anderson" });
+  await cardOf(desk, alice).getByRole("button", { name: "Checkout for Alice Anderson" }).click();   // U-089 test-only (2026-12-03): A4 F3b (5da9e9d) moved the checkout into a side panel
+  const panel = desk.getByRole("dialog", { name: "Checkout for Alice Anderson" }).getByRole("region", { name: "Checkout for Alice Anderson" });
   for (const [form, outcome] of [[/patient has left/i, "Patient has left"], [/follow-up/i, "Patient declined"]] as const) {
     await panel.getByRole("form", { name: form }).getByRole("combobox").selectOption({ label: outcome });
     await panel.getByRole("form", { name: form }).getByRole("button", { name: "Record" }).click();
@@ -85,7 +85,7 @@ test("3.12 Complete waits for the checkout; the desk resolves it on the board an
   }
   await gotoBoard(manager);
   await cardOf(manager, alice).getByRole("button", { name: "Complete visit Alice Anderson" }).click();
-  await cardOf(manager, alice).getByRole("button", { name: "Yes, complete the visit" }).click();
+  await manager.getByRole("alertdialog", { name: /^Complete the visit for Alice Anderson, / }).getByRole("button", { name: "Yes, complete the visit" }).click();   // U-089: A4 F5 (row 28b) board dialog
   await expect(cardOf(manager, alice)).toHaveAttribute("data-flow", "Completed");
   const types = (await historyOf(manager, alice)).map((e) => e.eventType);
   for (const t of ["Confirmed", "CheckedIn", "Ready", "Seated", "TreatmentStarted", "CheckedOut", "Completed"]) expect(types, t).toContain(t);
@@ -146,8 +146,8 @@ test("3.12 blocked time over a booked appointment needs a confirmation and a rea
   const refused = await move(desk, id, "CheckedIn", (await load(desk, id)).rowVersion);
   expect([refused.status, refused.body.error]).toEqual([409, "block_flag_unresolved"]);
   await cardOf(desk, id).getByRole("button", { name: "Keep despite blocked time Alice Anderson" }).click();
-  await cardOf(desk, id).getByLabel("Reason (required)").fill("Harper sees Alice before the course");
-  await cardOf(desk, id).getByRole("button", { name: "Keep appointment" }).click();
+  await desk.getByRole("dialog").getByLabel("Reason (required)").fill("Harper sees Alice before the course");
+  await desk.getByRole("dialog").getByRole("button", { name: "Keep appointment" }).click();   // U-089: A4 F5 part 13 (row 28) reason dialog
   await expect(cardOf(desk, id).getByRole("button", { name: "Check in Alice Anderson" })).toBeEnabled();
   await walk(desk, id, ["CheckedIn"]);
   expect((await historyOf(desk, id)).find((e) => e.eventType === "KeptDespiteBlock")?.reason).toBe("Harper sees Alice before the course");

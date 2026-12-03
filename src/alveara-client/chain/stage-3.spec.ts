@@ -137,7 +137,7 @@ test("3.09 cancel needs a category and frees the slot; a no-show is refused befo
   await expect(noShow).toHaveAccessibleDescription("An appointment can only be marked as a no-show once its start time has passed.");
   const early = await call(desk, "post", `/api/appointments/${at.dev}/no-show`, { rowVersion: (await load(desk, at.dev)).rowVersion });
   expect([early.status, early.body.error]).toEqual([409, "no_show_too_early"]);
-  await drawerOf(desk).getByRole("button", { name: "Close drawer" }).click();
+  await drawerOf(desk).getByRole("button", { name: "Close panel" }).click();
 
   // the injected clock moves to 09:45: Dev's start has passed
   const advanced = await advanceClock(admin, 45);
@@ -153,7 +153,7 @@ test("3.09 cancel needs a category and frees the slot; a no-show is refused befo
   const next = drawerOf(desk).getByRole("group", { name: "Next steps" });
   await expect(next.getByRole("button", { name: "Rebook" })).toBeVisible();
   await expect(next.getByRole("link", { name: "Open patient" })).toHaveAttribute("href", /^\/patients\/[0-9a-f-]{36}$/);
-  await drawerOf(desk).getByRole("button", { name: "Close drawer" }).click();
+  await drawerOf(desk).getByRole("button", { name: "Close panel" }).click();
   await expect(blockOf(desk, at.dev)).toHaveClass(/cal__block--noshow/);
   expect((await load(desk, at.dev)).status).toBe("NoShow");
   expect((await historyOf(desk, at.dev)).filter((e) => e.eventType === "NoShow").map((e) => e.actorUserId)).toEqual([p.users.desk]);

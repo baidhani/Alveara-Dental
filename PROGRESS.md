@@ -5143,3 +5143,10 @@
   - What changed: evidence section 9 addendum only.
   - Verification: run 5d2ea2b9: 454 s, PASS 36 / FAIL 2 / SKIPPED_BLOCKED 6, exit 1; stages 0, 1, 3, 4 per the Playwright report; no leftover database.
   - Notes: 1.04 fixed; new failures 3.09 ("Close drawer") and 3.12 ("Show checkout for ...") are chain steps stale since A4 F3a/F3b (2026-11-29); not slice 6. Not pushed.
+
+- [ ] Chain test-only repair U-089 (3.09, 3.12 stale since A4) + full chain rerun - NOT green (3.10 stale, awaiting owner)
+  - Date: 2026-12-03
+  - Session: CC-20261123-q4vn
+  - What changed: chain/stage-3.spec.ts 3.09 "Close drawer" -> "Close panel"; chain/stage-4.spec.ts 3.12 checkout opened via "Checkout for Alice Anderson" in its side panel, complete confirmed in the board alertdialog, keep-despite-block reason in its dialog; business assertions unchanged; U-089 recorded.
+  - Verification: tsc clean; run 80d09dc7 unfiltered: 400 s (cap 480), PASS 41 / FAIL 1 / SKIPPED_BLOCKED 2, exit 1; 3.09 and all six 3.12 checks pass; stages 0, 1, 3, 4; no new leftover database (AlveraTest_ 1 old, AlveraWalk_ 0, AlveraChain 0).
+  - Notes: new failure 3.10 (strict-mode: two "Dev Dalton" headings in the side panel; stale since A4 F1), blocking 3.13, 3.14; not repaired. Not pushed.
