@@ -2,7 +2,7 @@
 
 - **Session:** CC-20261123-q4vn
 - **Date:** 2026-12-02
-- **Revision:** 3 (answers review R02, CHANGES REQUIRED; review R01 answered in revision 2; see §11 History)
+- **Revision:** 4 (answers review R03, CHANGES REQUIRED; R01 and R02 answered in revisions 2 and 3; see §11 History)
 - **Status:** PROPOSED for independent review. **No Part B product code, fixture change or migration run before approval.**
 - **Amends:** `ALV-N027_PRE_IMPLEMENTATION_BRIEF.md` §6 (specialty catalogue, PD-31) and §11 (the endpoints and responses summary). The brief itself is not edited; once approved, this addendum is the authority for N27-S6-01 (F-023, F-024).
 - **Owner direction (2026-12-02):** the recommendations and corrections listed in §10. Owner rulings are marked **(owner)**.
@@ -91,13 +91,16 @@
 U+0009 (9), U+000A (10), U+000B (11), U+000C (12), U+000D (13), U+0020 (32), U+0085 (133), U+00A0 (160), U+1680 (5760), U+2000–U+200A (8192–8202, eleven code points), U+2028 (8232), U+2029 (8233), U+202F (8239), U+205F (8287), U+3000 (12288).
 - Anything else, including U+200B (zero-width space) and U+FEFF, is an ordinary character.
 - **No invisible characters in any source file (R02).** Both implementations build W from numeric code points written in visible printable ASCII, so a checkout's line-ending conversion cannot touch it:
-  - **C#:** `SpecialtyCatalogueV1.Whitespace` is a `char[]` written as numeric escapes in the order above (`'	', '
-', …, '　'`). It is never the parameterless `string.Trim()`.
+  - **C#:** `SpecialtyCatalogueV1.Whitespace` is a `char[]` written as visible numeric escapes in the order above, all 25 entries, on one line (R03). The complete production declaration is:
+    ```csharp
+    public static readonly char[] Whitespace = { '\u0009', '\u000A', '\u000B', '\u000C', '\u000D', '\u0020', '\u0085', '\u00A0', '\u1680', '\u2000', '\u2001', '\u2002', '\u2003', '\u2004', '\u2005', '\u2006', '\u2007', '\u2008', '\u2009', '\u200A', '\u2028', '\u2029', '\u202F', '\u205F', '\u3000' };
+    ```
+    It is never the parameterless `string.Trim()`.
   - **SQL:** the migration holds one private string constant, `WhitespaceSql`, with exactly this expression, on one line:
     ```sql
     CONCAT(NCHAR(9), NCHAR(10), NCHAR(11), NCHAR(12), NCHAR(13), NCHAR(32), NCHAR(133), NCHAR(160), NCHAR(5760), NCHAR(8192), NCHAR(8193), NCHAR(8194), NCHAR(8195), NCHAR(8196), NCHAR(8197), NCHAR(8198), NCHAR(8199), NCHAR(8200), NCHAR(8201), NCHAR(8202), NCHAR(8232), NCHAR(8233), NCHAR(8239), NCHAR(8287), NCHAR(12288))
     ```
-    `TRIM`'s characters argument accepts a function call, so this `CONCAT` is used directly. The migration uses this **same constant** everywhere W is needed: the trim when populating, the replacement before collapsing (each of the 25 code points, taken from the same ordered list, replaced by `NCHAR(32)`), and the CHECK constraint. Text is always cast to `COLLATE Latin1_General_BIN2` first, so matching is by code point.
+    `TRIM`'s characters argument accepts a function call, so this `CONCAT` is used directly. **If the supported SQL Server refuses this expression, implementation stops and returns for review**; no other rule is substituted silently (R03). The migration uses this **same constant** everywhere W is needed: the trim when populating, the replacement before collapsing (each of the 25 code points, taken from the same ordered list, replaced by `NCHAR(32)`), and the CHECK constraint. Text is always cast to `COLLATE Latin1_General_BIN2` first, so matching is by code point.
 - **Pins (R02):**
   - The C# array equals the 25 numeric code points above, in order. That list is the authority.
   - A separate **informational** test records that the current runtime's `char.IsWhiteSpace` is true for each of the 25. Runtime classification of any other character never affects pass or fail, and never authorizes changing v1.
@@ -313,7 +316,7 @@ A `PRINT` would be discarded.
   - the C# array equals the frozen ordered list of 25 numeric code points
   - informational only: the current runtime classifies each of the 25 as whitespace (never a pass/fail rule for anything outside the list)
   - the executed `WhitespaceSql` returns exactly the ordered 25-code-point string
-  - **line-ending independence:** `WhitespaceSql` and the C# array's source text contain only printable ASCII (no CR, LF or other control or non-ASCII character), so line-ending conversion cannot change them. The test also reads back the CHECK definition from `sys.check_constraints` after the real migrator has run and confirms it rebuilds the same ordered 25 code points.
+  - **line-ending independence (narrowed, R03):** the test reads exactly two declarations from source, the `SpecialtyCatalogueV1.Whitespace` declaration and the migration's `WhitespaceSql` constant (not other prose or code). Each must be one line of printable ASCII (U+0020–U+007E only), and must match its expected syntax: 25 `'\uXXXX'` escapes in the frozen order, and the exact `CONCAT(NCHAR(n), …)` text with the 25 decimal values in the frozen order. Line-ending conversion therefore cannot change either. The test also reads back the CHECK definition from `sys.check_constraints` after the real migrator has run and confirms it rebuilds the same ordered 25 code points.
 - the typo stays CUSTOM
 
 **C#/SQL parity (R01 finding 1).** One shared case list runs through `SpecialtyCatalogueV1.Resolve` and, on a disposable database, through the migration's frozen SQL mapping (the real migrator over seeded legacy rows). The resulting code and custom text must be **identical, byte for byte**. The list covers:
@@ -414,7 +417,8 @@ A `PRINT` would be discarded.
 |---|---|---|
 | 1 | 2026-12-02 | First draft (`2f2e245`, sha256 `c85b7939…f0e1`). Review R01: **CHANGES REQUIRED**, five blocking findings. Recorded unchanged as `.alveara/reviews/ALV-N027/ALV-N027_S6_ADDENDUM_05_REVIEW_R01.md` (sha256 `3b49a3eb8d8551ef555b2912ea34606c0cd2d206b4ed6b4133b3048b81b79e99`). |
 | 2 | 2026-12-02 | Answers R01 as below. The scope R01 accepted is unchanged. Sha256 `f77c37c0…c05` (`b21fcd3`, with checksum correction `d9a6c57`). Review R02: **CHANGES REQUIRED**, one blocking finding; R01 corrections accepted. Recorded unchanged as `.alveara/reviews/ALV-N027/ALV-N027_S6_ADDENDUM_05_REVIEW_R02.md` (sha256 `32d71c5fb430e319f1be3530237bdd4d88035e631e35ac078938568a53f10264`). |
-| 3 | 2026-12-02 | Answers R02 as below. Everything else is unchanged. |
+| 3 | 2026-12-02 | Answers R02 as below. Everything else is unchanged. Sha256 `b0769225…571a` (`81f88e2`). Review R03: **CHANGES REQUIRED**, one blocking finding (the C# example held real invisible characters); R02 design accepted. Recorded unchanged as `.alveara/reviews/ALV-N027/ALV-N027_S6_ADDENDUM_05_REVIEW_R03.md` (sha256 `2b34d83d167306ffc17a201038fcacf3d278b15878c73e8d91aecf6cf9ee6a4c`). |
+| 4 | 2026-12-02 | Answers R03 as below. Everything else is unchanged. |
 
 **How each R01 finding is answered:**
 
@@ -431,3 +435,9 @@ A `PRINT` would be discarded.
 | R02 finding | Correction in revision 3 |
 |---|---|
 | 1. W is tied to the runtime's `char.IsWhiteSpace` and to an invisible SQL literal; the CHECK used the placeholder `N'<W>'` | §2: W is the frozen ordered list of 25 numeric code points, independent of any runtime. The C# array uses numeric escapes; the migration uses one visible `CONCAT(NCHAR(…), …)` constant for trimming, replacement and the CHECK. §3: the CHECK is now the complete expression. §8: the array and the executed SQL are pinned to the ordered list; runtime classification is informational only; a test proves the source is printable ASCII and that the constraint read back from the database yields the same 25 code points, so line endings cannot change W. |
+
+**How the R03 finding is answered:**
+
+| R03 finding | Correction in revision 4 |
+|---|---|
+| 1. The C# example contained a literal tab, a line break and a U+3000 instead of escapes | §2: replaced by the complete one-line production declaration, 25 visible `'\uXXXX'` escapes in the frozen order. The bytes were checked after editing: the declaration line is printable ASCII only. §8: the source test is narrowed to the two declarations (the C# array and `WhitespaceSql`), each pinned to one line of printable ASCII and its exact expected syntax and order. If SQL Server refuses `TRIM(CONCAT(...) FROM …)`, implementation stops and returns for review (R03). |

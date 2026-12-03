@@ -5052,3 +5052,10 @@
   - What changed: review R02 recorded unchanged at .alveara/reviews/ALV-N027/ALV-N027_S6_ADDENDUM_05_REVIEW_R02.md (sha256 32d71c5f...53f10264); Addendum 05 revision 3: W is a frozen ordered list of 25 numeric code points (not derived from char.IsWhiteSpace; runtime classification informational only); C# array as numeric escapes; migration uses one visible CONCAT(NCHAR(...)) constant for trim, replacement and the CHECK, which is now the complete expression; pins for the array, the executed SQL, printable-ASCII source and the constraint read back from the database; History entry for R02.
   - Verification: documents only; review file sha256 matches the supplied file; awaiting independent review of revision 3.
   - Notes: no Part B product code, fixture change, migration work or baseline campaign before approval. Not pushed.
+
+- [x] ALV-N027 slice 6 Part B: Addendum 05 review R03 recorded (CHANGES REQUIRED) and revision 4 drafted (documents only)
+  - Date: 2026-12-02
+  - Session: CC-20261123-q4vn
+  - What changed: review R03 recorded unchanged at .alveara/reviews/ALV-N027/ALV-N027_S6_ADDENDUM_05_REVIEW_R03.md (sha256 2b34d83d...f6ee6a4c); Addendum 05 revision 4: the C# example (which had held a literal tab, line break and U+3000) replaced by the complete one-line declaration with 25 visible '\uXXXX' escapes; source test narrowed to the two declarations, pinned to printable ASCII and exact syntax/order; stop-and-return rule if SQL Server refuses TRIM(CONCAT(...) FROM ...); History entry for R03.
+  - Verification: documents only; byte check after editing: declaration line printable ASCII with 25 escapes, no W character other than U+0020 anywhere in the document; review file sha256 matches the supplied file; awaiting independent review of revision 4.
+  - Notes: no Part B product code, fixture change, migration work or baseline campaign before approval. Not pushed.
