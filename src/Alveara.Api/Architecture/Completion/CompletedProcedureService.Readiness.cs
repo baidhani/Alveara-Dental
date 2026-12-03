@@ -37,7 +37,9 @@ public partial class CompletedProcedureService
             return new ItemReadiness(i.Id, i.ItemNumber, v.ProcedureCode, v.ProcedureDescription, i.ToothKey, i.Surface, reasons[i.Id] is null && choice?.Outcome != Ambiguous, reasons[i.Id] ?? (choice?.Outcome == Ambiguous ? "ambiguous_chart_finding" : null),
                 choice?.Outcome ?? ChartOutcomes.NotApplicable, choice?.Matches ?? 0, IsBillable(i), i.Fee, charged.Contains(i.Id), legacy.Contains(i.Id));
         }).ToList();
-        var providers = await (from p in db.ProviderProfiles.AsNoTracking() join s in db.StaffProfiles.AsNoTracking() on p.StaffProfileId equals s.Id where p.IsActive orderby s.DisplayName select new ProviderChoice(p.Id, s.DisplayName, p.Specialty)).ToListAsync(ct);
+        // ALV-N027 slice 6 Part B: filter and order in the database, then build the display string in memory (Display is not translatable).
+        var providerRows = await (from p in db.ProviderProfiles.AsNoTracking() join s in db.StaffProfiles.AsNoTracking() on p.StaffProfileId equals s.Id where p.IsActive orderby s.DisplayName select new { p.Id, s.DisplayName, p.SpecialtyCode, p.SpecialtyCustomText }).ToListAsync(ct);
+        var providers = providerRows.Select(p => new ProviderChoice(p.Id, p.DisplayName, Alveara.Api.Architecture.Configuration.SpecialtyCatalogueV1.Display(p.SpecialtyCode, p.SpecialtyCustomText))).ToList();
         var encounters = await db.Encounters.AsNoTracking().Where(e => e.PatientId == plan.PatientId).OrderByDescending(e => e.EncounterAtUtc).Take(50).Select(e => new EncounterChoice(e.Id, e.EncounterAtUtc, e.Status)).ToListAsync(ct);
         return new CompletionReadiness(planId, view.RowVersion, rows, providers, encounters);
     }

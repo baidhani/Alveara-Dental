@@ -113,7 +113,7 @@ public class StaffProviderService(AlveraDbContext db, IPracticeClock clock)
 
     public async Task<ProviderProfile> CreateProviderAsync(Guid staffProfileId, string? specialty, Guid actor, CancellationToken ct)
     {
-        var cleanSpecialty = ConfigurationWrite.RequireName(specialty, "Specialty", 80);
+        var (code, customText) = ResolveLegacySpecialty(specialty);
         var staff = await db.StaffProfiles.AsNoTracking().SingleOrDefaultAsync(s => s.Id == staffProfileId, ct)
             ?? throw new ConfigurationException("staff_not_found", "The selected staff profile does not exist.");
         if (!staff.IsActive)
@@ -121,7 +121,7 @@ public class StaffProviderService(AlveraDbContext db, IPracticeClock clock)
         if (await db.ProviderProfiles.AnyAsync(p => p.StaffProfileId == staffProfileId, ct))
             throw new ConfigurationException("provider_exists", "That staff member already has a provider profile.", 409);
 
-        var provider = new ProviderProfile { Id = Guid.NewGuid(), StaffProfileId = staffProfileId, Specialty = cleanSpecialty, IsActive = true, CreatedAtUtc = clock.UtcNow };
+        var provider = new ProviderProfile { Id = Guid.NewGuid(), StaffProfileId = staffProfileId, SpecialtyCode = code, SpecialtyCustomText = customText, IsActive = true, CreatedAtUtc = clock.UtcNow };
         db.ProviderProfiles.Add(provider);
         ConfigurationWrite.Audit(db, ConfigurationAuditEvents.Created, nameof(ProviderProfile), provider.Id, actor, "Provider profile created.");
         await ConfigurationWrite.SaveAsync(db, nameof(ProviderProfile), provider.Id, ct);
@@ -130,13 +130,26 @@ public class StaffProviderService(AlveraDbContext db, IPracticeClock clock)
 
     public async Task<ProviderProfile> UpdateProviderAsync(Guid id, string? specialty, string? rowVersion, Guid actor, CancellationToken ct)
     {
-        var cleanSpecialty = ConfigurationWrite.RequireName(specialty, "Specialty", 80);
+        var (code, customText) = ResolveLegacySpecialty(specialty);
         var provider = await db.ProviderProfiles.SingleOrDefaultAsync(p => p.Id == id, ct) ?? throw PracticeConfigurationService.NotFound("Provider profile");
         ConfigurationWrite.ApplyExpectedVersion(db, provider, rowVersion);
-        provider.Specialty = cleanSpecialty;
+        provider.SpecialtyCode = code;
+        provider.SpecialtyCustomText = customText;
         ConfigurationWrite.Audit(db, ConfigurationAuditEvents.Updated, nameof(ProviderProfile), id, actor, "Provider profile updated.");
         await ConfigurationWrite.SaveAsync(db, nameof(ProviderProfile), id, ct);
         return await GetProviderAsync(id, ct);
+    }
+
+    /// <summary>
+    /// ALV-N027 slice 6 Part B step 2: TEMPORARY compile bridge (owner-approved Option A). The existing legacy specialty string goes through the approved
+    /// catalogue-v1 adapter; on refusal only the first deterministic error (code, then custom text, then legacy) is thrown. The coded request fields,
+    /// fieldErrors and eligibility arrive with the API step.
+    /// </summary>
+    private static (string Code, string? CustomText) ResolveLegacySpecialty(string? specialty)
+    {
+        var r = SpecialtyCatalogueV1.Resolve(null, null, specialty);
+        if (!r.Succeeded) throw new ConfigurationException(r.Errors[0].Code, r.Errors[0].Message);
+        return (r.Code!, r.CustomText);
     }
 
     public async Task<ProviderProfile> SetProviderActiveAsync(Guid id, bool active, string? rowVersion, Guid actor, CancellationToken ct)

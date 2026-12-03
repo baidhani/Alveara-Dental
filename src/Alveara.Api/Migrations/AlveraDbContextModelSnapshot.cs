@@ -4567,10 +4567,14 @@ namespace Alveara.Api.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
-                    b.Property<string>("Specialty")
+                    b.Property<string>("SpecialtyCode")
                         .IsRequired()
-                        .HasMaxLength(80)
-                        .HasColumnType("nvarchar(80)");
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<string>("SpecialtyCustomText")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<Guid>("StaffProfileId")
                         .HasColumnType("uniqueidentifier");
@@ -4580,7 +4584,12 @@ namespace Alveara.Api.Migrations
                     b.HasIndex("StaffProfileId")
                         .IsUnique();
 
-                    b.ToTable("ProviderProfiles");
+                    b.ToTable("ProviderProfiles", t =>
+                        {
+                            t.HasCheckConstraint("CK_ProviderProfiles_SpecialtyCode", "[SpecialtyCode] COLLATE Latin1_General_BIN2 IN (N'GEN', N'HYG', N'ANES', N'DPH', N'ENDO', N'OMFP', N'OMFR', N'OMFS', N'OMED', N'OFP', N'ORTH', N'PED', N'PERIO', N'PROS', N'CUSTOM') AND DATALENGTH([SpecialtyCode]) = DATALENGTH(RTRIM([SpecialtyCode]))");
+
+                            t.HasCheckConstraint("CK_ProviderProfiles_SpecialtyCustom", "([SpecialtyCode] = N'CUSTOM' AND [SpecialtyCustomText] IS NOT NULL AND DATALENGTH([SpecialtyCustomText]) >= 2 AND DATALENGTH([SpecialtyCustomText]) = DATALENGTH(TRIM(CONCAT(NCHAR(9), NCHAR(10), NCHAR(11), NCHAR(12), NCHAR(13), NCHAR(32), NCHAR(133), NCHAR(160), NCHAR(5760), NCHAR(8192), NCHAR(8193), NCHAR(8194), NCHAR(8195), NCHAR(8196), NCHAR(8197), NCHAR(8198), NCHAR(8199), NCHAR(8200), NCHAR(8201), NCHAR(8202), NCHAR(8232), NCHAR(8233), NCHAR(8239), NCHAR(8287), NCHAR(12288)) FROM [SpecialtyCustomText] COLLATE Latin1_General_BIN2))) OR ([SpecialtyCode] <> N'CUSTOM' AND [SpecialtyCustomText] IS NULL)");
+                        });
                 });
 
             modelBuilder.Entity("Alveara.Api.Architecture.Identity.SetupToken", b =>

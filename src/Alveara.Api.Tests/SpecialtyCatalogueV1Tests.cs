@@ -130,7 +130,7 @@ public class SpecialtyCatalogueV1Tests(ITestOutputHelper output)
     [InlineData("Genral Dentistry")]          // a typo is never a standard code
     [InlineData("P\u00E9diatric dentistry")]       // accents are not folded
     [InlineData("Endodont\u00EDcs")]
-    [InlineData("Pro\u017Fthodonti\u017Ft")]   // U+017F (long s) upper-cases to S under OrdinalIgnoreCase; the ASCII gate refuses it
+    [InlineData("Pro\u017Fthodonti\u017Ft")]   // U+017F (long s): ToUpperInvariant gives S, OrdinalIgnoreCase does not fold it; the ASCII gate refuses it either way
     [InlineData("Per\u0131odontist")]              // U+0131 folds to I in some casing tables; never here
     [InlineData("\uFF27\uFF25\uFF2E\uFF25\uFF32\uFF21\uFF2C")]             // full-width letters
     [InlineData("General\u200BDentistry")]    // zero-width space is not W

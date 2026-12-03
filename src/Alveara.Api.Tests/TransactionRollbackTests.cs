@@ -33,7 +33,7 @@ public class TransactionRollbackTests : IClassFixture<TestDatabaseFixture>
         {
             Id = Guid.NewGuid(),
             StaffProfileId = Guid.NewGuid(), // does not exist
-            Specialty = "General",
+            SpecialtyCode = "GEN",   // ALV-N027 slice 6 Part B: was Specialty = "General" (the GEN alias)
             CreatedAtUtc = DateTimeOffset.UtcNow,
         });
 

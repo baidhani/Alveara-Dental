@@ -133,7 +133,10 @@ public class ProviderProfile
     public Guid Id { get; set; }
     public Guid StaffProfileId { get; set; }
     public StaffProfile? StaffProfile { get; set; }
-    public required string Specialty { get; set; }
+    /// <summary>ALV-N027 slice 6 Part B (Addendum 05 rev 4): the catalogue-v1 code (see SpecialtyCatalogueV1); CUSTOM carries <see cref="SpecialtyCustomText"/>.</summary>
+    public required string SpecialtyCode { get; set; }
+    /// <summary>The trimmed custom specialty text, only when <see cref="SpecialtyCode"/> is CUSTOM; null otherwise.</summary>
+    public string? SpecialtyCustomText { get; set; }
     public DateTimeOffset CreatedAtUtc { get; set; }
 
     /// <summary>ALV-N003: inactivated, never deleted - past appointments/records still resolve this provider.</summary>

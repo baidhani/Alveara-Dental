@@ -52,3 +52,57 @@ Each class or file was run alone. No product code, fixture or migration change e
 | 3. U+3000 dropped from W | 7 failures (W pin, source pin, trim, match key, separator, agreement, blank custom text) |
 
 **Why 1b is not a gap in behaviour:** a check program confirmed that .NET's `OrdinalIgnoreCase` never equates a non-ASCII letter with an ASCII one (U+017F, U+0131, U+212A, U+0130 all compare unequal to s, i, k, i), although `ToUpperInvariant('ſ')` is `S`. In C# the ASCII gate is therefore a second guard with no observable effect while `OrdinalIgnoreCase` is used, and revision 4's C# result is the same with or without it. The gate becomes load-bearing in the migration SQL, where `UPPER` may fold such letters; that is covered by the step 2 parity cases, to which `"Proſthodontiſt"` is added. The first 1b attempt used `Perıodontist`, which does not test the gate; the long-s case was added to the test list after it.
+
+**Step 1 correction (owner, 2026-12-02):** the long-s test comment was inaccurate. It now reads: `ToUpperInvariant` gives S, `OrdinalIgnoreCase` does not fold it; the ASCII gate refuses it either way. No behaviour change.
+
+**Owner rulings on the step 1 readings (2026-12-02):** all three approved. During API wiring, the first error in the order code, custom text, legacy supplies the top-level code and message, while `fieldErrors` carries every field's message. Also recorded: `specialtyCustomText` takes part only when `specialtyCode` is supplied; on its own it does not create a coded form (it is then "nothing supplied": `specialty_required`).
+
+## 3. Step 2: migration, model, compile bridge, inventory, parity
+
+**Scope (owner Option A):** the migration `20261203052242_CodeProviderSpecialties`, the model change, a temporary compile bridge on exactly the five product paths that read or wrote `ProviderProfile.Specialty`, the inventory entry, and the parity and migration tests. No API contract, client, eligibility or fixture change.
+
+**Model:** `ProviderProfile.Specialty` removed; `SpecialtyCode` (nvarchar(16), required) and `SpecialtyCustomText` (nvarchar(100), null) added. Both CHECK constraints are declared on the model from `ProviderSpecialtyConstraints` (built from catalogue v1, W as `NCHAR(n)`); the migration carries its own frozen literal text, and a test proves the two copies are identical. `dotnet ef migrations has-pending-model-changes`: none.
+
+**Migration (hand-written SQL in place of the scaffolded operations):** Up adds the columns, fills them with the migration's own frozen mapping (terms table, W trimming, W-to-space replacement over the 25 code points, a bounded collapse loop, the section 2 match expression verbatim), makes the code NOT NULL, adds both constraints `WITH CHECK`, drops `Specialty`, and writes the count row when providers exist. Down: guard 51314 (`DATALENGTH > 160`, more than 80 UTF-16 code units), then rebuilds `Specialty` from the v1 label or the custom text.
+
+**Implementation correction (owner-approved, no addendum revision):** the first run showed `CK_ProviderProfiles_SpecialtyCode` written as `[SpecialtyCode] IN (...)` accepted `gen`, because the comparison followed the column's case-insensitive collation. Revision 4's exact-code invariant requires refusal. The constraint is now, identically in the migration and the model:
+`[SpecialtyCode] COLLATE Latin1_General_BIN2 IN (N'GEN', ..., N'CUSTOM') AND DATALENGTH([SpecialtyCode]) = DATALENGTH(RTRIM([SpecialtyCode]))`
+The byte-length clause refuses trailing spaces, which `=` and `IN` ignore. Refusal cases added: `gen`, `Gen`, ` GEN`, `GEN `, `GEN<tab>`, `GENX`, and `CUSTOM ` with text. The catalogue, the API contract, the parity rules and the migration semantics are unchanged.
+
+**Compile bridge (temporary, owner Option A):**
+- `StaffProviderService.CreateProviderAsync` / `UpdateProviderAsync`: signatures unchanged; the legacy string goes through `SpecialtyCatalogueV1.Resolve(null, null, specialty)`; a refusal throws only the first error as `ConfigurationException(code, message)`.
+- `ConfigurationController.ProviderDto`: `specialty` = `Display(code, text)` (materialized entity).
+- `SchedulingConfiguration`: `Display(...)` on the already materialized providers.
+- `CompletedProcedureService.Readiness`: filtering and ordering stay in the database; the query projects id, name, code and text; `ProviderChoice` is built in memory with `Display(...)`.
+- **Approved step 2 effects:** `specialty` in responses is now the canonical display string (for example "General dentistry" is shown as "General Dentistry"); legacy custom text must be 2-100 characters after W-trimming (previously 1-80 after trimming).
+
+**Existing tests adapted:**
+- `TransactionRollbackTests`: one initializer line, `Specialty = "General"` to `SpecialtyCode = "GEN"`. Its foreign-key failure and rollback assertions are unchanged (2/2).
+- `RealMigrationInventoryTests`: the pinned count of the clone group 42 to 43, for the new class (the count's own comment names it).
+- No other existing test reads the stored specialty text; the classes that create providers through the bridge pass unchanged.
+
+**Runs (each class alone):**
+
+| Run | Result | Wall time |
+|---|---|---|
+| `CodeProviderSpecialtiesMigrationTests` (first run) | 13/19, then 18/19 after two test-harness fixes (a `DBNull` raw parameter; a wrong `("CUSTOM","x")` refusal case, since the database deliberately allows 1 character), then the `gen` finding above | 101 s, 103 s |
+| `CodeProviderSpecialtiesMigrationTests` (after the correction) | **25/25** (the 19 plus 6 new refusal cases) | 119 s |
+| `SpecialtyCatalogueV1Tests` | 174/174 | 4 s |
+| `TransactionRollbackTests` | 2/2 | 28 s |
+| `RealMigrationInventoryTests` | 4/5 before the pin update (42 vs 43), then 5/5 | 4 s, 5 s |
+| `StaffProviderServiceTests` | 18/18 | 89 s |
+| `ConfigurationApiTests` | 10/10 | 62 s |
+| `SchedulingConfigurationTests` | 7/7 | 49 s |
+| `StaffMemberAndOwnerTests` | 11/11 | 70 s |
+| `AvailabilityConcurrencyTests` | 5/5 | 42 s |
+| `CompletedProcedureServiceTests` | 19/19 | 112 s |
+
+**What the migration tests prove (real migrator, clone):** C#/SQL parity on 129 cases, byte for byte (every label and alias in four casings, W separators, U+200B/U+FEFF, accents, U+0131, U+017F, full-width letters, a typo, 1- and 80-character values, internal whitespace, the CUSTOM label, a code as text); the executed W and the stored custom constraint both give the 25 code points in order; both constraints enabled and trusted; the exact count sentence with no seeded name, username, id or text; no audit row on an empty table; Down rebuilds labels and custom text; Up -> Down -> Up identical with a second audit row and the first unchanged; a legacy empty or all-W value refuses Up with 547 and leaves columns, constraints, rows, audit log and migration history unchanged; guard 51314 at 81 characters with nothing changed, and 80 rolls back; every constraint refusal case (547) with valid and 1-character controls accepted.
+
+**Stop conditions:** SQL Server accepts `TRIM(CONCAT(...) FROM value)` in the real migration and CHECK; no parity case differs; no different matching or whitespace rule was needed; Up/Down, 51314, the constraints (after the correction above) and the audit row match revision 4.
+
+**Final search:** no product reference to `ProviderProfile.Specialty` (outside migration history). The remaining `request.Specialty` hits are the legacy request field the bridge keeps.
+
+**Source hygiene:** the new test file was again affected by escape conversion on writing; it was regenerated with every non-ASCII character as a `\uXXXX` escape. All new files are printable ASCII.
+
+**Residue:** `AlveraTest_` 1 (the 2026-11-16 leftover), `AlveraWalk_` 0.

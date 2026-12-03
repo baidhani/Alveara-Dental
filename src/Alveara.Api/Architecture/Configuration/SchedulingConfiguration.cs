@@ -45,7 +45,7 @@ public class SchedulingConfiguration(AlveraDbContext db, IPracticeClock clock)
         return new SchedulingConfigurationSnapshot(
             clock.PracticeTimeZone.Id, location?.Id, location?.Name,
             providers.Select(p => new SchedulableProvider(
-                p.Id, p.StaffProfile!.DisplayName, p.Specialty,
+                p.Id, p.StaffProfile!.DisplayName, SpecialtyCatalogueV1.Display(p.SpecialtyCode, p.SpecialtyCustomText),
                 availability[p.Id].OrderBy(a => a.DayOfWeek).ThenBy(a => a.StartLocal)
                     .Select(a => new AvailabilityWindow(a.DayOfWeek, a.StartLocal.ToString("HH:mm", CultureInfo.InvariantCulture), a.EndLocal.ToString("HH:mm", CultureInfo.InvariantCulture))).ToList())).ToList(),
             operatories.Select(o => new SchedulableOperatory(o.Id, o.Name)).ToList(),

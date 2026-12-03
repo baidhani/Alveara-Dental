@@ -242,7 +242,7 @@ public class ConfigurationController(
 
     private static object ProviderDto(ProviderProfile p) => new
     {
-        p.Id, p.StaffProfileId, displayName = p.StaffProfile?.DisplayName, p.Specialty, p.IsActive, rowVersion = Version(p.RowVersion),
+        p.Id, p.StaffProfileId, displayName = p.StaffProfile?.DisplayName, specialty = SpecialtyCatalogueV1.Display(p.SpecialtyCode, p.SpecialtyCustomText), p.IsActive, rowVersion = Version(p.RowVersion),
     };
 
     [HttpGet("providers")]
