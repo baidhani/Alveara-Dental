@@ -5157,3 +5157,10 @@
   - What changed: chain/stage-3.spec.ts 3.10 settle check uses the exact inner patient heading (the A4 side panel title "Appointment: <name>" also matched); settle and business assertions unchanged; U-089 marked FIXED (ec0ded7).
   - Verification: run c55f3e27 unfiltered: 396 s (cap 480), runner PASS 44 / FAIL 0 / TRACKED_EXCEPTION 0 / SKIPPED_BLOCKED 0, exit 0; Playwright report 40/40 (stage-0 7, stage-1 13, stage-3 13, stage-4 7); no new leftover database (AlveraTest_ 1 old, AlveraWalk_ 0, AlveraChain 0).
   - Notes: test-only; not slice 6 product work. Not pushed.
+
+- [x] Part B evidence section 9 reconciled with the U-089 runs (documents only)
+  - Date: 2026-12-03
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N027_S6_PARTB_EVIDENCE.md section 9 adds run 80d09dc7 (3.10 stale) and final run c55f3e27 (40/40); earlier failures kept.
+  - Verification: section 9 figures match PROGRESS entries and playwright-report.json of c55f3e27.
+  - Notes: Part B not formally closed. Not pushed.
