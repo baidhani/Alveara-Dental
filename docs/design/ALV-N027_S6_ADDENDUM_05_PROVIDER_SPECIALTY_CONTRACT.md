@@ -2,7 +2,7 @@
 
 - **Session:** CC-20261123-q4vn
 - **Date:** 2026-12-02
-- **Revision:** 2 (answers review R01, CHANGES REQUIRED; see §11 History)
+- **Revision:** 3 (answers review R02, CHANGES REQUIRED; review R01 answered in revision 2; see §11 History)
 - **Status:** PROPOSED for independent review. **No Part B product code, fixture change or migration run before approval.**
 - **Amends:** `ALV-N027_PRE_IMPLEMENTATION_BRIEF.md` §6 (specialty catalogue, PD-31) and §11 (the endpoints and responses summary). The brief itself is not edited; once approved, this addendum is the authority for N27-S6-01 (F-023, F-024).
 - **Owner direction (2026-12-02):** the recommendations and corrections listed in §10. Owner rulings are marked **(owner)**.
@@ -87,11 +87,21 @@
 - **SQL:** one self-contained, **frozen** catalogue-v1 mapping written inside the migration (its own labels, aliases and expressions as literals). The migration never calls the runtime helper, so a later helper change cannot alter what this migration did.
 - **Parity tests** run one shared case list through both and compare the resulting code and custom text exactly (§8).
 
-**Whitespace (W), one fixed set for trimming and collapsing:** exactly the 25 code points for which .NET `char.IsWhiteSpace` is true:
-U+0009–U+000D, U+0020, U+0085, U+00A0, U+1680, U+2000–U+200A, U+2028, U+2029, U+202F, U+205F, U+3000.
+**Whitespace (W), one fixed, frozen set for trimming and collapsing:** exactly these 25 code points, in this order (decimal in brackets). The list itself is the definition; it is **not** derived from any runtime's Unicode tables, and a future .NET or Unicode change cannot alter it (R02):
+U+0009 (9), U+000A (10), U+000B (11), U+000C (12), U+000D (13), U+0020 (32), U+0085 (133), U+00A0 (160), U+1680 (5760), U+2000–U+200A (8192–8202, eleven code points), U+2028 (8232), U+2029 (8233), U+202F (8239), U+205F (8287), U+3000 (12288).
 - Anything else, including U+200B (zero-width space) and U+FEFF, is an ordinary character.
-- C# uses an explicit `char[]` of W, never the parameterless `string.Trim()`. SQL uses a literal `N'…'` holding exactly these characters, always against text cast to `COLLATE Latin1_General_BIN2` so that matching is by code point.
-- The pin test checks the C# array against `char.IsWhiteSpace` over all 65,536 UTF-16 code units, and checks the SQL literal's code points against the same list.
+- **No invisible characters in any source file (R02).** Both implementations build W from numeric code points written in visible printable ASCII, so a checkout's line-ending conversion cannot touch it:
+  - **C#:** `SpecialtyCatalogueV1.Whitespace` is a `char[]` written as numeric escapes in the order above (`'	', '
+', …, '　'`). It is never the parameterless `string.Trim()`.
+  - **SQL:** the migration holds one private string constant, `WhitespaceSql`, with exactly this expression, on one line:
+    ```sql
+    CONCAT(NCHAR(9), NCHAR(10), NCHAR(11), NCHAR(12), NCHAR(13), NCHAR(32), NCHAR(133), NCHAR(160), NCHAR(5760), NCHAR(8192), NCHAR(8193), NCHAR(8194), NCHAR(8195), NCHAR(8196), NCHAR(8197), NCHAR(8198), NCHAR(8199), NCHAR(8200), NCHAR(8201), NCHAR(8202), NCHAR(8232), NCHAR(8233), NCHAR(8239), NCHAR(8287), NCHAR(12288))
+    ```
+    `TRIM`'s characters argument accepts a function call, so this `CONCAT` is used directly. The migration uses this **same constant** everywhere W is needed: the trim when populating, the replacement before collapsing (each of the 25 code points, taken from the same ordered list, replaced by `NCHAR(32)`), and the CHECK constraint. Text is always cast to `COLLATE Latin1_General_BIN2` first, so matching is by code point.
+- **Pins (R02):**
+  - The C# array equals the 25 numeric code points above, in order. That list is the authority.
+  - A separate **informational** test records that the current runtime's `char.IsWhiteSpace` is true for each of the 25. Runtime classification of any other character never affects pass or fail, and never authorizes changing v1.
+  - The executed SQL construction (`SELECT {WhitespaceSql}` on a disposable database) returns exactly the ordered 25-code-point string, compared by `UNICODE()` position by position.
 
 **Rule, step by step:**
 1. **Trim:** remove W characters at both ends. This is the stored form of custom text.
@@ -121,12 +131,12 @@ U+0009–U+000D, U+0020, U+0085, U+00A0, U+1680, U+2000–U+200A, U+2028, U+2029
 - `CK_ProviderProfiles_SpecialtyCustom`:
   - when the code is `CUSTOM`: the text is not null, at least 1 character, **and already equal to its own trimmed form** (R01 finding 3)
   - for any other code: the text is null
-  - Exact expression (W is the §2 literal; lengths are compared by `DATALENGTH`, because `=` on strings ignores trailing spaces):
+  - Exact, complete expression (W is §2's `WhitespaceSql`; lengths are compared by `DATALENGTH`, because `=` on strings ignores trailing spaces):
     ```sql
     ([SpecialtyCode] = N'CUSTOM' AND [SpecialtyCustomText] IS NOT NULL
        AND DATALENGTH([SpecialtyCustomText]) >= 2
        AND DATALENGTH([SpecialtyCustomText])
-           = DATALENGTH(TRIM(N'<W>' FROM [SpecialtyCustomText] COLLATE Latin1_General_BIN2)))
+           = DATALENGTH(TRIM(CONCAT(NCHAR(9), NCHAR(10), NCHAR(11), NCHAR(12), NCHAR(13), NCHAR(32), NCHAR(133), NCHAR(160), NCHAR(5760), NCHAR(8192), NCHAR(8193), NCHAR(8194), NCHAR(8195), NCHAR(8196), NCHAR(8197), NCHAR(8198), NCHAR(8199), NCHAR(8200), NCHAR(8201), NCHAR(8202), NCHAR(8232), NCHAR(8233), NCHAR(8239), NCHAR(8287), NCHAR(12288)) FROM [SpecialtyCustomText] COLLATE Latin1_General_BIN2)))
     OR ([SpecialtyCode] <> N'CUSTOM' AND [SpecialtyCustomText] IS NULL)
     ```
     `TRIM` removes characters only at the ends, so equal byte lengths mean nothing was trimmed. Padded text, or text that is all W, is refused.
@@ -299,7 +309,11 @@ A `PRINT` would be discarded.
 
 **Catalogue:**
 - the pin test (codes, labels, aliases, order)
-- the W pin: the C# array equals `char.IsWhiteSpace` over all UTF-16 code units, and the migration's SQL literal holds exactly the same 25 code points
+- **the W pins (R02):**
+  - the C# array equals the frozen ordered list of 25 numeric code points
+  - informational only: the current runtime classifies each of the 25 as whitespace (never a pass/fail rule for anything outside the list)
+  - the executed `WhitespaceSql` returns exactly the ordered 25-code-point string
+  - **line-ending independence:** `WhitespaceSql` and the C# array's source text contain only printable ASCII (no CR, LF or other control or non-ASCII character), so line-ending conversion cannot change them. The test also reads back the CHECK definition from `sys.check_constraints` after the real migrator has run and confirms it rebuilds the same ordered 25 code points.
 - the typo stays CUSTOM
 
 **C#/SQL parity (R01 finding 1).** One shared case list runs through `SpecialtyCatalogueV1.Resolve` and, on a disposable database, through the migration's frozen SQL mapping (the real migrator over seeded legacy rows). The resulting code and custom text must be **identical, byte for byte**. The list covers:
@@ -399,7 +413,8 @@ A `PRINT` would be discarded.
 | Revision | Date | Change |
 |---|---|---|
 | 1 | 2026-12-02 | First draft (`2f2e245`, sha256 `c85b7939…f0e1`). Review R01: **CHANGES REQUIRED**, five blocking findings. Recorded unchanged as `.alveara/reviews/ALV-N027/ALV-N027_S6_ADDENDUM_05_REVIEW_R01.md` (sha256 `3b49a3eb8d8551ef555b2912ea34606c0cd2d206b4ed6b4133b3048b81b79e99`). |
-| 2 | 2026-12-02 | Answers R01 as below. The scope R01 accepted is unchanged. |
+| 2 | 2026-12-02 | Answers R01 as below. The scope R01 accepted is unchanged. Sha256 `f77c37c0…c05` (`b21fcd3`, with checksum correction `d9a6c57`). Review R02: **CHANGES REQUIRED**, one blocking finding; R01 corrections accepted. Recorded unchanged as `.alveara/reviews/ALV-N027/ALV-N027_S6_ADDENDUM_05_REVIEW_R02.md` (sha256 `32d71c5fb430e319f1be3530237bdd4d88035e631e35ac078938568a53f10264`). |
+| 3 | 2026-12-02 | Answers R02 as below. Everything else is unchanged. |
 
 **How each R01 finding is answered:**
 
@@ -410,3 +425,9 @@ A `PRINT` would be discarded.
 | 3. The CHECK does not enforce trimmed storage | §3: the CHECK also requires the text to equal its W-trimmed form (compared by `DATALENGTH`). A legacy empty or all-W value makes Up refuse as a whole. §8: the migration-failure test (schema, rows and audit unchanged) and padded-text CHECK tests. |
 | 4. The count-report format is not deterministic | §7: one exact sentence with all 15 codes in table order, zeros included, no aggregate, then the needing-review count. The test pins the complete sentence and searches for every seeded value. A later Up appends a new row; nothing is rewritten. |
 | 5. No client failure contract for the catalogue read | §6: Loading, Ready and Failed states; a validity rule for the answer; a visible alert with Try again; Save disabled; late and aborted answers ignored; no cache across openings. §8: tests for refusal, network failure, malformed answers and a late answer. |
+
+**How the R02 finding is answered:**
+
+| R02 finding | Correction in revision 3 |
+|---|---|
+| 1. W is tied to the runtime's `char.IsWhiteSpace` and to an invisible SQL literal; the CHECK used the placeholder `N'<W>'` | §2: W is the frozen ordered list of 25 numeric code points, independent of any runtime. The C# array uses numeric escapes; the migration uses one visible `CONCAT(NCHAR(…), …)` constant for trimming, replacement and the CHECK. §3: the CHECK is now the complete expression. §8: the array and the executed SQL are pinned to the ordered list; runtime classification is informational only; a test proves the source is printable ASCII and that the constraint read back from the database yields the same 25 code points, so line endings cannot change W. |

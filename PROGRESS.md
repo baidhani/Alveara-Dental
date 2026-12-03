@@ -5045,3 +5045,10 @@
   - What changed: review R01 recorded unchanged at .alveara/reviews/ALV-N027/ALV-N027_S6_ADDENDUM_05_REVIEW_R01.md (sha256 3b49a3eb...b81b79e99); Addendum 05 revision 2 answers its five blocking findings: C# helper + frozen migration SQL with parity tests, exact whitespace set W (25 code points) and ASCII-only case rule with BIN2 applied before UPPER; field presence table, coded fields authoritative, trimmed custom text stored with internal whitespace kept; CHECK requires trimmed storage (DATALENGTH), legacy blank value makes Up refuse as a whole; exact 15-code count sentence with zeros, re-Up appends; client catalogue Loading/Ready/Failed contract with Try again, Save disabled, late answers ignored; §11 History maps each finding.
   - Verification: documents only; review file sha256 matches the supplied file; awaiting independent review of revision 2.
   - Notes: no Part B product code, fixture change, migration run or baseline campaign before approval. Not pushed.
+
+- [x] ALV-N027 slice 6 Part B: Addendum 05 review R02 recorded (CHANGES REQUIRED) and revision 3 drafted (documents only)
+  - Date: 2026-12-02
+  - Session: CC-20261123-q4vn
+  - What changed: review R02 recorded unchanged at .alveara/reviews/ALV-N027/ALV-N027_S6_ADDENDUM_05_REVIEW_R02.md (sha256 32d71c5f...53f10264); Addendum 05 revision 3: W is a frozen ordered list of 25 numeric code points (not derived from char.IsWhiteSpace; runtime classification informational only); C# array as numeric escapes; migration uses one visible CONCAT(NCHAR(...)) constant for trim, replacement and the CHECK, which is now the complete expression; pins for the array, the executed SQL, printable-ASCII source and the constraint read back from the database; History entry for R02.
+  - Verification: documents only; review file sha256 matches the supplied file; awaiting independent review of revision 3.
+  - Notes: no Part B product code, fixture change, migration work or baseline campaign before approval. Not pushed.
