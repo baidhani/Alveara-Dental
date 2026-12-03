@@ -253,7 +253,15 @@ describe("Provider form: catalogue read states (R01 finding 5)", () => {
   });
 
   it("a late SUCCESS for a closed form never changes the reopened form", async () => {
-    const { reads } = stub({ manual: true });
+    // the first read's answer is delivered after the form was reopened, even though that read was aborted (an answer already on its way)
+    const reads: { resolve: (r: Response) => void }[] = [];
+    vi.stubGlobal("fetch", vi.fn().mockImplementation((url: RequestInfo | URL) => {
+      const u = String(url);
+      if (u.includes("/api/config/provider-specialties")) return new Promise<Response>((resolve) => reads.push({ resolve }));   // ignores abort on purpose
+      if (u.includes("/api/config/staff")) return Promise.resolve(json([freeStaff]));
+      if (u.includes("/api/config/providers")) return Promise.resolve(json([provider()]));
+      return Promise.resolve(json([]));
+    }));
     renderTab();
     await openAdd();
     await cancel();

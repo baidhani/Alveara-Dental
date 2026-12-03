@@ -1,0 +1,62 @@
+﻿Database AlveraWalk_playwright_provider_specialty_config_47ea1fad created in C:\.alvera-data\Test-Data\Database
+Done.
+Database state: SetUp
+Chain host healthy on http://127.0.0.1:5072 (environment Test, test support on); running playwright.provider-specialty.config.ts ...
+powershell : [WebServer] (node:30340) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+At line:1 char:315
++ ... s=Get-Date; powershell -NoProfile -Command "Set-Location C:\tmp\ps6ba ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([WebServer] (no... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 7 tests using 1 worker
+
+(node:15568) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [chromium] › e2e\provider-specialty-real-backend.spec.ts:207:1 › P1 add a provider with a standard specialty (646ms)
+  ok 2 [chromium] › e2e\provider-specialty-real-backend.spec.ts:221:1 › P2 add a provider with a custom specialty: the field errors first, then saved (553ms)
+  ok 3 [chromium] › e2e\provider-specialty-real-backend.spec.ts:247:1 › P6 the scheduling preview shows the display strings (570ms)
+  ok 4 [chromium] › e2e\provider-specialty-real-backend.spec.ts:257:1 › P3 an ineligible staff member is refused (UI beside the field, and the API strictly) and no provider is created (817ms)
+  x  5 [chromium] › e2e\provider-specialty-real-backend.spec.ts:284:1 › P4 a role change makes a provider need review: badge and sentence, no Edit, Inactivate works, no Reactivate; restoring the role restores both (5.7s)
+(node:3176) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 6 [chromium] › e2e\provider-specialty-real-backend.spec.ts:313:1 › P5 edit the custom provider to a standard specialty (505ms)
+  ok 7 [chromium] › e2e\provider-specialty-real-backend.spec.ts:333:1 › M the visual matrix: list with the badge, form with a field error, catalogue failure (3 viewports x 2 themes) (7.9s)
+
+
+  1) [chromium] › e2e\provider-specialty-real-backend.spec.ts:284:1 › P4 a role change makes a provider need review: badge and sentence, no Edit, Inactivate works, no Reactivate; restoring the role restores both 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('tr').filter({ hasText: 'Dr. Test Dentist 100734' })
+    Expected substring: "Inactive"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" locator('tr').filter({ hasText: 'Dr. Test Dentist 100734' }) with timeout 5000ms
+      - waiting for locator('tr').filter({ hasText: 'Dr. Test Dentist 100734' })
+        2 × locator resolved to <tr id="alv-saved-row-f39d4562-48f3-4421-bc03-90668edd214c">…</tr>
+          - unexpected value "Dr. Test Dentist 100734General DentistryActiveEditInactivate"
+
+
+      294 |   await r.getByRole("button", { name: `Inactivate ${NAMES.dentist}` }).click();
+      295 |   await admin.getByLabel("Show inactive").check();                                  // the quick toggle (U-087) is kept on purpose
+    > 296 |   await expect(r).toContainText("Inactive");
+          |                   ^
+      297 |   expect((await providerOf("dentist")).isActive).toBe(false);                        // storage: hard
+      298 |   expected("P4 Reactivate offered", await r.getByRole("button", { name: /^Reactivate/ }).count(), 0);
+      299 |   const p = await providerOf("dentist");
+        at C:\tmp\ps6base\src\alveara-client\e2e\provider-specialty-real-backend.spec.ts:296:19
+
+    Error Context: test-results\provider-specialty-real-ba-0a31f-ring-the-role-restores-both-chromium\error-context.md
+
+    Error Context: test-results\provider-specialty-real-ba-0a31f-ring-the-role-restores-both-chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e\provider-specialty-real-backend.spec.ts:284:1 › P4 a role change makes a provider need review: badge and sentence, no Edit, Inactivate works, no Reactivate; restoring the role restores both 
+  6 passed (23.8s)
+Database AlveraWalk_playwright_provider_specialty_config_47ea1fad dropped (its files went with it).
+Output kept in C:\tmp\ps6-out\baseline-r3

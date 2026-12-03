@@ -1,0 +1,218 @@
+﻿Database AlveraWalk_playwright_provider_specialty_config_ccdffe4f created in C:\.alvera-data\Test-Data\Database
+Done.
+Database state: SetUp
+Chain host healthy on http://127.0.0.1:5072 (environment Test, test support on); running playwright.provider-specialty.config.ts ...
+powershell : [WebServer] (node:19948) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+At line:1 char:315
++ ... s=Get-Date; powershell -NoProfile -Command "Set-Location C:\tmp\ps6ba ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([WebServer] (no... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 7 tests using 1 worker
+
+(node:20976) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 [chromium] › e2e\provider-specialty-real-backend.spec.ts:171:1 › P1 add a provider with a standard specialty (350ms)
+(node:37608) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  2 [chromium] › e2e\provider-specialty-real-backend.spec.ts:184:1 › P2 add a provider with a custom specialty: the field errors first, then saved (391ms)
+(node:10448) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  3 [chromium] › e2e\provider-specialty-real-backend.spec.ts:203:1 › P6 the scheduling preview shows the display strings (5.3s)
+(node:28548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  4 [chromium] › e2e\provider-specialty-real-backend.spec.ts:210:1 › P3 an ineligible staff member is refused (UI beside the field, and the API strictly) and no provider is created (374ms)
+(node:32156) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  5 [chromium] › e2e\provider-specialty-real-backend.spec.ts:232:1 › P4 a role change makes a provider need review: badge and sentence, no Edit, Inactivate works, no Reactivate; restoring the role restores both (5.4s)
+(node:37016) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  6 [chromium] › e2e\provider-specialty-real-backend.spec.ts:258:1 › P5 edit the custom provider to a standard specialty (15.4s)
+(node:37916) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  7 [chromium] › e2e\provider-specialty-real-backend.spec.ts:271:1 › M the visual matrix: list with the badge, form with a field error, catalogue failure (3 viewports x 2 themes) (5.7s)
+
+
+  1) [chromium] › e2e\provider-specialty-real-backend.spec.ts:171:1 › P1 add a provider with a standard specialty 
+
+    Error: locator.selectOption: Error: Element is not a <select> element
+    Call log:
+      - waiting for getByRole('form', { name: /provider/ }).getByLabel('Specialty', { exact: true })
+        - locator resolved to <input value="" id="_r_4_" type="text" class="alv-form-field__input"/>
+      - attempting select option action
+        - waiting for element to be visible and enabled
+
+
+      173 |   await openAdd(admin);
+      174 |   await form(admin).getByLabel("Staff member").selectOption({ label: NAMES.dentist });
+    > 175 |   await form(admin).getByLabel("Specialty", { exact: true }).selectOption({ label: "General Dentistry" });
+          |                                                              ^
+      176 |   await expect(form(admin).getByLabel("Custom specialty")).toHaveCount(0);
+      177 |   await form(admin).getByRole("button", { name: "Add provider" }).click();
+      178 |   await expect(row(admin, NAMES.dentist)).toContainText("General Dentistry");
+        at C:\tmp\ps6base\src\alveara-client\e2e\provider-specialty-real-backend.spec.ts:175:62
+
+    Error Context: test-results\provider-specialty-real-ba-717e3-r-with-a-standard-specialty-chromium\error-context.md
+
+    Error Context: test-results\provider-specialty-real-ba-717e3-r-with-a-standard-specialty-chromium\error-context.md
+
+  2) [chromium] › e2e\provider-specialty-real-backend.spec.ts:184:1 › P2 add a provider with a custom specialty: the field errors first, then saved 
+
+    Error: locator.selectOption: Error: Element is not a <select> element
+    Call log:
+      - waiting for getByRole('form', { name: /provider/ }).getByLabel('Specialty', { exact: true })
+        - locator resolved to <input value="" id="_r_4_" type="text" class="alv-form-field__input"/>
+      - attempting select option action
+        - waiting for element to be visible and enabled
+
+
+      186 |   await openAdd(admin);
+      187 |   await form(admin).getByLabel("Staff member").selectOption({ label: NAMES.hygienist });
+    > 188 |   await form(admin).getByLabel("Specialty", { exact: true }).selectOption({ label: "Other / custom specialty" });
+          |                                                              ^
+      189 |   const custom = form(admin).getByLabel("Custom specialty");
+      190 |   await form(admin).getByRole("button", { name: "Add provider" }).click();
+      191 |   await expect(form(admin).getByText("Custom specialty is required.")).toBeVisible();
+        at C:\tmp\ps6base\src\alveara-client\e2e\provider-specialty-real-backend.spec.ts:188:62
+
+    Error Context: test-results\provider-specialty-real-ba-38086-eld-errors-first-then-saved-chromium\error-context.md
+
+    Error Context: test-results\provider-specialty-real-ba-38086-eld-errors-first-then-saved-chromium\error-context.md
+
+  3) [chromium] › e2e\provider-specialty-real-backend.spec.ts:203:1 › P6 the scheduling preview shows the display strings 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Dr. Test Dentist 098004').first()
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Dr. Test Dentist 098004').first() with timeout 5000ms
+      - waiting for getByText('Dr. Test Dentist 098004').first()
+
+
+      203 | test("P6 the scheduling preview shows the display strings", async () => {
+      204 |   await admin.goto("/admin/configuration?tab=preview");
+    > 205 |   await expect(admin.getByText(`${NAMES.dentist}`).first()).toBeVisible();
+          |                                                             ^
+      206 |   await expect(admin.getByText("(General Dentistry)").first()).toBeVisible();
+      207 |   await expect(admin.getByText("(Custom: Sleep care)").first()).toBeVisible();
+      208 | });
+        at C:\tmp\ps6base\src\alveara-client\e2e\provider-specialty-real-backend.spec.ts:205:61
+
+    Error Context: test-results\provider-specialty-real-ba-e583e-w-shows-the-display-strings-chromium\error-context.md
+
+    Error Context: test-results\provider-specialty-real-ba-e583e-w-shows-the-display-strings-chromium\error-context.md
+
+  4) [chromium] › e2e\provider-specialty-real-backend.spec.ts:210:1 › P3 an ineligible staff member is refused (UI beside the field, and the API strictly) and no provider is created 
+
+    Error: locator.selectOption: Error: Element is not a <select> element
+    Call log:
+      - waiting for getByRole('form', { name: /provider/ }).getByLabel('Specialty', { exact: true })
+        - locator resolved to <input value="" id="_r_4_" type="text" class="alv-form-field__input"/>
+      - attempting select option action
+        - waiting for element to be visible and enabled
+
+
+      216 |   if (offered > 0) {
+      217 |     await form(admin).getByLabel("Staff member").selectOption({ label: NAMES.desk });
+    > 218 |     await form(admin).getByLabel("Specialty", { exact: true }).selectOption({ label: "General Dentistry" });
+          |                                                                ^
+      219 |     await form(admin).getByRole("button", { name: "Add provider" }).click();
+      220 |     const message = form(admin).locator("#cfg-staffProfileId-error");
+      221 |     await expect(message).toHaveText(INELIGIBLE);
+        at C:\tmp\ps6base\src\alveara-client\e2e\provider-specialty-real-backend.spec.ts:218:64
+
+    Error Context: test-results\provider-specialty-real-ba-15b1f--and-no-provider-is-created-chromium\error-context.md
+
+    Error Context: test-results\provider-specialty-real-ba-15b1f--and-no-provider-is-created-chromium\error-context.md
+
+  5) [chromium] › e2e\provider-specialty-real-backend.spec.ts:232:1 › P4 a role change makes a provider need review: badge and sentence, no Edit, Inactivate works, no Reactivate; restoring the role restores both 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('tr').filter({ hasText: 'Dr. Test Dentist 108230' }).getByText('Needs review', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('tr').filter({ hasText: 'Dr. Test Dentist 108230' }).getByText('Needs review', { exact: true }) with timeout 5000ms
+      - waiting for locator('tr').filter({ hasText: 'Dr. Test Dentist 108230' }).getByText('Needs review', { exact: true })
+
+
+      234 |   await openProviders(admin);
+      235 |   const r = row(admin, NAMES.dentist);
+    > 236 |   await expect(r.getByText("Needs review", { exact: true })).toBeVisible();
+          |                                                              ^
+      237 |   await expect(r.getByText(NEEDS_REVIEW)).toBeVisible();
+      238 |   await expect(r.getByRole("button", { name: /^Edit/ })).toHaveCount(0);
+      239 |   expect((await providerOf("dentist")).needsReview).toBe(true);
+        at C:\tmp\ps6base\src\alveara-client\e2e\provider-specialty-real-backend.spec.ts:236:62
+
+    Error Context: test-results\provider-specialty-real-ba-0a31f-ring-the-role-restores-both-chromium\error-context.md
+
+    Error Context: test-results\provider-specialty-real-ba-0a31f-ring-the-role-restores-both-chromium\error-context.md
+
+  6) [chromium] › e2e\provider-specialty-real-backend.spec.ts:258:1 › P5 edit the custom provider to a standard specialty 
+
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for locator('tr').filter({ hasText: 'Test Hygienist 115542' }).getByRole('button', { name: 'Edit Test Hygienist 115542' })
+
+
+      258 | test("P5 edit the custom provider to a standard specialty", async () => {
+      259 |   await openProviders(admin);
+    > 260 |   await row(admin, NAMES.hygienist).getByRole("button", { name: `Edit ${NAMES.hygienist}` }).click();
+          |                                                                                              ^
+      261 |   await expect(form(admin).getByLabel("Specialty", { exact: true })).toBeEnabled();
+      262 |   await expect(form(admin).getByLabel("Custom specialty")).toHaveValue("Sleep care");
+      263 |   await form(admin).getByLabel("Specialty", { exact: true }).selectOption({ label: "Dental Hygiene" });
+        at C:\tmp\ps6base\src\alveara-client\e2e\provider-specialty-real-backend.spec.ts:260:94
+
+    Error Context: test-results\provider-specialty-real-ba-35243-der-to-a-standard-specialty-chromium\error-context.md
+
+    Error Context: test-results\provider-specialty-real-ba-35243-der-to-a-standard-specialty-chromium\error-context.md
+
+  7) [chromium] › e2e\provider-specialty-real-backend.spec.ts:271:1 › M the visual matrix: list with the badge, form with a field error, catalogue failure (3 viewports x 2 themes) 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('tr').filter({ hasText: 'Dr. Test Dentist 133161' }).getByText('Needs review', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('tr').filter({ hasText: 'Dr. Test Dentist 133161' }).getByText('Needs review', { exact: true }) with timeout 5000ms
+      - waiting for locator('tr').filter({ hasText: 'Dr. Test Dentist 133161' }).getByText('Needs review', { exact: true })
+
+
+      284 |     // (a) the list with the "Needs review" badge
+      285 |     await openProviders(page);
+    > 286 |     await expect(row(page, NAMES.dentist).getByText("Needs review", { exact: true })).toBeVisible();
+          |                                                                                       ^
+      287 |     await checkScreen(cell, "a-list", [["badge text", ".alv-status-badge--review"], ["needs-review sentence", "tr .alv-form-field__hint"]], [["badge", ".alv-status-badge--review"]]);
+      288 |     // (b) the add form with the custom field and one field error beside it
+      289 |     await openAdd(page);
+        at C:\tmp\ps6base\src\alveara-client\e2e\provider-specialty-real-backend.spec.ts:286:87
+
+    Error Context: test-results\provider-specialty-real-ba-43eed-ure-3-viewports-x-2-themes--chromium\error-context.md
+
+    Error Context: test-results\provider-specialty-real-ba-43eed-ure-3-viewports-x-2-themes--chromium\error-context.md
+
+  7 failed
+    [chromium] › e2e\provider-specialty-real-backend.spec.ts:171:1 › P1 add a provider with a standard specialty 
+    [chromium] › e2e\provider-specialty-real-backend.spec.ts:184:1 › P2 add a provider with a custom specialty: the field errors first, then saved 
+    [chromium] › e2e\provider-specialty-real-backend.spec.ts:203:1 › P6 the scheduling preview shows the display strings 
+    [chromium] › e2e\provider-specialty-real-backend.spec.ts:210:1 › P3 an ineligible staff member is refused (UI beside the field, and the API strictly) and no provider is created 
+    [chromium] › e2e\provider-specialty-real-backend.spec.ts:232:1 › P4 a role change makes a provider need review: badge and sentence, no Edit, Inactivate works, no Reactivate; restoring the role restores both 
+    [chromium] › e2e\provider-specialty-real-backend.spec.ts:258:1 › P5 edit the custom provider to a standard specialty 
+    [chromium] › e2e\provider-specialty-real-backend.spec.ts:271:1 › M the visual matrix: list with the badge, form with a field error, catalogue failure (3 viewports x 2 themes) 
+Database AlveraWalk_playwright_provider_specialty_config_ccdffe4f dropped (its files went with it).
+Output kept in C:\tmp\ps6-out\baseline

@@ -1,0 +1,119 @@
+﻿Database AlveraWalk_playwright_provider_specialty_config_554bdf71 created in C:\.alvera-data\Test-Data\Database
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.54
+Done.
+Database state: SetUp
+Chain host healthy on http://127.0.0.1:5072 (environment Test, test support on); running playwright.provider-specialty.config.ts ...
+powershell : [WebServer] (node:41184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+At line:1 char:315
++ ... s=Get-Date; powershell -NoProfile -Command "Set-Location -LiteralPath ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([WebServer] (no... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 7 tests using 1 worker
+
+(node:34608) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [chromium] › e2e\provider-specialty-real-backend.spec.ts:171:1 › P1 add a provider with a standard specialty (831ms)
+  ok 2 [chromium] › e2e\provider-specialty-real-backend.spec.ts:184:1 › P2 add a provider with a custom specialty: the field errors first, then saved (919ms)
+  ok 3 [chromium] › e2e\provider-specialty-real-backend.spec.ts:203:1 › P6 the scheduling preview shows the display strings (570ms)
+  ok 4 [chromium] › e2e\provider-specialty-real-backend.spec.ts:210:1 › P3 an ineligible staff member is refused (UI beside the field, and the API strictly) and no provider is created (856ms)
+  x  5 [chromium] › e2e\provider-specialty-real-backend.spec.ts:232:1 › P4 a role change makes a provider need review: badge and sentence, no Edit, Inactivate works, no Reactivate; restoring the role restores both (5.7s)
+(node:2948) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  6 [chromium] › e2e\provider-specialty-real-backend.spec.ts:258:1 › P5 edit the custom provider to a standard specialty (15.3s)
+(node:25352) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  7 [chromium] › e2e\provider-specialty-real-backend.spec.ts:271:1 › M the visual matrix: list with the badge, form with a field error, catalogue failure (3 viewports x 2 themes) (5.5s)
+
+
+  1) [chromium] › e2e\provider-specialty-real-backend.spec.ts:232:1 › P4 a role change makes a provider need review: badge and sentence, no Edit, Inactivate works, no Reactivate; restoring the role restores both 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('tr').filter({ hasText: 'Dr. Test Dentist 180273' })
+    Expected substring: "Inactive"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" locator('tr').filter({ hasText: 'Dr. Test Dentist 180273' }) with timeout 5000ms
+      - waiting for locator('tr').filter({ hasText: 'Dr. Test Dentist 180273' })
+        2 × locator resolved to <tr id="alv-saved-row-50b60782-3642-4ade-9883-7b0490b87f2c">…</tr>
+          - unexpected value "Dr. Test Dentist 180273 Needs reviewThis provider needs review: only a dentist or hygienist can be a provider. Change the staff member's account role to Dentist or Hygienist first.General DentistryActiveInactivate"
+
+
+      240 |   await r.getByRole("button", { name: `Inactivate ${NAMES.dentist}` }).click();
+      241 |   await admin.getByLabel("Show inactive").check();
+    > 242 |   await expect(r).toContainText("Inactive");
+          |                   ^
+      243 |   await expect(r.getByRole("button", { name: /^Reactivate/ })).toHaveCount(0);
+      244 |   expect((await providerOf("dentist")).isActive).toBe(false);
+      245 |   // the server refuses a reactivation too (strict)
+        at C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\alveara-client\e2e\provider-specialty-real-backend.spec.ts:242:19
+
+    Error Context: test-results\provider-specialty-real-ba-0a31f-ring-the-role-restores-both-chromium\error-context.md
+
+    Error Context: test-results\provider-specialty-real-ba-0a31f-ring-the-role-restores-both-chromium\error-context.md
+
+  2) [chromium] › e2e\provider-specialty-real-backend.spec.ts:258:1 › P5 edit the custom provider to a standard specialty 
+
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for locator('tr').filter({ hasText: 'Test Hygienist 192262' }).getByRole('button', { name: 'Edit Test Hygienist 192262' })
+
+
+      258 | test("P5 edit the custom provider to a standard specialty", async () => {
+      259 |   await openProviders(admin);
+    > 260 |   await row(admin, NAMES.hygienist).getByRole("button", { name: `Edit ${NAMES.hygienist}` }).click();
+          |                                                                                              ^
+      261 |   await expect(form(admin).getByLabel("Specialty", { exact: true })).toBeEnabled();
+      262 |   await expect(form(admin).getByLabel("Custom specialty")).toHaveValue("Sleep care");
+      263 |   await form(admin).getByLabel("Specialty", { exact: true }).selectOption({ label: "Dental Hygiene" });
+        at C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\alveara-client\e2e\provider-specialty-real-backend.spec.ts:260:94
+
+    Error Context: test-results\provider-specialty-real-ba-35243-der-to-a-standard-specialty-chromium\error-context.md
+
+    Error Context: test-results\provider-specialty-real-ba-35243-der-to-a-standard-specialty-chromium\error-context.md
+
+  3) [chromium] › e2e\provider-specialty-real-backend.spec.ts:271:1 › M the visual matrix: list with the badge, form with a field error, catalogue failure (3 viewports x 2 themes) 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('tr').filter({ hasText: 'Dr. Test Dentist 209878' }).getByText('Needs review', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('tr').filter({ hasText: 'Dr. Test Dentist 209878' }).getByText('Needs review', { exact: true }) with timeout 5000ms
+      - waiting for locator('tr').filter({ hasText: 'Dr. Test Dentist 209878' }).getByText('Needs review', { exact: true })
+
+
+      284 |     // (a) the list with the "Needs review" badge
+      285 |     await openProviders(page);
+    > 286 |     await expect(row(page, NAMES.dentist).getByText("Needs review", { exact: true })).toBeVisible();
+          |                                                                                       ^
+      287 |     await checkScreen(cell, "a-list", [["badge text", ".alv-status-badge--review"], ["needs-review sentence", "tr .alv-form-field__hint"]], [["badge", ".alv-status-badge--review"]]);
+      288 |     // (b) the add form with the custom field and one field error beside it
+      289 |     await openAdd(page);
+        at C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\alveara-client\e2e\provider-specialty-real-backend.spec.ts:286:87
+
+    Error Context: test-results\provider-specialty-real-ba-43eed-ure-3-viewports-x-2-themes--chromium\error-context.md
+
+    Error Context: test-results\provider-specialty-real-ba-43eed-ure-3-viewports-x-2-themes--chromium\error-context.md
+
+  3 failed
+    [chromium] › e2e\provider-specialty-real-backend.spec.ts:232:1 › P4 a role change makes a provider need review: badge and sentence, no Edit, Inactivate works, no Reactivate; restoring the role restores both 
+    [chromium] › e2e\provider-specialty-real-backend.spec.ts:258:1 › P5 edit the custom provider to a standard specialty 
+    [chromium] › e2e\provider-specialty-real-backend.spec.ts:271:1 › M the visual matrix: list with the badge, form with a field error, catalogue failure (3 viewports x 2 themes) 
+  4 passed (39.6s)
+Database AlveraWalk_playwright_provider_specialty_config_554bdf71 dropped (its files went with it).
+Output kept in C:\tmp\ps6-out\after

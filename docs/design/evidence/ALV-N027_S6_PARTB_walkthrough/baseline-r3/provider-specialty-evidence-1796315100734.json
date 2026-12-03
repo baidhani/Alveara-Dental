@@ -1,0 +1,84 @@
+{
+  "baseline": true,
+  "soft": true,
+  "measurements": {},
+  "axe": {},
+  "zoom": {},
+  "expectedDifferences": [
+    {
+      "what": "P1 coded fields",
+      "observed": [
+        null,
+        null,
+        null
+      ],
+      "current": [
+        "GEN",
+        null,
+        false
+      ],
+      "differs": true
+    },
+    {
+      "what": "P2 custom-specialty select and its 2-100 validation",
+      "observed": "absent (free-text field)",
+      "current": "present",
+      "differs": true
+    },
+    {
+      "what": "P2 display string",
+      "observed": "Sleep care",
+      "current": "Custom: Sleep care",
+      "differs": true
+    },
+    {
+      "what": "P2 coded fields",
+      "observed": [
+        null,
+        null
+      ],
+      "current": [
+        "CUSTOM",
+        "Sleep care"
+      ],
+      "differs": true
+    },
+    {
+      "what": "P6 custom display string in the preview",
+      "observed": "(Sleep care)",
+      "current": "(Custom: Sleep care)",
+      "differs": true
+    },
+    {
+      "what": "P3 ineligible staff refused",
+      "observed": "created",
+      "current": "refused",
+      "differs": true
+    },
+    {
+      "what": "P4 Needs review badge",
+      "observed": 0,
+      "current": 1,
+      "differs": true
+    },
+    {
+      "what": "P4 needs-review sentence",
+      "observed": 0,
+      "current": 1,
+      "differs": true
+    },
+    {
+      "what": "P4 Edit offered",
+      "observed": 1,
+      "current": 0,
+      "differs": true
+    },
+    {
+      "what": "P4 needsReview field",
+      "current": true,
+      "differs": true
+    }
+  ],
+  "stamp": 1796315100734,
+  "frontDeskOffered": 1
+}

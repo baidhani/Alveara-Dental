@@ -5108,3 +5108,10 @@
   - What changed: ConfigEntityPanel refresh reads the current "Show inactive" through a ref and only the newest load applies its answer or error (conflict reload guarded too); three deferred-response tests in ConfigEntityPanel.test.tsx; U-087 recorded (FIXED) and the U-054 record extended with the line-68 signature (owner-accepted, cause unproven) in docs/stabilization/UNASSIGNED_FINDINGS.md.
   - Verification: ConfigEntityPanel + ProvidersTab + ConfigurationHubPage 82/82; negative controls U1 (stale includeInactive: 2 caught) and U2 (no newest-only guard: 2 caught), restores sha256-matched; tsc clean.
   - Notes: race pre-existing since ALV-N020 (toggleActive unchanged since 2026-11-11), found by the new provider-specialty walkthrough P4; P4 keeps its quick toggle. Not pushed.
+
+- [x] ALV-N027 slice 6 Part B evidence phases 1-5: negative controls, client gates, new provider-specialty walkthrough (baseline + current), existing provider walkthroughs
+  - Date: 2026-12-03
+  - Session: CC-20261123-q4vn
+  - What changed: new e2e/provider-specialty-real-backend.spec.ts and playwright.provider-specialty.config.ts (P1-P6 + 3x2 matrix, zoom emulation asserted, baseline mode); new spec listed in playwright.config.ts REAL_BACKEND_SPECS; ProvidersTab.test.tsx late-success test repaired (abort-ignoring fake, assertions unchanged); evidence section 7 and retained logs/JSON in docs/design/evidence/ALV-N027_S6_PARTB_walkthrough/.
+  - Verification: client controls C1-C12 caught (C3 after the repair), backend controls B1-B5 caught, all restores sha256-matched; K1 clean, K2 2718/2720 NOT green (U-054 x2, owner-accepted), K3 ok, K4 191/33 skipped after the list fix; walkthrough current code 7/7 (axe 0, overflow 0, contrast >= 5.12), unchanged product 6/7 with expected differences recorded (P4 fails on U-087, pre-existing); Phase 5 12 walkthroughs 130/130 (10.9 min); residue 1/0.
+  - Notes: chain stage 0 not run - the chain runner cannot run one stage alone without a change. U-087 fixed separately (f4abc05). Not pushed.
