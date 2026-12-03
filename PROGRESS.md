@@ -5018,3 +5018,9 @@
   - What changed: new docs/design/ALV-N027_S5_FINAL_VERIFICATION_MANIFEST.md (frozen before the first run, SHA-256 470d11a9...a272, committed unchanged; W3 clock correction disclosed and owner-confirmed before freezing); new docs/design/ALV-N027_S5_CLOSURE_RECONCILIATION.md (proof-type legend, S5-01..16 with part, commit, required vs delivered proof, precise contract changes per Addenda 02-04, departures from the brief cited to the addenda, review rounds and commits, final results, carried findings, cross-checks); ALV-N027_FINDING_SURVEY.md: outcome added to the 13 slice 5 rows that had none; UNASSIGNED_FINDINGS.md: U-086 (observability, unassigned: 7 of 74 browser-cancelled requests logged at fail as SqlException/SqlError, 67 as ClientAborted, in the U-085 run 2 log; cause not proven). No product or test change; the brief is not modified.
   - Verification: final verification on a55c3f8 per the frozen manifest, 51 min: backend 34 classes 474/474 (36.5 min); walkthroughs 7 configs 75/75 (U-085 did not recur); tsc clean; full client unit run 2690/2692 - not a green suite: 2 = U-054 and U-072, each matched to its recorded signature; build ok; mocked Playwright 191 passed, 33 skipped; residue AlveraTest_ 1 (2026-11-16 leftover), AlveraWalk_ 0.
   - Notes: awaiting independent acceptance; checkpoint after acceptance at the accepted SHA; not pushed.
+- [x] ALV-N027 slice 5 closure review R01 recorded (ACCEPTED - SLICE 5 CLOSED)
+  - Date: 2026-12-02
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/reviews/ALV-N027/ALV-N027_S5_CLOSURE_REVIEW_R01.md committed unchanged (SHA-256 e8863677d0912c5e85153bda73d50716f556ab98a8dfc30b0ab0c26ae32e1a41); reviewed HEAD 3f6f6dd. Closes slice 5 only, not ALV-N027.
+  - Verification: review decision "ACCEPTED - SLICE 5 CLOSED"; file checksum recorded before commit.
+  - Notes: this commit is the accepted checkpoint SHA; main not pushed (separate authorization).
