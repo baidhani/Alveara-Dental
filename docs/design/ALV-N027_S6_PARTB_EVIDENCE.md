@@ -247,3 +247,13 @@ The byte-length clause refuses trailing spaces, which `=` and `IN` ignore. Refus
 **Chain stage 0: not run.** `Invoke-AccumulatedChain.ps1` always runs every `chain/stage-*.spec.ts` (its `-Stage` is only a label; Playwright is called with the config and no file filter), so stage 0 cannot be timed alone without a runner change.
 
 **Residue:** AlveraTest_/AlveraWalk_ = 1/0 before and after.
+
+## 8. Chain runner stage filter and chain stage 0 (owner decision 2026-12-03, option (a))
+
+**Change:** `scripts/Invoke-AccumulatedChain.ps1` gains optional `-OnlyStage <int[]>`; `Get-ChainStageFilter` turns each number into a Playwright file filter (` stage-<n>\.spec\.ts`) appended to the unchanged command; omitted, it returns '' and the command is byte-identical to before. The run's `meta.json` records `onlyStage`.
+
+**Verification (no chain run):** the script parses (0 errors); the function returns `''` for no stages, ` stage-0\.spec\.ts` for 0 and ` stage-1\.spec\.ts stage-3\.spec\.ts` for 3,1; `--list` with the unfiltered command selects stage-0, 1, 3 and 4; with the stage-0 filter only stage-0. The first version returned '' for `-OnlyStage 0` (`-not @(0)` is true in PowerShell) - caught by this check before any run and fixed (count test only).
+
+**Stage 0 alone** (`-OnlyStage 0 -SkipBuild`, cap 5 min): **PASS 9, FAIL 0** (S-09a-d, C-01, B-01, B-02, E10, CLEAN), Playwright 7 passed in 4.7 s, **29 s** in all; runner exit 0; `meta.json` onlyStage [0]; its database dropped. Test counts by `--list`: stage 0 = 7, stage 1 = 13, stage 3 = 13, stage 4 = 7.
+
+**Baseline worktree removed:** the `node_modules` junction removed first (`rmdir`, junction only), the main `node_modules` verified (121 entries before and after; @playwright/test, vitest, vite, typescript, react present; `vitest --version` and `playwright --version` run), then `git worktree remove --force C:\tmp\ps6base`.

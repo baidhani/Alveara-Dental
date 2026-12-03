@@ -27,6 +27,10 @@
 .PARAMETER SkipBuild
   Do not rebuild the API first (use when it was just built).
 
+.PARAMETER OnlyStage
+  ALV-N027 slice 6 (owner decision 2026-12-03): optional stage numbers to run alone, e.g. -OnlyStage 0. Each becomes a Playwright file filter
+  (chain/stage-<n>.spec.ts). Omitted (the default), the Playwright command is unchanged and every stage file runs. Recorded in the evidence as onlyStage.
+
 .EXAMPLE
   .\scripts\Invoke-AccumulatedChain.ps1
 #>
@@ -38,11 +42,18 @@ param(
     [ValidateSet('injected', 'real')][string]$ClockMode = 'injected',
     # Self-test hooks (tests/stabilization/chain-runner-resilience.test.mjs). Normal runs use neither.
     [ValidatePattern('^[0-9a-f]{32}$')][string]$RunId,
-    [ValidateSet('None', 'KillApiAfterStart')][string]$InjectFault = 'None'
+    [ValidateSet('None', 'KillApiAfterStart')][string]$InjectFault = 'None',
+    [ValidateRange(0, 99)][int[]]$OnlyStage = @()
 )
 
 $ErrorActionPreference = 'Stop'
 . ([WildcardPattern]::Escape("$PSScriptRoot\DevEnvironment.ps1"))
+
+# -OnlyStage: '' when no stage is named (the command is then exactly as before), otherwise one Playwright file filter per stage, e.g. ' stage-0\.spec\.ts'.
+function Get-ChainStageFilter([int[]]$Stages) {
+    if ($null -eq $Stages -or $Stages.Count -eq 0) { return '' }   # not "-not $Stages": @(0) is falsy in PowerShell
+    return ($Stages | Sort-Object -Unique | ForEach-Object { " stage-$_\.spec\.ts" }) -join ''
+}
 . ([WildcardPattern]::Escape("$PSScriptRoot\chain\ChainSafety.ps1"))
 
 $runId       = if ($RunId) { $RunId } else { New-ChainRunId }
@@ -230,7 +241,7 @@ try {
         # contains '[' and ']' (found by the first R02 chain run). The child shares this console, so its output appears as before.
         $pwInfo = New-Object System.Diagnostics.ProcessStartInfo
         $pwInfo.FileName = 'cmd.exe'
-        $pwInfo.Arguments = '/c npx playwright test --config=playwright.chain.config.ts'
+        $pwInfo.Arguments = '/c npx playwright test --config=playwright.chain.config.ts' + (Get-ChainStageFilter -Stages $OnlyStage)
         $pwInfo.WorkingDirectory = $clientDir
         $pwInfo.UseShellExecute = $false
         $pw = [System.Diagnostics.Process]::Start($pwInfo)
@@ -290,7 +301,7 @@ finally {
 $reportFile = Join-Path $evidenceDir 'playwright-report.json'
 if (-not (Test-Path -LiteralPath $reportFile)) { Set-Content -LiteralPath $reportFile -Value '{ "suites": [] }' -Encoding utf8; [void]$runnerSteps.Add(@{ stepId = 'PW'; title = 'PW the stage-0 spec produced a report'; passed = $false; detail = 'no playwright-report.json' }) }
 ConvertTo-Json -InputObject @($runnerSteps) -Depth 4 | Set-Content -LiteralPath (Join-Path $evidenceDir 'runner-steps.json') -Encoding utf8
-@{ runId = $runId; stage = $Stage; implementationSha = $sha; schemaVersion = $schemaVersion; resumed = $false; clockMode = $clockModeSeen } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $evidenceDir 'meta.json') -Encoding utf8
+@{ runId = $runId; stage = $Stage; onlyStage = @($OnlyStage); implementationSha = $sha; schemaVersion = $schemaVersion; resumed = $false; clockMode = $clockModeSeen } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $evidenceDir 'meta.json') -Encoding utf8
 & node (Join-Path $PSScriptRoot 'chain\Build-ChainEvidence.mjs') --playwright $reportFile --runner (Join-Path $evidenceDir 'runner-steps.json') --meta (Join-Path $evidenceDir 'meta.json') --out (Join-Path $evidenceDir 'evidence.json')
 $exitCode = $LASTEXITCODE
 Write-Host "Evidence kept in $evidenceDir"

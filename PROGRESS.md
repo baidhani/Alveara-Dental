@@ -5115,3 +5115,10 @@
   - What changed: new e2e/provider-specialty-real-backend.spec.ts and playwright.provider-specialty.config.ts (P1-P6 + 3x2 matrix, zoom emulation asserted, baseline mode); new spec listed in playwright.config.ts REAL_BACKEND_SPECS; ProvidersTab.test.tsx late-success test repaired (abort-ignoring fake, assertions unchanged); evidence section 7 and retained logs/JSON in docs/design/evidence/ALV-N027_S6_PARTB_walkthrough/.
   - Verification: client controls C1-C12 caught (C3 after the repair), backend controls B1-B5 caught, all restores sha256-matched; K1 clean, K2 2718/2720 NOT green (U-054 x2, owner-accepted), K3 ok, K4 191/33 skipped after the list fix; walkthrough current code 7/7 (axe 0, overflow 0, contrast >= 5.12), unchanged product 6/7 with expected differences recorded (P4 fails on U-087, pre-existing); Phase 5 12 walkthroughs 130/130 (10.9 min); residue 1/0.
   - Notes: chain stage 0 not run - the chain runner cannot run one stage alone without a change. U-087 fixed separately (f4abc05). Not pushed.
+
+- [x] ALV-N027 slice 6: chain runner optional -OnlyStage filter; chain stage 0 timed alone; baseline worktree removed
+  - Date: 2026-12-03
+  - Session: CC-20261123-q4vn
+  - What changed: scripts/Invoke-AccumulatedChain.ps1 -OnlyStage (Get-ChainStageFilter; default command unchanged; onlyStage in meta.json); evidence section 8.
+  - Verification: parse 0 errors; filter output checked; --list unfiltered = stages 0,1,3,4, -OnlyStage 0 = stage 0 only; stage 0 run PASS 9 / FAIL 0 in 29 s; worktree removed after the junction, main node_modules intact.
+  - Notes: a falsy-@(0) bug in the first version caught by the pre-run check. Remaining stages not run (awaiting owner). Not pushed.
