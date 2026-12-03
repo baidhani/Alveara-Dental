@@ -237,12 +237,12 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
     await page.getByRole("tab", { name: "Providers" }).click();
     await page.getByRole("button", { name: "Add provider" }).click();
     await page.getByLabel("Staff member").selectOption({ label: "Dr. E2E" });
-    await page.getByLabel("Specialty").fill("General dentistry");
+    await page.getByLabel("Specialty").selectOption({ label: "General Dentistry" });   // U-090 test-only (2026-12-03): Specialty is the catalogue select since slice 6 Part B (a70d04d)
     await page.getByRole("button", { name: "Add provider" }).last().click();
-    await expect(page.getByRole("cell", { name: "General dentistry", exact: true })).toBeVisible();
+    await expect(page.getByRole("cell", { name: "General Dentistry", exact: true })).toBeVisible();
 
     await page.getByRole("tab", { name: "Availability" }).click();
-    await page.getByLabel("Provider", { exact: true }).selectOption({ label: "Dr. E2E - General dentistry" });
+    await page.getByLabel("Provider", { exact: true }).selectOption({ label: "Dr. E2E - General Dentistry" });
     await page.getByRole("button", { name: "Add window" }).click();
     await page.getByRole("button", { name: "Save weekly hours" }).click();
     await expect(page.getByText("Weekly availability saved.")).toBeVisible();

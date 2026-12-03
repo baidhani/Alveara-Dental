@@ -5164,3 +5164,10 @@
   - What changed: docs/design/ALV-N027_S6_PARTB_EVIDENCE.md section 9 adds run 80d09dc7 (3.10 stale) and final run c55f3e27 (40/40); earlier failures kept.
   - Verification: section 9 figures match PROGRESS entries and playwright-report.json of c55f3e27.
   - Notes: Part B not formally closed. Not pushed.
+
+- [x] Auth walkthrough test-only repair (U-090): provider Specialty chosen from the catalogue select
+  - Date: 2026-12-03
+  - Session: CC-20261123-q4vn
+  - What changed: e2e/auth-real-backend.spec.ts selects "General Dentistry" (catalogue v1 label) instead of typing; expected cell and Availability option text updated to match; checks otherwise unchanged; U-090 recorded.
+  - Verification: stale step found by the Part C baseline (B3 8/9 + 6 not run; fill on a select); rerun recorded in the Part C entry.
+  - Notes: stale since slice 6 Part B (a70d04d); not Part C product work. Not pushed.
