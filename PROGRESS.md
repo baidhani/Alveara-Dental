@@ -5073,3 +5073,10 @@
   - What changed: new docs/design/ALV-N027_S6_PARTB_EVIDENCE.md with the baseline at 0c849dc (origin/main = 0c849dc after the owner-authorized fast-forward push from 192b273).
   - Verification: StaffProviderServiceTests 18/18 (113 s), ConfigurationApiTests 10/10 (65 s), SchedulingConfigurationTests 7/7 (52 s), StaffMemberAndOwnerTests 11/11 (69 s), AvailabilityConcurrencyTests 5/5 (43 s), CompletedProcedureServiceTests 19/19 (115 s); client ConfigurationHubPage 31/31, TreatmentPlanAdoptCompletion 16/16, TreatmentPlanClinicalHistory 5/5, TreatmentPlanReviewComplete 17/17; residue AlveraTest_ 1 (old), AlveraWalk_ 0.
   - Notes: PROCESS DEVIATION - only the first class was authorized; the remaining classes ran before the required follow-up approval (I read a short "go" as that approval). Owner accepted the results (read-only, all passed, no residue). Not pushed.
+
+- [x] ALV-N027 slice 6 Part B step 1: SpecialtyCatalogueV1 (catalogue v1, frozen W, matching, request resolution) with unit tests
+  - Date: 2026-12-02
+  - Session: CC-20261123-q4vn
+  - What changed: new src/Alveara.Api/Architecture/Configuration/SpecialtyCatalogueV1.cs (catalogue, aliases, one-line W declaration of 25 numeric escapes, Trim/MatchKey/MatchStandard/Display/Resolve per Addendum 05 rev 4 sections 2 and 4.1, typed field errors) and src/Alveara.Api.Tests/SpecialtyCatalogueV1Tests.cs (174 cases); evidence section 2 in docs/design/ALV-N027_S6_PARTB_EVIDENCE.md.
+  - Verification: SpecialtyCatalogueV1Tests 174/174 (18 s with build); no new build warnings; negative controls: agreement (3 caught), gate+ToUpperInvariant (1 caught), W member dropped (7 caught); gate-only removal not observable in C# (OrdinalIgnoreCase never folds non-ASCII to ASCII; verified) - disclosed, covered by step 2 SQL parity; files restored byte-identical.
+  - Notes: no migration, API/controller, client, eligibility or fixture change. Readings logged in evidence (CUSTOM label, CUSTOM not a match target, all field errors returned). Not pushed.
