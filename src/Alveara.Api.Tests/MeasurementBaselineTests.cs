@@ -282,4 +282,67 @@ public class MeasurementBaselineTests : CompletionTestBase
         var ex = await Assert.ThrowsAsync<ReportException>(() => Compare(failing, Small).RunAsync(filter, null, S.Actor, default));
         Assert.Equal(("audit_unavailable", 503), (ex.Code, ex.StatusCode));
     }
+
+    // ---- ALV-N027 slice 7, owner test 5 (F-216; Amendment 01 A4): one baseline per name (trimmed, any case) and period ----
+
+    [Fact]
+    public async Task A_second_baseline_with_another_key_and_the_same_name_and_period_is_refused_409_and_the_same_key_still_replays()
+    {
+        await ArrangeAsync();
+        await using var db = Fixture.CreateContext();
+        var first = await Baselines(db).SetAsync("key-1", March, S.Actor, default);
+
+        var refused = await Assert.ThrowsAsync<ReportException>(() => Baselines(db).SetAsync("key-2", March with { Name = "  march 2025 " }, S.Actor, default));
+        Assert.Equal(("baseline_exists", 409, "A baseline with this name and period already exists."), (refused.Code, refused.StatusCode, refused.Message));
+        Assert.Equal(1, await db.ReportBaselines.CountAsync());
+        Assert.Equal(1, await db.AuditLogEntries.CountAsync(e => e.EventType == AuditEventTypes.ReportBaselineSet));
+
+        var replay = await Baselines(db).SetAsync("key-1", March, S.Actor, default);              // the same key and request: the original, not a 409
+        Assert.Equal((first.Baseline.Id, false), (replay.Baseline.Id, replay.Created));
+        var other = await Baselines(db).SetAsync("key-3", March with { To = "2025-03-30" }, S.Actor, default);   // another period is another baseline
+        Assert.True(other.Created);
+    }
+
+    [Fact]
+    public async Task Simultaneous_requests_with_different_keys_make_one_baseline_and_the_others_get_409_baseline_exists()
+    {
+        await ArrangeAsync();
+        var outcomes = await System.Threading.Tasks.Task.WhenAll(Enumerable.Range(0, 4).Select(async i =>
+        {
+            await using var own = Fixture.CreateContext();
+            try { return (await Baselines(own).SetAsync($"race-{i}", new SetBaselineInput("April 2025", "2025-04-01", "2025-04-30"), S.Actor, default)).Created ? "created" : "replayed"; }
+            catch (ReportException ex) { return $"{ex.Code}:{ex.StatusCode}"; }
+        }));
+        Assert.Equal(1, outcomes.Count(o => o == "created"));
+        Assert.Equal(3, outcomes.Count(o => o == "baseline_exists:409"));
+        await using var db = Fixture.CreateContext();
+        Assert.Equal(1, await db.ReportBaselines.CountAsync());
+        Assert.Equal(1, await db.AuditLogEntries.CountAsync(e => e.EventType == AuditEventTypes.ReportBaselineSet));
+    }
+
+    [Fact]
+    public async Task The_database_refuses_a_direct_SQL_duplicate_and_only_a_violation_of_the_named_index_counts_as_baseline_exists()
+    {
+        await ArrangeAsync();
+        await using var db = Fixture.CreateContext();
+        var b = (await Baselines(db).SetAsync("key-1", March, S.Actor, default)).Baseline;
+        Task Insert(string name, string key) => db.Database.ExecuteSqlRawAsync(
+            "INSERT INTO [ReportBaselines] ([Id], [Name], [PeriodFrom], [PeriodTo], [PeriodStartUtc], [PeriodEndUtc], [TimeZoneId], [AsOfUtc], [IdempotencyKey], [SetByUserId], [SetAtUtc]) " +
+            "SELECT NEWID(), {0}, [PeriodFrom], [PeriodTo], [PeriodStartUtc], [PeriodEndUtc], [TimeZoneId], [AsOfUtc], {1}, [SetByUserId], [SetAtUtc] FROM [ReportBaselines] WHERE [Id] = {2}", name, key, b.Id);
+
+        var nameKey = await Assert.ThrowsAsync<SqlException>(() => Insert(" MARCH 2025  ", "direct-1"));   // differs only in case and spaces
+        Assert.Equal(2601, nameKey.Number);
+        Assert.Contains(BaselineNameKey.IndexName, nameKey.Message);
+        var otherIndex = await Assert.ThrowsAsync<SqlException>(() => Insert("Another name", "key-1"));     // the idempotency key's own unique index
+        Assert.Equal(2601, otherIndex.Number);
+        Assert.DoesNotContain(BaselineNameKey.IndexName, otherIndex.Message);
+        var check = await Assert.ThrowsAsync<SqlException>(() => Insert("   ", "direct-2"));             // a CHECK constraint, not a unique index
+        Assert.Equal(547, check.Number);
+        Assert.Equal(1, await db.ReportBaselines.CountAsync());
+
+        Assert.True(MeasurementBaselineService.IsNameKeyViolation(new DbUpdateException("save", nameKey)));
+        Assert.False(MeasurementBaselineService.IsNameKeyViolation(new DbUpdateException("save", otherIndex)));
+        Assert.False(MeasurementBaselineService.IsNameKeyViolation(new DbUpdateException("save", check)));
+        Assert.False(MeasurementBaselineService.IsNameKeyViolation(new DbUpdateException("save", new InvalidOperationException(BaselineNameKey.IndexName))));
+    }
 }

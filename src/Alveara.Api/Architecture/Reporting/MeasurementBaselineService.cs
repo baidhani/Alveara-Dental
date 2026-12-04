@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Data;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Alveara.Api.Architecture.Auditing;
@@ -23,6 +25,10 @@ public sealed record SetBaselineResult(BaselineView Baseline, bool Created);
 /// idempotency key with the same request returns the baseline already made; with a different request it is refused (409 <c>key_reused</c>). The audit entry carries the period and the number of metrics, never the name.
 /// Failure modes handled: a missing or over-long key or name, a bad or over-long range, a period that is not over yet (<c>period_not_complete</c>), a repeated request, two simultaneous identical requests (the unique key
 /// decides, the loser returns the winner's baseline), a save that fails (503, nothing stored).
+/// ALV-N027 slice 7 (F-216; Amendment 01 A4): one baseline per name (trimmed, any case) and period. Order: the same-key replay first; then, in one transaction,
+/// a READCOMMITTEDLOCK existence check and the insert. A second baseline with a different key is refused 409 <c>baseline_exists</c>; a race or a direct-SQL row
+/// that wins between the check and the insert reaches the database's unique index, and ONLY a 2601/2627 naming <see cref="BaselineNameKey.IndexName"/> becomes
+/// that 409. Every other save failure keeps its behaviour (the same-key re-read, else 503 <c>save_failed</c>).
 /// </summary>
 public class MeasurementBaselineService(AlveraDbContext db, ReportFilterResolver resolver, MetricsService metrics, IPracticeClock clock, ILogger<MeasurementBaselineService> log)
 {
@@ -53,23 +59,45 @@ public class MeasurementBaselineService(AlveraDbContext db, ReportFilterResolver
             IdempotencyKey = key, SetByUserId = actor, SetAtUtc = now,
             Metrics = [.. values.Select(v => new ReportBaselineMetric { Id = Guid.NewGuid(), MetricKey = v.Key, DefinitionVersion = v.DefinitionVersion, NumeratorCount = v.NumeratorCount, DenominatorCount = v.DenominatorCount, Rate = v.Rate })],
         };
-        db.ReportBaselines.Add(baseline);
-        AuditService.Record(db, AuditEventTypes.ReportBaselineSet, nameof(ReportBaseline), baseline.Id, actor, string.Create(CultureInfo.InvariantCulture, $"Report baseline set for {filter.From:yyyy-MM-dd} to {filter.To:yyyy-MM-dd}: {baseline.Metrics.Count} metric(s) stored."), null, baseline.Id);
-        try
+        await using (var tx = await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct))
         {
-            await db.SaveChangesAsync(ct);
-        }
-        catch (DbUpdateException ex)
-        {
-            db.ChangeTracker.Clear();
-            var winner = await FindByKeyAsync(key, ct);                                  // a simultaneous identical request may have won the unique key
-            if (winner is not null) return Replay(winner, name, filter);
-            log.LogError("event=report_baseline_save_failed outcome=failure error_class={ErrorClass}", ex.GetType().Name);
-            throw new ReportException("save_failed", "The baseline could not be saved. Nothing was stored. Try again.", 503);
+            try
+            {
+                var taken = (await db.Database.SqlQueryRaw<int>(
+                    "SELECT COUNT(*) AS [Value] FROM [ReportBaselines] WITH (READCOMMITTEDLOCK) WHERE [NameKey] = " + BaselineNameKey.Sql.Replace("[Name]", "{0}") + " AND [PeriodFrom] = {1} AND [PeriodTo] = {2}",
+                    name, filter.From, filter.To).ToListAsync(ct)).Single();
+                if (taken > 0)
+                {
+                    await tx.RollbackAsync(ct);
+                    var sameKey = await FindByKeyAsync(key, ct);                                  // a simultaneous identical request (same key) committed first: replay it
+                    if (sameKey is not null) return Replay(sameKey, name, filter);
+                    throw BaselineExists();
+                }
+                db.ReportBaselines.Add(baseline);
+                AuditService.Record(db, AuditEventTypes.ReportBaselineSet, nameof(ReportBaseline), baseline.Id, actor, string.Create(CultureInfo.InvariantCulture, $"Report baseline set for {filter.From:yyyy-MM-dd} to {filter.To:yyyy-MM-dd}: {baseline.Metrics.Count} metric(s) stored."), null, baseline.Id);
+                await db.SaveChangesAsync(ct);
+                await tx.CommitAsync(ct);
+            }
+            catch (DbUpdateException ex)
+            {
+                await tx.RollbackAsync(CancellationToken.None);
+                db.ChangeTracker.Clear();
+                var winner = await FindByKeyAsync(key, ct);                                  // a simultaneous identical request may have won the unique key
+                if (winner is not null) return Replay(winner, name, filter);
+                if (IsNameKeyViolation(ex)) throw BaselineExists();                          // only the named index: a race or a direct-SQL duplicate
+                log.LogError("event=report_baseline_save_failed outcome=failure error_class={ErrorClass}", ex.GetType().Name);
+                throw new ReportException("save_failed", "The baseline could not be saved. Nothing was stored. Try again.", 503);
+            }
         }
 
         return new SetBaselineResult(View(baseline), true);
     }
+
+    private static ReportException BaselineExists() => new("baseline_exists", "A baseline with this name and period already exists.", 409);
+
+    /// <summary>True only for a unique-key violation (2601 or 2627) of <see cref="BaselineNameKey.IndexName"/>; any other index, constraint or error is not this conflict.</summary>
+    internal static bool IsNameKeyViolation(DbUpdateException ex) =>
+        ex.InnerException is SqlException sql && (sql.Number == 2601 || sql.Number == 2627) && sql.Message.Contains(BaselineNameKey.IndexName, StringComparison.Ordinal);
 
     public async Task<IReadOnlyList<BaselineView>> ListAsync(int? limit, CancellationToken ct)
     {
