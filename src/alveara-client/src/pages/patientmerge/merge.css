@@ -17,3 +17,42 @@
   color: var(--color-text-muted);
   margin-bottom: var(--space-1);
 }
+
+/*
+ * ALV-N027 slice 6 Part D (U-027): the review is one table. A fixed layout with wrapping cells keeps long names inside the screen at 390 px (the old table scrolled sideways); a field that differs
+ * spans both record columns with its two answers in two equal halves, so each answer sits under its own record's column.
+ */
+.alv-merge__table {
+  table-layout: fixed;
+}
+
+.alv-merge__table th,
+.alv-merge__table td {
+  overflow-wrap: anywhere;
+}
+
+.alv-merge__col-detail {
+  width: 26%;
+}
+
+.alv-merge__choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.alv-merge__filled {
+  display: block;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* U-026: the same-person confirmation stands on its own line below the red warning, in normal text */
+.alv-merge__identity-confirm {
+  display: block;
+  margin-top: var(--space-2);
+}

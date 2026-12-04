@@ -73,12 +73,102 @@ describe("ALV-N025 (Q-5cb, owner decision MRG-1): the merge keeps the surviving 
   it("explains that name and date of birth are never merge choices and how to keep the other record's identity instead", async () => {
     await openReview();                                                                              // Anne Lee into Ann Lee: the first names differ
     expect(screen.getByTestId("merge-identity-rule")).toHaveTextContent(
-      "The surviving record keeps its own name and date of birth. If the other record has the correct identity, cancel this merge and choose that record as the surviving record.");
+      "The surviving record keeps its own name and date of birth. If the other record has the correct identity, use \"Keep the other record instead\" to make it the surviving record.");   // U-026 wording (owner D1, 2026-12-03)
     expect(screen.getByRole("row", { name: /Name Anne Lee Ann Lee/ })).toBeInTheDocument();          // both identities shown side by side
     for (const field of ["First name", "Last name", "Date of birth", "FirstName", "LastName", "DateOfBirth"])
       expect(screen.queryByRole("group", { name: field })).not.toBeInTheDocument();                   // never offered as a choice
     expect(screen.getByRole("group", { name: /Phone/ })).toBeInTheDocument();                        // every other differing field is
     expect(screen.queryByText(/correct them on the patient's page/i)).not.toBeInTheDocument();
+  });
+});
+
+describe("ALV-N027 slice 6 Part D (U-026, U-027): one table, and the same-person confirmation on its own line", () => {
+  const several = () => preview({
+    identityConflicts: ["first name"],
+    conflicts: [
+      { field: "Phone", survivorValue: "(555) 010-0001", sourceValue: "(555) 010-0002" },
+      { field: "AddressLine1", survivorValue: "1 Main St", sourceValue: "9 Oak Ave" },
+      { field: "State", survivorValue: "TX", sourceValue: "NM" },
+    ],
+    autoFills: [{ field: "Email", sourceValue: "anne@example.org" }, { field: "PostalCode", sourceValue: "78701" }],
+  });
+
+  it("boundary: shows no identity sentence when the name and date of birth are the same", async () => {
+    current = preview({ source: brief({ id: "b", phone: "(555) 010-0002" }) });                       // same name and birth date
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: /Compare records for Ann Lee and Anne Lee/ }));
+    await screen.findByRole("heading", { name: /Merge Ann Lee into Ann Lee/ });
+    expect(screen.queryByTestId("merge-identity-rule")).not.toBeInTheDocument();
+  });
+
+  it("keeps the red alert to the warning; the confirmation is an ordinary checkbox outside it", async () => {
+    current = several();
+    await openReview();
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("These records may be different people. They differ in first name. Merging two people into one chart is hard to undo.");
+    const box = screen.getByRole("checkbox", { name: /I confirm they are the same person despite these differences/ });
+    expect(alert).not.toContainElement(box);
+    expect(box.closest(".alv-fu-error")).toBeNull();
+  });
+
+  it("puts every row in one table: name and date of birth without a choice, a named group for each field that differs, filled fields marked, and no separate section", async () => {
+    current = several();
+    await openReview();
+    const table = screen.getByRole("table", { name: /The two records side by side/ });
+    expect(screen.getAllByRole("table")).toHaveLength(1);
+    expect(screen.queryByRole("heading", { name: /Fields that differ/ })).not.toBeInTheDocument();
+    for (const fixed of [/^Name /, /^Date of birth /]) expect(within(within(table).getByRole("row", { name: fixed })).queryAllByRole("radio")).toHaveLength(0);
+    for (const group of ["Phone", "Address line 1", "State"]) {
+      const g = within(table).getByRole("group", { name: group });
+      expect(within(g).getAllByRole("radio")).toHaveLength(2);
+      expect(within(g).queryByRole("radio", { checked: true })).toBeNull();                         // D4: nothing chosen by default
+    }
+    const cells = (label: string) => within(within(table).getByRole("rowheader", { name: label }).closest("tr")!).getAllByRole("cell").map((c) => c.textContent);
+    expect(cells("Email")).toEqual(["anne@example.org", "None Filled in with the retired record's value."]);   // filled, and marked
+    expect(cells("Postal code")).toEqual(["78701", "None Filled in with the retired record's value."]);
+    expect(cells("City")).toEqual(["Austin", "Austin"]);                                             // City and State split once State differs
+    expect(screen.getByTestId("merge-choices-count")).toHaveTextContent("(3 still to answer)");
+  });
+
+  it("moves the answer with the arrow keys inside one field's group", async () => {
+    current = several();
+    await openReview();
+    const phone = screen.getByRole("group", { name: "Phone" });
+    await userEvent.click(within(phone).getByLabelText(/Take the retired record's/));
+    await userEvent.keyboard("{ArrowRight}");
+    expect(within(phone).getByLabelText(/Keep the kept record's/)).toBeChecked();
+    expect(within(screen.getByRole("group", { name: "Address line 1" })).queryByRole("radio", { checked: true })).toBeNull();   // the next field is untouched
+  });
+
+  it("sends exactly the request the old layout sent for the same answers (the server, unchanged, therefore merges the same)", async () => {
+    current = several();
+    await openReview();
+    await userEvent.click(within(screen.getByRole("group", { name: "Phone" })).getByLabelText(/Take the retired record's/));
+    await userEvent.click(within(screen.getByRole("group", { name: "Address line 1" })).getByLabelText(/Keep the kept record's/));
+    await userEvent.click(within(screen.getByRole("group", { name: "State" })).getByLabelText(/Take the retired record's/));
+    await userEvent.type(screen.getByLabelText(/Reason for the merge/), "Same person");
+    await userEvent.click(screen.getByLabelText(/I have compared the two records/));
+    await userEvent.click(screen.getByLabelText(/I confirm they are the same person despite these differences/));
+    await userEvent.click(screen.getByRole("button", { name: "Merge the records" }));
+    await screen.findByRole("link", { name: "Open the record that carries on" });
+    expect(posts().find((c) => c.url.endsWith("/api/patient-merges"))!.body).toEqual({
+      sourcePatientId: "b", survivorPatientId: "a", reason: "Same person", sourceRowVersion: "VS", survivorRowVersion: "VV",
+      fieldChoices: { Phone: "Source", AddressLine1: "Survivor", State: "Source" }, confirmed: true, confirmIdentityDifference: true,
+    });
+  });
+
+  it("failure path: one unanswered row keeps the merge off and sends nothing, with the reason said", async () => {
+    current = several();
+    await openReview();
+    await userEvent.click(within(screen.getByRole("group", { name: "Phone" })).getByLabelText(/Take the retired record's/));
+    await userEvent.click(within(screen.getByRole("group", { name: "State" })).getByLabelText(/Keep the kept record's/));
+    await userEvent.type(screen.getByLabelText(/Reason for the merge/), "Same person");
+    await userEvent.click(screen.getByLabelText(/I have compared the two records/));
+    await userEvent.click(screen.getByLabelText(/I confirm they are the same person despite these differences/));
+    expect(screen.getByRole("button", { name: "Merge the records" })).toBeDisabled();
+    expect(screen.getByText("Answer every field that differs.")).toBeInTheDocument();
+    expect(screen.getByTestId("merge-choices-count")).toHaveTextContent("(1 still to answer)");
+    expect(posts()).toHaveLength(0);
   });
 });
 

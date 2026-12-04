@@ -331,3 +331,91 @@ test("UNDO: the merge is undone from the log after a review; the data and the fi
   expect(edit.status).toBe(200);                                                                                       // an ordinary record again
   evidence.undo = { unmergeAuditEntries: unmerged.length, allergyReturned: true, active: true, editable: edit.status };
 });
+
+// ALV-N027 slice 6 Part D (U-026, U-027; owner 2026-12-03: D1 sentence, D3 option (a), D4 no default). Its own pair, whose first names differ enough to raise the identity warning, so the
+// same-person checkbox shows. Business checks are hard: nothing merges until every differing field, the reason and both confirmations are in, and the kept record ends with exactly the
+// chosen values. Presentation checks are soft (they record the unchanged screen on the baseline run): the approved sentence, the checkbox outside the red alert in normal text, one table
+// with the choices in it and no separate "Fields that differ" section, the radio groups keeping their names and arrow-key behaviour, and no sideways scroll at 1280 and 390 px in both themes.
+test("PART D: one table with the choices in it; the identity checkbox stands on its own line; the merge result is unchanged", async () => {
+  test.setTimeout(120_000);                                                                             // two themes x two widths with an axe scan each
+  const outcome: Record<string, unknown> = {};
+  const front = sessions.FrontDesk.page;
+  const make = async (firstName: string, key: string, phone: string, address: string, postal: string, email: string | null) => {
+    const r = await api(front, "post", "/api/patients", { firstName, lastName: `Birch${stamp}`, dateOfBirth: firstName === "Bea" ? "1990-04-04" : "1990-04-05", sex: "Female", phone, email, addressLine1: address, city: "Austin", state: "TX", postalCode: postal }, { "Idempotency-Key": key });
+    expect(r.status).toBe(201);
+    return r.body.id as string;
+  };
+  ids.bea = await make("Bea", `pm-bea-${stamp}`, "555-020-0100", "4 Elm St", "78701", null);
+  ids.rosalind = await make("Rosalind", `pm-rosalind-${stamp}`, "555-020-0222", "8 Pine Rd", "78702", "rosalind@example.org");
+  sql(`UPDATE [Patients] SET [DateOfBirth] = '1990-04-04' WHERE [Id] = '${ids.rosalind}'`);                // registered a day off, as in SETUP: the API refuses a same-name-and-birth-date registration
+
+  await admin.setViewportSize({ width: 1280, height: 900 });
+  await admin.goto("/admin/patient-merge");
+  await admin.getByRole("button", { name: new RegExp(`Compare records for Bea Birch${stamp} and Rosalind Birch${stamp}`) }).click();
+  await expect(admin.getByRole("heading", { name: `Merge Rosalind Birch${stamp} into Bea Birch${stamp}` })).toBeVisible();
+  const form = admin.locator("form.alv-merge");
+
+  // presentation (soft)
+  outcome.sentence = await admin.getByTestId("merge-identity-rule").textContent();
+  expect.soft(outcome.sentence, "the approved U-026 sentence").toBe("The surviving record keeps its own name and date of birth. If the other record has the correct identity, use \"Keep the other record instead\" to make it the surviving record.");
+  const sameAnyway = admin.getByLabel(/I confirm they are the same person despite these differences/);
+  outcome.checkboxInsideAlert = await sameAnyway.evaluate((el) => !!el.closest("[role=alert]"));
+  expect.soft(outcome.checkboxInsideAlert, "the identity checkbox is not inside the red alert").toBe(false);
+  const colours = await sameAnyway.evaluate((el) => {
+    const label = el.closest("label")!; const alert = document.querySelector(".alv-merge__identity");
+    return { label: getComputedStyle(label).color, alert: alert ? getComputedStyle(alert).color : null, body: getComputedStyle(document.body).color };
+  });
+  outcome.checkboxColours = colours;
+  expect.soft(colours.label !== colours.alert && colours.label === colours.body, "the identity checkbox is in normal text, not the alert colour").toBe(true);
+  outcome.tables = await form.locator("table").count();
+  outcome.separateSection = await admin.getByRole("heading", { name: /^Fields that differ/ }).count();
+  expect.soft([outcome.tables, outcome.separateSection], "one table and no separate Fields that differ section").toEqual([1, 0]);
+  const groups = ["Phone", "Address line 1", "Postal code"];
+  outcome.groupsInTable = await Promise.all(groups.map((g) => form.locator("table").getByRole("group", { name: g }).count()));
+  expect.soft(outcome.groupsInTable, "each differing field is a named group inside the table").toEqual([1, 1, 1]);
+  const phone = admin.getByRole("group", { name: "Phone" });
+  await phone.getByRole("radio").first().focus();
+  await admin.keyboard.press("ArrowRight");
+  outcome.arrowKeyChecksOne = await phone.getByRole("radio", { checked: true }).count();
+  expect.soft(outcome.arrowKeyChecksOne, "arrow keys move the choice inside the Phone group").toBe(1);
+  outcome.noDefault = true;   // asserted hard below on a fresh load: nothing is chosen before the user answers
+  outcome.overflow = {} as Record<string, boolean>;
+  for (const theme of ["light", "dark"] as const) {
+    await admin.setViewportSize({ width: 1280, height: 900 });
+    await setTheme(admin, theme);                                                                       // the theme button is only on screen at the wide layout
+    for (const width of [1280, 390]) {
+      await admin.setViewportSize({ width, height: 900 });
+      const sideways = await admin.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+      (outcome.overflow as Record<string, boolean>)[`${width}-${theme}`] = sideways;
+      expect.soft(sideways, `no sideways scroll at ${width} px (${theme})`).toBe(false);
+      const blocking = (await new AxeBuilder({ page: admin }).include("form.alv-merge").withTags(["wcag2a", "wcag2aa"]).analyze()).violations.filter((v) => v.impact === "critical" || v.impact === "serious");
+      (outcome as Record<string, unknown>)[`axe-${width}-${theme}`] = blocking.map((v) => v.id);
+      expect.soft(blocking.map((v) => v.id), `axe at ${width} px (${theme})`).toEqual([]);
+      await shot(admin, `08-partd-review-${width}-${theme}.png`);
+    }
+  }
+  await admin.setViewportSize({ width: 1280, height: 900 });
+  await setTheme(admin, "light");
+
+  // business (hard): reload so the arrow-key answer above is gone, then nothing is chosen by default
+  await admin.goto("/admin/patient-merge");
+  await admin.getByRole("button", { name: new RegExp(`Compare records for Bea Birch${stamp} and Rosalind Birch${stamp}`) }).click();
+  await expect(admin.getByRole("heading", { name: `Merge Rosalind Birch${stamp} into Bea Birch${stamp}` })).toBeVisible();
+  for (const g of groups) await expect(admin.getByRole("group", { name: g }).getByRole("radio", { checked: true })).toHaveCount(0);
+  await expect(mergeButton(admin)).toBeDisabled();
+  await admin.getByRole("group", { name: "Phone" }).getByLabel(/Take the retired record's/).check();
+  await admin.getByRole("group", { name: "Address line 1" }).getByLabel(/Keep the kept record's/).check();
+  await admin.getByLabel(/Reason for the merge/).fill("Part D: the same person registered twice");
+  await admin.getByLabel(/I have compared the two records/).check();
+  await expect(mergeButton(admin)).toBeDisabled();                                                      // Postal code is still unanswered
+  await admin.getByRole("group", { name: "Postal code" }).getByLabel(/Take the retired record's/).check();
+  await expect(mergeButton(admin)).toBeDisabled();                                                      // the identity difference is not confirmed yet
+  await sameAnyway.check();
+  await expect(mergeButton(admin)).toBeEnabled();
+  await mergeButton(admin).click();
+  await expect(admin.getByRole("status").filter({ hasText: "Merged Rosalind" })).toContainText(`Merged Rosalind Birch${stamp} into Bea Birch${stamp}`);
+  const kept = (await api(admin, "get", `/api/patients/${ids.bea}`)).body;
+  expect([kept.firstName, kept.dateOfBirth?.slice(0, 10), kept.phone, kept.addressLine1, kept.postalCode, kept.email]).toEqual(["Bea", "1990-04-04", "555-020-0222", "4 Elm St", "78702", "rosalind@example.org"]);
+  expect((await api(admin, "get", `/api/patients/${ids.rosalind}`)).body.isActive).toBe(false);
+  evidence.partD = outcome;
+});

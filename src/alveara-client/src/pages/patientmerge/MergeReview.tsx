@@ -4,11 +4,9 @@ import { Button } from "../../components/Button";
 import { ErrorState, LoadingState } from "../../components/StatePatterns";
 import { briefName, isStaleMerge, mergeErrorMessage, mergePatients, newMergeKey, previewMerge, REASON_MAX } from "../../services/patientMergesApi";
 import type { FieldChoice, MergePreview, MergeResult, PatientBrief } from "../../services/patientMergesApi";
-
-const FIELD_LABELS: Record<string, string> = {
-  MiddleName: "Middle name", Sex: "Sex", Phone: "Phone", Email: "Email", AddressLine1: "Address line 1", AddressLine2: "Address line 2", City: "City", State: "State", PostalCode: "Postal code",
-};
-const label = (f: string) => FIELD_LABELS[f] ?? f;
+import { fieldLabel, reviewRows } from "./mergeReviewRows";
+import type { ReviewRow } from "./mergeReviewRows";
+import "./merge.css";
 
 interface Props {
   sourceId: string;
@@ -19,7 +17,7 @@ interface Props {
 }
 
 /**
- * STORY-017: the side-by-side review of one merge. The retired record and the one that carries on sit next to each other; every field the two fill in differently needs an answer (keep the surviving record's value or take
+ * STORY-017: the side-by-side review of one merge. ALV-N027 slice 6 Part D (U-027): one table holds both records and the answer to every field that differs (see mergeReviewRows.ts). The retired record and the one that carries on sit next to each other; every field the two fill in differently needs an answer (keep the surviving record's value or take
  * the retired record's); what would move, what has to stay and anything that stops the merge are shown before anything is changed; the merge needs a reason and an explicit confirmation. A record changed meanwhile is explained
  * and the review reloaded rather than merged over. The retired record is never deleted: it stays in place, marked merged.
  */
@@ -75,17 +73,12 @@ export function MergeReview({ sourceId, survivorId, onSwap, onCancel, onMerged }
       {error && <p role="alert" className="alv-fu-error">{error}</p>}
       {stale && <Button type="button" onClick={() => setAttempt((a) => a + 1)}>Reload the review</Button>}
 
-      <table className="alv-fu-table">
-        <caption className="alv-fu-sr">The two records side by side</caption>
+      {preview.conflicts.length > 0 && <p className="alv-clinical__meta" data-testid="merge-choices-count">Choose a value for each detail that differs ({unanswered} still to answer).</p>}
+      <table className="alv-fu-table alv-merge__table">
+        <caption className="alv-fu-sr">The two records side by side, with a choice for each detail that differs</caption>
+        <colgroup><col className="alv-merge__col-detail" /><col /><col /></colgroup>
         <thead><tr><th scope="col">Detail</th><th scope="col">Merged away (retired)</th><th scope="col">Carries on (kept)</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Name</th><td>{briefName(source)}</td><td>{briefName(survivor)}</td></tr>
-          <tr><th scope="row">Date of birth</th><td>{source.dateOfBirth}</td><td>{survivor.dateOfBirth}</td></tr>
-          <tr><th scope="row">Phone</th><td>{source.phone}</td><td>{survivor.phone}</td></tr>
-          <tr><th scope="row">Email</th><td>{source.email ?? "None"}</td><td>{survivor.email ?? "None"}</td></tr>
-          <tr><th scope="row">City</th><td>{source.city}, {source.state}</td><td>{survivor.city}, {survivor.state}</td></tr>
-          <tr><th scope="row">Status</th><td>{source.isActive ? "Active" : "Inactive"}</td><td>{survivor.isActive ? "Active" : "Inactive"}</td></tr>
-        </tbody>
+        <tbody>{reviewRows(preview).map((r) => <ReviewTableRow key={r.key} row={r} choice={r.field ? choices[r.field] : undefined} onChoose={choose} />)}</tbody>
       </table>
       <div className="alv-fu-actions"><Button type="button" onClick={onSwap}>Keep the other record instead</Button></div>
 
@@ -99,31 +92,22 @@ export function MergeReview({ sourceId, survivorId, onSwap, onCancel, onMerged }
       {/* ALV-N025 (Q-5cb; owner decision MRG-1): name and date of birth are never merge choices - the retired record keeps its unique name-and-birth-date key */}
       {(briefName(source) !== briefName(survivor) || source.dateOfBirth !== survivor.dateOfBirth) && (
         <p className="alv-workspace__note" data-testid="merge-identity-rule">
-          The surviving record keeps its own name and date of birth. If the other record has the correct identity, cancel this merge and choose that record as the surviving record.
+          The surviving record keeps its own name and date of birth. If the other record has the correct identity, use "Keep the other record instead" to make it the surviving record.
         </p>
       )}
 
+      {/* U-026: the warning alone is the red alert; the confirmation is an ordinary checkbox on its own line below it */}
       {preview.identityConflicts.length > 0 && (
-        <div role="alert" className="alv-fu-error alv-merge__identity">
-          <strong>These records may be different people.</strong> They differ in {preview.identityConflicts.join(" and ")}. Merging two people into one chart is hard to undo.
-          <label className="alv-merge__confirm"><input type="checkbox" checked={sameAnyway} onChange={(e) => setSameAnyway(e.target.checked)} /> I have checked, and I confirm they are the same person despite these differences.</label>
-        </div>
-      )}
-
-      {preview.conflicts.length > 0 && (
         <>
-          <h3>Fields that differ ({unanswered} still to answer)</h3>
-          {preview.conflicts.map((c) => (
-            <fieldset key={c.field} className="alv-form-field">
-              <legend className="alv-form-field__label">{label(c.field)}</legend>
-              <label><input type="radio" name={`choice-${c.field}`} checked={choices[c.field] === "Survivor"} onChange={() => choose(c.field, "Survivor")} /> Keep the kept record's: {c.survivorValue ?? "None"}</label>
-              <label><input type="radio" name={`choice-${c.field}`} checked={choices[c.field] === "Source"} onChange={() => choose(c.field, "Source")} /> Take the retired record's: {c.sourceValue ?? "None"}</label>
-            </fieldset>
-          ))}
+          <div role="alert" className="alv-fu-error alv-merge__identity">
+            <strong>These records may be different people.</strong> They differ in {preview.identityConflicts.join(" and ")}. Merging two people into one chart is hard to undo.
+          </div>
+          <label className="alv-merge__confirm alv-merge__identity-confirm"><input type="checkbox" checked={sameAnyway} onChange={(e) => setSameAnyway(e.target.checked)} /> I have checked, and I confirm they are the same person despite these differences.</label>
         </>
       )}
+
       {preview.autoFills.length > 0 && (
-        <p className="alv-clinical__meta">Filled in from the retired record, because the kept record had nothing: {preview.autoFills.map((f) => `${label(f.field)} (${f.sourceValue})`).join(", ")}.</p>
+        <p className="alv-clinical__meta">Filled in from the retired record, because the kept record had nothing: {preview.autoFills.map((f) => `${fieldLabel(f.field)} (${f.sourceValue})`).join(", ")}.</p>
       )}
 
       <h3>What moves</h3>
@@ -150,5 +134,34 @@ export function MergeReview({ sourceId, survivorId, onSwap, onCancel, onMerged }
       </div>
       {!ready && !busy && preview.canMerge && <p className="alv-clinical__meta" role="status">{unanswered > 0 ? "Answer every field that differs." : !reasonOk ? "Write the reason." : !identityOk ? "Confirm that these are the same person." : !confirmed ? "Confirm that you have compared the records." : ""}</p>}
     </form>
+  );
+}
+
+/**
+ * One row of the review table. A field that differs is a fieldset named after it (its legend) spanning both record columns, so the two radios keep one group name and the browser's arrow-key
+ * movement; the retired record's answer sits under the retired column and the kept record's under the kept column. Nothing is chosen until the user answers (owner decision D4).
+ */
+function ReviewTableRow({ row, choice, onChoose }: { row: ReviewRow; choice: FieldChoice | undefined; onChoose: (field: string, value: FieldChoice) => void }) {
+  if (row.kind === "choice" && row.field) {
+    const field = row.field;
+    return (
+      <tr className="alv-merge__choice-row">
+        <th scope="row">{row.label}</th>
+        <td colSpan={2}>
+          <fieldset className="alv-merge__choice">
+            <legend className="alv-fu-sr">{row.label}</legend>
+            <label><input type="radio" name={`choice-${field}`} checked={choice === "Source"} onChange={() => onChoose(field, "Source")} /> Take the retired record's: {row.source}</label>
+            <label><input type="radio" name={`choice-${field}`} checked={choice === "Survivor"} onChange={() => onChoose(field, "Survivor")} /> Keep the kept record's: {row.survivor}</label>
+          </fieldset>
+        </td>
+      </tr>
+    );
+  }
+  return (
+    <tr>
+      <th scope="row">{row.label}</th>
+      <td>{row.source}</td>
+      <td>{row.survivor}{row.kind === "filled" && <span className="alv-merge__filled"> Filled in with the retired record's value.</span>}</td>
+    </tr>
   );
 }
