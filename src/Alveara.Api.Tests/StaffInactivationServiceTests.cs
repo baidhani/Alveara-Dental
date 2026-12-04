@@ -149,7 +149,7 @@ public class StaffInactivationServiceTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task When_the_login_is_the_last_administrator_nothing_changes_a_failure_is_recorded_and_the_alert_is_attempted()
+    public async Task When_the_administrator_deactivates_their_own_profile_the_self_disable_refusal_changes_nothing_a_failure_is_recorded_and_the_alert_is_attempted()
     {
         await using var setup = _fixture.CreateContext();
         var accounts = IdentityTestHelpers.CreateAccountService(setup);
@@ -161,8 +161,8 @@ public class StaffInactivationServiceTests : IAsyncLifetime
         await using (db)
         {
             var refused = await Assert.ThrowsAsync<ConfigurationException>(() => service.InactivateAsync(profile.Id, Version(profile.RowVersion), admin.Id, default));
-            Assert.Equal("staff_login_last_admin", refused.Code);
-            Assert.Equal(409, refused.StatusCode);
+            Assert.Equal("staff_login_not_allowed", refused.Code);   // U-092: since ALV-N027 U-053 (091770c) the self-disable refusal is checked first; the last-Admin backstop is covered by AccountSafetyTests
+            Assert.Equal(403, refused.StatusCode);
         }
 
         Assert.True((await ProfileAsync(profile.Id)).IsActive);                                      // rolled back: the profile is still active
@@ -171,7 +171,7 @@ public class StaffInactivationServiceTests : IAsyncLifetime
         Assert.Contains(ConfigurationAuditEvents.StaffInactivationFailed, events);
         Assert.DoesNotContain(ConfigurationAuditEvents.StaffLoginDisabledOnInactivation, events);    // the record never claims it happened
         var failure = Assert.Single(alert.Sent);
-        Assert.Equal(nameof(LastAdminException), failure.ErrorClass);
+        Assert.Equal(nameof(AccountTargetNotAllowedException), failure.ErrorClass);
         Assert.Equal(admin.Id, failure.LinkedAccountId);
         await using var check = _fixture.CreateContext();                                            // record before notify: the alert names the stored failure record
         var recordId = await check.AuditLogEntries.AsNoTracking()
@@ -191,7 +191,8 @@ public class StaffInactivationServiceTests : IAsyncLifetime
         await using (db)
         {
             var refused = await Assert.ThrowsAsync<ConfigurationException>(() => service.InactivateAsync(profile.Id, Version(profile.RowVersion), admin.Id, default));
-            Assert.Equal("staff_login_last_admin", refused.Code);
+            Assert.Equal("staff_login_not_allowed", refused.Code);   // U-092: since ALV-N027 U-053 (091770c) the self-disable refusal is checked first; the last-Admin backstop is covered by AccountSafetyTests
+            Assert.Equal(403, refused.StatusCode);
         }
         Assert.Contains(ConfigurationAuditEvents.StaffInactivationFailed, await AuditEventsForAsync(profile.Id));
     }

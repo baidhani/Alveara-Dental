@@ -5213,3 +5213,10 @@
   - What changed: docs/design/ALV-N027_S6_FINAL_VERIFICATION_MANIFEST.md (revision 3, frozen; SHA-256 e1c0ce876f4594a5cdf30a9227283c179335fa871173933a1f0f997997fcb5c8) and docs/design/ALV-N027_S6_CLOSURE_RECONCILIATION.md (DRAFT revision 2; SHA-256 ff9b51a70de33cbe22e4ba9025c3bf67f5418545c4422139731c1beef1aa2a1e), after wrap-up reviews R01 (changes required), R02 (changes required: U-054 signatures) and R03 (approved for freeze; review file SHA-256 0a514972...d9858)
   - Verification: committed manifest hash re-checked equal to the approved hash; diff from 5dd675f lists only the two documents and PROGRESS.md; origin/main 0c849dc, product tree 5dd675f 21 commits ahead
   - Notes: final verification campaign NOT run; it waits for a separate owner Go. Slice 6 not closed. Not pushed.
+
+- [x] U-092 test-only repair: staff inactivation tests expect the self-disable refusal (U-053) instead of the last-Admin refusal
+  - Date: 2026-12-04
+  - Session: CC-20261123-q4vn
+  - What changed: StaffInactivationServiceTests (2 tests; one renamed to describe the case) and StaffInactivationAlertTests (2 tests) assert staff_login_not_allowed, 403 and AccountTargetNotAllowedException (error class / original_error_class); no-change, failure-record and alert assertions unchanged; U-092 recorded in UNASSIGNED_FINDINGS. No product code, rule or shared fixture changed.
+  - Verification: StaffInactivationServiceTests 9/9 (58 s), StaffInactivationAlertTests 4/4 (40 s), AccountSafetyTests 27/27 (128 s), each run alone; test build succeeded
+  - Notes: found by the slice 6 final campaign at B21 (7/9, stopped under stop rule 1). Owner rejected a second-account setup. The campaign resumes from B21 as a new documented segment under a resume manifest. Not pushed.

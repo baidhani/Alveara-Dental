@@ -88,7 +88,8 @@ public class StaffInactivationAlertTests : IAsyncLifetime
         await using (var db = _fixture.CreateContext())
         {
             var refused = await Assert.ThrowsAsync<ConfigurationException>(() => ServiceOn(db).InactivateAsync(profile.Id, Convert.ToBase64String(profile.RowVersion), admin.Id, default));
-            Assert.Equal("staff_login_last_admin", refused.Code);
+            Assert.Equal("staff_login_not_allowed", refused.Code);   // U-092: since ALV-N027 U-053 (091770c) the self-disable refusal is checked first; the last-Admin backstop is covered by AccountSafetyTests
+            Assert.Equal(403, refused.StatusCode);
             Assert.DoesNotContain("could not be recorded", refused.Message);
         }
 
@@ -167,7 +168,8 @@ public class StaffInactivationAlertTests : IAsyncLifetime
         await using (var db = new AlveraDbContext(options))
         {
             var refused = await Assert.ThrowsAsync<ConfigurationException>(() => ServiceOn(db, log).InactivateAsync(profile.Id, Convert.ToBase64String(profile.RowVersion), admin.Id, default));
-            Assert.Equal("staff_login_last_admin", refused.Code);                                                        // the outcome is still the true one: nothing changed
+            Assert.Equal("staff_login_not_allowed", refused.Code);                                                       // the outcome is still the true one: nothing changed (U-092: since ALV-N027 U-053 (091770c) the self-disable refusal is checked first; the last-Admin backstop is covered by AccountSafetyTests)
+            Assert.Equal(403, refused.StatusCode);
             Assert.Contains("could not be recorded", refused.Message);
             Assert.Contains(correlation, refused.Message);                                                               // the reference the person can give
         }
@@ -177,6 +179,7 @@ public class StaffInactivationAlertTests : IAsyncLifetime
         var line = Assert.Single(log.Messages, m => m.StartsWith("staff_inactivation_failure_not_recorded"));
         Assert.Contains($"correlation={correlation}", line);
         Assert.Contains("error_class=TimeoutException", line);
+        Assert.Contains("original_error_class=AccountTargetNotAllowedException", line);
         Assert.Contains("alert=not_created", line);
         await using var check = _fixture.CreateContext();
         Assert.True((await check.StaffProfiles.AsNoTracking().SingleAsync(s => s.Id == profile.Id)).IsActive);
