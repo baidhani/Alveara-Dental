@@ -5290,3 +5290,10 @@
   - What changed: MeasurementComparisonService BaselineNotBefore message "Your baseline period must end before the period you are comparing it to." (status code unchanged); MetricDefinitions notes label "Clinical notes not finalized (notes at least 7 days old)" (key unfinalized_notes and version 1 unchanged); client reportFormat NOT_AVAILABLE_REASONS + MetricsSection shows "Not available: No clinical encounters in this period were at least 7 days old when this metric was computed." only for that metric with a zero denominator; tests: overlap sentence pin (MeasurementBaselineTests), label/key/version pin (MetricsTests), two client tests (zero and nonzero), test-server label updated
   - Verification: MeasurementBaselineTests 14/14 (82 s), MetricsTests 6/6 (62 s), client report files 86/86 in 5 files (8 s), tsc clean; each run separately
   - Notes: not pushed.
+
+- [x] ALV-N027 slice 7 step 8 (case 12.02, N27-S7-05): report reconciliation test over a fixed period (test-only)
+  - Date: 2026-12-04
+  - Session: CC-20261123-q4vn
+  - What changed: new ReportReconciliationTests: March 2025 (practice time), every ledger entry made through the real BillingService at a chosen moment (in-period charge 100, cash 60, card 40 reversed, refund 10 of the cash, +5 adjustment; a charge and a payment one minute before the period and a payment at exactly its exclusive end); asserts the filter's date basis, the production and collections totals, and (review) each reported component against its own filtered BillingEntries: gross charges and charge count, charge reversals, payments received and count, the card payment's reversal (linked by ReversesEntryId), the cash refund (linked by RefundsEntryId), net collections, the adjustment in neither report; plus the net-change and boundary checks
+  - Verification: ReportReconciliationTests 1/1 (33 s), run alone
+  - Notes: no product change; no discrepancy found. Not pushed.
