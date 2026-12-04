@@ -5255,3 +5255,10 @@
   - What changed: closure reconciliation status DRAFT -> CLOSED / APPROVED, with section 10 closure record; the seven independent review records (wrap-up R01-R03, resume R01, closure R01-R03) committed byte-unchanged under .alveara/reviews/ALV-N027/
   - Verification: closure review R03 (SHA-256 8719f1233c3d...05bf8c) approves on 5c49f7e; final campaign backend 521/521, walkthroughs 101/101 with zero unmet presentation checks, chain 44 pass / 0 fail / 0 blocked, tsc and build pass, mocked Playwright 191 passed / 33 skipped, residue 1/0/0; full client suite 2763/2765 NOT GREEN (both failures = the frozen U-054 signatures, lines 68 and 89); review-file hashes verified after commit
   - Notes: U-054 and U-091 remain open; slices 7 and 8, the final ALV-N027 review and story closure remain. Manifests, results, code and tests unchanged. Not pushed; no checkpoint (separate decisions).
+
+- [x] ALV-N027 slice 7: verify-first proposal and brief Amendment 01 (baseline uniqueness contract) approved and recorded (documents only)
+  - Date: 2026-12-04
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N027_S7_VERIFY_FIRST_PROPOSAL.md (5a73f701...4e82e8; verify-first review R01 approved the direction) and docs/design/ALV-N027_S7_BRIEF_AMENDMENT_01.md revision 2 (5bcc819b...68dbf; review R01 CHANGES REQUIRED, R02 APPROVED): guard 51315 with a data-free message; no separate upgrade preflight runner today (ALV-N013 requirement); cleanup disables/re-enables both append-only triggers in one transaction with a deterministic survivor; -Delete only on owner test 4's own clone; baseline_exists only for UX_ReportBaselines_NameKey_Period; F-157 startup vs post-startup rule; Q-5ce wording. The three review records committed byte-unchanged.
+  - Verification: committed hashes re-checked equal to the reviewed hashes
+  - Notes: no product code, test, migration or database change. Baseline runs follow; implementation waits for the owner after the baseline report. Not pushed.
