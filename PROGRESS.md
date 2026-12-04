@@ -5220,3 +5220,10 @@
   - What changed: StaffInactivationServiceTests (2 tests; one renamed to describe the case) and StaffInactivationAlertTests (2 tests) assert staff_login_not_allowed, 403 and AccountTargetNotAllowedException (error class / original_error_class); no-change, failure-record and alert assertions unchanged; U-092 recorded in UNASSIGNED_FINDINGS. No product code, rule or shared fixture changed.
   - Verification: StaffInactivationServiceTests 9/9 (58 s), StaffInactivationAlertTests 4/4 (40 s), AccountSafetyTests 27/27 (128 s), each run alone; test build succeeded
   - Notes: found by the slice 6 final campaign at B21 (7/9, stopped under stop rule 1). Owner rejected a second-account setup. The campaign resumes from B21 as a new documented segment under a resume manifest. Not pushed.
+
+- [x] ALV-N027 slice 6 final verification: resume manifest (segment 2) frozen (documents only)
+  - Date: 2026-12-04
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N027_S6_FINAL_VERIFICATION_RESUME_MANIFEST.md (SHA-256 d5a37b6313f7010b811b8827b7c7e936692d19bc301ee2b3d133c53ad9fa97d6), approved in resume review R01 (review file SHA-256 aed5444e...4d57e2); segment 1 (B1-B20 passed, B21 7/9 stopped on U-092) preserved; segment 2 = B21, B21a, B22-B24, W1-W8, chain, K1-K4, residue, 35-minute cap
+  - Verification: committed manifest hash re-checked equal to the approved hash; diff from 718078b lists only the manifest and PROGRESS.md
+  - Notes: segment 2 NOT run; waits for a separate owner Go. Slice 6 not closed. Not pushed.
