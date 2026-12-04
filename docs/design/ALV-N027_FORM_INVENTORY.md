@@ -69,7 +69,7 @@
 | 14 | Set guarantor (responsible party) | Patient → Details | `HouseholdGuarantorPanel.tsx` | 2 | ALWAYS (picker shown) | **SIDE PANEL** "Set guarantor" | Shown in the dedicated "Household & guarantor" tab, the authoritative presentation (owner-approved correction of A4 R03 §1.4, 2026-11-30) |
 | 15 | Add household member, set relationship | Patient → Details | `HouseholdGuarantorPanel.tsx` | 2-3 | ALWAYS | **SIDE PANEL** "Add household member" | Shown in the dedicated "Household & guarantor" tab, the authoritative presentation (owner-approved correction of A4 R03 §1.4, 2026-11-30) |
 | 16 | Duplicate patients: dismiss pair (reason) | Duplicate patients | `PatientMergePage.tsx` | 1 | ROW-INLINE (reason box in each pair) | **DIALOG** | |
-| 17 | Merge review | Duplicate patients | `MergeReview.tsx` | 5 | replaces the list when a pair is chosen | **OWN PAGE (keep)** | review of two records |
+| 17 | Merge review | Duplicate patients | `MergeReview.tsx` | 5 | replaces the list when a pair is chosen | **OWN PAGE (keep)** | review of two records. Slice 6: Part D (2b8069c, U-027): one table holds both records and every choice; same page, no new form. |
 | 18 | Undo a merge | Duplicate patients | `UnmergeReview.tsx` | 2 | replaces the list | **OWN PAGE (keep)** | |
 | 19 | Import a patient (file) | `/admin/patient-import` | `PatientImportPage.tsx` | 1 | PAGE | **OWN PAGE (keep)** | |
 | 20 | Export patient data | `/admin/exports` | `ExportCenterPage.tsx` | ~7 | PAGE | **OWN PAGE (keep)** | |
@@ -112,17 +112,17 @@
 |---|---|---|---|---|---|---|---|
 | 46 | Practice information | Practice configuration → Practice | `PracticeTab.tsx` | 6 | ALWAYS (settings) | **INLINE settings (keep)**, with Save at the end | the page's purpose |
 | 47 | Visit workflow | Practice configuration → Practice | `VisitWorkflowPanel.tsx` | 2 | ALWAYS (settings) | **INLINE settings (keep)** | |
-| 48 | Add or edit: location, operatory, appointment type, staff member, provider (5 tabs, one shared component) | Practice configuration | `ConfigEntityPanel.tsx` | 2-5 | BTN-INLINE, ROW-INLINE (form below the list; it scrolls to the form since slice 2, F-020) | **SIDE PANEL** (one change covers all 5 tabs) | |
-| 49 | Inactivate or reactivate a configuration record | Practice configuration | `ConfigEntityPanel.tsx` | 0 | ROW-INLINE confirm | **DIALOG** | |
-| 50 | Staff: confirm inactivation (the login is disabled too), unlink a login | Practice configuration → Staff | `StaffLoginDialogs.tsx` | 0-1 | ROW-INLINE | **DIALOG** | |
+| 48 | Add or edit: location, operatory, appointment type, staff member, provider (5 tabs, one shared component) | Practice configuration | `ConfigEntityPanel.tsx` | 2-5 | BTN-INLINE, ROW-INLINE (form below the list; it scrolls to the form since slice 2, F-020) | **SIDE PANEL** (one change covers all 5 tabs) | Slice 6: Part B (a70d04d): the provider form's Specialty is a catalogue select with custom text; same side panel, no new form. |
+| 49 | Inactivate or reactivate a configuration record | Practice configuration | `ConfigEntityPanel.tsx` | 0 | ROW-INLINE confirm | **DIALOG** | Slice 6: Part F (5dd675f): user-facing wording is "Deactivate". |
+| 50 | Staff: confirm inactivation (the login is disabled too), unlink a login | Practice configuration → Staff | `StaffLoginDialogs.tsx` | 0-1 | ROW-INLINE | **DIALOG** | Slice 6: Part F (5dd675f): user-facing wording is "Deactivate". |
 | 51 | Staff: create a login for a legacy record | Practice configuration → Staff | `StaffMemberDialogs.tsx` | 2 | ROW-INLINE | **SIDE PANEL** | |
 | 52 | Temporary password, shown once | Staff, Security administration | `StaffMemberDialogs.tsx` (`TemporaryPasswordPanel`) | 0 | inline panel | **inside the SIDE PANEL that created it** | not a form |
 | 53 | Add blocked time | Practice configuration → Availability | `AvailabilityTab.tsx` | 4 | ALWAYS (under the list) | **SIDE PANEL** "Add blocked time" | |
 | 54 | Sign-in screen: background and display mode | Practice configuration → Sign-in screen | `SignInScreenTab.tsx` | ~5 | ALWAYS (settings) | **INLINE settings (keep)** | |
 | 55 | Add a background image | Practice configuration → Sign-in screen | `AddBackgroundForm.tsx` | 4 | BTN-INLINE | **SIDE PANEL** | |
 | 56 | Procedures: search and filters | Procedures & fees | `ProcedureCatalogPage.tsx` | 4 | ALWAYS | **INLINE (keep)** | filter |
-| 57 | Add a procedure / change a procedure | Procedures & fees | `ProcedureForm.tsx` | 8 | BTN-INLINE (button and form at the END of the list, F-027), ROW-INLINE | **SIDE PANEL**, "Add procedure" button at the top | overlaps F-027 (slice 6) |
-| 58 | Inactivate or reactivate a procedure (reason) | Procedures & fees | `ProcedureRow.tsx` (`InactivateForm`), `ReasonForm` | 1-2 | ROW-INLINE | **DIALOG** | |
+| 57 | Add a procedure / change a procedure | Procedures & fees | `ProcedureForm.tsx` | 8 | BTN-INLINE (button and form at the END of the list, F-027), ROW-INLINE | **SIDE PANEL**, "Add procedure" button at the top | overlaps F-027 (slice 6) F-027 done in A4 (1a93e6a), pinned in slice 6 Part C. |
+| 58 | Inactivate or reactivate a procedure (reason) | Procedures & fees | `ProcedureRow.tsx` (`InactivateForm`), `ReasonForm` | 1-2 | ROW-INLINE | **DIALOG** | Slice 6: Part F (5dd675f): user-facing wording is "Deactivate". |
 | 59 | Patient registration requirements | `/admin/patient-registration` | `PatientRegistrationSettingsPage.tsx` | 2 | ALWAYS (settings) | **INLINE settings (keep)** | |
 | 60 | Form template editor (new or edit) | Form templates | `TemplateEditor.tsx` | ~10 + questions | the list and the editor share the page | **OWN PAGE** for the editor (`/admin/form-templates/new`, `/:id`) | long form |
 | 61 | Recall settings | `/admin/recall` | `RecallSettingsPage.tsx` | 2 | ALWAYS (settings) | **INLINE settings (keep)** | |

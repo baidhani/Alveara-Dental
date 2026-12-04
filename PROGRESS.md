@@ -5234,3 +5234,10 @@
   - What changed: docs/design/ALV-N027_S6_CLOSURE_RECONCILIATION.md section 5 records segment 1 (feda166: B1-B20 455/455, B21 7/9 STOP, U-092) and segment 2 (6eb6d96: B21/B21a/B22-B24 66/66, walkthroughs 101/101 with zero unmet presentation checks, chain 49e594e1 PASS 44/FAIL 0, K1 clean, K2 2763/2765 = both U-054 signatures, K3 ok, K4 191 passed/33 skipped, residue 1 0 0); clock sentence corrected (walkthroughs none, chain default injected); docs/design/evidence/ALV-N027_S6_FINAL_VERIFICATION/ holds the two run summaries, the B21 failure log and the K2 log, unmodified
   - Verification: owner checked the summaries and K2 output against section 5; evidence files scanned for secrets (no credentials, tokens or connection strings; one test id "mfa-secret" in quoted test source) and hashed
   - Notes: reconciliation stays DRAFT; survey outcomes and section 9 cross-checks follow. Slice 6 not closed. Not pushed.
+
+- [x] ALV-N027 slice 6 wrap-up: finding survey outcomes, form inventory notes and closure cross-checks (documents only)
+  - Date: 2026-12-04
+  - Session: CC-20261123-q4vn
+  - What changed: ALV-N027_FINDING_SURVEY.md slice 6 rows (F-023, F-024, F-025/O-E6a/O-E6b, F-026, F-027, F-028, PD-34; O-E row gains its commit); ALV-N027_FORM_INVENTORY.md notes on rows 17, 48, 49, 50, 57, 58 (no new form); closure reconciliation section 9 cross-checks (migration inventory, form inventory, 17 code commits vs PROGRESS, review records, survey, evidence line-ending note); reconciliation revision 3, still DRAFT
+  - Verification: each code commit checked against PROGRESS.md (16 in the same commit; ec0ded7's entry in aa2916c, disclosed); Addendum 05 review hashes re-computed and equal to section 4; committed evidence blobs compared with section 5 hashes (summaries differ by line endings only)
+  - Notes: ready for independent closure review. Slice 6 not closed. Not pushed.

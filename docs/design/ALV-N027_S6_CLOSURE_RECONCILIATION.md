@@ -2,7 +2,7 @@
 
 - **Session:** CC-20261123-q4vn
 - **Date:** 2026-12-04 (draft)
-- **Status:** DRAFT, revision 2 after wrap-up review R01 (CHANGES REQUIRED, 2026-12-04; review file SHA-256 `db4fdb7d…442da`). It is not a closure, and nothing here marks ALV-N027 complete.
+- **Status:** DRAFT, revision 3 (results, survey and cross-checks added for closure review), after wrap-up review R01 (CHANGES REQUIRED, 2026-12-04; review file SHA-256 `db4fdb7d…442da`). It is not a closure, and nothing here marks ALV-N027 complete.
   - Part A was reported earlier.
   - Parts B–F remain open for closure review.
   - §5 is filled only by the frozen final verification campaign.
@@ -45,7 +45,7 @@ The brief's proof codes:
 | N27-S6-11 | U-021: a practice-header load failure is silent | C | A, `192b273` | Done: a visible failure notice | C, B (walkthrough scenario) | `ALV-N027_S6_PARTA_EVIDENCE.md` |
 | N27-S6-12 | U-010: a null episode key | build + U | A, `192b273` | Done: an explicit null check; the build has no warning; U tests | build, U, W | Part A evidence |
 
-**Finding survey:** the closure commit adds each item's outcome, with its part and commit, to the slice 6 rows of `ALV-N027_FINDING_SURVEY.md` (rows F-023 to F-028, the O-E rows, and PD-34). None of these rows has an outcome yet.
+**Finding survey:** done (§9). The closure work adds each item's outcome, with its part and commit, to the slice 6 rows of `ALV-N027_FINDING_SURVEY.md` (rows F-023 to F-028, the O-E rows, and PD-34). None of these rows has an outcome yet.
 
 ## 3. Contract changes
 
@@ -232,9 +232,24 @@ These stay on the record as they happened. None is rewritten as a clean result.
 | U-054 | Flaky MFA client test | Unchanged. A second signature (line 68) was accepted by the owner in Part B. |
 | U-072 | Flaky notification test | Unchanged |
 
-## 9. Cross-checks to complete in the closure commit
+## 9. Cross-checks (done 2026-12-04, for closure review)
 
-- **Migration inventory:** the `CodeProviderSpecialties` class is in the clone group, and its pin moved from 42 to 43. `RealMigrationInventoryTests` is manifest row 5.
-- **Form inventory:** check `ALV-N027_FORM_INVENTORY.md` for the provider form (catalogue select, custom text), the availability Save rule, and the merge review single table. Add or update rows as found, and list them here.
-- **Commits:** check that every slice 6 code commit has a PROGRESS.md entry tagged `CC-20261123-q4vn`, and that every review record is committed unchanged.
-- **Survey:** add the outcomes listed in §2.
+- **Migration inventory:**
+  - The `CodeProviderSpecialties` migration class is in the clone group, and its pin moved from 42 to 43 (Part B, `39fcf85`).
+  - `RealMigrationInventoryTests` passed 5/5 in the final campaign (segment 1, B5).
+  - Slice 6 has no other migration.
+- **Form inventory:** slice 6 adds no form and changes no form's presentation pattern. Notes were added to `ALV-N027_FORM_INVENTORY.md`:
+  - row 17 (merge review: one table, Part D);
+  - row 48 (provider form: catalogue select and custom text, Part B);
+  - rows 49, 50 and 58 (user-facing wording "Deactivate", Part F);
+  - row 57 (F-027 done in A4, pinned in Part C).
+  - The availability Save rule (Part C) is a rule inside the existing weekly-hours editor, not a form, so it has no row.
+- **Commits:** all 17 slice 6 commits that touch `src/` or `scripts/` (from `192b273` to `718078b`) have a PROGRESS.md entry tagged `CC-20261123-q4vn`.
+  - 16 of them change PROGRESS.md in the same commit.
+  - The exception is `ec0ded7` (U-089 part 2, test-only): its entry, which names the 3.10 change and run `c55f3e27`, was added in the next commit, `aa2916c`. Disclosed; not rewritten.
+- **Review records:** the four Addendum 05 records were each committed once and never changed, and their current SHA-256 values match §4.
+  - The wrap-up and resume reviews (R01–R03 and resume R01) are the reviewer's files. Their hashes were checked on receipt and are cited in the manifests and PROGRESS.md.
+- **Survey:** `ALV-N027_FINDING_SURVEY.md` now carries each slice 6 outcome, with its part and commit, in rows F-023, F-024, F-025/O-E6a/O-E6b, F-026, F-027, F-028 and PD-34. The O-E row (Part E) gains its commit.
+- **Evidence copies (§5):**
+  - The repository normalises line endings on commit (`core.autocrlf` true). As a result, the committed blobs of `segment1-summary.txt` and `segment2-summary.txt` differ from the hashes in §5 by CRLF versus LF only: their content is the same, and the working copies match the §5 hashes.
+  - The B21 and K2 log blobs are byte-identical to §5.
