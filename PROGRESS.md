@@ -5248,3 +5248,10 @@
   - What changed: closure reconciliation revision 4 (Addendum 05 R03 hash prefix corrected to 2b34d83d1673; header gives the frozen manifest revision 3 in feda166, the resume manifest in 6eb6d96 and the frozen product source tree 5dd675f; stale survey sentence removed; section 5 gives committed-blob SHA-256 values as primary, original CRLF hashes labelled); finding survey O-E row describes O-E8c and O-E9a per Section 9 Amendment 01
   - Verification: approved in closure review R02 (review file SHA-256 a7879f9b...1a8033); reconciliation b1f84b78..., survey 67326fbf...; committed hashes re-checked
   - Notes: manifests, run results, evidence and review records unchanged. Reconciliation stays DRAFT; slice 6 not closed. Not pushed.
+
+- [x] ALV-N027 slice 6 CLOSED (closure review R03, APPROVED FOR SLICE 6 CLOSURE); ALV-N027 remains open
+  - Date: 2026-12-04
+  - Session: CC-20261123-q4vn
+  - What changed: closure reconciliation status DRAFT -> CLOSED / APPROVED, with section 10 closure record; the seven independent review records (wrap-up R01-R03, resume R01, closure R01-R03) committed byte-unchanged under .alveara/reviews/ALV-N027/
+  - Verification: closure review R03 (SHA-256 8719f1233c3d...05bf8c) approves on 5c49f7e; final campaign backend 521/521, walkthroughs 101/101 with zero unmet presentation checks, chain 44 pass / 0 fail / 0 blocked, tsc and build pass, mocked Playwright 191 passed / 33 skipped, residue 1/0/0; full client suite 2763/2765 NOT GREEN (both failures = the frozen U-054 signatures, lines 68 and 89); review-file hashes verified after commit
+  - Notes: U-054 and U-091 remain open; slices 7 and 8, the final ALV-N027 review and story closure remain. Manifests, results, code and tests unchanged. Not pushed; no checkpoint (separate decisions).

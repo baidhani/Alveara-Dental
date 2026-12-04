@@ -1,11 +1,10 @@
-# ALV-N027 slice 6 (configuration, procedures, merge review and wording): closure reconciliation (DRAFT)
+# ALV-N027 slice 6 (configuration, procedures, merge review and wording): closure reconciliation (CLOSED / APPROVED)
 
 - **Session:** CC-20261123-q4vn
-- **Date:** 2026-12-04 (draft)
-- **Status:** DRAFT, revision 4, after closure review R01 (CHANGES REQUIRED, documents only, 2026-12-04; review file SHA-256 `e66d696d…55931`). Earlier: revision 3 added the results, survey and cross-checks; wrap-up reviews R01–R03 set the manifest. It is not a closure, and nothing here marks ALV-N027 complete.
-  - Part A was reported earlier.
-  - Parts B–F remain open for closure review.
-  - §5 records the final verification campaign (two segments).
+- **Date:** 2026-12-04
+- **Status:** **CLOSED / APPROVED.** Slice 6 is closed by closure review R03 (APPROVED FOR SLICE 6 CLOSURE, 2026-12-04; review file SHA-256 `8719f1233c3d777858678567cb396fd61ce52402e73496c7313cb8169b05bf8c`). The content is revision 4, unchanged apart from this status and §10.
+  - **ALV-N027 as a whole remains open:** slices 7 and 8, the final ALV-N027 review and the story closure are still outstanding. Nothing here marks ALV-N027 complete.
+  - **Known limitation, not a green gate:** the final full client suite was 2763/2765. Both failures match the frozen U-054 signatures (lines 68 and 89). U-054 and U-091 remain open.
 - **Frozen product source tree:** `5dd675f` (Part F), 21 commits ahead of `origin/main` (`0c849dc`) when it was frozen. Later commits change only documents, evidence and, in `718078b`, two test classes (U-092). Local `main` was at `a07dbd2` at closure review R01. Nothing is pushed.
 - **Final verification manifest:** `docs/design/ALV-N027_S6_FINAL_VERIFICATION_MANIFEST.md`, revision 3, SHA-256 `e1c0ce876f4594a5cdf30a9227283c179335fa871173933a1f0f997997fcb5c8`. It was frozen in `feda166`, after wrap-up review R03.
 - **Resume manifest (segment 2):** `docs/design/ALV-N027_S6_FINAL_VERIFICATION_RESUME_MANIFEST.md`, SHA-256 `d5a37b6313f7010b811b8827b7c7e936692d19bc301ee2b3d133c53ad9fa97d6`. It was frozen in `6eb6d96`, after resume review R01.
@@ -257,3 +256,23 @@ These stay on the record as they happened. None is rewritten as a clean result.
   - The repository normalises line endings on commit (`core.autocrlf` true). The committed blobs of `segment1-summary.txt` and `segment2-summary.txt` therefore have LF line endings, where the runner wrote CRLF. Their text is otherwise identical.
   - §5 gives the committed blob hashes as the primary values and labels the original (working-copy) hashes separately.
   - The B21 and K2 log blobs are byte-identical to the originals.
+
+## 10. Closure record
+
+**Decision:** closure review R03, APPROVED FOR SLICE 6 CLOSURE (2026-12-04), on local commit `5c49f7e`. `origin/main` was `0c849dc`. This does not close ALV-N027.
+
+**Independent review records** (`.alveara/reviews/ALV-N027/`, committed byte-unchanged; full SHA-256):
+
+| Review | Decision | SHA-256 |
+|---|---|---|
+| Wrap-up R01 | CHANGES REQUIRED | `db4fdb7db789a875562fcfc9b5e5e870e1bd8999529173a1d38fb2a4984442da` |
+| Wrap-up R02 | CHANGES REQUIRED | `7547a4f872fd7447e09873e587eab7026356a9cca6977fc8c7ead41e70453b17` |
+| Wrap-up R03 | APPROVED FOR FREEZE | `0a51497273775b7d8a719b0f5612269d4c87b5c02006ea40246c3145d33d9858` |
+| Resume R01 | APPROVED FOR FREEZE | `aed5444e2a27b921de6923d8051106400265010a475a83b561388d11594d57e2` |
+| Closure R01 | CHANGES REQUIRED | `e66d696dc145b293f15b8f695b0ab54139a6b4301b438d12940c8225bcd55931` |
+| Closure R02 | APPROVED FOR DOCUMENTS-ONLY COMMIT | `a7879f9b7353e33b8be00172988af86b366b5b1b589243ea06cb5ecbf41a8033` |
+| Closure R03 | APPROVED FOR SLICE 6 CLOSURE | `8719f1233c3d777858678567cb396fd61ce52402e73496c7313cb8169b05bf8c` |
+
+**Unchanged by closure:** the frozen manifests, the campaign results and evidence, the product code and the tests.
+
+**Not done:** `main` is not pushed, and no checkpoint was made. Each needs a separate decision.
