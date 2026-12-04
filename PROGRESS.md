@@ -5241,3 +5241,10 @@
   - What changed: ALV-N027_FINDING_SURVEY.md slice 6 rows (F-023, F-024, F-025/O-E6a/O-E6b, F-026, F-027, F-028, PD-34; O-E row gains its commit); ALV-N027_FORM_INVENTORY.md notes on rows 17, 48, 49, 50, 57, 58 (no new form); closure reconciliation section 9 cross-checks (migration inventory, form inventory, 17 code commits vs PROGRESS, review records, survey, evidence line-ending note); reconciliation revision 3, still DRAFT
   - Verification: each code commit checked against PROGRESS.md (16 in the same commit; ec0ded7's entry in aa2916c, disclosed); Addendum 05 review hashes re-computed and equal to section 4; committed evidence blobs compared with section 5 hashes (summaries differ by line endings only)
   - Notes: ready for independent closure review. Slice 6 not closed. Not pushed.
+
+- [x] ALV-N027 slice 6 closure review R01 corrections (documents only)
+  - Date: 2026-12-04
+  - Session: CC-20261123-q4vn
+  - What changed: closure reconciliation revision 4 (Addendum 05 R03 hash prefix corrected to 2b34d83d1673; header gives the frozen manifest revision 3 in feda166, the resume manifest in 6eb6d96 and the frozen product source tree 5dd675f; stale survey sentence removed; section 5 gives committed-blob SHA-256 values as primary, original CRLF hashes labelled); finding survey O-E row describes O-E8c and O-E9a per Section 9 Amendment 01
+  - Verification: approved in closure review R02 (review file SHA-256 a7879f9b...1a8033); reconciliation b1f84b78..., survey 67326fbf...; committed hashes re-checked
+  - Notes: manifests, run results, evidence and review records unchanged. Reconciliation stays DRAFT; slice 6 not closed. Not pushed.

@@ -2,12 +2,13 @@
 
 - **Session:** CC-20261123-q4vn
 - **Date:** 2026-12-04 (draft)
-- **Status:** DRAFT, revision 3 (results, survey and cross-checks added for closure review), after wrap-up review R01 (CHANGES REQUIRED, 2026-12-04; review file SHA-256 `db4fdb7d…442da`). It is not a closure, and nothing here marks ALV-N027 complete.
+- **Status:** DRAFT, revision 4, after closure review R01 (CHANGES REQUIRED, documents only, 2026-12-04; review file SHA-256 `e66d696d…55931`). Earlier: revision 3 added the results, survey and cross-checks; wrap-up reviews R01–R03 set the manifest. It is not a closure, and nothing here marks ALV-N027 complete.
   - Part A was reported earlier.
   - Parts B–F remain open for closure review.
-  - §5 is filled only by the frozen final verification campaign.
-- **Product tree to verify:** local `main` at `5dd675f`, which is 21 commits ahead of `origin/main` (`0c849dc`), checked on 2026-12-04 and checked again at the freeze. Nothing is pushed.
-- **Final verification manifest:** `docs/design/ALV-N027_S6_FINAL_VERIFICATION_MANIFEST.md`, revision 2. It is frozen once the owner confirms its SHA-256. It is committed unchanged, together with this draft, in one documents-only freeze commit before the first run (R01 working-tree ruling); this file is changed again only in the closure commit.
+  - §5 records the final verification campaign (two segments).
+- **Frozen product source tree:** `5dd675f` (Part F), 21 commits ahead of `origin/main` (`0c849dc`) when it was frozen. Later commits change only documents, evidence and, in `718078b`, two test classes (U-092). Local `main` was at `a07dbd2` at closure review R01. Nothing is pushed.
+- **Final verification manifest:** `docs/design/ALV-N027_S6_FINAL_VERIFICATION_MANIFEST.md`, revision 3, SHA-256 `e1c0ce876f4594a5cdf30a9227283c179335fa871173933a1f0f997997fcb5c8`. It was frozen in `feda166`, after wrap-up review R03.
+- **Resume manifest (segment 2):** `docs/design/ALV-N027_S6_FINAL_VERIFICATION_RESUME_MANIFEST.md`, SHA-256 `d5a37b6313f7010b811b8827b7c7e936692d19bc301ee2b3d133c53ad9fa97d6`. It was frozen in `6eb6d96`, after resume review R01.
 - **Authority:** the pre-implementation brief (`ALV-N027_PRE_IMPLEMENTATION_BRIEF.md`, slice 6 and §9) is **not modified**. Where slice 6 departs from it, these amend it (§4):
   - Addendum 05, with its four review rounds;
   - the Section 9 Amendment 01;
@@ -45,7 +46,7 @@ The brief's proof codes:
 | N27-S6-11 | U-021: a practice-header load failure is silent | C | A, `192b273` | Done: a visible failure notice | C, B (walkthrough scenario) | `ALV-N027_S6_PARTA_EVIDENCE.md` |
 | N27-S6-12 | U-010: a null episode key | build + U | A, `192b273` | Done: an explicit null check; the build has no warning; U tests | build, U, W | Part A evidence |
 
-**Finding survey:** done (§9). The closure work adds each item's outcome, with its part and commit, to the slice 6 rows of `ALV-N027_FINDING_SURVEY.md` (rows F-023 to F-028, the O-E rows, and PD-34). None of these rows has an outcome yet.
+**Finding survey:** done (§9). Each item's outcome, with its part and commit, is in the slice 6 rows of `ALV-N027_FINDING_SURVEY.md` (rows F-023 to F-028, the O-E row, and PD-34).
 
 ## 3. Contract changes
 
@@ -80,19 +81,21 @@ The brief's proof codes:
 |---|---|---|
 | Addendum 05 R01 | CHANGES REQUIRED | `3b49a3eb8d85` |
 | Addendum 05 R02 | CHANGES REQUIRED | `32d71c5fb430` |
-| Addendum 05 R03 | CHANGES REQUIRED | `2b34d83d1676` |
+| Addendum 05 R03 | CHANGES REQUIRED | `2b34d83d1673` |
 | Addendum 05 R04 | APPROVED FOR IMPLEMENTATION | `b1d435f45dfc` |
 
 ## 5. Final verification
 
-Two segments under two immutable manifests. Durable copies, unmodified and checked for secrets, are in `docs/design/evidence/ALV-N027_S6_FINAL_VERIFICATION/` (SHA-256 prefixes):
+Two segments under two immutable manifests. Durable copies, checked for secrets, are in `docs/design/evidence/ALV-N027_S6_FINAL_VERIFICATION/`, committed in `a7a548f`. The primary value is the SHA-256 of the committed blob, the value a fresh checkout's `git show HEAD:<path>` gives.
 
-| File | SHA-256 prefix |
-|---|---|
-| `segment1-summary.txt` | `c4d4fe7ad6be` |
-| `segment1-B21-StaffInactivationServiceTests.txt` (UTF-16, as written by `dotnet test`) | `4dc805bfef4a` |
-| `segment2-summary.txt` | `adb2c4f87b19` |
-| `segment2-K2-vitest.txt` (with ANSI colour codes, as written) | `63103539638855` |
+| File | Committed blob SHA-256 (primary) | Original / working copy SHA-256 |
+|---|---|---|
+| `segment1-summary.txt` | `ac53c346d330d270be3433bb25824f5fd2b1901e1f185cd7c702f9530d2ea066` | `c4d4fe7ad6be…` (CRLF, as written by the runner) |
+| `segment1-B21-StaffInactivationServiceTests.txt` (UTF-16, as written by `dotnet test`) | `4dc805bfef4a008df134742705c0d2d06d0c742ecbe37f7ae5da2762ee812d5e` | identical |
+| `segment2-summary.txt` | `c05e2e614a153df8080f9e5b403d41a6707734bfc23954f0581641e79c02660d` | `adb2c4f87b19…` (CRLF, as written by the runner) |
+| `segment2-K2-vitest.txt` (with ANSI colour codes, as written) | `63103539638855d146d5c8d977ca23ccf5cd76eda0640d496750983084c19f86` | identical |
+
+The two summaries were normalised from CRLF to LF on commit (`core.autocrlf`); their text is otherwise identical (§9).
 
 ### 5.1 Segment 1: frozen manifest `e1c0ce87…fcb5c8`, tree `feda166`, STOPPED at B21
 
@@ -251,5 +254,6 @@ These stay on the record as they happened. None is rewritten as a clean result.
   - The wrap-up and resume reviews (R01–R03 and resume R01) are the reviewer's files. Their hashes were checked on receipt and are cited in the manifests and PROGRESS.md.
 - **Survey:** `ALV-N027_FINDING_SURVEY.md` now carries each slice 6 outcome, with its part and commit, in rows F-023, F-024, F-025/O-E6a/O-E6b, F-026, F-027, F-028 and PD-34. The O-E row (Part E) gains its commit.
 - **Evidence copies (§5):**
-  - The repository normalises line endings on commit (`core.autocrlf` true). As a result, the committed blobs of `segment1-summary.txt` and `segment2-summary.txt` differ from the hashes in §5 by CRLF versus LF only: their content is the same, and the working copies match the §5 hashes.
-  - The B21 and K2 log blobs are byte-identical to §5.
+  - The repository normalises line endings on commit (`core.autocrlf` true). The committed blobs of `segment1-summary.txt` and `segment2-summary.txt` therefore have LF line endings, where the runner wrote CRLF. Their text is otherwise identical.
+  - §5 gives the committed blob hashes as the primary values and labels the original (working-copy) hashes separately.
+  - The B21 and K2 log blobs are byte-identical to the originals.
