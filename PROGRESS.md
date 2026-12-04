@@ -5185,3 +5185,10 @@
   - What changed: MergeReview.tsx (D1 sentence; checkbox moved out of role=alert; single table via new pure mergeReviewRows.ts, choice rows are named fieldsets spanning both record columns, no default); merge.css (fixed layout, wrapping, no 390 px sideways scroll); U-025 recorded as already fixed; U-026, U-027 FIXED in UNASSIGNED_FINDINGS
   - Verification: baselines B1 38/38 (12 s), B2 PatientMergeServiceTests 20/20 (139 s), B3 walkthrough 10/10 existing + PART D hard checks pass, soft checks record old screen (62 s); after A1 47/47, A2 20/20 (135 s), A3 11/11 (54 s); tsc and vite build clean; oxlint no new warning; NC1, NC2b, NC3, NC4 each caught, restored identical (NC2 first attempt invalid, disclosed); residue 1 0 0
   - Notes: owner D1/D3(a)/D4 2026-12-03; no server or API change; recorded limit: equal non-brief fields have no row. New PART D walkthrough test registers its second patient a day off then corrects it in SQL (as SETUP does). Evidence docs/design/ALV-N027_S6_PARTD_EVIDENCE.md. Not pushed.
+
+- [x] ALV-N027 brief section 9 Amendment 01 approved (slice 6 Part E scope: O-E7a, O-E8c, O-E9a rulings corrected to the raw v6 rows); U-091 logged
+  - Date: 2026-12-03
+  - Session: CC-20261123-q4vn
+  - What changed: new docs/design/ALV-N027_S6_SECTION9_AMENDMENT_01.md (raw v6 lines 133-140 vs brief; amended rulings; O-E7a name-source table; O-E8c server and client wording resolved); UNASSIGNED_FINDINGS U-091 (sidebar "AD" brand mark, unassigned, outside Part E)
+  - Verification: owner review 2026-12-03 approved with two edits (server sentence yes; client message for a numeric negative amount only, "-abc" keeps the format message), both applied.
+  - Notes: documents only. Not pushed.
