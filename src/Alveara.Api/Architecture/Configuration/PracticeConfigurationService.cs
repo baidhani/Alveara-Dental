@@ -108,7 +108,7 @@ public class PracticeConfigurationService(AlveraDbContext db, IPracticeClock clo
         // creating state later stories would have to reconcile.
         if (await db.PracticeLocations.AnyAsync(l => l.IsActive, ct))
             throw new ConfigurationException("second_active_location_not_supported",
-                "Only one active location is supported. Inactivate the current location first.", 409);
+                "Only one active location is supported. Deactivate the current location first.", 409);
 
         var location = new PracticeLocation { Id = Guid.NewGuid(), Name = cleanName, IsActive = true, CreatedAtUtc = clock.UtcNow };
         db.PracticeLocations.Add(location);
@@ -136,10 +136,10 @@ public class PracticeConfigurationService(AlveraDbContext db, IPracticeClock clo
         if (location.IsActive == active) return location; // idempotent: already in the requested state
         if (!active && await db.Operatories.AnyAsync(o => o.LocationId == id && o.IsActive, ct))
             throw new ConfigurationException("location_has_active_operatories",
-                "Inactivate this location's operatories first.", 409);
+                "Deactivate this location's operatories first.", 409);
         if (active && await db.PracticeLocations.AnyAsync(l => l.IsActive && l.Id != id, ct))
             throw new ConfigurationException("second_active_location_not_supported",
-                "Only one active location is supported. Inactivate the current location first.", 409);
+                "Only one active location is supported. Deactivate the current location first.", 409);
 
         ConfigurationWrite.ApplyExpectedVersion(db, location, rowVersion);
         location.IsActive = active;

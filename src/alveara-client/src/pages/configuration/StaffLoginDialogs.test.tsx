@@ -16,12 +16,12 @@ describe("ConfirmStaffInactivation (ALV-N020, F-021)", () => {
     const onAnswer = vi.fn();
     render(<ConfirmStaffInactivation row={row()} loginLabel="dentist1" onAnswer={onAnswer} />);
 
-    const dialog = screen.getByRole("alertdialog", { name: "Inactivate Dr. Dana?" });
+    const dialog = screen.getByRole("alertdialog", { name: "Deactivate Dr. Dana?" });
     expect(dialog).toHaveTextContent(/also disables their login \(dentist1\)/);
     expect(dialog).toHaveTextContent(/does not enable the login again/);
     expect(screen.getByRole("button", { name: "Keep active" })).toHaveFocus();
 
-    await userEvent.setup().click(screen.getByRole("button", { name: "Inactivate and disable login" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: "Deactivate and disable login" }));
     expect(onAnswer).toHaveBeenCalledWith(true);
   });
 });

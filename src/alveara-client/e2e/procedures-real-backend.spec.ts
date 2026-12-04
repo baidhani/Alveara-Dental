@@ -171,15 +171,15 @@ test("a fee change is a new version: the old fee stays readable, and the history
 test("inactivating needs a reason, removes it from planning, and reactivating restores it", async () => {
   const page = sessions.Billing.page;
   await gotoCatalog(page);
-  await page.getByRole("button", { name: "Inactivate procedure CLEAN-1" }).click();
-  const form = page.getByRole("dialog", { name: "Inactivate procedure CLEAN-1" }).getByRole("form", { name: "Inactivate procedure CLEAN-1" });   // ALV-N027 F5 (row 58): in a modal dialog
-  await expect(form.getByRole("button", { name: "Inactivate procedure" })).toBeEnabled();
-  await form.getByRole("button", { name: "Inactivate procedure" }).click();
+  await page.getByRole("button", { name: "Deactivate procedure CLEAN-1" }).click();
+  const form = page.getByRole("dialog", { name: "Deactivate procedure CLEAN-1" }).getByRole("form", { name: "Deactivate procedure CLEAN-1" });   // ALV-N027 F5 (row 58): in a modal dialog
+  await expect(form.getByRole("button", { name: "Deactivate procedure" })).toBeEnabled();
+  await form.getByRole("button", { name: "Deactivate procedure" }).click();
   await expect(form.getByText("Say why.")).toBeVisible();
-  await form.getByLabel("Why is CLEAN-1 being inactivated?").fill("No longer offered");
-  await form.getByRole("button", { name: "Inactivate procedure" }).click();
-  await expect(statusLine(page)).toContainText("CLEAN-1 inactivated.");
-  await expect(page.getByRole("dialog", { name: "Inactivate procedure CLEAN-1" })).toHaveCount(0);   // closed after the save
+  await form.getByLabel("Why is CLEAN-1 being deactivated?").fill("No longer offered");
+  await form.getByRole("button", { name: "Deactivate procedure" }).click();
+  await expect(statusLine(page)).toContainText("CLEAN-1 deactivated.");
+  await expect(page.getByRole("dialog", { name: "Deactivate procedure CLEAN-1" })).toHaveCount(0);   // closed after the save
   await expect(row(page, "CLEAN-1")).toContainText("Inactive");
   expect((await api(page, "get", "/api/procedures/active")).body).toEqual([]);
 
@@ -195,7 +195,7 @@ test("a dentist can read the catalog but is offered no way to change it", async 
   await gotoCatalog(page);
   await expect(row(page, "CLEAN-1")).toContainText("$105.50");
   await expect(page.getByRole("button", { name: "Add a procedure" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /Change procedure|Inactivate procedure/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Change procedure|Deactivate procedure/ })).toHaveCount(0);
   await expect(statusLine(page)).toContainText("your role cannot change it");
   await shot(page, "05-dentist-read-only.png");
   await scanBothThemes(page, "read-only");
@@ -374,4 +374,41 @@ test("PART E: the CDT hint follows the code system; a negative fee is refused wi
   expect(listed.filter((p) => p.code === "NEG-1" || p.code === "NEG-2")).toHaveLength(0);                   // business: nothing saved
   evidence.partE = partE;
   console.log(`PART E PROCEDURES ${JSON.stringify(partE)}`);
+});
+
+// ALV-N027 slice 6 Part F (PD-34; owner 2026-12-03): the screen says Deactivate and Deactivated; the route, the audit event name and the stored history value stay as they were. Business and
+// identifier checks are hard; the wording is soft. The opener is found by either wording, so the identifier checks run on any build.
+test("PART F: deactivating through the screen keeps the /inactivate route, the ProcedureInactivated audit name and the stored Inactivated value", async () => {
+  const page = sessions.Billing.page;
+  const partF: Record<string, unknown> = {};
+  await gotoCatalog(page);
+  const opener = page.getByRole("button", { name: /^(Deactivate|Inactivate) procedure CLEAN-1$/ });
+  partF.openerText = (await opener.textContent())?.trim();
+  expect.soft(partF.openerText, "the row action says Deactivate").toBe("Deactivate");
+  await opener.click();
+  const dialog = page.getByRole("dialog", { name: /^(Deactivate|Inactivate) procedure CLEAN-1$/ });
+  partF.dialogTitle = await dialog.getAttribute("aria-label") ?? (await dialog.getByRole("heading").first().textContent())?.trim();
+  await dialog.getByLabel(/^Why is CLEAN-1 being (de|in)activated\?$/).fill("Part F check");
+  const posted = page.waitForRequest((r) => r.method() === "POST" && /\/api\/procedures\/[^/]+\/(in|de)activate$/.test(r.url()));
+  await dialog.getByRole("button", { name: /^(Deactivate|Inactivate) procedure$/ }).click();
+  const request = await posted;
+  partF.route = new URL(request.url()).pathname.replace(/[0-9a-f-]{36}/, "{id}");
+  expect(partF.route).toBe("/api/procedures/{id}/inactivate");                                                   // hard: the route is unchanged
+  await expect(row(page, "CLEAN-1")).toContainText("Inactive");                                                  // hard: it is inactive
+  partF.notice = (await statusLine(page).textContent())?.trim();
+  expect.soft(partF.notice, "the notice says deactivated").toContain("CLEAN-1 deactivated.");
+
+  const id = ((await api(page, "get", "/api/procedures")).body as any[]).find((p) => p.code === "CLEAN-1").id;
+  const history = (await api(page, "get", `/api/procedures/${id}/history`)).body as { changeType: string }[];
+  expect(history.map((h) => h.changeType)).toContain("Inactivated");                                             // hard: the stored value is unchanged
+  const audit = JSON.stringify((await api(admin, "get", "/api/auth/audit-log?take=500")).body);
+  expect(audit).toContain("ProcedureInactivated");                                                               // hard: the audit event name is unchanged
+  await row(page, "CLEAN-1").getByText("Fee and change history").click();
+  const changes = page.getByRole("list", { name: "Changes to CLEAN-1" });
+  await expect(changes).toBeVisible();
+  partF.historyShowsDeactivated = (await changes.textContent())?.includes("Deactivated");
+  expect.soft(partF.historyShowsDeactivated, "the history shows Deactivated for the stored Inactivated").toBe(true);
+  await shot(page, "13-part-f-deactivated.png");
+  evidence.partF = partF;
+  console.log(`PART F PROCEDURES ${JSON.stringify(partF)}`);
 });

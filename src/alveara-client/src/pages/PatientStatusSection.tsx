@@ -44,16 +44,16 @@ export function PatientStatusSection({ patient, onChanged, onNotice }: { patient
       {error && <div className="alv-workspace__banner" role="alert"><p>{error}</p></div>}
       <p className="alv-workspace__note">
         {patient.isActive
-          ? "This patient is active. Inactivating hides them from search by default; nothing is deleted."
+          ? "This patient is active. Deactivating hides them from search by default; nothing is deleted."
           : "This patient is inactive. Their record and history are kept; reactivate them to use them as a guarantor or household anchor."}
       </p>
       {/* the button stays mounted while the dialog is open, so focus returns to it, then labelled "Reactivate patient" */}
       <Button type="button" variant={patient.isActive ? "danger" : "primary"} onClick={() => void toggleActive()} disabled={saving}>
-        {patient.isActive ? "Inactivate patient" : "Reactivate patient"}
+        {patient.isActive ? "Deactivate patient" : "Reactivate patient"}
       </Button>
       {confirmingInactivate && (
         <PatientInactivateDialog patient={patient} onClose={() => setConfirmingInactivate(false)} onReloaded={onChanged}
-          onInactivated={() => { setConfirmingInactivate(false); onNotice("Patient inactivated."); onChanged(); }} />
+          onInactivated={() => { setConfirmingInactivate(false); onNotice("Patient deactivated."); onChanged(); }} />
       )}
     </div>
   );

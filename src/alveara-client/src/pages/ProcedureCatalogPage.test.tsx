@@ -287,59 +287,60 @@ describe("Procedure catalog page", () => {
   it("inactivates an unreferenced procedure with a reason and no warning", async () => {
     const api = stubApi();
     renderPage();
-    await userEvent.click(await screen.findByRole("button", { name: "Inactivate procedure CLEAN-1" }));
-    const form = screen.getByRole("form", { name: "Inactivate procedure CLEAN-1" });
-    await within(form).findByLabelText("Why is CLEAN-1 being inactivated?");
+    await userEvent.click(await screen.findByRole("button", { name: "Deactivate procedure CLEAN-1" }));
+    const form = screen.getByRole("form", { name: "Deactivate procedure CLEAN-1" });
+    await within(form).findByLabelText("Why is CLEAN-1 being deactivated?");
     expect(within(form).queryByRole("checkbox")).not.toBeInTheDocument();
 
-    await userEvent.click(within(form).getByRole("button", { name: "Inactivate procedure" }));
+    await userEvent.click(within(form).getByRole("button", { name: "Deactivate procedure" }));
     expect(within(form).getByText("Say why.")).toBeInTheDocument();
-    await userEvent.type(within(form).getByLabelText("Why is CLEAN-1 being inactivated?"), "No longer offered");
-    await userEvent.click(within(form).getByRole("button", { name: "Inactivate procedure" }));
+    await userEvent.type(within(form).getByLabelText("Why is CLEAN-1 being deactivated?"), "No longer offered");
+    await userEvent.click(within(form).getByRole("button", { name: "Deactivate procedure" }));
     await waitFor(() => expect(posts(api).at(-1)?.url).toContain("/inactivate"));
+    expect(posts(api).at(-1)?.url).toMatch(/\/api\/procedures\/[^/]+\/inactivate$/);                  // ALV-N027 Part F (PD-34): the screen says Deactivate; the route is unchanged
     expect(posts(api).at(-1)?.body).toMatchObject({ reason: "No longer offered", acknowledgeUsage: false, rowVersion: "RV1" });
   });
 
   it("warns how many records refer to a procedure and needs confirmation before inactivating it", async () => {
     const api = stubApi({ usageCount: 3 });
     renderPage();
-    await userEvent.click(await screen.findByRole("button", { name: "Inactivate procedure CLEAN-1" }));
-    const form = screen.getByRole("form", { name: "Inactivate procedure CLEAN-1" });
+    await userEvent.click(await screen.findByRole("button", { name: "Deactivate procedure CLEAN-1" }));
+    const form = screen.getByRole("form", { name: "Deactivate procedure CLEAN-1" });
     expect(await within(form).findByText(/is referred to by 3 records/)).toBeInTheDocument();
     expect(form).toHaveTextContent("does not change or remove those records");
 
-    await userEvent.type(within(form).getByLabelText("Why is CLEAN-1 being inactivated?"), "Retiring");
-    await userEvent.click(within(form).getByRole("button", { name: "Inactivate procedure" }));
-    expect(within(form).getByText("Confirm that you understand before inactivating.")).toBeInTheDocument();
+    await userEvent.type(within(form).getByLabelText("Why is CLEAN-1 being deactivated?"), "Retiring");
+    await userEvent.click(within(form).getByRole("button", { name: "Deactivate procedure" }));
+    expect(within(form).getByText("Confirm that you understand before deactivating.")).toBeInTheDocument();
     expect(posts(api).filter((c) => c.url.includes("/inactivate"))).toHaveLength(0);
 
     await userEvent.click(within(form).getByRole("checkbox"));
-    await userEvent.click(within(form).getByRole("button", { name: "Inactivate procedure" }));
+    await userEvent.click(within(form).getByRole("button", { name: "Deactivate procedure" }));
     await waitFor(() => expect(posts(api).at(-1)?.body).toMatchObject({ acknowledgeUsage: true }));
   });
 
   it("names each source that refers to the procedure, treatment plans included, leaves out a source with none, and still needs confirmation (ALV-015-C01 R02)", async () => {
     const api = stubApi({ respond: { "/usage": () => json({ procedureId: "p1", count: 3, bySource: [{ source: "Odontogram links", count: 0 }, { source: "Treatment plans", count: 3 }] }) } });
     renderPage();
-    await userEvent.click(await screen.findByRole("button", { name: "Inactivate procedure CLEAN-1" }));
-    const form = screen.getByRole("form", { name: "Inactivate procedure CLEAN-1" });
+    await userEvent.click(await screen.findByRole("button", { name: "Deactivate procedure CLEAN-1" }));
+    const form = screen.getByRole("form", { name: "Deactivate procedure CLEAN-1" });
     const warning = await within(form).findByText(/is referred to by 3 records/);
     expect(warning.closest("p")).toHaveTextContent("(Treatment plans: 3)");
     expect(warning.closest("p")).not.toHaveTextContent("Odontogram links");                                  // a source with none is not listed
 
-    await userEvent.type(within(form).getByLabelText("Why is CLEAN-1 being inactivated?"), "Retiring");
-    await userEvent.click(within(form).getByRole("button", { name: "Inactivate procedure" }));
-    expect(within(form).getByText("Confirm that you understand before inactivating.")).toBeInTheDocument();
+    await userEvent.type(within(form).getByLabelText("Why is CLEAN-1 being deactivated?"), "Retiring");
+    await userEvent.click(within(form).getByRole("button", { name: "Deactivate procedure" }));
+    expect(within(form).getByText("Confirm that you understand before deactivating.")).toBeInTheDocument();
     expect(posts(api).filter((c) => c.url.includes("/inactivate"))).toHaveLength(0);
   });
 
   it("does not offer to inactivate when it could not check where the procedure is used", async () => {
     const api = stubApi({ respond: { "/usage": () => json({ error: "boom" }, 500) } });
     renderPage();
-    await userEvent.click(await screen.findByRole("button", { name: "Inactivate procedure CLEAN-1" }));
-    const form = screen.getByRole("form", { name: "Inactivate procedure CLEAN-1" });
-    expect(await within(form).findByText(/cannot be inactivated now/)).toBeInTheDocument();
-    expect(within(form).getByRole("button", { name: "Inactivate procedure" })).toBeDisabled();
+    await userEvent.click(await screen.findByRole("button", { name: "Deactivate procedure CLEAN-1" }));
+    const form = screen.getByRole("form", { name: "Deactivate procedure CLEAN-1" });
+    expect(await within(form).findByText(/cannot be deactivated now/)).toBeInTheDocument();
+    expect(within(form).getByRole("button", { name: "Deactivate procedure" })).toBeDisabled();
     expect(posts(api).filter((c) => c.url.includes("/inactivate"))).toHaveLength(0);
   });
 
@@ -367,6 +368,16 @@ describe("Procedure catalog page", () => {
     const versions = await screen.findByRole("list", { name: "Versions of CLEAN-1" });
     expect(versions).toHaveTextContent("Version 1: $95.50");
     expect(screen.getByRole("list", { name: "Changes to CLEAN-1" })).toHaveTextContent("Created");
+  });
+
+  it("Part F (PD-34): the history shows the stored change type Inactivated as Deactivated", async () => {
+    stubApi({ respond: { "/history": () => json([{ eventNumber: 2, changeType: "Inactivated", versionNumber: null, reason: "No longer offered", actorName: "Dr. Okafor", occurredAtUtc: "2030-01-02T12:00:00Z" }]) } });
+    renderPage();
+    await screen.findByRole("list", { name: "Procedures" });
+    await userEvent.click(screen.getByText("Fee and change history"));
+    const changes = await screen.findByRole("list", { name: "Changes to CLEAN-1" });
+    await waitFor(() => expect(changes).toHaveTextContent("Deactivated"));
+    expect(changes).not.toHaveTextContent("Inactivated");
   });
 
   it("has no detectable accessibility violations with the add form open", async () => {

@@ -206,7 +206,7 @@ describe("ConfigEntityPanel (ALV-N003 reusable configuration pattern)", () => {
 
   it("inactivates and reactivates instead of deleting - there is no delete action at all", async () => {
     const props = setup();
-    await userEvent.click(await screen.findByRole("button", { name: "Inactivate Exam" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Deactivate Exam" }));
     await waitFor(() => expect(props.setActive).toHaveBeenCalledWith(expect.objectContaining({ id: "r1" }), false));
     expect(screen.queryByRole("button", { name: /delete/i })).not.toBeInTheDocument();
   });
@@ -370,7 +370,7 @@ describe("list reloads answer in any order (ALV-N027 slice 6, U-087)", () => {
     let finishSave!: (v: unknown) => void;
     setup({ load, setActive: vi.fn().mockImplementation(() => new Promise((r) => { finishSave = r; })) });
     await act(async () => calls[0].resolve([row()]));
-    await userEvent.click(await screen.findByRole("button", { name: "Inactivate Exam" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Deactivate Exam" }));
     await userEvent.click(screen.getByLabelText("Show inactive"));      // the box's own reload (calls[1]) is now pending
     await act(async () => finishSave({}));                              // the save's reload (calls[2]) starts
     await waitFor(() => expect(calls).toHaveLength(3));
@@ -386,7 +386,7 @@ describe("list reloads answer in any order (ALV-N027 slice 6, U-087)", () => {
     let finishSave!: (v: unknown) => void;
     setup({ load, setActive: vi.fn().mockImplementation(() => new Promise((r) => { finishSave = r; })) });
     await act(async () => calls[0].resolve([row()]));
-    await userEvent.click(await screen.findByRole("button", { name: "Inactivate Exam" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Deactivate Exam" }));
     await userEvent.click(screen.getByLabelText("Show inactive"));
     await act(async () => calls[1].resolve([row()]));   // the box's reload, answered before the save committed
     await act(async () => finishSave({}));

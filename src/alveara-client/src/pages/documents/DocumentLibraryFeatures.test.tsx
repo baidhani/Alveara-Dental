@@ -208,8 +208,8 @@ describe("preview and history", () => {
 
 describe("making a document inactive and active again", () => {
   const startInactivate = async (user: User) => {
-    await user.click(await screen.findByRole("button", { name: "Inactivate bitewing.png" }));
-    return within(await screen.findByRole("form", { name: "Inactivate document" }));
+    await user.click(await screen.findByRole("button", { name: "Deactivate bitewing.png" }));
+    return within(await screen.findByRole("form", { name: "Deactivate document" }));
   };
 
   it("needs a reason, sends it with the version that was read and says what happened", async () => {
@@ -225,8 +225,9 @@ describe("making a document inactive and active again", () => {
     await waitFor(() => expect(api.posts("/inactivate")).toHaveLength(1));
     expect(api.posts("/inactivate")[0].body).toEqual({ reason: "Scanned under the wrong patient.", rowVersion: "v1" });
     expect(api.posts("/inactivate")[0].headers["X-CSRF-Token"]).toBe("csrf");
+    expect(api.posts("/inactivate")[0].url).toMatch(/\/api\/documents\/[^/]+\/inactivate$/);            // ALV-N027 Part F (PD-34): the route is unchanged
     expect(await screen.findByRole("status")).toHaveTextContent("bitewing.png is now inactive.");
-    expect(screen.queryByRole("form", { name: "Inactivate document" })).toBeNull();
+    expect(screen.queryByRole("form", { name: "Deactivate document" })).toBeNull();
     // ALV-N027 F5 (row 126; owner 2026-11-29): the row is still listed here, so focus goes to its More trigger once the list has reloaded
     await waitFor(() => expect(screen.getByLabelText("More actions for bitewing.png")).toHaveFocus());
   });
@@ -273,7 +274,7 @@ describe("making a document inactive and active again", () => {
     await open();
     const form = await startInactivate(user);
     await user.click(form.getByRole("button", { name: "Cancel" }));
-    expect(screen.queryByRole("form", { name: "Inactivate document" })).toBeNull();
+    expect(screen.queryByRole("form", { name: "Deactivate document" })).toBeNull();
     expect(api.posts("/inactivate")).toHaveLength(0);
   });
 
@@ -281,7 +282,7 @@ describe("making a document inactive and active again", () => {
     const api = stub({ entries: [entryOf(docOf({ status: "Inactive", inactiveReason: "Duplicate.", rowVersion: "v7" }))] });
     const user = userEvent.setup();
     await open();
-    expect(screen.queryByRole("button", { name: "Inactivate bitewing.png" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Deactivate bitewing.png" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Reactivate bitewing.png" }));
     await waitFor(() => expect(api.posts("/reactivate")).toHaveLength(1));
     expect(api.posts("/reactivate")[0].body).toEqual({ rowVersion: "v7" });
@@ -406,8 +407,8 @@ describe("accessibility", () => {
     const user = userEvent.setup();
     const { container } = await open();
     await user.click(screen.getByRole("radio", { name: "Thumbnails" }));
-    await user.click(screen.getAllByRole("button", { name: "Inactivate bitewing.png" })[0]);
-    await screen.findByRole("form", { name: "Inactivate document" });
+    await user.click(screen.getAllByRole("button", { name: "Deactivate bitewing.png" })[0]);
+    await screen.findByRole("form", { name: "Deactivate document" });
     expect(await axe(container)).toHaveNoViolations();
   });
 });

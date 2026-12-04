@@ -52,7 +52,7 @@ export function ConfigurationHubPage() {
     <>
       <PageHeader
         title="Practice configuration"
-        description="Set up the practice, its staff and providers, operatories, appointment types, and working hours. Changes are audited; nothing is ever deleted, only inactivated."
+        description="Set up the practice, its staff and providers, operatories, appointment types, and working hours. Changes are audited; nothing is ever deleted, only deactivated."
       />
       <div role="tablist" aria-label="Configuration sections" className="alv-config-tabs alv-tabs">
         {tabs.map((tab) => (

@@ -267,9 +267,9 @@ test("INACTIVATE: a reason is required; the document leaves the library but is k
   await gotoDocuments(page);
   // ALV-N026 S2 (F-171): Edit, Inactivate and Reactivate are under the row's "More" menu
   await openMore(page, "plain.pdf");
-  await rowOf(page, "plain.pdf").getByRole("button", { name: "Inactivate plain.pdf" }).click();
+  await rowOf(page, "plain.pdf").getByRole("button", { name: "Deactivate plain.pdf" }).click();
   const dialog = page.getByRole("dialog", { name: "Making plain.pdf inactive" });                        // ALV-N027 S3-11 (A4 F5, row 126): the form is in a modal dialog
-  const form = dialog.getByRole("form", { name: "Inactivate document" });
+  const form = dialog.getByRole("form", { name: "Deactivate document" });
   await form.getByRole("button", { name: "Make inactive" }).click();
   await expect(form.getByRole("alert")).toBeVisible();                       // a reason is needed
   expect(await titles(admin)).toContain("plain.pdf");
@@ -300,7 +300,7 @@ test("THE DENTIST reads but cannot make a document inactive, and the API refuses
   const page = sessions.Dentist.page;
   await gotoDocuments(page);
   await expect(rowOf(page, "tooth16.png")).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Inactivate / })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Deactivate / })).toHaveCount(0);
   const id = await documentId("tooth16.png");
   expect((await api(page, "post", `/api/documents/${id}/inactivate`, { rowVersion: "AAAAAAAAB9E=", reason: "no" })).status).toBe(403);
   expect((await api(page, "get", "/api/document-storage")).status).toBe(403);

@@ -209,7 +209,7 @@ describe("editing a patient", () => {
     expect(screen.queryByLabelText("First name *")).not.toBeInTheDocument();                                   // ALV-N027 F6 (row 12): read-only view
     expect(screen.queryByRole("button", { name: "Edit details" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Inactivate patient" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Deactivate patient" })).not.toBeInTheDocument();
   });
 
   it("without EditPatients a direct visit to the edit address shows the permission page, no form, and sends no update (ALV-N027 F6, row 12)", async () => {
@@ -224,15 +224,15 @@ describe("editing a patient", () => {
     const confirm = vi.spyOn(window, "confirm");                                                      // ALV-N025 (F-042): asked in the page, never by the browser
     open(`/patients/${A}`);
 
-    await userEvent.click(await screen.findByRole("button", { name: "Inactivate patient" }));
-    let dialog = screen.getByRole("alertdialog", { name: "Inactivate Ann Lee?" });
+    await userEvent.click(await screen.findByRole("button", { name: "Deactivate patient" }));
+    let dialog = screen.getByRole("alertdialog", { name: "Deactivate Ann Lee?" });
     expect(within(dialog).getByRole("button", { name: "Keep active" })).toHaveFocus();
     await userEvent.click(within(dialog).getByRole("button", { name: "Keep active" }));                // declined
     expect(server.callsTo("PUT", `/api/patients/${A}/active`)).toHaveLength(0);
 
-    await userEvent.click(screen.getByRole("button", { name: "Inactivate patient" }));
-    dialog = screen.getByRole("alertdialog", { name: "Inactivate Ann Lee?" });
-    await userEvent.click(within(dialog).getByRole("button", { name: "Inactivate patient" }));         // confirmed
+    await userEvent.click(screen.getByRole("button", { name: "Deactivate patient" }));
+    dialog = screen.getByRole("alertdialog", { name: "Deactivate Ann Lee?" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Deactivate patient" }));         // confirmed
     expect(confirm).not.toHaveBeenCalled();
     await waitFor(() => expect(within(header()).getByText("Inactive")).toBeInTheDocument());
     expect(server.callsTo("PUT", `/api/patients/${A}/active`)[0].body).toMatchObject({ isActive: false, rowVersion: "v1" });
@@ -244,11 +244,11 @@ describe("editing a patient", () => {
   });
 
   it("shows why a guarantor cannot be inactivated", async () => {
-    server.fail(`PUT /api/patients/${A}/active`, json(409, { error: "guarantor_in_use", message: "This patient is the guarantor for 1 active patient. Give them another guarantor before inactivating." }));
+    server.fail(`PUT /api/patients/${A}/active`, json(409, { error: "guarantor_in_use", message: "This patient is the guarantor for 1 active patient. Give them another guarantor before deactivating." }));
     open(`/patients/${A}`);
 
-    await userEvent.click(await screen.findByRole("button", { name: "Inactivate patient" }));
-    await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Inactivate patient" }));   // ALV-N025 (F-042)
+    await userEvent.click(await screen.findByRole("button", { name: "Deactivate patient" }));
+    await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Deactivate patient" }));   // ALV-N025 (F-042)
 
     expect(await screen.findByRole("alert")).toHaveTextContent("guarantor for 1 active patient");
     expect(within(header()).queryByText("Inactive")).not.toBeInTheDocument();

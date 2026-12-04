@@ -335,7 +335,7 @@ describe("Provider list: display strings and the \"Needs review\" badge", () => 
     expect(within(row).getByText("Needs review")).toBeInTheDocument();
     expect(within(row).getByText(NEEDS_REVIEW)).toBeInTheDocument();
     expect(within(row).queryByRole("button", { name: /^Edit/ })).not.toBeInTheDocument();
-    expect(within(row).getByRole("button", { name: "Inactivate Dr. Test One" })).toBeInTheDocument();
+    expect(within(row).getByRole("button", { name: "Deactivate Dr. Test One" })).toBeInTheDocument();
     const other = screen.getByText("Dr. Test Two").closest("tr")!;
     expect(within(other).queryByText("Needs review")).not.toBeInTheDocument();
     expect(within(other).getByRole("button", { name: "Edit Dr. Test Two" })).toBeInTheDocument();

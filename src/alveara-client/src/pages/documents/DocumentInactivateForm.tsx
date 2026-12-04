@@ -43,7 +43,7 @@ export function DocumentInactivateForm({ document, onDone, onCancel, onReload, o
   }
 
   return (
-    <form className="alv-documents__edit" aria-label="Inactivate document" noValidate onSubmit={(e) => { e.preventDefault(); void save(); }}>
+    <form className="alv-documents__edit" aria-label="Deactivate document" noValidate onSubmit={(e) => { e.preventDefault(); void save(); }}>
       {/* ALV-N027 S3-11 (A4 F5, row 126): "Making <file> inactive" is the dialog's title */}
       <p className="alv-workspace__note">The document stays on file and can be shown or made active again. It is hidden from the library until then.</p>
       {conflict && <ConcurrencyConflictBanner problem={{ error: "concurrency_conflict", ...conflict }} onReload={onReload} />}

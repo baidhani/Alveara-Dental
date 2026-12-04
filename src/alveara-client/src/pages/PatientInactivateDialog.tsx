@@ -60,8 +60,8 @@ export function PatientInactivateDialog({ patient, onClose, onInactivated, onRel
   }
 
   return (
-    <ConfirmDialog title={`Inactivate ${patient.firstName} ${patient.lastName}?`} message="Their record, history and relationships are kept; they are hidden from search by default."
-      confirmLabel="Inactivate patient" cancelLabel="Keep active" busy={busy} onAnswer={(ok) => { if (ok) void inactivate(); else if (!busy) onClose(); }}>
+    <ConfirmDialog title={`Deactivate ${patient.firstName} ${patient.lastName}?`} message="Their record, history and relationships are kept; they are hidden from search by default."
+      confirmLabel="Deactivate patient" cancelLabel="Keep active" busy={busy} onAnswer={(ok) => { if (ok) void inactivate(); else if (!busy) onClose(); }}>
       {problem?.kind === "failed" && <p className="alv-workspace__banner" role="alert">{problem.text}</p>}
       {problem?.kind === "conflict" && <ConcurrencyConflictBanner problem={problem.problem} onReload={() => void reload()} />}
       {problem?.kind === "reloadFailed" && (

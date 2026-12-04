@@ -1,6 +1,9 @@
 import type { ProcedureInput, ProcedureVersion } from "../../services/proceduresApi";
 import { showInstant } from "../../time/practiceTime";
 
+/** ALV-N027 slice 6 Part F (PD-34): the history shows "Deactivated" for the stored change type "Inactivated", which stays as it is in the database and the API. */
+export const changeTypeText = (changeType: string) => (changeType === "Inactivated" ? "Deactivated" : changeType);
+
 export const CODE_SYSTEM_TEXT: Record<string, string> = { Local: "Practice code", CDT: "CDT code", External: "External code set" };
 export const CATEGORY_TEXT: Record<string, string> = {
   Diagnostic: "Diagnostic", Preventive: "Preventive", Restorative: "Restorative", Endodontic: "Endodontic", Periodontic: "Periodontic", Prosthodontic: "Prosthodontic",

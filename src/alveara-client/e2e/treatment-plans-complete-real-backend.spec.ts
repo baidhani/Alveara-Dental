@@ -546,20 +546,20 @@ test("CATALOG USAGE (review finding R01-01): inactivating a procedure that treat
   const usage = (await api(admin, "get", `/api/procedures/${procedures["PERIO-1"]}/usage`)).body;
   expect([usage.count, usage.bySource.find((b: any) => b.source === "Treatment plans").count]).toEqual([2, 2]);        // Ann's plan and Bo's plan
 
-  await admin.getByRole("button", { name: "Inactivate procedure PERIO-1" }).click();
-  const form = admin.getByRole("form", { name: "Inactivate procedure PERIO-1" });
+  await admin.getByRole("button", { name: "Deactivate procedure PERIO-1" }).click();
+  const form = admin.getByRole("form", { name: "Deactivate procedure PERIO-1" });
   await expect(form.getByText(/PERIO-1 is referred to by 2 records/)).toBeVisible();
   await expect(form).toContainText("(Treatment plans: 2)");
   await expect(form).toContainText("does not change or remove those records");
-  await form.getByLabel("Why is PERIO-1 being inactivated?").fill("No longer offered");
-  await form.getByRole("button", { name: "Inactivate procedure" }).click();
-  await expect(form.getByText("Confirm that you understand before inactivating.")).toBeVisible();                 // nothing is sent until it is confirmed
+  await form.getByLabel("Why is PERIO-1 being deactivated?").fill("No longer offered");
+  await form.getByRole("button", { name: "Deactivate procedure" }).click();
+  await expect(form.getByText("Confirm that you understand before deactivating.")).toBeVisible();                 // nothing is sent until it is confirmed
   expect((await api(admin, "get", `/api/procedures/${procedures["PERIO-1"]}`)).body.summary.status).toBe("Active");
   await shot(admin, "13-catalog-usage-warning.png");
   await scanBothThemes(admin, "catalog-usage-warning");
 
   await form.getByRole("checkbox").check();
-  await form.getByRole("button", { name: "Inactivate procedure" }).click();
+  await form.getByRole("button", { name: "Deactivate procedure" }).click();
   await expect.poll(async () => (await api(admin, "get", `/api/procedures/${procedures["PERIO-1"]}`)).body.summary.status).toBe("Inactive");
 
   // the plans keep the procedure and the fee they copied

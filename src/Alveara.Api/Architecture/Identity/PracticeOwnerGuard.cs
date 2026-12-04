@@ -33,7 +33,7 @@ public static class PracticeOwnerGuard
     /// <summary>The owner's wording (18.1, Q1) for disabling; the role-change and inactivation variants name their own action.</summary>
     public const string DisableMessage = "Transfer the Practice Owner designation before disabling this account.";
     public const string RoleChangeMessage = "Transfer the Practice Owner designation before changing this account's role.";
-    public const string InactivateMessage = "Transfer the Practice Owner designation before inactivating this staff member.";
+    public const string InactivateMessage = "Transfer the Practice Owner designation before deactivating this staff member.";
 
     /// <summary>True when <paramref name="accountId"/> is the login of the active Practice Owner. Locks the active designation row for the rest of the transaction.</summary>
     public static async Task<bool> IsOwnerAccountAsync(AlveraDbContext db, Guid accountId, CancellationToken ct) =>

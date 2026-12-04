@@ -12,7 +12,7 @@ import { ModalDialog } from "../../components/surface/ModalDialog";
 import { JustSavedLabel } from "../../components/surface/JustSavedLabel";
 import { justSavedRowId } from "../../components/surface/useJustSaved";
 import { requestCloseActive } from "../../components/surface/useSurface";
-import { CATEGORY_TEXT, CODE_SYSTEM_TEXT, appliesText, dateText, formatFee, inputOf, when } from "./procedureText";
+import { CATEGORY_TEXT, CODE_SYSTEM_TEXT, appliesText, changeTypeText, dateText, formatFee, inputOf, when } from "./procedureText";
 
 export type RunProcedure = (change: () => Promise<ProcedureDetail>, savedText: string) => Promise<SaveResult>;
 
@@ -50,7 +50,7 @@ function ProcedureHistory({ p }: { p: ProcedureSummary }) {
           <ol className="alv-clinical__history-list" aria-label={`Versions of ${p.code}`}>{data.versions.map((v) => <VersionLine key={v.versionNumber} v={v} />)}</ol>
           <ol className="alv-clinical__history-list" aria-label={`Changes to ${p.code}`}>
             {data.events.map((e) => (
-              <li key={e.eventNumber}><span className="alv-clinical__history-what">{e.changeType}</span>{e.reason && <span> · Reason: {e.reason}</span>}<span className="alv-clinical__meta"> {when(e.occurredAtUtc)} by {e.actorName ?? "Staff member"}</span></li>
+              <li key={e.eventNumber}><span className="alv-clinical__history-what">{changeTypeText(e.changeType)}</span>{e.reason && <span> · Reason: {e.reason}</span>}<span className="alv-clinical__meta"> {when(e.occurredAtUtc)} by {e.actorName ?? "Staff member"}</span></li>
             ))}
           </ol>
         </>
@@ -80,34 +80,34 @@ function InactivateForm({ p, busy, run, onDone }: { p: ProcedureSummary; busy: b
     if (busy || usage === null) return;
     const found: Record<string, string> = {};
     if (reason.trim() === "") found.reason = "Say why.";
-    if (referenced && !confirmed) found.confirm = "Confirm that you understand before inactivating.";
+    if (referenced && !confirmed) found.confirm = "Confirm that you understand before deactivating.";
     setErrors(found);
     if (Object.keys(found).length > 0) return;
-    const refused = await run(() => inactivateProcedure(p.id, reason.trim(), referenced && confirmed, p.rowVersion), `${p.code} inactivated.`);
+    const refused = await run(() => inactivateProcedure(p.id, reason.trim(), referenced && confirmed, p.rowVersion), `${p.code} deactivated.`);
     if (refused) setErrors(refused); else onDone();
   }
 
   return (
-    <form className="alv-safety__form" onSubmit={submit} noValidate aria-label={`Inactivate procedure ${p.code}`}>
+    <form className="alv-safety__form" onSubmit={submit} noValidate aria-label={`Deactivate procedure ${p.code}`}>
       {usage === null && !usageFailed && <p className="alv-clinical__meta">Checking where {p.code} is used…</p>}
-      {usageFailed && <p className="alv-form-field__error" role="alert">Could not check where this procedure is used, so it cannot be inactivated now. Cancel and try again.</p>}
+      {usageFailed && <p className="alv-form-field__error" role="alert">Could not check where this procedure is used, so it cannot be deactivated now. Cancel and try again.</p>}
       {referenced && (
         <div role="alert" className="alv-procedures__warning">
           <p><strong>{p.code} is referred to by {usage!.count} {usage!.count === 1 ? "record" : "records"}</strong> ({usage!.bySource.filter((b) => b.count > 0).map((b) => `${b.source}: ${b.count}`).join(", ")}).</p>
-          <p>Inactivating it does not change or remove those records. It only stops the procedure being offered for new work.</p>
+          <p>Deactivating it does not change or remove those records. It only stops the procedure being offered for new work.</p>
           <div className="alv-form-field">
-            <label htmlFor={ids.confirm}><input id={ids.confirm} type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} /> I understand and want to inactivate it</label>
+            <label htmlFor={ids.confirm}><input id={ids.confirm} type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} /> I understand and want to deactivate it</label>
             {errors.confirm && <p className="alv-form-field__error" role="alert">{errors.confirm}</p>}
           </div>
         </div>
       )}
       <div className="alv-form-field">
-        <label htmlFor={ids.reason} className="alv-form-field__label">{`Why is ${p.code} being inactivated?`}</label>
+        <label htmlFor={ids.reason} className="alv-form-field__label">{`Why is ${p.code} being deactivated?`}</label>
         <textarea id={ids.reason} className="alv-form-field__input alv-clinical__details" rows={2} maxLength={500} value={reason} aria-invalid={errors.reason ? true : undefined} onChange={(e) => setReason(e.target.value)} />
         {errors.reason && <p className="alv-form-field__error" role="alert">{errors.reason}</p>}
       </div>
       <div className="alv-clinical__row-actions">
-        <Button type="submit" variant="primary" disabled={busy || usage === null}>Inactivate procedure</Button>
+        <Button type="submit" variant="primary" disabled={busy || usage === null}>Deactivate procedure</Button>
         <Button type="button" onClick={() => requestCloseActive(onDone)} disabled={busy}>Cancel</Button>
       </div>
     </form>
@@ -133,7 +133,7 @@ export function ProcedureRow({ p, canManage, busy, run, justSaved = false, onSav
         <div className="alv-clinical__row-actions">
           {p.isActive && <Button type="button" onClick={() => setMode("change")} disabled={busy} aria-label={`Change procedure ${p.code}`}>Change</Button>}
           {p.isActive
-            ? <Button type="button" onClick={() => setMode("inactivate")} disabled={busy} aria-label={`Inactivate procedure ${p.code}`}>Inactivate</Button>
+            ? <Button type="button" onClick={() => setMode("inactivate")} disabled={busy} aria-label={`Deactivate procedure ${p.code}`}>Deactivate</Button>
             : <Button type="button" onClick={() => setMode("reactivate")} disabled={busy} aria-label={`Reactivate procedure ${p.code}`}>Reactivate</Button>}
         </div>
       )}
@@ -144,7 +144,7 @@ export function ProcedureRow({ p, canManage, busy, run, justSaved = false, onSav
         )}
       </SidePanel>
       {/* ALV-N027 S3-11 (Amendment A4 R03, F5, row 58): inactivating (reason, and the confirmation when other records refer to it) and reactivating are modal dialogs; the forms unchanged */}
-      <ModalDialog open={mode === "inactivate"} title={`Inactivate procedure ${p.code}`} busy={busy} onClose={done}>
+      <ModalDialog open={mode === "inactivate"} title={`Deactivate procedure ${p.code}`} busy={busy} onClose={done}>
         {mode === "inactivate" && <InactivateForm p={p} busy={busy} run={run} onDone={done} />}
       </ModalDialog>
       <ModalDialog open={mode === "reactivate"} title={`Reactivate procedure ${p.code}`} busy={busy} onClose={done}>

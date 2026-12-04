@@ -291,7 +291,7 @@ test("P4 a role change makes a provider need review: badge and sentence, no Edit
   expected("P4 needs-review sentence", await r.getByText(NEEDS_REVIEW).count(), 1);
   expected("P4 Edit offered", await r.getByRole("button", { name: /^Edit/ }).count(), 0);
   expected("P4 needsReview field", (await providerOf("dentist")).needsReview, true);
-  await r.getByRole("button", { name: `Inactivate ${NAMES.dentist}` }).click();
+  await r.getByRole("button", { name: `Deactivate ${NAMES.dentist}` }).click();
   await admin.getByLabel("Show inactive").check();                                  // the quick toggle (U-087) is kept on purpose
   await expect(r).toContainText("Inactive");
   expect((await providerOf("dentist")).isActive).toBe(false);                        // storage: hard

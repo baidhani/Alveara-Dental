@@ -5199,3 +5199,10 @@
   - What changed: ProcedureForm.tsx hint conditional on Local; procedureText.ts NEGATIVE_FEE for a numeric negative amount ("-abc" keeps the format message); ProcedureRules.cs same sentence; moduleRegistry.ts label; menu tests adapted to the approved label; new procedureText.test.ts (11), page/hub/shell tests (4), server tests (2); procedures walkthrough PART E; survey row updated
   - Verification: B1 87/87, B2a 34/34 (150 s), B2b 18/18 (112 s), B3 9/9 existing + PART E hard pass (46 s); A1 102/102, A2a 35/35 (151 s), A2b 19/19 (112 s; first 18/19, test setup fixed), A3 10/10 (46 s); tsc, vite build, oxlint clean; NC1-NC5 caught, restored identical; residue 1 0 0
   - Notes: O-E7a no product change (verification + pins; U-091 outside Part E); O-E10a and O-E8b verification notes only; no server negative control (disclosed). Evidence docs/design/ALV-N027_S6_PARTE_EVIDENCE.md. Not pushed.
+
+- [x] ALV-N027 slice 6 Part F (N27-S6-08, PD-34): user-facing "Inactivate" wording becomes "Deactivate"/"Deactivated"; routes, audit names, stored values and keys unchanged and pinned
+  - Date: 2026-12-03
+  - Session: CC-20261123-q4vn
+  - What changed: 13 client copy sites and 7 server messages; procedure history shows "Deactivated" for stored Inactivated (changeTypeText); 12 component test files and 6 walkthroughs adapted (wording and locators only, 101 lines 1:1); new InactivateIdentifierPinTests (literal pre-change values), partFWordingGuard.test.ts (scoped to changed copy), route and history-label pins, procedures walkthrough PART F
+  - Verification: B1 224/224 (221 s), B2 14/14 (73 s), B3 89/89 over 7 walkthroughs (397 s); pin 4/4; A2 14/14 (80 s), A1 236/236 (221 s), A3 90/90; tsc, vite build, oxlint unchanged; NC1b-e, NC2, NC3, NC4 caught, restored identical (first guard missed NC1 and was rewritten, disclosed); residue 1 0 0
+  - Notes: audit-detail sentences, event names and past entries unchanged (owner decision). Evidence docs/design/ALV-N027_S6_PARTF_EVIDENCE.md. Not pushed.

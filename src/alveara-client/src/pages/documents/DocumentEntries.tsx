@@ -96,7 +96,7 @@ export function EntryActions({ entry, patientId, handlers }: { entry: LibraryEnt
             {handlers.canEdit && <Button type="button" onClick={() => handlers.onEdit(entry.id)} aria-label={`Edit ${entry.title}`}>Edit</Button>}
             {handlers.canEdit && (entry.isInactive
               ? <Button type="button" onClick={() => handlers.onReactivate(entry.id)} aria-label={`Reactivate ${entry.title}`}>Reactivate</Button>
-              : <Button type="button" onClick={() => handlers.onInactivate(entry.id)} aria-label={`Inactivate ${entry.title}`}>Inactivate</Button>)}
+              : <Button type="button" onClick={() => handlers.onInactivate(entry.id)} aria-label={`Deactivate ${entry.title}`}>Deactivate</Button>)}
           </div>
         </details>
       )}

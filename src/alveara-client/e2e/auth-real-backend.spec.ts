@@ -257,8 +257,8 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
 
     // Inactivating an operatory removes it from scheduling but keeps it resolvable (Show inactive).
     await page.getByRole("tab", { name: "Operatories" }).click();
-    await page.getByRole("button", { name: "Inactivate E2E Op 1" }).click();
-    await expect(page.getByText("Inactivated the operatory.")).toBeVisible();
+    await page.getByRole("button", { name: "Deactivate E2E Op 1" }).click();
+    await expect(page.getByText("Deactivated the operatory.")).toBeVisible();
     await page.getByLabel("Show inactive").check();
     await expect(page.getByRole("row").filter({ hasText: "E2E Op 1" })).toContainText("Inactive");
     await page.getByRole("tab", { name: "Scheduling preview" }).click();
@@ -315,13 +315,13 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
     expect(await usersNow()).toMatchObject({ isDisabled: false, linkedStaffDisplayName: "E2E Leaver", linkedStaffIsActive: true });
 
     // 1-3: Inactivate opens the shared confirmation dialog, which says the login is disabled too; confirming inactivates the profile and disables the login
-    await page.getByRole("button", { name: "Inactivate E2E Leaver" }).click();
-    const confirm = page.getByRole("alertdialog", { name: "Inactivate E2E Leaver?" });
+    await page.getByRole("button", { name: "Deactivate E2E Leaver" }).click();
+    const confirm = page.getByRole("alertdialog", { name: "Deactivate E2E Leaver?" });
     await expect(confirm).toBeVisible();
     await expect(confirm).toContainText("also disables their login (has a login) and signs them out everywhere");
     await expect(confirm.getByRole("button", { name: "Keep active" })).toBeFocused();                 // the safe answer has the first focus
-    await confirm.getByRole("button", { name: "Inactivate and disable login" }).click();
-    await expect(page.getByText("Inactivated the staff member.")).toBeVisible();
+    await confirm.getByRole("button", { name: "Deactivate and disable login" }).click();
+    await expect(page.getByText("Deactivated the staff member.")).toBeVisible();
     await expect(confirm).toHaveCount(0);
     await page.getByLabel("Show inactive").check();
     await expect(leaverRow).toContainText("Inactive");

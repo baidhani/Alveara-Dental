@@ -80,9 +80,9 @@ describe("the Staff tab", () => {
       if (url.includes("/api/config/staff")) return json(STAFF);
     });
     wrap(<StaffTab onDirtyChange={() => {}} />);
-    await waitFor(() => expect(screen.getByRole("button", { name: "Inactivate Dr Maya Owner" })).toBeDisabled());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Deactivate Dr Maya Owner" })).toBeDisabled());
     expect(screen.getByText(OWNER_PROTECTED)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Inactivate Sam Desk" })).not.toBeDisabled();
+    expect(screen.getByRole("button", { name: "Deactivate Sam Desk" })).not.toBeDisabled();
   });
 });
 

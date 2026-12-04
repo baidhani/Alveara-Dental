@@ -13,9 +13,9 @@ import { FakePatientServer, json, makePatient } from "./test/fakePatientServer";
 const A = "aaaaaaaa-0000-0000-0000-000000000001";
 let server: FakePatientServer;
 const header = () => screen.getByRole("region", { name: "Patient context" });
-const ask = () => screen.getByRole("alertdialog", { name: "Inactivate Ann Lee?" });
+const ask = () => screen.getByRole("alertdialog", { name: "Deactivate Ann Lee?" });
 const puts = () => server.callsTo("PUT", `/api/patients/${A}/active`);
-const GUARANTOR = "This patient is the guarantor for 1 active patient. Give them another guarantor before inactivating.";
+const GUARANTOR = "This patient is the guarantor for 1 active patient. Give them another guarantor before deactivating.";
 
 beforeEach(() => {
   server = new FakePatientServer();
@@ -27,7 +27,7 @@ afterEach(() => vi.unstubAllGlobals());
 async function openDialog(user: ReturnType<typeof userEvent.setup>) {
   window.history.pushState({}, "", `/patients/${A}`);
   render(<App />);
-  await user.click(await screen.findByRole("button", { name: "Inactivate patient" }));
+  await user.click(await screen.findByRole("button", { name: "Deactivate patient" }));
   return ask();
 }
 
@@ -36,14 +36,14 @@ describe("row 13: inactivating a patient", () => {
     server.fail(`PUT /api/patients/${A}/active`, json(409, { error: "guarantor_in_use", message: GUARANTOR }));
     const user = userEvent.setup();
     await openDialog(user);
-    await user.click(within(ask()).getByRole("button", { name: "Inactivate patient" }));
+    await user.click(within(ask()).getByRole("button", { name: "Deactivate patient" }));
     expect(await within(ask()).findByRole("alert")).toHaveTextContent("guarantor for 1 active patient");
     expect(screen.getAllByText(/guarantor for 1 active patient/)).toHaveLength(1);              // once, the page stays quiet
     expect(within(header()).queryByText("Inactive")).not.toBeInTheDocument();
-    await user.click(within(ask()).getByRole("button", { name: "Inactivate patient" }));          // retry, now accepted
+    await user.click(within(ask()).getByRole("button", { name: "Deactivate patient" }));          // retry, now accepted
     await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
     await waitFor(() => expect(within(header()).getByText("Inactive")).toBeInTheDocument());
-    expect(screen.getByText("Patient inactivated.")).toBeInTheDocument();
+    expect(screen.getByText("Patient deactivated.")).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole("button", { name: "Reactivate patient" })).toHaveFocus());
     expect(puts()).toHaveLength(2);
   });
@@ -52,12 +52,12 @@ describe("row 13: inactivating a patient", () => {
     const user = userEvent.setup();
     await openDialog(user);
     server.patients.get(A)!.version++;                                                            // someone else saved meanwhile
-    await user.click(within(ask()).getByRole("button", { name: "Inactivate patient" }));
+    await user.click(within(ask()).getByRole("button", { name: "Deactivate patient" }));
     expect(await within(ask()).findByText("Someone else changed this while you were editing")).toBeInTheDocument();
     expect(screen.getAllByText("Someone else changed this while you were editing")).toHaveLength(1);
     await user.click(within(ask()).getByRole("button", { name: "Reload current version" }));
     await waitFor(() => expect(within(ask()).queryByText("Someone else changed this while you were editing")).not.toBeInTheDocument());
-    await user.click(within(ask()).getByRole("button", { name: "Inactivate patient" }));
+    await user.click(within(ask()).getByRole("button", { name: "Deactivate patient" }));
     await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
     expect(puts().map((c) => c.body?.rowVersion)).toEqual(["v1", "v2"]);
     await waitFor(() => expect(within(header()).getByText("Inactive")).toBeInTheDocument());
@@ -69,7 +69,7 @@ describe("row 13: inactivating a patient", () => {
     const stored = server.patients.get(A)!;
     stored.version++;
     stored.isActive = false;                                                                       // someone else inactivated them
-    await user.click(within(ask()).getByRole("button", { name: "Inactivate patient" }));
+    await user.click(within(ask()).getByRole("button", { name: "Deactivate patient" }));
     await within(ask()).findByText("Someone else changed this while you were editing");
     await user.click(within(ask()).getByRole("button", { name: "Reload current version" }));
     await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
@@ -82,7 +82,7 @@ describe("row 13: inactivating a patient", () => {
     const user = userEvent.setup();
     await openDialog(user);
     server.patients.get(A)!.version++;
-    await user.click(within(ask()).getByRole("button", { name: "Inactivate patient" }));
+    await user.click(within(ask()).getByRole("button", { name: "Deactivate patient" }));
     await within(ask()).findByText("Someone else changed this while you were editing");
     server.fail(`GET /api/patients/${A}`, json(503, { error: "unavailable", message: "Unavailable." }));
     await user.click(within(ask()).getByRole("button", { name: "Reload current version" }));
@@ -98,8 +98,8 @@ describe("row 13: inactivating a patient", () => {
     await openDialog(user);
     expect(within(ask()).getByRole("button", { name: "Keep active" })).toHaveFocus();
     const release = server.hold(`PUT /api/patients/${A}/active`);
-    await user.click(within(ask()).getByRole("button", { name: "Inactivate patient" }));
-    await waitFor(() => expect(within(ask()).getByRole("button", { name: "Inactivate patient" })).toHaveAttribute("aria-busy", "true"));
+    await user.click(within(ask()).getByRole("button", { name: "Deactivate patient" }));
+    await waitFor(() => expect(within(ask()).getByRole("button", { name: "Deactivate patient" })).toHaveAttribute("aria-busy", "true"));
     expect(within(ask()).getByRole("button", { name: "Keep active" })).toBeDisabled();
     await user.keyboard("{Escape}");
     expect(ask()).toBeInTheDocument();
@@ -113,7 +113,7 @@ describe("row 13: inactivating a patient", () => {
     await openDialog(user);
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Inactivate patient" }));
+    await user.click(screen.getByRole("button", { name: "Deactivate patient" }));
     await user.click(within(ask()).getByRole("button", { name: "Keep active" }));
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(puts()).toHaveLength(0);

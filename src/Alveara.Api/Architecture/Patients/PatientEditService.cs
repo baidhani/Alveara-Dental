@@ -76,7 +76,7 @@ public class PatientEditService(AlveraDbContext db, IPracticeClock clock)
             var dependents = await db.Patients.CountAsync(p => p.GuarantorPatientId == id && p.IsActive, ct);
             if (dependents > 0)
                 throw new PatientException("guarantor_in_use",
-                    $"This patient is the guarantor for {dependents} active patient{(dependents == 1 ? "" : "s")}. Give them another guarantor before inactivating.", 409);
+                    $"This patient is the guarantor for {dependents} active patient{(dependents == 1 ? "" : "s")}. Give them another guarantor before deactivating.", 409);
         }
 
         var now = clock.UtcNow;

@@ -15,9 +15,9 @@ import type { StaffRecord } from "../../services/configApi";
 export function ConfirmStaffInactivation({ row, loginLabel, onAnswer }: { row: StaffRecord; loginLabel: string; onAnswer: (ok: boolean) => void }) {
   // ALV-N027 S3-11 (Amendment A4 R03, F5, rows 49-50): the shared confirmation dialog (an alertdialog, "Keep active" focused first, Escape keeps active); same wording
   return (
-    <ConfirmDialog title={`Inactivate ${row.displayName}?`}
-      message={`Inactivating ${row.displayName} also disables their login (${loginLabel}) and signs them out everywhere. Reactivating the profile later does not enable the login again; only an administrator can, in Security Administration.`}
-      cancelLabel="Keep active" confirmLabel="Inactivate and disable login" onAnswer={onAnswer} />
+    <ConfirmDialog title={`Deactivate ${row.displayName}?`}
+      message={`Deactivating ${row.displayName} also disables their login (${loginLabel}) and signs them out everywhere. Reactivating the profile later does not enable the login again; only an administrator can, in Security Administration.`}
+      cancelLabel="Keep active" confirmLabel="Deactivate and disable login" onAnswer={onAnswer} />
   );
 }
 

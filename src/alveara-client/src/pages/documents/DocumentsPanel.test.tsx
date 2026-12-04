@@ -251,7 +251,7 @@ describe("opening and downloading", () => {
     await open();
     const more = screen.getByText("More", { selector: "summary" });
     expect(more.closest("details")).toContainElement(screen.getByRole("button", { name: "Edit bitewing.png" }));
-    expect(more.closest("details")).toContainElement(screen.getByRole("button", { name: "Inactivate bitewing.png" }));
+    expect(more.closest("details")).toContainElement(screen.getByRole("button", { name: "Deactivate bitewing.png" }));
     const shown = screen.getByLabelText(`Description: ${long}`);
     expect(shown).toHaveAttribute("title", long);
     expect(shown.textContent!.endsWith("…")).toBe(true);

@@ -134,8 +134,8 @@ describe("form template administration", () => {
 
   it("a template can be inactivated and reactivated; forms already signed are unaffected (said on screen)", async () => {
     const form = await openTemplate(/Privacy notice/);
-    await userEvent.click(within(form).getByRole("button", { name: "Inactivate template" }));
-    expect(await screen.findByText(/Template inactivated. Forms already started or signed are unaffected/)).toBeInTheDocument();
+    await userEvent.click(within(form).getByRole("button", { name: "Deactivate template" }));
+    expect(await screen.findByText(/Template deactivated. Forms already started or signed are unaffected/)).toBeInTheDocument();
     expect(server.templates.get("t1")!.isActive).toBe(false);
     await userEvent.click(await screen.findByRole("button", { name: "Reactivate template" }));
     await waitFor(() => expect(server.templates.get("t1")!.isActive).toBe(true));

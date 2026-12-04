@@ -74,7 +74,7 @@ export function StaffTab({ onDirtyChange }: TabProps) {
     (row: StaffRecord, active: boolean) => {
       if (active) return Promise.resolve(true);
       if (!canManageUsers) {
-        notify("warning", "Inactivating a staff member also disables their login, which needs the Manage users permission.");
+        notify("warning", "Deactivating a staff member also disables their login, which needs the Manage users permission.");
         return Promise.resolve(false);
       }
       return row.userAccountId ? new Promise<boolean>((resolve) => setPending({ row, resolve })) : Promise.resolve(true);

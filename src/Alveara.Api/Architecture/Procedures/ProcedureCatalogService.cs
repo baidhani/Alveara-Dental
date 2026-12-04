@@ -64,7 +64,7 @@ public partial class ProcedureCatalogService(AlveraDbContext db, IPracticeClock 
         var latest = versions.OrderByDescending(v => v.VersionNumber).First();
 
         if (Differs(input.CodeSystem, procedure.CodeSystem) || Differs(input.Code?.ToUpperInvariant(), procedure.Code))
-            throw new ProcedureCatalogException("identity_fixed", "A procedure's code and code system cannot be changed. Inactivate it and add the correct procedure instead.", 400,
+            throw new ProcedureCatalogException("identity_fixed", "A procedure's code and code system cannot be changed. Deactivate it and add the correct procedure instead.", 400,
                 new Dictionary<string, string> { [input.Code is not null && Differs(input.Code.ToUpperInvariant(), procedure.Code) ? "code" : "codeSystem"] = "The code and code system are fixed once a procedure exists." });
 
         var today = Today();
@@ -90,14 +90,14 @@ public partial class ProcedureCatalogService(AlveraDbContext db, IPracticeClock 
     /// </summary>
     public async Task<ProcedureDetailView> InactivateAsync(Guid id, string? reason, bool acknowledgeUsage, string? rowVersion, Guid actor, CancellationToken ct)
     {
-        var why = ProcedureRules.RequireReason(reason, "Say why this procedure is being inactivated.");
+        var why = ProcedureRules.RequireReason(reason, "Say why this procedure is being deactivated.");
         var procedure = await LoadAsync(id, rowVersion, ct);
         if (!procedure.IsActive) return await GetAsync(id, null, ct);
 
         var usage = await UsageAsync(id, ct);
         if (usage.Count > 0 && !acknowledgeUsage)
             throw new ProcedureCatalogException("usage_confirmation_required",
-                $"{usage.Count} record{(usage.Count == 1 ? " refers" : "s refer")} to this procedure. Inactivating it keeps {(usage.Count == 1 ? "that record" : "those records")} exactly as {(usage.Count == 1 ? "it is" : "they are")} and stops new work from using it. Confirm to continue.",
+                $"{usage.Count} record{(usage.Count == 1 ? " refers" : "s refer")} to this procedure. Deactivating it keeps {(usage.Count == 1 ? "that record" : "those records")} exactly as {(usage.Count == 1 ? "it is" : "they are")} and stops new work from using it. Confirm to continue.",
                 409, null, usage);
 
         var now = clock.UtcNow;

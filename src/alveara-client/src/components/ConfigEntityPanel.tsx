@@ -285,7 +285,7 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
     if (beforeSetActive && !(await beforeSetActive(row, !row.isActive))) return;
     try {
       await setActive(row, !row.isActive);
-      notify("success", row.isActive ? `Inactivated the ${noun}.` : `Reactivated the ${noun}.`);
+      notify("success", row.isActive ? `Deactivated the ${noun}.` : `Reactivated the ${noun}.`);
     } catch (err) {
       if (isConcurrencyConflict(err)) {
         notify("warning", `This ${noun} was changed by someone else. The list has been refreshed - try again.`);
@@ -380,9 +380,9 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
                         </Button>
                       )}
                       {(canToggleActive?.(row) ?? true) && (
-                        <Button onClick={() => toggleActive(row)} aria-label={`${row.isActive ? "Inactivate" : "Reactivate"} ${searchText(row)}`}
+                        <Button onClick={() => toggleActive(row)} aria-label={`${row.isActive ? "Deactivate" : "Reactivate"} ${searchText(row)}`}
                           disabled={activeToggleDisabledReason?.(row) !== undefined}>
-                          {row.isActive ? "Inactivate" : "Reactivate"}
+                          {row.isActive ? "Deactivate" : "Reactivate"}
                         </Button>
                       )}
                       {activeToggleDisabledReason?.(row) && <span className="alv-form-field__hint">{activeToggleDisabledReason(row)}</span>}

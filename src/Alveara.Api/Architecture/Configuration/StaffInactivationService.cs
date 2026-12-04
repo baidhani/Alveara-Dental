@@ -107,7 +107,7 @@ public class StaffInactivationService(AlveraDbContext db, StaffProviderService s
                 "Another administrator change is in progress. Try again in a moment. Nothing was changed." + notRecorded, 409),
             OwnerTransferRequiredException => new ConfigurationException(PracticeOwnerGuard.TransferRequired, PracticeOwnerGuard.InactivateMessage, 409),   // backstop only
             AccountTargetNotAllowedException => new ConfigurationException("staff_login_not_allowed",
-                "You may not disable this staff member's login, so the profile was not inactivated. Nothing was changed." + notRecorded, 403),
+                "You may not disable this staff member's login, so the profile was not deactivated. Nothing was changed." + notRecorded, 403),
             _ => ex,                                                                                    // 500 with the correlation id from the error middleware
         };
     }

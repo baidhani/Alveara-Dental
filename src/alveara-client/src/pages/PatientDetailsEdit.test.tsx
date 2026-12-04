@@ -98,7 +98,7 @@ describe("patient details: read-only view and edit page (ALV-N027 F6, row 12)", 
 
   it("Patient status stays on the read-only Details view with its own permission (owner Q1 (a))", async () => {
     open(`/patients/${A}`);
-    expect(await screen.findByRole("button", { name: "Inactivate patient" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Deactivate patient" })).toBeInTheDocument();
     expect(screen.queryByLabelText("First name *")).not.toBeInTheDocument();
   });
 });

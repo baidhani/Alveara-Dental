@@ -71,7 +71,7 @@ public class StaffProviderService(AlveraDbContext db, IPracticeClock clock)
         if (!active && await PracticeOwnerGuard.IsOwnerStaffAsync(db, id, ct))   // ALV-N030-C01 E4: transfer the designation first
             throw new ConfigurationException(PracticeOwnerGuard.TransferRequired, PracticeOwnerGuard.InactivateMessage, 409);
         if (!active && await db.ProviderProfiles.AnyAsync(p => p.StaffProfileId == id && p.IsActive, ct))
-            throw new ConfigurationException("staff_has_active_provider", "Inactivate this staff member's provider profile first.", 409);
+            throw new ConfigurationException("staff_has_active_provider", "Deactivate this staff member's provider profile first.", 409);
         ConfigurationWrite.ApplyExpectedVersion(db, staff, rowVersion);
         staff.IsActive = active;
         ConfigurationWrite.Audit(db, active ? ConfigurationAuditEvents.Reactivated : ConfigurationAuditEvents.Inactivated,

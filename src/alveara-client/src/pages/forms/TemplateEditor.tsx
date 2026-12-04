@@ -112,7 +112,7 @@ export function TemplateEditor({ detail, onSaved, onCancel, showTitle = true }: 
     setError(null);
     try {
       const saved = await setTemplateActive(detail.template.id, !detail.template.isActive, detail.template.rowVersion);
-      onSaved(saved, saved.template.isActive ? "Template reactivated." : "Template inactivated. Forms already started or signed are unaffected.", "changed");
+      onSaved(saved, saved.template.isActive ? "Template reactivated." : "Template deactivated. Forms already started or signed are unaffected.", "changed");
     } catch (err) {
       if (isConcurrencyConflict(err)) setConflict(err.body);
       else setError(err instanceof ApiError ? err.message : "Could not save. Try again.");
@@ -194,7 +194,7 @@ export function TemplateEditor({ detail, onSaved, onCancel, showTitle = true }: 
       {error && <p className="alv-form-field__error" role="alert">{error}</p>}
       <div className="alv-forms__actions">
         <Button type="submit" variant="primary" disabled={busy || (!creating && !dirty)}>{busy ? "Saving…" : creating ? "Create template" : "Publish new version"}</Button>
-        {!creating && <Button type="button" onClick={() => void toggleActive()} disabled={busy}>{detail.template.isActive ? "Inactivate template" : "Reactivate template"}</Button>}
+        {!creating && <Button type="button" onClick={() => void toggleActive()} disabled={busy}>{detail.template.isActive ? "Deactivate template" : "Reactivate template"}</Button>}
         {!creating && (
           <Button type="button" onClick={() => void toggleRequired()} disabled={busy} aria-pressed={!!detail.template.requiredAtCheckIn}>
             {detail.template.requiredAtCheckIn ? "Stop requiring at check-in" : "Require at check-in"}
