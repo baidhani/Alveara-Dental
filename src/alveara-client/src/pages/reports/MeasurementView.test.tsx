@@ -5,7 +5,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { axe } from "jest-axe";
 import { AuthProvider } from "../../contexts/AuthContext";
 import { ReportsHubPage } from "./ReportsHubPage";
-import { FakeReportServer, baselineRecord, comparable, comparisonData, refusal, side } from "./reportTestServer";
+import { FakeReportServer, baselineRecord, comparable, comparisonData, measurementData, metric, refusal, side } from "./reportTestServer";
 
 // ALV-N006 slice 6c: the measurement panel (metrics, baselines, comparison), against the small in-memory server.
 
@@ -32,6 +32,21 @@ describe("the measured metrics", () => {
     expect(within(table).getByRole("row", { name: "No-shows 0 0 Not available Version 1" })).toBeInTheDocument();
     expect(within(table).queryByText("0.0%")).not.toBeInTheDocument();
     expect(screen.getByText(/Follow-up and note metrics are judged at/)).toBeInTheDocument();
+  });
+
+  it("ALV-N027 Q-5ce: the notes metric carries its 7-day rule in its name and, with nothing to count, says why instead of a bare Not available", async () => {
+    server.measurement = measurementData({ metrics: [metric("unfinalized_notes", "Clinical notes not finalized (notes at least 7 days old)", 0, 0), metric("no_show_rate", "No-shows", 0, 0)] });
+    renderPanel();
+    const table = await screen.findByRole("table", { name: "Measured metrics for the period" });
+    expect(within(table).getByRole("row", { name: "Clinical notes not finalized (notes at least 7 days old) 0 0 Not available: No clinical encounters in this period were at least 7 days old when this metric was computed. Version 1" })).toBeInTheDocument();
+    expect(within(table).getByRole("row", { name: "No-shows 0 0 Not available Version 1" })).toBeInTheDocument();   // other metrics keep the plain text
+  });
+
+  it("ALV-N027 Q-5ce: with notes to count, the notes metric shows its rate, not the reason", async () => {
+    renderPanel();
+    const table = await screen.findByRole("table", { name: "Measured metrics for the period" });
+    expect(within(table).getByRole("row", { name: "Clinical notes not finalized (notes at least 7 days old) 2 3 66.7% Version 1" })).toBeInTheDocument();
+    expect(within(table).queryByText(/No clinical encounters in this period/)).not.toBeInTheDocument();
   });
 
   it("explains how each metric is defined and links to the records of a metric only for a person who may see that report", async () => {

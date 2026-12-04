@@ -5283,3 +5283,10 @@
   - What changed: MeasurementBaselineService: the same-key replay stays first; the READCOMMITTEDLOCK existence check on (NameKey, PeriodFrom, PeriodTo) and the insert run in one ReadCommitted transaction; a taken key re-reads by idempotency key (replay) before refusing 409 "A baseline with this name and period already exists."; on DbUpdateException the same-key re-read stays first, then only SQL 2601/2627 naming UX_ReportBaselines_NameKey_Period becomes 409 (IsNameKeyViolation), everything else keeps 503 save_failed; the audit call is unchanged. MeasurementBaselineTests: 3 new tests (sequential case/space variant + replay; four simultaneous different keys -> 1 created, 3 x 409, one audit; direct-SQL duplicate 2601 on the named index vs the idempotency index and a CHECK 547, IsNameKeyViolation true only for the named index)
   - Verification: MeasurementBaselineTests 14/14 (79 s), run alone; residue AlveraTest_ 1 (baseline)
   - Notes: not pushed.
+
+- [x] ALV-N027 slice 7 step 6 (F-217, Q-5ce; Amendment 01 A6): overlap sentence, notes metric label, explained "Not available"
+  - Date: 2026-12-04
+  - Session: CC-20261123-q4vn
+  - What changed: MeasurementComparisonService BaselineNotBefore message "Your baseline period must end before the period you are comparing it to." (status code unchanged); MetricDefinitions notes label "Clinical notes not finalized (notes at least 7 days old)" (key unfinalized_notes and version 1 unchanged); client reportFormat NOT_AVAILABLE_REASONS + MetricsSection shows "Not available: No clinical encounters in this period were at least 7 days old when this metric was computed." only for that metric with a zero denominator; tests: overlap sentence pin (MeasurementBaselineTests), label/key/version pin (MetricsTests), two client tests (zero and nonzero), test-server label updated
+  - Verification: MeasurementBaselineTests 14/14 (82 s), MetricsTests 6/6 (62 s), client report files 86/86 in 5 files (8 s), tsc clean; each run separately
+  - Notes: not pushed.

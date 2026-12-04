@@ -114,7 +114,7 @@ export const procedureRecord = (n: number, over: Partial<ProcedureRecord> = {}):
 });
 
 
-const metric = (key: string, name: string, num: number, den: number): MetricValue => ({
+export const metric = (key: string, name: string, num: number, den: number): MetricValue => ({
   key, name, definitionVersion: 1, numerator: `things counted for ${name}`, denominator: `all things for ${name}`, source: "the records", lowerIsBetter: true, supportingRoute: null,
   numeratorCount: num, denominatorCount: den, rate: den === 0 ? null : Math.round((num / den) * 10000) / 10000,
 });
@@ -131,7 +131,7 @@ export const measurementData = (over: Partial<MeasurementData> = {}): Measuremen
   asOfUtc: "2030-02-01T00:00:00+00:00",
   metrics: [
     metric("scheduling_conflicts", "Scheduling conflicts", 4, 12), metric("billing_corrections", "Billing corrections", 1, 3), metric("duplicate_merges", "Duplicate patient merges", 1, 7),
-    metric("unfinalized_notes", "Clinical notes not finalized", 2, 3), metric("late_follow_ups", "Follow-ups not done on time", 2, 4), metric("cancellation_rate", "Cancellations", 2, 5), metric("no_show_rate", "No-shows", 0, 0),
+    metric("unfinalized_notes", "Clinical notes not finalized (notes at least 7 days old)", 2, 3), metric("late_follow_ups", "Follow-ups not done on time", 2, 4), metric("cancellation_rate", "Cancellations", 2, 5), metric("no_show_rate", "No-shows", 0, 0),
   ],
   notMeasurable: NOT_MEASURABLE, note: NO_CAUSATION, ...over,
 });

@@ -240,6 +240,7 @@ public class MeasurementBaselineTests : CompletionTestBase
 
         var overlap = await Compare(db, Small).RunAsync(await PeriodAsync(db, "2025-03-15", "2025-04-30"), null, S.Actor, default);
         Assert.All(overlap.Data.Comparisons, c => { Assert.Equal(ComparisonStatus.BaselineNotBefore, c.Status); Assert.Null(c.Movement); });
+        Assert.All(overlap.Data.Comparisons, c => Assert.Equal("Your baseline period must end before the period you are comparing it to.", c.Message));   // ALV-N027 slice 7, F-217: the exact sentence; the status code is unchanged
 
         var other = new ReportBaseline { Id = Guid.NewGuid(), Name = "Old definition", PeriodFrom = new(2025, 2, 1), PeriodTo = new(2025, 2, 28), PeriodStartUtc = new(2025, 2, 1, 6, 0, 0, TimeSpan.Zero), PeriodEndUtc = new(2025, 3, 1, 6, 0, 0, TimeSpan.Zero),
             TimeZoneId = "America/Chicago", AsOfUtc = new(2025, 3, 2, 0, 0, 0, TimeSpan.Zero), IdempotencyKey = "old", SetByUserId = S.Actor, SetAtUtc = new(2025, 3, 2, 0, 0, 0, TimeSpan.Zero),

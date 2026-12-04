@@ -40,7 +40,7 @@ public static class MetricDefinitions
         new(MetricKeys.DuplicateMerges, "Duplicate patient merges", 1,
             "patient merges completed", "patients registered",
             "the patient merge history and patient registrations", true, null),
-        new(MetricKeys.UnfinalizedNotes, "Clinical notes not finalized", 1,
+        new(MetricKeys.UnfinalizedNotes, $"Clinical notes not finalized (notes at least {NoteGraceDays} days old)", 1,   // ALV-N027 slice 7, Q-5ce (Amendment 01 A6): display text only; key and version unchanged
             $"clinical notes still not finalized when the metric is computed", $"clinical notes in the period that are at least {NoteGraceDays} days old when the metric is computed",
             "clinical encounters", true, null),
         new(MetricKeys.LateFollowUps, "Follow-ups not done on time", 1,

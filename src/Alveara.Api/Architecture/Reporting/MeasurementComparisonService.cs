@@ -19,7 +19,7 @@ public static class ComparisonStatus
     {
         Comparable => "The two periods can be compared.",
         NoBaseline => "There is no baseline for this metric, so there is nothing to compare with.",
-        BaselineNotBefore => "The baseline period does not end before this period starts, so the two overlap or are the wrong way round.",
+        BaselineNotBefore => "Your baseline period must end before the period you are comparing it to.",   // ALV-N027 slice 7, F-217 (the tester's wording, brief §10)
         DefinitionChanged => "The metric is defined differently now than when the baseline was taken, so the two numbers do not measure the same thing.",
         BaselineSampleTooSmall => "The baseline has too few records to compare with.",
         CurrentSampleTooSmall => "This period has too few records to compare.",

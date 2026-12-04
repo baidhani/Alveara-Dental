@@ -4,7 +4,7 @@ import { getMeasurement } from "../../services/reportsApi";
 import type { ReportQuery } from "../../services/reportsApi";
 import { formatMoment } from "../exports/exportFormat";
 import { ReportFrame } from "./ReportFrame";
-import { percent, queryKey, searchFromQuery } from "./reportFormat";
+import { NOT_AVAILABLE_REASONS, percent, queryKey, searchFromQuery } from "./reportFormat";
 import { useReport } from "./useReport";
 
 /** Where a person can see the records behind a metric: the report that lists them (only for metrics whose records a report lists). */
@@ -38,7 +38,7 @@ export function MetricsSection({ query }: { query: ReportQuery }) {
                     <th scope="row">{m.name}</th>
                     <td>{m.numeratorCount.toLocaleString()}</td>
                     <td>{m.denominatorCount.toLocaleString()}</td>
-                    <td>{percent(m.rate)}</td>
+                    <td>{m.denominatorCount === 0 && NOT_AVAILABLE_REASONS[m.key] ? NOT_AVAILABLE_REASONS[m.key] : percent(m.rate)}</td>
                     <td>Version {m.definitionVersion}</td>
                   </tr>
                 ))}

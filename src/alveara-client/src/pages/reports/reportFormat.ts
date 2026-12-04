@@ -45,6 +45,11 @@ export const PRESETS: { label: string; range: () => { from: string; to: string }
 ];
 
 /** A rate is a fraction of the records counted; null is "not available" (nothing was counted), never zero. */
+/** ALV-N027 slice 7, Q-5ce (Amendment 01 A6): a metric whose "out of" is zero says why, instead of a bare "Not available". True also when there are no encounters at all. */
+export const NOT_AVAILABLE_REASONS: Record<string, string> = {
+  unfinalized_notes: "Not available: No clinical encounters in this period were at least 7 days old when this metric was computed.",
+};
+
 export const percent = (rate: number | null) => (rate === null ? "Not available" : `${(rate * 100).toFixed(1)}%`);
 
 /** Dollars and cents, with a minus sign for a negative amount (a payment's effect on what is owed). */

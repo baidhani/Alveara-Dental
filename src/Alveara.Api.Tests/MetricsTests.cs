@@ -119,6 +119,8 @@ public class MetricsTests : CompletionTestBase
     [Fact]
     public void The_definitions_are_complete_the_keys_are_unique_and_the_unmeasurable_things_have_no_number()
     {
+        var notes = MetricDefinitions.All.Single(d => d.Key == MetricKeys.UnfinalizedNotes);   // ALV-N027 slice 7, Q-5ce (Amendment 01 A6): the label names the 7-day rule; key and version unchanged
+        Assert.Equal(("unfinalized_notes", "Clinical notes not finalized (notes at least 7 days old)", 1), (notes.Key, notes.Name, notes.Version));
         Assert.Equal(MetricDefinitions.All.Count, MetricDefinitions.All.Select(d => d.Key).Distinct().Count());
         Assert.All(MetricDefinitions.All, d =>
         {
