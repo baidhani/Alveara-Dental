@@ -116,7 +116,7 @@
 | F-026 | L133: "Scheduling preview" shows only configuration, not blocked time | `SchedulingPreviewTab.tsx` | **DECISION** | Owner: show blocked time, or rename the tab |
 | F-027 | L147: "Add a procedure" sits at the end of the list | `ProcedureCatalogPage` | CONFIRMED | Move the button to the top |
 | F-028 (low) | L137: the duplicate-code banner says "the Local code system" while the form says "Practice code" | `ProcedureCatalogService.cs:133` prints the raw `CodeSystem` value | CONFIRMED | Use the display name |
-| O-E7a, O-E8a, O-E8c, O-E9a, O-E10a, O-E8b | L130-140: observations (three practice names, help text that stays, CDT wording, registration requirements, fee history time) | | OBSERVATION | Fix where cheap; O-E8b is Q-5bu (fixed session lifetime) |
+| O-E7a, O-E8a, O-E8c, O-E9a, O-E10a, O-E8b | L130-140: observations (three practice names, help text that stays, CDT wording, registration requirements, fee history time) | | OBSERVATION | Fix where cheap; O-E8b is Q-5bu (fixed session lifetime). 2026-12-03, slice 6 Part E (section 9 Amendment 01; the raw text replaces the "CDT wording" and "registration requirements" summaries): O-E8a fixed (hint only for Practice code); O-E8c fixed (negative-fee sentence on screen and at the API); O-E9a fixed (menu label "Patient registration requirements"); O-E7a verified, no misidentifying label, pin tests added; O-E10a verified (closed in the raw log); O-E8b = Q-5bu, no change. Evidence docs/design/ALV-N027_S6_PARTE_EVIDENCE.md |
 
 ## Group G: date-format preference (PKG-14 E)
 

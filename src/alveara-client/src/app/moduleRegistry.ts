@@ -69,7 +69,7 @@ const baseRegistry: ModuleDefinition[] = [
   { id: "practice-config", group: "practice-setup", label: "Practice configuration", path: "/admin/configuration", requiredPermission: "ManagePracticeConfiguration" },
   { id: "procedures", group: "practice-setup", label: "Procedures & fees", path: "/procedures", requiredPermission: "ViewBilling" },
   { id: "billing-settings", group: "practice-setup", label: "Billing settings", path: "/admin/billing-settings", requiredPermission: "ManageBilling" },   // ALV-N027 slice 4 (F-193)
-  { id: "patient-requirements", group: "practice-setup", label: "Patient registration settings", path: "/admin/patient-registration", requiredPermission: "ManagePracticeConfiguration" },
+  { id: "patient-requirements", group: "practice-setup", label: "Patient registration requirements", path: "/admin/patient-registration", requiredPermission: "ManagePracticeConfiguration" },
   { id: "form-templates", group: "practice-setup", label: "Form templates", path: "/admin/form-templates", requiredPermission: "ManageFormTemplates" },
   { id: "recall-settings", group: "practice-setup", label: "Recall settings", path: "/admin/recall", requiredPermission: "ManageRecallSettings" },
   { id: "external-parties", group: "practice-setup", label: "Outside parties", path: "/admin/external-parties", requiredPermission: "ManageExternalParties" },

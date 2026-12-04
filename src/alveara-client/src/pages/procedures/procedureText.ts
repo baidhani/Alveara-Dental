@@ -30,10 +30,14 @@ export const inputOf = (codeSystem: string, code: string, v: ProcedureVersion): 
 /** What a person can see about where a version applies: "One tooth (permanent teeth)". */
 export const appliesText = (v: ProcedureVersion) => `${SCOPE_TEXT[v.scope] ?? v.scope}${isToothLevel(v.scope) ? ` (${DENTITION_TEXT[v.dentition]?.toLowerCase() ?? v.dentition})` : ""}`;
 
+/** ALV-N027 O-E8c (section 9 Amendment 01): the server says the same sentence (ProcedureRules). */
+export const NEGATIVE_FEE = "The fee cannot be negative. Enter 0 for no charge.";
+
 /** Checks the fee text before sending; the server checks again. Returns the number, or a message. */
 export function parseFee(text: string): { fee: number } | { error: string } {
   const t = text.trim().replace(/^\$/, "").replace(/,/g, "");
   if (t === "") return { error: "A fee is required (enter 0 for no charge)." };
+  if (/^-\d+(\.\d{1,2})?$/.test(t)) return { error: NEGATIVE_FEE };                  // ALV-N027 O-E8c: a numeric negative amount says what is wrong; other text keeps the format message
   if (!/^\d+(\.\d{1,2})?$/.test(t)) return { error: "Enter an amount in dollars with at most two decimals, such as 95 or 95.50." };
   const fee = Number(t);
   if (fee > 1_000_000) return { error: "A fee cannot be more than $1,000,000.00." };

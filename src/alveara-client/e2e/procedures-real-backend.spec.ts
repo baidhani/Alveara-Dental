@@ -330,3 +330,48 @@ test("PART C: Add a procedure sits above the list; a duplicate code is refused n
   const discard = page.getByRole("button", { name: "Discard changes" });
   if (await discard.isVisible().catch(() => false)) await discard.click();
 });
+
+// ALV-N027 slice 6 Part E (brief section 9 Amendment 01; owner 2026-12-03). O-E8a: the "must not look like a CDT code" hint shows only for Practice code. O-E8c: a numeric negative fee is refused with
+// "The fee cannot be negative. Enter 0 for no charge." on screen and at the API; "-abc" keeps the format message. Business checks are hard (refused, nothing saved); the wording and the hint are soft
+// (they record the unchanged screen on the baseline run).
+test("PART E: the CDT hint follows the code system; a negative fee is refused with its own message on screen and at the API", async () => {
+  const page = sessions.Billing.page;
+  const partE: Record<string, unknown> = {};
+  const hintText = /A practice code must not look like a CDT code/;
+  await gotoCatalog(page);
+  await page.getByRole("button", { name: "Add a procedure" }).click();
+  const form = addForm(page);
+  partE.hintForPractice = (await form.getByText(hintText).count()) === 1;
+  expect.soft(partE.hintForPractice, "the hint shows for Practice code").toBe(true);
+  await form.getByLabel("Code system").selectOption({ label: "CDT code" });
+  partE.hintForCdt = (await form.getByText(hintText).count()) === 1;
+  expect.soft(partE.hintForCdt, "the hint is hidden for CDT code").toBe(false);
+  await form.getByLabel("Code system").selectOption({ label: "Practice code" });
+
+  await form.getByLabel("Code", { exact: true }).fill("NEG-1");
+  await form.getByLabel("Description").fill("Negative fee check");
+  await form.getByLabel("Category").selectOption("Other");
+  await form.getByLabel("Applies to").selectOption("WholeMouth");
+  for (const [typed, key] of [["-5", "minus5"], ["$-5", "dollarMinus5"], ["-abc", "minusAbc"]] as const) {
+    await form.getByLabel("Fee (US dollars)").fill(typed);
+    await form.getByRole("button", { name: "Add procedure" }).click();
+    const message = form.locator(".alv-form-field__error").filter({ hasText: /fee|amount/i });
+    await expect(message).toBeVisible();                                                                   // business: refused beside the field
+    partE[key] = (await message.textContent())?.trim();
+  }
+  expect.soft([partE.minus5, partE.dollarMinus5], "a numeric negative fee gets its own message").toEqual(["The fee cannot be negative. Enter 0 for no charge.", "The fee cannot be negative. Enter 0 for no charge."]);
+  expect.soft(partE.minusAbc, "-abc keeps the format message").toBe("Enter an amount in dollars with at most two decimals, such as 95 or 95.50.");
+  await shot(page, "12-negative-fee.png");
+  await form.getByRole("button", { name: "Cancel" }).click();
+  const discard = page.getByRole("button", { name: "Discard changes" });
+  if (await discard.isVisible().catch(() => false)) await discard.click();
+
+  const refused = await api(page, "post", "/api/procedures", { codeSystem: "Local", code: "NEG-2", description: "x", category: "Other", scope: "WholeMouth", fee: -5 });
+  expect(refused.status).toBe(400);                                                                        // business: the API refuses a negative fee
+  partE.apiMessage = JSON.stringify(refused.body);
+  expect.soft(String(partE.apiMessage), "the API says the same sentence").toContain("The fee cannot be negative. Enter 0 for no charge.");
+  const listed = (await api(page, "get", "/api/procedures")).body as { code: string }[];
+  expect(listed.filter((p) => p.code === "NEG-1" || p.code === "NEG-2")).toHaveLength(0);                   // business: nothing saved
+  evidence.partE = partE;
+  console.log(`PART E PROCEDURES ${JSON.stringify(partE)}`);
+});

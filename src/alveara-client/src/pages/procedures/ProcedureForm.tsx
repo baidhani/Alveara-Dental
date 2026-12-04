@@ -67,7 +67,7 @@ export function ProcedureForm({ initial, revising, busy, submitLabel, onSubmit, 
         ? <p className="alv-clinical__meta">{revising.codeSystemText} <strong>{revising.code}</strong> - the code cannot be changed. To use a different code, add a new procedure.</p>
         : <>
             {select(ids.system, "Code system", "codeSystem", CODE_SYSTEM_TEXT, CODE_SYSTEMS, false)}
-            <FormField label="Code" value={values.code} error={errors.code} maxLength={20} hint="It cannot be changed later. A practice code must not look like a CDT code (D followed by four digits)." onChange={(e) => set({ code: e.target.value.toUpperCase() })} autoFocus />
+            <FormField label="Code" value={values.code} error={errors.code} maxLength={20} hint={values.codeSystem === "Local" ? "It cannot be changed later. A practice code must not look like a CDT code (D followed by four digits)." : "It cannot be changed later."} onChange={(e) => set({ code: e.target.value.toUpperCase() })} autoFocus />
           </>}
       <FormField label="Description" value={values.description} error={errors.description} maxLength={200} onChange={(e) => set({ description: e.target.value })} />
       {select(ids.category, "Category", "category", CATEGORY_TEXT, CATEGORIES, true)}

@@ -148,6 +148,32 @@ describe("Procedure catalog page", () => {
     expect(posts(api)).toHaveLength(0);
   });
 
+  // ALV-N027 slice 6 Part E (O-E8a, O-E8c; section 9 Amendment 01)
+  it("Part E (O-E8a): the CDT-shape hint shows only for a practice code", async () => {
+    stubApi();
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "Add a procedure" }));
+    const hint = /A practice code must not look like a CDT code/;
+    expect(addForm().getByText(hint)).toBeInTheDocument();
+    for (const system of ["CDT", "External"]) {
+      await userEvent.selectOptions(addForm().getByLabelText("Code system"), system);
+      expect(addForm().queryByText(hint)).not.toBeInTheDocument();
+      expect(addForm().getByText("It cannot be changed later.")).toBeInTheDocument();          // the part that still applies stays
+    }
+    await userEvent.selectOptions(addForm().getByLabelText("Code system"), "Local");
+    expect(addForm().getByText(hint)).toBeInTheDocument();
+  });
+
+  it("Part E (O-E8c): a negative fee is refused on screen with its own message and nothing is sent", async () => {
+    const api = stubApi();
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "Add a procedure" }));
+    await userEvent.type(addForm().getByLabelText("Fee (US dollars)"), "-5");
+    await userEvent.click(addForm().getByRole("button", { name: "Add procedure" }));
+    expect(screen.getByText("The fee cannot be negative. Enter 0 for no charge.")).toBeInTheDocument();
+    expect(posts(api)).toHaveLength(0);
+  });
+
   it("asks an external code set to name its source", async () => {
     stubApi();
     renderPage();

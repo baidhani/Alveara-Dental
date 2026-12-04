@@ -217,6 +217,19 @@ public class BillingDocumentServiceTests : BillingTestBase
         "ELSE INSERT INTO PracticeSettings (Id, Name, Phone, AddressLine, UpdatedAtUtc) VALUES ('00000000-0000-0000-0000-00000000a1b3', {0}, '555-0100', '1 Main St', SYSDATETIMEOFFSET())", name);
 
     [Fact]
+    public async Task The_practice_header_names_the_practice_from_its_settings_never_a_location()   // ALV-N027 O-E7a (section 9 Amendment 01)
+    {
+        await PaidAsync();
+        await SetPracticeAsync("Baghdad Test Dental");
+        await ExecuteAsync(                                                                             // one active location at a time (UX_PracticeLocations_SingleActive): name it, or add it
+            "IF EXISTS (SELECT 1 FROM PracticeLocations WHERE IsActive = 1) UPDATE PracticeLocations SET Name = {0} WHERE IsActive = 1 " +
+            "ELSE INSERT INTO PracticeLocations (Id, Name, IsActive, CreatedAtUtc) VALUES (NEWID(), {0}, 1, SYSDATETIMEOFFSET())", "Mansor White Dental");
+        var statement = await Preview("Statement");
+        Assert.Equal("Baghdad Test Dental", statement.Statement!.Practice!.Name);
+        Assert.DoesNotContain("Mansor White Dental", System.Text.Json.JsonSerializer.Serialize(statement.Statement));
+    }
+
+    [Fact]
     public async Task The_practice_as_it_was_on_the_day_is_kept_with_the_document_and_a_change_before_issue_makes_the_preview_stale()
     {
         await PaidAsync();

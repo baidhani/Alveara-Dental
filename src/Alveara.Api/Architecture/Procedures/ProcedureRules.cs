@@ -78,7 +78,7 @@ public static class ProcedureRules
         else if (scope is not null && ProcedureScopes.All.Contains(scope) && !ProcedureScopes.IsToothLevel(scope)) dentition = ProcedureDentitions.Both; // dentition only matters for tooth-level work
 
         if (input.Fee is null) errors["fee"] = "A fee is required (enter 0 for no charge).";
-        else if (input.Fee < 0) errors["fee"] = "A fee cannot be negative.";
+        else if (input.Fee < 0) errors["fee"] = "The fee cannot be negative. Enter 0 for no charge.";   // ALV-N027 O-E8c: the same sentence as the screen
         else if (input.Fee > FeeMax) errors["fee"] = $"A fee cannot be more than {FeeMax:F2}.";
         else if (input.Fee != decimal.Round(input.Fee.Value, 2)) errors["fee"] = "A fee has at most two decimal places.";
 

@@ -15,10 +15,19 @@ const FROZEN: [string | null, string[]][] = [
   ["Patient records", ["Register patient", "Duplicate patients", "Import a patient", "Export patient data"]],
   ["Schedule", ["Calendar", "Visit board", "Schedule"]],
   ["Daily work", ["Work queue", "My follow-ups", "Referrals & labs", "Messages", "Reports"]],
-  ["Practice setup", ["Practice configuration", "Procedures & fees", "Billing settings", "Patient registration settings", "Form templates", "Recall settings", "Outside parties", "Document settings"]],   // slice 4: Billing settings (F-193)
+  ["Practice setup", ["Practice configuration", "Procedures & fees", "Billing settings", "Patient registration requirements", "Form templates", "Recall settings", "Outside parties", "Document settings"]],   // slice 4: Billing settings (F-193)
   ["Administration", ["Security administration", "Permission matrix", "Audit log", "Notification history", "Data import", "Document storage", "Backup & recovery", "System status"]],
   ["My account", ["Multi-factor authentication"]],
 ];
+
+describe("ALV-N027 slice 6 Part E (O-E7a): the sidebar brand is the product", () => {
+  it("shows the product name DentalKeep and never reads the practice settings", async () => {
+    renderShell("u1");
+    await screen.findByRole("link", { name: "Dashboard" });
+    expect(document.querySelector(".alv-shell__brand-text")?.firstChild?.textContent?.trim()).toBe("DentalKeep");
+    expect(vi.mocked(fetch).mock.calls.some(([u]) => String(u).includes("/api/config/practice"))).toBe(false);
+  });
+});
 
 describe("the frozen menu (D-05)", () => {
   it("has exactly the approved entries, in order, in the approved groups (production build)", () => {

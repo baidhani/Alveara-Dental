@@ -193,6 +193,20 @@ describe("ConfigurationHubPage (ALV-N003)", () => {
     expect(screen.getByLabelText("Practice name")).toHaveValue("Alveara");
   });
 
+  // ALV-N027 slice 6 Part E (O-E7a; section 9 Amendment 01): each name keeps its meaning. The Practice tab shows the practice (PracticeSettings.Name); the preview's
+  // "Active location" shows the location's own name and never the practice name.
+  it("Part E (O-E7a): the practice name and a location's own name are shown as what they are", async () => {
+    stubApi({
+      "/api/config/practice": () => jsonResponse({ id: "x", name: "Baghdad Test Dental", phone: null, addressLine: null, timeZoneId: "America/Chicago", currency: "USD", configured: true, rowVersion: "v1" }),
+      "/api/config/scheduling": () => jsonResponse({ timeZoneId: "America/Chicago", activeLocationId: "l1", activeLocationName: "Mansor White Dental", providers: [], operatories: [{ id: "o1", name: "Op 1" }], appointmentTypes: [] }),
+    });
+    renderHub();
+    await waitFor(() => expect(screen.getByLabelText("Practice name")).toHaveValue("Baghdad Test Dental"));
+    await userEvent.click(screen.getByRole("tab", { name: "Scheduling preview" }));
+    expect(await screen.findByText(/Active location: Mansor White Dental/)).toBeInTheDocument();
+    expect(screen.getByRole("tabpanel").textContent).not.toContain("Baghdad Test Dental");
+  });
+
   it("previews exactly what scheduling will be offered, from the scheduling read model", async () => {
     stubApi();
     renderHub();

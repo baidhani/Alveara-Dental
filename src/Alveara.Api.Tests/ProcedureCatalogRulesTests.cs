@@ -61,6 +61,13 @@ public class ProcedureCatalogRulesTests : ProcedureTestBase
         Assert.Contains(messagePart, e.FieldErrors["fee"]);
     }
 
+    [Fact]
+    public async Task A_negative_fee_is_refused_with_the_same_sentence_as_the_screen()   // ALV-N027 O-E8c (section 9 Amendment 01)
+    {
+        var e = await Refused(() => CreateAsync(Input(fee: -5m)));
+        Assert.Equal("The fee cannot be negative. Enter 0 for no charge.", e.FieldErrors["fee"]);
+    }
+
     [Theory]
     [InlineData(0.0)]
     [InlineData(12.5)]

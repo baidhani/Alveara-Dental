@@ -5192,3 +5192,10 @@
   - What changed: new docs/design/ALV-N027_S6_SECTION9_AMENDMENT_01.md (raw v6 lines 133-140 vs brief; amended rulings; O-E7a name-source table; O-E8c server and client wording resolved); UNASSIGNED_FINDINGS U-091 (sidebar "AD" brand mark, unassigned, outside Part E)
   - Verification: owner review 2026-12-03 approved with two edits (server sentence yes; client message for a numeric negative amount only, "-abc" keeps the format message), both applied.
   - Notes: documents only. Not pushed.
+
+- [x] ALV-N027 slice 6 Part E (N27-S6-06 section 9 as amended, N27-S6-07 O-E8b): CDT hint only for Practice code; negative-fee sentence on screen and at the API; menu label "Patient registration requirements"; O-E7a names verified and pinned
+  - Date: 2026-12-03
+  - Session: CC-20261123-q4vn
+  - What changed: ProcedureForm.tsx hint conditional on Local; procedureText.ts NEGATIVE_FEE for a numeric negative amount ("-abc" keeps the format message); ProcedureRules.cs same sentence; moduleRegistry.ts label; menu tests adapted to the approved label; new procedureText.test.ts (11), page/hub/shell tests (4), server tests (2); procedures walkthrough PART E; survey row updated
+  - Verification: B1 87/87, B2a 34/34 (150 s), B2b 18/18 (112 s), B3 9/9 existing + PART E hard pass (46 s); A1 102/102, A2a 35/35 (151 s), A2b 19/19 (112 s; first 18/19, test setup fixed), A3 10/10 (46 s); tsc, vite build, oxlint clean; NC1-NC5 caught, restored identical; residue 1 0 0
+  - Notes: O-E7a no product change (verification + pins; U-091 outside Part E); O-E10a and O-E8b verification notes only; no server negative control (disclosed). Evidence docs/design/ALV-N027_S6_PARTE_EVIDENCE.md. Not pushed.

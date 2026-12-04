@@ -128,13 +128,14 @@ describe("registration requirements settings page", () => {
     server.permissions = ["ViewPatientRecords", "RegisterPatients"];
     open("/admin/patient-registration");
     expect(await screen.findByText(/don't have permission/i)).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Patient registration settings" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Patient registration requirements" })).not.toBeInTheDocument();
   });
 
   it("shows the nav link to a practice manager and has no detectable accessibility violations", async () => {
     const { container } = open("/admin/patient-registration");
     await screen.findByLabelText("An email address");
-    expect(screen.getByRole("link", { name: "Patient registration settings" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Patient registration requirements" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(screen.getByRole("link", { name: "Patient registration requirements" }).textContent);   // ALV-N027 O-E9a: menu label = page title
     expect(await axe(container)).toHaveNoViolations();
   });
 
