@@ -5206,3 +5206,10 @@
   - What changed: 13 client copy sites and 7 server messages; procedure history shows "Deactivated" for stored Inactivated (changeTypeText); 12 component test files and 6 walkthroughs adapted (wording and locators only, 101 lines 1:1); new InactivateIdentifierPinTests (literal pre-change values), partFWordingGuard.test.ts (scoped to changed copy), route and history-label pins, procedures walkthrough PART F
   - Verification: B1 224/224 (221 s), B2 14/14 (73 s), B3 89/89 over 7 walkthroughs (397 s); pin 4/4; A2 14/14 (80 s), A1 236/236 (221 s), A3 90/90; tsc, vite build, oxlint unchanged; NC1b-e, NC2, NC3, NC4 caught, restored identical (first guard missed NC1 and was rewritten, disclosed); residue 1 0 0
   - Notes: audit-detail sentences, event names and past entries unchanged (owner decision). Evidence docs/design/ALV-N027_S6_PARTF_EVIDENCE.md. Not pushed.
+
+- [x] ALV-N027 slice 6 wrap-up: final verification manifest frozen (revision 3) with the DRAFT closure reconciliation (documents only)
+  - Date: 2026-12-04
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N027_S6_FINAL_VERIFICATION_MANIFEST.md (revision 3, frozen; SHA-256 e1c0ce876f4594a5cdf30a9227283c179335fa871173933a1f0f997997fcb5c8) and docs/design/ALV-N027_S6_CLOSURE_RECONCILIATION.md (DRAFT revision 2; SHA-256 ff9b51a70de33cbe22e4ba9025c3bf67f5418545c4422139731c1beef1aa2a1e), after wrap-up reviews R01 (changes required), R02 (changes required: U-054 signatures) and R03 (approved for freeze; review file SHA-256 0a514972...d9858)
+  - Verification: committed manifest hash re-checked equal to the approved hash; diff from 5dd675f lists only the two documents and PROGRESS.md; origin/main 0c849dc, product tree 5dd675f 21 commits ahead
+  - Notes: final verification campaign NOT run; it waits for a separate owner Go. Slice 6 not closed. Not pushed.
