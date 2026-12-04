@@ -5262,3 +5262,10 @@
   - What changed: docs/design/ALV-N027_S7_VERIFY_FIRST_PROPOSAL.md (5a73f701...4e82e8; verify-first review R01 approved the direction) and docs/design/ALV-N027_S7_BRIEF_AMENDMENT_01.md revision 2 (5bcc819b...68dbf; review R01 CHANGES REQUIRED, R02 APPROVED): guard 51315 with a data-free message; no separate upgrade preflight runner today (ALV-N013 requirement); cleanup disables/re-enables both append-only triggers in one transaction with a deterministic survivor; -Delete only on owner test 4's own clone; baseline_exists only for UX_ReportBaselines_NameKey_Period; F-157 startup vs post-startup rule; Q-5ce wording. The three review records committed byte-unchanged.
   - Verification: committed hashes re-checked equal to the reviewed hashes
   - Notes: no product code, test, migration or database change. Baseline runs follow; implementation waits for the owner after the baseline report. Not pushed.
+
+- [x] ALV-N027 slice 7 step 0 (F-157, Amendment 01 A5): permissions-call timing recorder in the reports walkthrough, run on the unchanged product (test-only)
+  - Date: 2026-12-04
+  - Session: CC-20261123-q4vn
+  - What changed: e2e/reports-real-backend.spec.ts records every GET /api/auth/permissions call on all five pages (attached before sign-in) with order, phase (first = startup, later = post-startup), status and duration into reports-evidence.json; new final test "F-157 TIMING" loads /reports, reloads once and requires a post-startup call. Evidence copied to docs/design/evidence/ALV-N027_S7_F157/.
+  - Verification: reports walkthrough on the unchanged product 8/8 (45 s); 39 calls, all durations valid integers and statuses 200/401 (401 = signed-out page before sign-in), sequence 1..39 complete; startup 13 ms; slowest post-startup 67 ms; no call over 1,000 ms, so no rerun under A5 and F-157 is not reproduced
+  - Notes: no product code changed. Not pushed.

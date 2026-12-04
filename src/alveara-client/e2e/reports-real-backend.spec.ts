@@ -31,6 +31,21 @@ const sessions: Record<string, Ctx> = {};
 let stamp = 0;
 const ids: Record<string, string> = {};
 
+// ALV-N027 slice 7, F-157 (Amendment 01 A5): every GET /api/auth/permissions response of the run is recorded with its duration, in order. The first is the
+// startup call; every later one is post-startup. Nothing is discarded; the 1,000 ms rule is applied to the evidence outside the test (A5).
+type PermissionsCall = { seq: number; page: string; phase: "startup" | "post-startup"; status: number | null; ms: number };
+const permissionsCalls: PermissionsCall[] = [];
+function recordPermissions(page: Page, label: string) {
+  page.on("requestfinished", async (request) => {
+    if (request.method() !== "GET" || new URL(request.url()).pathname !== "/api/auth/permissions") return;
+    const timing = request.timing();
+    const seq = permissionsCalls.length + 1;
+    const entry: PermissionsCall = { seq, page: label, phase: seq === 1 ? "startup" : "post-startup", status: null, ms: Math.round(timing.responseEnd) };
+    permissionsCalls.push(entry);
+    entry.status = (await request.response().catch(() => null))?.status() ?? null;
+  });
+}
+
 const csrf = async (page: Page) => (await (await page.request.get("/api/auth/csrf-token")).json()).token as string;
 
 async function call(page: Page, method: "post" | "put" | "get", url: string, data?: unknown, headers: Record<string, string> = {}) {
@@ -94,12 +109,14 @@ test.beforeAll(async ({ browser }: { browser: Browser }) => {
   stamp = Date.now();
   adminContext = await browser.newContext();
   admin = await adminContext.newPage();
+  recordPermissions(admin, "Admin");
   expect((await createAccount(admin.request, { username: `admin-${stamp}`, password: "admin-password-1!", role: "Admin" })).ok()).toBeTruthy();
   await signIn(admin, `admin-${stamp}`, "admin-password-1!");
   for (const role of ["FrontDesk", "Billing", "Dentist", "OfficeManager"]) {
     ids[role] = await createUser(role, `${role.toLowerCase()}-${stamp}`);
     const context = await adminContext.browser()!.newContext();
     const page = await context.newPage();
+    recordPermissions(page, role);
     await signIn(page, `${role.toLowerCase()}-${stamp}`, PASSWORD);
     sessions[role] = { context, page };
   }
@@ -107,6 +124,7 @@ test.beforeAll(async ({ browser }: { browser: Browser }) => {
 });
 
 test.afterAll(async () => {
+  evidence.permissionsCalls = permissionsCalls;
   writeFileSync(path.join(OUT, "reports-evidence.json"), JSON.stringify(evidence, null, 2));
   for (const s of Object.values(sessions)) await s.context.close();
   await adminContext?.close();
@@ -287,4 +305,21 @@ test("MEASUREMENT: the metrics equal the SQL count, a baseline is set once, and 
   expect(file.text).toContain("Report,measurement-comparison\r\n");
   expect(file.text.replace("Lower is better", "")).not.toMatch(/improv|better|worse/i);      // the metric's direction is a column header; no value or sentence calls a change good or bad
   evidence.screen = { ...(evidence.screen as object), measurement: { cancellations: "2 of 5", baselines: 1, metricsStored: 7 } };
+});
+
+// ALV-N027 slice 7, F-157 (Amendment 01 A5): a report page is loaded, then reloaded once, so the run always holds post-startup permissions calls; a run with none
+// fails here. The durations are recorded, not judged: the 1,000 ms rule (one unchanged rerun; reproduced only by a slow post-startup call on that rerun) is applied
+// to the evidence by the person running the walkthrough.
+test("F-157 TIMING: every permissions call is recorded, and a reload after a report page makes post-startup calls", async () => {
+  const page = sessions.OfficeManager.page;
+  await page.goto("/reports");
+  await expect(page.getByRole("heading", { name: "Reports", level: 1 })).toBeVisible();
+  const before = permissionsCalls.length;
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Reports", level: 1 })).toBeVisible();
+  await expect.poll(() => permissionsCalls.length, { message: "the reload makes a permissions call" }).toBeGreaterThan(before);
+  const post = permissionsCalls.filter((c) => c.phase === "post-startup");
+  expect(post.length, "at least one post-startup permissions call").toBeGreaterThan(0);
+  const slowest = (list: PermissionsCall[]) => list.reduce((m, c) => Math.max(m, c.ms), 0);
+  console.log(`F-157 PERMISSIONS ${JSON.stringify({ calls: permissionsCalls.length, startupMs: permissionsCalls[0]?.ms, slowestPostStartupMs: slowest(post), over1000: permissionsCalls.filter((c) => c.ms > 1000).map((c) => ({ seq: c.seq, phase: c.phase, ms: c.ms })) })}`);
 });
