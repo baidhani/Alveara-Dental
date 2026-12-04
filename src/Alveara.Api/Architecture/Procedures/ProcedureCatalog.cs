@@ -89,6 +89,10 @@ public static class ProcedureCodeSystems
     public const string Cdt = "CDT";
     public const string External = "External";
     public static readonly IReadOnlyList<string> All = [Local, Cdt, External];
+
+    /// <summary>ALV-N027 slice 6 Part C (F-028): the name people see for a code system, the same as the screens' (client CODE_SYSTEM_TEXT); the stored value never
+    /// reaches a message.</summary>
+    public static string DisplayName(string codeSystem) => codeSystem switch { Local => "Practice code", Cdt => "CDT code", External => "External code set", _ => "this code system" };
 }
 
 /// <summary>General categories, named here in plain words; they are not the categories of any licensed code set.</summary>

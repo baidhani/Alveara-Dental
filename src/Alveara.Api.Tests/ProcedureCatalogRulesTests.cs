@@ -211,6 +211,30 @@ public class ProcedureCatalogRulesTests : ProcedureTestBase
         Assert.Equal(first.Summary.Id, lower.Summary.Id);
     }
 
+    // ALV-N027 slice 6 Part C (F-028): the duplicate refusal names the code system as the screens do, never by its stored value; the refusal itself is unchanged.
+    [Theory]
+    [InlineData("Local", "LOCAL-200", "Practice code")]
+    [InlineData("CDT", "D0150", "CDT code")]
+    [InlineData("External", "EXT-9", "External code set")]
+    public async Task A_duplicate_code_is_refused_naming_its_code_system_as_the_screens_do(string system, string code, string shown)
+    {
+        string? source = system == "Local" ? null : "Licensed set held by the practice";
+        var first = await CreateAsync(Input(code, system, sourceName: source));
+        var clash = await Refused(() => CreateAsync(Input(code, system, description: "A different procedure", fee: 75m, sourceName: source)));
+        Assert.Equal(("procedure_exists", 409), (clash.Code, clash.StatusCode));
+        Assert.Equal($"There is already a procedure with the code {code} ({shown}). Open it to change it, or use another code.", clash.Message);
+        if (system == "Local") Assert.DoesNotContain("Local", clash.Message);
+        Assert.Equal("That code is already used in this code system.", clash.FieldErrors["code"]);
+        Assert.Equal(first.Summary.Id, Assert.Single(await With(s => s.ListAsync(null, null, null, null, null, default))).Id);   // nothing was added
+    }
+
+    [Fact]
+    public void Every_code_system_has_a_display_name_and_an_unknown_value_is_never_echoed()
+    {
+        Assert.All(ProcedureCodeSystems.All, cs => Assert.NotEqual("this code system", ProcedureCodeSystems.DisplayName(cs)));
+        Assert.Equal("this code system", ProcedureCodeSystems.DisplayName("Unknown<script>"));
+    }
+
     [Fact]
     public async Task Two_people_adding_the_same_code_at_the_same_moment_end_with_one_procedure()
     {

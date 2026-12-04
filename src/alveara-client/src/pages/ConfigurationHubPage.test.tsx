@@ -6,6 +6,7 @@ import { axe } from "jest-axe";
 import { ConfigurationHubPage } from "./ConfigurationHubPage";
 import { validateWindows } from "./configuration/availabilityRules";
 import type { WindowRow } from "./configuration/availabilityRules";
+import { addDaysToDate, practiceToday } from "../time/practiceTime";
 import { NotificationProvider } from "../components/Notification";
 import { AuthProvider } from "../contexts/AuthContext";  // ALV-N020: the staff tab reads the signed-in permissions, as in the app
 
@@ -203,6 +204,53 @@ describe("ConfigurationHubPage (ALV-N003)", () => {
     expect(screen.getByText("Exam - 30 min")).toBeInTheDocument();
   });
 
+  // ALV-N027 slice 6 Part C (F-026, N27-7; owner 2026-12-03): blocked time for today through day 13, labels and local times only; a failed read leaves the summary.
+  it("Part C: shows each provider's blocked time for 14 practice days (today through day 13) with its label and local times", async () => {
+    const today = practiceToday("America/Chicago")!;
+    const fetchMock = stubApi({
+      "/api/calendar/blocked-time": () => jsonResponse([
+        { id: "b1", providerId: "p1", providerName: "Dr. Rivera", startUtc: "x", endUtc: "x", startLocal: `${today}T12:00`, endLocal: `${today}T13:00`, displayLabel: "Lunch" },
+        { id: "b2", providerId: "p1", providerName: "Dr. Rivera", startUtc: "x", endUtc: "x", startLocal: `${addDaysToDate(today, 13)}T16:00`, endLocal: `${addDaysToDate(today, 14)}T09:00`, displayLabel: "Training" },
+        { id: "b3", providerId: "other", providerName: "Someone", startUtc: "x", endUtc: "x", startLocal: `${today}T08:00`, endLocal: `${today}T09:00`, displayLabel: "Meeting" },
+      ]),
+    });
+    renderHub();
+    await userEvent.click(screen.getByRole("tab", { name: "Scheduling preview" }));
+    const list = await screen.findByRole("list", { name: "Blocked time" });
+    expect(within(list).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
+      `${today} 12:00-13:00 Lunch`,
+      `${addDaysToDate(today, 13)} 16:00 to ${addDaysToDate(today, 14)} 09:00 Training`,
+    ]);
+    expect(screen.queryByText(/Meeting/)).not.toBeInTheDocument();     // another provider's block is not listed under Dr. Rivera
+    const call = fetchMock.mock.calls.map(([u]) => String(u)).find((u) => u.includes("/api/calendar/blocked-time"))!;
+    expect(call.endsWith(`/api/calendar/blocked-time?from=${today}&to=${addDaysToDate(today, 13)}`)).toBe(true);   // 14 dates, inclusive; every provider
+    expect(screen.getByText(`Blocked time is shown for 14 days, ${today} to ${addDaysToDate(today, 13)}.`)).toBeInTheDocument();
+  });
+
+  it("Part C: says when a provider has no blocked time in the 14 days", async () => {
+    stubApi({ "/api/calendar/blocked-time": () => jsonResponse([]) });
+    renderHub();
+    await userEvent.click(screen.getByRole("tab", { name: "Scheduling preview" }));
+    expect(await screen.findByText("No blocked time in the next 14 days.")).toBeInTheDocument();
+  });
+
+  it("Part C failure path: when the blocked-time read fails the summary stays usable, says so, and Retry reads again", async () => {
+    let fail = true;
+    const fetchMock = stubApi({ "/api/calendar/blocked-time": () => (fail ? new Response(JSON.stringify({ error: "server_error" }), { status: 500 }) : jsonResponse([])) });
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    renderHub();
+    await userEvent.click(screen.getByRole("tab", { name: "Scheduling preview" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Blocked time could not be loaded, so it is not shown below; the rest of this summary is current.");
+    expect(screen.getByText(/Tuesday 09:00-17:00/)).toBeInTheDocument();
+    expect(screen.getByText("Op 1")).toBeInTheDocument();
+    expect(screen.getByText("Exam - 30 min")).toBeInTheDocument();
+    fail = false;
+    await userEvent.click(screen.getByRole("button", { name: "Retry blocked time" }));
+    expect(await screen.findByText("No blocked time in the next 14 days.")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(fetchMock.mock.calls.filter(([u]) => String(u).includes("/api/calendar/blocked-time"))).toHaveLength(2);
+  });
+
   it("states plainly when nothing is schedulable yet instead of showing an empty table", async () => {
     stubApi({ "/api/config/scheduling": () => jsonResponse({ timeZoneId: "America/Chicago", activeLocationId: null, activeLocationName: null, providers: [], operatories: [], appointmentTypes: [] }) });
     renderHub();
@@ -267,21 +315,64 @@ describe("Availability tab", () => {
     await waitFor(() => expect(screen.queryByText("Unsaved changes")).not.toBeInTheDocument());
   });
 
+  // ALV-N027 slice 6 Part C (owner-approved adaptation 2026-12-03): the errors show as the rows change and Save is disabled, instead of appearing on a Save click;
+  // the messages and "no save request" are unchanged.
   it("refuses to save a window that ends before it starts or overlaps another, without calling the server", async () => {
     const fetchMock = stubApi();
     await openAvailability();
     await userEvent.click(screen.getByRole("button", { name: "Add window" }));
     // New window defaults to Monday 09:00-17:00; make it Tuesday and overlapping the existing one.
     await userEvent.selectOptions(screen.getAllByRole("combobox", { name: /Day for window 2/ })[0], "2");
-    await userEvent.click(screen.getByRole("button", { name: "Save weekly hours" }));
     expect(await screen.findByText(/Overlaps another Tuesday window/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save weekly hours" })).toBeDisabled();
 
     const end = screen.getByLabelText("End time for window 2") as HTMLInputElement;
     await userEvent.clear(end);
     await userEvent.type(end, "08:00");
-    await userEvent.click(screen.getByRole("button", { name: "Save weekly hours" }));
     expect(await screen.findByText("A window must end after it starts.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save weekly hours" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Save weekly hours" })).toHaveAccessibleDescription("Correct the marked windows to save.");
     expect(fetchMock.mock.calls.some(([, init]) => (init as RequestInit | undefined)?.method === "PUT")).toBe(false);
+  });
+
+  it("Part C (F-025): a row error leaves as soon as the row is corrected or reverted, and Save is enabled again only for valid changed rows", async () => {
+    stubApi();
+    await openAvailability();
+    const end = screen.getByLabelText("End time for window 1") as HTMLInputElement;
+    await userEvent.clear(end);
+    await userEvent.type(end, "08:00");
+    expect(await screen.findByText("A window must end after it starts.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save weekly hours" })).toBeDisabled();
+    await userEvent.clear(end);
+    await userEvent.type(end, "17:00");                                 // back to the saved hours
+    expect(screen.queryByText("A window must end after it starts.")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save weekly hours" })).toBeDisabled();   // nothing to save
+    await userEvent.clear(end);
+    await userEvent.type(end, "16:00");                                 // a valid change
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save weekly hours" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Save weekly hours" })).not.toHaveAccessibleDescription();
+  });
+
+  it("Part C: removing an invalid row never moves its error to the row that takes its place (errors follow the row, not its position)", async () => {
+    stubApi();
+    await openAvailability();
+    await userEvent.click(screen.getByRole("button", { name: "Add window" }));
+    await userEvent.click(screen.getByRole("button", { name: "Add window" }));
+    // window 2 (Monday) is made invalid; window 3 is made a valid Wednesday
+    const end2 = screen.getByLabelText("End time for window 2") as HTMLInputElement;
+    await userEvent.clear(end2);
+    await userEvent.type(end2, "08:00");
+    await userEvent.selectOptions(screen.getAllByRole("combobox", { name: /Day for window 3/ })[0], "3");
+    expect(within(screen.getByRole("group", { name: "Window 2" })).getByText("A window must end after it starts.")).toBeInTheDocument();
+    expect(within(screen.getByRole("group", { name: "Window 3" })).queryByRole("alert")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Remove window 2" }));
+    const moved = screen.getByRole("group", { name: "Window 2" });       // the former window 3, now in second place
+    expect((within(moved).getByLabelText("End time for window 2") as HTMLInputElement).value).toBe("17:00");
+    expect(within(moved).queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.queryByText("A window must end after it starts.")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save weekly hours" })).toBeEnabled();
   });
 
   it("shows the server's reason when blocked time lands in a daylight-saving gap", async () => {
@@ -757,12 +848,13 @@ describe("validateWindows", () => {
     expect(validateWindows([w(1, "08:00", "12:00"), w(1, "12:00", "17:00", 2), w(2, "08:00", "12:00", 3)])).toEqual({});
   });
 
-  it("flags empty, inverted, and overlapping windows by row", () => {
-    const errors = validateWindows([w(1, "", "12:00"), w(1, "10:00", "09:00", 2), w(3, "08:00", "12:00", 3), w(3, "11:00", "15:00", 4)]);
-    expect(errors[0]).toMatch(/both a start and an end/);
-    expect(errors[1]).toMatch(/end after it starts/);
-    expect(errors[3]).toMatch(/Overlaps another Wednesday window/);
-    expect(errors[2]).toBeUndefined();
+  it("flags empty, inverted, and overlapping windows by row (keyed by each row's stable key, ALV-N027 slice 6 Part C)", () => {
+    const errors = validateWindows([w(1, "", "12:00", 11), w(1, "10:00", "09:00", 12), w(3, "08:00", "12:00", 13), w(3, "11:00", "15:00", 14)]);
+    expect(errors[11]).toMatch(/both a start and an end/);
+    expect(errors[12]).toMatch(/end after it starts/);
+    expect(errors[14]).toMatch(/Overlaps another Wednesday window/);
+    expect(errors[13]).toBeUndefined();
+    expect(Object.keys(errors).sort()).toEqual(["11", "12", "14"]);   // never a position
   });
 });
 

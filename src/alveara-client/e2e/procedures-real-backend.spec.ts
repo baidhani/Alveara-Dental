@@ -295,3 +295,38 @@ test("STORY-014 failure path: when the change cannot be logged nothing is saved 
     if (!dropped) sql("DROP TRIGGER [TR_E2E_RefuseCatalogAudit]");
   }
 });
+
+// ALV-N027 slice 6 Part C (F-027 fixed by 1a93e6a; F-028; owner Go 2026-12-03): "Add a procedure" sits above the list, and a duplicate code is refused naming the
+// code system as the screens do. The refusal and the unchanged catalog are hard; the wording and position are soft on the baseline.
+test("PART C: Add a procedure sits above the list; a duplicate code is refused naming the code system as the form does", async () => {
+  const page = sessions.Billing.page;
+  const partC: Record<string, unknown> = {};
+  await gotoCatalog(page);
+  const addBox = await page.getByRole("button", { name: "Add a procedure" }).boundingBox();
+  const firstRow = await row(page, "CLEAN-1").boundingBox();
+  partC.addAboveList = !!addBox && !!firstRow && addBox.y + addBox.height <= firstRow.y;
+  expect.soft(partC.addAboveList, "Add a procedure is above the list").toBe(true);
+
+  await page.getByRole("button", { name: "Add a procedure" }).click();
+  await addForm(page).getByLabel("Code", { exact: true }).fill("CLEAN-1");
+  await addForm(page).getByLabel("Description").fill("Duplicate of the cleaning");
+  await addForm(page).getByLabel("Category").selectOption("Preventive");
+  await addForm(page).getByLabel("Applies to").selectOption("WholeMouth");
+  await addForm(page).getByLabel("Fee (US dollars)").fill("95");
+  await addForm(page).getByRole("button", { name: "Add procedure" }).click();
+  await expect(addForm(page).getByText("That code is already used in this code system.")).toBeVisible();   // business: refused beside the field
+  const banner = page.getByRole("alert").filter({ hasText: "Not saved:" });
+  await expect(banner).toBeVisible();
+  const text = (await banner.textContent()) ?? "";
+  partC.bannerNamesPracticeCode = text.includes("Practice code");
+  expect.soft(partC.bannerNamesPracticeCode, "the banner names the code system as the form does").toBe(true);
+  partC.bannerHidesInternalName = !/\bLocal\b/.test(text);
+  expect.soft(partC.bannerHidesInternalName, "the internal name Local is not shown").toBe(true);
+  const listed = await api(page, "get", "/api/procedures?search=CLEAN-1");
+  expect((listed.body as { code: string }[]).filter((p) => p.code === "CLEAN-1")).toHaveLength(1);   // business: nothing added
+  await shot(page, "11-duplicate-code-named.png");
+  console.log(`PART C PROCEDURES ${JSON.stringify(partC)}`);
+  await page.getByRole("button", { name: "Cancel" }).click();
+  const discard = page.getByRole("button", { name: "Discard changes" });
+  if (await discard.isVisible().catch(() => false)) await discard.click();
+});

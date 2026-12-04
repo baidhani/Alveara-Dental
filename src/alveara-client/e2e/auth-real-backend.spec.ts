@@ -676,6 +676,71 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
     console.log(`RESTORE PAGE outcome ${JSON.stringify(outcome)}`);
     await ownContext.close();
   });
+
+  /**
+   * ALV-N027 slice 6 Part C (F-025, O-E6b, F-026 / N27-7; owner Go 2026-12-03). Runs last, in its own context with its own administrator (a soft difference fails
+   * a serial test and would skip those after it); it reuses Dr. E2E, the provider the configuration test created. Hard checks are business facts (the blocks are
+   * saved; nothing is saved from an invalid row); soft checks record the Part C differences on the unchanged product.
+   */
+  test("PART C: a row error shows as the row changes and Save waits for valid rows; the preview shows blocked time today through day 13, labels and local times only", async ({ browser }: { browser: Browser }) => {
+    const ownContext = await browser.newContext();
+    const page = await ownContext.newPage();
+    const partCAdmin = `admin3-${Date.now()}`;
+    expect((await createAccount(page.request, { username: partCAdmin, password: "admin-password-1!", role: "Admin" })).ok()).toBeTruthy();
+    await page.goto("/login");
+    await page.getByLabel("Username").fill(partCAdmin);
+    await page.getByLabel("Password").fill("admin-password-1!");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+    const partC: Record<string, unknown> = {};
+    const puts: string[] = [];
+    page.on("request", (r) => { if (r.method() === "PUT" && r.url().includes("/availability")) puts.push(r.url()); });
+
+    await page.goto("/admin/configuration?tab=availability");
+    await page.getByLabel("Provider", { exact: true }).selectOption({ label: "Dr. E2E - General Dentistry" });
+    await expect(page.getByLabel("End time for window 1")).toHaveValue("17:00");
+    await page.getByRole("button", { name: "Add window" }).click();
+    const end2 = page.getByLabel("End time for window 2");
+    await end2.fill("08:00");
+    partC.errorWhileTyping = await page.getByText("A window must end after it starts.").isVisible();
+    expect.soft(partC.errorWhileTyping, "the row error shows as the row changes").toBe(true);
+    partC.saveDisabledWhileInvalid = await page.getByRole("button", { name: "Save weekly hours" }).isDisabled();
+    expect.soft(partC.saveDisabledWhileInvalid, "Save is disabled while a row is invalid").toBe(true);
+    await end2.fill("17:00");
+    await page.getByRole("button", { name: "Remove window 2" }).click();
+    partC.errorGoneAfterRevert = (await page.getByText("A window must end after it starts.").count()) === 0;
+    expect.soft(partC.errorGoneAfterRevert, "the row error leaves when the rows are back to valid").toBe(true);
+    await expect(page.getByRole("button", { name: "Save weekly hours" })).toBeDisabled();   // back to the saved hours: nothing to save
+    expect(puts, "nothing was saved from the invalid rows").toEqual([]);
+
+    const practiceDate = (offsetDays: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date(Date.now() + offsetDays * 86_400_000));
+    const addBlock = async (day: string, label: string) => {
+      await page.getByRole("button", { name: "Add blocked time" }).click();
+      const form = page.getByRole("form", { name: "Add blocked time" });
+      await form.getByLabel("Blocked from").fill(`${day}T12:00`);
+      await form.getByLabel("Blocked until").fill(`${day}T13:00`);
+      await form.getByLabel("Shown on the calendar as *").selectOption({ label });
+      await form.getByLabel(/Private reason/).fill("Private E2E reason");
+      await form.getByRole("button", { name: "Add blocked time" }).click();
+      await expect(page.getByRole("cell", { name: new RegExp(`^${day} 12:00`) })).toBeVisible();   // business: the block was saved
+    };
+    const inside = practiceDate(13), outside = practiceDate(14);   // day 13 is the last shown, day 14 the first not shown
+    await addBlock(inside, "Meeting");
+    await addBlock(outside, "Training");
+
+    await page.getByRole("tab", { name: "Scheduling preview" }).click();
+    await expect(page.getByText(/Dr\. E2E/).first()).toBeVisible();
+    // the blocked time is a second read: wait (bounded) for its note; on the unchanged product it never comes, and the soft checks below record that
+    await page.getByText(/^Blocked time is shown for 14 days/).waitFor({ timeout: 5_000 }).catch(() => undefined);
+    partC.previewShowsBlock = await page.getByText(`${inside} 12:00-13:00 Meeting`).isVisible();
+    expect.soft(partC.previewShowsBlock, "the preview shows blocked time within the 14 practice days, with label and local times").toBe(true);
+    partC.previewOmitsLater = (await page.getByText(new RegExp(outside)).count()) === 0;
+    expect.soft(partC.previewOmitsLater, "blocked time after day 13 is not shown").toBe(true);
+    partC.previewOmitsReason = (await page.getByText("Private E2E reason").count()) === 0;
+    expect.soft(partC.previewOmitsReason, "the private reason is never shown in the preview").toBe(true);
+    console.log(`PART C AUTH ${JSON.stringify(partC)}`);
+    await ownContext.close();
+  });
 });
 
 /** RFC 6238 TOTP, computed independently of the application's own Otp.NET-backed implementation -

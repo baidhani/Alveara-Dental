@@ -128,6 +128,17 @@ describe("Procedure catalog page", () => {
     await waitFor(() => expect(api.calls.some((c) => c.url.includes("status=active"))).toBe(true));
   });
 
+  // ALV-N027 slice 6 Part C (F-027, fixed by 1a93e6a in A4 F3c): pins "Add a procedure" above the filters and the list, so the owner never scrolls to the end for it.
+  it("Part C (F-027): Add a procedure comes before the filters and the list", async () => {
+    stubApi();
+    renderPage();
+    const add = await screen.findByRole("button", { name: "Add a procedure" });
+    const filters = screen.getByRole("search", { name: "Find a procedure" });
+    const firstRow = (await screen.findAllByRole("listitem"))[0];
+    expect(add.compareDocumentPosition(filters) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(add.compareDocumentPosition(firstRow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("refuses an incomplete new procedure before sending, naming each field", async () => {
     const api = stubApi();
     renderPage();

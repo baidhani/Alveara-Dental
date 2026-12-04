@@ -5171,3 +5171,10 @@
   - What changed: e2e/auth-real-backend.spec.ts selects "General Dentistry" (catalogue v1 label) instead of typing; expected cell and Availability option text updated to match; checks otherwise unchanged; U-090 recorded.
   - Verification: stale step found by the Part C baseline (B3 8/9 + 6 not run; fill on a select); rerun recorded in the Part C entry.
   - Notes: stale since slice 6 Part B (a70d04d); not Part C product work. Not pushed.
+
+- [x] ALV-N027 slice 6 Part C (N27-S6-02..05: F-025, O-E6a/b, F-026/N27-7, F-027, F-028): availability row errors follow the rows, Save waits for valid rows; preview shows 14 days of blocked time; duplicate-code wording
+  - Date: 2026-12-03
+  - Session: CC-20261123-q4vn
+  - What changed: validateWindows keys errors by stable row key; AvailabilityTab derives errors from rows, disables Save while invalid (described); SchedulingPreviewTab reads GET /api/calendar/blocked-time for practice today..+13 (labels and local times; failure alert + Retry; summary stays usable); ProcedureCodeSystems.DisplayName used in the procedure_exists message; F-027 recorded fixed by 1a93e6a (pin test only); walkthrough PART C tests (auth, procedures). Evidence: docs/design/ALV-N027_S6_PARTC_EVIDENCE.md.
+  - Verification: baselines B1 54/54, B2 54/54 (266 s), B3 15/15 existing (after U-090), B4 8/8 existing (first measured 45 s); after A1 60/60, A2 58/58 (248 s), A3 16/16 (64 s), A4 9/9 (48 s); tsc and vite build clean; no new lint warning; NC1-NC5 each caught, restored identical; residue AlveraTest_ 1 old.
+  - Notes: existing availability refusal test adapted with owner approval (messages and no-PUT kept). No migration, no new endpoint. Not pushed.

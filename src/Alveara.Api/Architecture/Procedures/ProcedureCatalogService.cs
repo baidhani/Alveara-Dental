@@ -130,7 +130,7 @@ public partial class ProcedureCatalogService(AlveraDbContext db, IPracticeClock 
     private static bool Differs(string? given, string stored) => given is not null && !string.Equals(given.Trim(), stored, StringComparison.Ordinal);
 
     private static ProcedureCatalogException Exists(ProcedureFields f) =>
-        new("procedure_exists", $"There is already a procedure with the code {f.Code} in the {f.CodeSystem} code system. Open it to change it, or use another code.", 409, new Dictionary<string, string> { ["code"] = "That code is already used in this code system." });
+        new("procedure_exists", $"There is already a procedure with the code {f.Code} ({ProcedureCodeSystems.DisplayName(f.CodeSystem)}). Open it to change it, or use another code.", 409, new Dictionary<string, string> { ["code"] = "That code is already used in this code system." });
 
     private Task<ProcedureDefinition?> FindByCodeAsync(string system, string code, CancellationToken ct) =>
         db.ProcedureDefinitions.AsNoTracking().SingleOrDefaultAsync(p => p.CodeSystem == system && p.Code == code, ct);

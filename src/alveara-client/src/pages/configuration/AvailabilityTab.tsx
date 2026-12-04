@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { SidePanel } from "../../components/surface/SidePanel";
 import { JustSavedLabel } from "../../components/surface/JustSavedLabel";
 import { justSavedRowId, useJustSaved } from "../../components/surface/useJustSaved";
@@ -53,7 +53,6 @@ export function AvailabilityTab({ onDirtyChange }: { onDirtyChange: (dirty: bool
   const [rows, setRows] = useState<WindowRow[]>([]);
   const [saved, setSaved] = useState("[]");
   const [revision, setRevision] = useState(0);
-  const [errors, setErrors] = useState<Record<number, string>>({});
   const [saveError, setSaveError] = useState<string | null>(null);
   const [conflict, setConflict] = useState<ConcurrencyConflictProblem | null>(null);
   const [reloadError, setReloadError] = useState<string | null>(null);
@@ -82,6 +81,11 @@ export function AvailabilityTab({ onDirtyChange }: { onDirtyChange: (dirty: bool
 
   const blockDirty = blockForm.start !== "" || blockForm.end !== "" || blockForm.reason !== "" || blockForm.label !== "";
   const scheduleDirty = loadedFor !== "" && snapshot(rows) !== saved;
+  // ALV-N027 slice 6 Part C (F-025, O-E6b): the row errors follow the rows themselves - shown as a row changes, gone once it is valid (also after a revert or
+  // a reload) - and are keyed by each row's stable identity, so removing a row can never move its error to another. Save waits for valid rows.
+  const errors = useMemo(() => validateWindows(rows), [rows]);
+  const rowsInvalid = Object.keys(errors).length > 0;
+  const invalidNoteId = useId();
   const dirty = scheduleDirty || blockDirty;
   useUnsavedChangesWarning(dirty);
   useEffect(() => {
@@ -127,7 +131,6 @@ export function AvailabilityTab({ onDirtyChange }: { onDirtyChange: (dirty: bool
       setConflict(null);
       setReloadError(null);
       setSaveError(null);
-      setErrors({});
     } catch (err) {
       if (seq !== loadSeq.current) return;
       if (keepDraftOnFailure) {
@@ -155,7 +158,6 @@ export function AvailabilityTab({ onDirtyChange }: { onDirtyChange: (dirty: bool
     setRevision(0);
     setBlocked([]);
     setOverlap(null);
-    setErrors({});
     setSaveError(null);
     setConflict(null);
     setReloadError(null);
@@ -190,10 +192,8 @@ export function AvailabilityTab({ onDirtyChange }: { onDirtyChange: (dirty: bool
   async function saveSchedule() {
     const targetId = loadedFor; // the provider these rows were loaded for
     if (targetId === "" || saving) return;
-    const found = validateWindows(rows);
-    setErrors(found);
     setSaveError(null);
-    if (Object.keys(found).length > 0) return;
+    if (Object.keys(validateWindows(rows)).length > 0) return;   // the button is disabled then; this guards any other route in
 
     const session = sessionRef.current;     // the editing session this write belongs to
     const draftAtSubmit = draftRef.current; // what the user had typed when they submitted
@@ -371,9 +371,9 @@ export function AvailabilityTab({ onDirtyChange }: { onDirtyChange: (dirty: bool
               <Button type="button" onClick={() => removeWindow(row.key)} aria-label={`Remove window ${i + 1}`}>
                 Remove
               </Button>
-              {errors[i] && (
+              {errors[row.key] && (
                 <p className="alv-form-field__error" role="alert">
-                  {errors[i]}
+                  {errors[row.key]}
                 </p>
               )}
             </div>
@@ -387,10 +387,12 @@ export function AvailabilityTab({ onDirtyChange }: { onDirtyChange: (dirty: bool
             <Button type="button" onClick={addWindow}>
               Add window
             </Button>
-            <Button type="button" variant="primary" onClick={saveSchedule} disabled={!scheduleDirty || saving}>
+            <Button type="button" variant="primary" onClick={saveSchedule} disabled={!scheduleDirty || saving || rowsInvalid}
+              aria-describedby={scheduleDirty && rowsInvalid ? invalidNoteId : undefined}>
               {saving ? "Saving…" : "Save weekly hours"}
             </Button>
             {scheduleDirty && <span className="alv-config-panel__dirty">Unsaved changes</span>}
+            {scheduleDirty && rowsInvalid && <span id={invalidNoteId} className="alv-config-panel__note">Correct the marked windows to save.</span>}
           </div>
 
           <h2 className="alv-config-panel__form-title">Blocked time</h2>
