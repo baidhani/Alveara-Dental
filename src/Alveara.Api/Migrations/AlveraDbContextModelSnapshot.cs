@@ -8031,6 +8031,12 @@ namespace Alveara.Api.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("NameKey")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasComputedColumnSql("UPPER(LTRIM(RTRIM([Name])))", true);
+
                     b.Property<DateTimeOffset>("PeriodEndUtc")
                         .HasColumnType("datetimeoffset");
 
@@ -8062,6 +8068,10 @@ namespace Alveara.Api.Migrations
                     b.HasIndex("SetAtUtc");
 
                     b.HasIndex("SetByUserId");
+
+                    b.HasIndex("NameKey", "PeriodFrom", "PeriodTo")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ReportBaselines_NameKey_Period");
 
                     b.ToTable("ReportBaselines", null, t =>
                         {

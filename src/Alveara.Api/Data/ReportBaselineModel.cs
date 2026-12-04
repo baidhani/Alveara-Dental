@@ -23,6 +23,9 @@ internal static class ReportBaselineModel
             e.HasMany(x => x.Metrics).WithOne().HasForeignKey(x => x.BaselineId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x => x.SetAtUtc);
             e.HasIndex(x => x.IdempotencyKey).IsUnique();
+            // ALV-N027 slice 7 (F-216; Amendment 01): one baseline per name (trimmed, any case) and period. Migration BaselineNameKeyUnique refuses (51315) while duplicates exist.
+            e.Property(x => x.NameKey).HasMaxLength(BaselineLimits.NameMax).HasComputedColumnSql(BaselineNameKey.Sql, stored: true);
+            e.HasIndex(x => new { x.NameKey, x.PeriodFrom, x.PeriodTo }).IsUnique().HasFilter(null).HasDatabaseName(BaselineNameKey.IndexName);   // an ordinary unique index (brief §7), not a filtered one
             e.ToTable(t =>
             {
                 t.HasTrigger("TR_ReportBaselines_Guard");

@@ -16,6 +16,8 @@ public class ReportBaseline
 {
     public Guid Id { get; set; }
     public required string Name { get; set; }
+    /// <summary>ALV-N027 slice 7 (F-216; Amendment 01): the database's persisted <c>UPPER(LTRIM(RTRIM([Name])))</c>. With the period it is the unique key <c>UX_ReportBaselines_NameKey_Period</c>. Never written by the application.</summary>
+    public string? NameKey { get; private set; }
     public DateOnly PeriodFrom { get; set; }
     public DateOnly PeriodTo { get; set; }
     public DateTimeOffset PeriodStartUtc { get; set; }
@@ -41,4 +43,12 @@ public class ReportBaselineMetric
     public int NumeratorCount { get; set; }
     public int DenominatorCount { get; set; }
     public decimal? Rate { get; set; }
+}
+
+/// <summary>ALV-N027 slice 7 (F-216; brief §7 as amended by Amendment 01): the baseline uniqueness key. Shared by the model, the migration, the duplicate diagnostic and the service.</summary>
+public static class BaselineNameKey
+{
+    public const string Sql = "UPPER(LTRIM(RTRIM([Name])))";
+    public const string IndexName = "UX_ReportBaselines_NameKey_Period";
+    public const string DuplicatesCode = "report_baseline_duplicates";
 }
