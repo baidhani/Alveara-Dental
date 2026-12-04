@@ -5297,3 +5297,10 @@
   - What changed: new ReportReconciliationTests: March 2025 (practice time), every ledger entry made through the real BillingService at a chosen moment (in-period charge 100, cash 60, card 40 reversed, refund 10 of the cash, +5 adjustment; a charge and a payment one minute before the period and a payment at exactly its exclusive end); asserts the filter's date basis, the production and collections totals, and (review) each reported component against its own filtered BillingEntries: gross charges and charge count, charge reversals, payments received and count, the card payment's reversal (linked by ReversesEntryId), the cash refund (linked by RefundsEntryId), net collections, the adjustment in neither report; plus the net-change and boundary checks
   - Verification: ReportReconciliationTests 1/1 (33 s), run alone
   - Notes: no product change; no discrepancy found. Not pushed.
+
+- [x] ALV-N027 slice 7 wrap-up: final verification manifest frozen (documents only)
+  - Date: 2026-12-04
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N027_S7_FINAL_VERIFICATION_MANIFEST.md revision 2 (SHA-256 ac6bb811...) committed unchanged: tree under test dc241e9; pre-run checks P1-P7; backend B1-B9; reports walkthrough W1 with the F-157 validity check and A5 rule; the unfiltered chain WITHOUT -SkipBuild (builds ChainHost; ~470 s, cap 9 min); client K1-K4; known U-054/U-072 signatures; stop rules; ~22 min, cap 30 min. Review records S7-FINAL-MANIFEST-R01 (3cb1c219...) and R02 (41be3a7d..., approved to freeze) committed byte-unchanged to .alveara/reviews/ALV-N027/
+  - Verification: SHA-256 of the manifest and both review records checked before and after commit (committed blobs)
+  - Notes: campaign NOT started; it needs a separate Go. Not pushed; no checkpoint.
