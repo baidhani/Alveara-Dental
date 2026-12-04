@@ -1,0 +1,29 @@
+﻿START 2026-12-04T08:30:33.0326587-06:00 HEAD=6eb6d96 diff=PROGRESS.md,docs/design/ALV-N027_S6_CLOSURE_RECONCILIATION.md,docs/design/ALV-N027_S6_FINAL_VERIFICATION_MANIFEST.md,docs/design/ALV-N027_S6_FINAL_VERIFICATION_RESUME_MANIFEST.md,docs/stabilization/UNASSIGNED_FINDINGS.md,src/Alveara.Api.Tests/StaffInactivationAlertTests.cs,src/Alveara.Api.Tests/StaffInactivationServiceTests.cs
+diff718=PROGRESS.md,docs/design/ALV-N027_S6_FINAL_VERIFICATION_RESUME_MANIFEST.md
+BUILD ok 28 s
+B21 StaffInactivationServiceTests | exit 0 | 55 s | Passed!  - Failed:     0, Passed:     9, Skipped:     0, Total:     9, Duration: 51 s - Alveara.Api.Tests.dll (net10.0)
+B21a StaffInactivationAlertTests | exit 0 | 34 s | Passed!  - Failed:     0, Passed:     4, Skipped:     0, Total:     4, Duration: 30 s - Alveara.Api.Tests.dll (net10.0)
+B22 PracticeConfigurationServiceTests | exit 0 | 93 s | Passed!  - Failed:     0, Passed:    21, Skipped:     0, Total:    21, Duration: 1 m 30 s - Alveara.Api.Tests.dll (net10.0)
+B23 PatientEditTests | exit 0 | 72 s | Passed!  - Failed:     0, Passed:    14, Skipped:     0, Total:    14, Duration: 1 m 9 s - Alveara.Api.Tests.dll (net10.0)
+B24 ProcedureCatalogLifecycleTests | exit 0 | 87 s | Passed!  - Failed:     0, Passed:    18, Skipped:     0, Total:    18, Duration: 1 m 23 s - Alveara.Api.Tests.dll (net10.0)
+BACKEND DONE elapsed 370 s
+W1 treatment-plans-complete | exit 0 | 73 s | 12 passed (48.2s),
+W2 provider-specialty | exit 0 | 53 s | 7 passed (28.4s),
+W3 auth | exit 0 | 64 s | 16 passed (41.1s),
+W4 procedures | exit 0 | 47 s | 11 passed (23.0s),
+PRESENTATION procedures: all met
+W5 patient-merge | exit 0 | 57 s | 11 passed (29.9s),
+PRESENTATION patient-merge: all met
+W6 documents | exit 0 | 48 s | 14 passed (23.7s),
+W7 documents-library | exit 0 | 58 s | 14 passed (32.3s),
+W8 workspace | exit 0 | 78 s | 16 passed (51.6s),
+CH chain | exit 0 | 406 s | FRESH run 49e594e1fb0c400badd931dc1bc868fc stage 0: PASS 44, FAIL 0, TRACKED_EXCEPTION 0, SKIPPED_BLOCKED 0; exit 0 
+K1 tsc | exit 0 | 10 s | 0 lines
+K2 vitest | exit 1 | 226 s |  Test Files 1 failed | 203 passed (204)  Tests 2 failed | 2763 passed (2765) 
+ FAIL  src/app/MfaEnrollmentRequired.test.tsx > S52: required MFA enrolment (client) > a gated user lands on the enrolment page with the notice, from the dashboard or a deep link, and sees no app page
+ FAIL  src/app/MfaEnrollmentRequired.test.tsx > S52: required MFA enrolment (client) > after confirming, the notice is gone and Continue opens the app
+STOP: K2 has failures: match them to the known U-054/U-072 signatures before continuing (elapsed 1492 s)
+K2 matched: both failures are the frozen U-054 signatures (line 68 test, line 89 test); continuing
+K3 build | exit 0 | 12 s
+K4 mocked playwright | exit 0 | 26 s | 33 skipped,191 passed (23.9s),
+R residue:  1 0 0

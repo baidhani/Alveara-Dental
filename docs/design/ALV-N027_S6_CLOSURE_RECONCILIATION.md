@@ -85,7 +85,106 @@ The brief's proof codes:
 
 ## 5. Final verification
 
-**Not yet run.** It is filled in from the frozen manifest, one run each, in the manifest's order and format: the backend table, the walkthrough table, the client table, residue, and the K2 known-failure matching.
+Two segments under two immutable manifests. Durable copies, unmodified and checked for secrets, are in `docs/design/evidence/ALV-N027_S6_FINAL_VERIFICATION/` (SHA-256 prefixes):
+
+| File | SHA-256 prefix |
+|---|---|
+| `segment1-summary.txt` | `c4d4fe7ad6be` |
+| `segment1-B21-StaffInactivationServiceTests.txt` (UTF-16, as written by `dotnet test`) | `4dc805bfef4a` |
+| `segment2-summary.txt` | `adb2c4f87b19` |
+| `segment2-K2-vitest.txt` (with ANSI colour codes, as written) | `63103539638855` |
+
+### 5.1 Segment 1: frozen manifest `e1c0ce87…fcb5c8`, tree `feda166`, STOPPED at B21
+
+- **Start:** 2026-12-04 07:22:35 −06:00.
+- **Stop:** at 1,538 s, under stop rule 1 (an unknown failure).
+- **Build:** ok, 17 s.
+
+| # | Class | Result | Time |
+|---|---|---|---|
+| B1 | `UnscheduledTreatmentJobTests` | 28/28 | 139 s |
+| B2 | `SpecialtyCatalogueV1Tests` | 174/174 | 2 s |
+| B3 | `CodeProviderSpecialtiesMigrationTests` | 25/25 | 114 s |
+| B4 | `TransactionRollbackTests` | 2/2 | 22 s |
+| B5 | `RealMigrationInventoryTests` | 5/5 | 3 s |
+| B6 | `ProviderSpecialtyApiTests` | 4/4 | 36 s |
+| B7 | `ProviderEligibilityTests` | 8/8 | 52 s |
+| B8 | `StaffProviderServiceTests` | 18/18 | 83 s |
+| B9 | `ConfigurationApiTests` | 10/10 | 60 s |
+| B10 | `SchedulingConfigurationTests` | 7/7 | 46 s |
+| B11 | `AvailabilityConcurrencyTests` | 5/5 | 38 s |
+| B12 | `StaffMemberAndOwnerTests` | 11/11 | 63 s |
+| B13 | `CompletedProcedureServiceTests` | 19/19 | 106 s |
+| B14 | `CalendarBlockedTimeApiTests` (the U proof for N27-S6-03) | 23/23 | 113 s |
+| B15 | `ProcedureCatalogApiTests` | 24/24 | 118 s |
+| B16 | `ProcedureCatalogRulesTests` | 35/35 | 150 s |
+| B17 | `PatientMergeServiceTests` (the U proof for N27-S6-10) | 20/20 | 128 s |
+| B18 | `BillingDocumentServiceTests` | 19/19 | 111 s |
+| B19 | `PracticeOwnerInvariantTests` | 14/14 | 77 s |
+| B20 | `InactivateIdentifierPinTests` | 4/4 | 3 s |
+| **B21** | **`StaffInactivationServiceTests`** | **7/9: FAILED, campaign stopped** | 53 s |
+
+**The B21 failures:**
+- `When_the_login_is_the_last_administrator_nothing_changes_a_failure_is_recorded_and_the_alert_is_attempted` (line 164);
+- `A_failing_alert_does_not_change_the_outcome_or_hide_the_failure_record` (line 194).
+
+Both failed with: expected `staff_login_last_admin`, actual `staff_login_not_allowed`.
+- **Diagnosis (U-092):** stale since ALV-N027 slice 1 (U-053, `091770c`). The self-disable refusal is checked first, which is intended. Not slice 6.
+- **Owner-ruled, test-only repair** `718078b`: the four tests expect the current refusal; a second-account setup was rejected.
+- **Pre-segment runs:** 9/9, 4/4 and `AccountSafetyTests` 27/27.
+- **Resume manifest:** `d5a37b63…9fa97d6`, frozen in `6eb6d96`.
+
+### 5.2 Segment 2: resume manifest `d5a37b63…9fa97d6`, tree `6eb6d96`
+
+- **Start:** 2026-12-04 08:30:33 −06:00. **End:** 08:56:17. That is 25.7 minutes against the 35-minute cap. No stop rule was triggered apart from the K2 matching step below.
+- **Pre-run checks:** `HEAD` was `6eb6d96`; `git diff --name-only 718078b HEAD` listed only the resume manifest and PROGRESS.md; the working tree showed only the two never-committed files.
+
+**Backend** (build ok, 28 s):
+
+| # | Class | Result | Time |
+|---|---|---|---|
+| B21 | `StaffInactivationServiceTests` | 9/9 | 55 s |
+| B21a | `StaffInactivationAlertTests` | 4/4 | 34 s |
+| B22 | `PracticeConfigurationServiceTests` | 21/21 | 93 s (estimated ~130 s) |
+| B23 | `PatientEditTests` | 14/14 | 72 s (estimated ~90 s) |
+| B24 | `ProcedureCatalogLifecycleTests` | 18/18 | 87 s (estimated ~110 s) |
+
+**Backend total over both segments: 521/521 on the final classes.** That is B1–B20, 455 tests in segment 1, plus B21, B21a and B22–B24, 66 tests in segment 2. The failed segment-1 B21 attempt (7/9) stays on the record above and is not counted as a pass.
+
+**Walkthroughs and chain:** W1–W8 used no injected clock; the unfiltered chain used its default injected clock (`-ClockMode injected`, as frozen). None used a trace or an API log. Presentation rule: (a) every test passed; (b) the evidence-file values were checked.
+
+| # | Config | Result | Presentation | Time |
+|---|---|---|---|---|
+| W1 | `treatment-plans-complete` | 12/12 | (a) | 73 s |
+| W2 | `provider-specialty` | 7/7 (presentation assertions hard) | (a) | 53 s |
+| W3 | `auth` | 16/16 (Part C soft checks all met) | (a) | 64 s |
+| W4 | `procedures` | 11/11 | (a); (b) `partE` and `partF` all met | 47 s |
+| W5 | `patient-merge` | 11/11 | (a); (b) `partD` all met | 57 s |
+| W6 | `documents` | 14/14 | (a) | 48 s |
+| W7 | `documents-library` | 14/14 | (a) | 58 s |
+| W8 | `workspace` | 16/16 | (a) | 78 s |
+| CH | chain, unfiltered | run `49e594e1fb0c400badd931dc1bc868fc`: PASS 44, FAIL 0, TRACKED_EXCEPTION 0, SKIPPED_BLOCKED 0; exit 0 | — | 406 s |
+
+**Walkthrough total:** 101/101. Unmet presentation checks: 0.
+
+**Client:**
+
+| # | Check | Result | Time |
+|---|---|---|---|
+| K1 | `tsc --noEmit -p tsconfig.app.json` | clean (no output) | 10 s |
+| K2 | Full client unit suite | **2763/2765. Not a green suite.** 203 of 204 files passed. The two failures are the known U-054 signatures (below). | 226 s |
+| K3 | Build | ok | 12 s |
+| K4 | Mocked Playwright | 191 passed, 33 skipped (as expected) | 26 s |
+| R | Leftover test databases | `AlveraTest_` 1 (the 2026-11-16 leftover), `AlveraWalk_` 0, `AlveraChain` 0: the baseline | — |
+
+**K2's two failures**, matched to the frozen manifest §8 before K3 started. Each matches its own test, error text and line:
+- **U-054, line-68 signature:** "a gated user lands on the enrolment page with the notice, from the dashboard or a deep link, and sees no app page". `TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Set up an authenticator app"` at `MfaEnrollmentRequired.test.tsx:68`.
+- **U-054, line-89 signature:** "after confirming, the notice is gone and Continue opens the app". The same error text, at `MfaEnrollmentRequired.test.tsx:89`.
+- **U-072:** passed in this run.
+
+**Not part of this verification:**
+- the once-only full frontend regression (BR-7, after slice 8);
+- the broad backend regression (ALV-N028).
 
 ## 6. Retained evidence of process faults and corrections
 

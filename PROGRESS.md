@@ -5227,3 +5227,10 @@
   - What changed: docs/design/ALV-N027_S6_FINAL_VERIFICATION_RESUME_MANIFEST.md (SHA-256 d5a37b6313f7010b811b8827b7c7e936692d19bc301ee2b3d133c53ad9fa97d6), approved in resume review R01 (review file SHA-256 aed5444e...4d57e2); segment 1 (B1-B20 passed, B21 7/9 stopped on U-092) preserved; segment 2 = B21, B21a, B22-B24, W1-W8, chain, K1-K4, residue, 35-minute cap
   - Verification: committed manifest hash re-checked equal to the approved hash; diff from 718078b lists only the manifest and PROGRESS.md
   - Notes: segment 2 NOT run; waits for a separate owner Go. Slice 6 not closed. Not pushed.
+
+- [x] ALV-N027 slice 6 final verification: results recorded (reconciliation section 5, still DRAFT) with durable run logs (documents only)
+  - Date: 2026-12-04
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N027_S6_CLOSURE_RECONCILIATION.md section 5 records segment 1 (feda166: B1-B20 455/455, B21 7/9 STOP, U-092) and segment 2 (6eb6d96: B21/B21a/B22-B24 66/66, walkthroughs 101/101 with zero unmet presentation checks, chain 49e594e1 PASS 44/FAIL 0, K1 clean, K2 2763/2765 = both U-054 signatures, K3 ok, K4 191 passed/33 skipped, residue 1 0 0); clock sentence corrected (walkthroughs none, chain default injected); docs/design/evidence/ALV-N027_S6_FINAL_VERIFICATION/ holds the two run summaries, the B21 failure log and the K2 log, unmodified
+  - Verification: owner checked the summaries and K2 output against section 5; evidence files scanned for secrets (no credentials, tokens or connection strings; one test id "mfa-secret" in quoted test source) and hashed
+  - Notes: reconciliation stays DRAFT; survey outcomes and section 9 cross-checks follow. Slice 6 not closed. Not pushed.
