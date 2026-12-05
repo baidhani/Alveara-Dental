@@ -23,7 +23,7 @@ public class TreatmentPlanCopyIssue
     public string? ReferenceCodeAtIssue { get; set; }
     public DateTimeOffset IssuedAtUtc { get; set; }
     public Guid IssuedByUserId { get; set; }
-    /// <summary>"v2" for every issue made here (the browser copy before S7 was v1 and was never recorded).</summary>
+    /// <summary>The template version the copy was issued with: "v2" before ALV-N027 slice 8, "v3" since (dates printed as "14 Jan 2030"); a reprint uses this recorded version. The browser copy before S7 was v1 and was never recorded.</summary>
     public required string TemplateVersion { get; set; }
     /// <summary>The printed practice and identity text (<see cref="PlanCopyEnvelope"/>). Displayed history, not ownership.</summary>
     public required string EnvelopeJson { get; set; }
@@ -47,7 +47,7 @@ public sealed record IssuedPlanCopy(TreatmentPlanCopyIssue Issue, bool Replayed)
 /// </summary>
 public class TreatmentPlanCopyIssueService(AlveraDbContext db, IPracticeClock clock, ILogger<TreatmentPlanCopyIssueService> logger)
 {
-    public const string TemplateVersion = "v2";
+    public const string TemplateVersion = "v3";   // ALV-N027 slice 8 step 4b: new copies print dates as "14 Jan 2030"; v2 copies keep their version and ISO dates
 
     public async Task<IssuedPlanCopy> IssueAsync(Guid planId, string? idempotencyKey, string? renderBundleId, Guid actor, CancellationToken ct)
     {

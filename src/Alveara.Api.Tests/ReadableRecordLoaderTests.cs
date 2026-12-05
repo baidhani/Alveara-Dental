@@ -41,6 +41,28 @@ public class ReadableRecordLoaderTests : MergeChartTestBase
         Assert.All(record.Sections, s => Assert.All(s.Rows, r => Assert.Equal(s.Headers.Count, r.Count)));      // every row fits its headings
     }
 
+    /// <summary>
+    /// ALV-N027 slice 8 step 4b: the clinical-record copy v2 loads the record in the print form. On a real chart crossing every domain, the print-form record is the ISO record with each date
+    /// rewritten ("2030-01-14" to "14 Jan 2030") and nothing else changed - same sections, rows and cells - and it has no ISO date left. The default (package, readable record, copy v1) stays ISO.
+    /// </summary>
+    [Fact]
+    public async Task The_print_style_rewrites_every_date_of_the_record_and_nothing_else()
+    {
+        await GiveRetiringChartAsync(); await GiveSurvivingChartAsync();
+        var iso = await LoadAsync(Ann);
+        var print = await WithDb(db => new ReadableRecordLoader(db, Clock).LoadAsync(Ann, default, style: Alveara.Api.Architecture.Pdf.PrintDateStyle.Print));
+
+        static string ToPrint(string cell) => PrintDateAssertions.IsoDate.Replace(cell,
+            m => DateOnly.ParseExact(m.Value, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture).ToString("d MMM yyyy", System.Globalization.CultureInfo.InvariantCulture));
+        var isoCells = iso.Summary.Select(f => f.Value).Concat(iso.Sections.SelectMany(s => s.Rows.SelectMany(r => r))).ToList();
+        var printCells = print.Summary.Select(f => f.Value).Concat(print.Sections.SelectMany(s => s.Rows.SelectMany(r => r))).ToList();
+        Assert.Equal(iso.Sections.Select(s => (s.Key, s.Rows.Count)), print.Sections.Select(s => (s.Key, s.Rows.Count)));
+        Assert.Equal(isoCells.Select(ToPrint), printCells);                                                                  // only the dates differ
+        Assert.True(isoCells.Count(c => PrintDateAssertions.IsoDate.IsMatch(c)) >= 10, "the chart has dated rows in several sections");
+        Assert.DoesNotContain(printCells, c => PrintDateAssertions.IsoDate.IsMatch(c));
+        Assert.DoesNotContain(isoCells, c => PrintDateAssertions.PrintDate.IsMatch(c));                                    // the default is unchanged ISO
+    }
+
     [Fact]
     public async Task The_summary_names_the_patient_and_only_this_patients_rows_are_read()
     {

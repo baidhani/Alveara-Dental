@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using Alveara.Api.Architecture.Odontogram;
+using Alveara.Api.Architecture.Pdf;
 using Alveara.Api.Architecture.Time;
 
 namespace Alveara.Api.Architecture.Treatment;
@@ -22,17 +23,22 @@ public static class TreatmentPlanCopyPdf
 
     public static string Fee(decimal amount) => amount.ToString("C2", Us);
 
-    public static string AnswerWords(PlanCopyLine l)
+    /// <summary>ALV-N027 slice 8 step 4b: v3 prints dates as "14 Jan 2030"; v2 (and anything else) keeps its ISO dates exactly.</summary>
+    public static PrintDateStyle StyleFor(string templateVersion) => templateVersion == "v3" ? PrintDateStyle.Print : PrintDateStyle.Iso;
+
+    public static string AnswerWords(PlanCopyLine l, PrintDateStyle style)
     {
         var parts = new List<string> { l.Acceptance == ItemAcceptance.Accepted ? "Your answer: accepted" : l.Acceptance == ItemAcceptance.Declined ? "Your answer: declined" : "Your answer: not yet given" };
-        if (l.Scheduling == ItemScheduling.Scheduled) parts.Add(l.PlannedDate is { } d ? $"planned for {d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}" : "planned");
+        if (l.Scheduling == ItemScheduling.Scheduled) parts.Add(l.PlannedDate is { } d ? $"planned for {PrintDates.Day(d, style)}" : "planned");
         if (l.Completion == ItemCompletion.Completed) parts.Add("Completed");
         return string.Join(" · ", parts);
     }
 
     public static Request For(TreatmentPlanCopyIssue issue, PlanCopyContent c, IPracticeClock clock, DateTimeOffset producedAtUtc)
     {
-        string Minute(DateTimeOffset utc) => clock.ToPracticeLocal(utc).ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+        // ALV-N027 slice 8 step 4b: the date text the RECORDED version prints - v3 the print form, v2 its ISO text, unchanged on reprint
+        var style = StyleFor(issue.TemplateVersion);
+        string Minute(DateTimeOffset utc) => PrintDates.Minute(clock.ToPracticeLocal(utc), style);
         var anyDone = c.Lines.Any(l => l.Completion == ItemCompletion.Completed);
         object Line(PlanCopyLine l) => new
         {
@@ -40,13 +46,13 @@ public static class TreatmentPlanCopyPdf
             site = l.ToothKey is null ? null : $"Tooth {ToothNumbering.Display(l.ToothKey, NumberingSystem.Universal)}{(l.Surface is null ? "" : $", surface {l.Surface}")}",
             diagnosis = l.DiagnosisLabel,
             fee = Fee(l.Fee),
-            answer = AnswerWords(l),
+            answer = AnswerWords(l, style),
         };
         var phaseNumbers = c.Phases.Select(p => p.PhaseNumber).ToHashSet();
         var groups = c.Phases.Select(p => new
         {
             title = $"Phase {p.PhaseNumber}: {p.Name}",
-            when = string.Join(" · ", new[] { p.PlannedVisit, p.TargetDate is { } t ? "target " + t.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : null }.Where(x => !string.IsNullOrWhiteSpace(x))),
+            when = string.Join(" · ", new[] { p.PlannedVisit, p.TargetDate is { } t ? "target " + PrintDates.Day(t, style) : null }.Where(x => !string.IsNullOrWhiteSpace(x))),
             items = c.Lines.Where(l => l.PhaseNumber == p.PhaseNumber).Select(Line).ToList(),
         }).ToList();
         var loose = c.Lines.Where(l => l.PhaseNumber is null || !phaseNumbers.Contains(l.PhaseNumber.Value)).ToList();
@@ -54,6 +60,7 @@ public static class TreatmentPlanCopyPdf
         else if (loose.Count > 0) groups.Add(new { title = "To be planned", when = "", items = loose.Select(Line).ToList() });
         var accepted = c.Lines.Where(l => l.Acceptance == ItemAcceptance.Accepted).Sum(l => l.Fee);
         var issued = Minute(issue.IssuedAtUtc);
+        var issuedDay = PrintDates.Day(clock.ToPracticeLocal(issue.IssuedAtUtc), style);   // was issued[..10]: the same day, now in the recorded version's style
         var input = new
         {
             templateVersion = issue.TemplateVersion,
@@ -62,7 +69,7 @@ public static class TreatmentPlanCopyPdf
             produced = Minute(producedAtUtc),
             practice = c.Envelope.Practice.Name is null ? null : c.Envelope.Practice,
             title = $"Your treatment plan: {c.Title}",
-            prepared = string.IsNullOrWhiteSpace(c.Envelope.PatientName) ? $"Prepared on {issued[..10]}." : $"Prepared for {c.Envelope.PatientName} on {issued[..10]}.",
+            prepared = string.IsNullOrWhiteSpace(c.Envelope.PatientName) ? $"Prepared on {issuedDay}." : $"Prepared for {c.Envelope.PatientName} on {issuedDay}.",
             mrn = c.Envelope.Mrn.ToString(CultureInfo.InvariantCulture),
             explanation = c.PatientExplanation ?? (anyDone
                 ? "This is the care your dentist planned with you, including what has already been done. Please ask if anything is unclear."

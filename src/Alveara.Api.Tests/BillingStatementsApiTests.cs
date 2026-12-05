@@ -333,7 +333,7 @@ END");
     }
 
     [Fact]
-    public async Task A_version_4_statement_pdf_shows_the_issued_values_the_mrn_and_its_version_and_records_the_print_and_the_bundle()
+    public async Task A_version_5_statement_pdf_shows_the_issued_values_the_mrn_and_its_version_and_records_the_print_and_the_bundle()
     {
         var (billing, statementId, _) = await IssuedBothAsync();
         long mrn;
@@ -341,7 +341,7 @@ END");
         {
             mrn = (await db.Patients.AsNoTracking().SingleAsync(p => p.Id == _ann)).Mrn;
             var row = await db.FinancialDocuments.AsNoTracking().SingleAsync(d => d.Id == Guid.Parse(statementId));
-            Assert.Equal(4, row.TemplateVersion);
+            Assert.Equal(5, row.TemplateVersion);                                                                           // ALV-N027 slice 8: new documents are version 5
             var envelope = JsonSerializer.Deserialize<Alveara.Api.Architecture.Billing.DocumentEnvelope>(row.EnvelopeJson)!;          // read, not text-matched: the JSON writer escapes "+"
             Assert.StartsWith("typst-0.15.1+noto-sans-2.015+vcrt-", envelope.RenderBundleId);                                       // recorded on the document's own row
             Assert.Equal(mrn, envelope.Patient.Mrn);
@@ -353,18 +353,19 @@ END");
         Assert.Contains("Procedure 1", text);                                                                               // the charge's procedure as it was posted
         Assert.Contains("$50.00", text);                                                                                    // the balance owed
         Assert.Contains("-$150.00", text);                                                                                  // the payment line, as the ledger records it
-        Assert.Contains("template version 4", text);
+        Assert.Contains("template version 5", text);
         Assert.DoesNotContain("Reprint generated", text);                                                                    // only a document issued before PDFs carries the legacy label
+        PrintDateAssertions.PrintFormOnly(text, atLeast: 3);                                                                // issued, produced, as-of and line dates (ALV-N027 slice 8)
 
         await using var check = _fixture.CreateContext();
         var produced = await check.AuditLogEntries.AsNoTracking().SingleAsync(a => a.EventType == "FinancialDocumentPdfProduced");
-        Assert.Contains("statement v4", produced.Details);
+        Assert.Contains("statement v5", produced.Details);
         Assert.Contains("typst-0.15.1+noto-sans-2.015+vcrt-", produced.Details);
         Assert.Equal(1, await check.AuditLogEntries.CountAsync(a => a.EventType == Alveara.Api.Architecture.Auditing.PatientAccessEvents.MaterialPrinted && a.TargetUserAccountId == _ann));
     }
 
     [Fact]
-    public async Task A_version_4_receipt_pdf_shows_the_payment_its_method_and_what_it_paid()
+    public async Task A_version_5_receipt_pdf_shows_the_payment_its_method_and_what_it_paid()
     {
         var (billing, _, receiptId) = await IssuedBothAsync();
         var text = PdfText(await PdfAsync(billing, receiptId));
@@ -374,6 +375,57 @@ END");
         Assert.Contains("$60.00", text);                                                                                    // applied to charge 1
         Assert.Contains("$40.00", text);                                                                                    // applied to charge 2
         Assert.Contains("Balance owed", text);
+        PrintDateAssertions.PrintFormOnly(text, atLeast: 3);                                                                // issued, produced, received and as-of dates (ALV-N027 slice 8)
+    }
+
+    /// <summary>ALV-N027 slice 8 step 4b: the practice's screen date format never reaches print; a version-5 statement and receipt print every date as "14 Jan 2030" under each setting.</summary>
+    [Theory]
+    [InlineData("MDY")] [InlineData("YMD")] [InlineData("DMY")]
+    public async Task Version_5_documents_print_every_date_in_the_print_form_whatever_the_practice_date_format(string format)
+    {
+        await PrintDateAssertions.SetPracticeDateFormatAsync(_fixture, format);
+        var (billing, statementId, receiptId) = await IssuedBothAsync();
+        var clock = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<Alveara.Api.Architecture.Time.IPracticeClock>(_api.Factory.Services);
+        var statement = PdfText(await PdfAsync(billing, statementId));
+        PrintDateAssertions.PrintFormOnly(statement, atLeast: 3);
+        PrintDateAssertions.FinancialDates(statement, (await billing.SendAsync(HttpMethod.Get, Url($"/documents/{statementId}"))).Body, clock, print: true);   // every Appendix B field by name
+        Assert.Contains("template version 5", statement);
+        var receipt = PdfText(await PdfAsync(billing, receiptId));
+        PrintDateAssertions.PrintFormOnly(receipt, atLeast: 3);
+        PrintDateAssertions.FinancialDates(receipt, (await billing.SendAsync(HttpMethod.Get, Url($"/documents/{receiptId}"))).Body, clock, print: true);
+        Assert.Contains("template version 5", receipt);
+    }
+
+    /// <summary>ALV-N027 slice 8 step 4b: a document issued as version 4 (here a verified copy of a new statement recorded as version 4, MRN kept) reprints with statement/v4 and its ISO dates, unchanged.</summary>
+    [Fact]
+    public async Task A_version_4_statement_reprints_with_its_iso_dates_and_the_version_4_template()
+    {
+        var (billing, statementId, _) = await IssuedBothAsync();
+        var detail = (await billing.SendAsync(HttpMethod.Get, Url($"/documents/{statementId}"))).Body;
+        var content = JsonSerializer.Deserialize<Alveara.Api.Architecture.Billing.StatementContent>(detail.GetProperty("statement").GetRawText(), new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+        var v4 = content with { TemplateVersion = 4 };
+        var v4Id = Guid.NewGuid();
+        await using (var db = _fixture.CreateContext())
+        {
+            var source = await db.FinancialDocuments.AsNoTracking().SingleAsync(d => d.Id == Guid.Parse(statementId));
+            db.FinancialDocuments.Add(new Alveara.Api.Architecture.Billing.FinancialDocument
+            {
+                Id = v4Id, AccountId = source.AccountId, PatientId = source.PatientId, DocumentType = source.DocumentType, DocumentNumber = 2, AsOfEntryNumber = source.AsOfEntryNumber,
+                AsOfAllocationNumber = source.AsOfAllocationNumber, AsOfReleaseNumber = source.AsOfReleaseNumber, AsOfResponsibilitySequence = source.AsOfResponsibilitySequence, AsOfUtc = source.AsOfUtc,
+                TemplateVersion = 4, ContentHash = Alveara.Api.Architecture.Billing.FinancialDocumentBuilder.HashOf(v4), EnvelopeJson = source.EnvelopeJson, IdempotencyKey = "version-4",
+                CorrelationId = Guid.NewGuid(), IssuedAtUtc = source.IssuedAtUtc, IssuedByUserId = source.IssuedByUserId,
+            });
+            await db.SaveChangesAsync();
+        }
+
+        var text = PdfText(await PdfAsync(billing, v4Id.ToString()));
+        Assert.Contains("template version 4", text);
+        Assert.DoesNotContain("Reprint generated", text);
+        PrintDateAssertions.IsoOnly(text, atLeast: 3);
+        var clock = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<Alveara.Api.Architecture.Time.IPracticeClock>(_api.Factory.Services);
+        PrintDateAssertions.FinancialDates(text, (await billing.SendAsync(HttpMethod.Get, Url($"/documents/{v4Id}"))).Body, clock, print: false);   // every field keeps its ISO text
+        await using var check = _fixture.CreateContext();
+        Assert.Contains("statement v4", (await check.AuditLogEntries.AsNoTracking().SingleAsync(a => a.EventType == "FinancialDocumentPdfProduced")).Details);
     }
 
     /// <summary>A document issued before PDFs (here a version-3 statement) is shown only after its content hash checks out, with the owner's label; a mismatch gives no PDF at all.</summary>

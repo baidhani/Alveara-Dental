@@ -1,3 +1,4 @@
+using Alveara.Api.Architecture.Pdf;
 using Microsoft.EntityFrameworkCore;
 using Alveara.Api.Architecture.Billing;
 
@@ -6,7 +7,7 @@ namespace Alveara.Api.Architecture.Patients.Portability.Package;
 public sealed partial class ReadableRecordLoader
 {
     /// <summary>Appointments, billing, documents and the smaller parts of the record (periodontal sessions, forms, follow-ups, referrals and lab cases, recall).</summary>
-    private async Task<List<ReadableSection>> AdministrativeSectionsAsync(Guid patientId, Dictionary<Guid, string> providers, CancellationToken ct)
+    private async Task<List<ReadableSection>> AdministrativeSectionsAsync(Guid patientId, Dictionary<Guid, string> providers, PrintDateStyle style, CancellationToken ct)
     {
         var appointments = await db.Appointments.AsNoTracking().Where(a => a.PatientId == patientId).OrderBy(a => a.StartUtc).ToListAsync(ct);
         var types = await db.AppointmentTypes.AsNoTracking().ToDictionaryAsync(t => t.Id, t => t.Name, ct);
@@ -30,23 +31,23 @@ public sealed partial class ReadableRecordLoader
         return
         [
             new("appointments", "Appointments", ["Start", "Minutes", "Type", "Provider", "Room", "Status", "Notes"],
-                appointments.Select(a => Row(Moment(a.StartUtc), a.DurationMinutes.ToString(Inv), types.GetValueOrDefault(a.AppointmentTypeId, ""), Provider(providers, a.ProviderProfileId), operatories.GetValueOrDefault(a.OperatoryId, ""), a.Status, Parts(a.Notes, a.CancelReason))).ToList()),
+                appointments.Select(a => Row(Moment(a.StartUtc, style), a.DurationMinutes.ToString(Inv), types.GetValueOrDefault(a.AppointmentTypeId, ""), Provider(providers, a.ProviderProfileId), operatories.GetValueOrDefault(a.OperatoryId, ""), a.Status, Parts(a.Notes, a.CancelReason))).ToList()),
             new("billing", "Billing entries", ["No.", "Recorded", "Kind", "Amount", "Procedure", "Method", "Reason"],
-                entries.Select(e => Row(e.EntryNumber.ToString(Inv), Day(e.RecordedAtUtc), e.Kind, Money(e.Amount), Parts(e.ProcedureCode, e.ProcedureDescription), e.PaymentMethod, e.Reason)).ToList(), billingNote),
+                entries.Select(e => Row(e.EntryNumber.ToString(Inv), Day(e.RecordedAtUtc, style), e.Kind, Money(e.Amount), Parts(e.ProcedureCode, e.ProcedureDescription), e.PaymentMethod, e.Reason)).ToList(), billingNote),
             new("documents", "Documents", ["Date", "Document", "Category", "Type", "Size (bytes)", "Status", "SHA-256"],
-                documents.Select(d => Row(Day(d.DocumentDate), Parts(d.Description, d.OriginalFileName), categories.GetValueOrDefault(d.CategoryId, ""), d.DetectedType, d.SizeBytes.ToString(Inv), d.Status, d.Sha256)).ToList(),
+                documents.Select(d => Row(Day(d.DocumentDate, style), Parts(d.Description, d.OriginalFileName), categories.GetValueOrDefault(d.CategoryId, ""), d.DetectedType, d.SizeBytes.ToString(Inv), d.Status, d.Sha256)).ToList(),
                 "Documents are listed here. The files themselves are only in the complete export package."),
             new("periodontal", "Periodontal charting sessions", ["Started", "Status", "Closed"],
-                perio.Select(s => Row(Moment(s.StartedAtUtc), s.Status, Day(s.ClosedAtUtc))).ToList()),
+                perio.Select(s => Row(Moment(s.StartedAtUtc, style), s.Status, Day(s.ClosedAtUtc, style))).ToList()),
             new("forms", "Patient forms", ["Started", "Form", "Status"],
-                forms.Select(f => Row(Day(f.StartedAtUtc), titles.GetValueOrDefault(f.TemplateVersionId, ""), f.VoidedAtUtc is null ? f.Status : $"{f.Status}, voided {Day(f.VoidedAtUtc)}")).ToList()),
+                forms.Select(f => Row(Day(f.StartedAtUtc, style), titles.GetValueOrDefault(f.TemplateVersionId, ""), f.VoidedAtUtc is null ? f.Status : $"{f.Status}, voided {Day(f.VoidedAtUtc, style)}")).ToList()),
             new("follow_ups", "Follow-up tasks", ["Due", "Task", "Kind", "Priority", "Status", "Note"],
-                tasks.Select(t => Row(Day(t.DueAtUtc), t.Title, t.Kind, t.Priority, t.ClosedAtUtc is null ? t.Status : $"{t.Status}, closed {Day(t.ClosedAtUtc)}", Parts(t.Note, t.ClosureNote))).ToList()),
+                tasks.Select(t => Row(Day(t.DueAtUtc, style), t.Title, t.Kind, t.Priority, t.ClosedAtUtc is null ? t.Status : $"{t.Status}, closed {Day(t.ClosedAtUtc, style)}", Parts(t.Note, t.ClosureNote))).ToList()),
             new("referrals_and_labs", "Referrals and lab cases", ["Type", "With", "Subject", "Status", "Sent", "Received", "Notes"],
-                referrals.Select(r => Row("Referral", parties.GetValueOrDefault(r.PartyId, ""), r.Reason, r.Status, Day(r.SentOn), Day(r.ReceivedOn), Parts(r.Notes, r.ClosureNote)))
-                    .Concat(labs.Select(l => Row("Lab case", parties.GetValueOrDefault(l.PartyId, ""), Parts(l.Title, Tooth(l.ToothKey, null), l.Material, l.Shade), l.Status, Day(l.SentOn), Day(l.ReceivedOn), Parts(l.Notes, l.ClosureNote)))).ToList()),
+                referrals.Select(r => Row("Referral", parties.GetValueOrDefault(r.PartyId, ""), r.Reason, r.Status, Day(r.SentOn, style), Day(r.ReceivedOn, style), Parts(r.Notes, r.ClosureNote)))
+                    .Concat(labs.Select(l => Row("Lab case", parties.GetValueOrDefault(l.PartyId, ""), Parts(l.Title, Tooth(l.ToothKey, null), l.Material, l.Shade), l.Status, Day(l.SentOn, style), Day(l.ReceivedOn, style), Parts(l.Notes, l.ClosureNote)))).ToList()),
             new("recall", "Recall plan", ["Interval (days)", "Opted out", "Reason", "Updated"],
-                recall is null ? [] : [Row(recall.IntervalDays?.ToString(Inv), recall.OptedOut ? "Yes" : "No", recall.Reason, Day(recall.UpdatedAtUtc))]),
+                recall is null ? [] : [Row(recall.IntervalDays?.ToString(Inv), recall.OptedOut ? "Yes" : "No", recall.Reason, Day(recall.UpdatedAtUtc, style))]),
         ];
     }
 }

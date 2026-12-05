@@ -28,7 +28,7 @@ public class PrescriptionIssue
     public required string IssueKind { get; set; }
     public DateTimeOffset IssuedAtUtc { get; set; }
     public Guid IssuedByUserId { get; set; }
-    /// <summary>The template version, "p2" for every issue made here.</summary>
+    /// <summary>The template version the issue was made with: "p2" before ALV-N027 slice 8, "p3" since (dates printed as "14 Jan 2030"). A reprint uses this recorded version.</summary>
     public required string TemplateVersion { get; set; }
     /// <summary>One of <see cref="PrescriptionStatuses"/>, as it was at issue.</summary>
     public required string StatusAtIssue { get; set; }
@@ -65,7 +65,7 @@ public sealed record IssuedPrescription(PrescriptionIssue Issue, bool Replayed);
 /// </summary>
 public class PrescriptionIssueService(AlveraDbContext db, PrescriptionRecordReader records, IPracticeClock clock, ILogger<PrescriptionIssueService> logger)
 {
-    public const string TemplateVersion = "p2";
+    public const string TemplateVersion = "p3";   // ALV-N027 slice 8 step 4: new issues print dates as "14 Jan 2030"; p2 issues keep their version and dates
 
     public async Task<IssuedPrescription> IssueAsync(Guid prescriptionId, string? kind, string? idempotencyKey, string? renderBundleId, Guid actor, CancellationToken ct)
     {

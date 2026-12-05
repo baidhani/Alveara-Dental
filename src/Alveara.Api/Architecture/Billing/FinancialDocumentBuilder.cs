@@ -26,15 +26,17 @@ public sealed record LedgerSnapshot(IReadOnlyList<SnapshotEntry> Entries, IReadO
 /// - <b>Version 3</b> (ALV-N024, current): as version 2, plus each reversed line names its reversal (<c>ReversedByNumber</c>, F-117) and the statement carries <c>AdjustmentTotal</c>, the adjustments
 ///   that are in the balance but in no charge-age bucket (F-116). Receipts differ only in the version they carry.
 /// - <b>Version 4</b> (ALV-N026, current): as version 3, plus the patient's MRN (OQ-2) in the patient party; issued and reprinted as a server-side PDF. Versions 1-3 rebuild exactly as before.
+/// - <b>Version 5</b> (ALV-N027 slice 8, current; Amendment 01 A4): content identical to version 4 except <c>TemplateVersion = 5</c>; its PDF (<c>statement/v5</c>, <c>receipt/v5</c>) prints
+///   dates as "14 Jan 2030". Versions 1-4 rebuild and render exactly as before; an older server refuses a version-5 document (fail closed).
 /// - Any other version is refused (<see cref="UnsupportedTemplateVersionException"/>); nothing ever falls back to the current version.
 /// </summary>
 public static class FinancialDocumentBuilder
 {
     /// <summary>The version new previews and issues use.</summary>
-    public const int CurrentTemplateVersion = 4;
+    public const int CurrentTemplateVersion = 5;   // ALV-N027 slice 8 (Amendment 01 A4): content as version 4 except the version; the PDF prints dates as "14 Jan 2030"
     public const string PracticeLocalDaysPolicy = "PracticeLocalCalendarDays";
 
-    public static bool IsSupported(int templateVersion) => templateVersion is 1 or 2 or 3 or 4;
+    public static bool IsSupported(int templateVersion) => templateVersion is 1 or 2 or 3 or 4 or 5;
 
     public static void RequireSupported(int templateVersion)
     {

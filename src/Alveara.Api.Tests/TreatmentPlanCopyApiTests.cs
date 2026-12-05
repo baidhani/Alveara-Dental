@@ -157,7 +157,7 @@ public class TreatmentPlanCopyApiTests : IAsyncLifetime
         foreach (var expected in new[]
                  {
                      "Your treatment plan: Gum health plan", "Prepared for Ann Lee on", $"MRN: {mrn}", "Your dentist has proposed the care below.", "Deep cleaning", "Polish", "For: Chronic periodontitis",
-                     "Estimated fee: $100.00 · Your answer: not yet given", "Estimated total: $120.00", TreatmentPlanCopyPdf.EstimateNote, "Plan version 1", "template version v2",
+                     "Estimated fee: $100.00 · Your answer: not yet given", "Estimated total: $120.00", TreatmentPlanCopyPdf.EstimateNote, "Plan version 1", "template version v3",
                  })
             Assert.Contains(expected, text);
         Assert.DoesNotContain("Plan reference", text);
@@ -165,7 +165,7 @@ public class TreatmentPlanCopyApiTests : IAsyncLifetime
 
         await using var check = _fixture.CreateContext();
         var stored = await check.TreatmentPlanCopyIssues.SingleAsync(i => i.Id == Guid.Parse(issue));
-        Assert.Equal((1, "v2", (string?)null), (stored.RevisionNumber, stored.TemplateVersion, stored.ReferenceCodeAtIssue));
+        Assert.Equal((1, "v3", (string?)null), (stored.RevisionNumber, stored.TemplateVersion, stored.ReferenceCodeAtIssue));   // v3 since ALV-N027 slice 8
         Assert.Equal(1, await check.TreatmentPlanCopyIssues.CountAsync(i => i.PlanId == Guid.Parse(Id(plan))));
         Assert.Equal(1, await check.AuditLogEntries.CountAsync(a => a.EventType == "TreatmentPlanCopyIssued" && a.CorrelationId == stored.CorrelationId));
         Assert.Equal(1, await check.AuditLogEntries.CountAsync(a => a.EventType == "TreatmentPlanCopyPdfProduced" && a.CorrelationId == stored.CorrelationId));
@@ -210,6 +210,41 @@ public class TreatmentPlanCopyApiTests : IAsyncLifetime
         Assert.DoesNotContain("Polish", now);
         Assert.Contains("Estimated total: $100.00", now);
         Assert.Contains("Of that, the part you have accepted so far: $100.00", now);
+    }
+
+    // ---------- ALV-N027 slice 8 step 4b: print dates by recorded version ----------
+
+    [Theory]
+    [InlineData("MDY")] [InlineData("YMD")] [InlineData("DMY")]
+    public async Task A_v3_copy_prints_every_date_in_the_print_form_whatever_the_practice_date_format(string format)
+    {
+        await PrintDateAssertions.SetPracticeDateFormatAsync(_fixture, format);
+        var dentist = await _api.SessionAsync("Dentist");
+        var (plan, _) = await PlanAsync(dentist, await _api.SessionAsync("Admin"));
+        var text = await TextAsync(dentist, await IssueAsync(dentist, Id(plan), $"fmt-{format}"));
+        Assert.Contains("template version v3", text);
+        Assert.Matches(@"Prepared for Ann Lee on (?:[1-9]|[12]\d|3[01]) [A-Z][a-z]{2} \d{4}\.", text);
+        PrintDateAssertions.PrintFormOnly(text, atLeast: 2);                                                                // prepared on, issued and produced
+    }
+
+    /// <summary>A copy recorded as v2 (a copy of a new issue's row recorded with version v2; the table is append-only, so inserting is allowed) reprints with the v2 template and its ISO dates.</summary>
+    [Fact]
+    public async Task A_v2_copy_reprints_with_its_iso_dates_and_the_v2_template()
+    {
+        var dentist = await _api.SessionAsync("Dentist");
+        var (plan, _) = await PlanAsync(dentist, await _api.SessionAsync("Admin"));
+        var issued = await IssueAsync(dentist, Id(plan), "new-v3");
+        var v2 = Guid.NewGuid();
+        await using (var db = _fixture.CreateContext())
+            Assert.Equal(1, await db.Database.ExecuteSqlRawAsync(
+                "INSERT INTO [TreatmentPlanCopyIssues] ([Id], [PlanId], [RevisionNumber], [ItemStateCutoffJson], [ReferenceCodeAtIssue], [IssuedAtUtc], [IssuedByUserId], [TemplateVersion], [EnvelopeJson], [RenderBundleId], [ContentHash], [IdempotencyKey], [CorrelationId]) " +
+                "SELECT {0}, [PlanId], [RevisionNumber], [ItemStateCutoffJson], [ReferenceCodeAtIssue], [IssuedAtUtc], [IssuedByUserId], N'v2', [EnvelopeJson], [RenderBundleId], [ContentHash], N'recorded-v2', NEWID() FROM [TreatmentPlanCopyIssues] WHERE [Id] = {1}",
+                v2, Guid.Parse(issued)));
+        var text = await TextAsync(dentist, v2.ToString());
+        Assert.Contains("template version v2", text);
+        Assert.Matches(@"Prepared for Ann Lee on \d{4}-\d{2}-\d{2}\.", text);
+        PrintDateAssertions.IsoOnly(text, atLeast: 2);
+        Assert.Contains("template version v3", await TextAsync(dentist, issued));                                          // the new issue still reprints as v3
     }
 
     // ---------- the reference code and integrity ----------

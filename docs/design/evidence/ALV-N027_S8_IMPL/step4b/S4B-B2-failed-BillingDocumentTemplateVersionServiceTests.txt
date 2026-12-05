@@ -1,0 +1,24 @@
+command: dotnet test src/Alveara.Api.Tests --no-build --filter "FullyQualifiedName~Alveara.Api.Tests.BillingDocumentTemplateVersionServiceTests."
+tree: 4b25a92a238169f5107415a606479a8e2fca2704 + uncommitted step 4b
+started: 2026-12-05 13:07:51 -0600
+----- stdout and stderr -----
+Test run for C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\bin\Debug\net10.0\Alveara.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:26.63]     Alveara.Api.Tests.BillingDocumentTemplateVersionServiceTests.A_document_with_an_unknown_template_version_is_refused_not_rebuilt_with_the_current_one [FAIL]
+  Failed Alveara.Api.Tests.BillingDocumentTemplateVersionServiceTests.A_document_with_an_unknown_template_version_is_refused_not_rebuilt_with_the_current_one [2 s]
+  Error Message:
+   Assert.Equal() Failure: Strings differ
+                    ↓ (pos 9)
+Expected: "document_template_unsupported"
+Actual:   "document_content_changed"
+                    ↑ (pos 9)
+  Stack Trace:
+     at Alveara.Api.Tests.BillingDocumentTemplateVersionServiceTests.A_document_with_an_unknown_template_version_is_refused_not_rebuilt_with_the_current_one() in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\BillingDocumentTemplateVersionServiceTests.cs:line 130
+--- End of stack trace from previous location ---
+
+Failed!  - Failed:     1, Passed:     7, Skipped:     0, Total:     8, Duration: 58 s - Alveara.Api.Tests.dll (net10.0)
+----- end of output -----
+ended: 2026-12-05 13:08:52 -0600
+exit code: 1
+summary: Failed!  - Failed:     1, Passed:     7, Skipped:     0, Total:     8, Duration: 58 s - Alveara.Api.Tests.dll (net10.0)
+wall-clock seconds: 61

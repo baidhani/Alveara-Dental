@@ -190,8 +190,8 @@ public class PrescriptionWorkflowApiTests : IAsyncLifetime
         var prescription = Str(record, "id");
         Assert.Equal(("Active", true, 1, "Take one capsule with food until finished."), (Str(record, "status"), record.GetProperty("hasDetails").GetBoolean(), record.GetProperty("refills").GetInt32(), Str(record, "instructions")));
 
-        var print = await dentist.SendAsync(HttpMethod.Post, $"/api/prescriptions/{prescription}/issues", new { kind = "Print", idempotencyKey = "route-print" });   // ALV-N026 S6: a p2 issue
-        Assert.Equal((HttpStatusCode.Created, "Active", "p2"), (print.Status, Str(print.Body, "status"), Str(print.Body, "templateVersion")));
+        var print = await dentist.SendAsync(HttpMethod.Post, $"/api/prescriptions/{prescription}/issues", new { kind = "Print", idempotencyKey = "route-print" });   // ALV-N026 S6; p3 since ALV-N027 slice 8
+        Assert.Equal((HttpStatusCode.Created, "Active", "p3"), (print.Status, Str(print.Body, "status"), Str(print.Body, "templateVersion")));
 
         var cancelled = await dentist.SendAsync(HttpMethod.Post, $"/api/prescriptions/{prescription}/cancel", new { reason = "Entered for the wrong patient." });
         Assert.Equal(("Cancelled", false), (Str(cancelled.Body.GetProperty("record"), "status"), cancelled.Body.GetProperty("replayed").GetBoolean()));
@@ -366,7 +366,7 @@ public class PrescriptionWorkflowApiTests : IAsyncLifetime
         }
         var text = await IssueTextAsync(dentist, issue);
         foreach (var expected in new[] { "Amoxicillin", "500 mg", "Three times daily", "Take one capsule with food until finished.", "21 capsules", $"MRN", mrn.ToString(), "DDS", "D-12345 (Texas)", "1234567893",
-                     "Prescriber signature", "not a federal or state compliance profile", "does not determine whether a medication is a controlled substance", "template version p2" })
+                     "Prescriber signature", "not a federal or state compliance profile", "does not determine whether a medication is a controlled substance", "template version p3" })
             Assert.True(text.Contains(expected), $"missing \"{expected}\" in the PDF text: {text}");
         foreach (var never in new[] { "DEA", "Strength", "Dosage form", "DO NOT DISPENSE" }) Assert.DoesNotContain(never, text);
 
@@ -461,11 +461,11 @@ public class PrescriptionWorkflowApiTests : IAsyncLifetime
     }
 
     /// <summary>
-    /// ALV-N026 R02 (review item 1, F-107): the p2 PDF prints the stored date of birth as the same calendar date. The test host's practice zone is America/Chicago (UTC-6), so a date-only value
+    /// ALV-N026 R02 (review item 1, F-107): the PDF prints the stored date of birth as the same calendar date (p3 since ALV-N027 slice 8: "1 Jan 1990"; the same dates, now in the print form). The test host's practice zone is America/Chicago (UTC-6), so a date-only value
     /// treated as midnight UTC and shown in practice time would print the day before; a year-end and a day-before-DST date are included so a slip across either boundary is visible too.
     /// </summary>
     [Theory]
-    [InlineData(1990, 1, 1, "1989-12-31")] [InlineData(1985, 12, 31, "1985-12-30")] [InlineData(2001, 3, 10, "2001-03-09")]
+    [InlineData(1990, 1, 1, "31 Dec 1989")] [InlineData(1985, 12, 31, "30 Dec 1985")] [InlineData(2001, 3, 10, "9 Mar 2001")]
     public async Task The_pdf_prints_the_stored_date_of_birth_as_the_same_calendar_date(int year, int month, int day, string slipped)
     {
         var dentist = await _api.SessionAsync("Dentist");
@@ -474,8 +474,68 @@ public class PrescriptionWorkflowApiTests : IAsyncLifetime
         await using (var db = _fixture.CreateContext())
             await db.Patients.Where(p => p.Id == Guid.Parse(_patient)).ExecuteUpdateAsync(u => u.SetProperty(p => p.DateOfBirth, born));
         var text = await IssueTextAsync(dentist, await IssueAsync(dentist, await FinalizedAsync(dentist), "Print", $"dob-{born:yyyyMMdd}"));
-        Assert.Contains($"Date of birth {born:yyyy-MM-dd}", text);
+        Assert.Contains($"Date of birth {born.ToString("d MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)}", text);
         Assert.DoesNotContain(slipped, text);
+    }
+
+    /// <summary>ALV-N027 slice 8 step 4b, Appendix B field by field: the header's issued and produced times and the "Date of issue" (from the issue row), "Date prescribed", and the date of birth
+    /// (from the patient row), each in the given style.</summary>
+    private async Task PrescriptionDatesAsync(string text, string issue, bool print)
+    {
+        var clock = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<Alveara.Api.Architecture.Time.IPracticeClock>(_api.Factory.Services);
+        await using var db = _fixture.CreateContext();
+        var issuedAt = (await db.PrescriptionIssues.AsNoTracking().SingleAsync(i => i.Id == Guid.Parse(issue))).IssuedAtUtc;
+        var born = (await db.Patients.AsNoTracking().SingleAsync(p => p.Id == Guid.Parse(_patient))).DateOfBirth;
+        var day = print ? PrintDateAssertions.PrintDayPattern : @"\d{4}-\d{2}-\d{2}";
+        Assert.Matches($@"issued {System.Text.RegularExpressions.Regex.Escape(PrintDateAssertions.Minute(clock, issuedAt, print))} · produced {day} \d{{2}}:\d{{2}}", text);
+        Assert.Contains($"Date of issue: {PrintDateAssertions.Day(clock, issuedAt, print)}", text);
+        Assert.Matches($"Date prescribed: {day}", text);
+        Assert.Contains($"Date of birth {born.ToString(print ? "d MMM yyyy" : "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)}", text);
+    }
+
+    /// <summary>ALV-N027 slice 8 step 4b: a p3 prescription prints every date - issue, production, prescribed, date of birth and an ended one's "on {day}" - as "14 Jan 2030", whatever the
+    /// practice's screen date format.</summary>
+    [Theory]
+    [InlineData("MDY")] [InlineData("YMD")] [InlineData("DMY")]
+    public async Task A_p3_prescription_prints_every_date_in_the_print_form_whatever_the_practice_date_format(string format)
+    {
+        await PrintDateAssertions.SetPracticeDateFormatAsync(_fixture, format);
+        var dentist = await _api.SessionAsync("Dentist");
+        await AllergyListAsync(dentist);
+        var issue = await IssueAsync(dentist, await FinalizedAsync(dentist), "Print", $"fmt-{format}");
+        var text = await IssueTextAsync(dentist, issue);
+        Assert.Contains("template version p3", text);
+        await PrescriptionDatesAsync(text, issue, print: true);
+        PrintDateAssertions.PrintFormOnly(text, atLeast: 4);                                                                // date of issue, produced, prescribed, date of birth
+
+        var ended = await FinalizedAsync(dentist);
+        Assert.Equal(HttpStatusCode.OK, (await dentist.SendAsync(HttpMethod.Post, $"/api/prescriptions/{ended}/cancel", new { reason = "Entered for the wrong patient." })).Status);
+        var copyIssue = await IssueAsync(dentist, ended, "RecordCopy", $"fmt-ended-{format}");
+        var copy = await IssueTextAsync(dentist, copyIssue);
+        await PrescriptionDatesAsync(copy, copyIssue, print: true);
+        Assert.Matches(@"Cancelled on (?:[1-9]|[12]\d|3[01]) [A-Z][a-z]{2} \d{4}", copy);                                // the status line's end date
+        PrintDateAssertions.PrintFormOnly(copy, atLeast: 5);
+    }
+
+    /// <summary>ALV-N027 slice 8 step 4b: an issue recorded as p2 (here a copy of a new issue's row recorded with version p2; the table is append-only, so inserting is allowed) reprints with
+    /// the p2 template and its ISO dates, unchanged.</summary>
+    [Fact]
+    public async Task A_p2_issue_reprints_with_its_iso_dates_and_the_p2_template()
+    {
+        var dentist = await _api.SessionAsync("Dentist");
+        await AllergyListAsync(dentist);
+        var issued = await IssueAsync(dentist, await FinalizedAsync(dentist), "Print", "new-p3");
+        var p2 = Guid.NewGuid();
+        await using (var db = _fixture.CreateContext())
+            Assert.Equal(1, await db.Database.ExecuteSqlRawAsync(
+                "INSERT INTO [PrescriptionIssues] ([Id], [PrescriptionId], [IssueKind], [IssuedAtUtc], [IssuedByUserId], [TemplateVersion], [StatusAtIssue], [EnvelopeJson], [RenderBundleId], [IdempotencyKey], [CorrelationId]) " +
+                "SELECT {0}, [PrescriptionId], [IssueKind], [IssuedAtUtc], [IssuedByUserId], N'p2', [StatusAtIssue], [EnvelopeJson], [RenderBundleId], N'recorded-p2', NEWID() FROM [PrescriptionIssues] WHERE [Id] = {1}",
+                p2, Guid.Parse(issued)));
+        var text = await IssueTextAsync(dentist, p2.ToString());
+        Assert.Contains("template version p2", text);
+        PrintDateAssertions.IsoOnly(text, atLeast: 4);
+        await PrescriptionDatesAsync(text, p2.ToString(), print: false);                                                     // every field keeps its ISO text
+        Assert.Contains("template version p3", await IssueTextAsync(dentist, issued));                                    // the new issue still reprints as p3
     }
 
     [Fact]

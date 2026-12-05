@@ -21,6 +21,21 @@
     },
     "clinical-record-copy/v1": {
       "main.typ": "7ada381b1e2239d822bda3a370a7066806a8272adcc2b1a4b37e45c79c560276"
+    },
+    "prescription/p3": {
+      "main.typ": "d77608b20c82dfccbf5fbb5ffa839a39e6f1f029c164ada7b1273eaef570f871"
+    },
+    "treatment-plan-copy/v3": {
+      "main.typ": "4cad7ef536328abc62c3e8961c2fca9572806fe37679e1f7938a367996aef15d"
+    },
+    "clinical-record-copy/v2": {
+      "main.typ": "7ada381b1e2239d822bda3a370a7066806a8272adcc2b1a4b37e45c79c560276"
+    },
+    "statement/v5": {
+      "main.typ": "b0bac43ed35c5d1629ee06f21d5c1d73fae40a93b6b925cf0376ad0f8c625546"
+    },
+    "receipt/v5": {
+      "main.typ": "b0bac43ed35c5d1629ee06f21d5c1d73fae40a93b6b925cf0376ad0f8c625546"
     }
   }
 }

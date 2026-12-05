@@ -81,8 +81,8 @@ public class ClinicalRecordCopyApiTests : IAsyncLifetime
         Assert.Contains("Clinical record copy generated as of", text);
         Assert.Contains($"MRN: {patient.Mrn}", text);
         Assert.Contains(patient.LastName, text);
-        Assert.Contains("template version v1", text);
-        Assert.Equal((_ann, "v1"), (issue.PatientId, issue.TemplateVersion));
+        Assert.Contains("template version v2", text);                                                                      // v2 since ALV-N027 slice 8
+        Assert.Equal((_ann, "v2"), (issue.PatientId, issue.TemplateVersion));
         Assert.Equal(1, await db.AuditLogEntries.CountAsync(a => a.EventType == "ClinicalRecordCopyIssued" && a.CorrelationId == issue.CorrelationId));
         Assert.Equal(1, await db.AuditLogEntries.CountAsync(a => a.EventType == "ClinicalRecordCopyPdfProduced" && a.CorrelationId == issue.CorrelationId));
         Assert.DoesNotContain(await db.AuditLogEntries.Where(a => a.CorrelationId == issue.CorrelationId).Select(a => a.Details).ToListAsync(), d => d.Contains(patient.LastName));   // PHI-free
@@ -104,6 +104,39 @@ public class ClinicalRecordCopyApiTests : IAsyncLifetime
         var issues = await db.ClinicalRecordCopyIssues.Where(i => i.PatientId == _ann).ToListAsync();
         Assert.Equal(2, issues.Count);
         Assert.Contains("Clinical record copy generated as of", PdfText(await second.Content.ReadAsByteArrayAsync()));
+    }
+
+    /// <summary>ALV-N027 slice 8 step 4b: a v2 copy prints every date - the "generated as of" title, production, date of birth, registration and every dated row - as "14 Jan 2030",
+    /// whatever the practice's screen date format.</summary>
+    [Theory]
+    [InlineData("MDY")] [InlineData("YMD")] [InlineData("DMY")]
+    public async Task A_v2_copy_prints_every_date_in_the_print_form_whatever_the_practice_date_format(string format)
+    {
+        await PrintDateAssertions.SetPracticeDateFormatAsync(_fixture, format);
+        var r = await PostAsync(await _api.SessionAsync("Admin"), new { idempotencyKey = $"fmt-{format}" });
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        var text = PdfText(await r.Content.ReadAsByteArrayAsync());
+        Assert.Contains("template version v2", text);
+        Assert.Matches(@"generated as of (?:[1-9]|[12]\d|3[01]) [A-Z][a-z]{2} \d{4} \d{2}:\d{2}", text);
+        PrintDateAssertions.PrintFormOnly(text, atLeast: 4);                                                                // title, produced, date of birth, registered
+    }
+
+    /// <summary>A copy recorded as v1 (inserted directly; the table is append-only, so inserting is allowed) is replayed for its key with its v1 template and ISO dates, unchanged.</summary>
+    [Fact]
+    public async Task A_v1_copy_replayed_for_its_key_keeps_its_iso_dates_and_the_v1_template()
+    {
+        var admin = await _api.SessionAsync("Admin");
+        await using (var db = _fixture.CreateContext())
+            Assert.Equal(1, await db.Database.ExecuteSqlRawAsync(
+                "INSERT INTO [ClinicalRecordCopyIssues] ([Id], [PatientId], [GeneratedAsOfUtc], [IssuedByUserId], [TemplateVersion], [IdempotencyKey], [CorrelationId]) VALUES ({0}, {1}, SYSDATETIMEOFFSET(), {2}, N'v1', N'recorded-v1', NEWID())",
+                Guid.NewGuid(), _ann, admin.UserId));
+        var r = await PostAsync(admin, new { idempotencyKey = "recorded-v1" });
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        Assert.Equal("true", r.Headers.GetValues("X-Record-Copy-Replayed").Single());
+        var text = PdfText(await r.Content.ReadAsByteArrayAsync());
+        Assert.Contains("template version v1", text);
+        Assert.Matches(@"generated as of \d{4}-\d{2}-\d{2} \d{2}:\d{2}", text);
+        PrintDateAssertions.IsoOnly(text, atLeast: 4);
     }
 
     [Fact]

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using Alveara.Api.Architecture.Auditing;
+using Alveara.Api.Architecture.Pdf;
 using Alveara.Api.Architecture.Time;
 using Alveara.Api.Data;
 using Microsoft.EntityFrameworkCore;
@@ -37,7 +38,7 @@ public sealed record IssuedRecordCopy(ClinicalRecordCopyIssue Issue, ReadableRec
 /// </summary>
 public class ClinicalRecordCopyService(AlveraDbContext db, ReadableRecordLoader loader, IPracticeClock clock, ILogger<ClinicalRecordCopyService> logger)
 {
-    public const string TemplateVersion = "v1";
+    public const string TemplateVersion = "v2";   // ALV-N027 slice 8 step 4b: new copies print dates as "14 Jan 2030"; a v1 copy's replay keeps ISO
 
     public async Task<IssuedRecordCopy> IssueAsync(Guid patientId, string? idempotencyKey, string? renderBundleId, Guid actor, CancellationToken ct)
     {
@@ -48,14 +49,14 @@ public class ClinicalRecordCopyService(AlveraDbContext db, ReadableRecordLoader 
         var mrn = await db.Patients.AsNoTracking().Where(p => p.Id == patientId).Select(p => p.Mrn).SingleAsync(ct);
 
         var existing = await db.ClinicalRecordCopyIssues.AsNoTracking().SingleOrDefaultAsync(i => i.PatientId == patientId && i.IdempotencyKey == key, ct);
-        if (existing is not null) return new IssuedRecordCopy(existing, await loader.LoadAsync(patientId, ct), mrn, true);
+        if (existing is not null) return new IssuedRecordCopy(existing, await loader.LoadAsync(patientId, ct, style: ClinicalRecordCopyPdf.StyleFor(existing.TemplateVersion)), mrn, true);   // the RECORDED version's dates
 
         var issue = new ClinicalRecordCopyIssue
         {
             Id = Guid.NewGuid(), PatientId = patientId, GeneratedAsOfUtc = clock.UtcNow, IssuedByUserId = actor, TemplateVersion = TemplateVersion, RenderBundleId = renderBundleId,
             IdempotencyKey = key, CorrelationId = Guid.NewGuid(),
         };
-        var record = await loader.LoadAsync(patientId, ct);
+        var record = await loader.LoadAsync(patientId, ct, style: ClinicalRecordCopyPdf.StyleFor(issue.TemplateVersion));
         db.ClinicalRecordCopyIssues.Add(issue);
         AuditService.Record(db, "ClinicalRecordCopyIssued", nameof(ClinicalRecordCopyIssue), issue.Id, actor, $"Clinical record copy issued (template {TemplateVersion}).", correlationId: issue.CorrelationId);
         try
@@ -86,8 +87,11 @@ public static class ClinicalRecordCopyPdf
 
     public sealed record Request(string TemplateId, string TemplateVersion, string InputJson, string FileName);
 
+    /// <summary>ALV-N027 slice 8 step 4b: v2 prints dates as "14 Jan 2030"; v1 (and anything else) keeps its ISO dates exactly.</summary>
+    public static PrintDateStyle StyleFor(string templateVersion) => templateVersion == "v2" ? PrintDateStyle.Print : PrintDateStyle.Iso;
+
     public static string Title(ClinicalRecordCopyIssue issue, IPracticeClock clock) =>
-        $"Clinical record copy generated as of {clock.ToPracticeLocal(issue.GeneratedAsOfUtc).ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)} ({clock.PracticeTimeZone.Id})";
+        $"Clinical record copy generated as of {PrintDates.Minute(clock.ToPracticeLocal(issue.GeneratedAsOfUtc), StyleFor(issue.TemplateVersion))} ({clock.PracticeTimeZone.Id})";
 
     public static Request For(IssuedRecordCopy copy, IPracticeClock clock, DateTimeOffset producedAtUtc)
     {
@@ -96,7 +100,7 @@ public static class ClinicalRecordCopyPdf
             title = Title(copy.Issue, clock),
             templateVersion = copy.Issue.TemplateVersion,
             issueId = copy.Issue.Id.ToString("N")[..8],
-            produced = clock.ToPracticeLocal(producedAtUtc).ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture),
+            produced = PrintDates.Minute(clock.ToPracticeLocal(producedAtUtc), StyleFor(copy.Issue.TemplateVersion)),
             patientName = copy.Record.PatientName,
             mrn = copy.Mrn.ToString(CultureInfo.InvariantCulture),
             summary = copy.Record.Summary.Select(f => new { label = f.Label, value = f.Value }).ToList(),

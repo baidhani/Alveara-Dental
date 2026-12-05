@@ -73,7 +73,7 @@ public class ClinicalRecordCopyOwnershipTests : TreatmentPlanTestBase
         // the append-only trigger's stand-aside applies ONLY the patient id of the rows named (the AddPatientMerges INSTEAD OF shape): any other value in the same statement is not written
         Assert.Equal(0, await InMergeAsync($"UPDATE [ClinicalRecordCopyIssues] SET [PatientId] = '{Bo}', [IdempotencyKey] = N'changed', [TemplateVersion] = N'v9' WHERE [Id] = '{id}'"));
         var row = await RowAsync(id);
-        Assert.Equal((Bo, "copy-1", "v1"), (row.PatientId, row.IdempotencyKey, row.TemplateVersion));
+        Assert.Equal((Bo, "copy-1", "v2"), (row.PatientId, row.IdempotencyKey, row.TemplateVersion));                // issued as v2 since ALV-N027 slice 8; the merge leaves it unchanged
     }
 
     [Fact]

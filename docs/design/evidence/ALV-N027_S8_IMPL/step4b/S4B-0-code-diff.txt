@@ -1,0 +1,1570 @@
+ALV-N027 slice 8 step 4b code diff against 4b25a92a238169f5107415a606479a8e2fca2704 (working tree, not built, not run)
+
+===== modified files =====
+ src/Alveara.Api.Tests/BillingStatementsApiTests.cs | 57 ++++++++++++++++++++--
+ .../ClinicalRecordCopyApiTests.cs                  | 37 +++++++++++++-
+ .../ClinicalRecordCopyOwnershipTests.cs            |  2 +-
+ .../FinancialDocumentTemplateVersionTests.cs       | 25 ++++++++++
+ .../PrescriptionWorkflowApiTests.cs                | 52 +++++++++++++++++---
+ src/Alveara.Api.Tests/ReadableRecordLoaderTests.cs | 22 +++++++++
+ src/Alveara.Api.Tests/TreatmentPlanCopyApiTests.cs | 39 ++++++++++++++-
+ src/Alveara.Api/Alveara.Api.csproj                 |  6 +++
+ .../Billing/FinancialDocumentBuilder.cs            |  6 ++-
+ .../Architecture/Billing/FinancialDocumentPdf.cs   | 18 ++++---
+ .../Portability/Package/ClinicalRecordCopy.cs      | 14 ++++--
+ .../Portability/Package/PracticeTimeText.cs        |  8 +--
+ .../Package/ReadableRecordLoader.Administrative.cs | 21 ++++----
+ .../Package/ReadableRecordLoader.Clinical.cs       | 23 ++++-----
+ .../Portability/Package/ReadableRecordLoader.cs    | 26 +++++-----
+ .../Architecture/Prescribing/PrescriptionIssues.cs |  4 +-
+ .../Architecture/Prescribing/PrescriptionPdf.cs    | 13 +++--
+ .../Treatment/TreatmentPlanCopyIssues.cs           |  4 +-
+ .../Architecture/Treatment/TreatmentPlanCopyPdf.cs | 19 +++++---
+ .../Pdf/Templates/templates.manifest.json          | 15 ++++++
+ 20 files changed, 333 insertions(+), 78 deletions(-)
+diff --git a/src/Alveara.Api.Tests/BillingStatementsApiTests.cs b/src/Alveara.Api.Tests/BillingStatementsApiTests.cs
+index bd6f5fb..303fde2 100644
+--- a/src/Alveara.Api.Tests/BillingStatementsApiTests.cs
++++ b/src/Alveara.Api.Tests/BillingStatementsApiTests.cs
+@@ -333,7 +333,7 @@ END");
+     }
+ 
+     [Fact]
+-    public async Task A_version_4_statement_pdf_shows_the_issued_values_the_mrn_and_its_version_and_records_the_print_and_the_bundle()
++    public async Task A_version_5_statement_pdf_shows_the_issued_values_the_mrn_and_its_version_and_records_the_print_and_the_bundle()
+     {
+         var (billing, statementId, _) = await IssuedBothAsync();
+         long mrn;
+@@ -341,7 +341,7 @@ END");
+         {
+             mrn = (await db.Patients.AsNoTracking().SingleAsync(p => p.Id == _ann)).Mrn;
+             var row = await db.FinancialDocuments.AsNoTracking().SingleAsync(d => d.Id == Guid.Parse(statementId));
+-            Assert.Equal(4, row.TemplateVersion);
++            Assert.Equal(5, row.TemplateVersion);                                                                           // ALV-N027 slice 8: new documents are version 5
+             var envelope = JsonSerializer.Deserialize<Alveara.Api.Architecture.Billing.DocumentEnvelope>(row.EnvelopeJson)!;          // read, not text-matched: the JSON writer escapes "+"
+             Assert.StartsWith("typst-0.15.1+noto-sans-2.015+vcrt-", envelope.RenderBundleId);                                       // recorded on the document's own row
+             Assert.Equal(mrn, envelope.Patient.Mrn);
+@@ -353,18 +353,19 @@ END");
+         Assert.Contains("Procedure 1", text);                                                                               // the charge's procedure as it was posted
+         Assert.Contains("$50.00", text);                                                                                    // the balance owed
+         Assert.Contains("-$150.00", text);                                                                                  // the payment line, as the ledger records it
+-        Assert.Contains("template version 4", text);
++        Assert.Contains("template version 5", text);
+         Assert.DoesNotContain("Reprint generated", text);                                                                    // only a document issued before PDFs carries the legacy label
++        PrintDateAssertions.PrintFormOnly(text, atLeast: 3);                                                                // issued, produced, as-of and line dates (ALV-N027 slice 8)
+ 
+         await using var check = _fixture.CreateContext();
+         var produced = await check.AuditLogEntries.AsNoTracking().SingleAsync(a => a.EventType == "FinancialDocumentPdfProduced");
+-        Assert.Contains("statement v4", produced.Details);
++        Assert.Contains("statement v5", produced.Details);
+         Assert.Contains("typst-0.15.1+noto-sans-2.015+vcrt-", produced.Details);
+         Assert.Equal(1, await check.AuditLogEntries.CountAsync(a => a.EventType == Alveara.Api.Architecture.Auditing.PatientAccessEvents.MaterialPrinted && a.TargetUserAccountId == _ann));
+     }
+ 
+     [Fact]
+-    public async Task A_version_4_receipt_pdf_shows_the_payment_its_method_and_what_it_paid()
++    public async Task A_version_5_receipt_pdf_shows_the_payment_its_method_and_what_it_paid()
+     {
+         var (billing, _, receiptId) = await IssuedBothAsync();
+         var text = PdfText(await PdfAsync(billing, receiptId));
+@@ -374,6 +375,52 @@ END");
+         Assert.Contains("$60.00", text);                                                                                    // applied to charge 1
+         Assert.Contains("$40.00", text);                                                                                    // applied to charge 2
+         Assert.Contains("Balance owed", text);
++        PrintDateAssertions.PrintFormOnly(text, atLeast: 3);                                                                // issued, produced, received and as-of dates (ALV-N027 slice 8)
++    }
++
++    /// <summary>ALV-N027 slice 8 step 4b: the practice's screen date format never reaches print; a version-5 statement and receipt print every date as "14 Jan 2030" under each setting.</summary>
++    [Theory]
++    [InlineData("MDY")] [InlineData("YMD")] [InlineData("DMY")]
++    public async Task Version_5_documents_print_every_date_in_the_print_form_whatever_the_practice_date_format(string format)
++    {
++        await PrintDateAssertions.SetPracticeDateFormatAsync(_fixture, format);
++        var (billing, statementId, receiptId) = await IssuedBothAsync();
++        var statement = PdfText(await PdfAsync(billing, statementId));
++        PrintDateAssertions.PrintFormOnly(statement, atLeast: 3);
++        Assert.Contains("template version 5", statement);
++        var receipt = PdfText(await PdfAsync(billing, receiptId));
++        PrintDateAssertions.PrintFormOnly(receipt, atLeast: 3);
++        Assert.Contains("template version 5", receipt);
++    }
++
++    /// <summary>ALV-N027 slice 8 step 4b: a document issued as version 4 (here a verified copy of a new statement recorded as version 4, MRN kept) reprints with statement/v4 and its ISO dates, unchanged.</summary>
++    [Fact]
++    public async Task A_version_4_statement_reprints_with_its_iso_dates_and_the_version_4_template()
++    {
++        var (billing, statementId, _) = await IssuedBothAsync();
++        var detail = (await billing.SendAsync(HttpMethod.Get, Url($"/documents/{statementId}"))).Body;
++        var content = JsonSerializer.Deserialize<Alveara.Api.Architecture.Billing.StatementContent>(detail.GetProperty("statement").GetRawText(), new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
++        var v4 = content with { TemplateVersion = 4 };
++        var v4Id = Guid.NewGuid();
++        await using (var db = _fixture.CreateContext())
++        {
++            var source = await db.FinancialDocuments.AsNoTracking().SingleAsync(d => d.Id == Guid.Parse(statementId));
++            db.FinancialDocuments.Add(new Alveara.Api.Architecture.Billing.FinancialDocument
++            {
++                Id = v4Id, AccountId = source.AccountId, PatientId = source.PatientId, DocumentType = source.DocumentType, DocumentNumber = 2, AsOfEntryNumber = source.AsOfEntryNumber,
++                AsOfAllocationNumber = source.AsOfAllocationNumber, AsOfReleaseNumber = source.AsOfReleaseNumber, AsOfResponsibilitySequence = source.AsOfResponsibilitySequence, AsOfUtc = source.AsOfUtc,
++                TemplateVersion = 4, ContentHash = Alveara.Api.Architecture.Billing.FinancialDocumentBuilder.HashOf(v4), EnvelopeJson = source.EnvelopeJson, IdempotencyKey = "version-4",
++                CorrelationId = Guid.NewGuid(), IssuedAtUtc = source.IssuedAtUtc, IssuedByUserId = source.IssuedByUserId,
++            });
++            await db.SaveChangesAsync();
++        }
++
++        var text = PdfText(await PdfAsync(billing, v4Id.ToString()));
++        Assert.Contains("template version 4", text);
++        Assert.DoesNotContain("Reprint generated", text);
++        PrintDateAssertions.IsoOnly(text, atLeast: 3);
++        await using var check = _fixture.CreateContext();
++        Assert.Contains("statement v4", (await check.AuditLogEntries.AsNoTracking().SingleAsync(a => a.EventType == "FinancialDocumentPdfProduced")).Details);
+     }
+ 
+     /// <summary>A document issued before PDFs (here a version-3 statement) is shown only after its content hash checks out, with the owner's label; a mismatch gives no PDF at all.</summary>
+diff --git a/src/Alveara.Api.Tests/ClinicalRecordCopyApiTests.cs b/src/Alveara.Api.Tests/ClinicalRecordCopyApiTests.cs
+index 4996b4f..474faf1 100644
+--- a/src/Alveara.Api.Tests/ClinicalRecordCopyApiTests.cs
++++ b/src/Alveara.Api.Tests/ClinicalRecordCopyApiTests.cs
+@@ -81,8 +81,8 @@ public class ClinicalRecordCopyApiTests : IAsyncLifetime
+         Assert.Contains("Clinical record copy generated as of", text);
+         Assert.Contains($"MRN: {patient.Mrn}", text);
+         Assert.Contains(patient.LastName, text);
+-        Assert.Contains("template version v1", text);
+-        Assert.Equal((_ann, "v1"), (issue.PatientId, issue.TemplateVersion));
++        Assert.Contains("template version v2", text);                                                                      // v2 since ALV-N027 slice 8
++        Assert.Equal((_ann, "v2"), (issue.PatientId, issue.TemplateVersion));
+         Assert.Equal(1, await db.AuditLogEntries.CountAsync(a => a.EventType == "ClinicalRecordCopyIssued" && a.CorrelationId == issue.CorrelationId));
+         Assert.Equal(1, await db.AuditLogEntries.CountAsync(a => a.EventType == "ClinicalRecordCopyPdfProduced" && a.CorrelationId == issue.CorrelationId));
+         Assert.DoesNotContain(await db.AuditLogEntries.Where(a => a.CorrelationId == issue.CorrelationId).Select(a => a.Details).ToListAsync(), d => d.Contains(patient.LastName));   // PHI-free
+@@ -106,6 +106,39 @@ public class ClinicalRecordCopyApiTests : IAsyncLifetime
+         Assert.Contains("Clinical record copy generated as of", PdfText(await second.Content.ReadAsByteArrayAsync()));
+     }
+ 
++    /// <summary>ALV-N027 slice 8 step 4b: a v2 copy prints every date - the "generated as of" title, production, date of birth, registration and every dated row - as "14 Jan 2030",
++    /// whatever the practice's screen date format.</summary>
++    [Theory]
++    [InlineData("MDY")] [InlineData("YMD")] [InlineData("DMY")]
++    public async Task A_v2_copy_prints_every_date_in_the_print_form_whatever_the_practice_date_format(string format)
++    {
++        await PrintDateAssertions.SetPracticeDateFormatAsync(_fixture, format);
++        var r = await PostAsync(await _api.SessionAsync("Admin"), new { idempotencyKey = $"fmt-{format}" });
++        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
++        var text = PdfText(await r.Content.ReadAsByteArrayAsync());
++        Assert.Contains("template version v2", text);
++        Assert.Matches(@"generated as of (?:[1-9]|[12]\d|3[01]) [A-Z][a-z]{2} \d{4} \d{2}:\d{2}", text);
++        PrintDateAssertions.PrintFormOnly(text, atLeast: 4);                                                                // title, produced, date of birth, registered
++    }
++
++    /// <summary>A copy recorded as v1 (inserted directly; the table is append-only, so inserting is allowed) is replayed for its key with its v1 template and ISO dates, unchanged.</summary>
++    [Fact]
++    public async Task A_v1_copy_replayed_for_its_key_keeps_its_iso_dates_and_the_v1_template()
++    {
++        var admin = await _api.SessionAsync("Admin");
++        await using (var db = _fixture.CreateContext())
++            Assert.Equal(1, await db.Database.ExecuteSqlRawAsync(
++                "INSERT INTO [ClinicalRecordCopyIssues] ([Id], [PatientId], [GeneratedAsOfUtc], [IssuedByUserId], [TemplateVersion], [IdempotencyKey], [CorrelationId]) VALUES ({0}, {1}, SYSDATETIMEOFFSET(), {2}, N'v1', N'recorded-v1', NEWID())",
++                Guid.NewGuid(), _ann, admin.UserId));
++        var r = await PostAsync(admin, new { idempotencyKey = "recorded-v1" });
++        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
++        Assert.Equal("true", r.Headers.GetValues("X-Record-Copy-Replayed").Single());
++        var text = PdfText(await r.Content.ReadAsByteArrayAsync());
++        Assert.Contains("template version v1", text);
++        Assert.Matches(@"generated as of \d{4}-\d{2}-\d{2} \d{2}:\d{2}", text);
++        PrintDateAssertions.IsoOnly(text, atLeast: 4);
++    }
++
+     [Fact]
+     public async Task A_missing_key_or_an_unknown_patient_is_refused_and_nothing_is_recorded()
+     {
+diff --git a/src/Alveara.Api.Tests/ClinicalRecordCopyOwnershipTests.cs b/src/Alveara.Api.Tests/ClinicalRecordCopyOwnershipTests.cs
+index 0146ad5..658f07e 100644
+--- a/src/Alveara.Api.Tests/ClinicalRecordCopyOwnershipTests.cs
++++ b/src/Alveara.Api.Tests/ClinicalRecordCopyOwnershipTests.cs
+@@ -73,7 +73,7 @@ public class ClinicalRecordCopyOwnershipTests : TreatmentPlanTestBase
+         // the append-only trigger's stand-aside applies ONLY the patient id of the rows named (the AddPatientMerges INSTEAD OF shape): any other value in the same statement is not written
+         Assert.Equal(0, await InMergeAsync($"UPDATE [ClinicalRecordCopyIssues] SET [PatientId] = '{Bo}', [IdempotencyKey] = N'changed', [TemplateVersion] = N'v9' WHERE [Id] = '{id}'"));
+         var row = await RowAsync(id);
+-        Assert.Equal((Bo, "copy-1", "v1"), (row.PatientId, row.IdempotencyKey, row.TemplateVersion));
++        Assert.Equal((Bo, "copy-1", "v2"), (row.PatientId, row.IdempotencyKey, row.TemplateVersion));                // issued as v2 since ALV-N027 slice 8; the merge leaves it unchanged
+     }
+ 
+     [Fact]
+diff --git a/src/Alveara.Api.Tests/FinancialDocumentTemplateVersionTests.cs b/src/Alveara.Api.Tests/FinancialDocumentTemplateVersionTests.cs
+index 162ddd1..aad2d82 100644
+--- a/src/Alveara.Api.Tests/FinancialDocumentTemplateVersionTests.cs
++++ b/src/Alveara.Api.Tests/FinancialDocumentTemplateVersionTests.cs
+@@ -256,6 +256,31 @@ public class FinancialDocumentTemplateVersionTests
+         Assert.Equal(FinancialDocumentBuilder.CanonicalJson(receipt3 with { TemplateVersion = 4 }), FinancialDocumentBuilder.CanonicalJson(receipt4));
+     }
+ 
++    /// <summary>ALV-N027 slice 8 (Amendment 01 A4): version 5 is the current version. Its canonical content is version 4's exactly, apart from the version it carries, so its hash is the hash of
++    /// that content; only its PDF's dates change ("14 Jan 2030"). Version 4 still builds as before.</summary>
++    [Fact]
++    public void Version_5_statements_and_receipts_are_version_4_content_carrying_version_5_with_their_own_hash()
++    {
++        Assert.Equal(5, FinancialDocumentBuilder.CurrentTemplateVersion);
++        Assert.True(FinancialDocumentBuilder.IsSupported(5));
++        Assert.True(FinancialDocumentBuilder.IsSupported(4));
++        var s = FinancialDocumentV1Cases.All.First(x => x.Name == "statement-rich");
++        var stored = s.Envelope with { AgingBasis = FinancialDocumentBuilder.PracticeBasis(s.Snapshot, s.CutOffs, Chicago) };
++        var statement4 = FinancialDocumentBuilder.Statement(s.Snapshot, s.CutOffs, stored, 4);
++        var statement5 = FinancialDocumentBuilder.Statement(s.Snapshot, s.CutOffs, stored, 5);
++        Assert.Equal(5, statement5.TemplateVersion);
++        Assert.Equal(FinancialDocumentBuilder.CanonicalJson(statement4 with { TemplateVersion = 5 }), FinancialDocumentBuilder.CanonicalJson(statement5));
++        Assert.Equal(FinancialDocumentBuilder.Hash(FinancialDocumentBuilder.CanonicalJson(statement5)), FinancialDocumentBuilder.HashOf(statement5));
++        Assert.NotEqual(FinancialDocumentBuilder.HashOf(statement4), FinancialDocumentBuilder.HashOf(statement5));     // the version is part of the hashed content
++
++        var r = FinancialDocumentV1Cases.All.First(x => x.Name == "receipt-rich");
++        var receipt4 = FinancialDocumentBuilder.Receipt(r.Snapshot, r.CutOffs, r.Envelope, 3, 4);
++        var receipt5 = FinancialDocumentBuilder.Receipt(r.Snapshot, r.CutOffs, r.Envelope, 3, 5);
++        Assert.Equal(5, receipt5.TemplateVersion);
++        Assert.Equal(FinancialDocumentBuilder.CanonicalJson(receipt4 with { TemplateVersion = 5 }), FinancialDocumentBuilder.CanonicalJson(receipt5));
++        Assert.NotEqual(FinancialDocumentBuilder.HashOf(receipt4), FinancialDocumentBuilder.HashOf(receipt5));
++    }
++
+     [Fact]
+     public void A_version_2_receipt_differs_from_version_1_only_in_the_version_it_carries()
+     {
+diff --git a/src/Alveara.Api.Tests/PrescriptionWorkflowApiTests.cs b/src/Alveara.Api.Tests/PrescriptionWorkflowApiTests.cs
+index 83fc5e4..0e9313e 100644
+--- a/src/Alveara.Api.Tests/PrescriptionWorkflowApiTests.cs
++++ b/src/Alveara.Api.Tests/PrescriptionWorkflowApiTests.cs
+@@ -190,8 +190,8 @@ public class PrescriptionWorkflowApiTests : IAsyncLifetime
+         var prescription = Str(record, "id");
+         Assert.Equal(("Active", true, 1, "Take one capsule with food until finished."), (Str(record, "status"), record.GetProperty("hasDetails").GetBoolean(), record.GetProperty("refills").GetInt32(), Str(record, "instructions")));
+ 
+-        var print = await dentist.SendAsync(HttpMethod.Post, $"/api/prescriptions/{prescription}/issues", new { kind = "Print", idempotencyKey = "route-print" });   // ALV-N026 S6: a p2 issue
+-        Assert.Equal((HttpStatusCode.Created, "Active", "p2"), (print.Status, Str(print.Body, "status"), Str(print.Body, "templateVersion")));
++        var print = await dentist.SendAsync(HttpMethod.Post, $"/api/prescriptions/{prescription}/issues", new { kind = "Print", idempotencyKey = "route-print" });   // ALV-N026 S6; p3 since ALV-N027 slice 8
++        Assert.Equal((HttpStatusCode.Created, "Active", "p3"), (print.Status, Str(print.Body, "status"), Str(print.Body, "templateVersion")));
+ 
+         var cancelled = await dentist.SendAsync(HttpMethod.Post, $"/api/prescriptions/{prescription}/cancel", new { reason = "Entered for the wrong patient." });
+         Assert.Equal(("Cancelled", false), (Str(cancelled.Body.GetProperty("record"), "status"), cancelled.Body.GetProperty("replayed").GetBoolean()));
+@@ -366,7 +366,7 @@ public class PrescriptionWorkflowApiTests : IAsyncLifetime
+         }
+         var text = await IssueTextAsync(dentist, issue);
+         foreach (var expected in new[] { "Amoxicillin", "500 mg", "Three times daily", "Take one capsule with food until finished.", "21 capsules", $"MRN", mrn.ToString(), "DDS", "D-12345 (Texas)", "1234567893",
+-                     "Prescriber signature", "not a federal or state compliance profile", "does not determine whether a medication is a controlled substance", "template version p2" })
++                     "Prescriber signature", "not a federal or state compliance profile", "does not determine whether a medication is a controlled substance", "template version p3" })
+             Assert.True(text.Contains(expected), $"missing \"{expected}\" in the PDF text: {text}");
+         foreach (var never in new[] { "DEA", "Strength", "Dosage form", "DO NOT DISPENSE" }) Assert.DoesNotContain(never, text);
+ 
+@@ -461,11 +461,11 @@ public class PrescriptionWorkflowApiTests : IAsyncLifetime
+     }
+ 
+     /// <summary>
+-    /// ALV-N026 R02 (review item 1, F-107): the p2 PDF prints the stored date of birth as the same calendar date. The test host's practice zone is America/Chicago (UTC-6), so a date-only value
++    /// ALV-N026 R02 (review item 1, F-107): the PDF prints the stored date of birth as the same calendar date (p3 since ALV-N027 slice 8: "1 Jan 1990"; the same dates, now in the print form). The test host's practice zone is America/Chicago (UTC-6), so a date-only value
+     /// treated as midnight UTC and shown in practice time would print the day before; a year-end and a day-before-DST date are included so a slip across either boundary is visible too.
+     /// </summary>
+     [Theory]
+-    [InlineData(1990, 1, 1, "1989-12-31")] [InlineData(1985, 12, 31, "1985-12-30")] [InlineData(2001, 3, 10, "2001-03-09")]
++    [InlineData(1990, 1, 1, "31 Dec 1989")] [InlineData(1985, 12, 31, "30 Dec 1985")] [InlineData(2001, 3, 10, "9 Mar 2001")]
+     public async Task The_pdf_prints_the_stored_date_of_birth_as_the_same_calendar_date(int year, int month, int day, string slipped)
+     {
+         var dentist = await _api.SessionAsync("Dentist");
+@@ -474,10 +474,50 @@ public class PrescriptionWorkflowApiTests : IAsyncLifetime
+         await using (var db = _fixture.CreateContext())
+             await db.Patients.Where(p => p.Id == Guid.Parse(_patient)).ExecuteUpdateAsync(u => u.SetProperty(p => p.DateOfBirth, born));
+         var text = await IssueTextAsync(dentist, await IssueAsync(dentist, await FinalizedAsync(dentist), "Print", $"dob-{born:yyyyMMdd}"));
+-        Assert.Contains($"Date of birth {born:yyyy-MM-dd}", text);
++        Assert.Contains($"Date of birth {born.ToString("d MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)}", text);
+         Assert.DoesNotContain(slipped, text);
+     }
+ 
++    /// <summary>ALV-N027 slice 8 step 4b: a p3 prescription prints every date - issue, production, prescribed, date of birth and an ended one's "on {day}" - as "14 Jan 2030", whatever the
++    /// practice's screen date format.</summary>
++    [Theory]
++    [InlineData("MDY")] [InlineData("YMD")] [InlineData("DMY")]
++    public async Task A_p3_prescription_prints_every_date_in_the_print_form_whatever_the_practice_date_format(string format)
++    {
++        await PrintDateAssertions.SetPracticeDateFormatAsync(_fixture, format);
++        var dentist = await _api.SessionAsync("Dentist");
++        await AllergyListAsync(dentist);
++        var text = await IssueTextAsync(dentist, await IssueAsync(dentist, await FinalizedAsync(dentist), "Print", $"fmt-{format}"));
++        Assert.Contains("template version p3", text);
++        PrintDateAssertions.PrintFormOnly(text, atLeast: 4);                                                                // date of issue, produced, prescribed, date of birth
++
++        var ended = await FinalizedAsync(dentist);
++        Assert.Equal(HttpStatusCode.OK, (await dentist.SendAsync(HttpMethod.Post, $"/api/prescriptions/{ended}/cancel", new { reason = "Entered for the wrong patient." })).Status);
++        var copy = await IssueTextAsync(dentist, await IssueAsync(dentist, ended, "RecordCopy", $"fmt-ended-{format}"));
++        Assert.Matches(@"Cancelled on (?:[1-9]|[12]\d|3[01]) [A-Z][a-z]{2} \d{4}", copy);                                // the status line's end date
++        PrintDateAssertions.PrintFormOnly(copy, atLeast: 5);
++    }
++
++    /// <summary>ALV-N027 slice 8 step 4b: an issue recorded as p2 (here a copy of a new issue's row recorded with version p2; the table is append-only, so inserting is allowed) reprints with
++    /// the p2 template and its ISO dates, unchanged.</summary>
++    [Fact]
++    public async Task A_p2_issue_reprints_with_its_iso_dates_and_the_p2_template()
++    {
++        var dentist = await _api.SessionAsync("Dentist");
++        await AllergyListAsync(dentist);
++        var issued = await IssueAsync(dentist, await FinalizedAsync(dentist), "Print", "new-p3");
++        var p2 = Guid.NewGuid();
++        await using (var db = _fixture.CreateContext())
++            Assert.Equal(1, await db.Database.ExecuteSqlRawAsync(
++                "INSERT INTO [PrescriptionIssues] ([Id], [PrescriptionId], [IssueKind], [IssuedAtUtc], [IssuedByUserId], [TemplateVersion], [StatusAtIssue], [EnvelopeJson], [RenderBundleId], [IdempotencyKey], [CorrelationId]) " +
++                "SELECT {0}, [PrescriptionId], [IssueKind], [IssuedAtUtc], [IssuedByUserId], N'p2', [StatusAtIssue], [EnvelopeJson], [RenderBundleId], N'recorded-p2', NEWID() FROM [PrescriptionIssues] WHERE [Id] = {1}",
++                p2, Guid.Parse(issued)));
++        var text = await IssueTextAsync(dentist, p2.ToString());
++        Assert.Contains("template version p2", text);
++        PrintDateAssertions.IsoOnly(text, atLeast: 4);
++        Assert.Contains("template version p3", await IssueTextAsync(dentist, issued));                                    // the new issue still reprints as p3
++    }
++
+     [Fact]
+     public async Task A_reprint_shows_what_was_issued_not_later_patient_or_prescriber_edits()
+     {
+diff --git a/src/Alveara.Api.Tests/ReadableRecordLoaderTests.cs b/src/Alveara.Api.Tests/ReadableRecordLoaderTests.cs
+index 3414afa..775ac74 100644
+--- a/src/Alveara.Api.Tests/ReadableRecordLoaderTests.cs
++++ b/src/Alveara.Api.Tests/ReadableRecordLoaderTests.cs
+@@ -41,6 +41,28 @@ public class ReadableRecordLoaderTests : MergeChartTestBase
+         Assert.All(record.Sections, s => Assert.All(s.Rows, r => Assert.Equal(s.Headers.Count, r.Count)));      // every row fits its headings
+     }
+ 
++    /// <summary>
++    /// ALV-N027 slice 8 step 4b: the clinical-record copy v2 loads the record in the print form. On a real chart crossing every domain, the print-form record is the ISO record with each date
++    /// rewritten ("2030-01-14" to "14 Jan 2030") and nothing else changed - same sections, rows and cells - and it has no ISO date left. The default (package, readable record, copy v1) stays ISO.
++    /// </summary>
++    [Fact]
++    public async Task The_print_style_rewrites_every_date_of_the_record_and_nothing_else()
++    {
++        await GiveRetiringChartAsync(); await GiveSurvivingChartAsync();
++        var iso = await LoadAsync(Ann);
++        var print = await WithDb(db => new ReadableRecordLoader(db, Clock).LoadAsync(Ann, default, style: Alveara.Api.Architecture.Pdf.PrintDateStyle.Print));
++
++        static string ToPrint(string cell) => PrintDateAssertions.IsoDate.Replace(cell,
++            m => DateOnly.ParseExact(m.Value, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture).ToString("d MMM yyyy", System.Globalization.CultureInfo.InvariantCulture));
++        var isoCells = iso.Summary.Select(f => f.Value).Concat(iso.Sections.SelectMany(s => s.Rows.SelectMany(r => r))).ToList();
++        var printCells = print.Summary.Select(f => f.Value).Concat(print.Sections.SelectMany(s => s.Rows.SelectMany(r => r))).ToList();
++        Assert.Equal(iso.Sections.Select(s => (s.Key, s.Rows.Count)), print.Sections.Select(s => (s.Key, s.Rows.Count)));
++        Assert.Equal(isoCells.Select(ToPrint), printCells);                                                                  // only the dates differ
++        Assert.True(isoCells.Count(c => PrintDateAssertions.IsoDate.IsMatch(c)) >= 10, "the chart has dated rows in several sections");
++        Assert.DoesNotContain(printCells, c => PrintDateAssertions.IsoDate.IsMatch(c));
++        Assert.DoesNotContain(isoCells, c => PrintDateAssertions.PrintDate.IsMatch(c));                                    // the default is unchanged ISO
++    }
++
+     [Fact]
+     public async Task The_summary_names_the_patient_and_only_this_patients_rows_are_read()
+     {
+diff --git a/src/Alveara.Api.Tests/TreatmentPlanCopyApiTests.cs b/src/Alveara.Api.Tests/TreatmentPlanCopyApiTests.cs
+index 59bfa8e..92ec7c7 100644
+--- a/src/Alveara.Api.Tests/TreatmentPlanCopyApiTests.cs
++++ b/src/Alveara.Api.Tests/TreatmentPlanCopyApiTests.cs
+@@ -157,7 +157,7 @@ public class TreatmentPlanCopyApiTests : IAsyncLifetime
+         foreach (var expected in new[]
+                  {
+                      "Your treatment plan: Gum health plan", "Prepared for Ann Lee on", $"MRN: {mrn}", "Your dentist has proposed the care below.", "Deep cleaning", "Polish", "For: Chronic periodontitis",
+-                     "Estimated fee: $100.00 · Your answer: not yet given", "Estimated total: $120.00", TreatmentPlanCopyPdf.EstimateNote, "Plan version 1", "template version v2",
++                     "Estimated fee: $100.00 · Your answer: not yet given", "Estimated total: $120.00", TreatmentPlanCopyPdf.EstimateNote, "Plan version 1", "template version v3",
+                  })
+             Assert.Contains(expected, text);
+         Assert.DoesNotContain("Plan reference", text);
+@@ -165,7 +165,7 @@ public class TreatmentPlanCopyApiTests : IAsyncLifetime
+ 
+         await using var check = _fixture.CreateContext();
+         var stored = await check.TreatmentPlanCopyIssues.SingleAsync(i => i.Id == Guid.Parse(issue));
+-        Assert.Equal((1, "v2", (string?)null), (stored.RevisionNumber, stored.TemplateVersion, stored.ReferenceCodeAtIssue));
++        Assert.Equal((1, "v3", (string?)null), (stored.RevisionNumber, stored.TemplateVersion, stored.ReferenceCodeAtIssue));   // v3 since ALV-N027 slice 8
+         Assert.Equal(1, await check.TreatmentPlanCopyIssues.CountAsync(i => i.PlanId == Guid.Parse(Id(plan))));
+         Assert.Equal(1, await check.AuditLogEntries.CountAsync(a => a.EventType == "TreatmentPlanCopyIssued" && a.CorrelationId == stored.CorrelationId));
+         Assert.Equal(1, await check.AuditLogEntries.CountAsync(a => a.EventType == "TreatmentPlanCopyPdfProduced" && a.CorrelationId == stored.CorrelationId));
+@@ -212,6 +212,41 @@ public class TreatmentPlanCopyApiTests : IAsyncLifetime
+         Assert.Contains("Of that, the part you have accepted so far: $100.00", now);
+     }
+ 
++    // ---------- ALV-N027 slice 8 step 4b: print dates by recorded version ----------
++
++    [Theory]
++    [InlineData("MDY")] [InlineData("YMD")] [InlineData("DMY")]
++    public async Task A_v3_copy_prints_every_date_in_the_print_form_whatever_the_practice_date_format(string format)
++    {
++        await PrintDateAssertions.SetPracticeDateFormatAsync(_fixture, format);
++        var dentist = await _api.SessionAsync("Dentist");
++        var (plan, _) = await PlanAsync(dentist, await _api.SessionAsync("Admin"));
++        var text = await TextAsync(dentist, await IssueAsync(dentist, Id(plan), $"fmt-{format}"));
++        Assert.Contains("template version v3", text);
++        Assert.Matches(@"Prepared for Ann Lee on (?:[1-9]|[12]\d|3[01]) [A-Z][a-z]{2} \d{4}\.", text);
++        PrintDateAssertions.PrintFormOnly(text, atLeast: 2);                                                                // prepared on, issued and produced
++    }
++
++    /// <summary>A copy recorded as v2 (a copy of a new issue's row recorded with version v2; the table is append-only, so inserting is allowed) reprints with the v2 template and its ISO dates.</summary>
++    [Fact]
++    public async Task A_v2_copy_reprints_with_its_iso_dates_and_the_v2_template()
++    {
++        var dentist = await _api.SessionAsync("Dentist");
++        var (plan, _) = await PlanAsync(dentist, await _api.SessionAsync("Admin"));
++        var issued = await IssueAsync(dentist, Id(plan), "new-v3");
++        var v2 = Guid.NewGuid();
++        await using (var db = _fixture.CreateContext())
++            Assert.Equal(1, await db.Database.ExecuteSqlRawAsync(
++                "INSERT INTO [TreatmentPlanCopyIssues] ([Id], [PlanId], [RevisionNumber], [ItemStateCutoffJson], [ReferenceCodeAtIssue], [IssuedAtUtc], [IssuedByUserId], [TemplateVersion], [EnvelopeJson], [RenderBundleId], [ContentHash], [IdempotencyKey], [CorrelationId]) " +
++                "SELECT {0}, [PlanId], [RevisionNumber], [ItemStateCutoffJson], [ReferenceCodeAtIssue], [IssuedAtUtc], [IssuedByUserId], N'v2', [EnvelopeJson], [RenderBundleId], [ContentHash], N'recorded-v2', NEWID() FROM [TreatmentPlanCopyIssues] WHERE [Id] = {1}",
++                v2, Guid.Parse(issued)));
++        var text = await TextAsync(dentist, v2.ToString());
++        Assert.Contains("template version v2", text);
++        Assert.Matches(@"Prepared for Ann Lee on \d{4}-\d{2}-\d{2}\.", text);
++        PrintDateAssertions.IsoOnly(text, atLeast: 2);
++        Assert.Contains("template version v3", await TextAsync(dentist, issued));                                          // the new issue still reprints as v3
++    }
++
+     // ---------- the reference code and integrity ----------
+ 
+     [Fact]
+diff --git a/src/Alveara.Api/Alveara.Api.csproj b/src/Alveara.Api/Alveara.Api.csproj
+index 2ba12a6..35ba4a3 100644
+--- a/src/Alveara.Api/Alveara.Api.csproj
++++ b/src/Alveara.Api/Alveara.Api.csproj
+@@ -22,6 +22,12 @@
+     <EmbeddedResource Include="Pdf\Templates\prescription\p2\main.typ" LogicalName="Alveara.Api.PdfTemplates.prescription.p2.main.typ" />
+     <EmbeddedResource Include="Pdf\Templates\treatment-plan-copy\v2\main.typ" LogicalName="Alveara.Api.PdfTemplates.treatment-plan-copy.v2.main.typ" />
+     <EmbeddedResource Include="Pdf\Templates\clinical-record-copy\v1\main.typ" LogicalName="Alveara.Api.PdfTemplates.clinical-record-copy.v1.main.typ" />
++    <!-- ALV-N027 slice 8 step 4: the print-form versions (dates as "4 Mar 1985"); every earlier version above is kept for reprints -->
++    <EmbeddedResource Include="Pdf\Templates\prescription\p3\main.typ" LogicalName="Alveara.Api.PdfTemplates.prescription.p3.main.typ" />
++    <EmbeddedResource Include="Pdf\Templates\treatment-plan-copy\v3\main.typ" LogicalName="Alveara.Api.PdfTemplates.treatment-plan-copy.v3.main.typ" />
++    <EmbeddedResource Include="Pdf\Templates\clinical-record-copy\v2\main.typ" LogicalName="Alveara.Api.PdfTemplates.clinical-record-copy.v2.main.typ" />
++    <EmbeddedResource Include="Pdf\Templates\statement\v5\main.typ" LogicalName="Alveara.Api.PdfTemplates.statement.v5.main.typ" />
++    <EmbeddedResource Include="Pdf\Templates\receipt\v5\main.typ" LogicalName="Alveara.Api.PdfTemplates.receipt.v5.main.typ" />
+   </ItemGroup>
+ 
+   <ItemGroup>
+diff --git a/src/Alveara.Api/Architecture/Billing/FinancialDocumentBuilder.cs b/src/Alveara.Api/Architecture/Billing/FinancialDocumentBuilder.cs
+index 0db4854..792e41a 100644
+--- a/src/Alveara.Api/Architecture/Billing/FinancialDocumentBuilder.cs
++++ b/src/Alveara.Api/Architecture/Billing/FinancialDocumentBuilder.cs
+@@ -26,15 +26,17 @@ public sealed record LedgerSnapshot(IReadOnlyList<SnapshotEntry> Entries, IReadO
+ /// - <b>Version 3</b> (ALV-N024, current): as version 2, plus each reversed line names its reversal (<c>ReversedByNumber</c>, F-117) and the statement carries <c>AdjustmentTotal</c>, the adjustments
+ ///   that are in the balance but in no charge-age bucket (F-116). Receipts differ only in the version they carry.
+ /// - <b>Version 4</b> (ALV-N026, current): as version 3, plus the patient's MRN (OQ-2) in the patient party; issued and reprinted as a server-side PDF. Versions 1-3 rebuild exactly as before.
++/// - <b>Version 5</b> (ALV-N027 slice 8, current; Amendment 01 A4): content identical to version 4 except <c>TemplateVersion = 5</c>; its PDF (<c>statement/v5</c>, <c>receipt/v5</c>) prints
++///   dates as "14 Jan 2030". Versions 1-4 rebuild and render exactly as before; an older server refuses a version-5 document (fail closed).
+ /// - Any other version is refused (<see cref="UnsupportedTemplateVersionException"/>); nothing ever falls back to the current version.
+ /// </summary>
+ public static class FinancialDocumentBuilder
+ {
+     /// <summary>The version new previews and issues use.</summary>
+-    public const int CurrentTemplateVersion = 4;
++    public const int CurrentTemplateVersion = 5;   // ALV-N027 slice 8 (Amendment 01 A4): content as version 4 except the version; the PDF prints dates as "14 Jan 2030"
+     public const string PracticeLocalDaysPolicy = "PracticeLocalCalendarDays";
+ 
+-    public static bool IsSupported(int templateVersion) => templateVersion is 1 or 2 or 3 or 4;
++    public static bool IsSupported(int templateVersion) => templateVersion is 1 or 2 or 3 or 4 or 5;
+ 
+     public static void RequireSupported(int templateVersion)
+     {
+diff --git a/src/Alveara.Api/Architecture/Billing/FinancialDocumentPdf.cs b/src/Alveara.Api/Architecture/Billing/FinancialDocumentPdf.cs
+index 86630da..98801e8 100644
+--- a/src/Alveara.Api/Architecture/Billing/FinancialDocumentPdf.cs
++++ b/src/Alveara.Api/Architecture/Billing/FinancialDocumentPdf.cs
+@@ -1,5 +1,6 @@
+ using System.Globalization;
+ using System.Text.Json;
++using Alveara.Api.Architecture.Pdf;
+ using Alveara.Api.Architecture.Time;
+ 
+ namespace Alveara.Api.Architecture.Billing;
+@@ -7,7 +8,8 @@ namespace Alveara.Api.Architecture.Billing;
+ /// <summary>
+ /// ALV-N026 S5: what a statement or receipt PDF is made from. The template receives the document's own issued content exactly as the hash check rebuilt it (never current data), plus display values
+ /// worked out here: practice-local dates for every instant in it, the issue and production times, and - for a document issued before PDFs (template versions 1-3) - the owner's legacy reprint label.
+-/// Version 4 renders with <c>statement/v4</c> or <c>receipt/v4</c>; versions 1-3 with <c>financial-legacy/v1</c>.
++/// Version 4 renders with <c>statement/v4</c> or <c>receipt/v4</c>; versions 1-3 with <c>financial-legacy/v1</c>. ALV-N027 slice 8: version 5 renders with <c>statement/v5</c> or <c>receipt/v5</c>
++/// and prints its dates as "14 Jan 2030"; versions 1-4 keep their ISO dates exactly.
+ /// </summary>
+ public static class FinancialDocumentPdf
+ {
+@@ -23,7 +25,8 @@ public static class FinancialDocumentPdf
+         var isStatement = detail.Statement is not null;
+         if (isStatement == (detail.Receipt is not null)) throw new InvalidOperationException("A financial document is either a statement or a receipt.");
+         var legacy = d.TemplateVersion < 4;
+-        string Day(string isoUtc) => LocalDay(DateTimeOffset.Parse(isoUtc, CultureInfo.InvariantCulture), clock);
++        var style = StyleFor(d.TemplateVersion);                                                                    // the RECORDED version's date text
++        string Day(string isoUtc) => LocalDay(DateTimeOffset.Parse(isoUtc, CultureInfo.InvariantCulture), clock, style);
+ 
+         var dates = new Dictionary<string, string>();
+         if (detail.Statement is { } s)
+@@ -37,13 +40,13 @@ public static class FinancialDocumentPdf
+             dates["received"] = Day(r.ReceivedAtUtc);
+             dates["asOf"] = Day(r.AsOfUtc);
+         }
+-        var produced = LocalMinute(producedAtUtc, clock);
++        var produced = LocalMinute(producedAtUtc, clock, style);
+         var input = new
+         {
+             kind = isStatement ? "Statement" : "Receipt",
+             documentNumber = d.DocumentNumber,
+             templateVersion = d.TemplateVersion,
+-            issued = LocalMinute(d.IssuedAtUtc, clock),
++            issued = LocalMinute(d.IssuedAtUtc, clock, style),
+             produced,
+             legacyLabel = legacy ? string.Format(CultureInfo.InvariantCulture, LegacyLabelFormat, produced) : null,
+             replacesNumber = d.ReplacesNumber,
+@@ -55,6 +58,9 @@ public static class FinancialDocumentPdf
+         return new Request(id, version, JsonSerializer.Serialize(input, Json), $"{(isStatement ? "Statement" : "Receipt")}-{d.DocumentNumber}.pdf");
+     }
+ 
+-    private static string LocalDay(DateTimeOffset utc, IPracticeClock clock) => clock.ToPracticeLocal(utc).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+-    private static string LocalMinute(DateTimeOffset utc, IPracticeClock clock) => clock.ToPracticeLocal(utc).ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
++    /// <summary>ALV-N027 slice 8: version 5 and later print "14 Jan 2030"; versions 1-4 keep ISO.</summary>
++    public static PrintDateStyle StyleFor(int templateVersion) => templateVersion >= 5 ? PrintDateStyle.Print : PrintDateStyle.Iso;
++
++    private static string LocalDay(DateTimeOffset utc, IPracticeClock clock, PrintDateStyle style) => PrintDates.Day(clock.ToPracticeLocal(utc), style);
++    private static string LocalMinute(DateTimeOffset utc, IPracticeClock clock, PrintDateStyle style) => PrintDates.Minute(clock.ToPracticeLocal(utc), style);
+ }
+diff --git a/src/Alveara.Api/Architecture/Patients/Portability/Package/ClinicalRecordCopy.cs b/src/Alveara.Api/Architecture/Patients/Portability/Package/ClinicalRecordCopy.cs
+index 3eb7c92..88fd8a8 100644
+--- a/src/Alveara.Api/Architecture/Patients/Portability/Package/ClinicalRecordCopy.cs
++++ b/src/Alveara.Api/Architecture/Patients/Portability/Package/ClinicalRecordCopy.cs
+@@ -1,6 +1,7 @@
+ using System.Globalization;
+ using System.Text.Json;
+ using Alveara.Api.Architecture.Auditing;
++using Alveara.Api.Architecture.Pdf;
+ using Alveara.Api.Architecture.Time;
+ using Alveara.Api.Data;
+ using Microsoft.EntityFrameworkCore;
+@@ -37,7 +38,7 @@ public sealed record IssuedRecordCopy(ClinicalRecordCopyIssue Issue, ReadableRec
+ /// </summary>
+ public class ClinicalRecordCopyService(AlveraDbContext db, ReadableRecordLoader loader, IPracticeClock clock, ILogger<ClinicalRecordCopyService> logger)
+ {
+-    public const string TemplateVersion = "v1";
++    public const string TemplateVersion = "v2";   // ALV-N027 slice 8 step 4b: new copies print dates as "14 Jan 2030"; a v1 copy's replay keeps ISO
+ 
+     public async Task<IssuedRecordCopy> IssueAsync(Guid patientId, string? idempotencyKey, string? renderBundleId, Guid actor, CancellationToken ct)
+     {
+@@ -48,14 +49,14 @@ public class ClinicalRecordCopyService(AlveraDbContext db, ReadableRecordLoader
+         var mrn = await db.Patients.AsNoTracking().Where(p => p.Id == patientId).Select(p => p.Mrn).SingleAsync(ct);
+ 
+         var existing = await db.ClinicalRecordCopyIssues.AsNoTracking().SingleOrDefaultAsync(i => i.PatientId == patientId && i.IdempotencyKey == key, ct);
+-        if (existing is not null) return new IssuedRecordCopy(existing, await loader.LoadAsync(patientId, ct), mrn, true);
++        if (existing is not null) return new IssuedRecordCopy(existing, await loader.LoadAsync(patientId, ct, style: ClinicalRecordCopyPdf.StyleFor(existing.TemplateVersion)), mrn, true);   // the RECORDED version's dates
+ 
+         var issue = new ClinicalRecordCopyIssue
+         {
+             Id = Guid.NewGuid(), PatientId = patientId, GeneratedAsOfUtc = clock.UtcNow, IssuedByUserId = actor, TemplateVersion = TemplateVersion, RenderBundleId = renderBundleId,
+             IdempotencyKey = key, CorrelationId = Guid.NewGuid(),
+         };
+-        var record = await loader.LoadAsync(patientId, ct);
++        var record = await loader.LoadAsync(patientId, ct, style: ClinicalRecordCopyPdf.StyleFor(issue.TemplateVersion));
+         db.ClinicalRecordCopyIssues.Add(issue);
+         AuditService.Record(db, "ClinicalRecordCopyIssued", nameof(ClinicalRecordCopyIssue), issue.Id, actor, $"Clinical record copy issued (template {TemplateVersion}).", correlationId: issue.CorrelationId);
+         try
+@@ -86,8 +87,11 @@ public static class ClinicalRecordCopyPdf
+ 
+     public sealed record Request(string TemplateId, string TemplateVersion, string InputJson, string FileName);
+ 
++    /// <summary>ALV-N027 slice 8 step 4b: v2 prints dates as "14 Jan 2030"; v1 (and anything else) keeps its ISO dates exactly.</summary>
++    public static PrintDateStyle StyleFor(string templateVersion) => templateVersion == "v2" ? PrintDateStyle.Print : PrintDateStyle.Iso;
++
+     public static string Title(ClinicalRecordCopyIssue issue, IPracticeClock clock) =>
+-        $"Clinical record copy generated as of {clock.ToPracticeLocal(issue.GeneratedAsOfUtc).ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)} ({clock.PracticeTimeZone.Id})";
++        $"Clinical record copy generated as of {PrintDates.Minute(clock.ToPracticeLocal(issue.GeneratedAsOfUtc), StyleFor(issue.TemplateVersion))} ({clock.PracticeTimeZone.Id})";
+ 
+     public static Request For(IssuedRecordCopy copy, IPracticeClock clock, DateTimeOffset producedAtUtc)
+     {
+@@ -96,7 +100,7 @@ public static class ClinicalRecordCopyPdf
+             title = Title(copy.Issue, clock),
+             templateVersion = copy.Issue.TemplateVersion,
+             issueId = copy.Issue.Id.ToString("N")[..8],
+-            produced = clock.ToPracticeLocal(producedAtUtc).ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture),
++            produced = PrintDates.Minute(clock.ToPracticeLocal(producedAtUtc), StyleFor(copy.Issue.TemplateVersion)),
+             patientName = copy.Record.PatientName,
+             mrn = copy.Mrn.ToString(CultureInfo.InvariantCulture),
+             summary = copy.Record.Summary.Select(f => new { label = f.Label, value = f.Value }).ToList(),
+diff --git a/src/Alveara.Api/Architecture/Patients/Portability/Package/PracticeTimeText.cs b/src/Alveara.Api/Architecture/Patients/Portability/Package/PracticeTimeText.cs
+index 8a9a062..66eb2b7 100644
+--- a/src/Alveara.Api/Architecture/Patients/Portability/Package/PracticeTimeText.cs
++++ b/src/Alveara.Api/Architecture/Patients/Portability/Package/PracticeTimeText.cs
+@@ -1,4 +1,5 @@
+ using System.Globalization;
++using Alveara.Api.Architecture.Pdf;
+ using Alveara.Api.Architecture.Time;
+ 
+ namespace Alveara.Api.Architecture.Patients.Portability.Package;
+@@ -12,11 +13,12 @@ public static class PracticeTimeText
+ {
+     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+ 
+-    public static string Moment(IPracticeClock clock, DateTimeOffset instant)
++    /// <summary>ISO by default (unchanged for every existing caller); <see cref="PrintDateStyle.Print"/> (ALV-N027 slice 8 step 4b, clinical-record copy v2) writes "14 Jan 2030 09:30 (UTC-06:00)".</summary>
++    public static string Moment(IPracticeClock clock, DateTimeOffset instant, PrintDateStyle style = PrintDateStyle.Iso)
+     {
+         var local = clock.ToPracticeLocal(instant);
+-        return $"{local.ToString("yyyy-MM-dd HH:mm", Inv)} (UTC{local.ToString("zzz", Inv)})";
++        return $"{PrintDates.Minute(local, style)} (UTC{local.ToString("zzz", Inv)})";
+     }
+ 
+-    public static string Day(IPracticeClock clock, DateTimeOffset instant) => clock.ToPracticeLocal(instant).ToString("yyyy-MM-dd", Inv);
++    public static string Day(IPracticeClock clock, DateTimeOffset instant, PrintDateStyle style = PrintDateStyle.Iso) => PrintDates.Day(clock.ToPracticeLocal(instant), style);
+ }
+diff --git a/src/Alveara.Api/Architecture/Patients/Portability/Package/ReadableRecordLoader.Administrative.cs b/src/Alveara.Api/Architecture/Patients/Portability/Package/ReadableRecordLoader.Administrative.cs
+index f6d644c..299df40 100644
+--- a/src/Alveara.Api/Architecture/Patients/Portability/Package/ReadableRecordLoader.Administrative.cs
++++ b/src/Alveara.Api/Architecture/Patients/Portability/Package/ReadableRecordLoader.Administrative.cs
+@@ -1,3 +1,4 @@
++using Alveara.Api.Architecture.Pdf;
+ using Microsoft.EntityFrameworkCore;
+ using Alveara.Api.Architecture.Billing;
+ 
+@@ -6,7 +7,7 @@ namespace Alveara.Api.Architecture.Patients.Portability.Package;
+ public sealed partial class ReadableRecordLoader
+ {
+     /// <summary>Appointments, billing, documents and the smaller parts of the record (periodontal sessions, forms, follow-ups, referrals and lab cases, recall).</summary>
+-    private async Task<List<ReadableSection>> AdministrativeSectionsAsync(Guid patientId, Dictionary<Guid, string> providers, CancellationToken ct)
++    private async Task<List<ReadableSection>> AdministrativeSectionsAsync(Guid patientId, Dictionary<Guid, string> providers, PrintDateStyle style, CancellationToken ct)
+     {
+         var appointments = await db.Appointments.AsNoTracking().Where(a => a.PatientId == patientId).OrderBy(a => a.StartUtc).ToListAsync(ct);
+         var types = await db.AppointmentTypes.AsNoTracking().ToDictionaryAsync(t => t.Id, t => t.Name, ct);
+@@ -30,23 +31,23 @@ public sealed partial class ReadableRecordLoader
+         return
+         [
+             new("appointments", "Appointments", ["Start", "Minutes", "Type", "Provider", "Room", "Status", "Notes"],
+-                appointments.Select(a => Row(Moment(a.StartUtc), a.DurationMinutes.ToString(Inv), types.GetValueOrDefault(a.AppointmentTypeId, ""), Provider(providers, a.ProviderProfileId), operatories.GetValueOrDefault(a.OperatoryId, ""), a.Status, Parts(a.Notes, a.CancelReason))).ToList()),
++                appointments.Select(a => Row(Moment(a.StartUtc, style), a.DurationMinutes.ToString(Inv), types.GetValueOrDefault(a.AppointmentTypeId, ""), Provider(providers, a.ProviderProfileId), operatories.GetValueOrDefault(a.OperatoryId, ""), a.Status, Parts(a.Notes, a.CancelReason))).ToList()),
+             new("billing", "Billing entries", ["No.", "Recorded", "Kind", "Amount", "Procedure", "Method", "Reason"],
+-                entries.Select(e => Row(e.EntryNumber.ToString(Inv), Day(e.RecordedAtUtc), e.Kind, Money(e.Amount), Parts(e.ProcedureCode, e.ProcedureDescription), e.PaymentMethod, e.Reason)).ToList(), billingNote),
++                entries.Select(e => Row(e.EntryNumber.ToString(Inv), Day(e.RecordedAtUtc, style), e.Kind, Money(e.Amount), Parts(e.ProcedureCode, e.ProcedureDescription), e.PaymentMethod, e.Reason)).ToList(), billingNote),
+             new("documents", "Documents", ["Date", "Document", "Category", "Type", "Size (bytes)", "Status", "SHA-256"],
+-                documents.Select(d => Row(Day(d.DocumentDate), Parts(d.Description, d.OriginalFileName), categories.GetValueOrDefault(d.CategoryId, ""), d.DetectedType, d.SizeBytes.ToString(Inv), d.Status, d.Sha256)).ToList(),
++                documents.Select(d => Row(Day(d.DocumentDate, style), Parts(d.Description, d.OriginalFileName), categories.GetValueOrDefault(d.CategoryId, ""), d.DetectedType, d.SizeBytes.ToString(Inv), d.Status, d.Sha256)).ToList(),
+                 "Documents are listed here. The files themselves are only in the complete export package."),
+             new("periodontal", "Periodontal charting sessions", ["Started", "Status", "Closed"],
+-                perio.Select(s => Row(Moment(s.StartedAtUtc), s.Status, Day(s.ClosedAtUtc))).ToList()),
++                perio.Select(s => Row(Moment(s.StartedAtUtc, style), s.Status, Day(s.ClosedAtUtc, style))).ToList()),
+             new("forms", "Patient forms", ["Started", "Form", "Status"],
+-                forms.Select(f => Row(Day(f.StartedAtUtc), titles.GetValueOrDefault(f.TemplateVersionId, ""), f.VoidedAtUtc is null ? f.Status : $"{f.Status}, voided {Day(f.VoidedAtUtc)}")).ToList()),
++                forms.Select(f => Row(Day(f.StartedAtUtc, style), titles.GetValueOrDefault(f.TemplateVersionId, ""), f.VoidedAtUtc is null ? f.Status : $"{f.Status}, voided {Day(f.VoidedAtUtc, style)}")).ToList()),
+             new("follow_ups", "Follow-up tasks", ["Due", "Task", "Kind", "Priority", "Status", "Note"],
+-                tasks.Select(t => Row(Day(t.DueAtUtc), t.Title, t.Kind, t.Priority, t.ClosedAtUtc is null ? t.Status : $"{t.Status}, closed {Day(t.ClosedAtUtc)}", Parts(t.Note, t.ClosureNote))).ToList()),
++                tasks.Select(t => Row(Day(t.DueAtUtc, style), t.Title, t.Kind, t.Priority, t.ClosedAtUtc is null ? t.Status : $"{t.Status}, closed {Day(t.ClosedAtUtc, style)}", Parts(t.Note, t.ClosureNote))).ToList()),
+             new("referrals_and_labs", "Referrals and lab cases", ["Type", "With", "Subject", "Status", "Sent", "Received", "Notes"],
+-                referrals.Select(r => Row("Referral", parties.GetValueOrDefault(r.PartyId, ""), r.Reason, r.Status, Day(r.SentOn), Day(r.ReceivedOn), Parts(r.Notes, r.ClosureNote)))
+-                    .Concat(labs.Select(l => Row("Lab case", parties.GetValueOrDefault(l.PartyId, ""), Parts(l.Title, Tooth(l.ToothKey, null), l.Material, l.Shade), l.Status, Day(l.SentOn), Day(l.ReceivedOn), Parts(l.Notes, l.ClosureNote)))).ToList()),
++                referrals.Select(r => Row("Referral", parties.GetValueOrDefault(r.PartyId, ""), r.Reason, r.Status, Day(r.SentOn, style), Day(r.ReceivedOn, style), Parts(r.Notes, r.ClosureNote)))
++                    .Concat(labs.Select(l => Row("Lab case", parties.GetValueOrDefault(l.PartyId, ""), Parts(l.Title, Tooth(l.ToothKey, null), l.Material, l.Shade), l.Status, Day(l.SentOn, style), Day(l.ReceivedOn, style), Parts(l.Notes, l.ClosureNote)))).ToList()),
+             new("recall", "Recall plan", ["Interval (days)", "Opted out", "Reason", "Updated"],
+-                recall is null ? [] : [Row(recall.IntervalDays?.ToString(Inv), recall.OptedOut ? "Yes" : "No", recall.Reason, Day(recall.UpdatedAtUtc))]),
++                recall is null ? [] : [Row(recall.IntervalDays?.ToString(Inv), recall.OptedOut ? "Yes" : "No", recall.Reason, Day(recall.UpdatedAtUtc, style))]),
+         ];
+     }
+ }
+diff --git a/src/Alveara.Api/Architecture/Patients/Portability/Package/ReadableRecordLoader.Clinical.cs b/src/Alveara.Api/Architecture/Patients/Portability/Package/ReadableRecordLoader.Clinical.cs
+index 497bbf6..0c07ce7 100644
+--- a/src/Alveara.Api/Architecture/Patients/Portability/Package/ReadableRecordLoader.Clinical.cs
++++ b/src/Alveara.Api/Architecture/Patients/Portability/Package/ReadableRecordLoader.Clinical.cs
+@@ -1,3 +1,4 @@
++using Alveara.Api.Architecture.Pdf;
+ using Microsoft.EntityFrameworkCore;
+ 
+ namespace Alveara.Api.Architecture.Patients.Portability.Package;
+@@ -5,7 +6,7 @@ namespace Alveara.Api.Architecture.Patients.Portability.Package;
+ public sealed partial class ReadableRecordLoader
+ {
+     /// <summary>History, alerts, clearances, the dental chart and diagnoses.</summary>
+-    private async Task<List<ReadableSection>> ClinicalSectionsAsync(Guid patientId, CancellationToken ct)
++    private async Task<List<ReadableSection>> ClinicalSectionsAsync(Guid patientId, PrintDateStyle style, CancellationToken ct)
+     {
+         var items = await db.ClinicalRecordItems.AsNoTracking().Where(i => i.PatientId == patientId).OrderBy(i => i.Kind).ThenBy(i => i.Name).ToListAsync(ct);
+         var alerts = await db.SafetyAlerts.AsNoTracking().Where(a => a.PatientId == patientId).OrderBy(a => a.Category).ThenBy(a => a.Title).ToListAsync(ct);
+@@ -16,20 +17,20 @@ public sealed partial class ReadableRecordLoader
+         return
+         [
+             new("medical_history", "Medical history, medications and allergies", ["Type", "Name", "Details", "Status"],
+-                items.Select(i => Row(i.Kind, i.Name, Parts(i.Detail, i.Reaction, i.Severity, i.Dose, i.Frequency), i.RemovedAtUtc is null ? i.Status : $"{i.Status}, removed {Day(i.RemovedAtUtc)}")).ToList()),
++                items.Select(i => Row(i.Kind, i.Name, Parts(i.Detail, i.Reaction, i.Severity, i.Dose, i.Frequency), i.RemovedAtUtc is null ? i.Status : $"{i.Status}, removed {Day(i.RemovedAtUtc, style)}")).ToList()),
+             new("safety_alerts", "Safety alerts", ["Category", "Alert", "Severity", "Status", "Details"],
+-                alerts.Select(a => Row(a.Category, a.Title, a.Severity, a.ResolvedAtUtc is null ? a.Status : $"{a.Status}, resolved {Day(a.ResolvedAtUtc)}", Parts(a.Detail, a.ResolutionReason))).ToList()),
++                alerts.Select(a => Row(a.Category, a.Title, a.Severity, a.ResolvedAtUtc is null ? a.Status : $"{a.Status}, resolved {Day(a.ResolvedAtUtc, style)}", Parts(a.Detail, a.ResolutionReason))).ToList()),
+             new("clearances", "Clearances", ["Type", "Reason", "Requested from", "Requested", "Status"],
+-                clearances.Select(c => Row(c.Kind, c.Reason, c.RequestedFrom, Day(c.RequestedAtUtc), Parts(c.Status, c.ReceivedAtUtc is null ? null : $"received {Day(c.ReceivedAtUtc)}", c.ClosingReason))).ToList()),
++                clearances.Select(c => Row(c.Kind, c.Reason, c.RequestedFrom, Day(c.RequestedAtUtc, style), Parts(c.Status, c.ReceivedAtUtc is null ? null : $"received {Day(c.ReceivedAtUtc, style)}", c.ClosingReason))).ToList()),
+             new("dental_chart", "Dental chart (tooth findings)", ["Tooth", "Surface", "Condition", "State", "Status"],
+-                findings.Select(f => Row(f.ToothKey, f.Surface, f.Condition, f.State, f.WithdrawnAtUtc is null ? f.Status : $"{f.Status}, withdrawn {Day(f.WithdrawnAtUtc)}")).ToList()),
++                findings.Select(f => Row(f.ToothKey, f.Surface, f.Condition, f.State, f.WithdrawnAtUtc is null ? f.Status : $"{f.Status}, withdrawn {Day(f.WithdrawnAtUtc, style)}")).ToList()),
+             new("diagnoses", "Diagnoses", ["Recorded", "Diagnosis", "Tooth", "Code", "Status", "Notes"],
+-                diagnoses.Select(d => Row(Day(d.CreatedAtUtc), d.Label, d.ToothKey, Parts(d.CodingSystem, d.Code), d.WithdrawnAtUtc is null ? d.Status : $"{d.Status}, withdrawn {Day(d.WithdrawnAtUtc)}", Parts(d.Notes, d.WithdrawnReason))).ToList()),
++                diagnoses.Select(d => Row(Day(d.CreatedAtUtc, style), d.Label, d.ToothKey, Parts(d.CodingSystem, d.Code), d.WithdrawnAtUtc is null ? d.Status : $"{d.Status}, withdrawn {Day(d.WithdrawnAtUtc, style)}", Parts(d.Notes, d.WithdrawnReason))).ToList()),
+         ];
+     }
+ 
+     /// <summary>Treatment plans with their items, what was completed, visits with their notes and vitals, and prescriptions.</summary>
+-    private async Task<List<ReadableSection>> PlanAndWorkSectionsAsync(Guid patientId, Dictionary<Guid, string> providers, CancellationToken ct)
++    private async Task<List<ReadableSection>> PlanAndWorkSectionsAsync(Guid patientId, Dictionary<Guid, string> providers, PrintDateStyle style, CancellationToken ct)
+     {
+         var plans = await db.TreatmentPlans.AsNoTracking().Where(p => p.PatientId == patientId).OrderBy(p => p.CreatedAtUtc).ToListAsync(ct);
+         var items = await db.TreatmentPlanItems.AsNoTracking().Where(i => i.PatientId == patientId).OrderBy(i => i.PlanId).ThenBy(i => i.ItemNumber).ToListAsync(ct);
+@@ -43,7 +44,7 @@ public sealed partial class ReadableRecordLoader
+         var planTitles = plans.ToDictionary(p => p.Id, p => p.Title);
+         var itemNumbers = items.ToDictionary(i => i.Id, i => $"{planTitles.GetValueOrDefault(i.PlanId, "")} #{i.ItemNumber}");
+ 
+-        string Progress(Architecture.Treatment.TreatmentPlanItem i) => i.WithdrawnAtUtc is not null ? $"Withdrawn {Day(i.WithdrawnAtUtc)}" :
++        string Progress(Architecture.Treatment.TreatmentPlanItem i) => i.WithdrawnAtUtc is not null ? $"Withdrawn {Day(i.WithdrawnAtUtc, style)}" :
+             states.TryGetValue(i.Id, out var s) ? Parts($"Acceptance: {s.Acceptance}", $"Scheduling: {s.Scheduling}", $"Completion: {s.Completion}") : "";
+         string Vitals(Guid encounterId) => string.Join("\n", vitals[encounterId].Select(v => "Vitals " + Parts(
+             v.SystolicMmHg is null ? null : $"BP {v.SystolicMmHg}/{v.DiastolicMmHg}", v.PulseBpm is null ? null : $"pulse {v.PulseBpm}", v.TemperatureC is null ? null : $"{v.TemperatureC} C",
+@@ -54,12 +55,12 @@ public sealed partial class ReadableRecordLoader
+             new("treatment_plans", "Treatment plans", ["Plan", "Status", "Item", "Procedure", "Tooth", "Fee", "Progress"],
+                 items.Select(i => { var plan = plans.First(p => p.Id == i.PlanId); return Row($"{plan.Title}{(plan.ReferenceCode is null ? "" : $" ({plan.ReferenceCode})")}", plan.Status, i.ItemNumber.ToString(Inv), versions.GetValueOrDefault(i.ProcedureVersionId, ""), Tooth(i.ToothKey, i.Surface), Money(i.Fee), Progress(i)); }).ToList()),
+             new("completed_procedures", "Completed procedures", ["Performed", "Procedure", "Plan item", "Tooth", "Provider", "Chart outcome"],
+-                done.Select(c => Row(Moment(c.PerformedAtUtc), versions.GetValueOrDefault(c.ProcedureVersionId, ""), itemNumbers.GetValueOrDefault(c.PlanItemId, ""), Tooth(c.ToothKey, c.Surface), Provider(providers, c.ProviderProfileId), c.ChartOutcome)).ToList()),
++                done.Select(c => Row(Moment(c.PerformedAtUtc, style), versions.GetValueOrDefault(c.ProcedureVersionId, ""), itemNumbers.GetValueOrDefault(c.PlanItemId, ""), Tooth(c.ToothKey, c.Surface), Provider(providers, c.ProviderProfileId), c.ChartOutcome)).ToList()),
+             new("visits", "Visits and clinical notes", ["Visit", "Status", "Notes and vitals"],
+-                encounters.Select(e => Row(Moment(e.EncounterAtUtc), e.SignedAtUtc is not null ? $"{e.Status}, signed {Day(e.SignedAtUtc)}" : e.Status,
++                encounters.Select(e => Row(Moment(e.EncounterAtUtc, style), e.SignedAtUtc is not null ? $"{e.Status}, signed {Day(e.SignedAtUtc, style)}" : e.Status,
+                     string.Join("\n", notes[e.Id].Where(n => !string.IsNullOrWhiteSpace(n.Body)).Select(n => $"{n.Section}: {n.Body}").Append(Vitals(e.Id)).Where(s => s.Length > 0)))).ToList()),
+             new("prescriptions", "Prescriptions", ["Prescribed", "Medication", "Dose", "Frequency", "Allergy check"],
+-                prescriptions.Select(p => Row(Day(p.CreatedAtUtc), p.Medication, $"{p.DoseValue.ToString("0.##", Inv)} {p.DoseUnit}", p.Frequency, Parts(p.AllergyOutcome, p.ReviewNote))).ToList()),
++                prescriptions.Select(p => Row(Day(p.CreatedAtUtc, style), p.Medication, $"{p.DoseValue.ToString("0.##", Inv)} {p.DoseUnit}", p.Frequency, Parts(p.AllergyOutcome, p.ReviewNote))).ToList()),
+         ];
+     }
+ }
+diff --git a/src/Alveara.Api/Architecture/Patients/Portability/Package/ReadableRecordLoader.cs b/src/Alveara.Api/Architecture/Patients/Portability/Package/ReadableRecordLoader.cs
+index 7ac077f..136ec2a 100644
+--- a/src/Alveara.Api/Architecture/Patients/Portability/Package/ReadableRecordLoader.cs
++++ b/src/Alveara.Api/Architecture/Patients/Portability/Package/ReadableRecordLoader.cs
+@@ -1,5 +1,6 @@
+ using System.Globalization;
+ using Microsoft.EntityFrameworkCore;
++using Alveara.Api.Architecture.Pdf;
+ using Alveara.Api.Architecture.Time;
+ using Alveara.Api.Data;
+ 
+@@ -16,8 +17,9 @@ public sealed partial class ReadableRecordLoader(AlveraDbContext db, IPracticeCl
+ {
+     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+ 
+-    /// <summary>One patient's record. <paramref name="providers"/> is the display names of the providers (<see cref="ProviderNamesAsync"/>); a caller making many records reads them once and passes them in.</summary>
+-    public async Task<ReadableRecord> LoadAsync(Guid patientId, CancellationToken ct, Dictionary<Guid, string>? providers = null)
++    /// <summary>One patient's record. <paramref name="providers"/> is the display names of the providers (<see cref="ProviderNamesAsync"/>); a caller making many records reads them once and passes them in.
++    /// <paramref name="style"/> (ALV-N027 slice 8 step 4b): ISO, as before, for the data-export package, the stand-alone readable record and clinical-record copy v1; the print form for copy v2.</summary>
++    public async Task<ReadableRecord> LoadAsync(Guid patientId, CancellationToken ct, Dictionary<Guid, string>? providers = null, PrintDateStyle style = PrintDateStyle.Iso)
+     {
+         var patient = await db.Patients.AsNoTracking().SingleOrDefaultAsync(p => p.Id == patientId, ct)
+             ?? throw new PatientException("patient_not_found", "That patient was not found.", 404);
+@@ -27,22 +29,22 @@ public sealed partial class ReadableRecordLoader(AlveraDbContext db, IPracticeCl
+         {
+             new("Name", name),
+             new("Patient number (MRN)", patient.Mrn.ToString(Inv)),
+-            new("Date of birth", patient.DateOfBirth.ToString("yyyy-MM-dd", Inv)),
++            new("Date of birth", PrintDates.Day(patient.DateOfBirth, style)),
+             new("Sex", Or(patient.Sex)),
+             new("Phone", patient.Phone),
+             new("Email", Or(patient.Email)),
+             new("Address", string.Join(", ", new[] { patient.AddressLine1, patient.AddressLine2, patient.City, $"{patient.State} {patient.PostalCode}".Trim() }.Where(s => !string.IsNullOrWhiteSpace(s)))),
+             new("Country", Demographics.Countries.FirstOrDefault(c => c.Code == patient.Country)?.Name is { } countryName ? $"{countryName} ({patient.Country})" : patient.Country),
+-            new("Record status", patient.MergedAtUtc is not null ? $"Merged into another record on {Day(patient.MergedAtUtc.Value)}" : patient.IsActive ? "Active" : "Inactive"),
++            new("Record status", patient.MergedAtUtc is not null ? $"Merged into another record on {Day(patient.MergedAtUtc.Value, style)}" : patient.IsActive ? "Active" : "Inactive"),
+             new("Household relationship", Or(patient.HouseholdRelationship)),
+-            new("Registered", Day(patient.CreatedAtUtc)),
++            new("Registered", Day(patient.CreatedAtUtc, style)),
+         };
+ 
+         providers ??= await ProviderNamesAsync(ct);
+         var sections = new List<ReadableSection>();
+-        sections.AddRange(await ClinicalSectionsAsync(patientId, ct));
+-        sections.AddRange(await PlanAndWorkSectionsAsync(patientId, providers, ct));
+-        sections.AddRange(await AdministrativeSectionsAsync(patientId, providers, ct));
++        sections.AddRange(await ClinicalSectionsAsync(patientId, style, ct));
++        sections.AddRange(await PlanAndWorkSectionsAsync(patientId, providers, style, ct));
++        sections.AddRange(await AdministrativeSectionsAsync(patientId, providers, style, ct));
+         return new ReadableRecord(patientId, name, summary, sections);
+     }
+ 
+@@ -53,13 +55,13 @@ public sealed partial class ReadableRecordLoader(AlveraDbContext db, IPracticeCl
+ 
+     private static string Or(string? value) => string.IsNullOrWhiteSpace(value) ? "" : value;
+ 
+-    private string Day(DateTimeOffset t) => PracticeTimeText.Day(clock, t);
++    private string Day(DateTimeOffset t, PrintDateStyle style) => PracticeTimeText.Day(clock, t, style);
+ 
+-    private string Day(DateTimeOffset? t) => t is null ? "" : Day(t.Value);
++    private string Day(DateTimeOffset? t, PrintDateStyle style) => t is null ? "" : Day(t.Value, style);
+ 
+-    private string Moment(DateTimeOffset t) => PracticeTimeText.Moment(clock, t);
++    private string Moment(DateTimeOffset t, PrintDateStyle style) => PracticeTimeText.Moment(clock, t, style);
+ 
+-    private static string Day(DateOnly? d) => d?.ToString("yyyy-MM-dd", Inv) ?? "";
++    private static string Day(DateOnly? d, PrintDateStyle style) => d is { } day ? PrintDates.Day(day, style) : "";
+ 
+     private static string Money(decimal amount) => amount.ToString("0.00", Inv);
+ 
+diff --git a/src/Alveara.Api/Architecture/Prescribing/PrescriptionIssues.cs b/src/Alveara.Api/Architecture/Prescribing/PrescriptionIssues.cs
+index 493e209..a3be715 100644
+--- a/src/Alveara.Api/Architecture/Prescribing/PrescriptionIssues.cs
++++ b/src/Alveara.Api/Architecture/Prescribing/PrescriptionIssues.cs
+@@ -28,7 +28,7 @@ public class PrescriptionIssue
+     public required string IssueKind { get; set; }
+     public DateTimeOffset IssuedAtUtc { get; set; }
+     public Guid IssuedByUserId { get; set; }
+-    /// <summary>The template version, "p2" for every issue made here.</summary>
++    /// <summary>The template version the issue was made with: "p2" before ALV-N027 slice 8, "p3" since (dates printed as "14 Jan 2030"). A reprint uses this recorded version.</summary>
+     public required string TemplateVersion { get; set; }
+     /// <summary>One of <see cref="PrescriptionStatuses"/>, as it was at issue.</summary>
+     public required string StatusAtIssue { get; set; }
+@@ -65,7 +65,7 @@ public sealed record IssuedPrescription(PrescriptionIssue Issue, bool Replayed);
+ /// </summary>
+ public class PrescriptionIssueService(AlveraDbContext db, PrescriptionRecordReader records, IPracticeClock clock, ILogger<PrescriptionIssueService> logger)
+ {
+-    public const string TemplateVersion = "p2";
++    public const string TemplateVersion = "p3";   // ALV-N027 slice 8 step 4: new issues print dates as "14 Jan 2030"; p2 issues keep their version and dates
+ 
+     public async Task<IssuedPrescription> IssueAsync(Guid prescriptionId, string? kind, string? idempotencyKey, string? renderBundleId, Guid actor, CancellationToken ct)
+     {
+diff --git a/src/Alveara.Api/Architecture/Prescribing/PrescriptionPdf.cs b/src/Alveara.Api/Architecture/Prescribing/PrescriptionPdf.cs
+index cb993c1..e47654e 100644
+--- a/src/Alveara.Api/Architecture/Prescribing/PrescriptionPdf.cs
++++ b/src/Alveara.Api/Architecture/Prescribing/PrescriptionPdf.cs
+@@ -1,5 +1,6 @@
+ using System.Globalization;
+ using System.Text.Json;
++using Alveara.Api.Architecture.Pdf;
+ using Alveara.Api.Architecture.Time;
+ 
+ namespace Alveara.Api.Architecture.Prescribing;
+@@ -38,10 +39,15 @@ public static class PrescriptionPdf
+ 
+     public sealed record Request(string TemplateId, string TemplateVersion, string InputJson, string FileName);
+ 
++    /// <summary>ALV-N027 slice 8 step 4: p3 prints dates as "14 Jan 2030"; p2 (and anything earlier) keeps its ISO dates exactly.</summary>
++    public static PrintDateStyle StyleFor(string templateVersion) => templateVersion == "p3" ? PrintDateStyle.Print : PrintDateStyle.Iso;
++
+     public static Request For(PrescriptionIssue issue, PrescriptionRecord r, PrescriptionIssueEnvelope envelope, DateTimeOffset? endedAtUtc, string? endedReason, IPracticeClock clock, DateTimeOffset producedAtUtc)
+     {
+-        string Day(DateTimeOffset utc) => clock.ToPracticeLocal(utc).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+-        string Minute(DateTimeOffset utc) => clock.ToPracticeLocal(utc).ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
++        // ALV-N027 slice 8 step 4: the date text the RECORDED version prints - p3 the print form ("14 Jan 2030"), every earlier version its ISO text, unchanged on reprint
++        var style = StyleFor(issue.TemplateVersion);
++        string Day(DateTimeOffset utc) => PrintDates.Day(clock.ToPracticeLocal(utc), style);
++        string Minute(DateTimeOffset utc) => PrintDates.Minute(clock.ToPracticeLocal(utc), style);
+         var inactive = issue.StatusAtIssue != PrescriptionStatuses.Active;
+         var p = envelope.Patient;
+         var allergy = envelope.Allergy ?? AllergyOf(r);                                                       // an issue made before the restoration: the outcome recorded on the prescription
+@@ -51,11 +57,12 @@ public static class PrescriptionPdf
+             templateVersion = issue.TemplateVersion,
+             issueId = issue.Id.ToString("N")[..8],
+             issued = Minute(issue.IssuedAtUtc),
++            issuedDate = Day(issue.IssuedAtUtc),                                                                   // p3 prints this ready day; p2 still slices "issued" in its template
+             produced = Minute(producedAtUtc),
+             prescribed = Day(r.PrescribedAtUtc),
+             patient = new
+             {
+-                p.Name, dateOfBirth = DateOnly.Parse(p.DateOfBirth, CultureInfo.InvariantCulture).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), p.Mrn,
++                p.Name, dateOfBirth = PrintDates.Day(DateOnly.Parse(p.DateOfBirth, CultureInfo.InvariantCulture), style), p.Mrn,
+                 address = string.Join(", ", new[] { p.AddressLine1, p.AddressLine2, $"{p.City}, {p.State} {p.PostalCode}", p.Country == "US" ? null : p.Country }.Where(x => !string.IsNullOrWhiteSpace(x))),
+             },
+             prescriber = envelope.Prescriber,
+diff --git a/src/Alveara.Api/Architecture/Treatment/TreatmentPlanCopyIssues.cs b/src/Alveara.Api/Architecture/Treatment/TreatmentPlanCopyIssues.cs
+index 41c39a8..1f2049b 100644
+--- a/src/Alveara.Api/Architecture/Treatment/TreatmentPlanCopyIssues.cs
++++ b/src/Alveara.Api/Architecture/Treatment/TreatmentPlanCopyIssues.cs
+@@ -23,7 +23,7 @@ public class TreatmentPlanCopyIssue
+     public string? ReferenceCodeAtIssue { get; set; }
+     public DateTimeOffset IssuedAtUtc { get; set; }
+     public Guid IssuedByUserId { get; set; }
+-    /// <summary>"v2" for every issue made here (the browser copy before S7 was v1 and was never recorded).</summary>
++    /// <summary>The template version the copy was issued with: "v2" before ALV-N027 slice 8, "v3" since (dates printed as "14 Jan 2030"); a reprint uses this recorded version. The browser copy before S7 was v1 and was never recorded.</summary>
+     public required string TemplateVersion { get; set; }
+     /// <summary>The printed practice and identity text (<see cref="PlanCopyEnvelope"/>). Displayed history, not ownership.</summary>
+     public required string EnvelopeJson { get; set; }
+@@ -47,7 +47,7 @@ public sealed record IssuedPlanCopy(TreatmentPlanCopyIssue Issue, bool Replayed)
+ /// </summary>
+ public class TreatmentPlanCopyIssueService(AlveraDbContext db, IPracticeClock clock, ILogger<TreatmentPlanCopyIssueService> logger)
+ {
+-    public const string TemplateVersion = "v2";
++    public const string TemplateVersion = "v3";   // ALV-N027 slice 8 step 4b: new copies print dates as "14 Jan 2030"; v2 copies keep their version and ISO dates
+ 
+     public async Task<IssuedPlanCopy> IssueAsync(Guid planId, string? idempotencyKey, string? renderBundleId, Guid actor, CancellationToken ct)
+     {
+diff --git a/src/Alveara.Api/Architecture/Treatment/TreatmentPlanCopyPdf.cs b/src/Alveara.Api/Architecture/Treatment/TreatmentPlanCopyPdf.cs
+index d3d027d..14c80dc 100644
+--- a/src/Alveara.Api/Architecture/Treatment/TreatmentPlanCopyPdf.cs
++++ b/src/Alveara.Api/Architecture/Treatment/TreatmentPlanCopyPdf.cs
+@@ -1,6 +1,7 @@
+ using System.Globalization;
+ using System.Text.Json;
+ using Alveara.Api.Architecture.Odontogram;
++using Alveara.Api.Architecture.Pdf;
+ using Alveara.Api.Architecture.Time;
+ 
+ namespace Alveara.Api.Architecture.Treatment;
+@@ -22,17 +23,22 @@ public static class TreatmentPlanCopyPdf
+ 
+     public static string Fee(decimal amount) => amount.ToString("C2", Us);
+ 
+-    public static string AnswerWords(PlanCopyLine l)
++    /// <summary>ALV-N027 slice 8 step 4b: v3 prints dates as "14 Jan 2030"; v2 (and anything else) keeps its ISO dates exactly.</summary>
++    public static PrintDateStyle StyleFor(string templateVersion) => templateVersion == "v3" ? PrintDateStyle.Print : PrintDateStyle.Iso;
++
++    public static string AnswerWords(PlanCopyLine l, PrintDateStyle style)
+     {
+         var parts = new List<string> { l.Acceptance == ItemAcceptance.Accepted ? "Your answer: accepted" : l.Acceptance == ItemAcceptance.Declined ? "Your answer: declined" : "Your answer: not yet given" };
+-        if (l.Scheduling == ItemScheduling.Scheduled) parts.Add(l.PlannedDate is { } d ? $"planned for {d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}" : "planned");
++        if (l.Scheduling == ItemScheduling.Scheduled) parts.Add(l.PlannedDate is { } d ? $"planned for {PrintDates.Day(d, style)}" : "planned");
+         if (l.Completion == ItemCompletion.Completed) parts.Add("Completed");
+         return string.Join(" · ", parts);
+     }
+ 
+     public static Request For(TreatmentPlanCopyIssue issue, PlanCopyContent c, IPracticeClock clock, DateTimeOffset producedAtUtc)
+     {
+-        string Minute(DateTimeOffset utc) => clock.ToPracticeLocal(utc).ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
++        // ALV-N027 slice 8 step 4b: the date text the RECORDED version prints - v3 the print form, v2 its ISO text, unchanged on reprint
++        var style = StyleFor(issue.TemplateVersion);
++        string Minute(DateTimeOffset utc) => PrintDates.Minute(clock.ToPracticeLocal(utc), style);
+         var anyDone = c.Lines.Any(l => l.Completion == ItemCompletion.Completed);
+         object Line(PlanCopyLine l) => new
+         {
+@@ -40,13 +46,13 @@ public static class TreatmentPlanCopyPdf
+             site = l.ToothKey is null ? null : $"Tooth {ToothNumbering.Display(l.ToothKey, NumberingSystem.Universal)}{(l.Surface is null ? "" : $", surface {l.Surface}")}",
+             diagnosis = l.DiagnosisLabel,
+             fee = Fee(l.Fee),
+-            answer = AnswerWords(l),
++            answer = AnswerWords(l, style),
+         };
+         var phaseNumbers = c.Phases.Select(p => p.PhaseNumber).ToHashSet();
+         var groups = c.Phases.Select(p => new
+         {
+             title = $"Phase {p.PhaseNumber}: {p.Name}",
+-            when = string.Join(" · ", new[] { p.PlannedVisit, p.TargetDate is { } t ? "target " + t.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : null }.Where(x => !string.IsNullOrWhiteSpace(x))),
++            when = string.Join(" · ", new[] { p.PlannedVisit, p.TargetDate is { } t ? "target " + PrintDates.Day(t, style) : null }.Where(x => !string.IsNullOrWhiteSpace(x))),
+             items = c.Lines.Where(l => l.PhaseNumber == p.PhaseNumber).Select(Line).ToList(),
+         }).ToList();
+         var loose = c.Lines.Where(l => l.PhaseNumber is null || !phaseNumbers.Contains(l.PhaseNumber.Value)).ToList();
+@@ -54,6 +60,7 @@ public static class TreatmentPlanCopyPdf
+         else if (loose.Count > 0) groups.Add(new { title = "To be planned", when = "", items = loose.Select(Line).ToList() });
+         var accepted = c.Lines.Where(l => l.Acceptance == ItemAcceptance.Accepted).Sum(l => l.Fee);
+         var issued = Minute(issue.IssuedAtUtc);
++        var issuedDay = PrintDates.Day(clock.ToPracticeLocal(issue.IssuedAtUtc), style);   // was issued[..10]: the same day, now in the recorded version's style
+         var input = new
+         {
+             templateVersion = issue.TemplateVersion,
+@@ -62,7 +69,7 @@ public static class TreatmentPlanCopyPdf
+             produced = Minute(producedAtUtc),
+             practice = c.Envelope.Practice.Name is null ? null : c.Envelope.Practice,
+             title = $"Your treatment plan: {c.Title}",
+-            prepared = string.IsNullOrWhiteSpace(c.Envelope.PatientName) ? $"Prepared on {issued[..10]}." : $"Prepared for {c.Envelope.PatientName} on {issued[..10]}.",
++            prepared = string.IsNullOrWhiteSpace(c.Envelope.PatientName) ? $"Prepared on {issuedDay}." : $"Prepared for {c.Envelope.PatientName} on {issuedDay}.",
+             mrn = c.Envelope.Mrn.ToString(CultureInfo.InvariantCulture),
+             explanation = c.PatientExplanation ?? (anyDone
+                 ? "This is the care your dentist planned with you, including what has already been done. Please ask if anything is unclear."
+diff --git a/src/Alveara.Api/Pdf/Templates/templates.manifest.json b/src/Alveara.Api/Pdf/Templates/templates.manifest.json
+index e21f7ae..5e5c739 100644
+--- a/src/Alveara.Api/Pdf/Templates/templates.manifest.json
++++ b/src/Alveara.Api/Pdf/Templates/templates.manifest.json
+@@ -21,6 +21,21 @@
+     },
+     "clinical-record-copy/v1": {
+       "main.typ": "7ada381b1e2239d822bda3a370a7066806a8272adcc2b1a4b37e45c79c560276"
++    },
++    "prescription/p3": {
++      "main.typ": "d77608b20c82dfccbf5fbb5ffa839a39e6f1f029c164ada7b1273eaef570f871"
++    },
++    "treatment-plan-copy/v3": {
++      "main.typ": "4cad7ef536328abc62c3e8961c2fca9572806fe37679e1f7938a367996aef15d"
++    },
++    "clinical-record-copy/v2": {
++      "main.typ": "7ada381b1e2239d822bda3a370a7066806a8272adcc2b1a4b37e45c79c560276"
++    },
++    "statement/v5": {
++      "main.typ": "b0bac43ed35c5d1629ee06f21d5c1d73fae40a93b6b925cf0376ad0f8c625546"
++    },
++    "receipt/v5": {
++      "main.typ": "b0bac43ed35c5d1629ee06f21d5c1d73fae40a93b6b925cf0376ad0f8c625546"
+     }
+   }
+ }
+
+===== new files =====
+----- src/Alveara.Api/Architecture/Pdf/PrintDates.cs (sha256 bc08c30391363bdd4a4c8fd7c4886d672e05dd56813a30409f9d7d1ecd9fa254)
+using System.Globalization;
+
+namespace Alveara.Api.Architecture.Pdf;
+
+/// <summary>Which date text a printed document version uses (ALV-N027 slice 8 step 4; Amendment 01 A3, S8-D3 and S8-D5).</summary>
+public enum PrintDateStyle
+{
+    /// <summary>The ISO text every document version before slice 8 printed ("2030-01-14", "2030-01-14 09:30"); kept for those versions' reprints.</summary>
+    Iso,
+    /// <summary>The unambiguous print form of the versions added in slice 8 ("4 Mar 1985", "14 Jan 2030 09:30"; 24-hour time), whatever the practice's screen setting.</summary>
+    Print,
+}
+
+/// <summary>
+/// ALV-N027 slice 8 step 4: the one place a printed document writes a date. Each PDF input builder chooses the style from the document's RECORDED version
+/// (old versions keep their ISO text exactly; new versions print "d MMM yyyy"), so a reprint never changes how an issued document's dates read. Invariant
+/// culture: English month abbreviations and Latin digits on every machine. The screen date format never reaches print.
+/// </summary>
+public static class PrintDates
+{
+    private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
+    /// <summary>A calendar day: "2030-01-14" (Iso) or "14 Jan 2030" (Print; no leading zero on a one-digit day).</summary>
+    public static string Day(DateOnly day, PrintDateStyle style) => style == PrintDateStyle.Print ? day.ToString("d MMM yyyy", Inv) : day.ToString("yyyy-MM-dd", Inv);
+
+    /// <summary>The calendar day of a practice-local date-time.</summary>
+    public static string Day(DateTime local, PrintDateStyle style) => Day(DateOnly.FromDateTime(local), style);
+
+    /// <summary>A practice-local date and 24-hour minute: "2030-01-14 09:30" (Iso) or "14 Jan 2030 09:30" (Print).</summary>
+    public static string Minute(DateTime local, PrintDateStyle style) => $"{Day(local, style)} {local.ToString("HH:mm", Inv)}";
+
+    /// <summary>The calendar day of a practice-local instant (as <c>IPracticeClock.ToPracticeLocal</c> returns it; its offset is not printed).</summary>
+    public static string Day(DateTimeOffset local, PrintDateStyle style) => Day(local.DateTime, style);
+
+    /// <summary>The date and 24-hour minute of a practice-local instant.</summary>
+    public static string Minute(DateTimeOffset local, PrintDateStyle style) => Minute(local.DateTime, style);
+}
+
+----- src/Alveara.Api/Pdf/Templates/prescription/p3/main.typ (sha256 d77608b20c82dfccbf5fbb5ffa839a39e6f1f029c164ada7b1273eaef570f871)
+// ALV-N026 S6: a prescription (print or record copy) from its issue: the prescription exactly as recorded, the status recorded at issue and the envelope printed then.
+// Nothing here is computed from current data. Optional fields are left off when absent (no empty labels).
+#let data = json("input.json")
+#let opt(d, key) = d.at(key, default: none)
+
+#set document(title: data.kind)
+#set page(paper: "us-letter", margin: (x: 18mm, top: 16mm, bottom: 22mm),
+  background: if opt(data, "watermark") != none { rotate(-35deg, text(size: 40pt, fill: luma(200), weight: "bold")[#data.watermark]) },
+  footer: context [
+    #set text(size: 7.5pt, fill: luma(90))
+    #data.kind · issue #data.issueId · template version #data.templateVersion · issued #data.issued · produced #data.produced
+    #h(1fr) page #counter(page).display() of #counter(page).final().first()
+  ])
+#set text(font: "Noto Sans", size: 10pt)
+
+#let practice = opt(data, "practice")
+#let pr = data.prescriber
+#grid(columns: (1fr, auto), gutter: 8pt,
+  [
+    #if practice != none [
+      #text(weight: "bold", size: 12pt)[#practice.name] \
+      #if opt(practice, "addressLine") != none [#practice.addressLine \ ]
+      #if opt(practice, "phone") != none [Phone: #practice.phone]
+    ]
+  ],
+  align(right)[
+    #text(weight: "bold", size: 15pt)[#data.kind] \
+    Date of issue: #data.issuedDate \
+    Date prescribed: #data.prescribed
+  ],
+)
+
+#if opt(data, "statusLine") != none [
+  #v(4pt)
+  #block(width: 100%, inset: 6pt, stroke: 1pt + black)[#text(weight: "bold")[#data.watermark] \ #data.statusLine]
+]
+
+#v(6pt)
+== Patient
+#table(columns: (auto, 1fr), stroke: none, inset: 3pt,
+  [Name], [*#data.patient.name*],
+  [Date of birth], data.patient.dateOfBirth,
+  [MRN], str(data.patient.mrn),
+  [Address], data.patient.address)
+
+== Prescription
+#table(columns: (auto, 1fr), stroke: none, inset: 3pt,
+  [Medication], [*#data.medication*],
+  [Dose], data.dose,
+  [Frequency], data.frequency,
+  [Directions], data.directions,
+  [Quantity], data.quantity,
+  [Refills], str(data.refills))
+
+// ALV-N026 S8 restoration (owner decision 2026-11-22): the allergy-check outcome recorded when the prescription was written, with the established wording.
+// The no-match sentence stays on one line: tests/allergy-wording-guard.test.mjs checks it says "not a clearance".
+#let al = data.allergy
+// Plain strings, not markup, so the wording prints exactly as established (markup would turn the apostrophes into typographic quotes).
+#let allergyText = if al.outcome == "RecordedAllergyMatch" { "At the time of prescribing the medication matched a recorded allergy (" + al.matches + "); the prescriber reviewed it." } else if al.outcome == "NotEstablished" { "At the time of prescribing the patient's allergies were not established; the prescriber confirmed this in their own words." } else if al.outcome == "NoRecordedMatch" { "At the time of prescribing no recorded allergy matched this medication's name. That is a name comparison, not a clearance." } else { none }
+#if allergyText != none [
+  #v(2pt)
+  #text(size: 9pt)[*Allergy check:* #allergyText]
+]
+
+== Prescriber
+#table(columns: (auto, 1fr), stroke: none, inset: 3pt,
+  [Name], [*#pr.name*],
+  ..if opt(pr, "credential") != none { ([Credential], pr.credential) } else { () },
+  ..if opt(pr, "licenseNumber") != none { ([Licence], pr.licenseNumber + if opt(pr, "licenseJurisdiction") != none { " (" + pr.licenseJurisdiction + ")" } else { "" }) } else { () },
+  ..if opt(pr, "npi") != none { ([NPI], pr.npi) } else { () })
+
+#v(18pt)
+#line(length: 60%, stroke: 0.6pt)
+Prescriber signature
+
+#v(14pt)
+#text(size: 8pt, fill: luma(60))[#data.boundary]
+
+----- src/Alveara.Api/Pdf/Templates/treatment-plan-copy/v3/main.typ (sha256 4cad7ef536328abc62c3e8961c2fca9572806fe37679e1f7938a367996aef15d)
+// ALV-N026 S7: a treatment plan's patient copy from its issue: the recorded revision, the procedure states at the recorded cut-off, the diagnosis labels as of the issue, and the envelope.
+// Nothing here is computed from current data. Withdrawn procedures and staff-only text are never in the input.
+#let data = json("input.json")
+#let opt(d, key) = d.at(key, default: none)
+
+#set document(title: "Treatment plan patient copy")
+#set page(paper: "us-letter", margin: (x: 18mm, top: 16mm, bottom: 22mm),
+  footer: context [
+    #set text(size: 7.5pt, fill: luma(90))
+    Patient copy · issue #data.issueId · template version #data.templateVersion · issued #data.issued · produced #data.produced
+    #h(1fr) page #counter(page).display() of #counter(page).final().first()
+  ])
+#set text(font: "Noto Sans", size: 10pt)
+
+#let practice = opt(data, "practice")
+#if practice != none [
+  #text(weight: "bold", size: 12pt)[#practice.name] \
+  #if opt(practice, "addressLine") != none [#practice.addressLine \ ]
+  #if opt(practice, "phone") != none [Phone: #practice.phone]
+]
+
+#v(6pt)
+#text(weight: "bold", size: 14pt)[#data.title]
+
+#data.prepared \
+MRN: #data.mrn
+
+#data.explanation
+
+#for g in data.groups [
+  #if g.title != "" [
+    #v(4pt)
+    #text(weight: "bold", size: 11pt)[#g.title]
+    #if g.when != "" [ \ #g.when]
+  ]
+  #if g.items.len() == 0 [
+    Nothing in this stage yet.
+  ] else [
+    #for i in g.items [
+      #block(inset: (left: 8pt), below: 8pt)[
+        *#i.description*#if opt(i, "site") != none [ (#i.site)] \
+        For: #i.diagnosis \
+        Estimated fee: #i.fee · #i.answer
+      ]
+    ]
+  ]
+]
+
+#v(4pt)
+*Estimated total: #data.total*
+#if opt(data, "accepted") != none [ \ Of that, the part you have accepted so far: #data.accepted]
+
+#data.estimateNote
+
+#v(8pt)
+#text(size: 8.5pt, fill: luma(60))[#data.foot]
+
+----- src/Alveara.Api/Pdf/Templates/clinical-record-copy/v2/main.typ (sha256 7ada381b1e2239d822bda3a370a7066806a8272adcc2b1a4b37e45c79c560276)
+// ALV-N026 S8: a clinical record copy, generated as of the issue time from the patient's current records (the readable-record content).
+// It is never regenerated as historical; every section is a table of plain text.
+#let data = json("input.json")
+#let opt(d, key) = d.at(key, default: none)
+
+#set document(title: "Clinical record copy")
+#set page(paper: "us-letter", margin: (x: 16mm, top: 16mm, bottom: 22mm),
+  footer: context [
+    #set text(size: 7.5pt, fill: luma(90))
+    Clinical record copy · issue #data.issueId · template version #data.templateVersion · produced #data.produced
+    #h(1fr) page #counter(page).display() of #counter(page).final().first()
+  ])
+#set text(font: "Noto Sans", size: 9pt)
+
+#text(weight: "bold", size: 14pt)[#data.title]
+
+*#data.patientName* · MRN: #data.mrn
+
+#table(columns: (auto, 1fr), stroke: none, inset: 3pt,
+  ..data.summary.map(f => (f.label, f.value)).flatten())
+
+#for s in data.sections [
+  #v(6pt)
+  #text(weight: "bold", size: 11pt)[#s.title]
+  #if opt(s, "note") != none [ \ #text(size: 8pt, fill: luma(60))[#s.note]]
+  #if s.rows.len() == 0 [
+    \ None recorded.
+  ] else [
+    #table(columns: s.headers.len(), stroke: 0.4pt + luma(170), inset: 3pt,
+      ..s.headers.map(h => text(weight: "bold")[#h]),
+      ..s.rows.flatten())
+  ]
+]
+
+----- src/Alveara.Api/Pdf/Templates/statement/v5/main.typ (sha256 b0bac43ed35c5d1629ee06f21d5c1d73fae40a93b6b925cf0376ad0f8c625546)
+// ALV-N026 S5: a statement or a receipt, from its issued content (rebuilt from the ledger and checked against its hash before this runs) and display values the server worked out.
+// Nothing here is computed from current data. Amounts are the content's own two-place text.
+#let data = json("input.json")
+#let doc = if data.statement != none { data.statement } else { data.receipt }
+#let opt(d, key) = d.at(key, default: none)
+#let money(v) = if v == none { "—" } else if v.starts-with("-") { "-$" + v.slice(1) } else { "$" + v }
+
+#set document(title: data.kind + " " + str(data.documentNumber))
+#set page(paper: "us-letter", margin: (x: 18mm, top: 16mm, bottom: 20mm), footer: context [
+  #set text(size: 7.5pt, fill: luma(90))
+  #data.kind #data.documentNumber · template version #data.templateVersion · issued #data.issued · produced #data.produced
+  #h(1fr) page #counter(page).display() of #counter(page).final().first()
+])
+#set text(font: "Noto Sans", size: 9.5pt)
+#set table(stroke: 0.4pt + luma(170), inset: 4pt)
+
+#if opt(data, "legacyLabel") != none [
+  #block(width: 100%, inset: 6pt, stroke: 1pt + black)[#text(weight: "bold")[#data.legacyLabel]]
+]
+
+#let practice = opt(doc, "practice")
+#grid(columns: (1fr, auto), gutter: 8pt,
+  [
+    #if practice != none [
+      #text(weight: "bold", size: 12pt)[#practice.name] \
+      #if opt(practice, "addressLine") != none [#practice.addressLine \ ]
+      #if opt(practice, "phone") != none [Phone: #practice.phone]
+    ]
+  ],
+  align(right)[
+    #text(weight: "bold", size: 15pt)[#data.kind #data.documentNumber] \
+    As of #data.dates.asOf
+    #if opt(data, "replacesNumber") != none [\ Replaces receipt #data.replacesNumber]
+  ],
+)
+
+#v(6pt)
+#let patient = doc.patient
+Patient: *#patient.name*#if opt(patient, "mrn") != none [ · MRN #patient.mrn]
+#if data.statement != none and not doc.addressee.isSelf [ \ Statement for: *#doc.addressee.name* (responsible party)]
+#if data.receipt != none [ \ Received from: *#doc.receivedFrom.name*]
+#v(8pt)
+
+#if data.statement != none [
+  #let item(l) = {
+    let parts = (l.kind,)
+    if opt(l, "procedureCode") != none { parts.push(l.procedureCode + " " + l.procedureDescription) }
+    if opt(l, "method") != none { parts.push(l.method) }
+    if opt(l, "reason") != none { parts.push(l.reason) }
+    if opt(l, "reversesNumber") != none { parts.push("reverses " + str(l.reversesNumber)) }
+    if opt(l, "refundsNumber") != none { parts.push("refunds " + str(l.refundsNumber)) }
+    if opt(l, "replacesNumber") != none { parts.push("replaces " + str(l.replacesNumber)) }
+    if opt(l, "reversedByNumber") != none { parts.push("reversed by " + str(l.reversedByNumber)) }
+    parts.join(" · ")
+  }
+  == Account activity
+  #table(columns: (auto, auto, 1fr, auto, auto),
+    table.header([*No.*], [*Date*], [*Item*], [*Amount*], [*Balance*]),
+    ..doc.lines.map(l => (str(l.number), data.dates.at("line" + str(l.number)), item(l), align(right, money(l.amount)), align(right, money(l.balanceAfter)))).flatten())
+
+  #if doc.openCharges.len() > 0 [
+    == Open charges
+    #table(columns: (auto, auto, 1fr, auto, auto, auto, auto),
+      table.header([*No.*], [*Service date*], [*Procedure*], [*Charge*], [*Paid*], [*Open*], [*Age*]),
+      ..doc.openCharges.map(c => (str(c.number), data.dates.at("service" + str(c.number)),
+        if opt(c, "procedureCode") != none { c.procedureCode + " " + c.procedureDescription } else { "—" },
+        align(right, money(c.amount)), align(right, money(c.paid)), align(right, money(c.open)), str(c.ageDays) + " days (" + c.bucket + ")")).flatten())
+  ]
+
+  == Amount owed by age
+  #table(columns: (1fr, 1fr, 1fr, 1fr),
+    table.header([*Current*], [*31-60 days*], [*61-90 days*], [*Over 90 days*]),
+    money(doc.aging.current), money(doc.aging.days31To60), money(doc.aging.days61To90), money(doc.aging.over90))
+
+  #align(right)[
+    #table(columns: (auto, auto), stroke: none,
+      [Open charges], align(right, money(doc.openChargeTotal)),
+      [Unapplied payments], align(right, money(doc.unappliedTotal)),
+      ..if opt(doc, "adjustmentTotal") != none { ([Adjustments], align(right, money(doc.adjustmentTotal))) } else { () },
+      [*Balance*], align(right)[*#money(doc.balance)*])
+  ]
+]
+
+#if data.receipt != none [
+  == Payment received
+  #table(columns: (auto, 1fr), stroke: none,
+    [Payment number], str(doc.paymentNumber),
+    [Received], data.dates.received,
+    [Amount], [*#money(doc.amount)*],
+    [Method], if opt(doc, "method") != none { doc.method } else { "—" })
+
+  #if doc.applications.len() > 0 [
+    == Applied to
+    #table(columns: (auto, 1fr, auto),
+      table.header([*Charge*], [*Procedure*], [*Amount*]),
+      ..doc.applications.map(a => (str(a.chargeNumber), if opt(a, "procedureCode") != none { a.procedureCode + " " + a.procedureDescription } else { "—" }, align(right, money(a.amount)))).flatten())
+  ]
+
+  #table(columns: (auto, auto), stroke: none,
+    [Not yet applied], align(right, money(doc.unapplied)),
+    [Refunded to date], align(right, money(doc.refundedToDate)),
+    [*Balance owed*], align(right)[*#money(doc.balanceOwed)*])
+]
+
+----- src/Alveara.Api/Pdf/Templates/receipt/v5/main.typ (sha256 b0bac43ed35c5d1629ee06f21d5c1d73fae40a93b6b925cf0376ad0f8c625546)
+// ALV-N026 S5: a statement or a receipt, from its issued content (rebuilt from the ledger and checked against its hash before this runs) and display values the server worked out.
+// Nothing here is computed from current data. Amounts are the content's own two-place text.
+#let data = json("input.json")
+#let doc = if data.statement != none { data.statement } else { data.receipt }
+#let opt(d, key) = d.at(key, default: none)
+#let money(v) = if v == none { "—" } else if v.starts-with("-") { "-$" + v.slice(1) } else { "$" + v }
+
+#set document(title: data.kind + " " + str(data.documentNumber))
+#set page(paper: "us-letter", margin: (x: 18mm, top: 16mm, bottom: 20mm), footer: context [
+  #set text(size: 7.5pt, fill: luma(90))
+  #data.kind #data.documentNumber · template version #data.templateVersion · issued #data.issued · produced #data.produced
+  #h(1fr) page #counter(page).display() of #counter(page).final().first()
+])
+#set text(font: "Noto Sans", size: 9.5pt)
+#set table(stroke: 0.4pt + luma(170), inset: 4pt)
+
+#if opt(data, "legacyLabel") != none [
+  #block(width: 100%, inset: 6pt, stroke: 1pt + black)[#text(weight: "bold")[#data.legacyLabel]]
+]
+
+#let practice = opt(doc, "practice")
+#grid(columns: (1fr, auto), gutter: 8pt,
+  [
+    #if practice != none [
+      #text(weight: "bold", size: 12pt)[#practice.name] \
+      #if opt(practice, "addressLine") != none [#practice.addressLine \ ]
+      #if opt(practice, "phone") != none [Phone: #practice.phone]
+    ]
+  ],
+  align(right)[
+    #text(weight: "bold", size: 15pt)[#data.kind #data.documentNumber] \
+    As of #data.dates.asOf
+    #if opt(data, "replacesNumber") != none [\ Replaces receipt #data.replacesNumber]
+  ],
+)
+
+#v(6pt)
+#let patient = doc.patient
+Patient: *#patient.name*#if opt(patient, "mrn") != none [ · MRN #patient.mrn]
+#if data.statement != none and not doc.addressee.isSelf [ \ Statement for: *#doc.addressee.name* (responsible party)]
+#if data.receipt != none [ \ Received from: *#doc.receivedFrom.name*]
+#v(8pt)
+
+#if data.statement != none [
+  #let item(l) = {
+    let parts = (l.kind,)
+    if opt(l, "procedureCode") != none { parts.push(l.procedureCode + " " + l.procedureDescription) }
+    if opt(l, "method") != none { parts.push(l.method) }
+    if opt(l, "reason") != none { parts.push(l.reason) }
+    if opt(l, "reversesNumber") != none { parts.push("reverses " + str(l.reversesNumber)) }
+    if opt(l, "refundsNumber") != none { parts.push("refunds " + str(l.refundsNumber)) }
+    if opt(l, "replacesNumber") != none { parts.push("replaces " + str(l.replacesNumber)) }
+    if opt(l, "reversedByNumber") != none { parts.push("reversed by " + str(l.reversedByNumber)) }
+    parts.join(" · ")
+  }
+  == Account activity
+  #table(columns: (auto, auto, 1fr, auto, auto),
+    table.header([*No.*], [*Date*], [*Item*], [*Amount*], [*Balance*]),
+    ..doc.lines.map(l => (str(l.number), data.dates.at("line" + str(l.number)), item(l), align(right, money(l.amount)), align(right, money(l.balanceAfter)))).flatten())
+
+  #if doc.openCharges.len() > 0 [
+    == Open charges
+    #table(columns: (auto, auto, 1fr, auto, auto, auto, auto),
+      table.header([*No.*], [*Service date*], [*Procedure*], [*Charge*], [*Paid*], [*Open*], [*Age*]),
+      ..doc.openCharges.map(c => (str(c.number), data.dates.at("service" + str(c.number)),
+        if opt(c, "procedureCode") != none { c.procedureCode + " " + c.procedureDescription } else { "—" },
+        align(right, money(c.amount)), align(right, money(c.paid)), align(right, money(c.open)), str(c.ageDays) + " days (" + c.bucket + ")")).flatten())
+  ]
+
+  == Amount owed by age
+  #table(columns: (1fr, 1fr, 1fr, 1fr),
+    table.header([*Current*], [*31-60 days*], [*61-90 days*], [*Over 90 days*]),
+    money(doc.aging.current), money(doc.aging.days31To60), money(doc.aging.days61To90), money(doc.aging.over90))
+
+  #align(right)[
+    #table(columns: (auto, auto), stroke: none,
+      [Open charges], align(right, money(doc.openChargeTotal)),
+      [Unapplied payments], align(right, money(doc.unappliedTotal)),
+      ..if opt(doc, "adjustmentTotal") != none { ([Adjustments], align(right, money(doc.adjustmentTotal))) } else { () },
+      [*Balance*], align(right)[*#money(doc.balance)*])
+  ]
+]
+
+#if data.receipt != none [
+  == Payment received
+  #table(columns: (auto, 1fr), stroke: none,
+    [Payment number], str(doc.paymentNumber),
+    [Received], data.dates.received,
+    [Amount], [*#money(doc.amount)*],
+    [Method], if opt(doc, "method") != none { doc.method } else { "—" })
+
+  #if doc.applications.len() > 0 [
+    == Applied to
+    #table(columns: (auto, 1fr, auto),
+      table.header([*Charge*], [*Procedure*], [*Amount*]),
+      ..doc.applications.map(a => (str(a.chargeNumber), if opt(a, "procedureCode") != none { a.procedureCode + " " + a.procedureDescription } else { "—" }, align(right, money(a.amount)))).flatten())
+  ]
+
+  #table(columns: (auto, auto), stroke: none,
+    [Not yet applied], align(right, money(doc.unapplied)),
+    [Refunded to date], align(right, money(doc.refundedToDate)),
+    [*Balance owed*], align(right)[*#money(doc.balanceOwed)*])
+]
+
+----- src/Alveara.Api.Tests/PrintDateAssertions.cs (sha256 f658691acf6d43598780a1b6f4357ef4057f29ae6ea7e86277403ec1a3cba7d6)
+using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
+using Xunit;
+
+namespace Alveara.Api.Tests;
+
+/// <summary>
+/// ALV-N027 slice 8 step 4b: what a printed document's dates must read as, checked on the RENDERED text (PdfPig), never on bytes. A new document version (p3, v3, v2, financial 5) prints every
+/// date as "d MMM yyyy" (e.g. "4 Mar 1985", "14 Jan 2030 09:30") and no ISO date at all; an old version prints its ISO dates and no print-form date. The practice's screen date format (MDY, YMD,
+/// DMY) must not change a printed date, so each check runs under all three.
+/// </summary>
+public static class PrintDateAssertions
+{
+    public static readonly string[] PracticeDateFormats = ["MDY", "YMD", "DMY"];
+
+    /// <summary>An ISO calendar date anywhere in the text ("2030-01-14").</summary>
+    public static readonly Regex IsoDate = new(@"\b\d{4}-\d{2}-\d{2}\b", RegexOptions.CultureInvariant);
+
+    /// <summary>A print-form date ("4 Mar 1985", "14 Jan 2030"): a one- or two-digit day without a leading zero, an English month abbreviation and a four-digit year.</summary>
+    public static readonly Regex PrintDate = new(@"\b(?:[1-9]|[12]\d|3[01]) (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}\b", RegexOptions.CultureInvariant);
+
+    /// <summary>A new version: at least <paramref name="atLeast"/> print-form dates, and no ISO date anywhere.</summary>
+    public static void PrintFormOnly(string text, int atLeast = 1)
+    {
+        var iso = IsoDate.Matches(text).Select(m => m.Value).ToList();
+        Assert.True(iso.Count == 0, $"ISO date(s) {string.Join(", ", iso)} in a new-version document: {text}");
+        Assert.True(PrintDate.Matches(text).Count >= atLeast, $"fewer than {atLeast} print-form dates in a new-version document: {text}");
+    }
+
+    /// <summary>An old version: at least <paramref name="atLeast"/> ISO dates, and no print-form date anywhere.</summary>
+    public static void IsoOnly(string text, int atLeast = 1)
+    {
+        var print = PrintDate.Matches(text).Select(m => m.Value).ToList();
+        Assert.True(print.Count == 0, $"print-form date(s) {string.Join(", ", print)} in an old-version document: {text}");
+        Assert.True(IsoDate.Matches(text).Count >= atLeast, $"fewer than {atLeast} ISO dates in an old-version document: {text}");
+    }
+
+    /// <summary>Sets the practice's screen date format (step 1's column) on the test clone, by parameterised SQL; the singleton row is made first if the clone has none (as step 1's migration test does).</summary>
+    public static async Task SetPracticeDateFormatAsync(TestDatabaseFixture fixture, string format)
+    {
+        await using var db = fixture.CreateContext();
+        await db.Database.ExecuteSqlRawAsync(
+            "IF NOT EXISTS (SELECT 1 FROM [PracticeSettings]) INSERT INTO [PracticeSettings] ([Id], [Name], [UpdatedAtUtc]) VALUES ({0}, N'Alveara Dental', SYSDATETIMEOFFSET())",
+            Alveara.Api.Architecture.Configuration.PracticeSettings.SingletonId);
+        Assert.Equal(1, await db.Database.ExecuteSqlRawAsync("UPDATE [PracticeSettings] SET [DateFormat] = {0}", format));
+        Assert.Equal(format, (await db.Database.SqlQueryRaw<string>("SELECT [DateFormat] AS [Value] FROM [PracticeSettings]").ToListAsync()).Single());
+    }
+}
+
+----- src/Alveara.Api.Tests/PrintDatesTests.cs (sha256 e07f8ec87d14898a5073c98dfdde8acff19b8644239e2b0b843a29f47d67cdfe)
+using System.Globalization;
+using System.Text.Json;
+using Xunit;
+using Alveara.Api.Architecture.Billing;
+using Alveara.Api.Architecture.Patients.Portability.Package;
+using Alveara.Api.Architecture.Pdf;
+using Alveara.Api.Architecture.Prescribing;
+using Alveara.Api.Architecture.Time;
+using Alveara.Api.Architecture.Treatment;
+
+namespace Alveara.Api.Tests;
+
+/// <summary>
+/// ALV-N027 slice 8 step 4b (no database): the one print date writer, each builder's choice of style from the RECORDED version (exact, ordinal: a legacy variant such as "P3" keeps ISO), the
+/// readable record's time text in both styles, and the treatment-plan copy's every date field (issue, production, "Prepared ... on", "planned for", phase "target") in both versions.
+/// </summary>
+public class PrintDatesTests
+{
+    private static readonly IPracticeClock Chicago = new PracticeClock(TimeZoneInfo.FindSystemTimeZoneById("America/Chicago"));
+
+    [Theory]
+    [InlineData(1985, 3, 4, "1985-03-04", "4 Mar 1985")]          // a one-digit day has no leading zero
+    [InlineData(2030, 1, 14, "2030-01-14", "14 Jan 2030")]
+    [InlineData(2030, 12, 31, "2030-12-31", "31 Dec 2030")]
+    public void A_day_prints_as_iso_or_as_the_print_form(int y, int m, int d, string iso, string print)
+    {
+        Assert.Equal(iso, PrintDates.Day(new DateOnly(y, m, d), PrintDateStyle.Iso));
+        Assert.Equal(print, PrintDates.Day(new DateOnly(y, m, d), PrintDateStyle.Print));
+    }
+
+    [Fact]
+    public void A_minute_is_24_hour_in_both_styles_and_the_machine_culture_does_not_matter()
+    {
+        var before = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");                        // a machine in another language still prints English month abbreviations
+            var local = new DateTime(2030, 1, 4, 21, 5, 0);
+            Assert.Equal("2030-01-04 21:05", PrintDates.Minute(local, PrintDateStyle.Iso));
+            Assert.Equal("4 Jan 2030 21:05", PrintDates.Minute(local, PrintDateStyle.Print));
+            Assert.Equal("4 Jan 2030", PrintDates.Day(new DateTimeOffset(local, TimeSpan.FromHours(-6)), PrintDateStyle.Print));
+        }
+        finally { CultureInfo.CurrentCulture = before; }
+    }
+
+    [Theory]
+    [InlineData("p3", PrintDateStyle.Print)] [InlineData("p2", PrintDateStyle.Iso)] [InlineData("P3", PrintDateStyle.Iso)] [InlineData("p3 ", PrintDateStyle.Iso)]
+    public void A_prescription_prints_the_print_form_only_for_exactly_p3(string version, PrintDateStyle expected) => Assert.Equal(expected, PrescriptionPdf.StyleFor(version));
+
+    [Theory]
+    [InlineData("v3", PrintDateStyle.Print)] [InlineData("v2", PrintDateStyle.Iso)] [InlineData("V3", PrintDateStyle.Iso)]
+    public void A_treatment_plan_copy_prints_the_print_form_only_for_exactly_v3(string version, PrintDateStyle expected) => Assert.Equal(expected, TreatmentPlanCopyPdf.StyleFor(version));
+
+    [Theory]
+    [InlineData("v2", PrintDateStyle.Print)] [InlineData("v1", PrintDateStyle.Iso)] [InlineData("V2", PrintDateStyle.Iso)]
+    public void A_clinical_record_copy_prints_the_print_form_only_for_exactly_v2(string version, PrintDateStyle expected) => Assert.Equal(expected, ClinicalRecordCopyPdf.StyleFor(version));
+
+    [Theory]
+    [InlineData(5, PrintDateStyle.Print)] [InlineData(4, PrintDateStyle.Iso)] [InlineData(3, PrintDateStyle.Iso)] [InlineData(1, PrintDateStyle.Iso)]
+    public void A_financial_document_prints_the_print_form_from_version_5(int version, PrintDateStyle expected) => Assert.Equal(expected, FinancialDocumentPdf.StyleFor(version));
+
+    [Fact]
+    public void New_issues_record_the_new_versions()
+    {
+        Assert.Equal("p3", PrescriptionIssueService.TemplateVersion);
+        Assert.Equal("v3", TreatmentPlanCopyIssueService.TemplateVersion);
+        Assert.Equal("v2", ClinicalRecordCopyService.TemplateVersion);
+        Assert.Equal(5, FinancialDocumentBuilder.CurrentTemplateVersion);
+    }
+
+    [Fact]
+    public void The_readable_record_time_text_is_iso_by_default_and_the_print_form_on_request_with_the_offset_kept()
+    {
+        var lateEvening = new DateTimeOffset(2026, 1, 16, 4, 30, 0, TimeSpan.Zero);                 // 22:30 on 15 Jan in Chicago
+        Assert.Equal("2026-01-15 22:30 (UTC-06:00)", PracticeTimeText.Moment(Chicago, lateEvening));
+        Assert.Equal("15 Jan 2026 22:30 (UTC-06:00)", PracticeTimeText.Moment(Chicago, lateEvening, PrintDateStyle.Print));
+        Assert.Equal("2026-01-15", PracticeTimeText.Day(Chicago, lateEvening));
+        Assert.Equal("15 Jan 2026", PracticeTimeText.Day(Chicago, lateEvening, PrintDateStyle.Print));
+    }
+
+    // ---------- the treatment-plan copy's every date field (Appendix B), by recorded version ----------
+
+    private static JsonElement PlanCopyInput(string version)
+    {
+        var issue = new TreatmentPlanCopyIssue
+        {
+            Id = Guid.NewGuid(), PlanId = Guid.NewGuid(), RevisionNumber = 1, ItemStateCutoffJson = "{}", IssuedAtUtc = new DateTimeOffset(2030, 1, 4, 15, 5, 0, TimeSpan.Zero),   // 09:05 in Chicago
+            IssuedByUserId = Guid.NewGuid(), TemplateVersion = version, EnvelopeJson = "{}", IdempotencyKey = "k", CorrelationId = Guid.NewGuid(),
+        };
+        var phase = new TreatmentPlanRevisionPhase { PhaseNumber = 1, Name = "First", PlannedVisit = "next visit", TargetDate = new DateOnly(2030, 3, 9) };
+        var line = new PlanCopyLine(1, 1, "D1110", "Cleaning", null, null, 100m, "Gingivitis", ItemAcceptance.Accepted, ItemScheduling.Scheduled, ItemCompletion.NotStarted, new DateOnly(2030, 2, 7));
+        var content = new PlanCopyContent("Plan", null, 1, null, [phase], [line], new PlanCopyEnvelope(new PlanCopyPractice(null, null, null), "Ann Lee", 1001));
+        var request = TreatmentPlanCopyPdf.For(issue, content, Chicago, new DateTimeOffset(2030, 1, 5, 16, 30, 0, TimeSpan.Zero));   // produced 10:30 in Chicago
+        Assert.Equal(version, request.TemplateVersion);                                                // the recorded version picks the template too
+        return JsonDocument.Parse(request.InputJson).RootElement;
+    }
+
+    [Fact]
+    public void A_v3_plan_copy_prints_every_date_field_in_the_print_form()
+    {
+        var input = PlanCopyInput("v3");
+        Assert.Equal("4 Jan 2030 09:05", input.GetProperty("issued").GetString());
+        Assert.Equal("5 Jan 2030 10:30", input.GetProperty("produced").GetString());
+        Assert.Equal("Prepared for Ann Lee on 4 Jan 2030.", input.GetProperty("prepared").GetString());
+        var group = input.GetProperty("groups")[0];
+        Assert.Equal("next visit · target 9 Mar 2030", group.GetProperty("when").GetString());
+        Assert.Equal("Your answer: accepted · planned for 7 Feb 2030", group.GetProperty("items")[0].GetProperty("answer").GetString());
+    }
+
+    [Fact]
+    public void A_v2_plan_copy_keeps_its_iso_dates_exactly()
+    {
+        var input = PlanCopyInput("v2");
+        Assert.Equal("2030-01-04 09:05", input.GetProperty("issued").GetString());
+        Assert.Equal("2030-01-05 10:30", input.GetProperty("produced").GetString());
+        Assert.Equal("Prepared for Ann Lee on 2030-01-04.", input.GetProperty("prepared").GetString());
+        var group = input.GetProperty("groups")[0];
+        Assert.Equal("next visit · target 2030-03-09", group.GetProperty("when").GetString());
+        Assert.Equal("Your answer: accepted · planned for 2030-02-07", group.GetProperty("items")[0].GetProperty("answer").GetString());
+    }
+}
+

@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
+using Alveara.Api.Architecture.Pdf;
 using Alveara.Api.Architecture.Time;
 using Alveara.Api.Data;
 
@@ -16,8 +17,9 @@ public sealed partial class ReadableRecordLoader(AlveraDbContext db, IPracticeCl
 {
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-    /// <summary>One patient's record. <paramref name="providers"/> is the display names of the providers (<see cref="ProviderNamesAsync"/>); a caller making many records reads them once and passes them in.</summary>
-    public async Task<ReadableRecord> LoadAsync(Guid patientId, CancellationToken ct, Dictionary<Guid, string>? providers = null)
+    /// <summary>One patient's record. <paramref name="providers"/> is the display names of the providers (<see cref="ProviderNamesAsync"/>); a caller making many records reads them once and passes them in.
+    /// <paramref name="style"/> (ALV-N027 slice 8 step 4b): ISO, as before, for the data-export package, the stand-alone readable record and clinical-record copy v1; the print form for copy v2.</summary>
+    public async Task<ReadableRecord> LoadAsync(Guid patientId, CancellationToken ct, Dictionary<Guid, string>? providers = null, PrintDateStyle style = PrintDateStyle.Iso)
     {
         var patient = await db.Patients.AsNoTracking().SingleOrDefaultAsync(p => p.Id == patientId, ct)
             ?? throw new PatientException("patient_not_found", "That patient was not found.", 404);
@@ -27,22 +29,22 @@ public sealed partial class ReadableRecordLoader(AlveraDbContext db, IPracticeCl
         {
             new("Name", name),
             new("Patient number (MRN)", patient.Mrn.ToString(Inv)),
-            new("Date of birth", patient.DateOfBirth.ToString("yyyy-MM-dd", Inv)),
+            new("Date of birth", PrintDates.Day(patient.DateOfBirth, style)),
             new("Sex", Or(patient.Sex)),
             new("Phone", patient.Phone),
             new("Email", Or(patient.Email)),
             new("Address", string.Join(", ", new[] { patient.AddressLine1, patient.AddressLine2, patient.City, $"{patient.State} {patient.PostalCode}".Trim() }.Where(s => !string.IsNullOrWhiteSpace(s)))),
             new("Country", Demographics.Countries.FirstOrDefault(c => c.Code == patient.Country)?.Name is { } countryName ? $"{countryName} ({patient.Country})" : patient.Country),
-            new("Record status", patient.MergedAtUtc is not null ? $"Merged into another record on {Day(patient.MergedAtUtc.Value)}" : patient.IsActive ? "Active" : "Inactive"),
+            new("Record status", patient.MergedAtUtc is not null ? $"Merged into another record on {Day(patient.MergedAtUtc.Value, style)}" : patient.IsActive ? "Active" : "Inactive"),
             new("Household relationship", Or(patient.HouseholdRelationship)),
-            new("Registered", Day(patient.CreatedAtUtc)),
+            new("Registered", Day(patient.CreatedAtUtc, style)),
         };
 
         providers ??= await ProviderNamesAsync(ct);
         var sections = new List<ReadableSection>();
-        sections.AddRange(await ClinicalSectionsAsync(patientId, ct));
-        sections.AddRange(await PlanAndWorkSectionsAsync(patientId, providers, ct));
-        sections.AddRange(await AdministrativeSectionsAsync(patientId, providers, ct));
+        sections.AddRange(await ClinicalSectionsAsync(patientId, style, ct));
+        sections.AddRange(await PlanAndWorkSectionsAsync(patientId, providers, style, ct));
+        sections.AddRange(await AdministrativeSectionsAsync(patientId, providers, style, ct));
         return new ReadableRecord(patientId, name, summary, sections);
     }
 
@@ -53,13 +55,13 @@ public sealed partial class ReadableRecordLoader(AlveraDbContext db, IPracticeCl
 
     private static string Or(string? value) => string.IsNullOrWhiteSpace(value) ? "" : value;
 
-    private string Day(DateTimeOffset t) => PracticeTimeText.Day(clock, t);
+    private string Day(DateTimeOffset t, PrintDateStyle style) => PracticeTimeText.Day(clock, t, style);
 
-    private string Day(DateTimeOffset? t) => t is null ? "" : Day(t.Value);
+    private string Day(DateTimeOffset? t, PrintDateStyle style) => t is null ? "" : Day(t.Value, style);
 
-    private string Moment(DateTimeOffset t) => PracticeTimeText.Moment(clock, t);
+    private string Moment(DateTimeOffset t, PrintDateStyle style) => PracticeTimeText.Moment(clock, t, style);
 
-    private static string Day(DateOnly? d) => d?.ToString("yyyy-MM-dd", Inv) ?? "";
+    private static string Day(DateOnly? d, PrintDateStyle style) => d is { } day ? PrintDates.Day(day, style) : "";
 
     private static string Money(decimal amount) => amount.ToString("0.00", Inv);
 

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using Alveara.Api.Architecture.Pdf;
 using Alveara.Api.Architecture.Time;
 
 namespace Alveara.Api.Architecture.Billing;
@@ -7,7 +8,8 @@ namespace Alveara.Api.Architecture.Billing;
 /// <summary>
 /// ALV-N026 S5: what a statement or receipt PDF is made from. The template receives the document's own issued content exactly as the hash check rebuilt it (never current data), plus display values
 /// worked out here: practice-local dates for every instant in it, the issue and production times, and - for a document issued before PDFs (template versions 1-3) - the owner's legacy reprint label.
-/// Version 4 renders with <c>statement/v4</c> or <c>receipt/v4</c>; versions 1-3 with <c>financial-legacy/v1</c>.
+/// Version 4 renders with <c>statement/v4</c> or <c>receipt/v4</c>; versions 1-3 with <c>financial-legacy/v1</c>. ALV-N027 slice 8: version 5 renders with <c>statement/v5</c> or <c>receipt/v5</c>
+/// and prints its dates as "14 Jan 2030"; versions 1-4 keep their ISO dates exactly.
 /// </summary>
 public static class FinancialDocumentPdf
 {
@@ -23,7 +25,8 @@ public static class FinancialDocumentPdf
         var isStatement = detail.Statement is not null;
         if (isStatement == (detail.Receipt is not null)) throw new InvalidOperationException("A financial document is either a statement or a receipt.");
         var legacy = d.TemplateVersion < 4;
-        string Day(string isoUtc) => LocalDay(DateTimeOffset.Parse(isoUtc, CultureInfo.InvariantCulture), clock);
+        var style = StyleFor(d.TemplateVersion);                                                                    // the RECORDED version's date text
+        string Day(string isoUtc) => LocalDay(DateTimeOffset.Parse(isoUtc, CultureInfo.InvariantCulture), clock, style);
 
         var dates = new Dictionary<string, string>();
         if (detail.Statement is { } s)
@@ -37,13 +40,13 @@ public static class FinancialDocumentPdf
             dates["received"] = Day(r.ReceivedAtUtc);
             dates["asOf"] = Day(r.AsOfUtc);
         }
-        var produced = LocalMinute(producedAtUtc, clock);
+        var produced = LocalMinute(producedAtUtc, clock, style);
         var input = new
         {
             kind = isStatement ? "Statement" : "Receipt",
             documentNumber = d.DocumentNumber,
             templateVersion = d.TemplateVersion,
-            issued = LocalMinute(d.IssuedAtUtc, clock),
+            issued = LocalMinute(d.IssuedAtUtc, clock, style),
             produced,
             legacyLabel = legacy ? string.Format(CultureInfo.InvariantCulture, LegacyLabelFormat, produced) : null,
             replacesNumber = d.ReplacesNumber,
@@ -55,6 +58,9 @@ public static class FinancialDocumentPdf
         return new Request(id, version, JsonSerializer.Serialize(input, Json), $"{(isStatement ? "Statement" : "Receipt")}-{d.DocumentNumber}.pdf");
     }
 
-    private static string LocalDay(DateTimeOffset utc, IPracticeClock clock) => clock.ToPracticeLocal(utc).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-    private static string LocalMinute(DateTimeOffset utc, IPracticeClock clock) => clock.ToPracticeLocal(utc).ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+    /// <summary>ALV-N027 slice 8: version 5 and later print "14 Jan 2030"; versions 1-4 keep ISO.</summary>
+    public static PrintDateStyle StyleFor(int templateVersion) => templateVersion >= 5 ? PrintDateStyle.Print : PrintDateStyle.Iso;
+
+    private static string LocalDay(DateTimeOffset utc, IPracticeClock clock, PrintDateStyle style) => PrintDates.Day(clock.ToPracticeLocal(utc), style);
+    private static string LocalMinute(DateTimeOffset utc, IPracticeClock clock, PrintDateStyle style) => PrintDates.Minute(clock.ToPracticeLocal(utc), style);
 }

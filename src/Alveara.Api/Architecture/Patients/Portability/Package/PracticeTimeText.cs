@@ -1,4 +1,5 @@
 using System.Globalization;
+using Alveara.Api.Architecture.Pdf;
 using Alveara.Api.Architecture.Time;
 
 namespace Alveara.Api.Architecture.Patients.Portability.Package;
@@ -12,11 +13,12 @@ public static class PracticeTimeText
 {
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-    public static string Moment(IPracticeClock clock, DateTimeOffset instant)
+    /// <summary>ISO by default (unchanged for every existing caller); <see cref="PrintDateStyle.Print"/> (ALV-N027 slice 8 step 4b, clinical-record copy v2) writes "14 Jan 2030 09:30 (UTC-06:00)".</summary>
+    public static string Moment(IPracticeClock clock, DateTimeOffset instant, PrintDateStyle style = PrintDateStyle.Iso)
     {
         var local = clock.ToPracticeLocal(instant);
-        return $"{local.ToString("yyyy-MM-dd HH:mm", Inv)} (UTC{local.ToString("zzz", Inv)})";
+        return $"{PrintDates.Minute(local, style)} (UTC{local.ToString("zzz", Inv)})";
     }
 
-    public static string Day(IPracticeClock clock, DateTimeOffset instant) => clock.ToPracticeLocal(instant).ToString("yyyy-MM-dd", Inv);
+    public static string Day(IPracticeClock clock, DateTimeOffset instant, PrintDateStyle style = PrintDateStyle.Iso) => PrintDates.Day(clock.ToPracticeLocal(instant), style);
 }

@@ -256,6 +256,31 @@ public class FinancialDocumentTemplateVersionTests
         Assert.Equal(FinancialDocumentBuilder.CanonicalJson(receipt3 with { TemplateVersion = 4 }), FinancialDocumentBuilder.CanonicalJson(receipt4));
     }
 
+    /// <summary>ALV-N027 slice 8 (Amendment 01 A4): version 5 is the current version. Its canonical content is version 4's exactly, apart from the version it carries, so its hash is the hash of
+    /// that content; only its PDF's dates change ("14 Jan 2030"). Version 4 still builds as before.</summary>
+    [Fact]
+    public void Version_5_statements_and_receipts_are_version_4_content_carrying_version_5_with_their_own_hash()
+    {
+        Assert.Equal(5, FinancialDocumentBuilder.CurrentTemplateVersion);
+        Assert.True(FinancialDocumentBuilder.IsSupported(5));
+        Assert.True(FinancialDocumentBuilder.IsSupported(4));
+        var s = FinancialDocumentV1Cases.All.First(x => x.Name == "statement-rich");
+        var stored = s.Envelope with { AgingBasis = FinancialDocumentBuilder.PracticeBasis(s.Snapshot, s.CutOffs, Chicago) };
+        var statement4 = FinancialDocumentBuilder.Statement(s.Snapshot, s.CutOffs, stored, 4);
+        var statement5 = FinancialDocumentBuilder.Statement(s.Snapshot, s.CutOffs, stored, 5);
+        Assert.Equal(5, statement5.TemplateVersion);
+        Assert.Equal(FinancialDocumentBuilder.CanonicalJson(statement4 with { TemplateVersion = 5 }), FinancialDocumentBuilder.CanonicalJson(statement5));
+        Assert.Equal(FinancialDocumentBuilder.Hash(FinancialDocumentBuilder.CanonicalJson(statement5)), FinancialDocumentBuilder.HashOf(statement5));
+        Assert.NotEqual(FinancialDocumentBuilder.HashOf(statement4), FinancialDocumentBuilder.HashOf(statement5));     // the version is part of the hashed content
+
+        var r = FinancialDocumentV1Cases.All.First(x => x.Name == "receipt-rich");
+        var receipt4 = FinancialDocumentBuilder.Receipt(r.Snapshot, r.CutOffs, r.Envelope, 3, 4);
+        var receipt5 = FinancialDocumentBuilder.Receipt(r.Snapshot, r.CutOffs, r.Envelope, 3, 5);
+        Assert.Equal(5, receipt5.TemplateVersion);
+        Assert.Equal(FinancialDocumentBuilder.CanonicalJson(receipt4 with { TemplateVersion = 5 }), FinancialDocumentBuilder.CanonicalJson(receipt5));
+        Assert.NotEqual(FinancialDocumentBuilder.HashOf(receipt4), FinancialDocumentBuilder.HashOf(receipt5));
+    }
+
     [Fact]
     public void A_version_2_receipt_differs_from_version_1_only_in_the_version_it_carries()
     {

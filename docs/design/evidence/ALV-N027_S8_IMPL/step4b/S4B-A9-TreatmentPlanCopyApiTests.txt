@@ -1,0 +1,13 @@
+command: dotnet test src/Alveara.Api.Tests --no-build --filter "FullyQualifiedName~Alveara.Api.Tests.TreatmentPlanCopyApiTests."
+tree: 4b25a92a238169f5107415a606479a8e2fca2704 + uncommitted step 4b
+started: 2026-12-05 13:03:21 -0600
+----- stdout and stderr -----
+Test run for C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\bin\Debug\net10.0\Alveara.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    17, Skipped:     0, Total:    17, Duration: 1 m 40 s - Alveara.Api.Tests.dll (net10.0)
+----- end of output -----
+ended: 2026-12-05 13:05:04 -0600
+exit code: 0
+summary: Passed!  - Failed:     0, Passed:    17, Skipped:     0, Total:    17, Duration: 1 m 40 s - Alveara.Api.Tests.dll (net10.0)
+wall-clock seconds: 103

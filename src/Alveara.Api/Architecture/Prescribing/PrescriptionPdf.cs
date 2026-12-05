@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using Alveara.Api.Architecture.Pdf;
 using Alveara.Api.Architecture.Time;
 
 namespace Alveara.Api.Architecture.Prescribing;
@@ -38,10 +39,15 @@ public static class PrescriptionPdf
 
     public sealed record Request(string TemplateId, string TemplateVersion, string InputJson, string FileName);
 
+    /// <summary>ALV-N027 slice 8 step 4: p3 prints dates as "14 Jan 2030"; p2 (and anything earlier) keeps its ISO dates exactly.</summary>
+    public static PrintDateStyle StyleFor(string templateVersion) => templateVersion == "p3" ? PrintDateStyle.Print : PrintDateStyle.Iso;
+
     public static Request For(PrescriptionIssue issue, PrescriptionRecord r, PrescriptionIssueEnvelope envelope, DateTimeOffset? endedAtUtc, string? endedReason, IPracticeClock clock, DateTimeOffset producedAtUtc)
     {
-        string Day(DateTimeOffset utc) => clock.ToPracticeLocal(utc).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        string Minute(DateTimeOffset utc) => clock.ToPracticeLocal(utc).ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+        // ALV-N027 slice 8 step 4: the date text the RECORDED version prints - p3 the print form ("14 Jan 2030"), every earlier version its ISO text, unchanged on reprint
+        var style = StyleFor(issue.TemplateVersion);
+        string Day(DateTimeOffset utc) => PrintDates.Day(clock.ToPracticeLocal(utc), style);
+        string Minute(DateTimeOffset utc) => PrintDates.Minute(clock.ToPracticeLocal(utc), style);
         var inactive = issue.StatusAtIssue != PrescriptionStatuses.Active;
         var p = envelope.Patient;
         var allergy = envelope.Allergy ?? AllergyOf(r);                                                       // an issue made before the restoration: the outcome recorded on the prescription
@@ -51,11 +57,12 @@ public static class PrescriptionPdf
             templateVersion = issue.TemplateVersion,
             issueId = issue.Id.ToString("N")[..8],
             issued = Minute(issue.IssuedAtUtc),
+            issuedDate = Day(issue.IssuedAtUtc),                                                                   // p3 prints this ready day; p2 still slices "issued" in its template
             produced = Minute(producedAtUtc),
             prescribed = Day(r.PrescribedAtUtc),
             patient = new
             {
-                p.Name, dateOfBirth = DateOnly.Parse(p.DateOfBirth, CultureInfo.InvariantCulture).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), p.Mrn,
+                p.Name, dateOfBirth = PrintDates.Day(DateOnly.Parse(p.DateOfBirth, CultureInfo.InvariantCulture), style), p.Mrn,
                 address = string.Join(", ", new[] { p.AddressLine1, p.AddressLine2, $"{p.City}, {p.State} {p.PostalCode}", p.Country == "US" ? null : p.Country }.Where(x => !string.IsNullOrWhiteSpace(x))),
             },
             prescriber = envelope.Prescriber,
