@@ -38,6 +38,8 @@ export class FakePatientServer {
   sessionZone: string | null = "America/Chicago";
   /** ALV-N027 (N27-S3-10): the account's workspace tab layout in the session answer; undefined = an older server that does not send it. */
   sessionLayout: string | undefined = undefined;
+  /** ALV-N027 slice 8: the practice date format in the session answer; undefined = not sent (read as MDY). */
+  sessionDateFormat: string | undefined = undefined;
   calls: Call[] = [];
   history: Record<string, unknown[]> = {};
   /** Responses a test wants for the NEXT matching request: key is `METHOD path-prefix`. */
@@ -110,7 +112,7 @@ export class FakePatientServer {
     if (path === "/api/auth/csrf-token") return json(200, { token: "csrf-1" });
     if (path === "/api/auth/permissions")
       return json(200, { ...signedInSession({ username: "desk-1", role: "FrontDesk", permissions: this.permissions, sessionExpiresAtUtc: new Date(Date.now() + 1_800_000).toISOString(), practiceTimeZoneId: this.sessionZone }),
-        ...(this.sessionLayout ? { workspaceTabLayout: this.sessionLayout } : {}) });
+        ...(this.sessionLayout ? { workspaceTabLayout: this.sessionLayout } : {}), ...(this.sessionDateFormat ? { practiceDateFormat: this.sessionDateFormat } : {}) });
     if (path === "/api/health") return json(200, { status: "ok" });
     const extra = await this.handleExtra(path, method, headers, body, u);
     if (extra) return extra;

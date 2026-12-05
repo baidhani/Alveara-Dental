@@ -56,7 +56,7 @@ describe("PatientRegistrationPage", () => {
     await user.type(screen.getByLabelText("Email"), "ann@example.test");
     await user.click(screen.getByRole("button", { name: "Register patient" }));
 
-    expect(await screen.findByRole("status", { name: "Registration complete" })).toHaveTextContent("Ann Lee, born 1985-03-09");
+    expect(await screen.findByRole("status", { name: "Registration complete" })).toHaveTextContent("Ann Lee, born 03/09/1985");
     expect(screen.queryByText(/Patient ID/)).toBeNull();                                            // ALV-N027 (U-024): MRN only, no internal id
     expect(document.body.textContent).not.toMatch(/1111/);
     expect(calls).toHaveLength(1);

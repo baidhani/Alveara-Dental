@@ -1,0 +1,272 @@
+command: npx vitest run 
+cwd: src/alveara-client (upper-case C: path)
+tree: 204ed3b84c5d3c61c4fedd46238e773175f70455 plus the uncommitted step 3c code
+started: 2026-12-05 09:51:51 -0600
+----- stdout and stderr -----
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+ ❯ src/app/MfaEnrollmentRequired.test.tsx (3 tests | 2 failed) 239ms
+   ❯ S52: required MFA enrolment (client) (3)
+     × a gated user lands on the enrolment page with the notice, from the dashboard or a deep link, and sees no app page 202ms
+     × after confirming, the notice is gone and Continue opens the app 19ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/MfaEnrollmentRequired.test.tsx > S52: required MFA enrolment (client) > a gated user lands on the enrolment page with the notice, from the dashboard or a deep link, and sees no app page
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Set up an authenticator app"
+
+Here are the accessible roles:
+
+  banner:
+
+  Name "":
+  [36m<header[39m
+    [33mclass[39m=[32m"alv-page-header"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Multi-factor authentication":
+  [36m<h1[39m
+    [33mclass[39m=[32m"alv-page-header__title"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"alv-page-header__description"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  status:
+
+  Name "":
+  [36m<div[39m
+    [33mclass[39m=[32m"alv-login__banner alv-login__banner--warning"[39m
+    [33mdata-testid[39m=[32m"mfa-required-notice"[39m
+    [33mrole[39m=[32m"status"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<div[39m
+    [33maria-live[39m=[32m"polite"[39m
+    [33mclass[39m=[32m"alv-state alv-state--loading"[39m
+    [33mrole[39m=[32m"status"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Sign out":
+  [36m<button[39m
+    [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-login alv-mfa-page"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"alv-page-header"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"alv-page-header__title"[39m
+          [36m>[39m
+            [0mMulti-factor authentication[0m
+          [36m</h1>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"alv-page-header__description"[39m
+          [36m>[39m
+            [0mAdd or replace the authenticator app used to sign in. No network access is required to use it.[0m
+          [36m</p>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-login__banner alv-login__banner--warning"[39m
+        [33mdata-testid[39m=[32m"mfa-required-notice"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m>[39m
+        [0mYour Deployment Administrator account must set up multi-factor authentication before you continue.[0m
+      [36m</div>[39m
+      [36m<div[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"alv-state alv-state--loading"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"alv-spinner"[39m
+        [36m/>[39m
+        [36m<span>[39m
+          [0mLoading…[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<button[39m
+        [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0mSign out[0m
+      [36m</button>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/app/MfaEnrollmentRequired.test.tsx:68:21
+     66|       const { unmount } = renderAt(path);
+     67|       await waitFor(() => expect(screen.getByTestId("mfa-required-noti…
+     68|       expect(screen.getByRole("button", { name: "Set up an authenticat…
+       |                     ^
+     69|       expect(screen.getByRole("button", { name: "Sign out" })).toBeInT…
+     70|       expect(screen.queryByText("Dashboard")).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/app/MfaEnrollmentRequired.test.tsx > S52: required MFA enrolment (client) > after confirming, the notice is gone and Continue opens the app
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Set up an authenticator app"
+
+Here are the accessible roles:
+
+  banner:
+
+  Name "":
+  [36m<header[39m
+    [33mclass[39m=[32m"alv-page-header"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Multi-factor authentication":
+  [36m<h1[39m
+    [33mclass[39m=[32m"alv-page-header__title"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"alv-page-header__description"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  status:
+
+  Name "":
+  [36m<div[39m
+    [33mclass[39m=[32m"alv-login__banner alv-login__banner--warning"[39m
+    [33mdata-testid[39m=[32m"mfa-required-notice"[39m
+    [33mrole[39m=[32m"status"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<div[39m
+    [33maria-live[39m=[32m"polite"[39m
+    [33mclass[39m=[32m"alv-state alv-state--loading"[39m
+    [33mrole[39m=[32m"status"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Sign out":
+  [36m<button[39m
+    [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-login alv-mfa-page"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"alv-page-header"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"alv-page-header__title"[39m
+          [36m>[39m
+            [0mMulti-factor authentication[0m
+          [36m</h1>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"alv-page-header__description"[39m
+          [36m>[39m
+            [0mAdd or replace the authenticator app used to sign in. No network access is required to use it.[0m
+          [36m</p>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-login__banner alv-login__banner--warning"[39m
+        [33mdata-testid[39m=[32m"mfa-required-notice"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m>[39m
+        [0mYour Deployment Administrator account must set up multi-factor authentication before you continue.[0m
+      [36m</div>[39m
+      [36m<div[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"alv-state alv-state--loading"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"alv-spinner"[39m
+        [36m/>[39m
+        [36m<span>[39m
+          [0mLoading…[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<button[39m
+        [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0mSign out[0m
+      [36m</button>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/app/MfaEnrollmentRequired.test.tsx:89:29
+     87|     const user = userEvent.setup();
+     88|     await waitFor(() => expect(screen.getByTestId("mfa-required-notice…
+     89|     await user.click(screen.getByRole("button", { name: "Set up an aut…
+       |                             ^
+     90|     await waitFor(() => expect(screen.getByTestId("mfa-secret")).toBeI…
+     91|     await user.type(screen.getByLabelText("Enter the current code from…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 206 passed (207)
+      Tests  2 failed | 2799 passed (2801)
+   Start at  09:51:53
+   Duration  220.31s (tests 57%, environment 25%, setup 7%, transform 6%, import 5%)
+
+Environment  jsdom was created 207 times · 368.73s total, 25% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+----- end of output -----
+ended: 2026-12-05 09:55:33 -0600
+exit code: 1
+summary:  Test Files  1 failed | 206 passed (207) /       Tests  2 failed | 2799 passed (2801)
+wall-clock seconds: 222

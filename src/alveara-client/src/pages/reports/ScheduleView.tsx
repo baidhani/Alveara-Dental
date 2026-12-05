@@ -6,18 +6,21 @@ import { AppointmentRecords } from "./RecordsPanel";
 import { ReportFrame } from "./ReportFrame";
 import { hoursAndMinutes, queryKey } from "./reportFormat";
 import { useReport } from "./useReport";
+import { formatDateOnly } from "../../components/dateOnly";
+import { useDateFormat } from "../../time/dateFormat";
 
 type Base = Omit<AppointmentDrill, "route">;
-type Spec = { title: string; drill: AppointmentDrill };
+type Spec = { title: string; drill: AppointmentDrill; day?: string };   // ALV-N027 slice 8 step 3c: a "{day}" in title is filled from day at render
 
 /** The five count cells of one row (all, scheduled, cancelled, no-shows, booked time); each count opens the appointments behind it. */
-function CountCells({ counts, label, base, open }: { counts: ScheduleCounts; label: string; base: Base; open: (title: string, drill: Base) => void }) {
+function CountCells({ counts, label, base, open, day }: { counts: ScheduleCounts; label: string; base: Base; open: (title: string, drill: Base, day?: string) => void; day?: string }) {
+  const t = day ? "{day}" : label;   // a day row's drill title keeps the raw day, filled at render
   return (
     <>
-      <td><NumberButton value={counts.appointments} label={`${label}, all appointments`} onOpen={() => open(`${label}: all appointments`, base)} /></td>
-      <td><NumberButton value={counts.scheduled} label={`${label}, scheduled`} onOpen={() => open(`${label}: scheduled`, { ...base, status: "Scheduled" })} /></td>
-      <td><NumberButton value={counts.cancelled} label={`${label}, cancelled`} onOpen={() => open(`${label}: cancelled`, { ...base, status: "Cancelled" })} /></td>
-      <td><NumberButton value={counts.noShow} label={`${label}, no-shows`} onOpen={() => open(`${label}: no-shows`, { ...base, status: "NoShow" })} /></td>
+      <td><NumberButton value={counts.appointments} label={`${label}, all appointments`} onOpen={() => open(`${t}: all appointments`, base, day)} /></td>
+      <td><NumberButton value={counts.scheduled} label={`${label}, scheduled`} onOpen={() => open(`${t}: scheduled`, { ...base, status: "Scheduled" }, day)} /></td>
+      <td><NumberButton value={counts.cancelled} label={`${label}, cancelled`} onOpen={() => open(`${t}: cancelled`, { ...base, status: "Cancelled" }, day)} /></td>
+      <td><NumberButton value={counts.noShow} label={`${label}, no-shows`} onOpen={() => open(`${t}: no-shows`, { ...base, status: "NoShow" }, day)} /></td>
       <td>{hoursAndMinutes(counts.bookedMinutes)}</td>
     </>
   );
@@ -32,9 +35,10 @@ const Head = ({ first }: { first: string }) => (
  * is visible. The reschedules are a count of recorded events on these appointments; each appointment's own history shows them.
  */
 export function ScheduleView({ query }: { query: ReportQuery }) {
+  useDateFormat();
   const { outcome, again } = useReport((signal) => getSchedule(query, signal), queryKey(query));
   const [spec, setSpec] = useState<Spec | null>(null);
-  const open = (title: string, drill: Base) => setSpec({ title, drill: { route: "schedule/appointments", ...drill } });
+  const open = (title: string, drill: Base, day?: string) => setSpec({ title, drill: { route: "schedule/appointments", ...drill }, day });
 
   return (
     <ReportFrame outcome={outcome} onRetry={again} emptyText="No appointments start in this period for the chosen filters.">
@@ -56,7 +60,7 @@ export function ScheduleView({ query }: { query: ReportQuery }) {
             <table className="alv-rep__table">
               <caption className="alv-rep__sr">Appointments by day</caption>
               <Head first="Day" />
-              <tbody>{report.data.days.map((d) => <tr key={d.date}><th scope="row">{d.date}</th><CountCells counts={d.counts} label={d.date} base={{ date: d.date }} open={open} /></tr>)}</tbody>
+              <tbody>{report.data.days.map((d) => <tr key={d.date}><th scope="row">{formatDateOnly(d.date)}</th><CountCells counts={d.counts} label={formatDateOnly(d.date)} base={{ date: d.date }} open={open} day={d.date} /></tr>)}</tbody>
             </table>
 
             <h2>By booked provider</h2>
@@ -66,7 +70,7 @@ export function ScheduleView({ query }: { query: ReportQuery }) {
               <tbody>{report.data.providers.map((p) => <tr key={p.providerProfileId}><th scope="row">{p.providerName}</th><CountCells counts={p.counts} label={p.providerName} base={{ providerId: p.providerProfileId }} open={open} /></tr>)}</tbody>
             </table>
 
-            {spec && <AppointmentRecords key={JSON.stringify(spec)} query={query} drill={spec.drill} title={spec.title} timeZone={report.filter.timeZone} onClose={() => setSpec(null)} />}
+            {spec && <AppointmentRecords key={JSON.stringify(spec)} query={query} drill={spec.drill} title={spec.day ? spec.title.replace("{day}", formatDateOnly(spec.day)) : spec.title} timeZone={report.filter.timeZone} onClose={() => setSpec(null)} />}
           </>
         );
       }}

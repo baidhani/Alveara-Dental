@@ -4,6 +4,8 @@ import { usePatientContext } from "../contexts/patientContextStore";
 import { displayName } from "../services/patientsApi";
 import { SafetyStrip } from "../pages/safety/SafetyStrip";
 import { displaySex } from "../components/patientFields";
+import { formatDateOnly } from "../components/dateOnly";
+import { useDateFormat } from "../time/dateFormat";
 
 /**
  * ALV-003-C01: the shared patient identity header, rendered in the shell's patient-context region on every screen.
@@ -13,6 +15,7 @@ import { displaySex } from "../components/patientFields";
  * (counts, highest severity and what is not established - never names) for the roles that may read clinical documentation.
  */
 export function PatientHeader() {
+  useDateFormat();
   const { state, clearPatient } = usePatientContext();
   const { hasPermission } = useAuth();
 
@@ -49,7 +52,7 @@ export function PatientHeader() {
             {/* ALV-N025 (PD-21): the patient number, so two people with the same name can be told apart at a glance */}
             {state.patient.mrn ? <span>MRN {state.patient.mrn}</span> : null}
             <span>
-              DOB {state.patient.dateOfBirth} ({state.patient.age} y)
+              DOB {formatDateOnly(state.patient.dateOfBirth)} ({state.patient.age} y)
             </span>
             {displaySex(state.patient.sex) && <span>{displaySex(state.patient.sex)}</span>}
             <span>{state.patient.phone}</span>

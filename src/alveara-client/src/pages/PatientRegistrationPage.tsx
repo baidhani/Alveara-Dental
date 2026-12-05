@@ -13,6 +13,8 @@ import { ApiError } from "../services/authApi";
 import { candidatesOf, existingPatientIdOf, fieldErrorsOf, registerPatient } from "../services/patientsApi";
 import type { DuplicateCandidate, PatientRecord } from "../services/patientsApi";
 import "./PatientRegistrationPage.css";
+import { formatDateOnly } from "../components/dateOnly";
+import { useDateFormat } from "../time/dateFormat";
 
 interface Duplicates {
   candidates: DuplicateCandidate[];
@@ -32,6 +34,7 @@ interface Duplicates {
  * (the server verifies every flagged patient was acknowledged). Nothing is ever merged.
  */
 export function PatientRegistrationPage() {
+  useDateFormat();
   const requirements = usePatientRequirements();
   const [values, setValues] = useState<PatientValues>(EMPTY_PATIENT);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -125,7 +128,7 @@ export function PatientRegistrationPage() {
         <section className="alv-patient-reg__done" role="status" aria-label="Registration complete">
           <h2 className="alv-patient-reg__done-title">Patient registered</h2>
           <p>
-            {registered.firstName} {registered.lastName}, born {registered.dateOfBirth}, is now in the system.
+            {registered.firstName} {registered.lastName}, born {formatDateOnly(registered.dateOfBirth)}, is now in the system.
           </p>
           <p className="alv-patient-reg__id">Patient number (MRN): {registered.mrn}</p>
           {/* ALV-N027 (U-024): the MRN is the patient number staff use; the internal id is not shown */}

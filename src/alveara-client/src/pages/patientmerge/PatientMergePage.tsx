@@ -10,6 +10,7 @@ import { UnmergeReview } from "./UnmergeReview";
 import "../followups/followups.css";
 import { showInstant } from "../../time/practiceTime";
 import { useDateFormat } from "../../time/dateFormat";
+import { formatDateOnly } from "../../components/dateOnly";
 
 interface Done { result: MergeResult; source: PatientBrief; survivor: PatientBrief }
 
@@ -117,7 +118,7 @@ export function PatientMergePage() {
                 {scan.pairs.map((p) => (
                   <tr key={pairKey(p)}>
                     <td><strong>{briefName(p.first)}</strong> and <strong>{briefName(p.second)}</strong>{p.sameHousehold && <div className="alv-clinical__meta">Same household: could be twins or relatives.</div>}</td>
-                    <td>{p.first.dateOfBirth}</td>
+                    <td>{formatDateOnly(p.first.dateOfBirth)}</td>
                     <td>{p.reasons.join("; ")}</td>
                     <td>{p.score}%</td>
                     <td className="alv-fu-actions">

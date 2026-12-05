@@ -186,14 +186,14 @@ describe("the duplicate list", () => {
     await openReview();
     const table = screen.getByRole("table", { name: /The two records side by side/ });
     const dob = within(within(table).getByRole("rowheader", { name: "Date of birth" }).closest("tr")!).getAllByRole("cell").map((c) => c.textContent);
-    expect(dob).toEqual(["1985-03-09", "1985-03-09"]);
+    expect(dob).toEqual(["03/09/1985", "03/09/1985"]);   // ALV-N027 slice 8 step 3c: the practice format (MDY)
   });
 
   it("shows the pair's date of birth as stored in the list of possible duplicates (pre-change capture)", async () => {
     renderPage();
     const list = await screen.findByRole("table", { name: "Possible duplicate patient records" });
     const row = within(list).getByRole("button", { name: /Compare records for Ann Lee and Anne Lee/ }).closest("tr")!;
-    expect(within(row).getByRole("cell", { name: "1985-03-09" })).toBeInTheDocument();
+    expect(within(row).getByRole("cell", { name: "03/09/1985" })).toBeInTheDocument();
   });
 
   it("says so when there is nothing to review and shows the merge log with who and when", async () => {

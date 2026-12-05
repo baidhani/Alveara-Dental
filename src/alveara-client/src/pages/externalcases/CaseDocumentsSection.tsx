@@ -8,6 +8,7 @@ import type { CaseDocument, ExternalCase } from "../../services/externalCasesApi
 import { formatDay } from "./externalCaseFormat";
 import "../followups/followups.css";
 import { useDateFormat } from "../../time/dateFormat";
+import { formatDateOnly } from "../../components/dateOnly";
 
 interface Props { c: ExternalCase; canManage: boolean; onChanged: () => void }
 
@@ -20,7 +21,7 @@ export function CaseDocumentsSection({ c, canManage, onChanged }: Props) {
   useDateFormat();
   const [docs, setDocs] = useState<CaseDocument[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [options, setOptions] = useState<{ id: string; title: string }[]>([]);
+  const [options, setOptions] = useState<{ id: string; title: string; categoryName: string; date: string }[]>([]);   // ALV-N027 slice 8 step 3c (code review R01 pattern): raw parts, the option text built at render
   const [choice, setChoice] = useState("");
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +40,7 @@ export function CaseDocumentsSection({ c, canManage, onChanged }: Props) {
     if (!canManage || !open) return;
     const controller = new AbortController();
     listLibrary(c.patientId, { status: "Active" }, controller.signal)
-      .then((lib) => setOptions(lib.entries.filter((e) => e.kind === "Document" && e.document).map((e) => ({ id: e.document!.id, title: `${e.title} (${e.categoryName}, ${e.date})` }))))
+      .then((lib) => setOptions(lib.entries.filter((e) => e.kind === "Document" && e.document).map((e) => ({ id: e.document!.id, title: e.title, categoryName: e.categoryName, date: e.date }))))
       .catch(() => { /* the picker simply stays empty; linking is not offered without the library */ });
     return () => controller.abort();
   }, [canManage, open, c.patientId]);
@@ -85,7 +86,7 @@ export function CaseDocumentsSection({ c, canManage, onChanged }: Props) {
           <label htmlFor="alv-ec-doc-pick" className="alv-form-field__label">Link another of this patient&apos;s documents</label>
           <select id="alv-ec-doc-pick" value={choice} onChange={(e) => setChoice(e.target.value)} disabled={linking}>
             <option value="">Choose a document…</option>
-            {options.filter((o) => !linked.has(o.id)).map((o) => <option key={o.id} value={o.id}>{o.title}</option>)}
+            {options.filter((o) => !linked.has(o.id)).map((o) => <option key={o.id} value={o.id}>{`${o.title} (${o.categoryName}, ${formatDateOnly(o.date)})`}</option>)}
           </select>
         </div>
         <div className="alv-fu-actions">

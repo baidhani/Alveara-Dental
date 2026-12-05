@@ -4,6 +4,8 @@ import { SafeLink } from "./SafeLink";
 import type { DuplicateCandidate } from "../services/patientsApi";
 import type { PatientValues } from "./patientFields";
 import "./DuplicateComparisonPanel.css";
+import { formatDateOnly } from "./dateOnly";
+import { useDateFormat } from "../time/dateFormat";
 
 interface Props {
   entered: PatientValues;
@@ -29,6 +31,7 @@ const nameOf = (p: { firstName: string; middleName?: string | null; lastName: st
  * the existing patient, go back and correct the form, or - when nothing is an exact match - register as a different person.
  */
 export function DuplicateComparisonPanel({ entered, candidates, blocked, busy, onRegisterAnyway, onDismiss, reasonError }: Props) {
+  useDateFormat();
   const [reason, setReason] = useState("");
   const ready = reason.trim().length > 0;
   return (
@@ -63,8 +66,8 @@ export function DuplicateComparisonPanel({ entered, candidates, blocked, busy, o
             </tr>
             <tr>
               <th scope="row">Date of birth</th>
-              <td>{entered.dateOfBirth}</td>
-              {candidates.map((c) => <td key={c.id}>{c.dateOfBirth}</td>)}
+              <td>{formatDateOnly(entered.dateOfBirth)}</td>
+              {candidates.map((c) => <td key={c.id}>{formatDateOnly(c.dateOfBirth)}</td>)}
             </tr>
             <tr>
               <th scope="row">Phone</th>

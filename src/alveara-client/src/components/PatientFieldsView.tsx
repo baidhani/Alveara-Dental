@@ -1,5 +1,7 @@
 import { useDemographicOptions } from "./useDemographicOptions";
 import type { PatientValues } from "./patientFields";
+import { formatDateOnly } from "./dateOnly";
+import { useDateFormat } from "../time/dateFormat";
 
 const NOT_RECORDED = "Not recorded";
 
@@ -9,6 +11,7 @@ const NOT_RECORDED = "Not recorded";
  * own empty choice; Country and a US state show their names, as the form's lists do.
  */
 export function PatientFieldsView({ values }: { values: PatientValues }) {
+  useDateFormat();
   const options = useDemographicOptions();
   const country = values.country || options.defaultCountry;
   const countryName = options.countries.find((c) => c.code === country)?.name ?? country;
@@ -19,7 +22,7 @@ export function PatientFieldsView({ values }: { values: PatientValues }) {
     ["First name", text(values.firstName)],
     ["Middle name", text(values.middleName)],
     ["Last name", text(values.lastName)],
-    ["Date of birth", text(values.dateOfBirth)],
+    ["Date of birth", text(values.dateOfBirth ? formatDateOnly(values.dateOfBirth) : values.dateOfBirth)],   // ALV-N027 slice 8 step 3c
     ["Sex", values.sex ? values.sex : "Not specified"],
   ];
   const contact: [string, string][] = [

@@ -5,6 +5,7 @@ import type { PatientDetail, PatientHistoryRow } from "../services/patientsApi";
 import "./PatientWorkspace.css";
 import { showInstant } from "../time/practiceTime";
 import { useDateFormat } from "../time/dateFormat";
+import { formatDateOnly } from "../components/dateOnly";
 
 const FIELD_LABELS: Record<string, string> = {
   firstName: "First name", middleName: "Middle name", lastName: "Last name", dateOfBirth: "Date of birth", sex: "Sex",
@@ -18,6 +19,8 @@ function describe(row: PatientHistoryRow): { from: string; to: string } {
   if (row.fieldName === "guarantorPatientId" || row.fieldName === "householdId") {
     return { from: row.oldValue ? "Set" : "None", to: row.newValue ? "Set" : "None" };
   }
+  // ALV-N027 slice 8 step 3c (inventory gap 4): a date-of-birth change shows its old and new dates in the practice format
+  if (row.fieldName === "dateOfBirth") return { from: row.oldValue ? formatDateOnly(row.oldValue) : "—", to: row.newValue ? formatDateOnly(row.newValue) : "—" };
   if (row.fieldName === "isActive") return { from: row.oldValue === "True" ? "Active" : "Inactive", to: row.newValue === "True" ? "Active" : "Inactive" };
   return { from: text(row.oldValue), to: text(row.newValue) };
 }

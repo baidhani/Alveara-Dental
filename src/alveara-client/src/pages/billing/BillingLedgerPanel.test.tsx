@@ -140,10 +140,10 @@ describe("reading the ledger", () => {
   it("shows the date responsibility took effect as stored, in the sentence and in the history (pre-change capture)", async () => {
     stubApi({ responsibility: guarantorResponsible() });
     await openPanel(false);
-    expect(screen.getByText(/, effective from 2030-01-01\.$/)).toBeInTheDocument();
+    expect(screen.getByText(/, effective from 01\/01\/2030\.$/)).toBeInTheDocument();
     const history = screen.getByRole("table", { name: "Who has been responsible" });
     const first = within(history).getByText("Gus pays for Ann").closest("tr")!;
-    expect(within(first).getByRole("cell", { name: "2030-01-01" })).toBeInTheDocument();
+    expect(within(first).getByRole("cell", { name: "01/01/2030" })).toBeInTheDocument();
   });
 
   it("says who is responsible and where that comes from, with the history, and lists the accounts a guarantor answers for", async () => {

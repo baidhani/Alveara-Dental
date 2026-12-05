@@ -1,5 +1,6 @@
 import { briefName } from "../../services/patientMergesApi";
 import type { MergePreview } from "../../services/patientMergesApi";
+import { formatDateOnly } from "../../components/dateOnly";
 
 /**
  * ALV-N027 slice 6 Part D (U-027; owner 2026-12-03, decision D3 option (a)): the rows of the merge review's one table, built only from what the review response already carries.
@@ -38,7 +39,7 @@ export function reviewRows(preview: MergePreview): ReviewRow[] {
 
   const rows: ReviewRow[] = [
     { key: "Name", label: "Name", kind: "fixed", source: briefName(source), survivor: briefName(survivor) },
-    { key: "DateOfBirth", label: "Date of birth", kind: "fixed", source: source.dateOfBirth, survivor: survivor.dateOfBirth },
+    { key: "DateOfBirth", label: "Date of birth", kind: "fixed", source: formatDateOnly(source.dateOfBirth), survivor: formatDateOnly(survivor.dateOfBirth) },   // ALV-N027 slice 8 step 3c: display values
     row("Phone", source.phone, survivor.phone),
     row("Email", source.email, survivor.email),
   ];

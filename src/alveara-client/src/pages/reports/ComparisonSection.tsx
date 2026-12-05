@@ -7,6 +7,8 @@ import { ReportActions } from "./ReportActions";
 import { percent, queryKey } from "./reportFormat";
 import { useReport } from "./useReport";
 import type { Outcome } from "./useReport";
+import { formatDateOnly } from "../../components/dateOnly";
+import { useDateFormat } from "../../time/dateFormat";
 
 const side = (s: MetricSide | null) => (s === null ? "None" : `${percent(s.rate)} (${s.numeratorCount.toLocaleString()} of ${s.denominatorCount.toLocaleString()})`);
 
@@ -24,6 +26,7 @@ function changeText(c: MetricComparison): string {
 
 /** The comparison of this period with a baseline (the latest unless one is chosen), the things that cannot be measured and the sentence that a difference is not a cause. */
 export function ComparisonSection({ query, baselines, refresh }: { query: ReportQuery; baselines: Outcome<Baseline[]> | null; refresh: number }) {
+  useDateFormat();
   const [baselineId, setBaselineId] = useState("");
   const { outcome, again } = useReport((signal) => getComparison(query, baselineId || undefined, signal), `${queryKey(query)}|${baselineId}|${refresh}`);
   const list = baselines?.ok ? baselines.data : [];
@@ -35,7 +38,7 @@ export function ComparisonSection({ query, baselines, refresh }: { query: Report
         <label>Compare with
           <select value={baselineId} onChange={(e) => setBaselineId(e.target.value)}>
             <option value="">The latest baseline</option>
-            {list.map((b) => <option key={b.id} value={b.id}>{b.name} ({b.from} to {b.to})</option>)}
+            {list.map((b) => <option key={b.id} value={b.id}>{b.name} ({formatDateOnly(b.from)} to {formatDateOnly(b.to)})</option>)}
           </select>
         </label>
       )}
@@ -47,7 +50,7 @@ export function ComparisonSection({ query, baselines, refresh }: { query: Report
         return (
           <>
             {d.baseline
-              ? <p>Compared with <strong>{d.baseline.name}</strong> ({d.baseline.from} to {d.baseline.to}). A metric is compared only when that period ended before this one started, the metric is defined the same way, and both periods have at least {d.minimumSample} records.</p>
+              ? <p>Compared with <strong>{d.baseline.name}</strong> ({formatDateOnly(d.baseline.from)} to {formatDateOnly(d.baseline.to)}). A metric is compared only when that period ended before this one started, the metric is defined the same way, and both periods have at least {d.minimumSample} records.</p>
               : <p>There is no baseline yet, so nothing can be compared and no change is shown.</p>}
             <table className="alv-rep__table">
               <caption className="alv-rep__sr">Each metric in this period against the baseline</caption>

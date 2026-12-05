@@ -1,0 +1,12 @@
+# ALV-N027 slice 8 Step 3c code — review R01
+
+- Date: 2026-12-05
+- Decision: **GO for the proposed focused Step 3c runs, followed by one full client unit suite if the focused runs have no unexplained failure.** Commit, push and checkpoint remain separate decisions.
+
+I checked the changed render paths for patient dates of birth, history, billing responsibility, reports, baselines and case-document options. `PatientHistoryPanel` formats only `dateOfBirth` history values; other history fields retain their text. `BaselineSection` and `CaseDocumentsSection` keep raw values in state and format at render, preserving mounted-screen updates. The report day rows and button labels in `ScheduleView` use formatted dates while drill filters and keys retain ISO dates; drill titles format the stored day at render. The new patient-search test changes the fake identity answer and fires the app's focus refresh on an open page, checking MDY to DMY without navigation. Type check and the plain authoring check are reported clean but need saved run evidence.
+
+Accept `PatientHistoryPanel.tsx:22` as group D inventory gap 4, and include the carried `ScheduleView.tsx:59` report-day gap in the evidence map. Retain ISO dates in inputs, filters, keys, URLs and exports. Run separately with saved full output: type check; hard date guard and hook check with renderer list; K8; K9; `BillingLedgerPanel`; K5. Stop on any failure.
+
+After those focused checks pass, run the full client unit suite once, save its full output, and report passed/total. Only U-054's two previously recorded signatures may count as known: the exact `MfaEnrollmentRequired.test.tsx` test names, lines 68 and 89 respectively, each with `TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Set up an authenticator app"`. A known match makes the suite *not green* and must be stated as such. Any other failure, or a U-054 failure with a different line or message, stops the step. U-072 is not a known exception for this run. Keep the full-suite run under its five-minute cap and the total segment under ten minutes.
+
+The server supplies at least two further date-bearing strings: the clearance document name (`ClearanceService.cs:141`) and the diagnosis link summary (`DiagnosisService.Structure.cs:118`). Record them as a separate open finding, U-095, rather than enlarging U-094's billing-timeline finding. No server-text parsing or API change is authorized in Step 3c. These findings remain scope questions for later owner assignment.

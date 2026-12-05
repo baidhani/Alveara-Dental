@@ -120,7 +120,7 @@ describe("the states of a report", () => {
   it("shows the time it was made and how the numbers were read", async () => {
     renderHub();
     const meta = await screen.findByTestId("report-meta");
-    expect(meta).toHaveTextContent("2030-01-14 to 2030-01-17 (4 days, America/Chicago). Made");
+    expect(meta).toHaveTextContent("01/14/2030 to 01/17/2030 (4 days, America/Chicago). Made");
     expect(meta).toHaveTextContent("Every number was read at the same moment.");
   });
 
@@ -195,7 +195,7 @@ describe("opening the records behind a number", () => {
     server.permissions = ["ViewOperationalReports"];
     renderHub();
     const table = await screen.findByRole("table", { name: "Appointments by day" });
-    await user.click(within(table).getAllByRole("button", { name: /show the records: 2030-01-14, all appointments/ })[0]);
+    await user.click(within(table).getAllByRole("button", { name: /show the records: 01\/14\/2030, all appointments/ })[0]);
 
     const records = await screen.findByRole("region", { name: /Records:/ });
     expect(await within(records).findAllByText("Patient record (you cannot open it)")).toHaveLength(2);
@@ -207,7 +207,7 @@ describe("opening the records behind a number", () => {
     server.reply = (c) => (c.path.endsWith("/appointments") ? refusal(400, "report_too_large") : null);
     renderHub();
     const table = await screen.findByRole("table", { name: "Appointments by day" });
-    await user.click(within(table).getAllByRole("button", { name: /show the records: 2030-01-14, all appointments/ })[0]);
+    await user.click(within(table).getAllByRole("button", { name: /show the records: 01\/14\/2030, all appointments/ })[0]);
 
     expect(await screen.findByText("The records could not be shown")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Close the list" }));
@@ -217,7 +217,7 @@ describe("opening the records behind a number", () => {
   it("makes a zero plain text, because there is nothing behind it to list", async () => {
     renderHub();
     const table = await screen.findByRole("table", { name: "Appointments by day" });
-    const emptyDay = within(table).getByRole("row", { name: /2030-01-17/ });
+    const emptyDay = within(table).getByRole("row", { name: /01\/17\/2030/ });
     expect(within(emptyDay).queryByRole("button")).not.toBeInTheDocument();
     expect(within(emptyDay).getAllByText("0").length).toBeGreaterThanOrEqual(4);
   });

@@ -1,0 +1,19 @@
+command: npx vitest run src/pages/billing/BillingLedgerPanel.test.tsx
+cwd: src/alveara-client (upper-case C: path)
+tree: 204ed3b84c5d3c61c4fedd46238e773175f70455 plus the uncommitted step 3c code
+started: 2026-12-05 09:51:16 -0600
+----- stdout and stderr -----
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+
+ Test Files  1 passed (1)
+      Tests  35 passed (35)
+   Start at  09:51:18
+   Duration  11.24s (tests 83%, environment 9%, transform 4%, setup 3%, import 1%)
+
+----- end of output -----
+ended: 2026-12-05 09:51:29 -0600
+exit code: 0
+summary:  Test Files  1 passed (1) /       Tests  35 passed (35)
+wall-clock seconds: 13

@@ -82,7 +82,7 @@ describe("the baselines", () => {
     const { unmount } = renderPanel();
     const table = (await screen.findAllByRole("table", { name: "Baselines, newest first" }))[0];
     expect(within(table).getAllByRole("rowheader").map((h) => h.textContent)).toEqual(["Autumn", "Spring"]);
-    expect(within(table).getAllByText("2025-03-01 to 2025-03-31")).toHaveLength(2);
+    expect(within(table).getAllByText("03/01/2025 to 03/31/2025")).toHaveLength(2);
     unmount();
   });
 
@@ -110,7 +110,7 @@ describe("the comparison", () => {
     server.baselines = [baselineRecord(1, { name: "Spring" })];
     renderPanel();
     const table = await screen.findByRole("table", { name: "Each metric in this period against the baseline" });
-    expect(screen.getByText(/Compared with/)).toHaveTextContent("Compared with Spring 1 (2025-03-01 to 2025-03-31). A metric is compared only when that period ended before this one started, the metric is defined the same way, and both periods have at least 30 records.");
+    expect(screen.getByText(/Compared with/)).toHaveTextContent("Compared with Spring 1 (03/01/2025 to 03/31/2025). A metric is compared only when that period ended before this one started, the metric is defined the same way, and both periods have at least 30 records.");
     expect(within(table).getByRole("row", { name: /Scheduling conflicts 5.0% \(2 of 40\) 10.0% \(4 of 40\) Higher by 5.0 percentage points \(100% of the baseline rate\)/ })).toBeInTheDocument();
     expect(within(table).getByRole("row", { name: /Follow-ups not done on time 25.0% \(1 of 4\) 75.0% \(3 of 4\) Higher by 50.0 percentage points \(200% of the baseline rate\)/ })).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/improv|better|worse/i);
@@ -181,7 +181,7 @@ describe("setting a baseline", () => {
     const form = await fill(user);
     await user.click(within(form).getByRole("button", { name: "Save the baseline" }));
 
-    expect(await screen.findByText('Baseline "Spring 2025" saved for 2025-03-01 to 2025-03-31.')).toBeInTheDocument();
+    expect(await screen.findByText('Baseline "Spring 2025" saved for 03/01/2025 to 03/31/2025.')).toBeInTheDocument();
     const post = server.posts("/api/reports/measurement/baselines")[0];
     expect(post.body).toEqual({ name: "Spring 2025", from: "2025-03-01", to: "2025-03-31" });
     expect(post.headers.get("Idempotency-Key")).toMatch(/^[0-9a-f-]{36}$/);
@@ -202,7 +202,7 @@ describe("setting a baseline", () => {
 
     fail = false;
     await user.click(within(form).getByRole("button", { name: "Save the baseline" }));
-    await screen.findByText(/saved for 2025-03-01 to 2025-03-31/);
+    await screen.findByText(/saved for 03\/01\/2025 to 03\/31\/2025/);
     const [first, second] = server.posts("/api/reports/measurement/baselines");
     expect(second.headers.get("Idempotency-Key")).toBe(first.headers.get("Idempotency-Key"));
 

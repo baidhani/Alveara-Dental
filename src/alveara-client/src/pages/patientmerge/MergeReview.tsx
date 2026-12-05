@@ -7,6 +7,7 @@ import type { FieldChoice, MergePreview, MergeResult, PatientBrief } from "../..
 import { fieldLabel, reviewRows } from "./mergeReviewRows";
 import type { ReviewRow } from "./mergeReviewRows";
 import "./merge.css";
+import { useDateFormat } from "../../time/dateFormat";
 
 interface Props {
   sourceId: string;
@@ -22,6 +23,7 @@ interface Props {
  * and the review reloaded rather than merged over. The retired record is never deleted: it stays in place, marked merged.
  */
 export function MergeReview({ sourceId, survivorId, onSwap, onCancel, onMerged }: Props) {
+  useDateFormat();
   const [preview, setPreview] = useState<MergePreview | null>(null);
   const [failed, setFailed] = useState(false);
   const [choices, setChoices] = useState<Record<string, FieldChoice>>({});

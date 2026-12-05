@@ -7,6 +7,8 @@ import { useAuth } from "../contexts/AuthContext";
 import { displayName, searchPatients } from "../services/patientsApi";
 import type { PatientSummary } from "../services/patientsApi";
 import "./PatientWorkspace.css";
+import { formatDateOnly } from "../components/dateOnly";
+import { useDateFormat } from "../time/dateFormat";
 
 type Result = { kind: "loading" } | { kind: "error" } | { kind: "loaded"; rows: PatientSummary[] };
 const DEBOUNCE_MS = 250;
@@ -17,6 +19,7 @@ const DEBOUNCE_MS = 250;
  * answer is never shown after a newer one.
  */
 export function PatientSearchPage() {
+  useDateFormat();
   const { hasPermission } = useAuth();
   const [query, setQuery] = useState("");
   const [includeInactive, setIncludeInactive] = useState(false);
@@ -104,7 +107,7 @@ export function PatientSearchPage() {
                   </Link>
                 </td>
                 <td>{p.mrn}</td>
-                <td>{p.dateOfBirth}</td>
+                <td>{formatDateOnly(p.dateOfBirth)}</td>
                 <td>{p.age}</td>
                 <td>{p.phone}</td>
                 <td>{p.isActive ? "Active" : <span className="alv-status-badge alv-status-badge--disabled">Inactive</span>}</td>

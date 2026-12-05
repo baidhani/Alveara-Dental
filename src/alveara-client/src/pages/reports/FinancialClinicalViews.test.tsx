@@ -230,7 +230,7 @@ describe("completed procedures", () => {
     const user = userEvent.setup();
     server.procedureRecords = [procedureRecord(1), procedureRecord(2)];
     renderReport("completed-procedures");
-    await user.click(await screen.findByRole("button", { name: "2, show the records: 2030-01-15" }));
+    await user.click(await screen.findByRole("button", { name: "2, show the records: 01/15/2030" }));
     await screen.findByText("2 records; showing 2.");
     await user.click(screen.getByRole("button", { name: "1, show the records: Dr. One" }));
     await user.click(screen.getByRole("button", { name: "1, show the records: LOCAL LOCAL-501" }));

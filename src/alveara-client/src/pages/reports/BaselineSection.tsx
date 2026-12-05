@@ -10,6 +10,7 @@ import { formatMoment } from "../exports/exportFormat";
 import { isDate, today } from "./reportFormat";
 import type { Outcome } from "./useReport";
 import { useDateFormat } from "../../time/dateFormat";
+import { formatDateOnly } from "../../components/dateOnly";
 
 interface Props {
   baselines: Outcome<Baseline[]> | null;
@@ -33,7 +34,7 @@ export function BaselineSection({ baselines, onRetry, onSaved }: Props) {
   const [key, setKey] = useState(newKey);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState<string | null>(null);
+  const [saved, setSaved] = useState<{ name: string; from: string; to: string } | null>(null);   // ALV-N027 slice 8 step 3c (code review R01 pattern): the saved baseline itself, formatted at render
   // ALV-N027 S3-11 (Amendment A4 R03, F4, row 44): "Set a baseline" opens the form (unchanged) in a side panel; after a save it closes and the confirmation is on the page
   const [open, setOpen] = useState(false);
   const close = () => { setOpen(false); setName(""); setFrom(""); setTo(""); setKey(newKey()); setError(null); };
@@ -51,7 +52,7 @@ export function BaselineSection({ baselines, onRetry, onSaved }: Props) {
     setBusy(true); setError(null); setSaved(null);
     try {
       const made = await setBaseline({ name: trimmed, from, to }, key);
-      setSaved(`Baseline "${made.name}" saved for ${made.from} to ${made.to}.`);
+      setSaved({ name: made.name, from: made.from, to: made.to });
       close();
       onSaved();
     } catch (e) {
@@ -73,11 +74,11 @@ export function BaselineSection({ baselines, onRetry, onSaved }: Props) {
           <table className="alv-rep__table">
             <caption className="alv-rep__sr">Baselines, newest first</caption>
             <thead><tr><th scope="col">Name</th><th scope="col">Period</th><th scope="col">Set</th><th scope="col">Metrics stored</th></tr></thead>
-            <tbody>{baselines.data.map((b) => <tr key={b.id}><th scope="row">{b.name}</th><td>{b.from} to {b.to}</td><td>{formatMoment(b.setAtUtc, b.timeZoneId)}</td><td>{b.metrics.length}</td></tr>)}</tbody>
+            <tbody>{baselines.data.map((b) => <tr key={b.id}><th scope="row">{b.name}</th><td>{formatDateOnly(b.from)} to {formatDateOnly(b.to)}</td><td>{formatMoment(b.setAtUtc, b.timeZoneId)}</td><td>{b.metrics.length}</td></tr>)}</tbody>
           </table>
         ))}
 
-      {saved && <p role="status" className="alv-rep__hint">{saved}</p>}
+      {saved && <p role="status" className="alv-rep__hint">{`Baseline "${saved.name}" saved for ${formatDateOnly(saved.from)} to ${formatDateOnly(saved.to)}.`}</p>}
       {hasPermission("ManageMeasurementBaselines") && <div className="alv-rep__apply"><Button type="button" onClick={() => { setSaved(null); setOpen(true); }}>Set a baseline</Button></div>}
       <SidePanel open={open && hasPermission("ManageMeasurementBaselines")} title="Set a baseline" busy={busy} onClose={close}>
       {open && (

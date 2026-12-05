@@ -45,7 +45,7 @@ describe("patient header and workspace", () => {
     open(`/patients/${A}`);
 
     await waitFor(() => expect(within(header()).getByText("Ann Lee")).toBeInTheDocument());
-    expect(within(header()).getByText(/DOB 1985-03-09 \(40 y\)/)).toBeInTheDocument();
+    expect(within(header()).getByText(/DOB 03\/09\/1985 \(40 y\)/)).toBeInTheDocument();
     expect(within(header()).getByText("Female")).toBeInTheDocument();
     expect(within(header()).getByText("555-010-0100")).toBeInTheDocument();
     expect(await findFact("First name")).toHaveTextContent("Ann");   // ALV-N027 F6 (row 12): Details is read-only
@@ -280,6 +280,17 @@ describe("history", () => {
     expect(screen.getByText(/Registered /)).toBeInTheDocument();
   });
 
+  it("ALV-N027 slice 8 step 3c (inventory gap 4): shows a date-of-birth change's old and new dates in the practice format", async () => {
+    server.history[A] = [
+      { id: "1", changedAtUtc: "2026-10-02T10:00:00Z", changedByUserId: "u", changeType: "Updated", fieldName: "dateOfBirth", oldValue: "1985-03-14", newValue: "1985-04-13" },
+      { id: "2", changedAtUtc: "2026-10-02T09:00:00Z", changedByUserId: "u", changeType: "Updated", fieldName: "dateOfBirth", oldValue: null, newValue: "1985-03-14" },
+    ];
+    open(`/patients/${A}/history`);
+    const table = await screen.findByRole("table", { name: /Changes to this patient record/ });
+    const rows = within(table).getAllByRole("row").slice(1).map((r) => within(r).getAllByRole("cell").slice(1).map((c) => c.textContent));
+    expect(rows).toEqual([["Date of birth", "03/14/1985", "04/13/1985"], ["Date of birth", "—", "03/14/1985"]]);
+  });
+
   it("explains an empty history", async () => {
     open(`/patients/${A}/history`);
     expect(await screen.findByText("No changes yet")).toBeInTheDocument();
@@ -318,13 +329,24 @@ describe("patient search", () => {
     expect(screen.getByLabelText("Search patients")).toHaveAttribute("placeholder", expect.stringContaining("11-digit MRN"));
   });
 
-  // ALV-N027 slice 8 pre-change capture (gap 3, baseline review R04): the search results show the date of birth as stored (date-only, no zone),
-  // in Ben Moss's row: "1990-01-01". Slice 8 converts it to the practice format.
-  it("shows each patient's date of birth in the results row as stored (pre-change capture)", async () => {
+  // ALV-N027 slice 8 (gap 3): captured before the change as stored ISO ("1990-01-01", baseline review R04); since step 3c the search results show the
+  // date of birth in the practice format (date-only, no zone): "01/01/1990" in Ben Moss's row under MDY.
+  it("shows each patient's date of birth in the results row in the practice date format", async () => {
     open("/patients");
     const table = await screen.findByRole("table", { name: /Patients, in name order/ });
     const ben = within(table).getByRole("link", { name: "Ben Moss" }).closest("tr")!;
-    expect(within(ben).getByRole("cell", { name: "1990-01-01" })).toBeInTheDocument();
+    expect(within(ben).getByRole("cell", { name: "01/01/1990" })).toBeInTheDocument();
+  });
+
+  it("ALV-N027 slice 8 step 3c: an open search re-renders its dates of birth when an identity refresh brings another date format", async () => {
+    server.patients.get(B)!.dateOfBirth = "1985-03-14";                                 // MDY and DMY read differently for this date
+    open("/patients");
+    const table = await screen.findByRole("table", { name: /Patients, in name order/ });
+    const ben = () => within(table).getByRole("link", { name: "Ben Moss" }).closest("tr")!;
+    expect(within(ben()).getByRole("cell", { name: "03/14/1985" })).toBeInTheDocument();
+    server.sessionDateFormat = "DMY";                                                    // the practice changed its setting
+    act(() => { window.dispatchEvent(new Event("focus")); });                            // the app's own identity refresh, no navigation
+    await waitFor(() => expect(within(ben()).getByRole("cell", { name: "14/03/1985" })).toBeInTheDocument());
   });
 
   it("says so when nothing matches, and when the search itself fails", async () => {

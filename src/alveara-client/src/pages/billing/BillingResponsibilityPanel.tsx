@@ -5,6 +5,8 @@ import { recordResponsibility } from "../../services/billingApi";
 import type { Responsibility } from "../../services/billingApi";
 import type { PatientDetail } from "../../services/patientsApi";
 import { describeBillingFailure } from "./billingFailure";
+import { formatDateOnly } from "../../components/dateOnly";
+import { useDateFormat } from "../../time/dateFormat";
 
 interface Props {
   patient: PatientDetail;
@@ -29,6 +31,7 @@ const SOURCE: Record<Responsibility["source"], string> = {
  * party never changes the registered guarantor (nor the reverse). People who may change it can record the patient themselves or the registered guarantor; every change stays in the history with who and why.
  */
 export function BillingResponsibilityPanel({ patient, responsibility, accountVersion, canWrite, onChanged, onConflict }: Props) {
+  useDateFormat();
   const [changing, setChanging] = useState(false);   // ALV-N027 S3-11 (A4 F2i, row 133): the form is in a side panel
   const [choice, setChoice] = useState(responsibility.responsiblePatientId);
   const [reason, setReason] = useState("");
@@ -64,14 +67,14 @@ export function BillingResponsibilityPanel({ patient, responsibility, accountVer
       <h3 id={`${id}-title`} tabIndex={-1}>Who is responsible for this account</h3>
       <p>
         <strong>{responsibility.isSelf ? `${responsibility.responsibleName} (the patient)` : responsibility.responsibleName}</strong> - {SOURCE[responsibility.source]}
-        {responsibility.effectiveFrom ? `, effective from ${responsibility.effectiveFrom}` : ""}.
+        {responsibility.effectiveFrom ? `, effective from ${formatDateOnly(responsibility.effectiveFrom)}` : ""}.
       </p>
       {responsibility.history.length > 0 && (
         <table className="alv-bill__table" aria-label="Who has been responsible">
           <thead><tr><th scope="col">#</th><th scope="col">Effective from (date)</th><th scope="col">Responsible</th><th scope="col">Why</th><th scope="col">Recorded by</th></tr></thead>
           <tbody>
             {responsibility.history.map((h) => (
-              <tr key={h.sequence}><td>{h.sequence}</td><td>{h.effectiveFrom}</td><td>{h.isSelf ? `${h.responsibleName} (the patient)` : h.responsibleName}</td><td>{h.reason ?? ""}</td><td>{h.setByName ?? "Unknown"}</td></tr>
+              <tr key={h.sequence}><td>{h.sequence}</td><td>{formatDateOnly(h.effectiveFrom)}</td><td>{h.isSelf ? `${h.responsibleName} (the patient)` : h.responsibleName}</td><td>{h.reason ?? ""}</td><td>{h.setByName ?? "Unknown"}</td></tr>
             ))}
           </tbody>
         </table>

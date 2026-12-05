@@ -246,7 +246,7 @@ describe("ALV-009-C02 case detail", () => {
     detail();
     await userEvent.click(await screen.findByRole("button", { name: "Link a document" }));
     const pick = await screen.findByLabelText(/Link another of this patient/);
-    expect(await within(pick).findByRole("option", { name: "Bitewing (Radiograph, 2026-10-02)" })).toHaveValue("d2");
+    expect(await within(pick).findByRole("option", { name: "Bitewing (Radiograph, 10/02/2026)" })).toHaveValue("d2");
   });
 
   it("links one of the patient's other documents, removes a link and flags a broken one", async () => {
