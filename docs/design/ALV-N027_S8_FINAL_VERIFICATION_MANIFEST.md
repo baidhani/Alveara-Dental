@@ -1,8 +1,20 @@
-# ALV-N027 slice 8 wrap-up: final verification manifest (DRAFT for independent review)
+# ALV-N027 slice 8 wrap-up: final verification manifest, revision 5 (DRAFT for independent review)
 
 - **Session:** CC-20261123-q4vn
 - **Date:** 2026-12-05
-- **Status:** DRAFT revision 4, not frozen. Revision 3 (SHA-256 `5d4a6461…034a`) was reviewed in manifest review R03 (SHA-256 `989a5e99cf6afdade90d528368f96210b072be211df577baa5a3ea88fb745668`), which required the wrapper to keep the exit code through the final `echo`, and P8 to probe a native code 7 that returns control (§4a, P8).
+- **Status:** DRAFT revision 5, not frozen (drafting decision R09, SHA-256 `de7e3764a6248c279b266f418bfba69cf67234b6ec9bd6aab5f8f10030a4c3ac`).
+  - **Revision 4** (SHA-256 `9948e98b…0f09`, approved by manifest review R04) was frozen in `ab6ae04` on tree `3fd756d`. Campaign 1 ran under it (Go R05) and **stopped at the chain** (§0). It stays committed, unchanged, as the record of that attempt.
+  - **What revision 5 changes, and nothing else:**
+    - the tree under test (`36eadde`, the R06 chain repair);
+    - a new scratchpad path;
+    - the freeze-commit check P2;
+    - the spec-folder inventory (§0a);
+    - the chain's automatic failure trace (§4b);
+    - the stop rules that name these.
+
+    The scope, order, commands, counts, caps and known failures are revision 4's, unchanged (R06 option (a): full rerun).
+
+  Revision-4 history: Revision 3 (SHA-256 `5d4a6461…034a`) was reviewed in manifest review R03 (SHA-256 `989a5e99cf6afdade90d528368f96210b072be211df577baa5a3ea88fb745668`), which required the wrapper to keep the exit code through the final `echo`, and P8 to probe a native code 7 that returns control (§4a, P8).
 
   Earlier: Revision 2 (SHA-256 `cc480a67…62e0`) was reviewed in manifest review R02 (SHA-256 `3d69079e7ce30c38d5e6de585590315a0f5da568dd79ca48f8af247941050008`), which required:
   - a wrapper that preserves the child's exit code (§4a);
@@ -16,22 +28,47 @@
   - the chain's own evidence location and verdict check (§4b).
 
   R01 kept all nine walkthroughs, accepted the estimate and cap, and accepted the OneDrive folder as a provisional archive destination only.
-  - **Freeze:** once reviewed, the owner confirms its SHA-256, and it is committed unchanged in a documents-only freeze commit (with `docs/design/evidence/ALV-N027_S8_FINAL_VERIFICATION/TEST_DATA_INVENTORY.txt`, `docs/design/evidence/ALV-N027_S8_FINAL_VERIFICATION/K4_EXPECTED_SKIPS.txt` and PROGRESS.md) before the first run.
+  - **Freeze:** once reviewed, the owner confirms its SHA-256, and it is committed unchanged in a documents-only freeze commit with PROGRESS.md before the first run.
+    - The two frozen lists are **unchanged** and are not re-committed: `TEST_DATA_INVENTORY.txt` (SHA-256 `d951027b…4158`) and `K4_EXPECTED_SKIPS.txt` (`d1a82b4a…67d3`).
+    - Their bytes are identical in `ab6ae04` and `36eadde`. A commit cannot contain a file whose bytes did not change, so they are pinned by hash instead (P2a).
+    - If either had to change, this manifest would return for review (R09).
   - **After the freeze:** nothing below may change — the class list, the order, the walkthroughs, the clock, the commands or the rules.
   - **Results:** recorded in the slice 8 closure reconciliation, never in this file.
-- **Product tree under test:** `3fd756d` (step 5), with no product or test change after it.
-  - `origin/main` is `798c020`; `3fd756d` is 14 commits ahead of it. Both values are checked again just before the freeze commit.
+- **Product tree under test:** `36eadde` (the R06 chain repair, test-only, on top of `3fd756d` plus the revision-4 freeze), with no product or test change after it.
+  - `origin/main` is `798c020`; `36eadde` is 16 commits ahead of it. Both values are checked again just before the freeze commit.
   - Nothing is pushed.
 - **Contract:**
   - `ALV-N027_S8_VERIFY_FIRST_PROPOSAL.md` revision 3;
   - brief amendments 01 (revision 2) and 02 (revision 2);
-  - `ALV-N027_S8_IMPLEMENTATION_PLAN.md` revision 4.
+  - `ALV-N027_S8_IMPLEMENTATION_PLAN.md` revision 4;
+  - chain failure review R06, repair reviews R07 and R08, drafting decision R09.
+
+## 0. Campaign 1 (stopped): a failed first attempt, not part of these results
+
+- **Record:** campaign 1 is committed in `docs/design/evidence/ALV-N027_S8_FINAL_VERIFICATION/campaign-1-stopped/` (`36eadde`).
+- **What it reached:** pre-run checks passed; backend 339/339; walkthroughs 100/100; F-157 valid.
+- **Where it stopped:** the chain gave PASS 42, FAIL 1, SKIPPED_BLOCKED 1. Case 3.13 failed on an ISO calendar heading, and 3.14 was blocked by it. K1–K4 did not run.
+- **Not merged:** none of those numbers is counted in this campaign. This campaign's results stand alone.
+- **Its outputs stay untouched:** the old scratchpad folder `C:\Users\firas\AppData\Local\Temp\claude\dfe629a69afb811c\afb95fc1-46b3-41b8-895f-3a50adaec3d9\scratchpad\s8-campaign`, and its chain run folder `C:\.alvera-data\Test-Data\Temp\chain-output\65a5ee6f66ce44aa99ec437b6715403d\`. No command here reads or writes either.
+- **Its automatic failure trace:** `…\65a5ee6f66ce44aa99ec437b6715403d\playwright-artifacts\stage-3-3-13-day-and-week--60020-wn-working-hours-are-marked-chromium\trace.zip`, 1,710,752 bytes, SHA-256 `2085f2045930d4e1f0c4a4f9ce7f5ebaac829e794691e6e149be746fad110f24`. It stays in place (§4b).
+
+## 0a. Playwright spec folders (R06–R09)
+
+| Folder | Tracked files | In this campaign | Slice 8 date assertions |
+|---|---|---|---|
+| `src/alveara-client/e2e/` | 68 `*.spec.ts` | W1–W9 (nine real-backend specs, §4a); K4 runs the mocked ones (`playwright.config.ts`, real-backend specs excluded by `testIgnore`) | step 5's nine specs (`3fd756d`) |
+| `src/alveara-client/chain/` | 4 `*.spec.ts` plus `stage3-support.ts` | CH (§4b), through `playwright.chain.config.ts` | three lines in `36eadde`: `stage-3.spec.ts:197` (day heading `01/15/2026`), `:211` (`Week of 01/12/2026 to 01/18/2026`), `stage-1.spec.ts:171` (absence of `03/14/1985` after sign-out) |
+| `src/alveara-client/gate-a/` | 5 | no | none (no dates) |
+| `src/alveara-client/gate-c/` | 1 | no | none (one ISO date, request input only) |
+| `src/alveara-client/gate-b/tablet-generated/` | 0 tracked (7 ignored files) | no | gitignored output of `gate-b/make-tablet-specs.mjs`, copied from the `e2e` originals; not a source in this campaign |
+
+**Intended ISO exception:** `e2e/bulk-import-real-backend.spec.ts:462` checks that two dates of birth are absent from the import audit entries. That is server text read from the API, which keeps ISO.
 
 ## 1. Commands
 
 All paths are relative to the repository root.
 
-- **`<S>`** is `C:\Users\firas\AppData\Local\Temp\claude\dfe629a69afb811c\afb95fc1-46b3-41b8-895f-3a50adaec3d9\scratchpad\s8-campaign`. It must not exist before P1, and is created empty at the start.
+- **`<S>`** is `C:\Users\firas\AppData\Local\Temp\claude\dfe629a69afb811c\afb95fc1-46b3-41b8-895f-3a50adaec3d9\scratchpad\s8-campaign-2`. It is a **new** path: it must not exist before P1, and is created empty at the start. Campaign 1's `\s8-campaign` is a different folder, and nothing here touches it (§0).
 - **Runner logs:** every run's full output (stdout and stderr, with the command, start and end times, exit code and wall-clock seconds) is saved to `<S>\logs\<id>.log`.
 - **Walkthrough artifacts:** W1–W8 write to `<S>\<id>-<name>` (§4a).
 - **Nothing is written to the repository during the campaign.** The logs are copied into `docs/design/evidence/ALV-N027_S8_FINAL_VERIFICATION/campaign/` only in the closure commit, after the last run.
@@ -57,8 +94,9 @@ All paths are relative to the repository root.
 
 | # | Check | Required |
 |---|---|---|
-| P1 | `git rev-parse --short HEAD` | the freeze commit |
-| P2 | `git diff --name-only 3fd756d HEAD` | exactly this manifest, `TEST_DATA_INVENTORY.txt`, `K4_EXPECTED_SKIPS.txt` and PROGRESS.md |
+| P1 | `git rev-parse --short HEAD` | the revision-5 freeze commit |
+| P2 | `git diff --name-only 36eadde HEAD` | exactly this manifest and PROGRESS.md |
+| P2a | `sha256sum` of the two frozen lists (committed blobs `git show HEAD:<path>`) | `TEST_DATA_INVENTORY.txt` `d951027be3be0e9be9de1179c8b5726496cfe7bb891acd94a219cf166e7c4158`; `K4_EXPECTED_SKIPS.txt` `d1a82b4ac311094fc34aed50937611cd9889e4cc10efca21692107b9dfb467d3`; and `git diff --name-only ab6ae04 HEAD` lists neither |
 | P3 | `git status --porcelain` | exactly three entries: the two never-committed files (`GPT Docs/Alveara_Dental_Execution_Plan_v4.md`, `docs/design/ALV-N013_UPDATE_DISTRIBUTION_AND_LIFECYCLE_ARCHITECTURE.md`) and `?? Test-Data/` |
 | P3a | `Test-Data/` full rehash (§2a, the T-check) | exactly the 72 files of `TEST_DATA_INVENTORY.txt`, each byte-identical, and no other file |
 | P4 | Model check (§1) | "No changes have been made to the model since the last migration." |
@@ -175,6 +213,10 @@ All paths are relative to the repository root.
 ### 4b. Chain: invocation and its own evidence (R01 finding 4)
 
 - **Invocation:** the same wrapper (§4a), with `& .\scripts\Invoke-AccumulatedChain.ps1` and **no arguments**. That means no `-SkipBuild`, so the runner builds `src\Alveara.Api.ChainHost` from the tree under test first; the default injected clock; no `-OnlyStage`; and no `-RunId`, so it makes a fresh one. The wrapper's output goes to `<S>\logs\CH.log`.
+- **Automatic failure trace (R09):** `playwright.chain.config.ts` sets `trace: "retain-on-failure"`, so a failing chain case keeps its trace in the run's `playwright-artifacts` folder.
+  - This is the chain's standing configuration, not a capture requested for this campaign.
+  - If it happens, the trace stays in place, and its path, size and SHA-256 are recorded.
+  - Stop rule 3 still forbids requesting any **additional** trace, API log or rerun without approval.
 - **Where the chain's evidence goes:** the chain does **not** write to `<S>`. It keeps its evidence in its own data root, `C:\.alvera-data\Test-Data\Temp\chain-output\<runId>\` (script line 62). This is outside the repository, so the repository's `Test-Data/` and the T-check are unaffected.
   - The path is taken from the log's last line, "Evidence kept in …", and recorded in the closure record together with the run id.
 - **Verdict check:** the chain passes only when all of these hold:
@@ -185,6 +227,7 @@ All paths are relative to the repository root.
 
   Read from the JSON, not from the console.
   - A ChainHost build failure, a missing `evidence.json`, or any other count is a failure (stop rule 1).
+  - Cases 3.13 and 3.14 are expected to pass now, because of the R06 repair, so they are not exceptions.
   - The chain's evidence folder is not copied into the repository. Its path, run id and the `evidence.json` counts go into the closure record.
 
 | # | Run | Estimate | Cap |
@@ -246,7 +289,7 @@ A failure counts as known only when the exact test **and** signature recur:
 
 1. **Any failure not listed in §7 as known**, including an invalid F-157 record or a failed pre-run check: stop at once and report. No fix, rerun or loosening without the owner. The one exception is the F-157 unchanged rerun of W3.
 2. **A known signature (U-054):** match it to §7 before continuing. A suite with any failure is reported as N/M and never called green.
-3. **No diagnostic capture:** no trace, API log or diagnostic rerun without approval.
+3. **No diagnostic capture:** no trace, API log or diagnostic rerun is requested without approval. The chain's standing `retain-on-failure` trace (§4b) is not a request; it is recorded if it occurs.
 4. **A run over its cap:** let it finish, then stop at that boundary and report before the next run.
 5. **Time:** if the campaign passes 65 minutes, stop at the next safe boundary (between runs) and report.
 6. **Residue:** any leftover database beyond `1 0 0` is reported. It is not deleted without the owner's decision.
@@ -259,6 +302,8 @@ A failure counts as known only when the exact test **and** signature recur:
    - a missing or unreadable summary line counts as zero tests.
 
 ## 9. Not part of this verification
+
+- campaign 1 (§0): its results are evidence of a stopped attempt only;
 
 - the once-only full frontend regression (BR-7, after slice 8);
 - the broad backend regression (ALV-N028);
