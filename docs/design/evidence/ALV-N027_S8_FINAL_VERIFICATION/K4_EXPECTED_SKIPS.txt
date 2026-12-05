@@ -1,0 +1,33 @@
+[desktop] › e2e\architecture-map.spec.ts:264:3 › Architecture Map tab › a portal story whose criteria have started to pass shows as in progress with the count from the progress file
+[desktop] › e2e\login-layout-polish.spec.ts:139:1 › capture: every bundled background, 1280x800 (plus narrow and 200% for the default), full page
+[desktop] › e2e\server-states-real-backend.spec.ts:20:1 › S21 upgrade required: only the upgrade message, no sign-in
+[desktop] › e2e\server-states-real-backend.spec.ts:9:1 › S21 not installed: only the installer message, no sign-in
+[tablet] › e2e\architecture-map.spec.ts:264:3 › Architecture Map tab › a portal story whose criteria have started to pass shows as in progress with the count from the progress file
+[tablet] › e2e\login-layout-polish.spec.ts:111:1 › the logo keeps its ratio and the layout stays clean in forced colours (1280 and 375)
+[tablet] › e2e\login-layout-polish.spec.ts:128:3 › axe is clean on the polished sign-in screen (dark, 1280x800)
+[tablet] › e2e\login-layout-polish.spec.ts:128:3 › axe is clean on the polished sign-in screen (light, 1280x800)
+[tablet] › e2e\login-layout-polish.spec.ts:139:1 › capture: every bundled background, 1280x800 (plus narrow and 200% for the default), full page
+[tablet] › e2e\login-layout-polish.spec.ts:55:3 › 200% of 1280x800 (640x400): equal-width column, logo spacing, 12 px notice, SVG logo ratio, nothing scrolls or is covered
+[tablet] › e2e\login-layout-polish.spec.ts:55:3 › 200% of 1920x1080 (960x540): equal-width column, logo spacing, 12 px notice, SVG logo ratio, nothing scrolls or is covered
+[tablet] › e2e\login-layout-polish.spec.ts:55:3 › desktop (1280x800): equal-width column, logo spacing, 12 px notice, SVG logo ratio, nothing scrolls or is covered
+[tablet] › e2e\login-layout-polish.spec.ts:55:3 › narrow (375x812): equal-width column, logo spacing, 12 px notice, SVG logo ratio, nothing scrolls or is covered
+[tablet] › e2e\login-presentation-access.spec.ts:58:5 › 200% zoom (200% of 1280x800, dark): no horizontal scroll, keyboard order, Sign in and the notice reachable, failure message visible, axe clean
+[tablet] › e2e\login-presentation-access.spec.ts:58:5 › 200% zoom (200% of 1280x800, light): no horizontal scroll, keyboard order, Sign in and the notice reachable, failure message visible, axe clean
+[tablet] › e2e\login-presentation-access.spec.ts:58:5 › 200% zoom (200% of 1920x1080, dark): no horizontal scroll, keyboard order, Sign in and the notice reachable, failure message visible, axe clean
+[tablet] › e2e\login-presentation-access.spec.ts:58:5 › 200% zoom (200% of 1920x1080, light): no horizontal scroll, keyboard order, Sign in and the notice reachable, failure message visible, axe clean
+[tablet] › e2e\login-presentation-access.spec.ts:91:3 › forced colours (1280px): the background is suppressed and the panel, labels, fields, buttons, notice, error message and focus stay readable
+[tablet] › e2e\login-presentation-access.spec.ts:91:3 › forced colours (375px): the background is suppressed and the panel, labels, fields, buttons, notice, error message and focus stay readable
+[tablet] › e2e\login-presentation.spec.ts:109:1 › a disabled notice is not on the page at all
+[tablet] › e2e\login-presentation.spec.ts:47:3 › tile-readiness gate: blue-doodle in Tile mode at 1920x1080, 1280x800 and 375x812
+[tablet] › e2e\login-presentation.spec.ts:47:3 › tile-readiness gate: blue-operatory in Tile mode at 1920x1080, 1280x800 and 375x812
+[tablet] › e2e\login-presentation.spec.ts:47:3 › tile-readiness gate: neon-doodle in Tile mode at 1920x1080, 1280x800 and 375x812
+[tablet] › e2e\login-presentation.spec.ts:47:3 › tile-readiness gate: teal-doodle in Tile mode at 1920x1080, 1280x800 and 375x812
+[tablet] › e2e\login-presentation.spec.ts:47:3 › tile-readiness gate: violet-operatory in Tile mode at 1920x1080, 1280x800 and 375x812
+[tablet] › e2e\login-presentation.spec.ts:62:1 › each display mode renders as specified (Stretch fills exactly, Fill covers and centres)
+[tablet] › e2e\login-presentation.spec.ts:78:5 › accessibility: every bundled background passes axe in dark theme at 1280px, with the notice shown
+[tablet] › e2e\login-presentation.spec.ts:78:5 › accessibility: every bundled background passes axe in dark theme at 375px, with the notice shown
+[tablet] › e2e\login-presentation.spec.ts:78:5 › accessibility: every bundled background passes axe in light theme at 1280px, with the notice shown
+[tablet] › e2e\login-presentation.spec.ts:78:5 › accessibility: every bundled background passes axe in light theme at 375px, with the notice shown
+[tablet] › e2e\login-presentation.spec.ts:94:1 › keyboard-only: Tab reaches Username, Password and Sign in in order; the notice is plain text and not focusable
+[tablet] › e2e\server-states-real-backend.spec.ts:20:1 › S21 upgrade required: only the upgrade message, no sign-in
+[tablet] › e2e\server-states-real-backend.spec.ts:9:1 › S21 not installed: only the installer message, no sign-in
