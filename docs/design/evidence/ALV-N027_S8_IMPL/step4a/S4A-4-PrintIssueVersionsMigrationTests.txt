@@ -1,0 +1,14 @@
+command: dotnet test src/Alveara.Api.Tests --no-build --filter "FullyQualifiedName~Alveara.Api.Tests.PrintIssueVersionsMigrationTests."
+tree: 21fb39277570d14ad1f436819de8db5de2989623 + uncommitted step 4a
+started: 2026-12-05 11:04:46 -0600
+residue before: 1 0 0
+----- stdout and stderr -----
+Test run for C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\bin\Debug\net10.0\Alveara.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:     5, Skipped:     0, Total:     5, Duration: 43 s - Alveara.Api.Tests.dll (net10.0)
+----- end of output -----
+ended: 2026-12-05 11:05:35 -0600
+exit code: 0
+wall-clock seconds: 49
+residue after: 1 0 0

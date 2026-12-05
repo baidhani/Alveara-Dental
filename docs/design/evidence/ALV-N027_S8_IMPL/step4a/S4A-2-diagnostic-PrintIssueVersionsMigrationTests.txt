@@ -1,0 +1,24 @@
+command: dotnet test src/Alveara.Api.Tests --no-build --filter "FullyQualifiedName~Alveara.Api.Tests.PrintIssueVersionsMigrationTests."
+tree: 21fb39277570d14ad1f436819de8db5de2989623 + uncommitted step 4a
+started: 2026-12-05 10:59:21 -0600
+residue before: 1 0 0
+----- stdout and stderr -----
+Test run for C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\bin\Debug\net10.0\Alveara.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:43.03]     Alveara.Api.Tests.PrintIssueVersionsMigrationTests.Clone_A_old_rows_only_Up_keeps_them_accepts_old_values_refuses_wrong_ones_Down_restores_and_Up_again_matches [FAIL]
+  Failed Alveara.Api.Tests.PrintIssueVersionsMigrationTests.Clone_A_old_rows_only_Up_keeps_them_accepts_old_values_refuses_wrong_ones_Down_restores_and_Up_again_matches [581 ms]
+  Error Message:
+   installed definitions (capture for the pins):
+CK_ClinicalRecordCopyIssues_Template = <([TemplateVersion]='v1' OR ([TemplateVersion]) collate Latin1_General_BIN2=N'v2' AND datalength([TemplateVersion])=(4))>
+CK_PrescriptionIssues_Template = <([TemplateVersion]='p2' OR ([TemplateVersion]) collate Latin1_General_BIN2=N'p3' AND datalength([TemplateVersion])=(4))>
+CK_TreatmentPlanCopyIssues_Template = <([TemplateVersion]='v2' OR ([TemplateVersion]) collate Latin1_General_BIN2=N'v3' AND datalength([TemplateVersion])=(4))>
+  Stack Trace:
+     at Alveara.Api.Tests.PrintIssueVersionsMigrationTests.Clone_A_old_rows_only_Up_keeps_them_accepts_old_values_refuses_wrong_ones_Down_restores_and_Up_again_matches() in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\PrintIssueVersionsMigrationTests.cs:line 145
+--- End of stack trace from previous location ---
+
+Failed!  - Failed:     1, Passed:     4, Skipped:     0, Total:     5, Duration: 40 s - Alveara.Api.Tests.dll (net10.0)
+----- end of output -----
+ended: 2026-12-05 11:00:07 -0600
+exit code: 1
+wall-clock seconds: 45
+residue after: 1 0 0

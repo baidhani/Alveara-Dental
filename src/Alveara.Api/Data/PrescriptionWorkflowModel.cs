@@ -1,3 +1,4 @@
+using Alveara.Api.Architecture.Pdf;
 using Microsoft.EntityFrameworkCore;
 using Alveara.Api.Architecture.Identity;
 using Alveara.Api.Architecture.Prescribing;
@@ -139,7 +140,7 @@ internal static class PrescriptionWorkflowModel
             {
                 t.HasTrigger("TR_PrescriptionIssues_Immutable");
                 t.HasCheckConstraint("CK_PrescriptionIssues_Kind", $"[IssueKind] COLLATE Latin1_General_CS_AS IN ({PrescriptionModel.In(PrescriptionIssueKinds.All)})");
-                t.HasCheckConstraint("CK_PrescriptionIssues_Template", "[TemplateVersion] = 'p2'");
+                t.HasCheckConstraint(PrintIssueVersionChecks.PrescriptionName, PrintIssueVersionChecks.Prescription);   // ALV-N027 slice 8 step 4a (amendment 02): old predicate OR the exact new version
                 t.HasCheckConstraint("CK_PrescriptionIssues_Print", $"[IssueKind] <> '{PrescriptionIssueKinds.Print}' OR [StatusAtIssue] = '{PrescriptionStatuses.Active}'");
             });
         });

@@ -6485,7 +6485,7 @@ namespace Alveara.Api.Migrations
 
                             t.HasTrigger("TR_ClinicalRecordCopyIssues_MergeScope");
 
-                            t.HasCheckConstraint("CK_ClinicalRecordCopyIssues_Template", "[TemplateVersion] = 'v1'");
+                            t.HasCheckConstraint("CK_ClinicalRecordCopyIssues_Template", "[TemplateVersion] = 'v1' OR ([TemplateVersion] COLLATE Latin1_General_BIN2 = N'v2' AND DATALENGTH([TemplateVersion]) = 4)");
                         });
 
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
@@ -7687,7 +7687,7 @@ namespace Alveara.Api.Migrations
 
                             t.HasCheckConstraint("CK_PrescriptionIssues_Print", "[IssueKind] <> 'Print' OR [StatusAtIssue] = 'Active'");
 
-                            t.HasCheckConstraint("CK_PrescriptionIssues_Template", "[TemplateVersion] = 'p2'");
+                            t.HasCheckConstraint("CK_PrescriptionIssues_Template", "[TemplateVersion] = 'p2' OR ([TemplateVersion] COLLATE Latin1_General_BIN2 = N'p3' AND DATALENGTH([TemplateVersion]) = 4)");
                         });
 
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
@@ -9047,7 +9047,7 @@ namespace Alveara.Api.Migrations
 
                             t.HasCheckConstraint("CK_TreatmentPlanCopyIssues_Revision", "[RevisionNumber] >= 1");
 
-                            t.HasCheckConstraint("CK_TreatmentPlanCopyIssues_Template", "[TemplateVersion] = 'v2'");
+                            t.HasCheckConstraint("CK_TreatmentPlanCopyIssues_Template", "[TemplateVersion] = 'v2' OR ([TemplateVersion] COLLATE Latin1_General_BIN2 = N'v3' AND DATALENGTH([TemplateVersion]) = 4)");
                         });
 
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);

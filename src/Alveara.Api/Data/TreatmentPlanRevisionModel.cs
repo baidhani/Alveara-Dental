@@ -1,3 +1,4 @@
+using Alveara.Api.Architecture.Pdf;
 using Microsoft.EntityFrameworkCore;
 using Alveara.Api.Architecture.Clinical;
 using Alveara.Api.Architecture.Treatment;
@@ -129,7 +130,7 @@ internal static class TreatmentPlanRevisionModel
             e.ToTable(t =>
             {
                 t.HasTrigger("TR_TreatmentPlanCopyIssues_Immutable");
-                t.HasCheckConstraint("CK_TreatmentPlanCopyIssues_Template", "[TemplateVersion] = 'v2'");
+                t.HasCheckConstraint(PrintIssueVersionChecks.TreatmentPlanCopyName, PrintIssueVersionChecks.TreatmentPlanCopy);   // ALV-N027 slice 8 step 4a (amendment 02): old predicate OR the exact new version
                 t.HasCheckConstraint("CK_TreatmentPlanCopyIssues_Revision", "[RevisionNumber] >= 1");
             });
         });

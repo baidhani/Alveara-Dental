@@ -1,3 +1,4 @@
+using Alveara.Api.Architecture.Pdf;
 using Microsoft.EntityFrameworkCore;
 using Alveara.Api.Architecture.Identity;
 using Alveara.Api.Architecture.Patients.Portability.Package;
@@ -58,7 +59,7 @@ internal static class DataExportHistoryModel
             {
                 t.HasTrigger("TR_ClinicalRecordCopyIssues_Immutable");
                 t.HasTrigger("TR_ClinicalRecordCopyIssues_MergeScope");
-                t.HasCheckConstraint("CK_ClinicalRecordCopyIssues_Template", "[TemplateVersion] = 'v1'");
+                t.HasCheckConstraint(PrintIssueVersionChecks.ClinicalRecordCopyName, PrintIssueVersionChecks.ClinicalRecordCopy);   // ALV-N027 slice 8 step 4a (amendment 02): old predicate OR the exact new version
             });
         });
     }
