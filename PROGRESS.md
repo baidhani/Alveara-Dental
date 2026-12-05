@@ -5332,3 +5332,10 @@
   - What changed: docs/design/ALV-N027_S7_CLOSURE_RECONCILIATION.md: removed the duplicated "Not done" sentence in the closure record; kept the closure-time statement (not pushed, no checkpoint at 145b93b) and added that main was subsequently pushed to 145b93b (fast-forward from 0c849dc, owner order); header push wording points to it
   - Verification: git diff shows only those lines; closure decision, evidence and hashes unchanged
   - Notes: slice 7 stays CLOSED; ALV-N027 open. No checkpoint. Not pushed.
+
+- [x] ALV-N027 slice 8 contract: verify-first proposal revision 3 and brief amendment 01 revision 2 (documents only)
+  - Date: 2026-12-04
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N027_S8_VERIFY_FIRST_PROPOSAL.md (rev 3, 1f54f932...) and docs/design/ALV-N027_S8_BRIEF_AMENDMENT_01.md (rev 2, 4245646f...) committed unchanged as approved by verify-first review R03; review records S8-VERIFY-FIRST-R01 (3cd45fbf...), R02 (e8c06629...), R03 (4318f9bc...) committed byte-unchanged to .alveara/reviews/ALV-N027/. Contract: dedicated date-format write, one migration, enumerated display inventory (groups A-D), type-aware guard, useDateFormat render invalidation, version-aware C# print dates, financial content version 5, drill-label exception, screen time styles kept
+  - Verification: SHA-256 of both drafts matches the hashes R03 reviewed; review records checked before and after commit
+  - Notes: R03 condition for implementation: the hook check must catch a date-rendering component without the hook even when another component in the same file has it (two-component planted fixture; otherwise component-level checker; stop and return to review if the design cannot do it). No code, migration, baseline or test run; baselines need a measured plan and separate Go. Not pushed; no checkpoint.
