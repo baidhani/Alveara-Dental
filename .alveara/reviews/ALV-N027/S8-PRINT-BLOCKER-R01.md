@@ -1,0 +1,12 @@
+# ALV-N027 slice 8 print-version migration blocker — review R01
+
+- Date: 2026-12-05
+- Decision: **Choose option 1: amend the Slice 8 contract for a second, narrowly scoped migration that widens the three issue-version CHECK constraints. Keep Step 4 stopped until the amendment is reviewed and approved.**
+
+I checked the model and historical migrations. `CK_PrescriptionIssues_Template` allows only `p2`, `CK_TreatmentPlanCopyIssues_Template` only `v2`, and `CK_ClinicalRecordCopyIssues_Template` only `v1`. Newly issued p3, v3 and v2 copies would fail at insert. The approved verify-first proposal calls `PracticeDateFormat` the only Slice 8 migration, and the pre-implementation brief's migration inventory says one migration for Slice 8. The financial-document A4 ruling says no separate *financial render-version column* or migration; it does not make the three issue-table constraints disappear. Reusing existing version identifiers with changed output would violate old-document reprint fidelity.
+
+Draft a brief amendment and implementation-plan correction before further builder work or any Step 4 run. The amendment should authorize only one additional migration for these three CHECKs, leaving financial version 5 as the approved content-version change without a database migration. Keep historical migrations immutable; update the live model and new migration, with frozen SQL in the migration. Inventory pin becomes 46.
+
+Before finalising the new CHECK expressions, read the three columns and existing rows on the intended test database or a disposable clone. The old equality predicates inherit the database collation and can admit case or trailing-space variants; a new exact predicate could reject such legacy rows. Specify either how those values are safely handled or why the predicate preserves the existing accepted set. The migration must refuse or roll back atomically without leaving any CHECK absent. Test old and new version inserts, refusals, constraint definitions, and Up → Down → Up on a populated clone. State and test that Down cannot restore an old single-version CHECK while new-version rows exist; it must fail without partial schema change. Existing append-only issue guards must remain effective.
+
+The five new template folders, project-file additions and manifest additions are partial uncommitted work, not accepted evidence. Do not issue new-version documents or run tests on that partial tree until the amendment and a revised Step 4 code plan are approved. No commit, push or checkpoint is approved by this review.
