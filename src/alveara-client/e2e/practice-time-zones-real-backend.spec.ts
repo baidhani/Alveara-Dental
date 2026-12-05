@@ -8,7 +8,7 @@ import { createAccount } from "./support/testAccounts";
 // is 15 hours ahead, so its calendar day differs from Chicago's for most of the day). Real Chromium -> real Vite proxy -> real Alveara.Api -> real SQL
 // Server (run with playwright.practice-time.config.ts, see docs/testing/REAL_BACKEND_E2E.md). In BOTH browsers:
 // - the session carries the practice zone (America/Chicago);
-// - a follow-up due time typed as 2030-01-14 09:30 is stored as the same instant (15:30 UTC) and shown back as 9:30 AM on 1/14/2030;
+// - a follow-up due time typed as 2030-01-14 09:30 is stored as the same instant (15:30 UTC) and shown back as 9:30 AM on 01/14/2030 (the practice date format since ALV-N027 slice 8);
 // - a report's "Last day" defaults to the practice's today (computed here in America/Chicago), whatever the browser's own day is.
 
 test.describe.configure({ mode: "serial" });
@@ -94,7 +94,7 @@ for (const browserZone of BROWSER_ZONES) {
       const item = page.getByRole("list", { name: /follow-ups$/ }).getByRole("listitem").filter({ hasText: title });   // the open follow-ups list (as follow-ups-real-backend.spec.ts)
       await expect(item).toBeVisible();
       const shown = plain(await item.textContent());
-      expect(shown).toContain("1/14/2030, 9:30:00 AM");
+      expect(shown).toContain("01/14/2030, 9:30:00 AM");   // ALV-N027 slice 8 step 5: the practice date format (default MDY)
       const list = await (await page.request.get(`/api/patients/${patientId}/follow-ups?status=all`)).json();
       const task = (list.items as { title: string; dueAtUtc: string }[]).find((t) => t.title === title)!;
       expect(new Date(task.dueAtUtc).toISOString()).toBe("2030-01-14T15:30:00.000Z");
@@ -106,7 +106,7 @@ for (const browserZone of BROWSER_ZONES) {
       await expect(page.getByLabel("Last day")).toHaveValue(practiceDay);
       await page.screenshot({ path: path.join(OUT, `report-today-${browserZone.replace("/", "-")}.png`), fullPage: true });
 
-      evidence[browserZone] = { session: session.practiceTimeZoneId, browserDay, practiceDay, sameDay: browserDay === practiceDay, followUpShown: "1/14/2030, 9:30:00 AM", storedDueAtUtc: task.dueAtUtc };
+      evidence[browserZone] = { session: session.practiceTimeZoneId, browserDay, practiceDay, sameDay: browserDay === practiceDay, followUpShown: "01/14/2030, 9:30:00 AM", storedDueAtUtc: task.dueAtUtc };
     } finally {
       await context.close();
     }

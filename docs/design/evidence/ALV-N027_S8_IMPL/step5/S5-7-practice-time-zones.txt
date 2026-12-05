@@ -1,0 +1,24 @@
+command: scripts/Invoke-RealBackendWalkthrough.ps1 -Config playwright.practice-time.config.ts -SkipBuild -OutputVariable PRACTICE_TIME_E2E_OUT -OutputDir 'C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\Test-Data\Temp\walkthrough-output\s8-step5-practice-time-zones'
+tree: 465b05e2cf2da85c9c8f0ca2b973c61afa8090f9 + uncommitted step 5 spec edits
+started: 2026-12-05 14:06:12 -0600
+residue before: 1 0 0
+----- stdout and stderr -----
+Database AlveraWalk_playwright_practice_time_config_c91bf353 created in C:\.alvera-data\Test-Data\Database
+Done.
+Database state: SetUp
+Chain host healthy on http://127.0.0.1:5072 (environment Test, test support on); running playwright.practice-time.config.ts ...
+
+Running 2 tests using 1 worker
+
+  ok 1 [chromium] › e2e\practice-time-zones-real-backend.spec.ts:74:3 › A browser in America/Chicago shows and enters times in the practice zone (America/Chicago) (2.3s)
+  ok 2 [chromium] › e2e\practice-time-zones-real-backend.spec.ts:74:3 › A browser in Asia/Tokyo shows and enters times in the practice zone (America/Chicago) (1.7s)
+
+  2 passed (8.5s)
+Database AlveraWalk_playwright_practice_time_config_c91bf353 dropped (its files went with it).
+Output kept in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\Test-Data\Temp\walkthrough-output\s8-step5-practice-time-zones
+----- end of output -----
+ended: 2026-12-05 14:06:48 -0600
+exit code: 0
+summary:  2 passed (8.5s);
+wall-clock seconds: 36
+residue after: 1 0 0

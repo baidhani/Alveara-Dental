@@ -171,7 +171,7 @@ test("ACCEPTANCE 1: with an available provider the appointment is confirmed, sho
 
   const confirmed = desk.getByText("Appointment booked.");
   await expect(confirmed).toBeVisible();
-  await expect(confirmed.locator("..")).toContainText("Ann Schedule with Dr. Rivera in Op 1, 2030-01-14 09:00–10:00 (Exam)");
+  await expect(confirmed.locator("..")).toContainText("Ann Schedule with Dr. Rivera in Op 1, 01/14/2030 09:00–10:00 (Exam)");   // ALV-N027 slice 8 step 5: the practice date format (default MDY)
   await expect(desk.getByRole("table", { name: /Booked appointments/ }).getByText("09:00–10:00")).toBeVisible();
   // ALV-N021 A2 (F-069): the row says where it stands and opens the appointment in the calendar
   const row = desk.getByRole("table", { name: /Booked appointments/ }).getByRole("row", { name: /09:00–10:00/ });

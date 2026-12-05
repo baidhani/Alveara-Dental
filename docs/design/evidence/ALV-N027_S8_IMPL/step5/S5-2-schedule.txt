@@ -1,0 +1,36 @@
+command: scripts/Invoke-RealBackendWalkthrough.ps1 -Config playwright.schedule.config.ts -SkipBuild -OutputVariable SCHEDULE_E2E_OUT -OutputDir 'C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\Test-Data\Temp\walkthrough-output\s8-step5-schedule'
+tree: 465b05e2cf2da85c9c8f0ca2b973c61afa8090f9 + uncommitted step 5 spec edits
+started: 2026-12-05 14:00:55 -0600
+residue before: 1 0 0
+----- stdout and stderr -----
+Database AlveraWalk_playwright_schedule_config_6ae96fb1 created in C:\.alvera-data\Test-Data\Database
+Done.
+Database state: SetUp
+Chain host healthy on http://127.0.0.1:5072 (environment Test, test support on); running playwright.schedule.config.ts ...
+
+Running 10 tests using 1 worker
+
+  ok  1 [chromium] › e2e\schedule-real-backend.spec.ts:140:1 › SETUP: the practice is configured (two providers, two operatories, two appointment types, blocked time) and patients are registered (1.3s)
+  ok  2 [chromium] › e2e\schedule-real-backend.spec.ts:161:1 › ACCEPTANCE 1: with an available provider the appointment is confirmed, shown in words and listed in the day's schedule (6.1s)
+  ok  3 [chromium] › e2e\schedule-real-backend.spec.ts:189:1 › ACCEPTANCE 2: a double-booked provider rejects the new appointment, says who and when, and nothing is booked (2.3s)
+  ok  4 [chromium] › e2e\schedule-real-backend.spec.ts:207:1 › FAILURE PATHS: an operatory in use, an unavailable provider (hours and blocked time) and an incorrect duration are each refused in plain words (631ms)
+  ok  5 [chromium] › e2e\schedule-real-backend.spec.ts:230:1 › BACK TO BACK: a corrected request that starts exactly when the first ends is accepted (127ms)
+  ok  6 [chromium] › e2e\schedule-real-backend.spec.ts:239:1 › DROPPED CONNECTION: the booking is stored but the answer is lost; the page says so and Book again books exactly once (2.3s)
+  ok  7 [chromium] › e2e\schedule-real-backend.spec.ts:271:1 › RACE: six requests for the same slot at the same moment produce exactly one appointment, the others are refused (292ms)
+  ok  8 [chromium] › e2e\schedule-real-backend.spec.ts:286:1 › ACCEPTANCE 3 (TRUST): every scheduling action is in the audit trail with the user and a timestamp, and no patient details (74ms)
+[WebServer] 2:01:40 PM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+[WebServer] 2:01:40 PM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+[WebServer] 2:01:40 PM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+[WebServer] 2:01:42 PM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+  ok  9 [chromium] › e2e\schedule-real-backend.spec.ts:303:1 › PERMISSIONS: a dentist can see the schedule but has no booking form and the API refuses a booking; billing has no Schedule page at all (2.5s)
+  ok 10 [chromium] › e2e\schedule-real-backend.spec.ts:328:1 › KEYBOARD: an appointment can be booked without a mouse (1.2s)
+
+  10 passed (21.9s)
+Database AlveraWalk_playwright_schedule_config_6ae96fb1 dropped (its files went with it).
+Output kept in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\Test-Data\Temp\walkthrough-output\s8-step5-schedule
+----- end of output -----
+ended: 2026-12-05 14:01:44 -0600
+exit code: 0
+summary:  10 passed (21.9s);
+wall-clock seconds: 49
+residue after: 1 0 0

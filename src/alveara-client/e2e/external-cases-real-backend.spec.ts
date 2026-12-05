@@ -345,8 +345,9 @@ test("SLICE 5 PART E: an edit names its changed fields in the history, and a rem
   await dr.reload();                                                                                    // what a person sees after a reload
   const facts = dr.locator("dl.alv-fu-facts");
   const shown = (label: string) => facts.locator(`dt:text-is("${label}") + dd`);
-  const firstOut = await dr.evaluate((d) => { const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); }, day(-10));
-  const remakeOut = await dr.evaluate((d) => { const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); }, c.sentOn as string);
+  const mdy = (d: string) => `${d.slice(5, 7)}/${d.slice(8, 10)}/${d.slice(0, 4)}`;   // ALV-N027 slice 8 step 5: the dates are shown in the practice date format (default MDY), no longer the browser locale
+  const firstOut = mdy(day(-10));
+  const remakeOut = mdy(c.sentOn as string);
   await expect(shown("Went out")).toHaveText(remakeOut);
   await expect(shown("Went out")).not.toHaveText(firstOut);
   await expect(shown("Came back")).toHaveText("Not set");

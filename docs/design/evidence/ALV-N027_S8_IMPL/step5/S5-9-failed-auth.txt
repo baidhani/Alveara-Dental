@@ -1,0 +1,68 @@
+command: scripts/Invoke-RealBackendWalkthrough.ps1 -Config playwright.auth.config.ts -SkipBuild
+tree: 465b05e2cf2da85c9c8f0ca2b973c61afa8090f9 + uncommitted step 5 spec edits
+started: 2026-12-05 14:08:12 -0600
+residue before: 1 0 0
+----- stdout and stderr -----
+Database AlveraWalk_playwright_auth_config_9eed5fe9 created in C:\.alvera-data\Test-Data\Database
+Done.
+Database state: SetUp
+Chain host healthy on http://127.0.0.1:5072 (environment Test, test support on); running playwright.auth.config.ts ...
+
+Running 16 tests using 1 worker
+
+  ok  1 [chromium] › e2e\auth-real-backend.spec.ts:41:3 › Real backend — no sign-up, forced password change, login, MFA, security administration › sign-up and the old first-admin bootstrap are gone, and the sign-in page offers no way to choose a role (792ms)
+  ok  2 [chromium] › e2e\auth-real-backend.spec.ts:52:3 › Real backend — no sign-up, forced password change, login, MFA, security administration › an administrator (test fixture) signs in (1.2s)
+  ok  3 [chromium] › e2e\auth-real-backend.spec.ts:64:3 › Real backend — no sign-up, forced password change, login, MFA, security administration › a staff member added with a temporary password must change it before using anything else (real API) (839ms)
+  ok  4 [chromium] › e2e\auth-real-backend.spec.ts:94:3 › Real backend — no sign-up, forced password change, login, MFA, security administration › enrolls a real TOTP factor and completes an MFA challenge end to end (2.1s)
+  ok  5 [chromium] › e2e\auth-real-backend.spec.ts:125:3 › Real backend — no sign-up, forced password change, login, MFA, security administration › replaying the exact same successful MFA challenge submission is rejected, not accepted twice (91ms)
+  ok  6 [chromium] › e2e\auth-real-backend.spec.ts:152:3 › Real backend — no sign-up, forced password change, login, MFA, security administration › security administration: list users, view detail, change role, set session timeout (736ms)
+  ok  7 [chromium] › e2e\auth-real-backend.spec.ts:166:3 › Real backend — no sign-up, forced password change, login, MFA, security administration › permission matrix is visible to the admin and shows every role (563ms)
+  ok  8 [chromium] › e2e\auth-real-backend.spec.ts:178:3 › Real backend — no sign-up, forced password change, login, MFA, security administration › the audit log page shows real audit entries this session produced, as the admin (421ms)
+  ok  9 [chromium] › e2e\auth-real-backend.spec.ts:193:3 › Real backend — no sign-up, forced password change, login, MFA, security administration › practice configuration: set up the practice end to end, see it in the scheduling preview, and find it in the audit log (4.0s)
+  ok 10 [chromium] › e2e\auth-real-backend.spec.ts:277:3 › Real backend — no sign-up, forced password change, login, MFA, security administration › unsaved configuration edits survive an attempt to leave through the main navigation (579ms)
+  ok 11 [chromium] › e2e\auth-real-backend.spec.ts:302:3 › Real backend — no sign-up, forced password change, login, MFA, security administration › a staff member's inactivation confirms in the shared dialog and disables the login; unlinking the login works through its dialog (1.3s)
+BACKUP DIALOGS outcome {"keyModal":true,"keyRefusalInside":true,"keyPasswordCleared":true,"keyPasswordFocused":true,"keyEscapeAsks":true,"keyKept":true,"keyShownModal":true,"keyHeadingFocused":true,"keyDoneFocus":true,"targetNamed":true,"targetModal":true,"targetRefusalInside":true,"targetPasswordCleared":true,"targetPasswordFocused":true,"targetEscapeAsks":true,"targetDoneFocus":true}
+  ok 12 [chromium] › e2e\auth-real-backend.spec.ts:348:3 › Real backend — no sign-up, forced password change, login, MFA, security administration › backup & recovery: set up the recovery key, run a real backup, and restore it into an isolated target (18.1s)
+[WebServer] 2:09:11 PM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+  ok 13 [chromium] › e2e\auth-real-backend.spec.ts:522:3 › Real backend — no sign-up, forced password change, login, MFA, security administration › a caller without ManageUsers/ViewPermissionMatrix never sees those nav links and is denied the pages directly, against the real API (1.7s)
+  ok 14 [chromium] › e2e\auth-real-backend.spec.ts:574:3 › Real backend — no sign-up, forced password change, login, MFA, security administration › the account menu shows the signed-in identity, and sign-out clears the session so protected routes are denied again (781ms)
+RESTORE PAGE outcome {"ownUrl":true,"refresh":true,"cancelFocus":true,"sourceEndpoint":true,"invalid_duplicate":true,"invalid_both":true,"invalid_neither":true,"invalid_malformed":true,"invalid_unknown":true,"archiveUrl":true,"archiveRefresh":true,"archiveCancelFocus":true,"narrow":true}
+  ok 15 [chromium] › e2e\auth-real-backend.spec.ts:594:3 › Real backend — no sign-up, forced password change, login, MFA, security administration › RESTORE PAGE: the wizard is its own page; refresh reloads the source; invalid sources start nothing; focus returns to the opener (3.8s)
+[WebServer] 2:09:17 PM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+PART C AUTH {"errorWhileTyping":true,"saveDisabledWhileInvalid":true,"errorGoneAfterRevert":true,"previewShowsBlock":false,"previewOmitsLater":true,"previewOmitsReason":true}
+  x  16 [chromium] › e2e\auth-real-backend.spec.ts:685:3 › Real backend — no sign-up, forced password change, login, MFA, security administration › PART C: a row error shows as the row changes and Save waits for valid rows; the preview shows blocked time today through day 13, labels and local times only (1.6s)
+
+
+  1) [chromium] › e2e\auth-real-backend.spec.ts:685:3 › Real backend — no sign-up, forced password change, login, MFA, security administration › PART C: a row error shows as the row changes and Save waits for valid rows; the preview shows blocked time today through day 13, labels and local times only 
+
+    Error: the preview shows blocked time within the 14 practice days, with label and local times
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      734 |     await page.getByText(/^Blocked time is shown for 14 days/).waitFor({ timeout: 5_000 }).catch(() => undefined);
+      735 |     partC.previewShowsBlock = await page.getByText(`${inside} 12:00-13:00 Meeting`).isVisible();
+    > 736 |     expect.soft(partC.previewShowsBlock, "the preview shows blocked time within the 14 practice days, with label and local times").toBe(true);
+          |                                                                                                                                    ^
+      737 |     partC.previewOmitsLater = (await page.getByText(new RegExp(outside)).count()) === 0;
+      738 |     expect.soft(partC.previewOmitsLater, "blocked time after day 13 is not shown").toBe(true);
+      739 |     partC.previewOmitsReason = (await page.getByText("Private E2E reason").count()) === 0;
+        at C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\alveara-client\e2e\auth-real-backend.spec.ts:736:132
+
+    Error Context: test-results\auth-real-backend-Real-bac-f23c9-labels-and-local-times-only-chromium\error-context.md
+
+    Error Context: test-results\auth-real-backend-Real-bac-f23c9-labels-and-local-times-only-chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e\auth-real-backend.spec.ts:685:3 › Real backend — no sign-up, forced password change, login, MFA, security administration › PART C: a row error shows as the row changes and Save waits for valid rows; the preview shows blocked time today through day 13, labels and local times only 
+  15 passed (41.1s)
+Database AlveraWalk_playwright_auth_config_9eed5fe9 dropped (its files went with it).
+The run produced no output files.
+----- end of output -----
+ended: 2026-12-05 14:09:19 -0600
+exit code: 1
+summary:  1 failed; 15 passed (41.1s);
+wall-clock seconds: 67
+residue after: 1 0 0

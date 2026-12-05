@@ -1,0 +1,50 @@
+command: scripts/Invoke-RealBackendWalkthrough.ps1 -Config playwright.workspace.config.ts -SkipBuild -OutputVariable WORKSPACE_E2E_OUT -OutputDir 'C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\Test-Data\Temp\walkthrough-output\s8-step5-patient-workspace'
+tree: 465b05e2cf2da85c9c8f0ca2b973c61afa8090f9 + uncommitted step 5 spec edits
+started: 2026-12-05 14:04:53 -0600
+residue before: 1 0 0
+----- stdout and stderr -----
+Database AlveraWalk_playwright_workspace_config_287f6a83 created in C:\.alvera-data\Test-Data\Database
+Done.
+Database state: SetUp
+Chain host healthy on http://127.0.0.1:5072 (environment Test, test support on); running playwright.workspace.config.ts ...
+
+Running 16 tests using 1 worker
+
+[WebServer] 2:05:24 PM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+[WebServer] 2:05:24 PM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+[WebServer] 2:05:24 PM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+  ok  1 [chromium] › e2e\patient-workspace-real-backend.spec.ts:142:1 › registers a family and a guarantor through the form (STORY-003's flow, now with the workspace links) (2.8s)
+  ok  2 [chromium] › e2e\patient-workspace-real-backend.spec.ts:152:1 › DUPLICATE WARNING: a likely duplicate is shown side by side and nothing is merged; an exact one is blocked (3.1s)
+  ok  3 [chromium] › e2e\patient-workspace-real-backend.spec.ts:188:1 › SEARCH: by name words, birth date and phone (any formatting); inactive hidden unless asked (2.8s)
+  ok  4 [chromium] › e2e\patient-workspace-real-backend.spec.ts:206:1 › WORKSPACE: the header shows the identity and every screen keeps it; edits are saved with history (2.8s)
+[WebServer] 2:05:37 PM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+[WebServer] 2:05:37 PM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+[WebServer] 2:05:37 PM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+  ok  5 [chromium] › e2e\patient-workspace-real-backend.spec.ts:234:1 › CONCURRENCY: a stale edit cannot silently overwrite another user's change (4.1s)
+  ok  6 [chromium] › e2e\patient-workspace-real-backend.spec.ts:265:1 › HOUSEHOLD AND GUARANTOR are independent: Cal is in Mia's household, but Gus (outside it) is Cal's guarantor (4.1s)
+  ok  7 [chromium] › e2e\patient-workspace-real-backend.spec.ts:311:1 › INVALID RELATIONSHIPS are refused with the server's reason shown next to the control (1.5s)
+  ok  8 [chromium] › e2e\patient-workspace-real-backend.spec.ts:334:1 › ACTIVE/INACTIVE: an inactivated patient is kept, hidden from default search, flagged in the header, and can be reactivated (2.3s)
+[WebServer] 2:05:49 PM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+[WebServer] 2:05:49 PM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+[WebServer] 2:05:49 PM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+  ok  9 [chromium] › e2e\patient-workspace-real-backend.spec.ts:364:1 › INACTIVATE DIALOG: a refusal stays inside and can be retried; a conflict offers Reload inside; success shows the patient inactive with focus on Reactivate (2.7s)
+  ok 10 [chromium] › e2e\patient-workspace-real-backend.spec.ts:430:1 › PATIENT SWITCH: moving from Mia to Cal on a slow connection never shows Mia's identity or data under Cal (2.4s)
+  ok 11 [chromium] › e2e\patient-workspace-real-backend.spec.ts:460:1 › CONFIGURABLE REQUIREMENTS: a practice manager can require email; the form marks it, the server enforces it, and relaxing it restores the old behavior (4.7s)
+  ok 12 [chromium] › e2e\patient-workspace-real-backend.spec.ts:508:1 › KEYBOARD-FIRST: a patient can be registered and found without a mouse (995ms)
+  ok 13 [chromium] › e2e\patient-workspace-real-backend.spec.ts:534:1 › AUDIT: registrations, edits, status, household and guarantor changes are all in the audit trail with user and time, no patient details (62ms)
+[WebServer] 2:05:59 PM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+  ok 14 [chromium] › e2e\patient-workspace-real-backend.spec.ts:547:1 › PERMISSIONS: a dentist can find and read patients but has no register or edit controls, and the API refuses their writes (1.8s)
+  ok 15 [chromium] › e2e\patient-workspace-real-backend.spec.ts:579:1 › ACCESSIBILITY: the registration form, details and not-found states have no critical/serious axe violations in both themes (7.3s)
+[WebServer] 2:06:10 PM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+DETAILS PAGE outcome {"readOnly":true,"editUrl":true,"detailsTabCurrent":true,"saveReturns":true,"saveFocus":true,"cancelOffered":true,"cancelFocus":true,"deepLink":true,"refresh":true,"leaveKept":true,"dentistDenied":true,"narrow":true}
+  ok 16 [chromium] › e2e\patient-workspace-real-backend.spec.ts:598:1 › DETAILS PAGE: Details is read-only; the edit page saves once, Cancel and a declined leave store nothing; a dentist cannot reach editing (3.2s)
+
+  16 passed (51.2s)
+Database AlveraWalk_playwright_workspace_config_287f6a83 dropped (its files went with it).
+Output kept in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\Test-Data\Temp\walkthrough-output\s8-step5-patient-workspace
+----- end of output -----
+ended: 2026-12-05 14:06:12 -0600
+exit code: 0
+summary:  16 passed (51.2s);
+wall-clock seconds: 78
+residue after: 1 0 0

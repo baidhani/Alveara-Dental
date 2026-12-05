@@ -501,7 +501,7 @@ test("LEFT OPEN: a visit still open from an earlier day appears on today's board
 
   await gotoBoard(desk); // today
   await expect(inColumn(desk, "Seated", NAMES.cy)).toBeVisible();
-  await expect(cardOf(desk, ids.a3)).toContainText(/Carried over from \d{4}-\d{2}-\d{2} and still open\./);
+  await expect(cardOf(desk, ids.a3)).toContainText(/Carried over from \d{2}\/\d{2}\/\d{4} and still open\./);   // ALV-N027 slice 8 step 5: the practice date format (default MDY)
   await shot(desk, "10-carried-over.png");
   await scanBothThemes(desk, "carried-over");
 

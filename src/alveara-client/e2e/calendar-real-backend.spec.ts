@@ -164,7 +164,7 @@ test("CALENDAR: the day view shows the practice's real provider and operatory as
   ids.a2 = (await book(desk, ids.bo, ids.patel, ids.op2, `${DAY}T10:30`, `cal-a2-${stamp}`, "quick")).id;
   await gotoCalendar(desk, DAY);
 
-  await expect(desk.getByRole("heading", { name: "Monday 2030-01-14" })).toBeVisible();
+  await expect(desk.getByRole("heading", { name: "Monday 01/14/2030" })).toBeVisible();   // ALV-N027 slice 8 step 5: the practice date format (default MDY)
   const columns = desk.locator(".cal__column");
   await expect(columns).toHaveCount(2);
   const riveraBlock = desk.locator(".cal__column", { has: desk.locator(".cal__head", { hasText: "Dr. Rivera" }) }).locator(`[data-appointment="${ids.a1}"]`);
@@ -256,8 +256,8 @@ test("RESCHEDULE: moving an appointment through the drawer, a refused move, and 
   await form.getByLabel("Start time *").fill("15:00");
   await form.getByRole("button", { name: "Save new time" }).click();
   await expect(drawerOf(desk).getByText("Appointment rescheduled.")).toBeVisible();
-  await expect(drawerOf(desk).getByText("2030-01-14 15:00–16:00 (60 min)")).toBeVisible();
-  await expect(drawerOf(desk).getByText("From 2030-01-14 10:00 with Dr. Rivera in Op 1 to 2030-01-14 15:00 with Dr. Patel in Op 2")).toBeVisible();   // ALV-N021 A2 (F-049, M4)
+  await expect(drawerOf(desk).getByText("01/14/2030 15:00–16:00 (60 min)")).toBeVisible();
+  await expect(drawerOf(desk).getByText("From 01/14/2030 10:00 with Dr. Rivera in Op 1 to 01/14/2030 15:00 with Dr. Patel in Op 2")).toBeVisible();   // ALV-N021 A2 (F-049, M4)
   await shot(desk, "05-rescheduled-with-history.png");
   await expect(desk.locator(".cal__column", { has: desk.locator(".cal__head", { hasText: "Dr. Patel" }) }).locator(`[data-appointment="${ids.a3}"]`)).toBeVisible(); // now in Dr. Patel's column
 
@@ -294,7 +294,7 @@ test("STALE EDIT: a second user moves the appointment first; the first user's ch
   expect((await calendarOn(desk)).find((a) => a.id === ids.a3)!.startLocal).toBe(`${DAY}T16:00`); // user 2's change stands
 
   await desk.getByRole("button", { name: /Reload/ }).click();
-  await expect(drawerOf(desk).getByText("2030-01-14 16:00–17:00 (60 min)")).toBeVisible();
+  await expect(drawerOf(desk).getByText("01/14/2030 16:00–17:00 (60 min)")).toBeVisible();
   await closeDrawer(desk);
   await ctx2.close();
   evidence.staleEdit = { reported: true, otherUsersChangeStood: true };
@@ -386,8 +386,8 @@ test("PATIENT OVERLAP + WEEK VIEW: a patient cannot be in two places at once; th
   await book(desk, ids.ed, ids.patel, ids.op2, `${DAY}T09:15`, `cal-week-${stamp}`);   // overlaps Ann's 09:00-10:00 with Dr. Rivera, at the same time on the same day
 
   await gotoCalendar(desk, DAY, "Week");
-  await expect(desk.getByRole("heading", { name: "Week of 2030-01-14 to 2030-01-20" })).toBeVisible();
-  await expect(desk.locator(".cal__column .cal__head")).toHaveText(["Monday 2030-01-14", "Tuesday 2030-01-15", "Wednesday 2030-01-16", "Thursday 2030-01-17", "Friday 2030-01-18", "Saturday 2030-01-19", "Sunday 2030-01-20"].map((d) => d.replace(" ", "")));   // ALV-N021 A2 (F-077): the day name over the date
+  await expect(desk.getByRole("heading", { name: "Week of 01/14/2030 to 01/20/2030" })).toBeVisible();
+  await expect(desk.locator(".cal__column .cal__head")).toHaveText(["Monday 01/14/2030", "Tuesday 01/15/2030", "Wednesday 01/16/2030", "Thursday 01/17/2030", "Friday 01/18/2030", "Saturday 01/19/2030", "Sunday 01/20/2030"].map((d) => d.replace(" ", "")));   // ALV-N021 A2 (F-077): the day name over the date
   await expect(desk.locator('.cal__body[data-day="2030-01-19"] .cal__closed')).toHaveText("No working hours");                                    // F-052: the weekend says so
   await expect(desk.locator(`.cal__body[data-day="${DAY}"] [data-appointment="${ids.a1}"]`)).toHaveClass(/cal__block--narrow/);                // F-054: Ann's 09:00, side by side with Ed's 09:15, is drawn narrow
   await expect(desk.locator(`.cal__body[data-day="${DAY}"] [data-appointment="${ids.a1}"]`)).toContainText("Ann Calendar");                       // with the patient's name, not a cropped time
@@ -434,7 +434,7 @@ test("KEYBOARD: an appointment can be rescheduled without a mouse", async () => 
   await desk.getByRole("form", { name: "Reschedule appointment" }).getByLabel("Start time *").fill("14:00");
   await desk.getByRole("button", { name: "Save new time" }).focus();
   await desk.keyboard.press("Enter");
-  await expect(desk.getByRole("dialog").getByText("2030-01-14 14:00–14:30 (30 min)")).toBeVisible();
+  await expect(desk.getByRole("dialog").getByText("01/14/2030 14:00–14:30 (30 min)")).toBeVisible();
   await desk.keyboard.press("Escape");
   await expect(desk.getByRole("dialog")).toHaveCount(0);
   evidence.keyboard = { rescheduled: true, escapeClosesDrawer: true };

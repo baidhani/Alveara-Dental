@@ -1,0 +1,62 @@
+command: scripts/Invoke-RealBackendWalkthrough.ps1 -Config playwright.calendar.config.ts  -OutputVariable CALENDAR_E2E_OUT -OutputDir 'C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\Test-Data\Temp\walkthrough-output\s8-step5-calendar'
+tree: 465b05e2cf2da85c9c8f0ca2b973c61afa8090f9 + uncommitted step 5 spec edits
+started: 2026-12-05 13:59:28 -0600
+residue before: 1 0 0
+----- stdout and stderr -----
+Database AlveraWalk_playwright_calendar_config_e88c337e created in C:\.alvera-data\Test-Data\Database
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Reporting\MeasurementBaselineService.cs(66,48): warning EF1003: Method 'SqlQueryRaw' inserts concatenated strings directly into the SQL, without any protection against SQL injection. Consider using 'SqlQuery' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Alveara.Api.csproj]
+
+Build succeeded.
+
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Reporting\MeasurementBaselineService.cs(66,48): warning EF1003: Method 'SqlQueryRaw' inserts concatenated strings directly into the SQL, without any protection against SQL injection. Consider using 'SqlQuery' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Alveara.Api.csproj]
+    1 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:21.64
+Done.
+Database state: SetUp
+Chain host healthy on http://127.0.0.1:5072 (environment Test, test support on); running playwright.calendar.config.ts ...
+
+Running 13 tests using 1 worker
+
+  ok  1 [chromium] › e2e\calendar-real-backend.spec.ts:144:1 › SETUP: the practice (two providers, two operatories, two types, a blocked lunch) and six patients (1.2s)
+  ok  2 [chromium] › e2e\calendar-real-backend.spec.ts:162:1 › CALENDAR: the day view shows the practice's real provider and operatory assignments at the right time and size, with working hours and filters (3.4s)
+  ok  3 [chromium] › e2e\calendar-real-backend.spec.ts:198:1 › BOOK + CONFLICTS: the drawer books an appointment; provider, operatory, patient, hours and blocked-time conflicts are each explained and nothing is booked (5.9s)
+  ok  4 [chromium] › e2e\calendar-real-backend.spec.ts:251:1 › RESCHEDULE: moving an appointment through the drawer, a refused move, and the history that remembers where it went from and to (892ms)
+  ok  5 [chromium] › e2e\calendar-real-backend.spec.ts:278:1 › STALE EDIT: a second user moves the appointment first; the first user's change is reported and NOT applied, and Reload shows the real state (2.9s)
+  ok  6 [chromium] › e2e\calendar-real-backend.spec.ts:303:1 › CONCURRENT EDITS: six appointments racing into one slot produce one winner; two users rescheduling the same appointment produce one change; no double booking (782ms)
+  ok  7 [chromium] › e2e\calendar-real-backend.spec.ts:323:1 › CANCEL: a cancellation needs a category (ALV-N021 A2; the note is optional), the appointment stays on the calendar marked cancelled (and holds no time), and its history is kept (3.5s)
+  ok  8 [chromium] › e2e\calendar-real-backend.spec.ts:353:1 › NO-SHOW: not before the start time; once the start has passed the appointment is marked no-show, shown distinctly, and stays on the record (3.9s)
+[WebServer] 2:00:42 PM [vite] (client) [console.error] Encountered two children with the same key, `08:00-17:00`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+[WebServer] 2:00:42 PM [vite] (client) [console.error] Encountered two children with the same key, `08:00-17:00`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+[WebServer] 2:00:42 PM [vite] (client) [console.error] Encountered two children with the same key, `08:00-17:00`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+[WebServer] 2:00:42 PM [vite] (client) [console.error] Encountered two children with the same key, `08:00-17:00`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+[WebServer] 2:00:42 PM [vite] (client) [console.error] Encountered two children with the same key, `08:00-17:00`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+[WebServer] 2:00:42 PM [vite] (client) [console.error] Encountered two children with the same key, `08:00-17:00`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+[WebServer] 2:00:42 PM [vite] (client) [console.error] Encountered two children with the same key, `08:00-17:00`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+[WebServer] 2:00:42 PM [vite] (client) [console.error] Encountered two children with the same key, `08:00-17:00`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+[WebServer] 2:00:42 PM [vite] (client) [console.error] Encountered two children with the same key, `08:00-17:00`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+[WebServer] 2:00:42 PM [vite] (client) [console.error] Encountered two children with the same key, `08:00-17:00`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+[WebServer] 2:00:42 PM [vite] (client) [console.error] Encountered two children with the same key, `08:00-17:00`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+[WebServer] 2:00:42 PM [vite] (client) [console.error] Encountered two children with the same key, `08:00-17:00`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+[WebServer] 2:00:42 PM [vite] (client) [console.error] Encountered two children with the same key, `08:00-17:00`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+[WebServer] 2:00:42 PM [vite] (client) [console.error] Encountered two children with the same key, `08:00-17:00`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+[WebServer] 2:00:42 PM [vite] (client) [console.error] Encountered two children with the same key, `08:00-17:00`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+  ok  9 [chromium] › e2e\calendar-real-backend.spec.ts:382:1 › PATIENT OVERLAP + WEEK VIEW: a patient cannot be in two places at once; the week view puts overlapping providers side by side (2.8s)
+[WebServer] 2:00:45 PM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+[WebServer] 2:00:46 PM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+  ok 10 [chromium] › e2e\calendar-real-backend.spec.ts:402:1 › PERMISSIONS: a dentist sees the calendar and appointment details but cannot change anything (the API returns 403); billing has no Calendar (2.3s)
+  ok 11 [chromium] › e2e\calendar-real-backend.spec.ts:427:1 › KEYBOARD: an appointment can be rescheduled without a mouse (552ms)
+  ok 12 [chromium] › e2e\calendar-real-backend.spec.ts:443:1 › ACCEPTANCE: the audit trail holds every create, reschedule, cancel, no-show and refusal with user and time, and no patient details or reasons (60ms)
+CALENDAR STEPS outcome {"rescheduleStep":true,"backLabel":true,"escapeAsks":true,"timeKept":true,"backFocus":true,"refusalInside":true,"rescheduleFocus":true,"noteEscapeAsks":true,"noteKept":true,"savedNoteClosesQuietly":true}
+  ok 13 [chromium] › e2e\calendar-real-backend.spec.ts:466:1 › DRAWER STEPS: Reschedule is a step of the drawer and the Note is protected; Back and discard store nothing; the move is stored once at the new time (2.1s)
+
+  13 passed (36.8s)
+Database AlveraWalk_playwright_calendar_config_e88c337e dropped (its files went with it).
+Output kept in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\Test-Data\Temp\walkthrough-output\s8-step5-calendar
+----- end of output -----
+ended: 2026-12-05 14:00:50 -0600
+exit code: 0
+summary:  13 passed (36.8s);
+wall-clock seconds: 82
+residue after: 1 0 0

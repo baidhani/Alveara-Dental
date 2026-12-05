@@ -130,7 +130,7 @@ test("ACCEPTANCE 1: a valid registration captures demographics and contact detai
   const created = (await (await registration).json()) as { id?: string; mrn?: string | number };
 
   const done = desk.getByRole("status", { name: "Registration complete" });
-  await expect(done).toContainText("Demo Patient, born 1985-03-09");
+  await expect(done).toContainText("Demo Patient, born 03/09/1985");   // ALV-N027 slice 8 step 5: the practice date format (default MDY)
   const mrnText = (await done.getByText(/^Patient number \(MRN\):/).innerText()).replace("Patient number (MRN):", "").trim();
   expect(mrnText).not.toBe("");
   await expect(done).not.toContainText("Patient ID:");                                                   // U-024: the internal id is not shown

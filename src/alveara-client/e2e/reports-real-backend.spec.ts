@@ -196,7 +196,7 @@ test("SCHEDULE: the numbers equal an independent SQL count, a number opens its r
   evidence.screen = { ...(evidence.screen as object), schedule: { appointments: 5, cancelled: 2, scheduled: 3 } };
   await shot(page, "02-schedule.png");
 
-  await page.getByRole("button", { name: `2, show the records: ${DAY}, cancelled` }).click();
+  await page.getByRole("button", { name: "2, show the records: 01/14/2030, cancelled" }).click();
   const records = page.getByRole("region", { name: /^Records: / });
   await expect(records.getByRole("row")).toHaveCount(3);                       // the header and the two cancelled appointments
   await expect(records).toContainText("Cancelled");
@@ -285,7 +285,7 @@ test("MEASUREMENT: the metrics equal the SQL count, a baseline is set once, and 
   await form.getByLabel("First day").fill("2020-01-01");
   await form.getByLabel("Last day").fill("2020-01-31");
   await form.getByRole("button", { name: "Save the baseline" }).click();
-  await expect(page.getByText('Baseline "Walkthrough baseline" saved for 2020-01-01 to 2020-01-31.')).toBeVisible();
+  await expect(page.getByText('Baseline "Walkthrough baseline" saved for 01/01/2020 to 01/31/2020.')).toBeVisible();   // ALV-N027 slice 8 step 5: the practice date format (default MDY)
   expect(sql("SELECT COUNT(*) FROM ReportBaselines")).toBe("1");
   await expect(page.getByRole("dialog", { name: "Set a baseline" })).toHaveCount(0);           // the panel closed after the save
   expect(sql("SELECT COUNT(*) FROM ReportBaselineMetrics")).toBe("7");

@@ -713,6 +713,7 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
     await expect(page.getByRole("button", { name: "Save weekly hours" })).toBeDisabled();   // back to the saved hours: nothing to save
     expect(puts, "nothing was saved from the invalid rows").toEqual([]);
 
+    const mdy = (iso: string) => `${iso.slice(5, 7)}/${iso.slice(8, 10)}/${iso.slice(0, 4)}`;   // ALV-N027 slice 8 step 5: a day as the screens show it (the practice date format, default MDY); inputs stay ISO
     const practiceDate = (offsetDays: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date(Date.now() + offsetDays * 86_400_000));
     const addBlock = async (day: string, label: string) => {
       await page.getByRole("button", { name: "Add blocked time" }).click();
@@ -722,7 +723,7 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
       await form.getByLabel("Shown on the calendar as *").selectOption({ label });
       await form.getByLabel(/Private reason/).fill("Private E2E reason");
       await form.getByRole("button", { name: "Add blocked time" }).click();
-      await expect(page.getByRole("cell", { name: new RegExp(`^${day} 12:00`) })).toBeVisible();   // business: the block was saved
+      await expect(page.getByRole("cell", { name: new RegExp(`^${mdy(day)} 12:00`) })).toBeVisible();   // business: the block was saved (shown in the practice date format, default MDY, since ALV-N027 slice 8)
     };
     const inside = practiceDate(13), outside = practiceDate(14);   // day 13 is the last shown, day 14 the first not shown
     await addBlock(inside, "Meeting");
@@ -732,9 +733,9 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
     await expect(page.getByText(/Dr\. E2E/).first()).toBeVisible();
     // the blocked time is a second read: wait (bounded) for its note; on the unchanged product it never comes, and the soft checks below record that
     await page.getByText(/^Blocked time is shown for 14 days/).waitFor({ timeout: 5_000 }).catch(() => undefined);
-    partC.previewShowsBlock = await page.getByText(`${inside} 12:00-13:00 Meeting`).isVisible();
+    partC.previewShowsBlock = await page.getByText(`${mdy(inside)} 12:00-13:00 Meeting`).isVisible();   // ALV-N027 slice 8 step 5 (R14): MDY
     expect.soft(partC.previewShowsBlock, "the preview shows blocked time within the 14 practice days, with label and local times").toBe(true);
-    partC.previewOmitsLater = (await page.getByText(new RegExp(outside)).count()) === 0;
+    partC.previewOmitsLater = (await page.getByText(`${mdy(outside)} 12:00-13:00 Training`).count()) === 0;   // R14: the full Training line, as it would read if shown, is absent
     expect.soft(partC.previewOmitsLater, "blocked time after day 13 is not shown").toBe(true);
     partC.previewOmitsReason = (await page.getByText("Private E2E reason").count()) === 0;
     expect.soft(partC.previewOmitsReason, "the private reason is never shown in the preview").toBe(true);

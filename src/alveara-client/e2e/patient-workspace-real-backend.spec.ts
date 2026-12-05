@@ -209,7 +209,7 @@ test("WORKSPACE: the header shows the identity and every screen keeps it; edits 
   await desk.getByRole("link", { name: "Mia Lee" }).click();
 
   await expect(header(desk)).toContainText("Mia Lee");
-  await expect(header(desk)).toContainText("DOB 1980-01-01");
+  await expect(header(desk)).toContainText("DOB 01/01/1980");   // ALV-N027 slice 8 step 5: the practice date format (default MDY)
   await expect(header(desk)).toContainText("555-010-0001");
   await expect(fact(desk, "First name")).toHaveText("Mia");   // ALV-N027 F6 (row 12): Details is read-only
   await desk.getByRole("tab", { name: "Record history" }).click();

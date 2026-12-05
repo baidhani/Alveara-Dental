@@ -1,0 +1,199 @@
+ALV-N027 slice 8 step 5 walkthrough assertion diff against 465b05e2cf2da85c9c8f0ca2b973c61afa8090f9 (test-only, not run)
+
+ src/alveara-client/e2e/auth-real-backend.spec.ts           |  2 +-
+ src/alveara-client/e2e/calendar-real-backend.spec.ts       | 14 +++++++-------
+ src/alveara-client/e2e/external-cases-real-backend.spec.ts |  5 +++--
+ .../e2e/patient-registration-real-backend.spec.ts          |  2 +-
+ .../e2e/patient-workspace-real-backend.spec.ts             |  2 +-
+ .../e2e/practice-time-zones-real-backend.spec.ts           |  6 +++---
+ src/alveara-client/e2e/reports-real-backend.spec.ts        |  4 ++--
+ src/alveara-client/e2e/schedule-real-backend.spec.ts       |  2 +-
+ src/alveara-client/e2e/visit-board-real-backend.spec.ts    |  2 +-
+ 9 files changed, 20 insertions(+), 19 deletions(-)
+diff --git a/src/alveara-client/e2e/auth-real-backend.spec.ts b/src/alveara-client/e2e/auth-real-backend.spec.ts
+index bdf8fc6..e52b7f8 100644
+--- a/src/alveara-client/e2e/auth-real-backend.spec.ts
++++ b/src/alveara-client/e2e/auth-real-backend.spec.ts
+@@ -722,7 +722,7 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA,
+       await form.getByLabel("Shown on the calendar as *").selectOption({ label });
+       await form.getByLabel(/Private reason/).fill("Private E2E reason");
+       await form.getByRole("button", { name: "Add blocked time" }).click();
+-      await expect(page.getByRole("cell", { name: new RegExp(`^${day} 12:00`) })).toBeVisible();   // business: the block was saved
++      await expect(page.getByRole("cell", { name: new RegExp(`^${day.slice(5, 7)}/${day.slice(8, 10)}/${day.slice(0, 4)} 12:00`) })).toBeVisible();   // business: the block was saved (shown in the practice date format, default MDY, since ALV-N027 slice 8)
+     };
+     const inside = practiceDate(13), outside = practiceDate(14);   // day 13 is the last shown, day 14 the first not shown
+     await addBlock(inside, "Meeting");
+diff --git a/src/alveara-client/e2e/calendar-real-backend.spec.ts b/src/alveara-client/e2e/calendar-real-backend.spec.ts
+index 18c4123..bccaa82 100644
+--- a/src/alveara-client/e2e/calendar-real-backend.spec.ts
++++ b/src/alveara-client/e2e/calendar-real-backend.spec.ts
+@@ -164,7 +164,7 @@ test("CALENDAR: the day view shows the practice's real provider and operatory as
+   ids.a2 = (await book(desk, ids.bo, ids.patel, ids.op2, `${DAY}T10:30`, `cal-a2-${stamp}`, "quick")).id;
+   await gotoCalendar(desk, DAY);
+ 
+-  await expect(desk.getByRole("heading", { name: "Monday 2030-01-14" })).toBeVisible();
++  await expect(desk.getByRole("heading", { name: "Monday 01/14/2030" })).toBeVisible();   // ALV-N027 slice 8 step 5: the practice date format (default MDY)
+   const columns = desk.locator(".cal__column");
+   await expect(columns).toHaveCount(2);
+   const riveraBlock = desk.locator(".cal__column", { has: desk.locator(".cal__head", { hasText: "Dr. Rivera" }) }).locator(`[data-appointment="${ids.a1}"]`);
+@@ -256,8 +256,8 @@ test("RESCHEDULE: moving an appointment through the drawer, a refused move, and
+   await form.getByLabel("Start time *").fill("15:00");
+   await form.getByRole("button", { name: "Save new time" }).click();
+   await expect(drawerOf(desk).getByText("Appointment rescheduled.")).toBeVisible();
+-  await expect(drawerOf(desk).getByText("2030-01-14 15:00–16:00 (60 min)")).toBeVisible();
+-  await expect(drawerOf(desk).getByText("From 2030-01-14 10:00 with Dr. Rivera in Op 1 to 2030-01-14 15:00 with Dr. Patel in Op 2")).toBeVisible();   // ALV-N021 A2 (F-049, M4)
++  await expect(drawerOf(desk).getByText("01/14/2030 15:00–16:00 (60 min)")).toBeVisible();
++  await expect(drawerOf(desk).getByText("From 01/14/2030 10:00 with Dr. Rivera in Op 1 to 01/14/2030 15:00 with Dr. Patel in Op 2")).toBeVisible();   // ALV-N021 A2 (F-049, M4)
+   await shot(desk, "05-rescheduled-with-history.png");
+   await expect(desk.locator(".cal__column", { has: desk.locator(".cal__head", { hasText: "Dr. Patel" }) }).locator(`[data-appointment="${ids.a3}"]`)).toBeVisible(); // now in Dr. Patel's column
+ 
+@@ -294,7 +294,7 @@ test("STALE EDIT: a second user moves the appointment first; the first user's ch
+   expect((await calendarOn(desk)).find((a) => a.id === ids.a3)!.startLocal).toBe(`${DAY}T16:00`); // user 2's change stands
+ 
+   await desk.getByRole("button", { name: /Reload/ }).click();
+-  await expect(drawerOf(desk).getByText("2030-01-14 16:00–17:00 (60 min)")).toBeVisible();
++  await expect(drawerOf(desk).getByText("01/14/2030 16:00–17:00 (60 min)")).toBeVisible();
+   await closeDrawer(desk);
+   await ctx2.close();
+   evidence.staleEdit = { reported: true, otherUsersChangeStood: true };
+@@ -386,8 +386,8 @@ test("PATIENT OVERLAP + WEEK VIEW: a patient cannot be in two places at once; th
+   await book(desk, ids.ed, ids.patel, ids.op2, `${DAY}T09:15`, `cal-week-${stamp}`);   // overlaps Ann's 09:00-10:00 with Dr. Rivera, at the same time on the same day
+ 
+   await gotoCalendar(desk, DAY, "Week");
+-  await expect(desk.getByRole("heading", { name: "Week of 2030-01-14 to 2030-01-20" })).toBeVisible();
+-  await expect(desk.locator(".cal__column .cal__head")).toHaveText(["Monday 2030-01-14", "Tuesday 2030-01-15", "Wednesday 2030-01-16", "Thursday 2030-01-17", "Friday 2030-01-18", "Saturday 2030-01-19", "Sunday 2030-01-20"].map((d) => d.replace(" ", "")));   // ALV-N021 A2 (F-077): the day name over the date
++  await expect(desk.getByRole("heading", { name: "Week of 01/14/2030 to 01/20/2030" })).toBeVisible();
++  await expect(desk.locator(".cal__column .cal__head")).toHaveText(["Monday 01/14/2030", "Tuesday 01/15/2030", "Wednesday 01/16/2030", "Thursday 01/17/2030", "Friday 01/18/2030", "Saturday 01/19/2030", "Sunday 01/20/2030"].map((d) => d.replace(" ", "")));   // ALV-N021 A2 (F-077): the day name over the date
+   await expect(desk.locator('.cal__body[data-day="2030-01-19"] .cal__closed')).toHaveText("No working hours");                                    // F-052: the weekend says so
+   await expect(desk.locator(`.cal__body[data-day="${DAY}"] [data-appointment="${ids.a1}"]`)).toHaveClass(/cal__block--narrow/);                // F-054: Ann's 09:00, side by side with Ed's 09:15, is drawn narrow
+   await expect(desk.locator(`.cal__body[data-day="${DAY}"] [data-appointment="${ids.a1}"]`)).toContainText("Ann Calendar");                       // with the patient's name, not a cropped time
+@@ -434,7 +434,7 @@ test("KEYBOARD: an appointment can be rescheduled without a mouse", async () =>
+   await desk.getByRole("form", { name: "Reschedule appointment" }).getByLabel("Start time *").fill("14:00");
+   await desk.getByRole("button", { name: "Save new time" }).focus();
+   await desk.keyboard.press("Enter");
+-  await expect(desk.getByRole("dialog").getByText("2030-01-14 14:00–14:30 (30 min)")).toBeVisible();
++  await expect(desk.getByRole("dialog").getByText("01/14/2030 14:00–14:30 (30 min)")).toBeVisible();
+   await desk.keyboard.press("Escape");
+   await expect(desk.getByRole("dialog")).toHaveCount(0);
+   evidence.keyboard = { rescheduled: true, escapeClosesDrawer: true };
+diff --git a/src/alveara-client/e2e/external-cases-real-backend.spec.ts b/src/alveara-client/e2e/external-cases-real-backend.spec.ts
+index 1083331..a00fcbb 100644
+--- a/src/alveara-client/e2e/external-cases-real-backend.spec.ts
++++ b/src/alveara-client/e2e/external-cases-real-backend.spec.ts
+@@ -345,8 +345,9 @@ test("SLICE 5 PART E: an edit names its changed fields in the history, and a rem
+   await dr.reload();                                                                                    // what a person sees after a reload
+   const facts = dr.locator("dl.alv-fu-facts");
+   const shown = (label: string) => facts.locator(`dt:text-is("${label}") + dd`);
+-  const firstOut = await dr.evaluate((d) => { const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); }, day(-10));
+-  const remakeOut = await dr.evaluate((d) => { const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); }, c.sentOn as string);
++  const mdy = (d: string) => `${d.slice(5, 7)}/${d.slice(8, 10)}/${d.slice(0, 4)}`;   // ALV-N027 slice 8 step 5: the dates are shown in the practice date format (default MDY), no longer the browser locale
++  const firstOut = mdy(day(-10));
++  const remakeOut = mdy(c.sentOn as string);
+   await expect(shown("Went out")).toHaveText(remakeOut);
+   await expect(shown("Went out")).not.toHaveText(firstOut);
+   await expect(shown("Came back")).toHaveText("Not set");
+diff --git a/src/alveara-client/e2e/patient-registration-real-backend.spec.ts b/src/alveara-client/e2e/patient-registration-real-backend.spec.ts
+index 5b7016b..09c17bc 100644
+--- a/src/alveara-client/e2e/patient-registration-real-backend.spec.ts
++++ b/src/alveara-client/e2e/patient-registration-real-backend.spec.ts
+@@ -130,7 +130,7 @@ test("ACCEPTANCE 1: a valid registration captures demographics and contact detai
+   const created = (await (await registration).json()) as { id?: string; mrn?: string | number };
+ 
+   const done = desk.getByRole("status", { name: "Registration complete" });
+-  await expect(done).toContainText("Demo Patient, born 1985-03-09");
++  await expect(done).toContainText("Demo Patient, born 03/09/1985");   // ALV-N027 slice 8 step 5: the practice date format (default MDY)
+   const mrnText = (await done.getByText(/^Patient number \(MRN\):/).innerText()).replace("Patient number (MRN):", "").trim();
+   expect(mrnText).not.toBe("");
+   await expect(done).not.toContainText("Patient ID:");                                                   // U-024: the internal id is not shown
+diff --git a/src/alveara-client/e2e/patient-workspace-real-backend.spec.ts b/src/alveara-client/e2e/patient-workspace-real-backend.spec.ts
+index 26dc064..ebd63bb 100644
+--- a/src/alveara-client/e2e/patient-workspace-real-backend.spec.ts
++++ b/src/alveara-client/e2e/patient-workspace-real-backend.spec.ts
+@@ -209,7 +209,7 @@ test("WORKSPACE: the header shows the identity and every screen keeps it; edits
+   await desk.getByRole("link", { name: "Mia Lee" }).click();
+ 
+   await expect(header(desk)).toContainText("Mia Lee");
+-  await expect(header(desk)).toContainText("DOB 1980-01-01");
++  await expect(header(desk)).toContainText("DOB 01/01/1980");   // ALV-N027 slice 8 step 5: the practice date format (default MDY)
+   await expect(header(desk)).toContainText("555-010-0001");
+   await expect(fact(desk, "First name")).toHaveText("Mia");   // ALV-N027 F6 (row 12): Details is read-only
+   await desk.getByRole("tab", { name: "Record history" }).click();
+diff --git a/src/alveara-client/e2e/practice-time-zones-real-backend.spec.ts b/src/alveara-client/e2e/practice-time-zones-real-backend.spec.ts
+index 1c8b3d6..01bfef7 100644
+--- a/src/alveara-client/e2e/practice-time-zones-real-backend.spec.ts
++++ b/src/alveara-client/e2e/practice-time-zones-real-backend.spec.ts
+@@ -8,7 +8,7 @@ import { createAccount } from "./support/testAccounts";
+ // is 15 hours ahead, so its calendar day differs from Chicago's for most of the day). Real Chromium -> real Vite proxy -> real Alveara.Api -> real SQL
+ // Server (run with playwright.practice-time.config.ts, see docs/testing/REAL_BACKEND_E2E.md). In BOTH browsers:
+ // - the session carries the practice zone (America/Chicago);
+-// - a follow-up due time typed as 2030-01-14 09:30 is stored as the same instant (15:30 UTC) and shown back as 9:30 AM on 1/14/2030;
++// - a follow-up due time typed as 2030-01-14 09:30 is stored as the same instant (15:30 UTC) and shown back as 9:30 AM on 01/14/2030 (the practice date format since ALV-N027 slice 8);
+ // - a report's "Last day" defaults to the practice's today (computed here in America/Chicago), whatever the browser's own day is.
+ 
+ test.describe.configure({ mode: "serial" });
+@@ -94,7 +94,7 @@ for (const browserZone of BROWSER_ZONES) {
+       const item = page.getByRole("list", { name: /follow-ups$/ }).getByRole("listitem").filter({ hasText: title });   // the open follow-ups list (as follow-ups-real-backend.spec.ts)
+       await expect(item).toBeVisible();
+       const shown = plain(await item.textContent());
+-      expect(shown).toContain("1/14/2030, 9:30:00 AM");
++      expect(shown).toContain("01/14/2030, 9:30:00 AM");   // ALV-N027 slice 8 step 5: the practice date format (default MDY)
+       const list = await (await page.request.get(`/api/patients/${patientId}/follow-ups?status=all`)).json();
+       const task = (list.items as { title: string; dueAtUtc: string }[]).find((t) => t.title === title)!;
+       expect(new Date(task.dueAtUtc).toISOString()).toBe("2030-01-14T15:30:00.000Z");
+@@ -106,7 +106,7 @@ for (const browserZone of BROWSER_ZONES) {
+       await expect(page.getByLabel("Last day")).toHaveValue(practiceDay);
+       await page.screenshot({ path: path.join(OUT, `report-today-${browserZone.replace("/", "-")}.png`), fullPage: true });
+ 
+-      evidence[browserZone] = { session: session.practiceTimeZoneId, browserDay, practiceDay, sameDay: browserDay === practiceDay, followUpShown: "1/14/2030, 9:30:00 AM", storedDueAtUtc: task.dueAtUtc };
++      evidence[browserZone] = { session: session.practiceTimeZoneId, browserDay, practiceDay, sameDay: browserDay === practiceDay, followUpShown: "01/14/2030, 9:30:00 AM", storedDueAtUtc: task.dueAtUtc };
+     } finally {
+       await context.close();
+     }
+diff --git a/src/alveara-client/e2e/reports-real-backend.spec.ts b/src/alveara-client/e2e/reports-real-backend.spec.ts
+index b5d2ea4..506553c 100644
+--- a/src/alveara-client/e2e/reports-real-backend.spec.ts
++++ b/src/alveara-client/e2e/reports-real-backend.spec.ts
+@@ -196,7 +196,7 @@ test("SCHEDULE: the numbers equal an independent SQL count, a number opens its r
+   evidence.screen = { ...(evidence.screen as object), schedule: { appointments: 5, cancelled: 2, scheduled: 3 } };
+   await shot(page, "02-schedule.png");
+ 
+-  await page.getByRole("button", { name: `2, show the records: ${DAY}, cancelled` }).click();
++  await page.getByRole("button", { name: "2, show the records: 01/14/2030, cancelled" }).click();
+   const records = page.getByRole("region", { name: /^Records: / });
+   await expect(records.getByRole("row")).toHaveCount(3);                       // the header and the two cancelled appointments
+   await expect(records).toContainText("Cancelled");
+@@ -285,7 +285,7 @@ test("MEASUREMENT: the metrics equal the SQL count, a baseline is set once, and
+   await form.getByLabel("First day").fill("2020-01-01");
+   await form.getByLabel("Last day").fill("2020-01-31");
+   await form.getByRole("button", { name: "Save the baseline" }).click();
+-  await expect(page.getByText('Baseline "Walkthrough baseline" saved for 2020-01-01 to 2020-01-31.')).toBeVisible();
++  await expect(page.getByText('Baseline "Walkthrough baseline" saved for 01/01/2020 to 01/31/2020.')).toBeVisible();   // ALV-N027 slice 8 step 5: the practice date format (default MDY)
+   expect(sql("SELECT COUNT(*) FROM ReportBaselines")).toBe("1");
+   await expect(page.getByRole("dialog", { name: "Set a baseline" })).toHaveCount(0);           // the panel closed after the save
+   expect(sql("SELECT COUNT(*) FROM ReportBaselineMetrics")).toBe("7");
+diff --git a/src/alveara-client/e2e/schedule-real-backend.spec.ts b/src/alveara-client/e2e/schedule-real-backend.spec.ts
+index 257dab1..3a7f8af 100644
+--- a/src/alveara-client/e2e/schedule-real-backend.spec.ts
++++ b/src/alveara-client/e2e/schedule-real-backend.spec.ts
+@@ -171,7 +171,7 @@ test("ACCEPTANCE 1: with an available provider the appointment is confirmed, sho
+ 
+   const confirmed = desk.getByText("Appointment booked.");
+   await expect(confirmed).toBeVisible();
+-  await expect(confirmed.locator("..")).toContainText("Ann Schedule with Dr. Rivera in Op 1, 2030-01-14 09:00–10:00 (Exam)");
++  await expect(confirmed.locator("..")).toContainText("Ann Schedule with Dr. Rivera in Op 1, 01/14/2030 09:00–10:00 (Exam)");   // ALV-N027 slice 8 step 5: the practice date format (default MDY)
+   await expect(desk.getByRole("table", { name: /Booked appointments/ }).getByText("09:00–10:00")).toBeVisible();
+   // ALV-N021 A2 (F-069): the row says where it stands and opens the appointment in the calendar
+   const row = desk.getByRole("table", { name: /Booked appointments/ }).getByRole("row", { name: /09:00–10:00/ });
+diff --git a/src/alveara-client/e2e/visit-board-real-backend.spec.ts b/src/alveara-client/e2e/visit-board-real-backend.spec.ts
+index 51d1e72..3177857 100644
+--- a/src/alveara-client/e2e/visit-board-real-backend.spec.ts
++++ b/src/alveara-client/e2e/visit-board-real-backend.spec.ts
+@@ -501,7 +501,7 @@ test("LEFT OPEN: a visit still open from an earlier day appears on today's board
+ 
+   await gotoBoard(desk); // today
+   await expect(inColumn(desk, "Seated", NAMES.cy)).toBeVisible();
+-  await expect(cardOf(desk, ids.a3)).toContainText(/Carried over from \d{4}-\d{2}-\d{2} and still open\./);
++  await expect(cardOf(desk, ids.a3)).toContainText(/Carried over from \d{2}\/\d{2}\/\d{4} and still open\./);   // ALV-N027 slice 8 step 5: the practice date format (default MDY)
+   await shot(desk, "10-carried-over.png");
+   await scanBothThemes(desk, "carried-over");
+ 
