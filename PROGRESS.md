@@ -5311,3 +5311,10 @@
   - What changed: docs/design/ALV-N027_S7_CLOSURE_RECONCILIATION.md revision 3 (DRAFT, not closed); final campaign evidence (W1, chain, K2, K4 logs, W1 evidence and screenshots) and the supplemental backend evidence (B0-B9, full output per class) under docs/design/evidence/ALV-N027_S7_FINAL_VERIFICATION/; slice 7 outcomes in ALV-N027_FINDING_SURVEY.md (F-216, F-217, F-157, Q-5ce, case 12.02); form inventory row 44 note; review records S7-P2-RULING-AND-GO, S7-CAMPAIGN-R01, S7-CLOSURE-R01, S7-CLOSURE-R02 byte-unchanged in .alveara/reviews/ALV-N027/
   - Verification: final campaign on 4fe9fcd: backend 63/63 (agent-reported, output not saved), W1 8/8 (F-157 not reproduced, max 186 ms), chain PASS 44 / FAIL 0, client K2 2765/2767 NOT GREEN (two U-054 signatures), K4 191 passed / 33 skipped; supplemental backend segment (closure review R01 Go) 63/63 with saved output, 8 min 55 s, residue 1 0 0 before and after; review record and evidence hashes checked before commit
   - Notes: slice 7 NOT closed; awaits the final closure review. Not pushed; no checkpoint.
+
+- [x] ALV-N027 slice 7 closure reconciliation revision 4 (closure review R03 correction; documents only; still DRAFT)
+  - Date: 2026-12-04
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N027_S7_CLOSURE_RECONCILIATION.md revision 4: committed-blob SHA-256 from 289e1ba made primary in 5.4 (B0-B9) and 6.2 (W1.log, CH.log, K2.log, K4.log, reports-evidence.json), originals kept and labelled; states that Git normalised line endings in W1.log, CH.log and the ten supplemental files; the JSON hash no longer stands for the screenshots (the nine screenshot hashes listed separately, byte-identical); metadata refreshed (289e1ba 36 ahead of 0c849dc; tested tree stays 4fe9fcd)
+  - Verification: every committed hash computed with git show 289e1ba:<path> (not from the working copy); no evidence, review record, survey, inventory, product or test file changed; no rerun
+  - Notes: slice 7 NOT closed; awaits the final closure review. Review record R03 (ba3a26a4...) kept outside the repository for now. Not pushed; no checkpoint.

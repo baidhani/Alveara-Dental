@@ -6,8 +6,8 @@
   - **ALV-N027 as a whole remains open:** slice 8, BR-7, the final ALV-N027 review and the story closure are still outstanding.
   - **Known limitation, not a green gate:** the final full client suite was **2765/2767**. Both failures match the frozen U-054 signatures (§5.3). U-054 remains open.
   - **Evidence limit and its repair:** the original campaign's backend runs B1–B9 have no saved runner output (§6.1). Closure review R01 approved one supplemental B1–B9 run with full saved output; it is recorded as a separate segment (§5.4) and does not replace the original results.
-- **Revision:** 3. Revision 2 (SHA-256 `2b0ce512…878bc3`) answered closure review R01 (`5aa516b6…`). Closure review R02 (SHA-256 `26deaf33e7644d7f17876527b2507ad5d07d0e65dfe2b006b238a103b6f109a5`) accepted the supplemental evidence and approved a documents-only closure-preparation commit **with this file still DRAFT**. Revision 3 changes only what that commit adds: the evidence paths (§6.2), the survey and inventory notes and review records now done (§9), and §10.
-- **Frozen tree under test:** `4fe9fcd` (`4fe9fcdd91aca95bffede4b34d3f20a3d24b674e`). Its product and test source equals `dc241e9` (step 8). `origin/main` is `0c849dc`; local `main` is 35 commits ahead. Nothing is pushed.
+- **Revision:** 4. Closure review R03 (SHA-256 `ba3a26a4aeec16d08da7cee81bd355fbd53ffe7d73caaa74b796a770543b4307`) required the committed-blob hashes as primary in §5.4 and §6.2, the screenshots separated from the JSON hash, and this metadata refreshed; revision 4 changes only those. Revision 3 (committed in `289e1ba`, SHA-256 `e2517889…0f62b6`): revision 2 (SHA-256 `2b0ce512…878bc3`) answered closure review R01 (`5aa516b6…`). Closure review R02 (SHA-256 `26deaf33e7644d7f17876527b2507ad5d07d0e65dfe2b006b238a103b6f109a5`) accepted the supplemental evidence and approved a documents-only closure-preparation commit **with this file still DRAFT**. Revision 3 changes only what that commit adds: the evidence paths (§6.2), the survey and inventory notes and review records now done (§9), and §10.
+- **Frozen tree under test:** `4fe9fcd` (`4fe9fcdd91aca95bffede4b34d3f20a3d24b674e`). Its product and test source equals `dc241e9` (step 8). It remains the tested tree. `origin/main` is `0c849dc`; the closure-preparation commit `289e1ba` is 36 commits ahead of it, and this correction commit adds one more. Nothing is pushed.
 - **Final verification manifest:** `docs/design/ALV-N027_S7_FINAL_VERIFICATION_MANIFEST.md`, revision 2, SHA-256 `ac6bb8111a961c10f9dcccef0fc6e12d049aeb19a1d78d60ede02f93f4400ce5`. It was frozen in `4fe9fcd` after manifest review R02.
 - **Authority:** brief §7, as amended by `ALV-N027_S7_BRIEF_AMENDMENT_01.md` revision 2 (review R02), and the verify-first proposal `ALV-N027_S7_VERIFY_FIRST_PROPOSAL.md` (review R01).
 
@@ -115,22 +115,24 @@ Both match the frozen §7 signatures. U-072 did not occur. No unknown failure oc
 - **Residue:** 1 0 0 before and after. No command targeted `AlveraDev`. No unknown failure; no cap reached.
 - **Saved output:** each file holds the command, the tree, the start and end times, the complete stdout and stderr, the exit code, the summary line and the wall-clock seconds. At default verbosity `dotnet test` prints only its test-run header and summary, so the files are short.
 
-| # | Class | Result | Exit | Time | Cap | File (`docs/design/evidence/ALV-N027_S7_FINAL_VERIFICATION/supplemental-backend/`) | SHA-256 (working copy) |
-|---|---|---|---|---|---|---|---|
-| — | Build | 0 errors | 0 | 3 s | — | `B0-build.txt` | `d96afc51f5dc4b027920d03d0e3731893393af40a2e3ef79715dfdf62e1259cb` |
-| B1 | `BaselineNameKeyMigrationTests` | 7/7 | 0 | 71 s | 5 min | `B1-BaselineNameKeyMigrationTests.txt` | `0ab91302cb14be687803b32f6919cbee1bd93d551ccc8ef4366e8345c7f4e1d1` |
-| B2 | `RealMigrationInventoryTests` | 5/5 | 0 | 11 s | 1 min | `B2-RealMigrationInventoryTests.txt` | `3d89ae947038ef54923641dd6e9e2d79a07ea9c98b913559a7d889eac39c485d` |
-| B3 | `MeasurementBaselineTests` | 14/14 | 0 | 79 s | 5 min | `B3-MeasurementBaselineTests.txt` | `bf69fcb3236e3bb309809fa1736b60283b2fb6b55f93f51d948c05b6f7f0f171` |
-| B4 | `MeasurementApiTests` | 7/7 | 0 | 55 s (twice-estimate limit 120 s) | 5 min | `B4-MeasurementApiTests.txt` | `592c1978e381f679f87cad9dcc1a16d783d8ab6d81007304358abbdb51ce11fe` |
-| B5 | `MetricsTests` | 6/6 | 0 | 64 s | 5 min | `B5-MetricsTests.txt` | `9ad5b19787e49d462bad6631b78e848552f94a6672909fbc23c230146edb852f` |
-| B6 | `FinancialReportsTests` | 12/12 | 0 | 86 s | 5 min | `B6-FinancialReportsTests.txt` | `703e4d54e2c088f1eb2b5f78d3da5cdc0f01ce72fdd3f3fd41f45c0f4b8a02af` |
-| B7 | `ClinicalReportsTests` | 10/10 | 0 | 80 s | 5 min | `B7-ClinicalReportsTests.txt` | `9aaae85e5fb33bd365cafff9c38038b28a28fefd6649e2ff1007a0b40db6f290` |
-| B8 | `BillingReconciliationTests` | 1/1 | 0 | 34 s | 2 min | `B8-BillingReconciliationTests.txt` | `ff2b90cf654b3b359873b027b0101e4d0abd87b0513e935c506fe582d0a4d3e3` |
-| B9 | `ReportReconciliationTests` | 1/1 | 0 | 30 s | 2 min | `B9-ReportReconciliationTests.txt` | `021df542705385ba22010959811fe57e8d1e7ae624fb8f7003d94aff0d731672` |
+| # | Class | Result | Exit | Time | Cap | File (`docs/design/evidence/ALV-N027_S7_FINAL_VERIFICATION/supplemental-backend/`) | SHA-256, committed blob in `289e1ba` (primary) | SHA-256, original working copy (CRLF; for reference) |
+|---|---|---|---|---|---|---|---|---|
+| — | Build | 0 errors | 0 | 3 s | — | `B0-build.txt` | `856dd97f6f0c63f48094818bf3989304850dc3460e8550ce96c61789ac0011b7` | `d96afc51f5dc4b027920d03d0e3731893393af40a2e3ef79715dfdf62e1259cb` |
+| B1 | `BaselineNameKeyMigrationTests` | 7/7 | 0 | 71 s | 5 min | `B1-BaselineNameKeyMigrationTests.txt` | `834b668cf3af00c0557f9773f3a4357cb68579fd4b9f2a8ca491381a82e2f7ae` | `0ab91302cb14be687803b32f6919cbee1bd93d551ccc8ef4366e8345c7f4e1d1` |
+| B2 | `RealMigrationInventoryTests` | 5/5 | 0 | 11 s | 1 min | `B2-RealMigrationInventoryTests.txt` | `805bd3d372a6efcae3a3687663d8aab4f7c95060fac03941952d67c487bdd55e` | `3d89ae947038ef54923641dd6e9e2d79a07ea9c98b913559a7d889eac39c485d` |
+| B3 | `MeasurementBaselineTests` | 14/14 | 0 | 79 s | 5 min | `B3-MeasurementBaselineTests.txt` | `a568445ee6e35d78cb6fdd651fe4aebf3de3d9faec8eed67df224c4751296fbd` | `bf69fcb3236e3bb309809fa1736b60283b2fb6b55f93f51d948c05b6f7f0f171` |
+| B4 | `MeasurementApiTests` | 7/7 | 0 | 55 s (twice-estimate limit 120 s) | 5 min | `B4-MeasurementApiTests.txt` | `d0a180202d81db36611b220be331fa638085d2ab9635a39ff7882867340fc7ed` | `592c1978e381f679f87cad9dcc1a16d783d8ab6d81007304358abbdb51ce11fe` |
+| B5 | `MetricsTests` | 6/6 | 0 | 64 s | 5 min | `B5-MetricsTests.txt` | `5d552fd135bf6aa2efb4852ff63cdeeb97baf59f9f3dea452bf26d5f01fc364a` | `9ad5b19787e49d462bad6631b78e848552f94a6672909fbc23c230146edb852f` |
+| B6 | `FinancialReportsTests` | 12/12 | 0 | 86 s | 5 min | `B6-FinancialReportsTests.txt` | `9be6ecd5d3a1a8e36e45303dc05238b1c7a117fc9dc034496d3e7a7f195877be` | `703e4d54e2c088f1eb2b5f78d3da5cdc0f01ce72fdd3f3fd41f45c0f4b8a02af` |
+| B7 | `ClinicalReportsTests` | 10/10 | 0 | 80 s | 5 min | `B7-ClinicalReportsTests.txt` | `de7c6abbee7291e50e8f1fd33abccb2c638d0123cafc58b763aa15701097fc61` | `9aaae85e5fb33bd365cafff9c38038b28a28fefd6649e2ff1007a0b40db6f290` |
+| B8 | `BillingReconciliationTests` | 1/1 | 0 | 34 s | 2 min | `B8-BillingReconciliationTests.txt` | `709bc6b4c1c7e2a04bea2e6890fb032e201e6c1c8df4d3de2d6b4b5372d7348f` | `ff2b90cf654b3b359873b027b0101e4d0abd87b0513e935c506fe582d0a4d3e3` |
+| B9 | `ReportReconciliationTests` | 1/1 | 0 | 30 s | 2 min | `B9-ReportReconciliationTests.txt` | `ce8a97a01f6d9d00d04977f3fdedafbd0d0d9e421c784d6c512edd373912add9` | `021df542705385ba22010959811fe57e8d1e7ae624fb8f7003d94aff0d731672` |
 
 **Supplemental backend total:** 63/63, from saved runner output. The counts per class match the original campaign's reported counts.
 
-**Data check:** the ten files were searched for passwords, tokens, keys, connection strings and patient identifiers; none were found. They contain only commands, the local repository path, timestamps and test summaries. The committed-blob hashes will be recorded as primary at the closure commit (line endings may be normalised).
+**Data check:** the ten files were searched for passwords, tokens, keys, connection strings and patient identifiers; none were found. They contain only commands, the local repository path, timestamps and test summaries.
+
+**Hashes:** Git normalised the line endings of all ten files on commit (CRLF to LF), so the committed blobs differ from the working-copy originals. The committed-blob hash, from `git show 289e1ba:<path>`, is primary. Removing the carriage returns from each original gives exactly the committed blob; nothing else changed.
 
 ## 6. Evidence
 
@@ -144,17 +146,31 @@ Both match the frozen §7 signatures. U-072 did not occur. No unknown failure oc
 
 ### 6.2 Saved campaign evidence
 
-Copied unchanged from the session scratchpad (`…\scratchpad\s7final\`) into `docs/design/evidence/ALV-N027_S7_FINAL_VERIFICATION/campaign/` in the closure-preparation commit (closure review R02). The hashes below are the original working-copy values; the committed-blob hashes (primary where Git normalises line endings) are reported with that commit for the final closure review.
+Copied from the session scratchpad (`…\scratchpad\s7final\`) into `docs/design/evidence/ALV-N027_S7_FINAL_VERIFICATION/campaign/` in the closure-preparation commit `289e1ba` (closure review R02). **Git normalised the line endings of `W1.log` and `CH.log` on commit (CRLF to LF); those two were not committed byte-unchanged.** Removing the carriage returns from each original gives exactly its committed blob. `K2.log`, `K4.log`, `reports-evidence.json` and the nine screenshots are byte-identical to the originals. The committed-blob hash, from `git show 289e1ba:<path>`, is primary.
 
 **Data check:** the logs and `reports-evidence.json` were searched for passwords, tokens, keys, connection strings and personal fields; the only matches are test names (for example "a wrong password … gets the same plain refusal"). The screenshots and walkthrough data use the disposable seeded test patients and staff, not real people.
 
-| File | SHA-256 (working copy) |
+| File | SHA-256, committed blob in `289e1ba` (primary) | Original working copy |
+|---|---|---|
+| `W1.log` | `2eb9e0b2c118197a7bf9464cc23adf15882f861aad42afc5782e1caa606bf109` | `bd36b3085b7620e3ebcc603b2a56d539d966fd83c7f44139995c9f9007e4d7e6` (CRLF; line endings only) |
+| `W1/reports-evidence.json` | `afed7831305408ae0baafe9d939c8e51ea305d9e714f5f8ec96bb28cafdaf282` | identical |
+| `CH.log` | `3ce717bec9a66aa994238188316e034b54f49e43ca645c050d7fd7d3763e3df7` | `2749305b634e1926d8cc896cee3ed92c8d3343427a41a48a9e699922e4139e04` (CRLF; line endings only) |
+| `K2.log` | `9dda8809f1d28901d6ba1f351387f35c8a81e786ad6a32287a1d39c1df780102` | identical |
+| `K4.log` | `6c3d26c9df659284e20bf4185d8a67572b86f97aa65bc4c3175d4e537ba10573` | identical |
+
+The JSON hash above covers `reports-evidence.json` only. The nine W1 screenshots, each byte-identical to its original:
+
+| Screenshot | SHA-256, committed blob in `289e1ba` |
 |---|---|
-| `W1.log` | `bd36b3085b7620e3ebcc603b2a56d539d966fd83c7f44139995c9f9007e4d7e6` |
-| `W1/reports-evidence.json` (and 9 screenshots) | `afed7831305408ae0baafe9d939c8e51ea305d9e714f5f8ec96bb28cafdaf282` |
-| `CH.log` | `2749305b634e1926d8cc896cee3ed92c8d3343427a41a48a9e699922e4139e04` |
-| `K2.log` | `9dda8809f1d28901d6ba1f351387f35c8a81e786ad6a32287a1d39c1df780102` |
-| `K4.log` | `6c3d26c9df659284e20bf4185d8a67572b86f97aa65bc4c3175d4e537ba10573` |
+| `W1/01-billing-not-available.png` | `5642591f20555958b8bfeeff86ad4d7cdf25baf604bdcca0e24bedfd096cf6fd` |
+| `W1/02-schedule.png` | `b8fa3cc32c75be2a68e36c361b913e2230b0e63d08d3880fe43a22fa9d4c67b4` |
+| `W1/03-schedule-records.png` | `19fe42042352d7d13dd1bec2c0bbbc24d1048d1023cdd4283ff089b7789428a9` |
+| `W1/04-collections.png` | `13251f9d41731f9e2fbfc119c95a76da2e77fd4342df7b7ba7c5eabfa37b2851` |
+| `W1/05-collections-print.png` | `36ea0a6bc84c7740fd7955d55a866186ea7920a67009c932e737513c4818a533` |
+| `W1/06-nothing-to-report.png` | `664c486fbce380d8a6c4f7e48b58aec7b9fe708ed75865a6efc71802406622c4` |
+| `W1/07-range-too-long.png` | `523950a3740d0db522148f983aa0db354f3f410514a818d6f3ad3b0a132b194e` |
+| `W1/08-measurement-no-baseline.png` | `b9d3c40cb661f788da0b512ca85fcebbf8af45550b0c48c408c00102b35d0470` |
+| `W1/09-measurement-compared.png` | `ca6dbcaf182f2d2828746ecd9d1e38896160ffa7c38c5c677e695a2cc2ed5f06` |
 
 
 ## 7. Retained process faults
