@@ -185,7 +185,7 @@ public class FinancialDocumentTemplateVersionTests
 
     [Theory]
     [InlineData(0)]
-    [InlineData(4)]
+    [InlineData(6)]    // U-093: was 4, which became the supported current version in ALV-N026 S5; 6 stays unknown after slice 8 adds version 5
     [InlineData(-1)]
     public void An_unknown_template_version_is_refused_for_statements_and_receipts(int version)
     {
@@ -234,6 +234,26 @@ public class FinancialDocumentTemplateVersionTests
         decimal D(string x) => decimal.Parse(x, System.Globalization.CultureInfo.InvariantCulture);
         Assert.Equal("-12.50", adjusted.AdjustmentTotal);                                                  // the reversed adjustment no longer counts
         Assert.Equal(D(adjusted.Balance), D(adjusted.OpenChargeTotal) - D(adjusted.UnappliedTotal) + D(adjusted.AdjustmentTotal!));
+    }
+
+    /// <summary>U-093 (ALV-N027 slice 8 baseline ruling): version 4 is a supported historical version, proved by building it, not only through IsSupported.
+    /// The builder makes version-4 content exactly as version 3 apart from the version it carries (the MRN comes from the envelope's patient party).</summary>
+    [Fact]
+    public void Version_4_statements_and_receipts_are_built_and_carry_version_4()
+    {
+        Assert.True(FinancialDocumentBuilder.IsSupported(4));
+        var s = FinancialDocumentV1Cases.All.First(x => x.Name == "statement-rich");
+        var stored = s.Envelope with { AgingBasis = FinancialDocumentBuilder.PracticeBasis(s.Snapshot, s.CutOffs, Chicago) };
+        var statement3 = FinancialDocumentBuilder.Statement(s.Snapshot, s.CutOffs, stored, 3);
+        var statement4 = FinancialDocumentBuilder.Statement(s.Snapshot, s.CutOffs, stored, 4);
+        Assert.Equal(4, statement4.TemplateVersion);
+        Assert.Equal(FinancialDocumentBuilder.CanonicalJson(statement3 with { TemplateVersion = 4 }), FinancialDocumentBuilder.CanonicalJson(statement4));
+
+        var r = FinancialDocumentV1Cases.All.First(x => x.Name == "receipt-rich");
+        var receipt3 = FinancialDocumentBuilder.Receipt(r.Snapshot, r.CutOffs, r.Envelope, 3, 3);
+        var receipt4 = FinancialDocumentBuilder.Receipt(r.Snapshot, r.CutOffs, r.Envelope, 3, 4);
+        Assert.Equal(4, receipt4.TemplateVersion);
+        Assert.Equal(FinancialDocumentBuilder.CanonicalJson(receipt3 with { TemplateVersion = 4 }), FinancialDocumentBuilder.CanonicalJson(receipt4));
     }
 
     [Fact]
