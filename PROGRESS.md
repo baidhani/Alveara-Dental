@@ -5360,3 +5360,10 @@
   - What changed: new tests capturing today's ISO display text on unchanged product code: PatientWorkspace.grouping.test.tsx (gap 2 appointments tab), PatientWorkspace.test.tsx (gap 3 search date of birth), PatientMergeScreens.test.tsx (gap 4, two tests), BillingLedgerPanel.test.tsx (gap 5 effectiveFrom), ExternalCaseScreens.test.tsx (gap 6 document option); five saved outputs and GAP_CAPTURE_NOTE.md in docs/design/evidence/ALV-N027_S8_GAP_CAPTURE/ (gap 1 was an inventory mistake: Calendar.test.tsx:307 and :470 already assert it); review record S8-GAP-CAPTURE-R05 byte-unchanged
   - Verification: G2 7/7, G3 28/28, G4 41/41, G5 35/35, G6 35/35 (69 s), tsc clean; accepted by gap-capture review R05
   - Notes: no product code; baseline plan and evidence unchanged. Slice 8 implementation plan needs review. Not pushed; no checkpoint.
+
+- [x] ALV-N027 slice 8 implementation plan revision 3 (documents only)
+  - Date: 2026-12-04
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N027_S8_IMPLEMENTATION_PLAN.md revision 3 (1beaf19b...) committed as approved by implementation plan review R03; review records S8-IMPL-PLAN-R01 (5d12f13d...), R02 (db2cfde4...), R03 (072a05c7...) byte-unchanged. Five steps; guard and hook check hard from step 2 with no exemptions; CHECK frozen in the migration with a three-way comparison; step 2 full suite: only the two U-054 signatures known (reported not green), U-072 and anything else stop
+  - Verification: plan SHA-256 equals the hash R03 reviewed; review records checked before and after commit
+  - Notes: R03 step 1 condition: the CHECK normaliser must preserve Boolean grouping, shown by a negative test where a materially different predicate fails. Step 1 runs need a separate decision. Not pushed; no checkpoint.
