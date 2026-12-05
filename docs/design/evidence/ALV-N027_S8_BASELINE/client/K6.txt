@@ -1,0 +1,19 @@
+command: npx vitest run src/pages/calendar/calendarLayout.test.ts src/pages/calendar/AppointmentHistory.test.tsx src/Calendar.test.tsx src/Schedule.test.tsx
+cwd: src/alveara-client (upper-case C: path)
+tree: 0610221aebefa3c264990707cdabd2d8bc0b5cd5 plus the U-093 test-only repair (uncommitted)
+started: 2026-12-04 21:40:28 -0600
+----- stdout and stderr -----
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+
+ Test Files  4 passed (4)
+      Tests  97 passed (97)
+   Start at  21:40:30
+   Duration  30.44s (tests 71%, transform 18%, environment 6%, import 3%, setup 2%)
+
+----- end of output -----
+ended: 2026-12-04 21:41:00 -0600
+exit code: 0
+summary:  Test Files  4 passed (4) /       Tests  97 passed (97)
+wall-clock seconds: 32

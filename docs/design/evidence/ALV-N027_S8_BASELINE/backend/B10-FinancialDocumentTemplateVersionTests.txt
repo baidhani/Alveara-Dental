@@ -1,0 +1,27 @@
+command: dotnet test src/Alveara.Api.Tests --no-build --filter "FullyQualifiedName~Alveara.Api.Tests.FinancialDocumentTemplateVersionTests."
+tree: 0610221aebefa3c264990707cdabd2d8bc0b5cd5
+started: 2026-12-04 21:21:04 -0600
+----- stdout and stderr -----
+Test run for C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\bin\Debug\net10.0\Alveara.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:01.88]     Alveara.Api.Tests.FinancialDocumentTemplateVersionTests.An_unknown_template_version_is_refused_for_statements_and_receipts(version: 4) [FAIL]
+  Failed Alveara.Api.Tests.FinancialDocumentTemplateVersionTests.An_unknown_template_version_is_refused_for_statements_and_receipts(version: 4) [1 ms]
+  Error Message:
+   Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(Alveara.Api.Architecture.Billing.UnsupportedTemplateVersionException)
+Actual:   typeof(System.ArgumentException)
+---- System.ArgumentException : A version-4 statement needs its aging basis.
+  Stack Trace:
+     at Alveara.Api.Tests.FinancialDocumentTemplateVersionTests.An_unknown_template_version_is_refused_for_statements_and_receipts(Int32 version) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\FinancialDocumentTemplateVersionTests.cs:line 193
+   at InvokeStub_FinancialDocumentTemplateVersionTests.An_unknown_template_version_is_refused_for_statements_and_receipts(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+----- Inner Stack Trace -----
+   at Alveara.Api.Architecture.Billing.FinancialDocumentBuilder.Statement(LedgerSnapshot snapshot, FinancialCutOffs cutOffs, DocumentEnvelope envelope, Int32 templateVersion) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Billing\FinancialDocumentBuilder.cs:line 121
+   at Alveara.Api.Tests.FinancialDocumentTemplateVersionTests.<>c__DisplayClass22_0.<An_unknown_template_version_is_refused_for_statements_and_receipts>b__1() in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\FinancialDocumentTemplateVersionTests.cs:line 193
+
+Failed!  - Failed:     1, Passed:    23, Skipped:     0, Total:    24, Duration: 166 ms - Alveara.Api.Tests.dll (net10.0)
+----- end of output -----
+ended: 2026-12-04 21:21:08 -0600
+exit code: 1
+summary: Failed!  - Failed:     1, Passed:    23, Skipped:     0, Total:    24, Duration: 166 ms - Alveara.Api.Tests.dll (net10.0)
+wall-clock seconds: 4

@@ -5346,3 +5346,10 @@
   - What changed: src/Alveara.Api.Tests/FinancialDocumentTemplateVersionTests.cs: the unknown-version theory's case 4 (supported since ALV-N026 S5, afafd76) becomes 6, which stays unknown after slice 8 adds version 5; cases 0 and -1 and all refusal assertions kept; new test Version_4_statements_and_receipts_are_built_and_carry_version_4 builds a version-4 statement (valid aging basis) and receipt and checks each equals version 3 apart from the version it carries. docs/stabilization/UNASSIGNED_FINDINGS.md: U-093 row
   - Verification: the slice 8 baseline S1 stopped at B10 with 23/24 on the unchanged tree 0610221 (failed output kept as B10-FinancialDocumentTemplateVersionTests.txt); after the repair R-B10 25/25 (B10 ruling db2a65ca; baseline review R03 a14172c3)
   - Notes: test-only; no product, shared-fixture or business-assertion change. Not pushed; no checkpoint.
+
+- [x] ALV-N027 slice 8 baseline: plan, results record and saved evidence (documents only)
+  - Date: 2026-12-04
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N027_S8_BASELINE_PLAN.md (revision 2, as approved by plan review R02); new docs/design/ALV-N027_S8_BASELINE_RESULTS.md (segment 1 stopped at B10 23/24; resumed backend after U-093 and S2 client, committed-blob hashes primary); 33 output files under docs/design/evidence/ALV-N027_S8_BASELINE/ (backend B0-B10, R-B0 and R-B10-R-B21; client K1-K9); review records S8-BASELINE-PLAN-R01 (514cbe2d...), S8-BASELINE-PLAN-R02 (808e2aa0...), S8-BASELINE-B10-RULING (db2a65ca...), S8-BASELINE-R03 (a14172c3...) byte-unchanged
+  - Verification: backend 266/266 after the U-093 repair (B1-B9 plus R-B10-R-B21), segment 1's B10 failure kept as recorded; client 475/475, no skips; residue 1 0 0; data check clean; evidence accepted by baseline review R03
+  - Notes: the six date-display gaps still need pre-change tests before conversion; slice 8 implementation needs its own Go. Not pushed; no checkpoint.

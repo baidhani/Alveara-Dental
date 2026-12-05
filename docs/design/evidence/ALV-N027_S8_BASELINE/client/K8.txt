@@ -1,0 +1,19 @@
+command: npx vitest run src/PatientWorkspace.test.tsx src/pages/PatientRegistrationPage.test.tsx src/pages/PatientRegistrationDuplicates.test.tsx src/PatientHousehold.test.tsx src/pages/patientmerge/PatientMergeScreens.test.tsx src/pages/patientmerge/mergeReviewRows.test.ts
+cwd: src/alveara-client (upper-case C: path)
+tree: 0610221aebefa3c264990707cdabd2d8bc0b5cd5 plus the U-093 test-only repair (uncommitted)
+started: 2026-12-04 21:41:16 -0600
+----- stdout and stderr -----
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+
+ Test Files  6 passed (6)
+      Tests  101 passed (101)
+   Start at  21:41:18
+   Duration  12.80s (tests 69%, transform 16%, environment 9%, import 3%, setup 2%)
+
+----- end of output -----
+ended: 2026-12-04 21:41:31 -0600
+exit code: 0
+summary:  Test Files  6 passed (6) /       Tests  101 passed (101)
+wall-clock seconds: 15

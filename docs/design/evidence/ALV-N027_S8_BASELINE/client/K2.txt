@@ -1,0 +1,19 @@
+command: npx vitest run src/contexts/AuthContext.test.tsx src/contexts/AuthContext.practiceZone.test.tsx
+cwd: src/alveara-client (upper-case C: path)
+tree: 0610221aebefa3c264990707cdabd2d8bc0b5cd5 plus the U-093 test-only repair (uncommitted)
+started: 2026-12-04 21:39:38 -0600
+----- stdout and stderr -----
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+
+ Test Files  2 passed (2)
+      Tests  24 passed (24)
+   Start at  21:39:39
+   Duration  1.73s (environment 55%, tests 25%, setup 15%, transform 5%, worker 1%, import 1%)
+
+----- end of output -----
+ended: 2026-12-04 21:39:41 -0600
+exit code: 0
+summary:  Test Files  2 passed (2) /       Tests  24 passed (24)
+wall-clock seconds: 3

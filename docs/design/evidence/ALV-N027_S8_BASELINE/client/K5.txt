@@ -1,0 +1,19 @@
+command: npx vitest run src/pages/externalcases/ExternalCaseScreens.test.tsx
+cwd: src/alveara-client (upper-case C: path)
+tree: 0610221aebefa3c264990707cdabd2d8bc0b5cd5 plus the U-093 test-only repair (uncommitted)
+started: 2026-12-04 21:40:08 -0600
+----- stdout and stderr -----
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+
+ Test Files  1 passed (1)
+      Tests  34 passed (34)
+   Start at  21:40:10
+   Duration  10.86s (tests 82%, environment 9%, transform 4%, setup 3%, import 1%)
+
+----- end of output -----
+ended: 2026-12-04 21:40:21 -0600
+exit code: 0
+summary:  Test Files  1 passed (1) /       Tests  34 passed (34)
+wall-clock seconds: 13
