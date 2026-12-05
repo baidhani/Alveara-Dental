@@ -19,19 +19,19 @@
 ## A1. A new endpoint for the write (S8-D1; brief §8 "Write", §11)
 
 - **Brief:** "the existing practice-settings update".
-- **Amended:** a dedicated `PUT /api/configuration/practice/date-format`.
+- **Amended:** a dedicated `PUT /api/config/practice/date-format`. (Corrected in step 1 under Step 1 code review R01 (`7b13f63d…`) and results review R03 (`f0c789cd…`): revision 2 wrote `/api/configuration/...`; the configuration controller's prefix is `api/config`, which every practice route and the client already use.)
   - **Request:** `{ "dateFormat": "MDY" | "YMD" | "DMY", "rowVersion": string }`.
-  - **Response 200:** the practice settings view (`GET /api/configuration/practice`), which gains `dateFormat`.
+  - **Response 200:** the practice settings view (`GET /api/config/practice`), which gains `dateFormat`.
   - **Refusals:**
     - 400 `date_format_invalid` (anything else, including lower case, empty or null);
     - 403 without ManagePracticeConfiguration;
     - 409 `practice_not_configured` when the practice row does not exist yet;
-    - 409 on a stale `rowVersion` (the existing configuration concurrency answer).
-  - **No-op:** when the value is unchanged there is no write and no audit, and the current view is returned.
+    - a **change** with a stale `rowVersion` gets 409, and one with none gets 400 `row_version_required` (the existing configuration concurrency answers).
+  - **No-op, checked before the version** (approved in Step 1 code review R01 (`7b13f63d…`) and results review R03 (`f0c789cd…`)): once the code is valid and the practice row exists, an unchanged value returns the current view with no write and no audit, whatever `rowVersion` it carries, stale or absent. So retrying a request that already succeeded is safe; only a change needs the current version.
   - **Audit:** a change writes `PracticeDateFormatChanged` ("Date format changed: MDY -> DMY.") in the same save.
 - **§11 additions:**
-  - new endpoint: `PUT /api/configuration/practice/date-format` (ManagePracticeConfiguration);
-  - changed response: `GET /api/configuration/practice` gains `dateFormat` (additive).
+  - new endpoint: `PUT /api/config/practice/date-format` (ManagePracticeConfiguration);
+  - changed response: `GET /api/config/practice` gains `dateFormat` (additive).
 - **Why:** it matches the visit-workflow write pattern. A no-op writes nothing, so the audit trail holds only real changes.
 
 ## A2. An enumerated inventory replaces "21 direct client callers" (S8-D2, S8-D6; brief §8 "Conversion")

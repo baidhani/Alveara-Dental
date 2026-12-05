@@ -1,0 +1,25 @@
+command: dotnet test src/Alveara.Api.Tests --no-build --filter "FullyQualifiedName~Alveara.Api.Tests.PracticeDateFormatMigrationTests."
+tree: 1a3ab27f3943ba49690e74d9cbea8a9d5627e71f
+started: 2026-12-04 22:26:53 -0600
+----- stdout and stderr -----
+Test run for C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\bin\Debug\net10.0\Alveara.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:25.46]     Alveara.Api.Tests.PracticeDateFormatMigrationTests.On_the_case_insensitive_default_collation_direct_SQL_stores_exactly_the_three_codes_and_the_three_check_texts_agree [FAIL]
+  Failed Alveara.Api.Tests.PracticeDateFormatMigrationTests.On_the_case_insensitive_default_collation_direct_SQL_stores_exactly_the_three_codes_and_the_three_check_texts_agree [269 ms]
+  Error Message:
+   installed CHECK differs from the frozen text:
+installed raw:        <((([DateFormat]) collate Latin1_General_BIN2=N'DMY' OR ([DateFormat]) collate Latin1_General_BIN2=N'YMD' OR ([DateFormat]) collate Latin1_General_BIN2=N'MDY') AND datalength([DateFormat])=(6))>
+installed normalised: <(([dateformat])collatelatin1_general_bin2=n'DMY'or([dateformat])collatelatin1_general_bin2=n'YMD'or([dateformat])collatelatin1_general_bin2=n'MDY')anddatalength([dateformat])=6>
+frozen raw:        <[DateFormat] COLLATE Latin1_General_BIN2 IN (N'MDY', N'YMD', N'DMY') AND DATALENGTH([DateFormat]) = 6>
+frozen normalised: <[dateformat]collatelatin1_general_bin2in(n'MDY',n'YMD',n'DMY')anddatalength([dateformat])=6>
+  Stack Trace:
+     at Alveara.Api.Tests.PracticeDateFormatMigrationTests.On_the_case_insensitive_default_collation_direct_SQL_stores_exactly_the_three_codes_and_the_three_check_texts_agree() in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\PracticeDateFormatMigrationTests.cs:line 103
+   at Alveara.Api.Tests.PracticeDateFormatMigrationTests.On_the_case_insensitive_default_collation_direct_SQL_stores_exactly_the_three_codes_and_the_three_check_texts_agree() in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\PracticeDateFormatMigrationTests.cs:line 105
+--- End of stack trace from previous location ---
+
+Failed!  - Failed:     1, Passed:     1, Skipped:     0, Total:     2, Duration: 27 s - Alveara.Api.Tests.dll (net10.0)
+----- end of output -----
+ended: 2026-12-04 22:27:26 -0600
+exit code: 1
+summary: Failed!  - Failed:     1, Passed:     1, Skipped:     0, Total:     2, Duration: 27 s - Alveara.Api.Tests.dll (net10.0)
+wall-clock seconds: 33

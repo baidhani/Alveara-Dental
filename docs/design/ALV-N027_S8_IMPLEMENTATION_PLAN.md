@@ -24,11 +24,11 @@ Five steps, each small enough to review and undo on its own, in this order. A st
 1. **Migration `PracticeDateFormat`:** `DateFormat nvarchar(8) NOT NULL DEFAULT N'MDY'` with `CK_PracticeSettings_DateFormat`. Down drops the CHECK, then the column. Model: `PracticeSettings.DateFormat` (default `"MDY"`), `HasDefaultValue`, `HasCheckConstraint`. Inventory pin 44 → 45.
    - **The CHECK enforces the exact codes on any collation (R01 finding 3):** `[DateFormat] COLLATE Latin1_General_BIN2 IN (N'MDY', N'YMD', N'DMY') AND DATALENGTH([DateFormat]) = 6`. The binary collation makes the comparison case-sensitive whatever the database's default collation. `DATALENGTH` is needed because SQL Server ignores trailing spaces in `=` and `IN` comparisons, even binary ones, so `'MDY '` would otherwise pass. 6 bytes is exactly three `nvarchar` characters.
    - **Frozen in the migration, compared with the model (R02 finding 1):** the migration holds its own copy of the CHECK SQL as a constant inside the migration class (`PracticeDateFormat.CheckSql`), so a later edit to the model can never change what this historical migration installs. The model's `HasCheckConstraint` keeps its own expression. A test proves the three agree: the migration constant, the live model's check SQL (read from the EF model at test time), and the installed `sys.check_constraints.definition` after migrating, compared as normalised text. A later model change that is not matched by a new migration fails this test.
-2. **Write:** `PracticeConfigurationService.SaveDateFormatAsync(dateFormat, rowVersion, actor)` and `PUT /api/configuration/practice/date-format` (ManagePracticeConfiguration):
+2. **Write:** `PracticeConfigurationService.SaveDateFormatAsync(dateFormat, rowVersion, actor)` and `PUT /api/config/practice/date-format` (ManagePracticeConfiguration; the route corrected from `/api/configuration/...` under Step 1 code review R01 (`7b13f63d…`) and results review R03 (`f0c789cd…`)). In this order:
    - 400 `date_format_invalid` (exact upper-case codes only);
    - 409 `practice_not_configured`;
-   - 409 on a stale version;
-   - no write and no audit when unchanged;
+   - **no-op before the version check** (approved in Step 1 code review R01 (`7b13f63d…`) and results review R03 (`f0c789cd…`)): an unchanged value returns the current view with no write and no audit, whatever version it carries;
+   - a change: 409 on a stale version, 400 `row_version_required` without one;
    - when changed, `PracticeDateFormatChanged` ("Date format changed: MDY -> DMY.") in the same save.
 3. **Reads:** `PracticeSettingsView` gains `DateFormat`; `GET /api/auth/permissions` gains `practiceDateFormat` (missing row → `MDY`).
 4. **New tests:**

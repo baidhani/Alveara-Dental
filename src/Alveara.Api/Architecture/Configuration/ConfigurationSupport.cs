@@ -25,6 +25,8 @@ public static class ConfigurationAuditEvents
 {
     public const string Created = "ConfigurationCreated";
     public const string Updated = "ConfigurationUpdated";
+    /// <summary>ALV-N027 slice 8 (PD-37, Amendment 01 A1): the practice date format changed; the details hold the old and new codes only.</summary>
+    public const string PracticeDateFormatChanged = "PracticeDateFormatChanged";
     public const string Inactivated = "ConfigurationInactivated";
     public const string Reactivated = "ConfigurationReactivated";
     public const string StaffAccountLinkChanged = "StaffAccountLinkChanged";

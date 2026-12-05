@@ -12,6 +12,7 @@ namespace Alveara.Api.Controllers;
 
 public record SavePracticeRequest(string? Name, string? Phone, string? AddressLine, string? RowVersion, string? DefaultCountry = null);   // ALV-N025: DefaultCountry optional (null keeps it)
 public record SaveVisitWorkflowRequest(bool? ConfirmationRequired, bool? MarkReadyRequired, string? RowVersion);   // ALV-N021 A2 (OD-03, OD-04)
+public record SaveDateFormatRequest(string? DateFormat, string? RowVersion);   // ALV-N027 slice 8 (PD-37, Amendment 01 A1)
 public record SaveLocationRequest(string? Name, string? RowVersion);
 public record SaveOperatoryRequest(string? Name, string? RowVersion);
 public record SaveAppointmentTypeRequest(string? Name, int DefaultDurationMinutes, string? RowVersion);
@@ -92,6 +93,13 @@ public class ConfigurationController(
     [RequireCsrfToken]
     public Task<IActionResult> SaveVisitWorkflow([FromBody] SaveVisitWorkflowRequest request, CancellationToken ct) =>
         Run(async () => Ok(await practice.SaveVisitWorkflowAsync(request.ConfirmationRequired, request.MarkReadyRequired, request.RowVersion, Actor, ct)));
+
+    /// <summary>ALV-N027 slice 8 (PD-37, Amendment 01 A1): the practice's screen date format (MDY, YMD or DMY); read with GET practice and in the identity call.</summary>
+    [HttpPut("practice/date-format")]
+    [RequirePermission(Permission.ManagePracticeConfiguration)]
+    [RequireCsrfToken]
+    public Task<IActionResult> SaveDateFormat([FromBody] SaveDateFormatRequest request, CancellationToken ct) =>
+        Run(async () => Ok(await practice.SaveDateFormatAsync(request.DateFormat, request.RowVersion, Actor, ct)));
 
     private static object LocationDto(PracticeLocation l) => new { l.Id, l.Name, l.IsActive, rowVersion = Version(l.RowVersion) };
 

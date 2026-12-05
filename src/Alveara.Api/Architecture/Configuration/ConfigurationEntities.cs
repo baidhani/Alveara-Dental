@@ -26,6 +26,9 @@ public class PracticeSettings
     public bool ConfirmationRequired { get; set; } = true;
     /// <summary>ALV-N021 A2 (5.2): when true (the default), a patient is seated only after the visit was marked ready; when false, straight from checked in too.</summary>
     public bool MarkReadyRequired { get; set; } = true;
+    /// <summary>ALV-N027 slice 8 (PD-37, Amendment 01 A1): how screens show dates - exactly one of <see cref="PracticeDateFormats.All"/>; the database
+    /// default and a CHECK constraint hold it to those codes on any collation.</summary>
+    public string DateFormat { get; set; } = PracticeDateFormats.Mdy;
     public DateTimeOffset UpdatedAtUtc { get; set; }
     public byte[] RowVersion { get; set; } = [];
 }

@@ -1,0 +1,9 @@
+command: dotnet ef migrations has-pending-model-changes (in src/Alveara.Api)
+tree: 1a3ab27f3943ba49690e74d9cbea8a9d5627e71f plus the uncommitted step 1 code
+started: 2026-12-04 22:37:57 -0600
+-----
+Build started...
+Build succeeded.
+No changes have been made to the model since the last migration.
+----- exit code: 0
+wall-clock seconds: 6

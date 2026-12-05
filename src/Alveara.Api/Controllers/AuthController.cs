@@ -167,6 +167,9 @@ public class AuthController(AccountService accountService, AlveraDbContext db, I
             sessionExpiresAtUtc = authenticateResult.Properties?.ExpiresUtc,
             // ALV-N021 A3 (briefing 4.1-1, BR-5): the practice zone every client renders instants in - canonical IANA, the same for every signed-in user, no permission beyond sign-in
             practiceTimeZoneId = clock.PracticeTimeZoneIanaId,
+            // ALV-N027 slice 8 (PD-37, brief 8 read path): the practice's screen date format, beside the zone, for every signed-in user; a missing row or unknown value reads as MDY
+            practiceDateFormat = Alveara.Api.Architecture.Configuration.PracticeDateFormats.OrDefault(
+                await db.PracticeSettings.AsNoTracking().Select(s => s.DateFormat).FirstOrDefaultAsync(HttpContext.RequestAborted)),
             // ALV-N030: the client's identity call is this route (whoami is Administrator-only), so the forced-change and account-kind facts ride here
             mustChangePassword = me.MustChangePassword,
             mustEnrollMfa = me.MustEnrollMfa,   // ALV-N030-C02 (brief 19.5 item 5): presentation only; MfaEnrollmentGateMiddleware is the control

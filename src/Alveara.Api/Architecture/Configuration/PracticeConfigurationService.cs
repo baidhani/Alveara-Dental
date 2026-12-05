@@ -7,7 +7,8 @@ namespace Alveara.Api.Architecture.Configuration;
 public record PracticeSettingsView(
     Guid? Id, string? Name, string? Phone, string? AddressLine, string TimeZoneId, string Currency, bool Configured, string? RowVersion,
     bool ConfirmationRequired = true, bool MarkReadyRequired = true,   // ALV-N021 A2 (OD-03, OD-04): the two visit-workflow settings, read with the practice
-    string DefaultCountry = "US");                                    // ALV-N025 (F-033): the country a new patient starts with
+    string DefaultCountry = "US",                                     // ALV-N025 (F-033): the country a new patient starts with
+    string DateFormat = PracticeDateFormats.Mdy);                     // ALV-N027 slice 8 (PD-37): the screen date format
 
 /// <summary>
 /// ALV-N003: practice information, the (single active) location, operatories, and appointment
@@ -82,13 +83,39 @@ public class PracticeConfigurationService(AlveraDbContext db, IPracticeClock clo
         return ToView(existing);
     }
 
+    /// <summary>
+    /// ALV-N027 slice 8 (PD-37; Amendment 01 A1, review R03): the practice's screen date format. Changed only by a ManagePracticeConfiguration holder (the route),
+    /// on the practice row's version. Exactly MDY, YMD or DMY (ordinal: no lower case, no trimming) - anything else is 400 <c>date_format_invalid</c>. Asking for
+    /// what is already set writes nothing and audits nothing, whatever version it carries - so retrying a request that already succeeded (its version is now
+    /// stale) answers with the current settings instead of a conflict, and nothing can be overwritten because nothing is written. A change is audited as
+    /// <c>PracticeDateFormatChanged</c> in the same save, holding the old and new codes only. Failure modes: no practice row (409 <c>practice_not_configured</c>),
+    /// a change with a missing or stale version (400 / 409, the shared concurrency answers); a database failure surfaces from the shared save with its own error class.
+    /// </summary>
+    public async Task<PracticeSettingsView> SaveDateFormatAsync(string? dateFormat, string? rowVersion, Guid actor, CancellationToken ct)
+    {
+        if (!PracticeDateFormats.IsValid(dateFormat))
+            throw new ConfigurationException("date_format_invalid", "Choose a date format: MDY (MM/DD/YYYY), YMD (YYYY-MM-DD) or DMY (DD/MM/YYYY).");
+        var existing = await db.PracticeSettings.SingleOrDefaultAsync(ct)
+            ?? throw new ConfigurationException("practice_not_configured", "Save the practice information first.", 409);
+        if (string.Equals(existing.DateFormat, dateFormat, StringComparison.Ordinal)) return ToView(existing);   // the no-op, before the version (idempotent retry)
+        ConfigurationWrite.ApplyExpectedVersion(db, existing, rowVersion);
+
+        var details = $"Date format changed: {existing.DateFormat} -> {dateFormat}.";
+        existing.DateFormat = dateFormat!;
+        existing.UpdatedAtUtc = clock.UtcNow;
+        ConfigurationWrite.Audit(db, ConfigurationAuditEvents.PracticeDateFormatChanged, nameof(PracticeSettings), existing.Id, actor, details);
+        await ConfigurationWrite.SaveAsync(db, nameof(PracticeSettings), existing.Id, ct);
+        return ToView(existing);
+    }
+
     private static string Word(bool value) => value ? "yes" : "no";
 
     private PracticeSettingsView ToView(PracticeSettings? s) => new(
         s?.Id, s?.Name, s?.Phone, s?.AddressLine,
         clock.PracticeTimeZone.Id, Money.Money.Currency, s is not null,
         s is null ? null : Convert.ToBase64String(s.RowVersion),
-        s?.ConfirmationRequired ?? true, s?.MarkReadyRequired ?? true, s?.DefaultCountry ?? Patients.Demographics.UnitedStates);
+        s?.ConfirmationRequired ?? true, s?.MarkReadyRequired ?? true, s?.DefaultCountry ?? Patients.Demographics.UnitedStates,
+        PracticeDateFormats.OrDefault(s?.DateFormat));
 
     // ---------- Location (one active location in first release) ----------
 

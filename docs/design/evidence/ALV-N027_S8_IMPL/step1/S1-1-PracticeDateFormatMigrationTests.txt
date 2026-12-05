@@ -1,0 +1,25 @@
+command: dotnet test src/Alveara.Api.Tests --no-build --filter "FullyQualifiedName~Alveara.Api.Tests.PracticeDateFormatMigrationTests."
+tree: 1a3ab27f3943ba49690e74d9cbea8a9d5627e71f
+started: 2026-12-04 22:23:58 -0600
+----- stdout and stderr -----
+Test run for C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\bin\Debug\net10.0\Alveara.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:24.53]     Alveara.Api.Tests.PracticeDateFormatMigrationTests.On_the_case_insensitive_default_collation_direct_SQL_stores_exactly_the_three_codes_and_the_three_check_texts_agree [FAIL]
+  Failed Alveara.Api.Tests.PracticeDateFormatMigrationTests.On_the_case_insensitive_default_collation_direct_SQL_stores_exactly_the_three_codes_and_the_three_check_texts_agree [116 ms]
+  Error Message:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "[dateformat]collatelatin1_general_bin2in("···
+Actual:   "(([dateformat])collatelatin1_general_bin2"···
+           ↑ (pos 0)
+  Stack Trace:
+     at Alveara.Api.Tests.PracticeDateFormatMigrationTests.On_the_case_insensitive_default_collation_direct_SQL_stores_exactly_the_three_codes_and_the_three_check_texts_agree() in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\PracticeDateFormatMigrationTests.cs:line 101
+   at Alveara.Api.Tests.PracticeDateFormatMigrationTests.On_the_case_insensitive_default_collation_direct_SQL_stores_exactly_the_three_codes_and_the_three_check_texts_agree() in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\PracticeDateFormatMigrationTests.cs:line 103
+--- End of stack trace from previous location ---
+
+Failed!  - Failed:     1, Passed:     1, Skipped:     0, Total:     2, Duration: 26 s - Alveara.Api.Tests.dll (net10.0)
+----- end of output -----
+ended: 2026-12-04 22:24:30 -0600
+exit code: 1
+summary: Failed!  - Failed:     1, Passed:     1, Skipped:     0, Total:     2, Duration: 26 s - Alveara.Api.Tests.dll (net10.0)
+wall-clock seconds: 32

@@ -285,6 +285,9 @@ public class AlveraDbContext(DbContextOptions<AlveraDbContext> options) : DbCont
             // ALV-N021 A2 (M1): both visit settings default to required, for the existing row too
             e.Property(s => s.ConfirmationRequired).HasDefaultValue(true);
             e.Property(s => s.MarkReadyRequired).HasDefaultValue(true);
+            // ALV-N027 slice 8 (PD-37): the screen date format, MDY for the existing row too, held to the three codes by a CHECK on any collation
+            e.Property(s => s.DateFormat).HasMaxLength(8).HasDefaultValue(PracticeDateFormats.Mdy);
+            e.ToTable(t => t.HasCheckConstraint(PracticeDateFormats.CheckName, PracticeDateFormats.CheckSql));
         });
 
         modelBuilder.Entity<PracticeLocation>(e =>

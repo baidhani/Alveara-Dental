@@ -2533,6 +2533,13 @@ namespace Alveara.Api.Migrations
                         .HasColumnType("bit")
                         .HasDefaultValue(true);
 
+                    b.Property<string>("DateFormat")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)")
+                        .HasDefaultValue("MDY");
+
                     b.Property<string>("DefaultCountry")
                         .HasMaxLength(2)
                         .IsUnicode(false)
@@ -2564,7 +2571,10 @@ namespace Alveara.Api.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("PracticeSettings");
+                    b.ToTable("PracticeSettings", t =>
+                        {
+                            t.HasCheckConstraint("CK_PracticeSettings_DateFormat", "[DateFormat] COLLATE Latin1_General_BIN2 IN (N'MDY', N'YMD', N'DMY') AND DATALENGTH([DateFormat]) = 6");
+                        });
                 });
 
             modelBuilder.Entity("Alveara.Api.Architecture.Configuration.ProviderBlockedTime", b =>
