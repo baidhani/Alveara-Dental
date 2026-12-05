@@ -104,7 +104,7 @@
 | 41 | New message | Messages | `ComposeMessage.tsx` | 5 | BTN-INLINE (the toggle button turns into "Cancel") | **SIDE PANEL** | |
 | 42 | Reply to a message | Message thread | `ComposeMessage.tsx` | 2-3 | BTN-INLINE (under the thread) | **INLINE under the thread (keep)** - *owner decision*; the alternative is a side panel | email-style reply |
 | 43 | Report filters | Reports | `ReportFilterBar.tsx` | 4 | ALWAYS | **INLINE (keep)** | filter |
-| 44 | Set a baseline | Reports → Measurement | `BaselineSection.tsx` | 3 | ALWAYS | **SIDE PANEL** "Set a baseline" | |
+| 44 | Set a baseline | Reports → Measurement | `BaselineSection.tsx` | 3 | ALWAYS | **SIDE PANEL** "Set a baseline" | Slice 7 step 5 (bfdc328): a second baseline with the same name and period is refused with 409 `baseline_exists`, shown in the existing panel; no new form and no presentation change. |
 | 45 | Compare with a baseline | Reports → Measurement | `ComparisonSection.tsx` | 1 | ALWAYS | **INLINE (keep)** | view choice |
 
 ### F. Practice setup

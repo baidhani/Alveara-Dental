@@ -1,0 +1,12 @@
+command: dotnet build src/Alveara.Api.Tests --nologo -v q
+tree: 4fe9fcdd91aca95bffede4b34d3f20a3d24b674e
+started: 2026-12-04 17:26:54 -0600
+-----
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.36
+----- exit code: 0
+wall-clock seconds: 3
