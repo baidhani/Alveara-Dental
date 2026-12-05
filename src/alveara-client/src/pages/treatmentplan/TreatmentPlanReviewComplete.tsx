@@ -10,6 +10,7 @@ import { CompletionResultPanel } from "./CompletionResultPanel";
 import { CompletionReviewTable } from "./CompletionReviewTable";
 import { formGaps, localInputValue, performedLocalText, requestSignature, summarize, summaryWords, withPerformedErrors } from "./completionReviewRules";
 import { when } from "./treatmentPlanRules";
+import { useDateFormat } from "../../time/dateFormat";
 
 interface Props extends ChangeProps {
   plan: TreatmentPlan;
@@ -33,6 +34,7 @@ const FIELDS = ["itemIds", "providerId", "encounterId", "performedAtUtc", "idemp
  * confirmed the whole set; any failure says nothing was completed and keeps what was entered.
  */
 export function TreatmentPlanReviewComplete({ plan, onChanged, onConflict, onClose, onBusyChange, onSaved }: Props) {
+  useDateFormat();
   const [readiness, setReadiness] = useState<CompletionReadiness | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());

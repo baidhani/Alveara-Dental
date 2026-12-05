@@ -4,6 +4,7 @@
  * server's: `reason`, `clinicalRationale`, `patientExplanation`, `phases`, `phases[0].name`, `placements[0].phaseNumber`.
  */
 import type { PlanItem, PlanPhase, RevisionDetail, RevisionItem, ReviseInput, TreatmentPlan } from "../../services/treatmentPlansApi";
+import { formatDateOnly } from "../../components/dateOnly";
 
 export const PHASES_MAX = 12;
 export const TEXT_MAX = 2000;
@@ -98,6 +99,6 @@ export const phaseTitle = (phase: PlanPhase) => `Phase ${phase.phaseNumber}: ${p
 
 /** Where a phase falls in time, in words: the planned-visit note and the target date, whichever exist. */
 export function phaseWhen(phase: PlanPhase): string | null {
-  const parts = [phase.plannedVisit, phase.targetDate ? `target ${new Date(`${phase.targetDate}T00:00:00`).toLocaleDateString()}` : null].filter((x): x is string => !!x);
+  const parts = [phase.plannedVisit, phase.targetDate ? `target ${formatDateOnly(phase.targetDate)}` : null].filter((x): x is string => !!x);
   return parts.length > 0 ? parts.join(" · ") : null;
 }

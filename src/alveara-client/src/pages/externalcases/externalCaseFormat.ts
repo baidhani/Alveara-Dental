@@ -1,5 +1,6 @@
 import type { CaseEvent, CaseKind, CaseStatus, PartyKind } from "../../services/externalCasesApi";
 import { sessionToday } from "../../time/practiceTime";
+import { formatDateOnly } from "../../components/dateOnly";
 
 /** ALV-009-C02: words for the screens. Statuses, kinds and dates are always said in words; colour and badges only add to them. */
 export const statusLabel = (status: CaseStatus | string): string => (status === "InProgress" ? "In progress" : status);
@@ -10,11 +11,10 @@ export const partyKindLabel = (kind: PartyKind): string => (kind === "LabVendor"
 
 export const partyKindOf = (kind: CaseKind): PartyKind => (kind === "Lab" ? "LabVendor" : "ReferralProvider");
 
-/** A practice-local calendar date (YYYY-MM-DD) shown without any time zone shifting. */
+/** A practice-local calendar date (YYYY-MM-DD) shown without any time zone shifting, in the practice's date format (ALV-N027 slice 8, group A). */
 export function formatDay(day: string | null): string {
   if (!day) return "Not set";
-  const [y, m, d] = day.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  return formatDateOnly(day);
 }
 
 /** ALV-N021 A3: the practice's today as YYYY-MM-DD, from the session zone; empty without one (never the browser's day). */

@@ -4,9 +4,11 @@ import { getPolicyHistory } from "../../services/permissionPolicyApi";
 import type { HistoryPage } from "../../services/permissionPolicyApi";
 import "./permissions.css";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 /** ALV-N018: the immutable permission-change history, for holders of the audit-log permission. `refreshKey` changes when the policy changes so the list follows it. */
 export function PolicyHistoryPanel({ refreshKey }: { refreshKey: number }) {
+  useDateFormat();
   const [state, setState] = useState<{ kind: "loading" } | { kind: "error" } | { kind: "loaded"; page: HistoryPage }>({ kind: "loading" });
 
   useEffect(() => {

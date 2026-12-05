@@ -8,6 +8,7 @@ import type { EncounterChoice } from "../../services/documentsApi";
 import { REGION_LABELS } from "../diagnosis/diagnosisStructureRules";
 import { DEFAULT_NUMBERING, displayTooth } from "../odontogram/toothNumbering";
 import { INLINE_TYPES, encounterLabel, formatBytes, formatDate, formatDateTime } from "./documentText";
+import { useDateFormat } from "../../time/dateFormat";
 
 export interface EntryHandlers {
   canEdit: boolean;
@@ -28,6 +29,7 @@ const damaged = (d: DocumentView | null) => d?.integrityStatus === "Missing" || 
 
 /** The words that say what is special about an entry: a duplicate, a voided signed form, an inactive document, a file that is missing or damaged. Status is never carried by colour alone. */
 export function EntryBadges({ entry }: { entry: LibraryEntry }) {
+  useDateFormat();
   const d = entry.document;
   return (
     <>
@@ -49,6 +51,7 @@ export function EntryBadges({ entry }: { entry: LibraryEntry }) {
 
 /** What a document is about: its encounter, one tooth or one region. */
 export function EntryAbout({ document, encounters }: { document: DocumentView | null; encounters: EncounterChoice[] }) {
+  useDateFormat();
   if (!document || (!document.encounterId && !document.toothKey && !document.regionKey)) return <>—</>;
   const encounter = encounters.find((e) => e.id === document.encounterId);
   return (
@@ -117,6 +120,7 @@ function Thumbnail({ entry }: { entry: LibraryEntry }) {
 }
 
 export function DocumentTable({ entries, patientId, encounters, handlers }: { entries: LibraryEntry[]; patientId: string; encounters: EncounterChoice[]; handlers: EntryHandlers }) {
+  useDateFormat();
   return (
     <table className="alv-documents__table" aria-label="Documents">
       <thead>
@@ -140,6 +144,7 @@ export function DocumentTable({ entries, patientId, encounters, handlers }: { en
 }
 
 export function DocumentGrid({ entries, patientId, encounters, handlers }: { entries: LibraryEntry[]; patientId: string; encounters: EncounterChoice[]; handlers: EntryHandlers }) {
+  useDateFormat();
   return (
     <ul className="alv-documents__grid" aria-label="Document thumbnails">
       {entries.map((entry) => (

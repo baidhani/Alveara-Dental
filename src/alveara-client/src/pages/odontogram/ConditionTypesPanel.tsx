@@ -16,6 +16,7 @@ import { FocusFirstError } from "../../components/surface/FocusFirstError";
 import { useRoutedDialog } from "../../components/surface/dialogMessageRouting";
 import type { SaveResult } from "../safety/SafetyForms";
 import { when } from "./odontogramText";
+import { useDateFormat } from "../../time/dateFormat";
 
 export type RunTypes = (change: () => Promise<ConditionType[]>, savedText: string) => Promise<SaveResult>;
 
@@ -29,6 +30,7 @@ const CODE_SHAPE = /^[A-Z][A-Za-z0-9]{1,31}$/;
 const suggestCode = (label: string) => label.split(/[^A-Za-z0-9]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join("").slice(0, 32);
 
 function ConditionHistory({ type }: { type: ConditionType }) {
+  useDateFormat();
   const [open, setOpen] = useState(false);
   const [events, setEvents] = useState<ConditionTypeEvent[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -55,6 +57,7 @@ function ConditionHistory({ type }: { type: ConditionType }) {
 }
 
 function ConditionRow({ type, canManage, busy, run, justSaved = false }: { type: ConditionType; canManage: boolean; busy: boolean; run: RunTypes; justSaved?: boolean }) {
+  useDateFormat();
   const [mode, setMode] = useState<"view" | "retire" | "reactivate">("view");
   useRoutedDialog(mode !== "view");                                               // F5: the panel routes this dialog's messages while it is open
   const effect = EFFECT_TEXT[type.toothEffect];

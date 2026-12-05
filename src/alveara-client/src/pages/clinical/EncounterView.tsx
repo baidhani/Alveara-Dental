@@ -24,6 +24,7 @@ import { SectionPanel } from "./SectionPanel";
 import type { SaveResult } from "./SectionPanel";
 import "./Clinical.css";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 type Load = { kind: "loading" } | { kind: "not-found" } | { kind: "error" } | { kind: "loaded"; encounter: EncounterDetail };
 type Saving = { kind: "idle" } | { kind: "saving" } | { kind: "saved"; text: string } | { kind: "failed"; text: string };
@@ -44,6 +45,7 @@ const when = (iso: string) => showInstant(iso);
  * Permissions only decide which controls are drawn; they never decide when data is loaded (a permission arriving late must not reload and wipe the screen).
  */
 export function EncounterView({ patient, encounterId }: { patient: PatientDetail; encounterId: string }) {
+  useDateFormat();
   const { hasPermission } = useAuth();
   const [load, setLoad] = useState<Load>({ kind: "loading" });
   const [saving, setSaving] = useState<Saving>({ kind: "idle" });

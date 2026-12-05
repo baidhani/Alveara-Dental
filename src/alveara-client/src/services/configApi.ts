@@ -26,6 +26,8 @@ export interface PracticeInfo {
   rowVersion: string | null;
   /** ALV-N025 (F-033): the country (ISO alpha-2) a new patient starts with; "US" when not set. */
   defaultCountry?: string;
+  /** ALV-N027 slice 8 (PD-37): the practice screen date format, "MDY" | "YMD" | "DMY"; absent from an older server (read as MDY). */
+  dateFormat?: string;
   /** ALV-N021 A2 (OD-03, OD-04): absent from older servers, so read as "required" when missing. */
   confirmationRequired?: boolean;
   markReadyRequired?: boolean;
@@ -110,6 +112,9 @@ export const savePractice = (body: { name: string; phone: string; addressLine: s
 /** ALV-N021 A2 (OD-03, OD-04): whether a visit must be confirmed before check-in and marked ready before seating. */
 export const saveVisitWorkflow = (body: { confirmationRequired: boolean; markReadyRequired: boolean; rowVersion: string | null }) =>
   requestWithCsrf<PracticeInfo>("/api/config/visit-workflow", "PUT", body);
+/** ALV-N027 slice 8 (PD-37, Amendment 01 A1): the practice's screen date format; saving the value already set changes nothing. */
+export const saveDateFormat = (body: { dateFormat: string; rowVersion: string | null }) =>
+  requestWithCsrf<PracticeInfo>("/api/config/practice/date-format", "PUT", body);
 
 // ---------- Locations ----------
 export const listLocations = (includeInactive: boolean) => request<LocationRecord[]>(`/api/config/locations${q(includeInactive)}`);

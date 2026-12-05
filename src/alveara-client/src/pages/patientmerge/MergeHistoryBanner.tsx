@@ -4,10 +4,12 @@ import { getPatientMergeHistory } from "../../services/patientMergesApi";
 import "./merge.css";
 import type { MergeLink, PatientMergeHistory } from "../../services/patientMergesApi";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 const when = (iso: string) => showInstant(iso, "date");
 
 function Line({ link }: { link: MergeLink }) {
+  useDateFormat();
   return <>{link.patientName} on {when(link.mergedAtUtc)} by {link.mergedByName || "an administrator"} ({link.reason})</>;
 }
 
@@ -17,6 +19,7 @@ function Line({ link }: { link: MergeLink }) {
  * retired record that looks like any other is the one thing this banner exists to prevent.
  */
 export function MergeHistoryBanner({ patientId }: { patientId: string }) {
+  useDateFormat();
   const [history, setHistory] = useState<PatientMergeHistory | null>(null);
   const [failed, setFailed] = useState(false);
 

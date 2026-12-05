@@ -25,6 +25,7 @@ import type { Placement } from "./PlacementFields";
 import { RescheduleStep } from "./RescheduleStep";
 import { CompleteStep, COMPLETE_KEEP_ID } from "./CompleteStep";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 interface Props {
   appointment: Appointment;
@@ -69,6 +70,7 @@ const DONE: Record<string, string> = {
  * visit path (no STORY-011 shortcuts); cancel asks for a category; provider/room changes move the booking. The panel says who the visit waits for.
  */
 export function AppointmentPanel({ appointment, snapshot, canManage, onChanged, onRebook, onStateChange }: Props) {
+  useDateFormat();
   const [current, setCurrent] = useState(appointment);
   const [actions, setActions] = useState<AppointmentActions | null>(null);
   const [actionsFailed, setActionsFailed] = useState(false);

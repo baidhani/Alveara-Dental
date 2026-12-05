@@ -7,6 +7,7 @@ import { FollowUpRecords } from "./RecordsPanel";
 import { ReportFrame } from "./ReportFrame";
 import { queryKey, words } from "./reportFormat";
 import { useReport } from "./useReport";
+import { useDateFormat } from "../../time/dateFormat";
 
 type Spec = { title: string; drill: FollowUpDrill };
 
@@ -26,6 +27,7 @@ const OUTCOMES: { key: keyof FollowUpCounts; outcome?: string; header: string }[
  * completed late and open with no owner are further cuts. Judged later, a task that was not yet due can be overdue, so the moment is always shown. Every count lists its tasks (kind, state and times, never a title or note).
  */
 export function FollowUpsView({ query }: { query: ReportQuery }) {
+  useDateFormat();
   const { outcome, again } = useReport((signal) => getFollowUps(query, undefined, signal), queryKey(query));
   const [spec, setSpec] = useState<Spec | null>(null);
 

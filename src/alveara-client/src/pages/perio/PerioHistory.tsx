@@ -8,6 +8,7 @@ import { SITE_NAMES } from "./perioChartRules";
 import type { Site } from "./perioChartRules";
 import { DEEP_POCKET_MM, summarize } from "./perioSummary";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 interface Props {
   patientId: string;
@@ -31,6 +32,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
  * a new chart from its values. No chart on record says exactly that and never implies healthy gums; a failed load says it could not load rather than showing an empty list.
  */
 export function PerioHistory({ patientId, charts, failed, numbering, canWrite, onRetry, onUseAsStart, onChartChanged }: Props) {
+  useDateFormat();
   const [comparing, setComparing] = useState<string | null>(null);
   return (
     <section className="alv-perio__history" aria-labelledby="alv-perio-history-title">

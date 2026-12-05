@@ -9,6 +9,7 @@ import type { AuditLogEntry, AuditLogFilter } from "../services/authApi";
 import { AuthContext } from "../contexts/authContextObject";
 import "./AuditLogPage.css";
 import { showInstant } from "../time/practiceTime";
+import { useDateFormat } from "../time/dateFormat";
 
 type PageState =
   | { kind: "loading" }
@@ -36,6 +37,7 @@ export function kindInWords(entityType: string | null | undefined): string {
 
 export function AuditLogPage() {
   // read without requiring a provider: no auth context means no patient access, so no History link (the safe default)
+  useDateFormat();
   const canSeePatients = useContext(AuthContext)?.hasPermission("ViewPatientRecords") ?? false;
   const [state, setState] = useState<PageState>({ kind: "loading" });
   const [types, setTypes] = useState<string[]>([]);

@@ -6,6 +6,7 @@ import { ApiError } from "../../services/authApi";
 import { createLegacyLogin, WORKING_ROLES } from "../../services/accountsApi";
 import type { StaffRecord } from "../../services/configApi";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 /** What the temporary-password panel shows: who it is for, and the password itself (held only in this page's memory). */
 export interface IssuedLogin {
@@ -22,6 +23,7 @@ export interface IssuedLogin {
  * replaced from Security Administration (Reissue temporary password, ALV-N027 Amendment A2).
  */
 export function TemporaryPasswordPanel({ issued, onDismiss }: { issued: IssuedLogin; onDismiss: () => void }) {
+  useDateFormat();
   const [copied, setCopied] = useState<"yes" | "failed" | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => headingRef.current?.focus(), []);

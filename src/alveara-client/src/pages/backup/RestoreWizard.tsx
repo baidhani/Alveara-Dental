@@ -8,6 +8,7 @@ import { preflightArchive, preflightBackup, runArchiveRestoreDrill, runRestoreDr
 import type { ArchiveInfo, BackupRecord, PreflightResult, RecoveryMaterial, RestoreDrill, ValidationCheck } from "../../services/backupApi";
 import { describeBackupCode, describeBackupError } from "./backupMessages";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 type Stage =
   | { kind: "material" }
@@ -41,6 +42,7 @@ type WizardBackup = Pick<BackupRecord, "id" | "startedAtUtc">;
 
 export function RestoreWizard({ record, archive, onClose, onChanged }: { record?: WizardBackup; archive?: ArchiveInfo; onClose: () => void; onChanged: () => void }) {
   // Exactly one source: a recorded backup (history) or a retained archive file found on disk (disaster recovery, no history needed).
+  useDateFormat();
   const { notify } = useNotifications();
   const [stage, setStage] = useState<Stage>({ kind: "material" });
   const [keyText, setKeyText] = useState("");

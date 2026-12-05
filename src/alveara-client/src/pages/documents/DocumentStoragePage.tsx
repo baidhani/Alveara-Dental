@@ -9,6 +9,7 @@ import { checkDocumentStorage, getStorageSummary, removeOrphans, runStorageCheck
 import type { OrphanRemovalResult, StorageSummary } from "../../services/documentsApi";
 import { formatBytes, formatDateTime } from "./documentText";
 import "./Documents.css";
+import { useDateFormat } from "../../time/dateFormat";
 
 const MAX_REMOVAL = 500;
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -35,6 +36,7 @@ function removalMessage(r: OrphanRemovalResult): string {
  * Nothing is removed without a selection and a confirmation, every outcome is reported in words, and a failure is shown as a failure. The server decides who may do any of this; the permission only decides what is drawn.
  */
 export function DocumentStoragePage() {
+  useDateFormat();
   const [summary, setSummary] = useState<StorageSummary | null>(null);
   const [failed, setFailed] = useState(false);
   const [message, setMessage] = useState<string | null>(null);

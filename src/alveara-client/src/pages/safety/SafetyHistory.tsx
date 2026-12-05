@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { CHANGE_LABELS, getAlertHistory, getClearanceHistory } from "../../services/safetyApi";
 import { when } from "./safetyText";
 import "./Safety.css";
+import { useDateFormat } from "../../time/dateFormat";
 
 type Line = { key: number; what: string; text: string; reason: string | null; by: string | null; at: string };
 
@@ -10,6 +11,7 @@ type Line = { key: number; what: string; text: string; reason: string | null; by
  * subject's version changes. A change adds a version and never rewrites an earlier one, so this is also the record of any resolution and reopening.
  */
 export function SafetyHistory({ kind, id, name, version }: { kind: "alert" | "clearance"; id: string; name: string; version: string }) {
+  useDateFormat();
   const [open, setOpen] = useState(false);
   const [lines, setLines] = useState<Line[] | null>(null);
   const [failed, setFailed] = useState(false);

@@ -8,6 +8,7 @@ import type { TreatmentPlan } from "../../services/treatmentPlansApi";
 import type { ChangeProps } from "./TreatmentPlanActions";
 import { localInputValue, money, performedLocalText, withPerformedErrors } from "./completionReviewRules";
 import { when } from "./treatmentPlanRules";
+import { useDateFormat } from "../../time/dateFormat";
 
 interface Props extends ChangeProps {
   plan: TreatmentPlan;
@@ -36,6 +37,7 @@ export function adoptionEffectWords(i: ItemReadiness): string {
  * carries the plan's version as read and a save key that a retry reuses; any failure says nothing was recorded and keeps what was entered.
  */
 export function TreatmentPlanAdoptCompletion({ plan, onChanged, onConflict, onClose, onBusyChange }: Props) {
+  useDateFormat();
   const [readiness, setReadiness] = useState<CompletionReadiness | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [itemId, setItemId] = useState("");

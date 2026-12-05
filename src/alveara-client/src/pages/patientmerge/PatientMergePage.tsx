@@ -9,6 +9,7 @@ import { MergeReview } from "./MergeReview";
 import { UnmergeReview } from "./UnmergeReview";
 import "../followups/followups.css";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 interface Done { result: MergeResult; source: PatientBrief; survivor: PatientBrief }
 
@@ -18,6 +19,7 @@ interface Done { result: MergeResult; source: PatientBrief; survivor: PatientBri
  * merge with who and when. Nothing here changes a record until the review is confirmed.
  */
 export function PatientMergePage() {
+  useDateFormat();
   const [scan, setScan] = useState<DuplicateScan | null>(null);
   const [log, setLog] = useState<MergeLogEntry[] | null>(null);
   const [dismissals, setDismissals] = useState<Dismissal[] | null>(null);

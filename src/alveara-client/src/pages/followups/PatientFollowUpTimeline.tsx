@@ -10,12 +10,14 @@ export function recallWords(e: TimelineEntry): string | null {
   return e.changedFields && e.changedFields.length > 0 ? `Recall plan changed (${e.changedFields.join(", ")})` : "Recall plan changed";
 }
 import "./followups.css";
+import { useDateFormat } from "../../time/dateFormat";
 
 /**
  * ALV-009-C01: everything that happened to one patient's follow-ups, newest first: who did what, to which task, and when (the reminder and the tasks the system made or closed are the system's own entries). It reloads
  * whenever <paramref name="version"/> changes (the panel changes it after every action), says it could not load rather than showing an empty timeline, and shows no task text beyond the title.
  */
 export function PatientFollowUpTimeline({ patientId, version }: { patientId: string; version: number }) {
+  useDateFormat();
   const [entries, setEntries] = useState<TimelineEntry[] | null>(null);
   const [failed, setFailed] = useState(false);
 

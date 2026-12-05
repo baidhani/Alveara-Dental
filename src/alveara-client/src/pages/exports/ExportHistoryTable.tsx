@@ -1,11 +1,13 @@
 import { SafeLink } from "../../components/SafeLink";
 import type { ExportHistoryItem } from "../../services/patientExportsApi";
 import { formatMoment, formatSize, resultOf } from "./exportFormat";
+import { useDateFormat } from "../../time/dateFormat";
 
 interface Props { items: ExportHistoryItem[]; timeZone: string | null; canOpenPatients: boolean }
 
 /** One line per export, newest first. The result is a word as well as a colour; a line never names a patient (the patient is a link to the record, for people who may open records). */
 export function ExportHistoryTable({ items, timeZone, canOpenPatients }: Props) {
+  useDateFormat();
   return (
     <table className="alv-fu-table">
       <caption className="alv-fu-sr">Export history, newest first</caption>

@@ -5,6 +5,7 @@ import { REGIONS, REGION_LABELS } from "../diagnosis/diagnosisStructureRules";
 import { encounterLabel } from "./documentText";
 import { TEETH, toothOptionLabel } from "./documentContext";
 import type { ContextErrors } from "./documentContext";
+import { useDateFormat } from "../../time/dateFormat";
 
 /**
  * ALV-010-C01: what a document is about: an encounter of the patient and one tooth or one oral region (the same lists a diagnosis uses). A document is about a tooth or a region, not both: choosing one clears the other.
@@ -13,6 +14,7 @@ import type { ContextErrors } from "./documentContext";
 export function DocumentContextFields({ value, onChange, encounters, errors, disabled = false }: {
   value: DocumentContext; onChange: (next: DocumentContext) => void; encounters: EncounterChoice[]; errors: ContextErrors; disabled?: boolean;
 }) {
+  useDateFormat();
   const id = useId();
   const field = (name: keyof ContextErrors) => ({ "aria-invalid": errors[name] ? true : undefined, "aria-describedby": errors[name] ? `${id}-${name}-error` : undefined });
   const message = (name: keyof ContextErrors) => errors[name] && <p id={`${id}-${name}-error`} className="alv-form-field__error" role="alert">{errors[name]}</p>;

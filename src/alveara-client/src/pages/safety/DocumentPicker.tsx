@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from "react";
 import { SafeLink } from "../../components/SafeLink";
 import { listLibrary } from "../../services/documentsApi";
 import { formatDate } from "../documents/documentText";
+import { useDateFormat } from "../../time/dateFormat";
 
 interface Option { id: string; text: string }
 
@@ -11,6 +12,7 @@ interface Option { id: string; text: string }
  */
 export function DocumentPicker({ patientId, label, value, onChange, error, optional = false }:
   { patientId: string; label: string; value: string; onChange: (id: string) => void; error?: string; optional?: boolean }) {
+  useDateFormat();
   const id = useId();
   const [options, setOptions] = useState<Option[] | null>(null);
   const [failed, setFailed] = useState(false);

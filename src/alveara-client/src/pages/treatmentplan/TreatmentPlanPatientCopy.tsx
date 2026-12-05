@@ -30,6 +30,7 @@ function usePracticeHeader() {
   return { header, failed };
 }
 import { formatDateOnly } from "../../components/dateOnly";
+import { useDateFormat } from "../../time/dateFormat";
 
 interface Props {
   plan: TreatmentPlan;
@@ -48,6 +49,7 @@ function answerWords(i: PlanItem): string {
 }
 
 function Row({ item }: { item: PlanItem }) {
+  useDateFormat();
   const site = siteWords(item);
   return (
     <li className="alv-tp__copy-item">
@@ -64,6 +66,7 @@ function Row({ item }: { item: PlanItem }) {
  * what, the revision history and anything withdrawn. Nothing here claims insurance has been consulted or says what the patient will pay.
  */
 export function TreatmentPlanPatientCopy({ plan, patientName, onClose }: Props) {
+  useDateFormat();
   const { header: practice, failed: practiceFailed } = usePracticeHeader();
   const [status, setStatus] = useState<string | null>(null);
   /** ALV-N026 S7: issues the copy on the server (one key per click) and opens the PDF made from that issue; the server records the print. A refusal is shown and nothing is printed. */

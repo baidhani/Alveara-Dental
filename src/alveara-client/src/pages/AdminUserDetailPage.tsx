@@ -29,6 +29,7 @@ import { ConfirmDialog } from "../components/surface/ConfirmDialog";
 import { ModalDialog } from "../components/surface/ModalDialog";
 import { TemporaryPasswordPanel } from "./configuration/StaffMemberDialogs";
 import type { IssuedLogin } from "./configuration/StaffMemberDialogs";
+import { useDateFormat } from "../time/dateFormat";
 
 /** ALV-N027 (Amendment A2): why Reissue is not offered, or null when it is. Mirrors the server's refusals; the server decides regardless. */
 export function reissueUnavailableReason(user: AdminUserSummary): string | null {
@@ -70,6 +71,7 @@ interface LocationState {
  * real, honest fetch rather than a client-only cache assumption.
  */
 export function AdminUserDetailPage() {
+  useDateFormat();
   const { userId } = useParams<{ userId: string }>();
   const location = useLocation();
   const [state, setState] = useState<PageState>(() => {

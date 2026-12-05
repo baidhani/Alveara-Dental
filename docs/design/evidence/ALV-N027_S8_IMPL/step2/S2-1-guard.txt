@@ -1,0 +1,133 @@
+command: npx vitest run src/test/dateFormatGuard.test.ts
+cwd: src/alveara-client (upper-case C: path)
+tree: 9b4b2e09ed9b2fb03a49a7ea82b6157064ce2eba plus the uncommitted step 2 code
+started: 2026-12-04 23:00:21 -0600
+----- stdout and stderr -----
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+ ❯ src/test/dateFormatGuard.test.ts (9 tests | 5 failed) 2631ms
+   ❯ the hook check, on planted defects (per component, R03) (5)
+     × fails a component that renders a formatted date without the hook 131ms
+     × passes a component that calls the hook 109ms
+     × fails the second of two components in one file when only the first has the hook 111ms
+     × follows helpers (fixpoint) and callbacks, and checks a nested component on its own 107ms
+     × does not count a hook called inside a nested callback 112ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/dateFormatGuard.test.ts > the hook check, on planted defects (per component, R03) > fails a component that renders a formatted date without the hook
+AssertionError: expected [] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+- [
+-   "/fx/screen.tsx:2 Card renders a formatted date without useDateFormat()",
+- ]
++ []
+
+ ❯ src/test/dateFormatGuard.test.ts:93:24
+     91|     const r = check(`import { showInstant } from "./fmt";
+     92| export function Card({ at }: { at: string }) { return <p>{showInstant(…
+     93|     expect(r.findings).toEqual(["/fx/screen.tsx:2 Card renders a forma…
+       |                        ^
+     94|   });
+     95|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/test/dateFormatGuard.test.ts > the hook check, on planted defects (per component, R03) > passes a component that calls the hook
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/test/dateFormatGuard.test.ts:100:25
+     98| export function Card({ at }: { at: string }) { useDateFormat(); return…
+     99|     expect(r.findings).toEqual([]);
+    100|     expect(r.renderers).toHaveLength(1);
+       |                         ^
+    101|   });
+    102|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/test/dateFormatGuard.test.ts > the hook check, on planted defects (per component, R03) > fails the second of two components in one file when only the first has the hook
+AssertionError: expected [] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+- [
+-   "/fx/screen.tsx:3 WithoutHook renders a formatted date without useDateFormat()",
+- ]
++ []
+
+ ❯ src/test/dateFormatGuard.test.ts:107:24
+    105| export function WithHook({ at }: { at: string }) { useDateFormat(); re…
+    106| export const WithoutHook = ({ at }: { at: string }) => <span>{showInst…
+    107|     expect(r.findings).toEqual(["/fx/screen.tsx:3 WithoutHook renders …
+       |                        ^
+    108|   });
+    109|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/test/dateFormatGuard.test.ts > the hook check, on planted defects (per component, R03) > follows helpers (fixpoint) and callbacks, and checks a nested component on its own
+AssertionError: expected [] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+- [
+-   "/fx/screen.tsx:3 List renders a formatted date without useDateFormat()",
+-   "/fx/screen.tsx:6 Inner renders a formatted date without useDateFormat()",
+- ]
++ []
+
+ ❯ src/test/dateFormatGuard.test.ts:119:24
+    117|   return <div><Inner /></div>;
+    118| }`);
+    119|     expect(r.findings).toEqual([
+       |                        ^
+    120|       "/fx/screen.tsx:3 List renders a formatted date without useDateF…
+    121|       "/fx/screen.tsx:6 Inner renders a formatted date without useDate…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/test/dateFormatGuard.test.ts > the hook check, on planted defects (per component, R03) > does not count a hook called inside a nested callback
+AssertionError: expected [] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+- [
+-   "/fx/screen.tsx:2 Card renders a formatted date without useDateFormat()",
+- ]
++ []
+
+ ❯ src/test/dateFormatGuard.test.ts:128:24
+    126|     const r = check(`import { showInstant, useDateFormat } from "./fmt…
+    127| export function Card({ at }: { at: string }) { const f = () => useDate…
+    128|     expect(r.findings).toEqual(["/fx/screen.tsx:2 Card renders a forma…
+       |                        ^
+    129|   });
+    130| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 4 passed (9)
+   Start at  23:00:23
+   Duration  5.95s (tests 45%, import 26%, environment 20%, setup 7%, transform 2%)
+
+----- end of output -----
+ended: 2026-12-04 23:00:29 -0600
+exit code: 1
+summary:  Test Files  1 failed (1) /       Tests  5 failed | 4 passed (9)
+wall-clock seconds: 8

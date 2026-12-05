@@ -12,6 +12,7 @@ import { assetLabel, describeBackupCode, describeBackupError, formatBytes } from
 import { showInstant } from "../../time/practiceTime";
 import { RESTORE_OPENER_ATTR, openerKey } from "./restoreLinks";
 import { drillStartLabels, drillStartText } from "./drillLabels";
+import { useDateFormat } from "../../time/dateFormat";
 
 const when = (iso: string | null) => (iso ? showInstant(iso) : "-");
 
@@ -24,6 +25,7 @@ const VERIFICATION_LABEL: Record<VerificationStatus, string> = {
 
 /** Backup history: success, failure and verification are three separate columns of truth. */
 export function BackupHistory({ records, canManage, onChanged, onRestore }: { records: BackupRecord[]; canManage: boolean; onChanged: () => void; onRestore: (r: BackupRecord) => void }) {
+  useDateFormat();
   const { notify } = useNotifications();
   const [busyId, setBusyId] = useState<string | null>(null);
   const busy = useRef<string | null>(null);
@@ -114,6 +116,7 @@ const DRILL_PASSWORD = "alv-restore-target-password";
  * heading); after a removal focus goes to the Restore drills heading.
  */
 export function RestoreDrillList({ drills, onChanged }: { drills: RestoreDrill[]; onChanged: () => void }) {
+  useDateFormat();
   const { notify } = useNotifications();
   const [removing, setRemoving] = useState<RestoreDrill | null>(null);
   const [password, setPassword] = useState("");
@@ -223,6 +226,7 @@ export function RestoreDrillList({ drills, onChanged }: { drills: RestoreDrill[]
 }
 
 export function NotificationList({ notifications }: { notifications: BackupNotification[] }) {
+  useDateFormat();
   if (notifications.length === 0) return null;
   return (
     <section className="alv-config-panel" aria-label="Notifications">

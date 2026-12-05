@@ -3,6 +3,7 @@ import { CHANGE_LABELS, getToothHistory } from "../../services/odontogramApi";
 import type { ToothEvent } from "../../services/odontogramApi";
 import { when } from "./odontogramText";
 import { SURFACE_NAMES } from "./toothNumbering";
+import { useDateFormat } from "../../time/dateFormat";
 
 /**
  * ALV-006-C01: everything that has happened to ONE tooth, oldest first: every finding ever recorded on it (withdrawn ones included) and every change to each, with who, when and why. It is
@@ -10,6 +11,7 @@ import { SURFACE_NAMES } from "./toothNumbering";
  * the tooth's findings change while it is open.
  */
 export function ToothTimeline({ patientId, toothKey, version, toothLabel }: { patientId: string; toothKey: string; version: string; toothLabel: string }) {
+  useDateFormat();
   const [open, setOpen] = useState(false);
   const [events, setEvents] = useState<ToothEvent[] | null>(null);
   const [failed, setFailed] = useState(false);

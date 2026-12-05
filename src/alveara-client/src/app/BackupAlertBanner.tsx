@@ -4,6 +4,7 @@ import { ApiError } from "../services/authApi";
 import { BACKUP_ALERT_LABELS, acknowledgeBackupAlert, getUnacknowledgedBackupAlerts } from "../services/backupApi";
 import type { BackupAlert } from "../services/backupApi";
 import { formatDateTime } from "../pages/documents/documentText";
+import { useDateFormat } from "../time/dateFormat";
 
 /** How often an open screen asks again (a failure found by a scheduled backup appears without a reload). */
 export const BACKUP_ALERT_POLL_MS = 5 * 60 * 1000;
@@ -14,6 +15,7 @@ export const BACKUP_ALERT_POLL_MS = 5 * 60 * 1000;
  * rather than a false "all clear": System Status remains the place that reports.
  */
 export function BackupAlertBanner() {
+  useDateFormat();
   const [alerts, setAlerts] = useState<BackupAlert[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);

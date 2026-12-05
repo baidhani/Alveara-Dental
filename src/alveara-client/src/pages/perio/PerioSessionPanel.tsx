@@ -25,6 +25,7 @@ import {
 import type { EntryBuffer } from "./perioEntryState";
 import { describeSite } from "./perioSiteModel";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 type Status = { kind: "idle" } | { kind: "saving" } | { kind: "saved"; text: string } | { kind: "failed"; text: string };
 
@@ -47,6 +48,7 @@ interface Props {
  * the odontogram, are skipped without disturbing the order. Finalizing saves what is waiting, then turns the draft into the chart on record.
  */
 export function PerioSessionPanel({ patient, numbering, canWrite, onFinalized, latestChart }: Props) {
+  useDateFormat();
   const [session, setSessionState] = useState<PerioSession | null | undefined>(undefined);
   const [failed, setFailed] = useState(false);
   const [buffer, setBufferState] = useState<EntryBuffer>(emptyBuffer);

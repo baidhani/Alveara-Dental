@@ -8,6 +8,7 @@ import type { SaveResult } from "../SectionPanel";
 import { RecordItemRow } from "./RecordItemRow";
 import "../Clinical.css";
 import { showInstant } from "../../../time/practiceTime";
+import { useDateFormat } from "../../../time/dateFormat";
 
 const when = (iso: string) => showInstant(iso, "date");
 
@@ -38,6 +39,7 @@ interface Props {
  * never entered as an item - so a section is never completed by inventing a fact.
  */
 export function RecordSectionCard({ patientId, section, canWrite, busy, run }: Props) {
+  useDateFormat();
   const [adding, setAdding] = useState(false);
   const label = SECTION_LABELS[section.kind] ?? section.kind;
   const noun = ENTRY_NOUNS[section.kind] ?? "item";

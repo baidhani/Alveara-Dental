@@ -3,12 +3,14 @@ import { CATEGORY_LABELS } from "../../services/formsApi";
 import type { FormEvent, PatientFormDetail } from "../../services/formsApi";
 import "./Forms.css";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 const EVENT_LABELS: Record<string, string> = { Started: "Started", Signed: "Signed", Voided: "Voided", Superseded: "Replaced by a newer version" };
 
 const when = (iso: string) => showInstant(iso);
 
 export function FormHistory({ events }: { events: FormEvent[] }) {
+  useDateFormat();
   return (
     <table className="alv-workspace__table">
       <caption className="alv-workspace__caption">Status history of this form, oldest first</caption>
@@ -34,6 +36,7 @@ export function FormHistory({ events }: { events: FormEvent[] }) {
  * they relate to the patient, when, and an integrity check that the stored copy still matches what was signed. Read-only.
  */
 export function SignedFormView({ form }: { form: PatientFormDetail }) {
+  useDateFormat();
   const s = form.snapshot!;
   return (
     <section aria-labelledby="alv-signed-title" className="alv-workspace__panel">

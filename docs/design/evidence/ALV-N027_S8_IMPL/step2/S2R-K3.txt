@@ -1,0 +1,19 @@
+command: npx vitest run src/pages/procedures/procedureText.test.ts src/pages/treatmentplan/treatmentPlanLayout.test.ts src/pages/treatmentplan/treatmentPlanRules.test.ts src/pages/backup/RestoreTargetDialog.test.tsx
+cwd: src/alveara-client (upper-case C: path)
+tree: 9b4b2e09ed9b2fb03a49a7ea82b6157064ce2eba plus the uncommitted step 2 code
+started: 2026-12-04 23:05:36 -0600
+----- stdout and stderr -----
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+
+ Test Files  4 passed (4)
+      Tests  43 passed (43)
+   Start at  23:05:38
+   Duration  4.29s (environment 43%, tests 36%, setup 12%, transform 6%, import 2%, worker 1%)
+
+----- end of output -----
+ended: 2026-12-04 23:05:43 -0600
+exit code: 0
+summary:  Test Files  4 passed (4) /       Tests  43 passed (43)
+wall-clock seconds: 6

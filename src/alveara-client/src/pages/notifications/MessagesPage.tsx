@@ -14,11 +14,13 @@ import { SidePanel } from "../../components/surface/SidePanel";
 import { useNavigateAfterClose } from "../../components/surface/useNavigateAfterClose";
 import "./Notifications.css";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 const when = (iso: string) => showInstant(iso);
 
 /** ALV-N015: the message inbox and sent box. Opening a message marks the caller's own notification read; read receipts are shown to the sender only. */
 export function MessagesPage() {
+  useDateFormat();
   const { hasPermission } = useAuth();
   const [box, setBox] = useState<"inbox" | "sent">("inbox");
   const [composing, setComposing] = useState(false);
@@ -70,6 +72,7 @@ export function MessagesPage() {
 
 /** One message and the rest of its thread, with a reply form. */
 export function MessageDetailPage() {
+  useDateFormat();
   const { id } = useParams();
   const { hasPermission } = useAuth();
   const navigate = useNavigate();

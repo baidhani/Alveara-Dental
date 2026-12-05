@@ -8,6 +8,7 @@ import type { EncounterChoice } from "../../services/documentsApi";
 import { DocumentContextFields } from "./DocumentContextFields";
 import type { ContextErrors } from "./documentContext";
 import { FILE_ERROR_CODES, formatBytes, formatDate, formatDateTime, todayValue } from "./documentText";
+import { useDateFormat } from "../../time/dateFormat";
 
 type Errors = Partial<Record<"file" | "category" | "documentDate" | "description", string>> & ContextErrors;
 
@@ -24,6 +25,7 @@ export function DocumentImportForm({ patientId, categories, encounters, maxBytes
   /** ALV-N027 S3-11 (A4 F2h): told when a save starts and ends, so the side panel around the form can block closing while it is pending (D-12). */
   onBusyChange?: (busy: boolean) => void;
 }) {
+  useDateFormat();
   const categoryId = useId();
   const descriptionId = useId();
   const [file, setFile] = useState<File | null>(null);

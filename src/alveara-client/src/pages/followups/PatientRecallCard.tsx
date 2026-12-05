@@ -8,6 +8,7 @@ import { getPatientRecall, isStaleQueueChange, queueErrorMessage, resetPatientRe
 import type { PatientRecall, RecallVerdict } from "../../services/workQueueApi";
 import { formatWhen } from "./followUpFormat";
 import "./followups.css";
+import { useDateFormat } from "../../time/dateFormat";
 
 function sentence(r: PatientRecall): string {
   const next = r.nextDueUtc ? formatWhen(r.nextDueUtc) : "";
@@ -33,6 +34,7 @@ function sentence(r: PatientRecall): string {
  * default. Anyone who may view follow-ups sees it; only those who may manage them see the controls. A change by someone else meanwhile is explained and the card reloaded rather than overwritten.
  */
 export function PatientRecallCard({ patientId, canManage, onChanged }: { patientId: string; canManage: boolean; onChanged: () => void }) {
+  useDateFormat();
   const [recall, setRecall] = useState<PatientRecall | null>(null);
   const [failed, setFailed] = useState(false);
   const [editing, setEditing] = useState(false);

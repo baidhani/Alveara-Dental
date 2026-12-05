@@ -15,6 +15,7 @@ import "../Prescription.css";
 import "./PrescriptionWorkflow.css";
 import { DraftComposer } from "./DraftComposer";
 import { PrescriptionRecordList } from "./PrescriptionRecordList";
+import { useDateFormat } from "../../../time/dateFormat";
 
 interface Props {
   patient: PatientDetail;
@@ -31,6 +32,7 @@ interface Composing { session: number; draft: DraftView | null }
  * clinically right. A failed load says it could not load rather than showing an empty list.
  */
 export function PrescriptionWorkflowPanel({ patient, canPrescribe = false }: Props) {
+  useDateFormat();
   const [options, setOptions] = useState<WorkflowOptions | null>(null);
   const [drafts, setDrafts] = useState<DraftView[] | null>(canPrescribe ? null : []);          // a role that cannot prescribe has no drafts to load
   const [records, setRecords] = useState<PrescriptionRecord[] | null>(null);

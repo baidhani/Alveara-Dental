@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { PlanItem, TreatmentPlan } from "../../services/treatmentPlansApi";
 import { TreatmentPlanItemRow } from "./TreatmentPlanItemRow";
 import { groupItems, phaseTitle, phaseWhen } from "./treatmentPlanLayout";
+import { useDateFormat } from "../../time/dateFormat";
 
 interface Props {
   plan: TreatmentPlan;
@@ -14,6 +15,7 @@ interface Props {
  * is called and when it is planned, and a phase with nothing in it says so, so an empty phase is never mistaken for a missing one.
  */
 export function TreatmentPlanPhaseGroups({ plan, control }: Props) {
+  useDateFormat();
   const groups = groupItems(plan);
   const rows = (items: PlanItem[]) => items.map((i) => <TreatmentPlanItemRow key={i.id} item={i} control={control?.(i)} />);
   if (groups.length === 1 && groups[0].phase === null && plan.phases.length === 0) {

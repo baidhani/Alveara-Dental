@@ -3,6 +3,7 @@ import { CHANGE_LABELS, getItemHistory } from "../../../services/clinicalRecordA
 import type { ItemHistory as History, ItemVersion } from "../../../services/clinicalRecordApi";
 import "../Clinical.css";
 import { showInstant } from "../../../time/practiceTime";
+import { useDateFormat } from "../../../time/dateFormat";
 
 const when = (iso: string) => showInstant(iso);
 
@@ -17,6 +18,7 @@ function summary(v: ItemVersion): string {
  * version changes, so a change made while it is open appears in it.
  */
 export function ItemHistory({ itemId, itemName, version }: { itemId: string; itemName: string; version: string }) {
+  useDateFormat();
   const [open, setOpen] = useState(false);
   const [history, setHistory] = useState<History | null>(null);
   const [failed, setFailed] = useState(false);

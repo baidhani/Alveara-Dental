@@ -5,6 +5,7 @@ import { axe } from "jest-axe";
 import { item, json, patient, plan, stubApi } from "../../test/treatmentPlanFixtures";
 import type { Api } from "../../test/treatmentPlanFixtures";
 import { TreatmentPlansPanel } from "./TreatmentPlansPanel";
+import { showInstant } from "../../time/practiceTime";
 
 /**
  * ALV-015-C01: the patient's answer and what follows, against a scripted API. The rules are proven by the backend tests and the real-backend walkthrough; what is proven here is the UI's behaviour: every reader
@@ -61,8 +62,8 @@ describe("where each procedure stands", () => {
     stubApi({ plans: [plan({ items: [item({ id: "it1", itemNumber: 1, ...answered, scheduling: "Scheduled", plannedDate: "2030-05-20", recordedByName: "Fran Front", recordedAtUtc: changedAt })] })] });
     await open(false);
     const line = within(row("PERIO-1")).getByText(/Answer given by Ann Alder \(patient\)\./);
-    expect(line).toHaveTextContent(`Entered by Dr. Okafor on ${new Date(enteredAt).toLocaleString()} (plan revision 2).`);
-    expect(line).toHaveTextContent(`Last changed by Fran Front on ${new Date(changedAt).toLocaleString()}.`);
+    expect(line).toHaveTextContent(`Entered by Dr. Okafor on ${showInstant(enteredAt)} (plan revision 2).`);
+    expect(line).toHaveTextContent(`Last changed by Fran Front on ${showInstant(changedAt)}.`);   // ALV-N027 slice 8: the practice zone and date format, as the screen writes it (was the browser's toLocaleString)
   });
 
   it("shows no separate last change while the answer is the latest change", async () => {

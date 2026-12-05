@@ -1,0 +1,44 @@
+command: npx vitest run src/app/AppShell.practiceZone.test.tsx src/pages/billing/BillingDocumentView.test.tsx src/pages/treatmentplan/TreatmentPlanAnswers.test.tsx
+cwd: src/alveara-client (upper-case C: path)
+tree: 9b4b2e09ed9b2fb03a49a7ea82b6157064ce2eba plus the uncommitted step 2 code
+started: 2026-12-04 23:06:23 -0600
+----- stdout and stderr -----
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+ ❯ src/pages/billing/BillingDocumentView.test.tsx (3 tests | 1 failed) 39ms
+   ❯ statement view (ALV-N021 A3-R02, CR-2) (2)
+     × shows the cut-off, the line date and the service date in the practice zone while the browser is in Tokyo 27ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pages/billing/BillingDocumentView.test.tsx > statement view (ALV-N021 A3-R02, CR-2) > shows the cut-off, the line date and the service date in the practice zone while the browser is in Tokyo
+AssertionError: expected 'DentalKeep Practice1 Main St555-0100S…' to match /7\s*1\/14\/2030\s*Charge/14\
+
+- Expected:
+/7\s*1\/14\/2030\s*Charge/
+
++ Received:
+"DentalKeep Practice1 Main St555-0100Statement of accountFor: Ann LeeAddressed to: Ann LeeUp to: 01/14/2030, 9:30:00 PM#DateEntryDetailsAmountBalance owed after701/14/2030ChargeD1110 - Prophylaxis$120.00$120.00Balance owed: $120.00ChargePerformedAge (days)GroupOpen7 D1110 Prophylaxis01/14/203000-30$120.00By age: 0-30 days $120.00; 31-60 days $0.00; 61-90 days $0.00; over 90 days $0.00."
+
+ ❯ src/pages/billing/BillingDocumentView.test.tsx:54:18
+     52|     const text = renderIn("America/Chicago", "Asia/Tokyo", "statement"…
+     53|     expect(text).toContain("Up to: 01/14/2030, 9:30:00 PM");
+     54|     expect(text).toMatch(/7\s*1\/14\/2030\s*Charge/);                 …
+       |                  ^
+     55|     expect(text).toContain("7 D1110 Prophylaxis01/14/2030");          …
+     56|     expect(text).not.toContain("01/15/2030");                         …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 18 passed (19)
+   Start at  23:06:25
+   Duration  4.58s (tests 45%, environment 34%, transform 9%, setup 9%, import 2%, worker 1%)
+
+----- end of output -----
+ended: 2026-12-04 23:06:30 -0600
+exit code: 1
+summary:  Test Files  1 failed | 2 passed (3) /       Tests  1 failed | 18 passed (19)
+wall-clock seconds: 7

@@ -3,6 +3,7 @@ import { DEFAULT_NUMBERING, displayTooth } from "../odontogram/toothNumbering";
 import type { PlanItem } from "../../services/treatmentPlansApi";
 import { TreatmentPlanItemStateLine } from "./TreatmentPlanItemStateLine";
 import { formatFee, when } from "./treatmentPlanRules";
+import { useDateFormat } from "../../time/dateFormat";
 
 function siteOf(item: PlanItem) {
   if (!item.toothKey) return null;
@@ -14,6 +15,7 @@ function siteOf(item: PlanItem) {
  * out of the total. <paramref name="control"/> is where the screen puts what a person who may change the plan can do with it.
  */
 export function TreatmentPlanItemRow({ item, control }: { item: PlanItem; control?: ReactNode }) {
+  useDateFormat();
   const site = siteOf(item);
   return (
     <li className={`alv-tp__item${item.isWithdrawn ? " alv-tp__item--withdrawn" : ""}`}>

@@ -3,6 +3,7 @@ import { displayTooth, toothName } from "../odontogram/toothNumbering";
 import type { NumberingSystem } from "../odontogram/toothNumbering";
 import { REGION_LABELS, sourceText } from "./diagnosisStructureRules";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 const when = (iso: string) => showInstant(iso);
 const LINK_LABELS: Record<string, string> = { Finding: "Finding", PerioExam: "Periodontal chart" };
@@ -13,6 +14,7 @@ const LINK_LABELS: Record<string, string> = { Finding: "Finding", PerioExam: "Pe
  * that reference is shown separately, as unresolved.
  */
 export function DiagnosisChips({ diagnosis: d, numbering }: { diagnosis: Diagnosis; numbering: NumberingSystem }) {
+  useDateFormat();
   const source = sourceText(d.source, d.sourceNote);
   const links = d.links ?? [];
   return (

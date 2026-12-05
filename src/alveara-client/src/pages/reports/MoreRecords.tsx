@@ -3,11 +3,13 @@ import type { BalanceAccountRecord, BalanceCursor, ClinicalCursor, LedgerCursor,
 import { formatMoment } from "../exports/exportFormat";
 import { PatientLink, RecordsPanel } from "./RecordsPanel";
 import { money, words } from "./reportFormat";
+import { useDateFormat } from "../../time/dateFormat";
 
 interface Common { query: ReportQuery; title: string; timeZone: string; onClose: () => void }
 
 /** The ledger entries behind a financial number. The amount is the entry as stored: its effect on what the patient owes (a payment is negative). */
 export function LedgerEntryRecords({ query, drill, title, timeZone, onClose }: Common & { drill: LedgerDrill }) {
+  useDateFormat();
   return (
     <RecordsPanel<LedgerEntryRecord, LedgerCursor>
       title={title} onClose={onClose} rowKey={(r) => r.id}
@@ -59,6 +61,7 @@ export function PlanItemRecords({ query, cell, title, onClose }: Omit<Common, "t
 
 /** The completed procedures behind a number: when it was performed (as corrected, if it was), its catalog code and the plan's fee estimate. */
 export function ProcedureRecords({ query, drill, title, timeZone, onClose }: Common & { drill: ProcedureDrill }) {
+  useDateFormat();
   return (
     <RecordsPanel<ProcedureRecord, ClinicalCursor>
       title={title} onClose={onClose} rowKey={(r) => r.id}

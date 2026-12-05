@@ -14,6 +14,7 @@ import type { PatientDetail } from "../../services/patientsApi";
 import { FormStatusBadge } from "./FormStatusBadge";
 import "./Forms.css";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 const when = (iso: string | null) => (iso ? showInstant(iso) : "—");
 
@@ -22,6 +23,7 @@ const when = (iso: string | null) => (iso ? showInstant(iso) : "—");
  * one from an active template. Unsigned drafts are listed first-class beside signed and void forms; nothing is implied signed.
  */
 export function PatientFormsPanel({ patient }: { patient: PatientDetail }) {
+  useDateFormat();
   const { hasPermission } = useAuth();
   const canComplete = hasPermission("CompleteForms");
   const [forms, setForms] = useState<PatientFormSummary[] | null>(null);

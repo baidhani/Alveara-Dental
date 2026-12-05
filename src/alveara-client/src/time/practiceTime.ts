@@ -5,7 +5,9 @@
  * helpers only RENDER a server instant in that server-supplied zone. They never fall back to the browser's zone: without a valid zone (or with an
  * unparsable instant) every helper returns `null`, and the screen shows "Time unavailable" instead of a misleading browser-local time.
  *
- * - `formatInstant`: readable display text; may follow the viewer's locale. Never used to fill a `datetime-local` control.
+ * - `formatInstant`: readable display text. Its DATE part follows the practice's date format (ALV-N027 slice 8, PD-37: time/dateFormat.ts), built from the exact
+ *   practice-zone parts (Latin digits, Gregorian); its TIME part keeps each style's own clock (S8-D8) and may follow the viewer's locale. Never used to fill a
+ *   `datetime-local` control. A component that renders it must call useDateFormat().
  * - `toPracticeLocalInput`: the exact ASCII value of a `datetime-local` control (`yyyy-MM-ddTHH:mm`, `:ss` only on request) for a prefill; Latin digits,
  *   Gregorian calendar, 24-hour clock, independent of the browser's locale, calendar and zone. What the person then types is sent as plain text
  *   (`...Local`) and is never turned into an instant here.
@@ -14,17 +16,21 @@
  * Date-only values (date of birth, service dates) are not instants: they use `formatDateOnly` (components/dateOnly.ts) and are never zone-converted.
  */
 
+import { formatYmd, type DateFormat } from "./dateFormat";
+
 /** The display styles the screens use today. */
 export type InstantStyle = "date-time" | "date" | "time" | "time-seconds" | "moment";
 
-const STYLES: Record<InstantStyle, Intl.DateTimeFormatOptions> = {
-  "date-time": { year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit" },
-  date: { year: "numeric", month: "numeric", day: "numeric" },
+/** Each style's TIME part (unchanged by slice 8, S8-D8); null for the date-only style. The date part comes from formatYmd. */
+const TIME_PART: Record<InstantStyle, Intl.DateTimeFormatOptions | null> = {
+  "date-time": { hour: "numeric", minute: "2-digit", second: "2-digit" },
+  date: null,
   time: { hour: "numeric", minute: "2-digit" },
   "time-seconds": { hour: "2-digit", minute: "2-digit", second: "2-digit" },
-  // reports and export history: short month and the zone named
-  moment: { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" },
+  // reports and export history: the zone named
+  moment: { hour: "2-digit", minute: "2-digit", timeZoneName: "short" },
 };
+const HAS_DATE: Record<InstantStyle, boolean> = { "date-time": true, date: true, time: false, "time-seconds": false, moment: true };
 
 /** The fixed locale for exact machine text: Latin digits, Gregorian calendar (the locale's own calendar and digits are never used). */
 const EXACT_LOCALE = "en-US-u-nu-latn-ca-gregory";
@@ -45,12 +51,20 @@ function instantOf(value: string | number | Date): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-/** Readable text for an instant in the practice zone, or null without a usable zone or a valid instant. */
-export function formatInstant(utc: string | number | Date | null | undefined, zone: string | null | undefined, style: InstantStyle = "date-time", locale?: string): string | null {
+/**
+ * Readable text for an instant in the practice zone, or null without a usable zone or a valid instant: the practice day in the given (or current) date
+ * format, then ", " and the style's time ("01/14/2030, 9:30:00 PM"); the time styles have no date part. The day is the PRACTICE day, never the browser's.
+ */
+export function formatInstant(utc: string | number | Date | null | undefined, zone: string | null | undefined, style: InstantStyle = "date-time", locale?: string, format?: DateFormat): string | null {
   if (utc === null || utc === undefined || !isUsableZone(zone)) return null;
   const d = instantOf(utc);
   if (!d) return null;
-  return new Intl.DateTimeFormat(locale, { ...STYLES[style], timeZone: zone }).format(d);
+  const timePart = TIME_PART[style];
+  const time = timePart ? new Intl.DateTimeFormat(locale, { ...timePart, timeZone: zone }).format(d) : null;
+  if (!HAS_DATE[style]) return time;
+  const p = exactParts(d, zone);
+  const date = formatYmd({ year: Number(p.year), month: Number(p.month), day: Number(p.day) }, format);
+  return time === null ? date : `${date}, ${time}`;
 }
 
 /** The practice wall-clock parts of an instant, exactly (Latin digits, Gregorian, h23). */
@@ -60,6 +74,15 @@ function exactParts(d: Date, zone: string): Record<"year" | "month" | "day" | "h
   }).formatToParts(d);
   const get = (t: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === t)?.value ?? "";
   return { year: get("year").padStart(4, "0"), month: get("month"), day: get("day"), hour: get("hour"), minute: get("minute"), second: get("second") };
+}
+
+/** The practice wall-clock parts of an instant as numbers (24-hour), or null without a usable zone or a valid instant. For labels that build their own text. */
+export function practiceClockParts(utc: string | number | Date, zone: string | null | undefined): { year: number; month: number; day: number; hour: number; minute: number } | null {
+  if (!isUsableZone(zone)) return null;
+  const d = instantOf(utc);
+  if (!d) return null;
+  const p = exactParts(d, zone);
+  return { year: Number(p.year), month: Number(p.month), day: Number(p.day), hour: Number(p.hour), minute: Number(p.minute) };
 }
 
 /** The exact value of a `datetime-local` control for an instant: "yyyy-MM-ddTHH:mm" (or with ":ss"), or null without a usable zone or a valid instant. */

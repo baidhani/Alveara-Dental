@@ -7,6 +7,7 @@ import { caseErrorMessage, getCaseDocuments, linkCaseDocument, unlinkCaseDocumen
 import type { CaseDocument, ExternalCase } from "../../services/externalCasesApi";
 import { formatDay } from "./externalCaseFormat";
 import "../followups/followups.css";
+import { useDateFormat } from "../../time/dateFormat";
 
 interface Props { c: ExternalCase; canManage: boolean; onChanged: () => void }
 
@@ -16,6 +17,7 @@ interface Props { c: ExternalCase; canManage: boolean; onChanged: () => void }
  * could not load rather than showing an empty list.
  */
 export function CaseDocumentsSection({ c, canManage, onChanged }: Props) {
+  useDateFormat();
   const [docs, setDocs] = useState<CaseDocument[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [options, setOptions] = useState<{ id: string; title: string }[]>([]);

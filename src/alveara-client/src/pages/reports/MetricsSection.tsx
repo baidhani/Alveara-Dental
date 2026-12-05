@@ -6,6 +6,7 @@ import { formatMoment } from "../exports/exportFormat";
 import { ReportFrame } from "./ReportFrame";
 import { NOT_AVAILABLE_REASONS, percent, queryKey, searchFromQuery } from "./reportFormat";
 import { useReport } from "./useReport";
+import { useDateFormat } from "../../time/dateFormat";
 
 /** Where a person can see the records behind a metric: the report that lists them (only for metrics whose records a report lists). */
 const RECORDS: Record<string, { report: string; label: string }> = {
@@ -20,6 +21,7 @@ const RECORDS: Record<string, { report: string; label: string }> = {
  * there is a link to it for the same period.
  */
 export function MetricsSection({ query }: { query: ReportQuery }) {
+  useDateFormat();
   const { hasPermission } = useAuth();
   const { outcome, again } = useReport((signal) => getMeasurement(query, undefined, signal), queryKey(query));
 

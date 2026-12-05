@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { getMyPermissions, logout as apiLogout, setUnauthorizedHandler } from "../services/authApi";
 import type { MyPermissions } from "../services/authApi";
 import { isUsableZone, setRenderZone } from "../time/practiceTime";
+import { setRenderDateFormat } from "../time/dateFormat";
 // ALV-N020 R02: the context object, its types and useIdentityEpoch live in authContextObject.ts, so this file exports only components and useAuth.
 import { AuthContext } from "./authContextObject";
 import type { AuthState } from "./authContextObject";
@@ -47,6 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     currentUserRef.current = null;
     zoneInUseRef.current = null;   // ALV-N021 A3: the next sign-in starts fresh, not "changed"
     setRenderZone(null);           // and no screen renders a time without a session zone
+    setRenderDateFormat(null);     // ALV-N027 slice 8 (A5): signed out, the screen date format is MDY again
     setPracticeZoneChangedTo(null);
     setSessionExpiringSoon(false);
     setConnectionLost(false);
@@ -90,6 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (zone !== null && zoneInUseRef.current !== null && zone !== zoneInUseRef.current) setPracticeZoneChangedTo(zone);
       if (zone !== null) zoneInUseRef.current = zone;
       setRenderZone(zone);   // the zone every screen renders instants in (null = "Time unavailable", never the browser zone)
+      setRenderDateFormat(result.practiceDateFormat);   // ALV-N027 slice 8 (A5): the practice date format, from every successful identity load (unknown or missing = MDY); a failed refresh (below) keeps it
       setState({
         kind: "signed-in",
         userId: result.userId,                                                                     // ALV-N027 (D-05); undefined from an older server

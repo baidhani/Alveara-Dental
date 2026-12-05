@@ -9,6 +9,8 @@ import type { WindowRow } from "./configuration/availabilityRules";
 import { addDaysToDate, practiceToday } from "../time/practiceTime";
 import { NotificationProvider } from "../components/Notification";
 import { AuthProvider } from "../contexts/AuthContext";  // ALV-N020: the staff tab reads the signed-in permissions, as in the app
+import { signedInSession } from "../test/signedInSession";
+import { getRenderDateFormat } from "../time/dateFormat";
 
 function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -155,6 +157,46 @@ describe("ConfigurationHubPage (ALV-N003)", () => {
     expect(JSON.parse((put![1] as RequestInit).body as string)).toEqual({ confirmationRequired: false, markReadyRequired: true, rowVersion: "v1" });
     expect(confirm).not.toBeChecked();
     expect(save).toBeDisabled();
+  });
+
+  it("ALV-N027 slice 8: saves the practice date format with the version it read, then refreshes the identity so every screen uses it", async () => {
+    const practice = { id: "x", name: "Alveara", phone: null, addressLine: null, timeZoneId: "America/Chicago", currency: "USD", configured: true, rowVersion: "v1", dateFormat: "MDY" };
+    let identity = 0;
+    const fetchMock = stubApi({
+      "/api/auth/permissions": () => jsonResponse(signedInSession({ username: "u", role: "Administrator", permissions: [], practiceDateFormat: identity++ === 0 ? "MDY" : "DMY" })),
+      "/api/config/practice/date-format": () => jsonResponse({ ...practice, rowVersion: "v2", dateFormat: "DMY" }),
+      "/api/config/practice": () => jsonResponse(practice),
+    });
+    renderHub();
+    const form = within(await screen.findByRole("form", { name: "Date format" }));
+    expect(form.getByRole("radio", { name: /MM\/DD\/YYYY/ })).toBeChecked();
+    const save = form.getByRole("button", { name: "Save date format" });
+    expect(save).toBeDisabled();                                                                   // nothing changed yet
+    expect(form.getByText(/Printed documents always show dates as 14 Mar 1985\./)).toBeInTheDocument();
+
+    await userEvent.click(form.getByRole("radio", { name: /DD\/MM\/YYYY/ }));
+    const identityCallsBefore = fetchMock.mock.calls.filter(([u]) => String(u).includes("/api/auth/permissions")).length;
+    await userEvent.click(save);
+    expect(await screen.findByText("Date format saved. Printed documents are unchanged.")).toBeInTheDocument();
+    const put = fetchMock.mock.calls.find(([u]) => String(u).includes("/api/config/practice/date-format"));
+    expect((put![1] as RequestInit).method).toBe("PUT");
+    expect(JSON.parse((put![1] as RequestInit).body as string)).toEqual({ dateFormat: "DMY", rowVersion: "v1" });
+    expect(fetchMock.mock.calls.filter(([u]) => String(u).includes("/api/auth/permissions")).length).toBeGreaterThan(identityCallsBefore);   // the identity was refreshed
+    await waitFor(() => expect(getRenderDateFormat()).toBe("DMY"));
+  });
+
+  it("ALV-N027 slice 8: a stale date-format save shows the conflict and changes nothing", async () => {
+    const practice = { id: "x", name: "Alveara", phone: null, addressLine: null, timeZoneId: "America/Chicago", currency: "USD", configured: true, rowVersion: "v1", dateFormat: "MDY" };
+    stubApi({
+      "/api/config/practice/date-format": () => jsonResponse({ error: "concurrency_conflict", message: "Someone else changed this practice. Reload to see the current version.", entityType: "PracticeSettings", entityId: "x", currentRowVersion: "v9" }, 409),
+      "/api/config/practice": () => jsonResponse(practice),
+    });
+    renderHub();
+    const form = within(await screen.findByRole("form", { name: "Date format" }));
+    await userEvent.click(form.getByRole("radio", { name: /YYYY-MM-DD/ }));
+    await userEvent.click(form.getByRole("button", { name: "Save date format" }));
+    expect(await form.findByRole("button", { name: /Reload/ })).toBeInTheDocument();
+    expect(getRenderDateFormat()).toBe("MDY");
   });
 
   it("does not offer the visit workflow settings before the practice is saved", async () => {

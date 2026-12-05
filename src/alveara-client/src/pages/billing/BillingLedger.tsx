@@ -4,6 +4,7 @@ import { formatMoney } from "../../services/billingApi";
 import type { BillingAccount, BillingEntry } from "../../services/billingApi";
 import { standingOf, standingText } from "./billingLedgerView";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 /** What an entry is about, in words a billing person would use. */
 function describe(e: BillingEntry): string {
@@ -34,6 +35,7 @@ interface Props {
  * entry stays visible with the entry that undid it.
  */
 export function BillingLedger({ account, onReverse, onApply, onRefund, onMove, onCorrect, onReceipt, justSaved }: Props) {
+  useDateFormat();
   const actions = onReverse !== undefined || onApply !== undefined || onRefund !== undefined || onMove !== undefined || onCorrect !== undefined || onReceipt !== undefined;
   return (
     <table className="alv-bill__table" aria-label="Account history">

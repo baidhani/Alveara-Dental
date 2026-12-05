@@ -4,6 +4,7 @@ import type { AgingView, TimelineEvent } from "../../services/billingStatementsA
 import { formatMoney } from "../../services/billingApi";
 import { BillingChargeSource } from "./BillingChargeSource";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 const money = (text: string) => `$${text}`;
 
@@ -33,6 +34,7 @@ export function BillingAging({ patientId, version }: { patientId: string; versio
  * loaded when asked for (it is the long view) and says plainly when it could not be loaded rather than showing an empty history.
  */
 export function BillingTimeline({ patientId, version, canViewClinical = false }: { patientId: string; version: string | null; canViewClinical?: boolean }) {
+  useDateFormat();
   const [open, setOpen] = useState(false);
   const [sourceOf, setSourceOf] = useState<number | null>(null);
   const [events, setEvents] = useState<TimelineEvent[] | null>(null);

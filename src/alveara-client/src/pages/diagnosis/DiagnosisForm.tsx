@@ -12,6 +12,7 @@ import type { StructureDraft } from "./diagnosisStructureRules";
 import { LABEL_MAX, NOTES_MAX, REFERENCE_MAX, checkDiagnosis, entryFromDraft } from "./diagnosisRules";
 import type { DiagnosisDraft } from "./diagnosisRules";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 const FIELDS = ["encounterId", "label", "toothKey", "regionKey", "codingSystem", "code", "source", "sourceNote", "notes", "treatmentPlanReference", "reason"] as const;
 
@@ -45,6 +46,7 @@ interface Props {
 export function DiagnosisForm({ patientId, numbering, encounters: all, correcting, onSaved, onConflict, onCancel, onBusyChange }: Props) {
   // ALV-N022 A2 (OD-06 as amended): a finalized encounter accepts no new diagnosis, so it is not offered here (the server refuses it too). Only this picker filters;
   // the patient's encounter list itself is unchanged, and completion/adoption pickers still offer finalized encounters (ALV-008-C01 D6).
+  useDateFormat();
   const encounters = all.filter((e) => e.status !== "Finalized");
   const finalizedHidden = encounters.length < all.length;
   const [initial] = useState<DiagnosisDraft>(() => correcting

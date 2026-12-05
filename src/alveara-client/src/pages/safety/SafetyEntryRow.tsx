@@ -16,6 +16,7 @@ import type { SaveResult } from "./SafetyForms";
 import { SafetyHistory } from "./SafetyHistory";
 import { when } from "./safetyText";
 import "./Safety.css";
+import { useDateFormat } from "../../time/dateFormat";
 
 type Mode = "view" | "edit" | "resolve" | "reopen";
 
@@ -41,6 +42,7 @@ interface Props {
  * ALV-N027 S3-11 (Amendment A4 R03, F2f, row 103): Change opens the alert form (unchanged) in a side panel; resolve and reopen stay inline for now (row 104 is F5).
  */
 export function SafetyEntryRow({ entry, patientId, canWrite, canAcknowledge, busy, run, justSaved = false, onSaved }: Props) {
+  useDateFormat();
   const [mode, setMode] = useState<Mode>("view");
   // ALV-N027 S3-11 (Amendment A4 R03, F5, row 104): resolve and reopen are modal dialogs; the safety panel routes their messages while one is open
   useRoutedDialog(mode === "resolve" || mode === "reopen");

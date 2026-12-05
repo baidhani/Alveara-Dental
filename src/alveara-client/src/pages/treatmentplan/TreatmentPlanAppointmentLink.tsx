@@ -4,6 +4,7 @@ import { isNetworkFailure } from "../../services/clinicalApi";
 import { getLinkableAppointments, linkPlanItemAppointment, listTreatmentPlans, planFieldErrorsOf, unlinkPlanItemAppointment } from "../../services/treatmentPlansApi";
 import type { LinkableAppointment, PlanItem, TreatmentPlan } from "../../services/treatmentPlansApi";
 import { when } from "./treatmentPlanRules";
+import { useDateFormat } from "../../time/dateFormat";
 
 interface Props {
   plan: TreatmentPlan;
@@ -25,6 +26,7 @@ async function reloaded(plan: TreatmentPlan): Promise<TreatmentPlan> {
  * books anything. The appointment itself is not changed; a later move is followed and a cancellation or no-show shows the procedure as not booked.
  */
 export function TreatmentPlanAppointmentLink({ plan, item, onDone, onCancel, onBusyChange }: Props) {
+  useDateFormat();
   const id = useId();
   const linked = item.appointment?.live ? item.appointment : null;
   const [appointments, setAppointments] = useState<LinkableAppointment[] | null>(null);

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import type { CompletionResult } from "../../services/completionApi";
 import { money } from "./completionReviewRules";
 import { when } from "./treatmentPlanRules";
+import { useDateFormat } from "../../time/dateFormat";
 
 const chartWords = (outcome: string): string =>
   outcome === "Updated" ? "chart finding marked Completed" : outcome === "AlreadyCompleted" ? "chart finding already Completed"
@@ -12,6 +13,7 @@ const chartWords = (outcome: string): string =>
  * history, the odontogram and the account ledger.
  */
 export function CompletionResultPanel({ result, patientId, onDone }: { result: CompletionResult; patientId: string; onDone: () => void }) {
+  useDateFormat();
   return (
     <section className="alv-dx__form" aria-label="Completion recorded">
       <h3>{result.replayed ? "Already completed: nothing new was recorded" : `${result.procedures.length} procedure${result.procedures.length === 1 ? "" : "s"} completed`}</h3>

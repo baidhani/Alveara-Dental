@@ -6,6 +6,7 @@ import { showInstant } from "../../time/practiceTime";
 import { DashboardWidget } from "./DashboardWidget";
 import { dueFollowUps, nextAppointments, WIDGET_ROWS } from "./dashboardRules";
 import { isCountedPage, isList, isPage, useWidgetLoad } from "./useWidgetLoad";
+import { useDateFormat } from "../../time/dateFormat";
 
 /**
  * ALV-N027 Amendment A3 R02 (S3-01): the three operational widgets. The page renders a widget only when the viewer holds its permission, so a widget that is not rendered never
@@ -38,6 +39,7 @@ export function TodayScheduleWidget({ today, now = () => new Date() }: { today: 
 
 /** Section 3.2. */
 export function MyFollowUpsWidget({ today }: { today: string | null }) {
+  useDateFormat();
   const load = useCallback((signal: AbortSignal) => (today ? listMine("open", signal) : NEVER()), [today]);
   const { state, retry } = useWidgetLoad(load, isPage);
   return (
@@ -62,6 +64,7 @@ export function MyFollowUpsWidget({ today }: { today: string | null }) {
 
 /** Section 3.3. */
 export function UnreadMessagesWidget() {
+  useDateFormat();
   const load = useCallback((signal: AbortSignal) => listMessages("inbox", 1, { unread: true, pageSize: WIDGET_ROWS, signal }), []);
   const { state, retry } = useWidgetLoad(load, isCountedPage);
   return (

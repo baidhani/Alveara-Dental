@@ -7,6 +7,7 @@ import { formatWhen } from "./followUpFormat";
 import { JustSavedLabel } from "../../components/surface/JustSavedLabel";
 import { justSavedRowId } from "../../components/surface/useJustSaved";
 import "./followups.css";
+import { useDateFormat } from "../../time/dateFormat";
 
 interface Props {
   task: FollowUp;
@@ -21,6 +22,7 @@ interface Props {
 
 /** STORY-009: one follow-up in a list: what, when it is due (and that it is overdue, in words, not only in colour), who is responsible, its state and its actions and history. */
 export function FollowUpItem({ task, canManage, onEdit, onComplete, onCancel, justSaved = false }: Props) {
+  useDateFormat();
   const [showHistory, setShowHistory] = useState(false);
   const open = task.status === "Open";
   return (

@@ -11,6 +11,7 @@ import { documentStatus } from "./documentStatus";
 import { describeBillingFailure } from "./billingFailure";
 import { ReceiptView, StatementView } from "./BillingDocumentView";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 interface Props {
   patientId: string;
@@ -42,6 +43,7 @@ const errorText = (err: unknown) => (err instanceof ApiError && typeof err.body.
  * replacement"), and the list then says which receipt superseded which. The preview or opened document is scrolled into view and takes focus (F-113), and its number is printed with it (Q-5av).
  */
 export function BillingDocuments({ patientId, canWrite, controlRef, version, onAction, openReceipt, onReceiptOpened }: Props) {
+  useDateFormat();
   const id = useId();
   const [issued, setIssued] = useState<IssuedDocument[] | null>(null);
   const [preview, setPreview] = useState<DocumentPreview | null>(null);

@@ -9,6 +9,7 @@ import { adminHistory } from "../../services/notificationsApi";
 import type { HistoryItem, Paged } from "../../services/notificationsApi";
 import { showInstant } from "../../time/practiceTime";
 import { BreakGlassPanel } from "./BreakGlassPanel";
+import { useDateFormat } from "../../time/dateFormat";
 
 const when = (iso: string | null) => (iso ? showInstant(iso) : "");
 
@@ -18,6 +19,7 @@ const when = (iso: string | null) => (iso ? showInstant(iso) : "");
  * ALV-N027 F5 part 14 (row 76): the break-glass action lives in BreakGlassPanel and asks in a dialog.
  */
 export function AdminNotificationsPage() {
+  useDateFormat();
   const { hasPermission } = useAuth();
   const [status, setStatus] = useState("");
   const [state, setState] = useState<{ kind: "loading" } | { kind: "denied" } | { kind: "error" } | { kind: "loaded"; data: Paged<HistoryItem> }>({ kind: "loading" });

@@ -2,6 +2,7 @@ import { cancelCategoryLabel, dateOf, timeOf } from "../../services/schedulingAp
 import type { AppointmentEvent } from "../../services/schedulingApi";
 import { STATE_LABELS } from "../flow/visitLabels";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 const EVENT_LABELS: Record<string, string> = { Scheduled: "Scheduled", Rescheduled: "Rescheduled", Cancelled: "Cancelled", NoShow: "Marked as a no-show", NotesChanged: "Note changed",
   CheckedIn: "Patient checked in", TreatmentStarted: "Treatment started", Completed: "Visit completed",
@@ -19,6 +20,7 @@ const DETAIL_REPEATS = new Set(["Cancelled", "NoShow", "ProviderReassigned", "Ro
  * in"), and a detail that only repeats the event's name is left out.
  */
 export function AppointmentHistory({ history }: { history: AppointmentEvent[] | null }) {
+  useDateFormat();
   return (
     <section aria-labelledby="cal-history-title">
       <h3 id="cal-history-title" className="alv-workspace__subtitle">History</h3>

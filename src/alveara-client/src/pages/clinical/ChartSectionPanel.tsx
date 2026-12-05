@@ -16,6 +16,7 @@ import { justSavedRowId, useJustSaved } from "../../components/surface/useJustSa
 import { useJustSavedNew } from "../../components/surface/useJustSavedNew";
 import type { SaveResult } from "./SectionPanel";
 import "./Clinical.css";
+import { useDateFormat } from "../../time/dateFormat";
 
 interface Props {
   section: EncounterSection;
@@ -89,6 +90,7 @@ function RemoveForm({ item, busy, onSubmit, onCancel }: { item: RecordItem; busy
  * and history - confirm the list is current. Cancelling changes nothing.
  */
 export function ChartSectionPanel(props: Props) {
+  useDateFormat();
   const { section, editable, busy, existing } = props;
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);

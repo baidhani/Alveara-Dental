@@ -3,6 +3,7 @@ import { formatMoney } from "../../services/billingApi";
 import { getChargeSource, isChargeSource } from "../../services/billingStatementsApi";
 import type { ChargeSource } from "../../services/billingStatementsApi";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 const when = (iso: string) => showInstant(iso);
 
@@ -12,6 +13,7 @@ const when = (iso: string) => showInstant(iso);
  * procedure completed the old, state-only way is shown as having no completion record rather than as having none of anything. A failed load says so instead of showing an empty source.
  */
 export function BillingChargeSource({ patientId, entryNumber }: { patientId: string; entryNumber: number }) {
+  useDateFormat();
   const [source, setSource] = useState<ChargeSource | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {

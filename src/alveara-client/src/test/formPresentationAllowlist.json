@@ -402,6 +402,14 @@
       "note": "settings"
     },
     {
+      "file": "src/pages/configuration/DateFormatPanel.tsx",
+      "disposition": "INL",
+      "rows": [
+        "47b"
+      ],
+      "note": "settings"
+    },
+    {
       "file": "src/pages/diagnosis/DiagnosisAmendForm.tsx",
       "disposition": "FIELD_PIECE",
       "rows": [

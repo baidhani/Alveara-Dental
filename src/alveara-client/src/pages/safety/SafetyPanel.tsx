@@ -24,6 +24,7 @@ import type { SaveResult } from "./SafetyForms";
 import { SafetyEntryRow } from "./SafetyEntryRow";
 import { when } from "./safetyText";
 import "./Safety.css";
+import { useDateFormat } from "../../time/dateFormat";
 
 type Saving = { kind: "idle" } | { kind: "saving" } | { kind: "saved"; text: string } | { kind: "failed"; text: string };
 
@@ -82,6 +83,7 @@ function ClearanceRequestForm({ busy, onSubmit, onCancel }: { busy: boolean; onS
  * open forms keep what was typed. Permissions only decide which controls are drawn; they never decide when data is loaded.
  */
 export function SafetyPanel({ patient }: { patient: PatientDetail }) {
+  useDateFormat();
   const { hasPermission } = useAuth();
   const canWrite = hasPermission("ManageClinicalNotes");
   const canAcknowledge = hasPermission("ViewClinicalDocumentation");

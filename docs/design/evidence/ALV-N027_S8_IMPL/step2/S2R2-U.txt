@@ -1,0 +1,19 @@
+command: npx vitest run src/app/AppShell.practiceZone.test.tsx src/pages/billing/BillingDocumentView.test.tsx src/pages/treatmentplan/TreatmentPlanAnswers.test.tsx
+cwd: src/alveara-client (upper-case C: path)
+tree: 9b4b2e09ed9b2fb03a49a7ea82b6157064ce2eba plus the uncommitted step 2 code
+started: 2026-12-04 23:08:48 -0600
+----- stdout and stderr -----
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+
+ Test Files  3 passed (3)
+      Tests  19 passed (19)
+   Start at  23:08:50
+   Duration  4.85s (tests 46%, environment 31%, transform 11%, setup 9%, import 3%)
+
+----- end of output -----
+ended: 2026-12-04 23:08:55 -0600
+exit code: 0
+summary:  Test Files  3 passed (3) /       Tests  19 passed (19)
+wall-clock seconds: 7

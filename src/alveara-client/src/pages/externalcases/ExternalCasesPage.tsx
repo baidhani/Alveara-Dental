@@ -6,6 +6,7 @@ import { listCases, routeOf } from "../../services/externalCasesApi";
 import type { CaseKind, CasePage } from "../../services/externalCasesApi";
 import { formatDay, kindLabel, statusLabel } from "./externalCaseFormat";
 import "../followups/followups.css";
+import { useDateFormat } from "../../time/dateFormat";
 
 type View = "open" | "overdue" | "closed" | "all";
 const PAGE_SIZE = 25;
@@ -15,6 +16,7 @@ const PAGE_SIZE = 25;
  * the outside party, the status and the due date in words, with OVERDUE said as text beside the date and never by colour alone. A failed load says it could not load rather than showing an empty list.
  */
 export function ExternalCasesPage() {
+  useDateFormat();
   const [view, setView] = useState<View>("open");
   const [kind, setKind] = useState<CaseKind | "">("");
   const [status, setStatus] = useState("");

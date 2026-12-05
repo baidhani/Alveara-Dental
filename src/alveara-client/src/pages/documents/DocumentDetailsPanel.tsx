@@ -4,11 +4,13 @@ import { LoadingState } from "../../components/StatePatterns";
 import { getDocument } from "../../services/documentsApi";
 import type { DocumentDetail } from "../../services/documentsApi";
 import { formatDateTime, historyText } from "./documentText";
+import { useDateFormat } from "../../time/dateFormat";
 
 /**
  * ALV-010-C01: one document's history: every import, move between categories, edit and open with who and when, and every inactivation (with its reason) and reactivation. Read-only; nothing here changes a document.
  */
 export function DocumentDetailsPanel({ documentId, title, onClose }: { documentId: string; title: string; onClose: () => void }) {
+  useDateFormat();
   const [detail, setDetail] = useState<DocumentDetail | null>(null);
   const [failed, setFailed] = useState(false);
 

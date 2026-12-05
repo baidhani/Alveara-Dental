@@ -12,6 +12,7 @@ import { TreatmentPlanRevisions } from "./TreatmentPlanRevisions";
 import { TreatmentPlanStateControls } from "./TreatmentPlanStateControls";
 import { TreatmentPlanActivity } from "./TreatmentPlanActivity";
 import { answerWords, planStateWords, when } from "./treatmentPlanRules";
+import { useDateFormat } from "../../time/dateFormat";
 
 interface Props extends Partial<ChangeProps> {
   plan: TreatmentPlan;
@@ -30,6 +31,7 @@ interface Props extends Partial<ChangeProps> {
  * not an insurance estimate), which revision this is and the reference code old diagnosis notes can be tied to. A withdrawn plan is shown as Withdrawn with who withdrew it and why; nothing is ever deleted.
  */
 export function TreatmentPlanCard({ plan, canWrite = false, diagnoses = [], procedures = [], patientName, onChanged, onConflict, justSaved = false }: Props) {
+  useDateFormat();
   const [copy, setCopy] = useState(false);
   const withdrawn = plan.status === "Withdrawn";
   const change = canWrite && !withdrawn && onChanged && onConflict ? { onChanged, onConflict } : null;

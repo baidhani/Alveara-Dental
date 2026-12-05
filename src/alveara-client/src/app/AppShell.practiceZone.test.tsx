@@ -49,7 +49,7 @@ describe("the practice zone in the shell (ALV-N021 A3)", () => {
   it("renders a screen's instants in the session zone, with no banner", async () => {
     stubSessions(signedInSession({ username: "u", role: "Billing", permissions: [] }));
     renderShell();
-    await waitFor(() => expect(plain(screen.getByTestId("when").textContent)).toBe("1/14/2030, 9:30:00 PM"));
+    await waitFor(() => expect(plain(screen.getByTestId("when").textContent)).toBe("01/14/2030, 9:30:00 PM"));
     expect(screen.queryByText(/Times cannot be shown/)).not.toBeInTheDocument();
   });
 
@@ -66,10 +66,10 @@ describe("the practice zone in the shell (ALV-N021 A3)", () => {
       signedInSession({ username: "u", role: "Billing", permissions: [], practiceTimeZoneId: "America/Denver" }),
     );
     renderShell();
-    await waitFor(() => expect(plain(screen.getByTestId("when").textContent)).toBe("1/14/2030, 9:30:00 PM"));
+    await waitFor(() => expect(plain(screen.getByTestId("when").textContent)).toBe("01/14/2030, 9:30:00 PM"));
     await act(async () => { screen.getByText("refresh").click(); });
     expect(await screen.findByText(/Your session was refreshed; times are shown in America\/Denver\./)).toBeInTheDocument();
-    expect(plain(screen.getByTestId("when").textContent)).toBe("1/14/2030, 8:30:00 PM");
+    expect(plain(screen.getByTestId("when").textContent)).toBe("01/14/2030, 8:30:00 PM");
     await act(async () => { screen.getByRole("button", { name: "Dismiss" }).click(); });
     expect(screen.queryByText(/Your session was refreshed/)).not.toBeInTheDocument();
   });

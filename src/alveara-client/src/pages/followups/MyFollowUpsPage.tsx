@@ -6,11 +6,13 @@ import type { FollowUpFilter, FollowUpPage } from "../../services/followUpsApi";
 import { Button } from "../../components/Button";
 import { formatWhen } from "./followUpFormat";
 import "./followups.css";
+import { useDateFormat } from "../../time/dateFormat";
 
 const FILTERS: { id: FollowUpFilter; label: string }[] = [{ id: "open", label: "Open" }, { id: "closed", label: "Closed" }, { id: "all", label: "All" }];
 
 /** STORY-009: the follow-ups the signed-in person is responsible for, soonest due first, each with a link to the patient follow-ups where it is worked. Overdue is said in words. */
 export function MyFollowUpsPage() {
+  useDateFormat();
   const [filter, setFilter] = useState<FollowUpFilter>("open");
   const [page, setPage] = useState<FollowUpPage | null>(null);
   const [failed, setFailed] = useState(false);

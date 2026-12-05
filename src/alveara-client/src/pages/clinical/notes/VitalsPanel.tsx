@@ -16,6 +16,7 @@ import { VitalsForm } from "./VitalsForm";
 import type { SaveResult } from "../SectionPanel";
 import "../Clinical.css";
 import { showInstant } from "../../../time/practiceTime";
+import { useDateFormat } from "../../../time/dateFormat";
 
 const when = (iso: string) => showInstant(iso);
 
@@ -50,6 +51,7 @@ function describeVitals(v: EncounterVitals): string {
  * idempotency key per reading is reused on every retry, so a dropped connection can never record the same reading twice.
  */
 export function VitalsPanel({ encounter, editable, busy, run }: Props) {
+  useDateFormat();
   const [recording, setRecording] = useState(false);
   const saved = useJustSaved();
   const fresh = useJustSavedNew(encounter.vitals.map((v) => v.id), saved.mark);

@@ -1,0 +1,19 @@
+command: npx vitest run src/contexts/AuthContext.dateFormat.test.tsx
+cwd: src/alveara-client (upper-case C: path)
+tree: 9b4b2e09ed9b2fb03a49a7ea82b6157064ce2eba plus the uncommitted step 2 code
+started: 2026-12-04 23:05:25 -0600
+----- stdout and stderr -----
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  23:05:27
+   Duration  1.84s (environment 66%, setup 12%, transform 11%, tests 8%, import 2%, worker 1%)
+
+----- end of output -----
+ended: 2026-12-04 23:05:29 -0600
+exit code: 0
+summary:  Test Files  1 passed (1) /       Tests  4 passed (4)
+wall-clock seconds: 4

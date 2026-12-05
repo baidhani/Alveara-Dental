@@ -9,6 +9,7 @@ import type { Finding } from "../../services/odontogramApi";
 import { getPerioCharts } from "../../services/perioApi";
 import type { PerioChart } from "../../services/perioApi";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 interface Props {
   diagnosis: Diagnosis;
@@ -27,6 +28,7 @@ const findingText = (f: Finding) => `${f.conditionLabel} on tooth ${f.toothKey}$
  * offered again. If a list cannot be loaded the form says so rather than showing it as empty.
  */
 export function DiagnosisLinkForm({ diagnosis: d, onLinked, onCancel, onBusyChange }: Props) {
+  useDateFormat();
   const id = useId();
   const [findings, setFindings] = useState<Finding[] | null>(null);
   const [charts, setCharts] = useState<PerioChart[] | null>(null);

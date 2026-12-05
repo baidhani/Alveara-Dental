@@ -16,6 +16,7 @@ import type { SaveResult } from "../SectionPanel";
 import { ItemHistory } from "./ItemHistory";
 import "../Clinical.css";
 import { showInstant } from "../../../time/practiceTime";
+import { useDateFormat } from "../../../time/dateFormat";
 
 const when = (iso: string) => showInstant(iso, "date");
 
@@ -76,6 +77,7 @@ function ReasonForm({ label, hint, required, submitLabel, busy, onSubmit, onCanc
  * stays in its history). Nothing is overwritten: every change adds a version that the history shows.
  */
 export function RecordItemRow({ item, canWrite, busy, run }: Props) {
+  useDateFormat();
   const [mode, setMode] = useState<Mode>("view");
   const [status, setStatus] = useState<ItemStatus>(item.status);
   const statusId = useId();

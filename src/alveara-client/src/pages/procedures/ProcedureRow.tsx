@@ -13,10 +13,12 @@ import { JustSavedLabel } from "../../components/surface/JustSavedLabel";
 import { justSavedRowId } from "../../components/surface/useJustSaved";
 import { requestCloseActive } from "../../components/surface/useSurface";
 import { CATEGORY_TEXT, CODE_SYSTEM_TEXT, appliesText, changeTypeText, dateText, formatFee, inputOf, when } from "./procedureText";
+import { useDateFormat } from "../../time/dateFormat";
 
 export type RunProcedure = (change: () => Promise<ProcedureDetail>, savedText: string) => Promise<SaveResult>;
 
 function VersionLine({ v }: { v: ProcedureVersion }) {
+  useDateFormat();
   return (
     <li>
       <span className="alv-clinical__history-what">Version {v.versionNumber}: {formatFee(v.fee)}</span>
@@ -29,6 +31,7 @@ function VersionLine({ v }: { v: ProcedureVersion }) {
 }
 
 function ProcedureHistory({ p }: { p: ProcedureSummary }) {
+  useDateFormat();
   const [open, setOpen] = useState(false);
   const [data, setData] = useState<{ versions: ProcedureVersion[]; events: ProcedureEvent[] } | null>(null);
   const [failed, setFailed] = useState(false);
@@ -116,6 +119,7 @@ function InactivateForm({ p, busy, run, onDone }: { p: ProcedureSummary; busy: b
 
 /** ALV-N027 S3-11 (Amendment A4 R03, F3c, row 57): Change opens the procedure form (unchanged) in a side panel; the changed row is marked "Just saved". */
 export function ProcedureRow({ p, canManage, busy, run, justSaved = false, onSaved }: { p: ProcedureSummary; canManage: boolean; busy: boolean; run: RunProcedure; justSaved?: boolean; onSaved?: (id: string) => void }) {
+  useDateFormat();
   const [mode, setMode] = useState<"view" | "change" | "inactivate" | "reactivate">("view");
   const v = p.version;
   const done = () => setMode("view");

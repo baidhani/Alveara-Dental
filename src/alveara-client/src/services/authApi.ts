@@ -44,6 +44,8 @@ export interface MyPermissions {
   /** ALV-N021 A3 (briefing 4.1-1): the practice time zone (canonical IANA id) every instant is shown in; the same for every signed-in user. Missing from a
    *  server older than A3, in which case times show as unavailable (never in the browser's zone). */
   practiceTimeZoneId?: string | null;
+  /** ALV-N027 slice 8 (PD-37): the practice screen date format, "MDY" | "YMD" | "DMY"; missing from an older server (read as MDY). */
+  practiceDateFormat?: string | null;
   /** ALV-N030: the account must choose its own password before anything else (the server refuses other routes until it does). */
   mustChangePassword?: boolean;
   /** ALV-N027 (N27-S3-10): the account's patient-workspace tab layout ("Grouped" | "AllTabs"); absent from older servers, which means Grouped. */

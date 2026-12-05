@@ -112,6 +112,7 @@
 |---|---|---|---|---|---|---|---|
 | 46 | Practice information | Practice configuration → Practice | `PracticeTab.tsx` | 6 | ALWAYS (settings) | **INLINE settings (keep)**, with Save at the end | the page's purpose |
 | 47 | Visit workflow | Practice configuration → Practice | `VisitWorkflowPanel.tsx` | 2 | ALWAYS (settings) | **INLINE settings (keep)** | |
+| 47b | Date format | Practice configuration → Practice | `DateFormatPanel.tsx` | 3 | ALWAYS (settings) | **INLINE settings (keep)** | ALV-N027 slice 8 step 2 (PD-37; form guard review R03): added with the practice date-format setting; inline like row 47, its own save. |
 | 48 | Add or edit: location, operatory, appointment type, staff member, provider (5 tabs, one shared component) | Practice configuration | `ConfigEntityPanel.tsx` | 2-5 | BTN-INLINE, ROW-INLINE (form below the list; it scrolls to the form since slice 2, F-020) | **SIDE PANEL** (one change covers all 5 tabs) | Slice 6: Part B (a70d04d): the provider form's Specialty is a catalogue select with custom text; same side panel, no new form. |
 | 49 | Inactivate or reactivate a configuration record | Practice configuration | `ConfigEntityPanel.tsx` | 0 | ROW-INLINE confirm | **DIALOG** | Slice 6: Part F (5dd675f): user-facing wording is "Deactivate". |
 | 50 | Staff: confirm inactivation (the login is disabled too), unlink a login | Practice configuration → Staff | `StaffLoginDialogs.tsx` | 0-1 | ROW-INLINE | **DIALOG** | Slice 6: Part F (5dd675f): user-facing wording is "Deactivate". |

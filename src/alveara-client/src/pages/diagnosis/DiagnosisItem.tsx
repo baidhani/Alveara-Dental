@@ -17,6 +17,7 @@ import { DiagnosisHistory } from "./DiagnosisHistory";
 import { DiagnosisLinkForm } from "./DiagnosisLinkForm";
 import { DiagnosisReasonForm } from "./DiagnosisReasonForm";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 const when = (iso: string) => showInstant(iso);
 
@@ -29,6 +30,7 @@ const methodWords = (method: string | null | undefined) =>
  * to a plan of the same patient (ALV-015-C01) it says which plan, how and by whom; the original text is shown unchanged because it is never replaced.
  */
 export function PlanReference({ value, resolved }: { value: string | null; resolved?: { patientId: string; title: string | null; method: string | null; byName: string | null; atUtc: string | null } }) {
+  useDateFormat();
   if (value === null) return <span className="alv-clinical__meta">No treatment plan reference.</span>;
   if (resolved) {
     return (
@@ -69,6 +71,7 @@ interface Props {
  * visible, marked Withdrawn with its reason, and can no longer be changed.
  */
 export function DiagnosisItem({ diagnosis: d, encounters, numbering, canWrite, onChanged, onConflict, justSaved = false }: Props) {
+  useDateFormat();
   const [mode, setMode] = useState<Mode>("none");
   const [saving, setSaving] = useState(false);
   // ALV-N027 S3-11 (A4 F5, rows 94-95): a conflict in a reason or link dialog is said inside the dialog; the page's conflict banner (with Reload) follows once it has closed

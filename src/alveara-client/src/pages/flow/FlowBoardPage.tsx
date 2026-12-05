@@ -21,6 +21,7 @@ import { DONE_LABELS, STATE_LABELS, explainVisitRefusal } from "./visitLabels";
 import { boardNowMs } from "./visitTime";
 import { sessionNow, sessionToday, showInstant } from "../../time/practiceTime";
 import "./FlowBoard.css";
+import { useDateFormat } from "../../time/dateFormat";
 
 const POLL_MS = 15_000;
 const REQUEST_TIMEOUT_MS = 10_000;
@@ -44,6 +45,7 @@ const clock = (ms: number) => showInstant(ms, "time-seconds");   // ALV-N021 A3:
  *   list and the live region says what happened and who the visit now waits for.
  */
 export function FlowBoardPage({ pollMs = POLL_MS }: { pollMs?: number }) {
+  useDateFormat();
   const { hasPermission } = useAuth();
   const [load, setLoad] = useState<Load>({ kind: "loading" });
   const [day, setDay] = useState("");

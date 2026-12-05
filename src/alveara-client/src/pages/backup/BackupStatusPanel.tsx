@@ -1,6 +1,7 @@
 import type { BackupStatus } from "../../services/backupApi";
 import { assetLabel, describeBackupCode, formatBytes } from "./backupMessages";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 const when = (iso: string | null) => (iso ? showInstant(iso) : "never");
 
@@ -11,6 +12,7 @@ const when = (iso: string | null) => (iso ? showInstant(iso) : "never");
  * full verifications/restore drills have passed. Encryption material is never shown here.
  */
 export function BackupStatusPanel({ status }: { status: BackupStatus }) {
+  useDateFormat();
   const { settings, lastSuccess, lastFailure } = status;
 
   return (

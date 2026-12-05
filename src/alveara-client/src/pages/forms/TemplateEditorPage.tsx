@@ -12,6 +12,7 @@ import { TemplateEditor } from "./TemplateEditor";
 import type { TemplateSaveKind } from "./TemplateEditor";
 import type { TemplateListReturn } from "./FormTemplatesPage";
 import "./Forms.css";
+import { useDateFormat } from "../../time/dateFormat";
 
 const LIST = "/admin/form-templates";
 /** A template's address carries its server id (letters, digits and hyphens); anything else - a path, a query - is not a template and is never sent. */
@@ -27,6 +28,7 @@ type Load = { kind: "loading" } | { kind: "ready"; detail: TemplateDetail | null
  * Cancel, a shell link or Back discards it). Inactivate, Require at check-in and a conflict's Reload stay on this page.
  */
 export function TemplateEditorPage() {
+  useDateFormat();
   const { templateId } = useParams();
   const creating = templateId === undefined;
   const navigate = useNavigate();

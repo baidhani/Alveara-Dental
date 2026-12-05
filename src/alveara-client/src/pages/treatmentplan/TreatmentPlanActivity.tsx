@@ -2,12 +2,14 @@ import { useEffect, useState } from "react";
 import { getTreatmentPlanHistory } from "../../services/treatmentPlansApi";
 import type { PlanEvent, TreatmentPlan } from "../../services/treatmentPlansApi";
 import { activityWords, when } from "./treatmentPlanRules";
+import { useDateFormat } from "../../time/dateFormat";
 
 /**
  * ALV-N023 (F-181, F-190): everything recorded on a plan, in order, with who and when - not only the revisions: each answer (with its reason), each target date, each appointment linked or unlinked,
  * the reference code, renames and completions. It reads the plan's own history (nothing new is stored) and loads only when opened.
  */
 export function TreatmentPlanActivity({ plan }: { plan: TreatmentPlan }) {
+  useDateFormat();
   const [open, setOpen] = useState(false);
   const [events, setEvents] = useState<PlanEvent[] | null>(null);
   const [failed, setFailed] = useState(false);

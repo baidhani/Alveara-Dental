@@ -11,6 +11,7 @@ import { showInstant } from "../../time/practiceTime";
 import { FocusFirstError } from "../../components/surface/FocusFirstError";
 import { ModalDialog } from "../../components/surface/ModalDialog";
 import { requestCloseActive } from "../../components/surface/useSurface";
+import { useDateFormat } from "../../time/dateFormat";
 
 /** What a saved chart records about whole teeth: mobility, furcation, and teeth not charted. Blank means not assessed, in words. */
 export function PerioToothRecords({ chart, numbering }: { chart: PerioChart; numbering: NumberingSystem }) {
@@ -52,6 +53,7 @@ const when = (iso: string) => showInstant(iso);
  * dialog, and focused; a change makes closing ask first; after a link is added the dialog closes, "Linked." shows beside the chart and focus returns to the button.
  */
 export function PerioChartLinks({ chart, canWrite, onChanged, label }: LinksProps) {
+  useDateFormat();
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const links = chart.links ?? [];

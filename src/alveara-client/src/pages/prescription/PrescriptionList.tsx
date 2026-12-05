@@ -2,6 +2,7 @@ import type { Prescription } from "../../services/prescriptionApi";
 import { when } from "../treatmentplan/treatmentPlanRules";
 import { allergyResultWords, doseWords } from "./prescriptionText";
 import { quantityWords, statusWords } from "./workflow/workflowRules";
+import { useDateFormat } from "../../time/dateFormat";
 
 /**
  * The patient's prescriptions, newest first, each with who prescribed it and when, and what the allergy check said at that moment. A prescription is never edited or deleted here.
@@ -9,6 +10,7 @@ import { quantityWords, statusWords } from "./workflow/workflowRules";
  * workflow recorded them - the same words as the workflow's own list. One saved before the workflow says those were not recorded; nothing is invented.
  */
 export function PrescriptionList({ prescriptions }: { prescriptions: Prescription[] }) {
+  useDateFormat();
   if (prescriptions.length === 0) return <p className="alv-clinical__meta">No prescription has been recorded for this patient. That means none has been recorded here, not that none was ever given.</p>;
   return (
     <ul className="alv-rx__list" aria-label="Prescriptions">

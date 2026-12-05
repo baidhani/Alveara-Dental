@@ -9,6 +9,7 @@ import { ApiError } from "../../services/authApi";
 import { breakGlass } from "../../services/notificationsApi";
 import type { BreakGlassResult } from "../../services/notificationsApi";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 type Target = "message" | "thread";
 interface Opened { target: Target; id: string; result: BreakGlassResult }
@@ -25,6 +26,7 @@ const DIALOG_TITLE = "Open a message for review";
  * the page under "Opened for review: message …" (focused after that render). A new review replaces the previous one; it is never added to it.
  */
 export function BreakGlassPanel() {
+  useDateFormat();
   const [open, setOpen] = useState(false);
   const [target, setTarget] = useState<Target>("message");
   const [id, setId] = useState("");

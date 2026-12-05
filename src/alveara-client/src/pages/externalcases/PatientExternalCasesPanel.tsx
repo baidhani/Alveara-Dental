@@ -12,6 +12,7 @@ import { describeEvent, formatDay, kindLabel, statusLabel } from "./externalCase
 import { NewCaseForm } from "./NewCaseForm";
 import "../followups/followups.css";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 interface Props { patientId: string; canManage: boolean }
 
@@ -20,6 +21,7 @@ interface Props { patientId: string; canManage: boolean }
  * referral or a lab case. Each case links to its full page. A failed load says it could not load rather than showing an empty list.
  */
 export function PatientExternalCasesPanel({ patientId, canManage }: Props) {
+  useDateFormat();
   const [cases, setCases] = useState<ExternalCase[] | null>(null);
   const [timeline, setTimeline] = useState<PatientCaseTimelineEntry[] | null>(null);
   const [failed, setFailed] = useState(false);

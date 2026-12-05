@@ -6,6 +6,7 @@ import { getDiagnosisHistory } from "../../services/diagnosisApi";
 import type { DiagnosisVersion } from "../../services/diagnosisApi";
 import { REGION_LABELS, sourceText } from "./diagnosisStructureRules";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 const when = (iso: string) => showInstant(iso);
 const CHANGE_LABELS: Record<string, string> = {
@@ -27,6 +28,7 @@ function structureText(v: DiagnosisVersion): string {
  * unresolved). Amendments, resolving and reactivating appear as steps of their own, so what an amendment replaced is never lost. A failed load says so rather than showing an empty history.
  */
 export function DiagnosisHistory({ id, numbering = DEFAULT_NUMBERING }: { id: string; numbering?: NumberingSystem }) {
+  useDateFormat();
   const [versions, setVersions] = useState<DiagnosisVersion[] | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {

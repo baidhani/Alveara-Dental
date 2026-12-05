@@ -5,6 +5,7 @@ import type { RevisionComparison, RevisionDetail, RevisionSummary, TreatmentPlan
 import { TreatmentPlanComparison } from "./TreatmentPlanComparison";
 import { TreatmentPlanRevisionView } from "./TreatmentPlanRevisionView";
 import { changeWords, formatFee, when } from "./treatmentPlanRules";
+import { useDateFormat } from "../../time/dateFormat";
 
 type Shown = { kind: "revision"; value: RevisionDetail } | { kind: "comparison"; value: RevisionComparison } | null;
 
@@ -14,6 +15,7 @@ type Shown = { kind: "revision"; value: RevisionDetail } | { kind: "comparison";
  * Anyone who may read the plan may read its history.
  */
 export function TreatmentPlanRevisions({ plan }: { plan: TreatmentPlan }) {
+  useDateFormat();
   const [open, setOpen] = useState(false);
   const [revisions, setRevisions] = useState<RevisionSummary[] | null>(null);
   const [failed, setFailed] = useState(false);

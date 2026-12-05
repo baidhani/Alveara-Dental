@@ -14,6 +14,7 @@ import { SidePanel } from "../../components/surface/SidePanel";
 import { requestCloseActive } from "../../components/surface/useSurface";
 import { formatWhen } from "./followUpFormat";
 import "./followups.css";
+import { useDateFormat } from "../../time/dateFormat";
 
 export const QUEUE_REFRESH_MS = 60_000;
 
@@ -35,6 +36,7 @@ const PAGE_SIZE = 25;
  * meanwhile is explained and the queue reloaded rather than overwritten; the list refreshes itself every minute unless a form is open or the page is hidden.
  */
 export function WorkQueuePage() {
+  useDateFormat();
   const { hasPermission } = useAuth();
   const canManage = hasPermission("ManageFollowUps");
   const [filter, setFilter] = useState<QueueFilter>("all");

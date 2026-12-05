@@ -1,5 +1,6 @@
 import type { PlanItem } from "../../services/treatmentPlansApi";
 import { dayOf, when } from "./treatmentPlanRules";
+import { useDateFormat } from "../../time/dateFormat";
 
 /** ALV-N023 (DR-1): whether a real appointment books the procedure, read live from the appointment. */
 function bookingWords(item: PlanItem): string {
@@ -14,6 +15,7 @@ function bookingWords(item: PlanItem): string {
  * Every word is text (never colour alone) and comes from the plan response, so a reader who may not change plans sees exactly what a dentist sees.
  */
 export function TreatmentPlanItemStateLine({ item }: { item: PlanItem }) {
+  useDateFormat();
   const answered = item.acceptance !== "Pending";
   return (
     <div className="alv-tp__state">

@@ -1,5 +1,6 @@
 import type { DocumentPractice, ReceiptContent, StatementContent } from "../../services/billingStatementsApi";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 const day = (iso: string) => showInstant(iso, "date");
 const money = (text: string) => (text.startsWith("-") ? `-$${text.slice(1)}` : `$${text}`);
@@ -15,6 +16,7 @@ function PracticeHeader({ practice }: { practice?: DocumentPractice | null }) {
  * The layout is plain and prints on its own (see Billing.css): the addressee, the cut-off instant, the ledger lines with their running balance, what is open by age and what is unapplied.
  */
 export function StatementView({ statement }: { statement: StatementContent }) {
+  useDateFormat();
   return (
     <article className="alv-bill__document" aria-label="Statement">
       <PracticeHeader practice={statement.practice} />
@@ -54,6 +56,7 @@ export function StatementView({ statement }: { statement: StatementContent }) {
 
 /** ALV-007-C02: a receipt as issued: what was received, how, from whom, what it paid and what was left unapplied, with the balance owed at that moment. */
 export function ReceiptView({ receipt }: { receipt: ReceiptContent }) {
+  useDateFormat();
   return (
     <article className="alv-bill__document" aria-label="Receipt">
       <PracticeHeader practice={receipt.practice} />

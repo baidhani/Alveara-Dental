@@ -10,6 +10,7 @@ import { configureRecoveryKey } from "../../services/backupApi";
 import type { BackupSettings } from "../../services/backupApi";
 import { describeBackupError } from "./backupMessages";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 type Step =
   | { kind: "idle" }
@@ -33,6 +34,7 @@ const HEADING_ID = "recovery-key-panel-title";
  * reload, puts focus back on the opener. The leave-the-page warning stays on while the key is shown.
  */
 export function RecoveryKeyPanel({ settings, onChanged }: { settings: BackupSettings; onChanged: () => void }) {
+  useDateFormat();
   const { notify } = useNotifications();
   const [step, setStep] = useState<Step>({ kind: "idle" });
   const [currentPassword, setCurrentPassword] = useState("");

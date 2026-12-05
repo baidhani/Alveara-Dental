@@ -12,6 +12,7 @@ import { formatMoment } from "../exports/exportFormat";
 import { kindLabel, statusOf } from "./importFormat";
 import "../followups/followups.css";
 import "./imports.css";
+import { useDateFormat } from "../../time/dateFormat";
 
 const KINDS: { value: ImportKind; label: string; hint: string }[] = [
   { value: "Patients", label: "Patients", hint: "Load these first: appointments and balances refer to patients who are already registered." },
@@ -24,6 +25,7 @@ const KINDS: { value: ImportKind; label: string; hint: string }[] = [
  * here with its place in the file, so the file can be corrected and chosen again. A good file becomes a batch and the page opens it. Below, every batch with its state in words, and the clean-up of stray files.
  */
 export function ImportBatchesPage() {
+  useDateFormat();
   const [batches, setBatches] = useState<ImportBatch[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [kind, setKind] = useState<ImportKind>("Patients");

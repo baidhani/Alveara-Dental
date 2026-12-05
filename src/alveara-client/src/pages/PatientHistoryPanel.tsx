@@ -4,6 +4,7 @@ import { getPatientHistory } from "../services/patientsApi";
 import type { PatientDetail, PatientHistoryRow } from "../services/patientsApi";
 import "./PatientWorkspace.css";
 import { showInstant } from "../time/practiceTime";
+import { useDateFormat } from "../time/dateFormat";
 
 const FIELD_LABELS: Record<string, string> = {
   firstName: "First name", middleName: "Middle name", lastName: "Last name", dateOfBirth: "Date of birth", sex: "Sex",
@@ -22,6 +23,7 @@ function describe(row: PatientHistoryRow): { from: string; to: string } {
 }
 
 export function PatientHistoryPanel({ patient }: { patient: PatientDetail }) {
+  useDateFormat();
   const [rows, setRows] = useState<PatientHistoryRow[] | null>(null);
   const [failed, setFailed] = useState(false);
 

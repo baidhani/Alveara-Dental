@@ -1,5 +1,6 @@
 import type { ProcedureInput, ProcedureVersion } from "../../services/proceduresApi";
 import { showInstant } from "../../time/practiceTime";
+import { formatDateOnly } from "../../components/dateOnly";
 
 /** ALV-N027 slice 6 Part F (PD-34): the history shows "Deactivated" for the stored change type "Inactivated", which stays as it is in the database and the API. */
 export const changeTypeText = (changeType: string) => (changeType === "Inactivated" ? "Deactivated" : changeType);
@@ -17,8 +18,8 @@ const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD
 export const formatFee = (fee: number) => money.format(fee);
 export const isToothLevel = (scope: string) => scope === "Tooth" || scope === "ToothSurface";
 export const when = (iso: string) => showInstant(iso);
-/** A calendar date written the way the server holds it (no time zone shift): 2030-03-15 becomes "Mar 15, 2030". */
-export const dateText = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+/** A calendar date written the way the server holds it (no time zone shift), in the practice's date format: 2030-03-15 becomes "03/15/2030" under MDY (ALV-N027 slice 8, group A). */
+export const dateText = (d: string) => formatDateOnly(d);
 
 export const emptyInput = (): ProcedureInput => ({
   codeSystem: "Local", code: "", description: "", category: "", scope: "", dentition: "Both", fee: null, sourceName: "", sourceVersion: "", effectiveFrom: "", validThrough: "",

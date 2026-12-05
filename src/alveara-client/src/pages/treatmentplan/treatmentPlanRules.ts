@@ -5,6 +5,7 @@
 import { isPrimary, isToothKey } from "../odontogram/toothNumbering";
 import type { PlanItem, PlanItemInput, PlanningProcedure, TreatmentPlan } from "../../services/treatmentPlansApi";
 import { showInstant } from "../../time/practiceTime";
+import { formatDateOnly } from "../../components/dateOnly";
 
 /** STORY-008: the procedures "Review and complete" would offer: accepted, not withdrawn and not yet completed. */
 export const acceptedOpenItems = (plan: TreatmentPlan): PlanItem[] =>
@@ -13,8 +14,8 @@ export const acceptedOpenItems = (plan: TreatmentPlan): PlanItem[] =>
 /** A moment in the reader's own date and time format. */
 export const when = (iso: string) => showInstant(iso);
 
-/** A calendar day (no time of day) in the reader's own date format. */
-export const dayOf = (isoDate: string) => new Date(`${isoDate}T00:00:00`).toLocaleDateString();
+/** A calendar day (no time of day) in the practice's date format (ALV-N027 slice 8, group A). */
+export const dayOf = (isoDate: string) => formatDateOnly(isoDate);
 
 /** What the plan's derived acceptance status says, in words a person reads. */
 export const answerWords = (status: string) => (status === "Accepted" ? "Accepted" : status === "Declined" ? "Declined" : status === "Partial" ? "Partly accepted" : "Not yet answered");

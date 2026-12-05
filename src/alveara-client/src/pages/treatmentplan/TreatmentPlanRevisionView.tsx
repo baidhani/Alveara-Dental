@@ -2,6 +2,7 @@ import { DEFAULT_NUMBERING, displayTooth } from "../odontogram/toothNumbering";
 import type { RevisionDetail, RevisionItem } from "../../services/treatmentPlansApi";
 import { groupRevisionItems, phaseTitle, phaseWhen } from "./treatmentPlanLayout";
 import { changeWords, formatFee, when } from "./treatmentPlanRules";
+import { useDateFormat } from "../../time/dateFormat";
 
 function Item({ item }: { item: RevisionItem }) {
   const site = item.toothKey ? `Tooth ${displayTooth(item.toothKey, DEFAULT_NUMBERING)}${item.surface ? `, surface ${item.surface}` : ""}` : null;
@@ -18,6 +19,7 @@ function Item({ item }: { item: RevisionItem }) {
  * edited, so what this shows is what a colleague or a patient could have seen at the time.
  */
 export function TreatmentPlanRevisionView({ revision }: { revision: RevisionDetail }) {
+  useDateFormat();
   const s = revision.summary;
   return (
     <section className="alv-tp__revision" aria-label={`Revision ${s.revisionNumber} as saved`}>

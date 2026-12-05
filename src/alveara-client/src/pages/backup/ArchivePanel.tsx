@@ -3,6 +3,7 @@ import type { ArchiveInfo } from "../../services/backupApi";
 import { formatBytes } from "./backupMessages";
 import { RESTORE_OPENER_ATTR, openerKey } from "./restoreLinks";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 /**
  * Disaster-recovery entry point: the retained backup files found on disk, listed WITHOUT needing any backup
@@ -10,6 +11,7 @@ import { showInstant } from "../../time/practiceTime";
  * appears here; choosing it opens the same restore wizard, which restores into an isolated copy.
  */
 export function ArchivePanel({ archives, onRestore }: { archives: ArchiveInfo[]; onRestore: (a: ArchiveInfo) => void }) {
+  useDateFormat();
   return (
     <section className="alv-config-panel" aria-label="Recover from a retained backup file">
       <h2 className="alv-config-panel__form-title">Recover from a retained backup file</h2>

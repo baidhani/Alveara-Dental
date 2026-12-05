@@ -13,6 +13,7 @@ import { CaseStatusForm } from "./CaseStatusForm";
 import { describeEvent, formatDay, kindLabel, moveLabel, statusLabel } from "./externalCaseFormat";
 import "../followups/followups.css";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 type Editor = { kind: "move"; to: CaseStatus } | { kind: "edit" } | null;
 
@@ -22,6 +23,7 @@ type Editor = { kind: "move"; to: CaseStatus } | { kind: "edit" } | null;
  * explained and the case reloaded rather than overwritten; a failed load says it could not load.
  */
 export function ExternalCaseDetailPage() {
+  useDateFormat();
   const { route, id = "" } = useParams();
   const kind = kindOfRoute(route);
   const { hasPermission } = useAuth();

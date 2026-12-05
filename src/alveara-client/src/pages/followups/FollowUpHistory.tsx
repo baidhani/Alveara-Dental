@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { getFollowUp } from "../../services/followUpsApi";
 import type { FollowUpEvent } from "../../services/followUpsApi";
 import { actorWords, dueDetail, EVENT_LABEL, formatWhen } from "./followUpFormat";
+import { useDateFormat } from "../../time/dateFormat";
 
 /** STORY-009: one task's history, every action with who did it and when (the reminder is the system's own entry). */
 export function FollowUpHistory({ taskId, version }: { taskId: string; version: string }) {
+  useDateFormat();
   const [events, setEvents] = useState<FollowUpEvent[] | null>(null);
   const [failed, setFailed] = useState(false);
 

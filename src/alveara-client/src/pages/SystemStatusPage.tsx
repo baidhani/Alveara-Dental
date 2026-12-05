@@ -8,12 +8,14 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { getAdminSystemStatus } from "../services/backupApi";
 import type { AdminSystemStatus } from "../services/backupApi";
+import { useDateFormat } from "../time/dateFormat";
 
 function StatusDot({ tone }: { tone: "success" | "warning" | "danger" | "unknown" }) {
   return <span className={`status-dot status-dot--${tone}`} aria-hidden="true" />;
 }
 
 function StatusGrid({ status, internetSignal }: { status: SystemStatus; internetSignal: boolean }) {
+  useDateFormat();
   return (
     <div className="status-grid">
       <div className="status-card">
@@ -114,6 +116,7 @@ const when = (iso: string | null) => (iso ? showInstant(iso) : "Never");
  * usernames or document names). A section the server could not read says so, never "healthy". The backup warning holds until a later success resolves the problem, whatever was acknowledged.
  */
 export function AdminStatusSections() {
+  useDateFormat();
   const [data, setData] = useState<AdminSystemStatus | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -190,6 +193,7 @@ export function SystemStatusPage() {
 }
 
 function SystemStatusContent() {
+  useDateFormat();
   const state = useSystemStatus();
   const internetSignal = usePublicInternetSignal();
 

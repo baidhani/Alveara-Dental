@@ -15,6 +15,7 @@ import type { SaveResult } from "./SafetyForms";
 import { SafetyHistory } from "./SafetyHistory";
 import { when } from "./safetyText";
 import "./Safety.css";
+import { useDateFormat } from "../../time/dateFormat";
 
 type Mode = "view" | "receive" | "resolve" | "cancel" | "document";
 
@@ -36,6 +37,7 @@ interface Props {
  * the reference is just text).
  */
 export function ClearanceCard({ patientId, clearance: c, canWrite, busy, run, justSaved = false }: Props & { justSaved?: boolean }) {
+  useDateFormat();
   const [mode, setMode] = useState<Mode>("view");
   // ALV-N027 S3-11 (Amendment A4 R03, F5, row 106): receive, attach, resolve and cancel are modal dialogs; the safety panel routes their messages while one is open
   useRoutedDialog(mode !== "view");

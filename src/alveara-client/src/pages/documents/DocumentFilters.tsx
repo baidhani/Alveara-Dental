@@ -8,12 +8,14 @@ import { TEETH, toothOptionLabel } from "./documentContext";
 import { encounterLabel } from "./documentText";
 import { EMPTY_DRAFT, toFilter } from "./documentFilter";
 import type { Draft, FilterErrors } from "./documentFilter";
+import { useDateFormat } from "../../time/dateFormat";
 
 /**
  * ALV-010-C01: narrowing a patient's library. Nothing is sent until "Apply filters" is pressed; a tooth or a region (never both); a filter the server refuses is named beside its box and what was typed stays.
  * By default only active documents are shown; inactive ones (hidden, never deleted) are asked for with "Show".
  */
 export function DocumentFilters({ categories, encounters, errors, onApply }: { categories: CategoryView[]; encounters: EncounterChoice[]; errors: FilterErrors; onApply: (filter: LibraryFilter) => void }) {
+  useDateFormat();
   const id = useId();
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));

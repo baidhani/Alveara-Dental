@@ -1,0 +1,19 @@
+command: npx vitest run src/time/practiceTime.test.ts src/components/dateOnly.test.tsx
+cwd: src/alveara-client (upper-case C: path)
+tree: 9b4b2e09ed9b2fb03a49a7ea82b6157064ce2eba plus the uncommitted step 2 code
+started: 2026-12-04 23:05:29 -0600
+----- stdout and stderr -----
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+
+ Test Files  2 passed (2)
+      Tests  25 passed (25)
+   Start at  23:05:31
+   Duration  1.14s (environment 72%, setup 20%, transform 5%, tests 2%, worker 1%)
+
+----- end of output -----
+ended: 2026-12-04 23:05:32 -0600
+exit code: 0
+summary:  Test Files  2 passed (2) /       Tests  25 passed (25)
+wall-clock seconds: 3

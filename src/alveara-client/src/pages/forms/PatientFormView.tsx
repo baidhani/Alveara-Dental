@@ -18,6 +18,7 @@ import { FormVoidPanel } from "./FormVoidPanel";
 import { FormHistory, SignedFormView } from "./SignedFormView";
 import "./Forms.css";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 type Load = { kind: "loading" } | { kind: "not-found" } | { kind: "error" } | { kind: "loaded"; form: PatientFormDetail };
 
@@ -26,6 +27,7 @@ type Load = { kind: "loading" } | { kind: "not-found" } | { kind: "error" } | { 
  * A form that does not belong to the patient in context is never shown (the URL's form id is checked against the patient).
  */
 export function PatientFormView({ patient, formId }: { patient: PatientDetail; formId: string }) {
+  useDateFormat();
   const { hasPermission } = useAuth();
   const navigate = useNavigate();
   const [load, setLoad] = useState<Load>({ kind: "loading" });

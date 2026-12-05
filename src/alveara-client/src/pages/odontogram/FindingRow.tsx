@@ -13,6 +13,7 @@ import type { SaveResult } from "../safety/SafetyForms";
 import { FindingHistory } from "./FindingHistory";
 import { describeFinding, stateClass, when } from "./odontogramText";
 import { SURFACE_NAMES } from "./toothNumbering";
+import { useDateFormat } from "../../time/dateFormat";
 
 export type RunChange = (change: () => Promise<Chart>, savedText: string) => Promise<SaveResult>;
 
@@ -35,6 +36,7 @@ interface Props {
  * controls are drawn only for people who may change the chart; the server checks every call regardless.
  */
 export function FindingRow({ finding, toothLabel, canWrite, busy, run, justSaved = false, fallbackFocusId = "alv-odonto-tooth-title" }: Props) {
+  useDateFormat();
   const [withdrawing, setWithdrawing] = useState(false);
   useRoutedDialog(withdrawing);                                                   // F5: the panel routes this dialog's messages while it is open
   const surfaceName = finding.surface ? SURFACE_NAMES[finding.surface] : null;

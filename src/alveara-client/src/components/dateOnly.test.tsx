@@ -14,15 +14,18 @@ afterEach(() => { if (saved === undefined) delete process.env.TZ; else process.e
 describe("formatDateOnly", () => {
   it.each(zones)("keeps the calendar day in %s", (zone) => {
     process.env.TZ = zone;
-    expect(formatDateOnly("1985-03-14", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: undefined })).toBe(new Date(1985, 2, 14).toLocaleDateString(undefined, { year: "numeric", month: "2-digit", day: "2-digit" }));
-    expect(formatDateOnly("2030-12-31")).toBe(new Date(2030, 11, 31).toLocaleDateString());
-    expect(formatDateOnly("2024-02-29")).toBe(new Date(2024, 1, 29).toLocaleDateString());
+    // ALV-N027 slice 8 (entry point formatDateOnly): the practice format (MDY by default), the same calendar day in every zone
+    expect(formatDateOnly("1985-03-14")).toBe("03/14/1985");
+    expect(formatDateOnly("2030-12-31")).toBe("12/31/2030");
+    expect(formatDateOnly("2024-02-29")).toBe("02/29/2024");
+    expect([formatDateOnly("1985-03-14", "YMD"), formatDateOnly("1985-03-14", "DMY")]).toEqual(["1985-03-14", "14/03/1985"]);
+    expect(formatDateOnly("2030-01-04", "DMY")).toBe("04/01/2030");                                // one-digit day and month, zero-padded
   });
 
   it("negative control: parsing the same text as an instant moves the day in a zone behind UTC", () => {
     process.env.TZ = "America/Chicago";
     expect(new Date("1985-03-14").getDate()).toBe(13);
-    expect(formatDateOnly("1985-03-14", { day: "numeric" })).toBe("14");
+    expect(formatDateOnly("1985-03-14", "DMY").slice(0, 2)).toBe("14");
   });
 
   it("shows what is not a real date as it came, never as Invalid Date", () => {

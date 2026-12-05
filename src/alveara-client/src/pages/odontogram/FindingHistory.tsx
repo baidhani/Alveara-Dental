@@ -3,12 +3,14 @@ import { CHANGE_LABELS, getFindingHistory } from "../../services/odontogramApi";
 import type { FindingVersion } from "../../services/odontogramApi";
 import { when } from "./odontogramText";
 import { SURFACE_NAMES } from "./toothNumbering";
+import { useDateFormat } from "../../time/dateFormat";
 
 /**
  * STORY-006: the history of one finding - every version, oldest first, with who made it, when and why. Loaded only when opened and again when the finding's version changes. A change
  * adds a version and never rewrites an earlier one, so this is also the record of a withdrawal and the reason given.
  */
 export function FindingHistory({ id, name, label, version }: { id: string; name: string; label: string; version: string }) {
+  useDateFormat();
   const [open, setOpen] = useState(false);
   const [versions, setVersions] = useState<FindingVersion[] | null>(null);
   const [failed, setFailed] = useState(false);

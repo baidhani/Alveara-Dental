@@ -3,6 +3,7 @@ import type { IssueKind, PrescriptionRecord } from "../../../services/prescripti
 import { when } from "../../treatmentplan/treatmentPlanRules";
 import { allergyResultWords, doseWords } from "../prescriptionText";
 import { quantityWords, statusWords } from "./workflowRules";
+import { useDateFormat } from "../../../time/dateFormat";
 
 interface Props {
   records: PrescriptionRecord[];
@@ -22,6 +23,7 @@ interface Props {
  * One saved before instructions, quantity and refills were recorded says so, and cannot be printed until it is amended.
  */
 export function PrescriptionRecordList({ records, canPrescribe, onPrint, onAmend, onEnd }: Props) {
+  useDateFormat();
   const uid = useId();
   const [ending, setEnding] = useState<{ id: string; kind: "cancel" | "discontinue" } | null>(null);
   const [reason, setReason] = useState("");

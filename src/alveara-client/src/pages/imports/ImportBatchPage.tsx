@@ -13,12 +13,14 @@ import { ReconciliationPanel } from "./ReconciliationPanel";
 import { useImportBatch } from "./useImportBatch";
 import "../followups/followups.css";
 import "./imports.css";
+import { useDateFormat } from "../../time/dateFormat";
 
 /**
  * ALV-018-C02: one batch as a short list of steps. The page follows the batch's state: a batch that is still open shows the mapping, the dry-run, the likely-duplicate queue (patients) and the commit; one that is
  * committing shows its progress (and a retry if it stopped); one that has committed shows what happened. The address names the batch, so reloading the page, or opening it from the batch list, resumes where it was.
  */
 export function ImportBatchPage() {
+  useDateFormat();
   const { batchId = "" } = useParams();
   const { batch, setBatch, failed, notFound, reload, refresh, pollExpired } = useImportBatch(batchId);
 

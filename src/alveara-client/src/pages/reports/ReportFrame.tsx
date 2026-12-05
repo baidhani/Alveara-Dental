@@ -4,6 +4,7 @@ import { EmptyState, ErrorState, LoadingState } from "../../components/StatePatt
 import type { ReportEnvelope } from "../../services/reportsApi";
 import { formatMoment } from "../exports/exportFormat";
 import type { Outcome } from "./useReport";
+import { useDateFormat } from "../../time/dateFormat";
 
 interface Props<T> {
   outcome: Outcome<ReportEnvelope<T>> | null;
@@ -18,6 +19,7 @@ interface Props<T> {
  * with nothing in its range says so plainly instead of showing a screen of zeros. A report that has something shows when it was made, how many days it covers and whether its numbers were read at one moment.
  */
 export function ReportFrame<T>({ outcome, onRetry, emptyText, children }: Props<T>) {
+  useDateFormat();
   if (outcome === null) return <LoadingState label="Making the report…" />;
   if (!outcome.ok) return <ErrorState title="The report could not be shown" description={outcome.message} action={<Button onClick={onRetry}>Try again</Button>} />;
   const report = outcome.data;

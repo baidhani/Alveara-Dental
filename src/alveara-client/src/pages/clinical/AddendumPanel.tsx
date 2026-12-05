@@ -12,6 +12,7 @@ import type { EncounterDetail } from "../../services/clinicalApi";
 import { AMENDABLE_LABELS } from "../../services/clinicalNotesApi";
 import "./Clinical.css";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 const when = (iso: string) => showInstant(iso);
 
@@ -33,6 +34,7 @@ interface Props {
  * ALV-N027 S3-11 (A4 F2c, row 90): "Add an addendum" opens the form in a side panel; its fields, check, key, call and messages are unchanged.
  */
 export function AddendumPanel({ encounter, canWrite, onAdded }: Props) {
+  useDateFormat();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

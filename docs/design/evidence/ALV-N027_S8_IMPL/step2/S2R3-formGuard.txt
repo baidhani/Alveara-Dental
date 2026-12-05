@@ -1,0 +1,19 @@
+command: npx vitest run src/test/formPresentationGuard.test.ts
+cwd: src/alveara-client (upper-case C: path)
+tree: 9b4b2e09ed9b2fb03a49a7ea82b6157064ce2eba plus the uncommitted step 2 code
+started: 2026-12-04 23:29:15 -0600
+----- stdout and stderr -----
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  23:29:16
+   Duration  1.33s (environment 65%, setup 18%, tests 12%, transform 4%, worker 1%)
+
+----- end of output -----
+ended: 2026-12-04 23:29:18 -0600
+exit code: 0
+summary:  Test Files  1 passed (1) /       Tests  8 passed (8)
+wall-clock seconds: 3

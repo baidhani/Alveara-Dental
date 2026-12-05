@@ -25,8 +25,9 @@ describe("toPracticeLocalInput: the exact value of a datetime-local control", ()
   it("does not depend on the browser's locale, digits or calendar", () => {
     const value = toPracticeLocalInput(LATE_EVENING_IN_CHICAGO, CHICAGO)!;
     expect(value).toMatch(/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}$/);
-    // the display helper with a Thai or Arabic locale would use other digits or a Buddhist year; the input helper never does
-    expect(formatInstant(LATE_EVENING_IN_CHICAGO, CHICAGO, "date", "th-TH-u-ca-buddhist")).toContain("2573");
+    // ALV-N027 slice 8 (entry point formatInstant): the display DATE no longer follows the viewer's locale either - a Thai Buddhist-calendar locale
+    // still gets the Gregorian practice day in the practice format (it used to show the Buddhist year 2573)
+    expect(formatInstant(LATE_EVENING_IN_CHICAGO, CHICAGO, "date", "th-TH-u-ca-buddhist")).toBe("01/14/2030");
     expect(value.startsWith("2030")).toBe(true);
   });
 
@@ -41,9 +42,20 @@ describe("toPracticeLocalInput: the exact value of a datetime-local control", ()
 
 describe("formatInstant: readable display in the practice zone", () => {
   it("shows the practice wall time, not the machine's or UTC", () => {
-    expect(plain(formatInstant(LATE_EVENING_IN_CHICAGO, CHICAGO, "date-time", "en-US"))).toBe("1/14/2030, 9:30:00 PM");
-    expect(formatInstant(LATE_EVENING_IN_CHICAGO, KIRITIMATI, "date", "en-US")).toBe("1/15/2030");
+    // ALV-N027 slice 8 (entry point formatInstant): the date part is the practice format (MDY by default, zero-padded); the time part is unchanged
+    expect(plain(formatInstant(LATE_EVENING_IN_CHICAGO, CHICAGO, "date-time", "en-US"))).toBe("01/14/2030, 9:30:00 PM");
+    expect(formatInstant(LATE_EVENING_IN_CHICAGO, KIRITIMATI, "date", "en-US")).toBe("01/15/2030");
     expect(plain(formatInstant(LATE_EVENING_IN_CHICAGO, CHICAGO, "time", "en-US"))).toBe("9:30 PM");
+  });
+
+  it("ALV-N027 slice 8: writes the practice day in each date format, keeps each style's time, and never uses the browser's day", () => {
+    const at = (format: "MDY" | "YMD" | "DMY", style: "date" | "date-time" | "moment", zone = CHICAGO) => plain(formatInstant(LATE_EVENING_IN_CHICAGO, zone, style, "en-US", format));
+    expect([at("MDY", "date"), at("YMD", "date"), at("DMY", "date")]).toEqual(["01/14/2030", "2030-01-14", "14/01/2030"]);
+    expect([at("MDY", "date-time"), at("YMD", "date-time"), at("DMY", "date-time")]).toEqual(["01/14/2030, 9:30:00 PM", "2030-01-14, 9:30:00 PM", "14/01/2030, 9:30:00 PM"]);
+    expect([at("MDY", "moment"), at("DMY", "moment")]).toEqual(["01/14/2030, 09:30 PM CST", "14/01/2030, 09:30 PM CST"]);
+    expect(at("DMY", "date", KIRITIMATI)).toBe("15/01/2030");                                    // the zone's day, across the date line
+    expect(plain(formatInstant("2028-02-29T18:05:00Z", CHICAGO, "date-time", "en-US", "DMY"))).toBe("29/02/2028, 12:05:00 PM");   // a leap day, one-digit hour
+    expect(plain(formatInstant(LATE_EVENING_IN_CHICAGO, CHICAGO, "time", "en-US", "DMY"))).toBe("9:30 PM");                        // the time styles have no date
   });
 
   it("is null (shown as unavailable by the screen) without a usable zone; never the browser zone", () => {
@@ -87,9 +99,9 @@ describe("showInstant: what every screen shows for a server instant", () => {
   afterEach(() => setRenderZone(CHICAGO));
   it("uses the session zone set by the AuthProvider", () => {
     setRenderZone(KIRITIMATI);
-    expect(showInstant(LATE_EVENING_IN_CHICAGO, "date")).toBe("1/15/2030");
+    expect(showInstant(LATE_EVENING_IN_CHICAGO, "date")).toBe("01/15/2030");
     setRenderZone(CHICAGO);
-    expect(showInstant(LATE_EVENING_IN_CHICAGO, "date")).toBe("1/14/2030");
+    expect(showInstant(LATE_EVENING_IN_CHICAGO, "date")).toBe("01/14/2030");
   });
   it("says 'Time unavailable' without a usable zone, never a browser-zone time", () => {
     setRenderZone(null);
@@ -101,7 +113,7 @@ describe("showInstant: what every screen shows for a server instant", () => {
 
 describe("formatMoment (reports, export history): rebuilt without the browser fallback", () => {
   it("names the practice zone and says 'Time unavailable' without one", () => {
-    expect(plain(formatMoment(LATE_EVENING_IN_CHICAGO, CHICAGO))).toMatch(/Jan 14, 2030, 09:30 PM CST|Jan 14, 2030, 9:30 PM CST|Jan 14, 2030 at 09:30 PM CST/);
+    expect(plain(formatMoment(LATE_EVENING_IN_CHICAGO, CHICAGO))).toBe("01/14/2030, 09:30 PM CST");   // ALV-N027 slice 8: the moment style's date follows the practice format; its time keeps the zone named
     expect(formatMoment(LATE_EVENING_IN_CHICAGO, null)).toBe("Time unavailable");
     expect(formatMoment(LATE_EVENING_IN_CHICAGO, "Not/AZone")).toBe("Time unavailable");
   });

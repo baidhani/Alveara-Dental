@@ -9,6 +9,7 @@ import type { AppointmentCursor, AppointmentDrill, AppointmentRecord, FollowUpCu
 import { formatMoment } from "../exports/exportFormat";
 import { words } from "./reportFormat";
 import { useReport } from "./useReport";
+import { useDateFormat } from "../../time/dateFormat";
 
 interface Column<R> { header: string; cell: (row: R) => ReactNode }
 
@@ -75,6 +76,7 @@ export function PatientLink({ id }: { id: string }) {
 }
 
 export function AppointmentRecords({ query, drill, title, timeZone, onClose }: { query: ReportQuery; drill: AppointmentDrill; title: string; timeZone: string; onClose: () => void }) {
+  useDateFormat();
   return (
     <RecordsPanel<AppointmentRecord, AppointmentCursor>
       title={title} onClose={onClose} rowKey={(r) => r.id}
@@ -91,6 +93,7 @@ export function AppointmentRecords({ query, drill, title, timeZone, onClose }: {
 }
 
 export function FollowUpRecords({ query, drill, title, timeZone, onClose }: { query: ReportQuery; drill: FollowUpDrill; title: string; timeZone: string; onClose: () => void }) {
+  useDateFormat();
   return (
     <RecordsPanel<FollowUpRecord, FollowUpCursor>
       title={title} onClose={onClose} rowKey={(r) => r.id}

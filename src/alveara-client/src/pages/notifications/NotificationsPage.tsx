@@ -9,6 +9,7 @@ import { clearHistory, hideNotification, listNotifications, markAllRead, markRea
 import type { NotificationStatus, NotificationView, Paged } from "../../services/notificationsApi";
 import { signalNotificationsChanged } from "../../services/notificationSignals";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 type View = NotificationStatus;
 const VIEW_LABEL: Record<View, string> = { unread: "Unread", history: "History", hidden: "Hidden" };
@@ -27,6 +28,7 @@ const when = (iso: string) => showInstant(iso);
  * confirmation; after each of its own actions SUCCEEDS the page signals the bell (no data in the signal), so the count follows at once.
  */
 export function NotificationsPage() {
+  useDateFormat();
   const [view, setView] = useState<View>("unread");
   const [state, setState] = useState<State>({ kind: "loading" });
   const [message, setMessage] = useState<string | null>(null);

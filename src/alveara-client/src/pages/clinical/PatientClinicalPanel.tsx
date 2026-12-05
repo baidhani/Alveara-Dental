@@ -12,6 +12,7 @@ import { ClinicalRecordPanel } from "./record/ClinicalRecordPanel";
 import "./Clinical.css";
 import { templatesPath } from "./notes/templatesPath";
 import { showInstant } from "../../time/practiceTime";
+import { useDateFormat } from "../../time/dateFormat";
 
 const when = (iso: string) => showInstant(iso);
 
@@ -23,6 +24,7 @@ const when = (iso: string) => showInstant(iso);
  * ALV-005-C01: above the encounters sits the patient's clinical record - the history summary across encounters - and, for those who configure them, a link to the note templates.
  */
 export function PatientClinicalPanel({ patient }: { patient: PatientDetail }) {
+  useDateFormat();
   const { hasPermission } = useAuth();
   const navigate = useNavigate();
   const canWrite = hasPermission("ManageClinicalNotes");

@@ -9,6 +9,7 @@ import type { Baseline } from "../../services/reportsApi";
 import { formatMoment } from "../exports/exportFormat";
 import { isDate, today } from "./reportFormat";
 import type { Outcome } from "./useReport";
+import { useDateFormat } from "../../time/dateFormat";
 
 interface Props {
   baselines: Outcome<Baseline[]> | null;
@@ -24,6 +25,7 @@ const newKey = () => crypto.randomUUID();
  * makes a new key as soon as anything in the form is changed (a changed baseline is a different request).
  */
 export function BaselineSection({ baselines, onRetry, onSaved }: Props) {
+  useDateFormat();
   const { hasPermission } = useAuth();
   const [name, setName] = useState("");
   const [from, setFrom] = useState("");
