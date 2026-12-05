@@ -7,7 +7,7 @@
   - **Known limitation, not a green gate:** the final full client suite was **2765/2767**. Both failures match the frozen U-054 signatures (§5.3). U-054 remains open.
   - **Evidence limit and its repair:** the original campaign's backend runs B1–B9 have no saved runner output (§6.1). Closure review R01 approved one supplemental B1–B9 run with full saved output; it is recorded as a separate segment (§5.4) and does not replace the original results.
 - **Revision:** 4. Closure review R03 (SHA-256 `ba3a26a4aeec16d08da7cee81bd355fbd53ffe7d73caaa74b796a770543b4307`) required the committed-blob hashes as primary in §5.4 and §6.2, the screenshots separated from the JSON hash, and this metadata refreshed; revision 4 changes only those. Revision 3 (committed in `289e1ba`, SHA-256 `e2517889…0f62b6`): revision 2 (SHA-256 `2b0ce512…878bc3`) answered closure review R01 (`5aa516b6…`). Closure review R02 (SHA-256 `26deaf33e7644d7f17876527b2507ad5d07d0e65dfe2b006b238a103b6f109a5`) accepted the supplemental evidence and approved a documents-only closure-preparation commit **with this file still DRAFT**. Revision 3 changes only what that commit adds: the evidence paths (§6.2), the survey and inventory notes and review records now done (§9), and §10.
-- **Frozen tree under test:** `4fe9fcd` (`4fe9fcdd91aca95bffede4b34d3f20a3d24b674e`). Its product and test source equals `dc241e9` (step 8). It remains the tested tree. `origin/main` is `0c849dc`; the closure-preparation commit `289e1ba` is 36 commits ahead of it, and this correction commit adds one more. Nothing is pushed.
+- **Frozen tree under test:** `4fe9fcd` (`4fe9fcdd91aca95bffede4b34d3f20a3d24b674e`). Its product and test source equals `dc241e9` (step 8). It remains the tested tree. `origin/main` is `0c849dc`; the closure-preparation commit `289e1ba` is 36 commits ahead of it, and this correction commit adds one more. Nothing was pushed at closure; `main` was pushed afterwards (§10).
 - **Final verification manifest:** `docs/design/ALV-N027_S7_FINAL_VERIFICATION_MANIFEST.md`, revision 2, SHA-256 `ac6bb8111a961c10f9dcccef0fc6e12d049aeb19a1d78d60ede02f93f4400ce5`. It was frozen in `4fe9fcd` after manifest review R02.
 - **Authority:** brief §7, as amended by `ALV-N027_S7_BRIEF_AMENDMENT_01.md` revision 2 (review R02), and the verify-first proposal `ALV-N027_S7_VERIFY_FIRST_PROPOSAL.md` (review R01).
 
@@ -230,6 +230,6 @@ The JSON hash above covers `reports-evidence.json` only. The nine W1 screenshots
 
 **Unchanged by closure:** the frozen manifest, the campaign and supplemental evidence, the finding survey, the form inventory, the product code and the tests.
 
-**Not done:** `main` is not pushed, and no checkpoint was made. Each needs a separate decision.
+**At closure (commit `145b93b`):** `main` was not pushed, and no checkpoint was made. Each needed a separate decision.
 
-**Not done:** `main` is not pushed, and no checkpoint was made. Each needs a separate decision.
+**After closure (post-closure correction, 2026-12-04):** on the owner's explicit order, `main` was subsequently pushed to `145b93b` as a fast-forward from `0c849dc`; the live remote tip was checked before and after the push. No checkpoint has been made; that remains a separate decision. This correction also removed a duplicated "Not done" sentence; the closure content is otherwise unchanged.

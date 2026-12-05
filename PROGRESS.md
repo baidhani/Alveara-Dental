@@ -5325,3 +5325,10 @@
   - What changed: docs/design/ALV-N027_S7_CLOSURE_RECONCILIATION.md marked CLOSED / APPROVED by closure review R04 (bd76af51...), content revision 4 unchanged apart from the status, title and the closure record; review records S7-CLOSURE-R03 (ba3a26a4...) and S7-CLOSURE-R04 (bd76af51...) committed byte-unchanged to .alveara/reviews/ALV-N027/
   - Verification: closure review R04 approved revision 4 on 26c7b04 (all 24 primary evidence hashes matched); review record hashes checked before and after commit; no rerun
   - Notes: slice 7 is CLOSED; ALV-N027 remains OPEN (slice 8, BR-7, final ALV-N027 review, story closure). Retained: client suite 2765/2767 NOT green (U-054). Not pushed; no checkpoint.
+
+- [x] ALV-N027 slice 7 closure reconciliation post-closure correction (documents only)
+  - Date: 2026-12-04
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N027_S7_CLOSURE_RECONCILIATION.md: removed the duplicated "Not done" sentence in the closure record; kept the closure-time statement (not pushed, no checkpoint at 145b93b) and added that main was subsequently pushed to 145b93b (fast-forward from 0c849dc, owner order); header push wording points to it
+  - Verification: git diff shows only those lines; closure decision, evidence and hashes unchanged
+  - Notes: slice 7 stays CLOSED; ALV-N027 open. No checkpoint. Not pushed.
