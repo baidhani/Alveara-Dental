@@ -32,14 +32,14 @@ describe("the appointment history", () => {
       previousStartLocal: "2030-01-14T09:00", previousProviderName: "Dr. Rivera", previousOperatoryName: "Op 1",
       newStartLocal: "2030-01-14T11:00", newProviderName: "Dr. Patel", newOperatoryName: "Op 2",
     })]} />);
-    expect(rowOf("Rescheduled").getByText("From 2030-01-14 09:00 with Dr. Rivera in Op 1 to 2030-01-14 11:00 with Dr. Patel in Op 2")).toBeInTheDocument();
+    expect(rowOf("Rescheduled").getByText("From 01/14/2030 09:00 with Dr. Rivera in Op 1 to 01/14/2030 11:00 with Dr. Patel in Op 2")).toBeInTheDocument();
   });
 
   it("an event recorded before the destination was kept says only where it came from", () => {
     render(<AppointmentHistory history={[event({
       eventType: "Rescheduled", detail: "Rescheduled for 60 minutes.", previousStartLocal: "2030-01-14T09:00", previousProviderName: "Dr. Rivera", previousOperatoryName: "Op 1",
     })]} />);
-    expect(rowOf("Rescheduled").getByText("Was 2030-01-14 09:00 with Dr. Rivera in Op 1")).toBeInTheDocument();
+    expect(rowOf("Rescheduled").getByText("Was 01/14/2030 09:00 with Dr. Rivera in Op 1")).toBeInTheDocument();
     expect(screen.queryByText(/^From /)).not.toBeInTheDocument();                       // no invented destination
   });
 

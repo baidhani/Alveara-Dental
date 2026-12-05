@@ -3,6 +3,7 @@ import type { AppointmentEvent } from "../../services/schedulingApi";
 import { STATE_LABELS } from "../flow/visitLabels";
 import { showInstant } from "../../time/practiceTime";
 import { useDateFormat } from "../../time/dateFormat";
+import { formatDateOnly } from "../../components/dateOnly";
 
 const EVENT_LABELS: Record<string, string> = { Scheduled: "Scheduled", Rescheduled: "Rescheduled", Cancelled: "Cancelled", NoShow: "Marked as a no-show", NotesChanged: "Note changed",
   CheckedIn: "Patient checked in", TreatmentStarted: "Treatment started", Completed: "Visit completed",
@@ -44,7 +45,7 @@ export function AppointmentHistory({ history }: { history: AppointmentEvent[] | 
   );
 }
 
-const when = (local: string) => `${dateOf(local)} ${timeOf(local)}`;
+const when = (local: string) => `${formatDateOnly(dateOf(local))} ${timeOf(local)}`;   // ALV-N027 slice 8 step 3a: the date in the practice format
 
 /** A place as a sentence fragment: "2030-01-14 09:00 with Dr. Rivera in Op 1"; a missing part is left out rather than shown as a question mark. */
 function place(start: string | null | undefined, provider: string | null | undefined, operatory: string | null | undefined): string {

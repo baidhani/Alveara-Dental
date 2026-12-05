@@ -20,6 +20,8 @@ import { addDays, dayLabel, hhmm, viewDays } from "./calendarLayout";
 import { sessionNow, sessionToday } from "../../time/practiceTime";
 import "../scheduling/SchedulePage.css";
 import "./Calendar.css";
+import { formatDateOnly } from "../../components/dateOnly";
+import { useDateFormat } from "../../time/dateFormat";
 
 type Drawer = { kind: "none" } | { kind: "new"; providerId?: string; date: string; time: string; rebook?: Rebook } | { kind: "appointment"; appointment: Appointment };
 type Load = { kind: "loading" } | { kind: "error" } | { kind: "loaded"; snapshot: SchedulingSnapshot };
@@ -32,6 +34,7 @@ type Load = { kind: "loading" } | { kind: "error" } | { kind: "loaded"; snapshot
  * need the same server validation before it could be trusted, and the drawer already gives that with an explanation.
  */
 export function CalendarPage() {
+  useDateFormat();
   const { hasPermission } = useAuth();
   const canManage = hasPermission("ManageAppointments");
   const [load, setLoad] = useState<Load>({ kind: "loading" });
@@ -48,7 +51,8 @@ export function CalendarPage() {
   // ALV-N027 F5 part 13 (row 25): what the appointment view reports - a reason step holding unsaved input (dirty) and a change being saved (busy)
   // keyed by appointment: what an earlier appointment reported never counts for the next one
   const [panelState, setPanelState] = useState({ appointmentId: "", dirty: false, busy: false });
-  const [announcement, setAnnouncement] = useState("");
+  // ALV-N027 slice 8 step 3a (code review R01): the booked appointment itself, formatted at render, so a date-format change re-renders the announcement too
+  const [booked, setBooked] = useState<Appointment | null>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
   const ids = { provider: useId(), operatory: useId() };
   // ALV-N021 A2 (F-069): /calendar?day=yyyy-MM-dd&appointment=<id> opens that day with that appointment's drawer (from the Schedule list); read once
@@ -166,13 +170,13 @@ export function CalendarPage() {
       </div>
 
       <h2 className="alv-workspace__section-title" aria-live="polite">
-        {view === "day" ? dayLabel(day) : `Week of ${days[0]} to ${days[6]}`}
+        {view === "day" ? dayLabel(day) : `Week of ${formatDateOnly(days[0])} to ${formatDateOnly(days[6])}`}
       </h2>
       <p className="cal-legend alv-workspace__note">
         Cancelled appointments have a dashed outline and a struck-through name; no-shows have a dotted outline. Both are labelled and no longer hold the time. Blocked time is a grey band with its label.
         {view === "day" ? " Shaded time is outside the provider's working hours." : " Shaded time is outside every shown provider's working hours."}
       </p>
-      <p className="alv-workspace__saved-slot" role="status">{announcement}</p>
+      <p className="alv-workspace__saved-slot" role="status">{booked && `Appointment booked: ${booked.patientName} with ${booked.providerName}, ${formatDateOnly(dateOf(booked.startLocal))} ${timeOf(booked.startLocal)}–${timeOf(booked.endLocal)}.`}</p>
       {blocksFailed && <p className="alv-workspace__note" role="alert">Could not load the providers' blocked time; it is not shown. Bookings over it are still refused.</p>}
 
       {failed ? (
@@ -219,7 +223,7 @@ export function CalendarPage() {
                 snapshot={snapshot}
                 initial={{ providerId: drawer.providerId, date: drawer.date, time: drawer.time, rebook: drawer.rebook }}
                 onBooked={(a) => {
-                  setAnnouncement(`Appointment booked: ${a.patientName} with ${a.providerName}, ${dateOf(a.startLocal)} ${timeOf(a.startLocal)}–${timeOf(a.endLocal)}.`);
+                  setBooked(a);
                   setDay(dateOf(a.startLocal));
                   setDrawer({ kind: "appointment", appointment: a });
                   refresh();

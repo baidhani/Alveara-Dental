@@ -1,0 +1,19 @@
+command: npx vitest run src/PatientFlow.test.tsx
+cwd: src/alveara-client (upper-case C: path)
+tree: 016ee811517eac8ee85d2054fe028a94320ef8f5 plus the uncommitted step 3a code
+started: 2026-12-05 00:09:45 -0600
+----- stdout and stderr -----
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  00:09:47
+   Duration  14.34s (tests 62%, transform 24%, environment 8%, import 4%, setup 2%)
+
+----- end of output -----
+ended: 2026-12-05 00:10:01 -0600
+exit code: 0
+summary:  Test Files  1 passed (1) /       Tests  17 passed (17)
+wall-clock seconds: 16

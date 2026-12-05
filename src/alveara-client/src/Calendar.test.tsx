@@ -1,10 +1,11 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { App } from "./App";
 import { FakeFlowServer as FakeCalendarServer } from "./test/fakeFlowServer";   // ALV-N021 A2: the drawer reads the per-user actions, which the flow fake serves
 import { json, makePatient } from "./test/fakePatientServer";
+import { setRenderDateFormat } from "./time/dateFormat";
 
 /**
  * ALV-004-C01: the calendar through the real <App /> (real router, shell, auth, patient picker) against an in-memory fake of the scheduling API.
@@ -28,7 +29,7 @@ async function openOn(day: string) {
   const view = open();
   const date = await screen.findByLabelText("Date");
   fireEvent.change(date, { target: { value: day } });
-  await screen.findByRole("heading", { name: /\d{4}-\d{2}-\d{2}/ });
+  await screen.findByRole("heading", { name: /\d{2}\/\d{2}\/\d{4}/ });   // ALV-N027 slice 8 step 3a: the day heading in the practice format (MDY)
   return view;
 }
 
@@ -51,7 +52,7 @@ describe("the day view", () => {
     const b = server.seed({ start: `${DAY}T13:30`, minutes: 90, provider: "prov-b", operatory: "op-2", patientName: "Bo Kim" });
     await openOn(DAY);
 
-    const heading = screen.getByRole("heading", { name: "Monday 2030-01-14" });
+    const heading = screen.getByRole("heading", { name: "Monday 01/14/2030" });
     expect(heading).toBeInTheDocument();
     const columns = document.querySelectorAll(".cal__column");
     expect(columns).toHaveLength(2);
@@ -99,10 +100,10 @@ describe("the day view", () => {
   it("moves a day or a week at a time, jumps to a date, and the heading and the requested range follow", async () => {
     await openOn(DAY);
     await userEvent.click(screen.getByRole("button", { name: "Next day" }));
-    expect(await screen.findByRole("heading", { name: "Tuesday 2030-01-15" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Tuesday 01/15/2030" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Previous day" }));
     await userEvent.click(screen.getByRole("button", { name: "Previous day" }));
-    expect(await screen.findByRole("heading", { name: "Sunday 2030-01-13" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Sunday 01/13/2030" })).toBeInTheDocument();
     expect(calls("GET", "from=2030-01-13&to=2030-01-13").length).toBeGreaterThan(0);
 
     await userEvent.click(screen.getByRole("button", { name: "Today" }));
@@ -123,9 +124,9 @@ describe("the week view", () => {
     await openOn("2030-01-17"); // a Thursday
     await userEvent.click(screen.getByRole("button", { name: "Week" }));
 
-    expect(await screen.findByRole("heading", { name: "Week of 2030-01-14 to 2030-01-20" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Week of 01/14/2030 to 01/20/2030" })).toBeInTheDocument();
     const heads = [...document.querySelectorAll(".cal__column .cal__head")].map((e) => [e.querySelector("strong")!.textContent, e.querySelector(".cal__sub")!.textContent].join(" "));
-    expect(heads).toEqual(["Monday 2030-01-14", "Tuesday 2030-01-15", "Wednesday 2030-01-16", "Thursday 2030-01-17", "Friday 2030-01-18", "Saturday 2030-01-19", "Sunday 2030-01-20"]);   // ALV-N021 A2 (F-077): every header is the day name over the date
+    expect(heads).toEqual(["Monday 01/14/2030", "Tuesday 01/15/2030", "Wednesday 01/16/2030", "Thursday 01/17/2030", "Friday 01/18/2030", "Saturday 01/19/2030", "Sunday 01/20/2030"]);   // ALV-N021 A2 (F-077): every header is the day name over the date
     await waitFor(() => expect(block(a.id)).toBeInTheDocument());
     expect(block(a.id).parentElement).toBe(block(b.id).parentElement); // same day column
     expect(block(a.id).style.left).toBe("0%");
@@ -209,13 +210,13 @@ describe("a link to an appointment (ALV-N021 A2, F-069)", () => {
   it("opens the calendar on that day with that appointment's drawer", async () => {
     const a = server.seed({ start: "2030-01-16T11:00", patientName: "Cy Poe" });
     open(`/calendar?day=2030-01-16&appointment=${a.id}`);
-    expect(await screen.findByRole("heading", { name: "Wednesday 2030-01-16" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Wednesday 01/16/2030" })).toBeInTheDocument();
     expect(await within(await screen.findByRole("dialog")).findByRole("heading", { name: "Cy Poe" })).toBeInTheDocument();   // after the day's appointments load
   });
 
   it("an appointment that is not on that day opens no drawer, and a malformed day is ignored", async () => {
     open("/calendar?day=not-a-day&appointment=nope");
-    await screen.findByRole("heading", { name: /\d{4}-\d{2}-\d{2}/ });
+    await screen.findByRole("heading", { name: /\d{2}\/\d{2}\/\d{4}/ });   // ALV-N027 slice 8 step 3a: the day heading in the practice format (MDY)
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });
@@ -223,9 +224,9 @@ describe("a link to an appointment (ALV-N021 A2, F-069)", () => {
 describe("a day nobody works (ALV-N021 A2, F-048)", () => {
   it("says there are no working hours and offers the next working day", async () => {
     await openOn("2030-01-19");   // a Saturday
-    expect(await screen.findByText("No working hours for any provider on Saturday 2030-01-19.")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Next working day (Monday 2030-01-21)" }));
-    expect(await screen.findByRole("heading", { name: "Monday 2030-01-21" })).toBeInTheDocument();
+    expect(await screen.findByText("No working hours for any provider on Saturday 01/19/2030.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Next working day (Monday 01/21/2030)" }));
+    expect(await screen.findByRole("heading", { name: "Monday 01/21/2030" })).toBeInTheDocument();
     expect(screen.queryByText(/No working hours for/)).not.toBeInTheDocument();
   });
 });
@@ -304,7 +305,7 @@ describe("the appointment drawer", () => {
 
     const d = drawer();
     expect(within(d).getByRole("heading", { name: "Ann Lee" })).toHaveFocus();
-    expect(within(d).getByText("2030-01-14 09:00–10:00 (60 min)")).toBeInTheDocument();
+    expect(within(d).getByText("01/14/2030 09:00–10:00 (60 min)")).toBeInTheDocument();
     expect(within(d).getByText("Dr. Rivera")).toBeInTheDocument();
     expect(within(d).getByLabelText("Note")).toHaveValue("Bring the old X-rays");
     expect(await within(d).findByRole("table", { name: /What happened to this appointment/ })).toBeInTheDocument();
@@ -337,6 +338,26 @@ describe("the appointment drawer", () => {
     expect(post.body).toMatchObject({ patientId: ANN, providerId: "prov-a", operatoryId: "op-1", appointmentTypeId: "type-60", startLocal: `${DAY}T10:00`, durationMinutes: 60, notes: "Needs an accessible room" });
     expect(post.headers["Idempotency-Key"]).toMatch(/^book-/);
     expect(within(drawer()).getByLabelText("Note")).toHaveValue("Needs an accessible room");
+  });
+
+  it("ALV-N027 slice 8 step 3a (code review R01): the booking announcement follows a date-format change on the open page, its time unchanged", async () => {
+    await openOn(DAY);
+    await userEvent.click(await screen.findByRole("button", { name: "New appointment" }));
+    const form = within(screen.getByRole("form", { name: "New appointment" }));
+    await userEvent.type(form.getByLabelText(/Patient/, { selector: "input" }), "Ann");
+    await userEvent.click(await form.findByRole("button", { name: /Ann Lee/ }));
+    await userEvent.selectOptions(form.getByLabelText("Appointment type *"), form.getByRole("option", { name: /Exam/ }));
+    await userEvent.selectOptions(form.getByLabelText("Provider *"), "Dr. Rivera");
+    await userEvent.selectOptions(form.getByLabelText("Operatory *"), "Op 1");
+    fireEvent.change(form.getByLabelText("Date *"), { target: { value: DAY } });
+    fireEvent.change(form.getByLabelText("Start time *"), { target: { value: "10:00" } });
+    await userEvent.click(form.getByRole("button", { name: "Book appointment" }));
+
+    const status = await screen.findByText(/^Appointment booked: Ann Lee/);
+    expect(status).toHaveTextContent("Appointment booked: Ann Lee with Dr. Rivera, 01/14/2030 10:00–11:00.");              // MDY, the default
+    act(() => setRenderDateFormat("DMY"));                                                                                   // the setting changes; nothing is reloaded
+    expect(status).toHaveTextContent("Appointment booked: Ann Lee with Dr. Rivera, 14/01/2030 10:00–11:00.");              // the same element, re-rendered
+    expect(screen.getByRole("heading", { name: "Monday 14/01/2030" })).toBeInTheDocument();                                  // and the day heading with it
   });
 
   it("clicking an empty part of a provider's column starts a booking for that provider and day", async () => {
@@ -426,14 +447,14 @@ describe("rescheduling", () => {
     await userEvent.click(form.getByRole("button", { name: "Save new time" }));
 
     expect(await d.findByText(/^Appointment rescheduled\./)).toBeInTheDocument();
-    expect(d.getByText("2030-01-14 14:00–15:00 (60 min)")).toBeInTheDocument();
+    expect(d.getByText("01/14/2030 14:00–15:00 (60 min)")).toBeInTheDocument();
     await waitFor(() => expect(d.getByRole("heading", { name: "Ann Lee" })).toHaveFocus()); // keyboard focus is not lost when the form closes
     expect(d.getByText("Dr. Patel")).toBeInTheDocument();
     const put = calls("PUT", `/${a.id}/reschedule`)[0];
     expect(put.body).toMatchObject({ providerId: "prov-b", operatoryId: "op-2", startLocal: `${DAY}T14:00`, durationMinutes: null, rowVersion: "a1" });
     expect(put.headers["X-CSRF-Token"]).toBe("csrf-1");
     await waitFor(() => expect(block(a.id).style.top).toBe("420px")); // 14:00 in Dr. Patel's column
-    expect(await d.findByText("From 2030-01-14 09:00 with Dr. Rivera in Op 1 to 2030-01-14 14:00 with Dr. Patel in Op 2")).toBeInTheDocument();   // F-049: from and to, as recorded
+    expect(await d.findByText("From 01/14/2030 09:00 with Dr. Rivera in Op 1 to 01/14/2030 14:00 with Dr. Patel in Op 2")).toBeInTheDocument();   // F-049: from and to, as recorded
   });
 
   it("explains a conflict and leaves the appointment where it was", async () => {
@@ -467,7 +488,7 @@ describe("rescheduling", () => {
     // F5 part 16 (U-071): Reschedule is still offered, so Reload keeps the step and what was typed, and shows where the appointment is now
     const step = within(await d.findByRole("form", { name: "Reschedule appointment" }));
     expect(step.getByLabelText("Start time *")).toHaveValue("15:00");
-    expect(await d.findByText(/^Now 2030-01-14 11:00–12:00 \(60 min\) with /)).toBeInTheDocument();
+    expect(await d.findByText(/^Now 01\/14\/2030 11:00–12:00 \(60 min\) with /)).toBeInTheDocument();
     expect(calls("PUT", "/reschedule")).toHaveLength(putsBefore);              // Reload itself sends nothing
     await userEvent.click(step.getByRole("button", { name: "Save new time" }));
     await d.findByText(/^Appointment rescheduled\./);

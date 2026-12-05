@@ -34,7 +34,7 @@ async function openAppointment(id: string) {
   window.history.pushState({}, "", "/calendar");
   const view = render(<App />);
   fireEvent.change(await screen.findByLabelText("Date"), { target: { value: DAY } });
-  await screen.findByRole("heading", { name: /\d{4}-\d{2}-\d{2}/ });
+  await screen.findByRole("heading", { name: /\d{2}\/\d{2}\/\d{4}/ });   // ALV-N027 slice 8 step 3a: the day heading in the practice format (MDY)
   await userEvent.click(await waitFor(() => { const b = block(id); expect(b).toBeInTheDocument(); return b; }));
   const d = within(screen.getByRole("dialog"));
   await d.findByRole("table", { name: /What happened/ });

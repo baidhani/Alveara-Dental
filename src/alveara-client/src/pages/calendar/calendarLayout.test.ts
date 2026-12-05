@@ -32,8 +32,8 @@ describe("calendar dates are practice-local calendar arithmetic", () => {
 
   it("knows the weekday and labels a day with it", () => {
     expect(dayOfWeek("2030-01-14")).toBe(1);
-    expect(dayLabel("2030-01-14")).toBe("Monday 2030-01-14");
-    expect(dayLabel("2030-01-20")).toBe("Sunday 2030-01-20");
+    expect(dayLabel("2030-01-14")).toBe("Monday 01/14/2030");   // ALV-N027 slice 8 step 3a: the date in the practice format (MDY)
+    expect(dayLabel("2030-01-20")).toBe("Sunday 01/20/2030");
   });
 
   it("a week is Monday to Sunday whichever day inside it is chosen", () => {

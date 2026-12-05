@@ -26,6 +26,7 @@ import { RescheduleStep } from "./RescheduleStep";
 import { CompleteStep, COMPLETE_KEEP_ID } from "./CompleteStep";
 import { showInstant } from "../../time/practiceTime";
 import { useDateFormat } from "../../time/dateFormat";
+import { formatDateOnly } from "../../components/dateOnly";
 
 interface Props {
   appointment: Appointment;
@@ -306,7 +307,7 @@ export function AppointmentPanel({ appointment, snapshot, canManage, onChanged, 
         {lines.length > 0 && <div className="alv-schedule__refusal" role="alert">{lines.map((l) => <p key={l}>{l}</p>)}</div>}
       </>
     );
-    const when = `${dateOf(current.startLocal)} ${timeOf(current.startLocal)}–${timeOf(current.endLocal)}`;
+    const when = `${formatDateOnly(dateOf(current.startLocal))} ${timeOf(current.startLocal)}–${timeOf(current.endLocal)}`;   // ALV-N027 slice 8 step 3a
     const assignTitle = `${allowProvider ? "Change provider or room" : "Change room"} for ${current.patientName}`;
     const heading = mode === "cancel" ? `Cancel the appointment for ${current.patientName}` : mode === "undo" ? `Undo check-in for ${current.patientName}`
       : mode === "keep" ? `Keep the appointment for ${current.patientName}` : mode === "reschedule" ? `Reschedule the appointment for ${current.patientName}`
@@ -362,7 +363,7 @@ export function AppointmentPanel({ appointment, snapshot, canManage, onChanged, 
         {flagged && <span className="cal-badge cal-badge--blocked" data-testid="block-flag">Blocked time</span>}
       </p>
       <dl className="alv-form-answers">
-        <div className="alv-form-answers__row"><dt>When</dt><dd>{dateOf(current.startLocal)} {timeOf(current.startLocal)}–{timeOf(current.endLocal)} ({current.durationMinutes} min)</dd></div>
+        <div className="alv-form-answers__row"><dt>When</dt><dd>{formatDateOnly(dateOf(current.startLocal))} {timeOf(current.startLocal)}–{timeOf(current.endLocal)} ({current.durationMinutes} min)</dd></div>
         <div className="alv-form-answers__row"><dt>Provider</dt><dd>{current.providerName}</dd></div>
         <div className="alv-form-answers__row"><dt>Operatory</dt><dd>{current.operatoryName}</dd></div>
         <div className="alv-form-answers__row"><dt>Type</dt><dd>{current.appointmentTypeName}</dd></div>

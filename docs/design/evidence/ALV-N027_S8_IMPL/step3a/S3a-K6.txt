@@ -1,0 +1,59 @@
+command: npx vitest run src/pages/calendar/calendarLayout.test.ts src/pages/calendar/AppointmentHistory.test.tsx src/Calendar.test.tsx src/Schedule.test.tsx
+cwd: src/alveara-client (upper-case C: path)
+tree: 016ee811517eac8ee85d2054fe028a94320ef8f5 plus the uncommitted step 3a code
+started: 2026-12-05 00:00:29 -0600
+----- stdout and stderr -----
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+stderr | src/Calendar.test.tsx > the week view > shows Monday to Sunday for the week containing the chosen day and places overlapping appointments side by side
+Encountered two children with the same key, `08:00-17:00`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+
+stderr | src/Calendar.test.tsx > the week view > shows Monday to Sunday for the week containing the chosen day and places overlapping appointments side by side
+Encountered two children with the same key, `08:00-17:00`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+
+ ❯ src/Calendar.test.tsx (47 tests | 1 failed) 15546ms
+   ❯ the week view (4)
+     × shows Monday to Sunday for the week containing the chosen day and places overlapping appointments side by side 151ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/Calendar.test.tsx > the week view > shows Monday to Sunday for the week containing the chosen day and places overlapping appointments side by side
+AssertionError: expected [ 'Monday 2030-01-14', …(6) ] to deeply equal [ 'Monday 01/14/2030', …(6) ]
+
+- Expected
++ Received
+
+  [
+-   "Monday 01/14/2030",
+-   "Tuesday 01/15/2030",
+-   "Wednesday 01/16/2030",
+-   "Thursday 01/17/2030",
+-   "Friday 01/18/2030",
+-   "Saturday 01/19/2030",
+-   "Sunday 01/20/2030",
++   "Monday 2030-01-14",
++   "Tuesday 2030-01-15",
++   "Wednesday 2030-01-16",
++   "Thursday 2030-01-17",
++   "Friday 2030-01-18",
++   "Saturday 2030-01-19",
++   "Sunday 2030-01-20",
+  ]
+
+ ❯ src/Calendar.test.tsx:129:19
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 97 passed (98)
+   Start at  00:00:30
+   Duration  30.25s (tests 73%, transform 16%, environment 6%, import 3%, setup 2%)
+
+----- end of output -----
+ended: 2026-12-05 00:01:01 -0600
+exit code: 1
+summary:  Test Files  1 failed | 3 passed (4) /       Tests  1 failed | 97 passed (98)
+wall-clock seconds: 33

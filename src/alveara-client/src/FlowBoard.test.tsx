@@ -8,6 +8,7 @@ import { dateOf } from "./services/schedulingApi";
 import type { PatientFlowState } from "./services/schedulingApi";
 import { addDays } from "./pages/calendar/calendarLayout";
 import { practiceNow } from "./time/practiceTime";
+import { formatDateOnly } from "./components/dateOnly";
 
 /**
  * ALV-011-C01: the live visit board through the real <App /> against an in-memory fake of the visit API. The state rules, the audit trail, the room lock and
@@ -109,7 +110,7 @@ describe("what the board shows", () => {
     await openBoard(null);
 
     expect(within(column(/^Seated \(1\)$/)).getByRole("heading", { name: "Ann Lee" })).toBeInTheDocument();
-    expect(within(card(old.id)).getByText(`Carried over from ${earlier} and still open.`)).toBeInTheDocument();
+    expect(within(card(old.id)).getByText(`Carried over from ${formatDateOnly(earlier)} and still open.`)).toBeInTheDocument();   // ALV-N027 slice 8 step 3a: the day in the practice format (MDY); the date is relative to today
   });
 
   it("shows the check-in form cue accurately: nothing required, some outstanding, all complete - and none once the patient is in the chair", async () => {
@@ -443,7 +444,7 @@ describe("staying live without ever blanking", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Next day" }));
 
-    await waitFor(() => expect(screen.getByRole("heading", { name: /2030-01-15/ })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("heading", { name: /01\/15\/2030/ })).toBeInTheDocument());
     await waitFor(() => expect(within(column(/^Scheduled \(0\)$/)).getByText("No patients")).toBeInTheDocument());
     expect(screen.queryByRole("heading", { name: "Ann Lee" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Previous day" }));
@@ -456,7 +457,7 @@ describe("staying live without ever blanking", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Next day" }));
 
-    expect(await screen.findByRole("heading", { name: /2030-01-15/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /01\/15\/2030/ })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Ann Lee" })).not.toBeInTheDocument(); // never Monday's patients under Tuesday's heading
     expect(screen.queryByRole("region", { name: /^Scheduled \(/ })).not.toBeInTheDocument();
     expect(screen.getByText("Loading the board…")).toBeInTheDocument();

@@ -4,6 +4,7 @@
  * time zone still shows the practice's day. Date arithmetic is done on calendar days (UTC midnight of that date), which has no daylight-saving gaps.
  */
 import type { Appointment } from "../../services/schedulingApi";
+import { formatDateOnly } from "../../components/dateOnly";
 
 export const PIXELS_PER_MINUTE = 1;
 export const MIN_BLOCK_PIXELS = 22;
@@ -20,7 +21,8 @@ export const addDays = (day: string, n: number) => fromDayNumber(dayNumber(day) 
 export const dayOfWeek = (day: string) => new Date(dayNumber(day) * 86_400_000).getUTCDay();
 
 export const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-export const dayLabel = (day: string) => `${DAY_NAMES[dayOfWeek(day)]} ${day}`;
+/** A day's heading: weekday and the date in the practice's date format (ALV-N027 slice 8 step 3a; the day itself stays "yyyy-MM-dd" in state and URLs). */
+export const dayLabel = (day: string) => `${DAY_NAMES[dayOfWeek(day)]} ${formatDateOnly(day)}`;
 
 /**
  * ALV-N021 A2 (F-048): the first day after `day` on which at least one of the given providers has working hours, looking at most a week ahead;

@@ -101,7 +101,7 @@ describe("booking", () => {
     await book();
 
     expect(await screen.findByText("Appointment booked.")).toBeInTheDocument();
-    expect(screen.getByText("Appointment booked.").parentElement).toHaveTextContent("Ann Lee with Dr. Rivera in Op 1, 2030-01-14 09:00–10:00 (Exam)");
+    expect(screen.getByText("Appointment booked.").parentElement).toHaveTextContent("Ann Lee with Dr. Rivera in Op 1, 01/14/2030 09:00–10:00 (Exam)");
     const call = bookCalls()[0];
     expect(call.body).toMatchObject({ patientId: ANN, providerId: "prov-a", operatoryId: "op-1", appointmentTypeId: "type-60", startLocal: `${DAY}T09:00`, durationMinutes: 60 });   // ALV-N021 A2 (OD-21): the length shown is the length sent
     expect(call.headers["Idempotency-Key"]).toMatch(/^book-/);
@@ -150,7 +150,7 @@ describe("after a confirmation", () => {
     await book();
     expect(await screen.findByText("Appointment booked.")).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                          // the panel closed
-    expect(screen.getByRole("heading", { name: "Appointments on 2030-01-15" })).toBeInTheDocument();     // the list moved to the booked day
+    expect(screen.getByRole("heading", { name: "Appointments on 01/15/2030" })).toBeInTheDocument();     // the list moved to the booked day
     const table = within(await screen.findByRole("table", { name: /Booked appointments/ }));
     expect(table.getByText("Just saved").closest("tr")).toHaveTextContent("Ann Lee");
 

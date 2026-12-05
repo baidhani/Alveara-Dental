@@ -11,6 +11,8 @@ import { AssignPanel } from "./AssignPanel";
 import { CheckoutPanel } from "./CheckoutPanel";
 import { ReadinessCue } from "./ReadinessCue";
 import { elapsedCue } from "./visitTime";
+import { formatDateOnly } from "../../components/dateOnly";
+import { useDateFormat } from "../../time/dateFormat";
 
 interface Props {
   card: VisitCard;
@@ -41,6 +43,7 @@ const BOARD_CODES = new Set(["confirm", "check_in", "mark_ready", "seat", "start
  * Completing is final, so it asks first; undo check-in, keep and a provider change ask for a reason.
  */
 export function VisitCardView({ card, nowMs, snapshot, busy, error, onMove, onAssign, onAskReason, onAskComplete, onCheckoutRecorded }: Props) {
+  useDateFormat();
   const a = card.appointment;
   const [open, setOpen] = useState<Open>({ kind: "none" });
   const [checkoutShown, setCheckoutShown] = useState(false);
@@ -75,7 +78,7 @@ export function VisitCardView({ card, nowMs, snapshot, busy, error, onMove, onAs
       <p className="flow-card__where">{where}</p>
       {moved && <p className="flow-card__booked">Booked: {a.providerName} · {a.operatoryName}</p>}
       {flagged && <p className="flow-card__blocked" data-block-flag="true"><strong>Blocked time</strong> covers this appointment.</p>}
-      {card.carriedOver && <p className="flow-card__carried">Carried over from {dateOf(a.startLocal)} and still open.</p>}
+      {card.carriedOver && <p className="flow-card__carried">Carried over from {formatDateOnly(dateOf(a.startLocal))} and still open.</p>}
       {cue && <p className="flow-card__elapsed">{cue}</p>}
       {card.readiness && <ReadinessCue readiness={card.readiness} />}
       {card.safety && (

@@ -5,6 +5,8 @@ import type { Appointment, CalendarBlock } from "../../services/schedulingApi";
 import { timeOf } from "../../services/schedulingApi";
 import { DAY_NAMES, PIXELS_PER_MINUTE, appointmentsOnDay, axisRange, dayLabel, dayOfWeek, hhmm, flowWord, minutesOf, nextWorkingDay, placeColumn, slotMinuteAt, statusWord } from "./calendarLayout";
 import type { Placed } from "./calendarLayout";
+import { formatDateOnly } from "../../components/dateOnly";
+import { useDateFormat } from "../../time/dateFormat";
 
 export type CalendarView = "day" | "week";
 
@@ -38,6 +40,7 @@ const blockedWord = (a: Appointment) => (a.status === "Scheduled" && a.blockFlag
  * distinctly (dashed or dotted border, struck-through patient name for a cancellation, and the status written in the block).
  */
 export function CalendarGrid({ view, days, appointments, blocks = [], snapshot, providers, selectedId, canBook, onOpen, onSlot, onGoToDay }: GridProps) {
+  useDateFormat();
   const windowsFor = (providerId: string, day: string) =>
     (snapshot.providers.find((p) => p.providerId === providerId)?.weeklyAvailability ?? []).filter((w) => w.dayOfWeek === dayOfWeek(day));
   // ALV-N021 A2 (F-052): the week view shades too - a day's column is plain where any shown provider works, hatched elsewhere
@@ -53,7 +56,7 @@ export function CalendarGrid({ view, days, appointments, blocks = [], snapshot, 
     view === "day"
       ? providers.map((p) => ({ key: p.providerId, title: p.displayName, subtitle: dayLabel(days[0]), day: days[0], providerId: p.providerId as string | null }))
       // F-077: every week header is the day name over the date, on two lines, whatever the column width
-      : days.map((d) => ({ key: d, title: DAY_NAMES[dayOfWeek(d)], subtitle: d, day: d, providerId: null as string | null }));
+      : days.map((d) => ({ key: d, title: DAY_NAMES[dayOfWeek(d)], subtitle: formatDateOnly(d), day: d, providerId: null as string | null }));   // ALV-N027 slice 8 step 3a (failure review R03): the visible date in the practice format; key and day stay ISO
 
   if (columns.length === 0) return <p className="alv-workspace__note">No providers to show.</p>;
 
@@ -67,7 +70,7 @@ export function CalendarGrid({ view, days, appointments, blocks = [], snapshot, 
       </div>
     )}
     {visible.length === 0 && <p className="alv-workspace__note" data-testid="cal-empty">No appointments for this selection.</p>}
-    <div className="cal" role="group" aria-label={view === "day" ? `Day calendar for ${dayLabel(days[0])}` : `Week calendar ${days[0]} to ${days[6]}`}>
+    <div className="cal" role="group" aria-label={view === "day" ? `Day calendar for ${dayLabel(days[0])}` : `Week calendar ${formatDateOnly(days[0])} to ${formatDateOnly(days[6])}`}>
       <div className="cal__axis" aria-hidden="true">
         <div className="cal__head" />
         <div className="cal__axis-body" style={{ height: heightPx }}>

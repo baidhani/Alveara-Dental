@@ -1,0 +1,1169 @@
+command: npx vitest run src/FlowBoard.test.tsx
+cwd: src/alveara-client (upper-case C: path)
+tree: 016ee811517eac8ee85d2054fe028a94320ef8f5 plus the uncommitted step 3a code
+started: 2026-12-05 00:06:46 -0600
+----- stdout and stderr -----
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+ ❯ src/FlowBoard.test.tsx (30 tests | 2 failed) 16491ms
+   ❯ staying live without ever blanking (5)
+     × never shows one day's visits under another day's heading when the date changes 5113ms
+     × shows loading - not the previous day's patients - while the next day's board is still on its way 5119ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/FlowBoard.test.tsx > staying live without ever blanking > never shows one day's visits under another day's heading when the date changes
+TestingLibraryElementError: Unable to find role="heading" and name `/2030-01-15/`
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-shell"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33mclass[39m=[32m"skip-link"[39m
+        [33mhref[39m=[32m"#alv-main-content"[39m
+      [36m>[39m
+        [0mSkip to main content[0m
+      [36m</a>[39m
+      [36m<aside[39m
+        [33mclass[39m=[32m"alv-shell__sidebar"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"alv-shell__brand"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"alv-shell__brand-mark"[39m
+          [36m>[39m
+            [0mAD[0m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"alv-shell__brand-text"[39m
+          [36m>[39m
+            [0mDentalKeep[0m
+            [36m<small>[39m
+              [0mApplication[0m
+            [36m</small>[39m
+          [36m</div>[39m
+          [36m<button[39m
+            [33maria-controls[39m=[32m"alv-shell-menu"[39m
+            [33maria-expanded[39m=[32m"false"[39m
+            [33mclass[39m=[32m"alv-shell__menu-toggle"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mMenu[0m
+          [36m</button>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"alv-shell__menu"[39m
+          [33mid[39m=[32m"alv-shell-menu"[39m
+        [36m>[39m
+          [36m<nav[39m
+            [33maria-label[39m=[32m"Primary navigation"[39m
+            [33mclass[39m=[32m"alv-shell__nav"[39m
+          [36m>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"alv-shell__nav-link"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [0mDashboard[0m
+            [36m</a>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"alv-shell__nav-link"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/patients"[39m
+            [36m>[39m
+              [0mPatients[0m
+            [36m</a>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-shell__nav-group"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33maria-controls[39m=[32m"alv-nav-group-schedule"[39m
+                [33maria-expanded[39m=[32m"true"[39m
+                [33mclass[39m=[32m"alv-shell__nav-group-toggle"[39m
+                [33mtitle[39m=[32m"This group holds the current page, so it stays open"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"alv-shell__nav-group-arrow"[39m
+                [36m>[39m
+                  [0m▾[0m
+                [36m</span>[39m
+                [0mSchedule[0m
+              [36m</button>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"alv-shell__nav-group-items"[39m
+                [33mid[39m=[32m"alv-nav-group-schedule"[39m
+              [36m>[39m
+                [36m<a[39m
+                  [33mclass[39m=[32m"alv-shell__nav-link"[39m
+                  [33mdata-discover[39m=[32m"true"[39m
+                  [33mhref[39m=[32m"/calendar"[39m
+                [36m>[39m
+                  [0mCalendar[0m
+                [36m</a>[39m
+                [36m<a[39m
+                  [33maria-current[39m=[32m"page"[39m
+                  [33mclass[39m=[32m"alv-shell__nav-link alv-shell__nav-link--active"[39m
+                  [33mdata-discover[39m=[32m"true"[39m
+                  [33mhref[39m=[32m"/flow"[39m
+                [36m>[39m
+                  [0mVisit board[0m
+                [36m</a>[39m
+                [36m<a[39m
+                  [33mclass[39m=[32m"alv-shell__nav-link"[39m
+                  [33mdata-discover[39m=[32m"true"[39m
+                  [33mhref[39m=[32m"/schedule"[39m
+                [36m>[39m
+                  [0mSchedule[0m
+                [36m</a>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-shell__nav-group"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33maria-controls[39m=[32m"alv-nav-group-daily-work"[39m
+                [33maria-expanded[39m=[32m"true"[39m
+                [33mclass[39m=[32m"alv-shell__nav-group-toggle"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"alv-shell__nav-group-arrow"[39m
+                [36m>[39m
+                  [0m▾[0m
+                [36m</span>[39m
+                [0mDaily work[0m
+              [36m</button>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"alv-shell__nav-group-items"[39m
+                [33mid[39m=[32m"alv-nav-group-daily-work"[39m
+              [36m>[39m
+                [36m<a[39m
+                  [33mclass[39m=[32m"alv-shell__nav-link"[39m
+                  [33mdata-discover[39m=[32m"true"[39m
+                  [33mhref[39m=[32m"/messages"[39m
+                [36m>[39m
+                  [0mMessages[0m
+                [36m</a>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-shell__nav-group"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33maria-controls[39m=[32m"alv-nav-group-administration"[39m
+                [33maria-expanded[39m=[32m"true"[39m
+                [33mclass[39m=[32m"alv-shell__nav-group-toggle"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"alv-shell__nav-group-arrow"[39m
+                [36m>[39m
+                  [0m▾[0m
+                [36m</span>[39m
+                [0mAdministration[0m
+              [36m</button>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"alv-shell__nav-group-items"[39m
+                [33mid[39m=[32m"alv-nav-group-administration"[39m
+              [36m>[39m
+                [36m<a[39m
+                  [33mclass[39m=[32m"alv-shell__nav-link"[39m
+                  [33mdata-discover[39m=[32m"true"[39m
+                  [33mhref[39m=[32m"/showcase"[39m
+                [36m>[39m
+                  [0mComponent Showcase[0m
+                [36m</a>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-shell__nav-group"[39m
+            [36m>...
+
+Ignored nodes: comments, script, style
+[36m<html[39m
+  [33mdata-theme[39m=[32m"light"[39m
+[36m>[39m
+  [36m<head />[39m
+  [36m<body[39m
+    [33mstyle[39m=[32m""[39m
+  [36m>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-shell"[39m
+      [36m>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"skip-link"[39m
+          [33mhref[39m=[32m"#alv-main-content"[39m
+        [36m>[39m
+          [0mSkip to main content[0m
+        [36m</a>[39m
+        [36m<aside[39m
+          [33mclass[39m=[32m"alv-shell__sidebar"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"alv-shell__brand"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-shell__brand-mark"[39m
+            [36m>[39m
+              [0mAD[0m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-shell__brand-text"[39m
+            [36m>[39m
+              [0mDentalKeep[0m
+              [36m<small>[39m
+                [0mApplication[0m
+              [36m</small>[39m
+            [36m</div>[39m
+            [36m<button[39m
+              [33maria-controls[39m=[32m"alv-shell-menu"[39m
+              [33maria-expanded[39m=[32m"false"[39m
+              [33mclass[39m=[32m"alv-shell__menu-toggle"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mMenu[0m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"alv-shell__menu"[39m
+            [33mid[39m=[32m"alv-shell-menu"[39m
+          [36m>[39m
+            [36m<nav[39m
+              [33maria-label[39m=[32m"Primary navigation"[39m
+              [33mclass[39m=[32m"alv-shell__nav"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"alv-shell__nav-link"[39m
+                [33mdata-discover[39m=[32m"true"[39m
+                [33mhref[39m=[32m"/"[39m
+              [36m>[39m
+                [0mDashboard[0m
+              [36m</a>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"alv-shell__nav-link"[39m
+                [33mdata-discover[39m=[32m"true"[39m
+                [33mhref[39m=[32m"/patients"[39m
+              [36m>[39m
+                [0mPatients[0m
+              [36m</a>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"alv-shell__nav-group"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-controls[39m=[32m"alv-nav-group-schedule"[39m
+                  [33maria-expanded[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"alv-shell__nav-group-toggle"[39m
+                  [33mtitle[39m=[32m"This group holds the current page, so it stays open"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33maria-hidden[39m=[32m"true"[39m
+                    [33mclass[39m=[32m"alv-shell__nav-group-arrow"[39m
+                  [36m>[39m
+                    [0m▾[0m
+                  [36m</span>[39m
+                  [0mSchedule[0m
+                [36m</button>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"alv-shell__nav-group-items"[39m
+                  [33mid[39m=[32m"alv-nav-group-schedule"[39m
+                [36m>[39m
+                  [36m<a[39m
+                    [33mclass[39m=[32m"alv-shell__nav-link"[39m
+                    [33mdata-discover[39m=[32m"true"[39m
+                    [33mhref[39m=[32m"/calendar"[39m
+                  [36m>[39m
+                    [0mCalendar[0m
+                  [36m</a>[39m
+                  [36m<a[39m
+                    [33maria-current[39m=[32m"page"[39m
+                    [33mclass[39m=[32m"alv-shell__nav-link alv-shell__nav-link--active"[39m
+                    [33mdata-discover[39m=[32m"true"[39m
+                    [33mhref[39m=[32m"/flow"[39m
+                  [36m>[39m
+                    [0mVisit board[0m
+                  [36m</a>[39m
+                  [36m<a[39m
+                    [33mclass[39m=[32m"alv-shell__nav-link"[39m
+                    [33mdata-discover[39m=[32m"true"[39m
+                    [33mhref[39m=[32m"/schedule"[39m
+                  [36m>[39m
+                    [0mSchedule[0m
+                  [36m</a>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"alv-shell__nav-group"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-controls[39m=[32m"alv-nav-group-daily-work"[39m
+                  [33maria-expanded[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"alv-shell__nav-group-toggle"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33maria-hidden[39m=[32m"true"[39m
+                    [33mclass[39m=[32m"alv-shell__nav-group-arrow"[39m
+                  [36m>[39m
+                    [0m▾[0m
+                  [36m</span>[39m
+                  [0mDaily work[0m
+                [36m</button>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"alv-shell__nav-group-items"[39m
+                  [33mid[39m=[32m"alv-nav-group-daily-work"[39m
+                [36m>[39m
+                  [36m<a[39m
+                    [33mclass[39m=[32m"alv-shell__nav-link"[39m
+                    [33mdata-discover[39m=[32m"true"[39m
+                    [33mhref[39m=[32m"/messages"[39m
+                  [36m>[39m
+                    [0mMessages[0m
+                  [36m</a>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"alv-shell__nav-group"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-controls[39m=[32m"alv-nav-group-administration"[39m
+                  [33maria-expanded[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"alv-shell__nav-group-toggle"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33maria-hidden[39m=[32m"true"[39m
+                    [33mclass[39m=[32m"alv-shell__nav-group-arrow"[39m
+                  [36m>[39m
+                    [0m▾[0m
+                  [36m</span>[39m
+                  [0mAdministration[0m
+                [36m</button>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"alv-shell__nav-group-items"[39m
+                  [33mid[39m=[32m"alv-nav-group-administration"[39m
+                [36m>[39m
+                  [36m<a[39m
+                    [33mclass[39m=[32...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ src/FlowBoard.test.tsx:447:11
+    445|     await userEvent.click(screen.getByRole("button", { name: "Next day…
+    446|
+    447|     await waitFor(() => expect(screen.getByRole("heading", { name: /20…
+       |           ^
+    448|     await waitFor(() => expect(within(column(/^Scheduled \(0\)$/)).get…
+    449|     expect(screen.queryByRole("heading", { name: "Ann Lee" })).not.toB…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/FlowBoard.test.tsx > staying live without ever blanking > shows loading - not the previous day's patients - while the next day's board is still on its way
+TestingLibraryElementError: Unable to find role="heading" and name `/2030-01-15/`
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-shell"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33mclass[39m=[32m"skip-link"[39m
+        [33mhref[39m=[32m"#alv-main-content"[39m
+      [36m>[39m
+        [0mSkip to main content[0m
+      [36m</a>[39m
+      [36m<aside[39m
+        [33mclass[39m=[32m"alv-shell__sidebar"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"alv-shell__brand"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"alv-shell__brand-mark"[39m
+          [36m>[39m
+            [0mAD[0m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"alv-shell__brand-text"[39m
+          [36m>[39m
+            [0mDentalKeep[0m
+            [36m<small>[39m
+              [0mApplication[0m
+            [36m</small>[39m
+          [36m</div>[39m
+          [36m<button[39m
+            [33maria-controls[39m=[32m"alv-shell-menu"[39m
+            [33maria-expanded[39m=[32m"false"[39m
+            [33mclass[39m=[32m"alv-shell__menu-toggle"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mMenu[0m
+          [36m</button>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"alv-shell__menu"[39m
+          [33mid[39m=[32m"alv-shell-menu"[39m
+        [36m>[39m
+          [36m<nav[39m
+            [33maria-label[39m=[32m"Primary navigation"[39m
+            [33mclass[39m=[32m"alv-shell__nav"[39m
+          [36m>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"alv-shell__nav-link"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [0mDashboard[0m
+            [36m</a>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"alv-shell__nav-link"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/patients"[39m
+            [36m>[39m
+              [0mPatients[0m
+            [36m</a>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-shell__nav-group"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33maria-controls[39m=[32m"alv-nav-group-schedule"[39m
+                [33maria-expanded[39m=[32m"true"[39m
+                [33mclass[39m=[32m"alv-shell__nav-group-toggle"[39m
+                [33mtitle[39m=[32m"This group holds the current page, so it stays open"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"alv-shell__nav-group-arrow"[39m
+                [36m>[39m
+                  [0m▾[0m
+                [36m</span>[39m
+                [0mSchedule[0m
+              [36m</button>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"alv-shell__nav-group-items"[39m
+                [33mid[39m=[32m"alv-nav-group-schedule"[39m
+              [36m>[39m
+                [36m<a[39m
+                  [33mclass[39m=[32m"alv-shell__nav-link"[39m
+                  [33mdata-discover[39m=[32m"true"[39m
+                  [33mhref[39m=[32m"/calendar"[39m
+                [36m>[39m
+                  [0mCalendar[0m
+                [36m</a>[39m
+                [36m<a[39m
+                  [33maria-current[39m=[32m"page"[39m
+                  [33mclass[39m=[32m"alv-shell__nav-link alv-shell__nav-link--active"[39m
+                  [33mdata-discover[39m=[32m"true"[39m
+                  [33mhref[39m=[32m"/flow"[39m
+                [36m>[39m
+                  [0mVisit board[0m
+                [36m</a>[39m
+                [36m<a[39m
+                  [33mclass[39m=[32m"alv-shell__nav-link"[39m
+                  [33mdata-discover[39m=[32m"true"[39m
+                  [33mhref[39m=[32m"/schedule"[39m
+                [36m>[39m
+                  [0mSchedule[0m
+                [36m</a>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-shell__nav-group"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33maria-controls[39m=[32m"alv-nav-group-daily-work"[39m
+                [33maria-expanded[39m=[32m"true"[39m
+                [33mclass[39m=[32m"alv-shell__nav-group-toggle"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"alv-shell__nav-group-arrow"[39m
+                [36m>[39m
+                  [0m▾[0m
+                [36m</span>[39m
+                [0mDaily work[0m
+              [36m</button>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"alv-shell__nav-group-items"[39m
+                [33mid[39m=[32m"alv-nav-group-daily-work"[39m
+              [36m>[39m
+                [36m<a[39m
+                  [33mclass[39m=[32m"alv-shell__nav-link"[39m
+                  [33mdata-discover[39m=[32m"true"[39m
+                  [33mhref[39m=[32m"/messages"[39m
+                [36m>[39m
+                  [0mMessages[0m
+                [36m</a>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-shell__nav-group"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33maria-controls[39m=[32m"alv-nav-group-administration"[39m
+                [33maria-expanded[39m=[32m"true"[39m
+                [33mclass[39m=[32m"alv-shell__nav-group-toggle"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"alv-shell__nav-group-arrow"[39m
+                [36m>[39m
+                  [0m▾[0m
+                [36m</span>[39m
+                [0mAdministration[0m
+              [36m</button>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"alv-shell__nav-group-items"[39m
+                [33mid[39m=[32m"alv-nav-group-administration"[39m
+              [36m>[39m
+                [36m<a[39m
+                  [33mclass[39m=[32m"alv-shell__nav-link"[39m
+                  [33mdata-discover[39m=[32m"true"[39m
+                  [33mhref[39m=[32m"/showcase"[39m
+                [36m>[39m
+                  [0mComponent Showcase[0m
+                [36m</a>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-shell__nav-group"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33maria-controls[39m=[32m"alv-nav-group-my-account"[39m
+                [33maria-expanded[39m=[32m"true"[39m
+                [33mclass[39m=[32m"alv-shell__nav-group-toggle"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"alv-shell__nav-group-arrow"[39m
+                [36m>[39m
+                  [0m▾[0m
+                [36m</span>[39m
+                [0mMy account[0m
+              [36m</button>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"alv-shell__nav-group-items"[39m
+                [33mid[39m=[32m"alv-nav-group-my-account"[39m
+              [36m>[39m
+                [36m<a[39m
+                  [33mclass[39m=[32m"alv-shell__nav-link"[39m
+                  [33mdata-discover[39m=[32m"true"[39m
+                  [33mhref[39m=[32m"/settings/mfa"[39m
+                [36m>[39m
+                  [0mMulti-factor authentication[0m
+                [36m</a>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</nav>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"alv-shell__sidebar-footer"[39m
+          [36m>[39m
+            [36m<a[39m
+              [33maria-label[39m=[32m"Notifications, undefined unread"[39m
+              [33mclass[39m=[32m"alv-bell"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/notifications"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33maria-hidden[39m=[32m"true"[39m
+              [36m>[39m
+                [0mNotifications[0m
+              [36m</span>[39m
+            [36m</a>[39m
+            [36m<div[39m
+              [33maria-label[39m=[32m"Account"[39m
+              [33mclass[39m=[32m"alv-shell__account"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"alv-shell__account-identity"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"alv-shell__account-username"[39m
+                [36m>[39m
+                  [0mdesk-1[0m
+                [36m</span>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"alv-shell__account-role"[39m
+                [36m>[39m
+                  [0mFrontDesk[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"alv-shell__sign-out"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mSign out[0m
+              [36m</button>[39m
+            [36m</div>[39m
+            [36m<button[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"alv-shell__theme-toggle"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0m☀ Light[0m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</aside>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-shell__main-wrap"[39m
+      [36m>[39m
+        [36m<section[39m
+          [33maria-label[39m=[32m"Patient context"[39m
+          [33mclass[39m=[32m"alv-shell__patient-context"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"alv-patient-header__none"[39m
+          [36m>[39m
+            [0mNo patient selected.[0m
+            [0m [0m
+            [36m<a[39m
+              [33mclass[39m=[32m"alv-patient-header__link"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/patients"[39m
+            [36m>[39m
+              [0mFind a patient[0m
+            [36m</a>[39m
+          [36m</p>[39m
+        [36m</section>[39m
+        [36m<main[39m
+          [33mclass[39m=[32m"alv-shell__content"[39m
+          [33mid[39m=[32m"alv-main-content"[39m
+          [33mtabindex[39m=[32m"-1"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flow-board"[39m
+          [36m>[39m
+            [36m<header[39m
+              [33mclass[39m=[32m"alv-page-header"[39m
+            [36m>[39m
+              [36m<div>[39m
+                [36m<h1[39m
+                  [33mclass[39m=[32m"alv-page-header__title"[39m
+                [36m>[39m
+                  [0mVisit board[0m
+                [36m</h1>[39m
+                [36m<p[39m
+                  [33mclass[39m=[32m"alv-page-header__description"[39m
+                [36m>[39m
+                  [0mWhere every patient is today and what happens next. It refreshes on its own, so what one person does shows for everyone.[0m
+                [36m</p>[39m
+              [36m</div>[39m
+            [36m</header>[39m
+            [36m<div[39m
+              [33maria-label[39m=[32m"Board controls"[39m
+              [33mclass[39m=[32m"flow-toolbar"[39m
+              [33mrole[39m=[32m"toolbar"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33maria-label[39m=[32m"Move"[39m
+                [33mclass[39m=[32m"flow-toolbar__group"[39m
+                [33mrole[39m=[32m"group"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Previous day"[39m
+                  [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+                [36m>[39m
+                  [0m←[0m
+                [36m</button>[39m
+                [36m<button[39m
+                  [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+                [36m>[39m
+                  [0mToday[0m
+                [36m</button>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Next day"[39m
+                  [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+                [36m>[39m
+                  [0m→[0m
+                [36m</button>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"alv-form-field flow-toolbar__field"[39m
+              [36m>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"alv-form-field__label"[39m
+                  [33mfor[39m=[32m"_r_75_"[39m
+                [36m>[39m
+                  [0mDate[0m
+                [36m</label>[39m
+                [36m<input[39m
+                  [33mclass[39m=[32m"alv-form-field__input"[39m
+                  [33mid[39m=[32m"_r_75_"[39m
+                  [33mtype[39m=[32m"date"[39m
+                  [33mvalue[39m=[32m"2030-01-15"[39m
+                [36m/>[39m
+              [36m</div>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+              [36m>[39m
+                [0mRefresh now[0m
+              [36m</button>[39m
+            [36m</div>[39m
+            [36m<h2[39m
+              [33maria-live[39m=[32m"polite"[39m
+              [33mclass[39m=[32m"alv-workspace__section-title"[39m
+            [36m>[39m
+              [0mTuesday 01/15/2030[0m
+            [36m</h2>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"alv-workspace__note"[39m
+              [33mrole[39m=[32m"status"[39m
+            [36m>[39m
+              [0mLoading the board…[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"alv-workspace__saved-slot"[39m
+              [33mrole[39m=[32m"status"[39m
+            [36m/>[39m
+            [36m<div[39m
+              [33maria-live[39m=[32m"polite"[39m
+              [33mclass[39m=[32m"alv-state alv-state--loading"[39m
+              [33mrole[39m=[32m"status"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"alv-spinner"[39m
+              [36m/>[39m
+              [36m<span>[39m
+                [0mLoading the visits…[0m
+              [36m</span>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</main>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33maria-live[39m=[32m"polite"[39m
+      [33mclass[39m=[32m"alv-notification-region"[39m
+      [33mrole[39m=[32m"status"[39m
+    [36m/>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-shell"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33mclass[39m=[32m"skip-link"[39m
+        [33mhref[39m=[32m"#alv-main-content"[39m
+      [36m>[39m
+        [0mSkip to main content[0m
+      [36m</a>[39m
+      [36m<aside[39m
+        [33mclass[39m=[32m"alv-shell__sidebar"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"alv-shell__brand"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"alv-shell__brand-mark"[39m
+          [36m>[39m
+            [0mAD[0m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"alv-shell__brand-text"[39m
+          [36m>[39m
+            [0mDentalKeep[0m
+            [36m<small>[39m
+              [0mApplication[0m
+            [36m</small>[39m
+          [36m</div>[39m
+          [36m<button[39m
+            [33maria-controls[39m=[32m"alv-shell-menu"[39m
+            [33maria-expanded[39m=[32m"false"[39m
+            [33mclass[39m=[32m"alv-shell__menu-toggle"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mMenu[0m
+          [36m</button>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"alv-shell__menu"[39m
+          [33mid[39m=[32m"alv-shell-menu"[39m
+        [36m>[39m
+          [36m<nav[39m
+            [33maria-label[39m=[32m"Primary navigation"[39m
+            [33mclass[39m=[32m"alv-shell__nav"[39m
+          [36m>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"alv-shell__nav-link"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [0mDashboard[0m
+            [36m</a>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"alv-shell__nav-link"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/patients"[39m
+            [36m>[39m
+              [0mPatients[0m
+            [36m</a>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-shell__nav-group"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33maria-controls[39m=[32m"alv-nav-group-schedule"[39m
+                [33maria-expanded[39m=[32m"true"[39m
+                [33mclass[39m=[32m"alv-shell__nav-group-toggle"[39m
+                [33mtitle[39m=[32m"This group holds the current page, so it stays open"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"alv-shell__nav-group-arrow"[39m
+                [36m>[39m
+                  [0m▾[0m
+                [36m</span>[39m
+                [0mSchedule[0m
+              [36m</button>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"alv-shell__nav-group-items"[39m
+                [33mid[39m=[32m"alv-nav-group-schedule"[39m
+              [36m>[39m
+                [36m<a[39m
+                  [33mclass[39m=[32m"alv-shell__nav-link"[39m
+                  [33mdata-discover[39m=[32m"true"[39m
+                  [33mhref[39m=[32m"/calendar"[39m
+                [36m>[39m
+                  [0mCalendar[0m
+                [36m</a>[39m
+                [36m<a[39m
+                  [33maria-current[39m=[32m"page"[39m
+                  [33mclass[39m=[32m"alv-shell__nav-link alv-shell__nav-link--active"[39m
+                  [33mdata-discover[39m=[32m"true"[39m
+                  [33mhref[39m=[32m"/flow"[39m
+                [36m>[39m
+                  [0mVisit board[0m
+                [36m</a>[39m
+                [36m<a[39m
+                  [33mclass[39m=[32m"alv-shell__nav-link"[39m
+                  [33mdata-discover[39m=[32m"true"[39m
+                  [33mhref[39m=[32m"/schedule"[39m
+                [36m>[39m
+                  [0mSchedule[0m
+                [36m</a>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-shell__nav-group"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33maria-controls[39m=[32m"alv-nav-group-daily-work"[39m
+                [33maria-expanded[39m=[32m"true"[39m
+                [33mclass[39m=[32m"alv-shell__nav-group-toggle"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"alv-shell__nav-group-arrow"[39m
+                [36m>[39m
+                  [0m▾[0m
+                [36m</span>[39m
+                [0mDaily work[0m
+              [36m</button>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"alv-shell__nav-group-items"[39m
+                [33mid[39m=[32m"alv-nav-group-daily-work"[39m
+              [36m>[39m
+                [36m<a[39m
+                  [33mclass[39m=[32m"alv-shell__nav-link"[39m
+                  [33mdata-discover[39m=[32m"true"[39m
+                  [33mhref[39m=[32m"/messages"[39m
+                [36m>[39m
+                  [0mMessages[0m
+                [36m</a>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-shell__nav-group"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33maria-controls[39m=[32m"alv-nav-group-administration"[39m
+                [33maria-expanded[39m=[32m"true"[39m
+                [33mclass[39m=[32m"alv-shell__nav-group-toggle"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"alv-shell__nav-group-arrow"[39m
+                [36m>[39m
+                  [0m▾[0m
+                [36m</span>[39m
+                [0mAdministration[0m
+              [36m</button>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"alv-shell__nav-group-items"[39m
+                [33mid[39m=[32m"alv-nav-group-administration"[39m
+              [36m>[39m
+                [36m<a[39m
+                  [33mclass[39m=[32m"alv-shell__nav-link"[39m
+                  [33mdata-discover[39m=[32m"true"[39m
+                  [33mhref[39m=[32m"/showcase"[39m
+                [36m>[39m
+                  [0mComponent Showcase[0m
+                [36m</a>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-shell__nav-group"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33maria-controls[39m=[32m"alv-nav-group-my-account"[39m
+                [33maria-expanded[39m=[32m"true"[39m
+                [33mclass[39m=[32m"alv-shell__nav-group-toggle"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"alv-shell__nav-group-arrow"[39m
+                [36m>[39m
+                  [0m▾[0m
+                [36m</span>[39m
+                [0mMy account[0m
+              [36m</button>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"alv-shell__nav-group-items"[39m
+                [33mid[39m=[32m"alv-nav-group-my-account"[39m
+              [36m>[39m
+                [36m<a[39m
+                  [33mclass[39m=[32m"alv-shell__nav-link"[39m
+                  [33mdata-discover[39m=[32m"true"[39m
+                  [33mhref[39m=[32m"/settings/mfa"[39m
+                [36m>[39m
+                  [0mMulti-factor authentication[0m
+                [36m</a>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</nav>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"alv-shell__sidebar-footer"[39m
+          [36m>[39m
+            [36m<a[39m
+              [33maria-label[39m=[32m"Notifications, undefined unread"[39m
+              [33mclass[39m=[32m"alv-bell"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/notifications"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33maria-hidden[39m=[32m"true"[39m
+              [36m>[39m
+                [0mNotifications[0m
+              [36m</span>[39m
+            [36m</a>[39m
+            [36m<div[39m
+              [33maria-label[39m=[32m"Account"[39m
+              [33mclass[39m=[32m"alv-shell__account"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"alv-shell__account-identity"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"alv-shell__account-username"[39m
+                [36m>[39m
+                  [0mdesk-1[0m
+                [36m</span>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"alv-shell__account-role"[39m
+                [36m>[39m
+                  [0mFrontDesk[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"alv-shell__sign-out"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mSign out[0m
+              [36m</button>[39m
+            [36m</div>[39m
+            [36m<button[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"alv-shell__theme-toggle"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0m☀ Light[0m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</aside>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-shell__main-wrap"[39m
+      [36m>[39m
+        [36m<section[39m
+          [33maria-label[39m=[32m"Patient context"[39m
+          [33mclass[39m=[32m"alv-shell__patient-context"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"alv-patient-header__none"[39m
+          [36m>[39m
+            [0mNo patient selected.[0m
+            [0m [0m
+            [36m<a[39m
+              [33mclass[39m=[32m"alv-patient-header__link"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mhref[39m=[32m"/patients"[39m
+            [36m>[39m
+              [0mFind a patient[0m
+            [36m</a>[39m
+          [36m</p>[39m
+        [36m</section>[39m
+        [36m<main[39m
+          [33mclass[39m=[32m"alv-shell__content"[39m
+          [33mid[39m=[32m"alv-main-content"[39m
+          [33mtabindex[39m=[32m"-1"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flow-board"[39m
+          [36m>[39m
+            [36m<header[39m
+              [33mclass[39m=[32m"alv-page-header"[39m
+            [36m>[39m
+              [36m<div>[39m
+                [36m<h1[39m
+                  [33mclass[39m=[32m"alv-page-header__title"[39m
+                [36m>[39m
+                  [0mVisit board[0m
+                [36m</h1>[39m
+                [36m<p[39m
+                  [33mclass[39m=[32m"alv-page-header__description"[39m
+                [36m>[39m
+                  [0mWhere every patient is today and what happens next. It refreshes on its own, so what one person does shows for everyone.[0m
+                [36m</p>[39m
+              [36m</div>[39m
+            [36m</header>[39m
+            [36m<div[39m
+              [33maria-label[39m=[32m"Board controls"[39m
+              [33mclass[39m=[32m"flow-toolbar"[39m
+              [33mrole[39m=[32m"toolbar"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33maria-label[39m=[32m"Move"[39m
+                [33mclass[39m=[32m"flow-toolbar__group"[39m
+                [33mrole[39m=[32m"group"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Previous day"[39m
+                  [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+                [36m>[39m
+                  [0m←[0m
+                [36m</button>[39m
+                [36m<button[39m
+                  [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+                [36m>[39m
+                  [0mToday[0m
+                [36m</button>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Next day"[39m
+                  [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+                [36m>[39m
+                  [0m→[0m
+                [36m</button>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"alv-form-field flow-toolbar__field"[39m
+              [36m>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"alv-form-field__label"[39m
+                  [33mfor[39m=[32m"_r_75_"[39m
+                [36m>[39m
+                  [0mDate[0m
+                [36m</label>[39m
+                [36m<input[39m
+                  [33mclass[39m=[32m"alv-form-field__input"[39m
+                  [33mid[39m=[32m"_r_75_"[39m
+                  [33mtype[39m=[32m"date"[39m
+                  [33mvalue[39m=[32m"2030-01-15"[39m
+                [36m/>[39m
+              [36m</div>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+              [36m>[39m
+                [0mRefresh now[0m
+              [36m</button>[39m
+            [36m</div>[39m
+            [36m<h2[39m
+              [33maria-live[39m=[32m"polite"[39m
+              [33mclass[39m=[32m"alv-workspace__section-title"[39m
+            [36m>[39m
+              [0mTuesday 01/15/2030[0m
+            [36m</h2>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"alv-workspace__note"[39m
+              [33mrole[39m=[32m"status"[39m
+            [36m>[39m
+              [0mLoading the board…[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"alv-workspace__saved-slot"[39m
+              [33mrole[39m=[32m"status"[39m
+            [36m/>[39m
+            [36m<div[39m
+              [33maria-live[39m=[32m"polite"[39m
+              [33mclass[39m=[32m"alv-state alv-state--loading"[39m
+              [33mrole[39m=[32m"status"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"alv-spinner"[39m
+              [36m/>[39m
+              [36m<span>[39m
+                [0mLoading the visits…[0m
+              [36m</span>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</main>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33maria-live[39m=[32m"polite"[39m
+      [33mclass[39m=[32m"alv-notification-region"[39m
+      [33mrole[39m=[32m"status"[39m
+    [36m/>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/FlowBoard.test.tsx:460:25
+    458|     await userEvent.click(screen.getByRole("button", { name: "Next day…
+    459|
+    460|     expect(await screen.findByRole("heading", { name: /2030-01-15/ }))…
+       |                         ^
+    461|     expect(screen.queryByRole("heading", { name: "Ann Lee" })).not.toB…
+    462|     expect(screen.queryByRole("region", { name: /^Scheduled \(/ })).no…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 28 passed (30)
+   Start at  00:06:48
+   Duration  23.55s (tests 70%, transform 19%, environment 6%, import 3%, setup 1%)
+
+----- end of output -----
+ended: 2026-12-05 00:07:12 -0600
+exit code: 1
+summary:  Test Files  1 failed (1) /       Tests  2 failed | 28 passed (30)
+wall-clock seconds: 26

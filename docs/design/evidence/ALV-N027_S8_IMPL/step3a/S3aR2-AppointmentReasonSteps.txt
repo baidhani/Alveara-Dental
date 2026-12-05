@@ -1,0 +1,23 @@
+command: npx vitest run src/AppointmentReasonSteps.test.tsx
+cwd: src/alveara-client (upper-case C: path)
+tree: 016ee811517eac8ee85d2054fe028a94320ef8f5 plus the uncommitted step 3a code
+started: 2026-12-05 00:09:29 -0600
+----- stdout and stderr -----
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  00:09:30
+   Duration  14.04s (tests 57%, transform 27%, environment 9%, import 5%, setup 2%)
+
+  Transform  transforming modules took 3.81s · 27% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
+----- end of output -----
+ended: 2026-12-05 00:09:45 -0600
+exit code: 0
+summary:  Test Files  1 passed (1) /       Tests  14 passed (14)
+wall-clock seconds: 15

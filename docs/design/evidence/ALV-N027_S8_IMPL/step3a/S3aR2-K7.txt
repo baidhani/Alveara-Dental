@@ -1,0 +1,23 @@
+command: npx vitest run src/FlowBoard.test.tsx
+cwd: src/alveara-client (upper-case C: path)
+tree: 016ee811517eac8ee85d2054fe028a94320ef8f5 plus the uncommitted step 3a code
+started: 2026-12-05 00:09:13 -0600
+----- stdout and stderr -----
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+
+ Test Files  1 passed (1)
+      Tests  30 passed (30)
+   Start at  00:09:14
+   Duration  13.86s (tests 47%, transform 35%, environment 9%, import 6%, setup 3%)
+
+  Transform  transforming modules took 4.79s · 35% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
+----- end of output -----
+ended: 2026-12-05 00:09:29 -0600
+exit code: 0
+summary:  Test Files  1 passed (1) /       Tests  30 passed (30)
+wall-clock seconds: 15

@@ -19,6 +19,8 @@ import type { BookedWith, BookingStart } from "../calendar/NewAppointmentPanel";
 import { flowWord, statusWord } from "../calendar/calendarLayout";
 import "./SchedulePage.css";
 import { sessionToday, addDaysToDate } from "../../time/practiceTime";
+import { formatDateOnly } from "../../components/dateOnly";
+import { useDateFormat } from "../../time/dateFormat";
 
 type Load = { kind: "loading" } | { kind: "error" } | { kind: "loaded"; options: SchedulingSnapshot };
 
@@ -42,6 +44,7 @@ type Kept = Pick<BookingStart, "providerId" | "operatoryId" | "appointmentTypeId
  * Appointments tab) is preselected as a plain choice, not as a rebooking, until a booking is made.
  */
 export function SchedulePage() {
+  useDateFormat();
   const { hasPermission } = useAuth();
   const canBook = hasPermission("ManageAppointments");
   const [load, setLoad] = useState<Load>({ kind: "loading" });
@@ -135,7 +138,7 @@ export function SchedulePage() {
         {confirmed && (
           <>
             <strong>Appointment booked.</strong> {confirmed.patientName} with {confirmed.providerName} in {confirmed.operatoryName},{" "}
-            {dateOf(confirmed.startLocal)} {timeOf(confirmed.startLocal)}–{timeOf(confirmed.endLocal)} ({confirmed.appointmentTypeName}).
+            {formatDateOnly(dateOf(confirmed.startLocal))} {timeOf(confirmed.startLocal)}–{timeOf(confirmed.endLocal)} ({confirmed.appointmentTypeName}).
           </>
         )}
       </div>
@@ -147,7 +150,7 @@ export function SchedulePage() {
       </SidePanel>
 
       <section className="alv-schedule__day" aria-labelledby="alv-day-title">
-        <h2 id="alv-day-title" className="alv-workspace__section-title" tabIndex={-1}>Appointments on {day}</h2>
+        <h2 id="alv-day-title" className="alv-workspace__section-title" tabIndex={-1}>Appointments on {formatDateOnly(day)}</h2>
         <div className="alv-schedule__day-controls">
           <FormField label="Day" type="date" value={day} onChange={(e) => setDay(e.target.value)} />
           <SelectField id={filterId} label="Provider" value={filterProvider} onChange={setFilterProvider} blank="All providers"
