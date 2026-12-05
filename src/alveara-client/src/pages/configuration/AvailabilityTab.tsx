@@ -21,6 +21,8 @@ import type { BlockOverlap, BlockedTime, ProviderRecord } from "../../services/c
 import { BlockOverlapNotice } from "./BlockOverlapNotice";
 import { DAY_NAMES, validateWindows } from "./availabilityRules";
 import type { WindowRow } from "./availabilityRules";
+import { localWhen } from "../../services/schedulingApi";
+import { useDateFormat } from "../../time/dateFormat";
 
 let nextKey = 1;
 const toRows = (windows: { dayOfWeek: number; startLocal: string; endLocal: string }[]): WindowRow[] =>
@@ -45,6 +47,7 @@ type ProvidersState = { kind: "loading" } | { kind: "denied" } | { kind: "error"
  * and a changed draft keeps the user's newer rows (only the saved baseline and revision advance).
  */
 export function AvailabilityTab({ onDirtyChange }: { onDirtyChange: (dirty: boolean) => void }) {
+  useDateFormat();
   const { notify } = useNotifications();
   const [providersState, setProvidersState] = useState<ProvidersState>({ kind: "loading" });
   const [providerId, setProviderId] = useState("");
@@ -411,12 +414,12 @@ export function AvailabilityTab({ onDirtyChange }: { onDirtyChange: (dirty: bool
               <tbody>
                 {blocked.map((b) => (
                   <tr key={b.id} id={justSavedRowId(b.id)}>
-                    <td>{b.startLocal.replace("T", " ")}{justSaved.is(b.id) && <JustSavedLabel />}</td>
-                    <td>{b.endLocal.replace("T", " ")}</td>
+                    <td>{localWhen(b.startLocal)}{justSaved.is(b.id) && <JustSavedLabel />}</td>
+                    <td>{localWhen(b.endLocal)}</td>
                     <td>{BLOCKED_TIME_LABELS.find((l) => l.code === b.calendarLabel)?.label ?? "Blocked time"}</td>
                     <td>{b.reason ?? "-"}</td>
                     <td>
-                      <Button onClick={() => removeBlock(b.id)} aria-label={`Remove blocked time starting ${b.startLocal.replace("T", " ")}`}>
+                      <Button onClick={() => removeBlock(b.id)} aria-label={`Remove blocked time starting ${localWhen(b.startLocal)}`}>
                         Remove
                       </Button>
                     </td>

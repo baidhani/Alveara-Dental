@@ -5,9 +5,10 @@ import { EmptyState, ErrorState, LoadingState } from "../../components/StatePatt
 import { PermissionDenied } from "../../components/PermissionDenied";
 import { useAuth } from "../../contexts/AuthContext";
 import { ApiError } from "../../services/authApi";
-import { listPatientAppointments } from "../../services/schedulingApi";
+import { listPatientAppointments, localWhen } from "../../services/schedulingApi";
 import type { PatientAppointmentsPage } from "../../services/schedulingApi";
 import { usePatientWorkspace } from "../PatientWorkspacePage";
+import { useDateFormat } from "../../time/dateFormat";
 
 const PAGE_SIZE = 25;
 
@@ -18,6 +19,7 @@ type State = { kind: "loading" } | { kind: "denied" } | { kind: "error" } | { ki
  * "Book another appointment" opens the scheduler with this patient already chosen. Needs ViewSchedule (the tab is hidden without it, and the server refuses).
  */
 export function PatientAppointmentsTab() {
+  useDateFormat();
   const { patient } = usePatientWorkspace();
   const { hasPermission } = useAuth();
   const [page, setPage] = useState(1);
@@ -57,7 +59,7 @@ export function PatientAppointmentsTab() {
               <tbody>
                 {state.data.items.map((a) => (
                   <tr key={a.id}>
-                    <td><Link to={`/calendar?day=${a.startLocal.slice(0, 10)}&appointment=${a.id}`}>{a.startLocal.replace("T", " ")}</Link></td>
+                    <td><Link to={`/calendar?day=${a.startLocal.slice(0, 10)}&appointment=${a.id}`}>{localWhen(a.startLocal)}</Link></td>
                     <td>{a.appointmentTypeName}</td>
                     <td>{a.providerName}</td>
                     <td>{a.operatoryName}</td>

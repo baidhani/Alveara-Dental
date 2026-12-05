@@ -1,6 +1,8 @@
 import { Button } from "../../components/Button";
 import type { BlockOverlap } from "../../services/configApi";
 import { STATE_LABELS } from "../flow/visitLabels";
+import { localWhen } from "../../services/schedulingApi";
+import { useDateFormat } from "../../time/dateFormat";
 
 interface Props {
   /** "active": the block covers a patient who is already here - it cannot be added at all. "confirm": it covers booked appointments - it can be added with a reason. */
@@ -11,7 +13,6 @@ interface Props {
   onBack: () => void;
 }
 
-const time = (local: string) => local.replace("T", " ");
 
 /**
  * ALV-N021 A2 (OD-17): what a blocked time would cover, before anything is saved. Over a visit under way the server refuses whatever is confirmed, so this offers
@@ -19,6 +20,7 @@ const time = (local: string) => local.replace("T", " ");
  * flagged for the front desk to reschedule, reassign, cancel or keep.
  */
 export function BlockOverlapNotice({ kind, overlaps, busy, onConfirm, onBack }: Props) {
+  useDateFormat();
   const title = kind === "active" ? "This blocked time covers a patient who is already here" : "This blocked time covers booked appointments";
   return (
     <div className="alv-config-panel__overlap" role="alert" aria-label={title}>
@@ -34,7 +36,7 @@ export function BlockOverlapNotice({ kind, overlaps, busy, onConfirm, onBack }: 
         <tbody>
           {overlaps.map((o) => (
             <tr key={o.appointmentId}>
-              <td>{time(o.startLocal)}–{o.endLocal.slice(11)}</td>
+              <td>{localWhen(o.startLocal)}–{o.endLocal.slice(11)}</td>
               <td>{o.patientName}</td>
               <td>{o.providerName}</td>
               <td>{o.operatoryName}</td>

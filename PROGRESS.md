@@ -5388,3 +5388,17 @@
   - What changed: dayLabel and the 3a display sites follow the practice date format (calendar headings and week label, week-column dates, booking announcement formatted at render, appointment history, drawer When and step note, flow carried-over line, schedule confirmation and "Appointments on" heading); ISO data, keys, URLs and date inputs unchanged; useDateFormat() in 4 more components (121 total); 9 test files updated, each assertion tied to its site, plus a mounted-page MDY->DMY announcement test. Two group C inventory gaps found and fixed (CalendarGrid.tsx:59, SchedulePage.tsx:153). U-094 recorded (server-built billing timeline date; open scope question). Evidence and STEP3A_EVIDENCE_NOTE.md in docs/design/evidence/ALV-N027_S8_IMPL/step3a/; review records S8-STEP2-COMMIT-R05 and S8-STEP3A-CODE-R01, -CORRECTION-R02, -FAILURE-R03, -SECOND-GAP-R04, -FLOW-ASSERTION-R05, -RESULTS-R06 byte-unchanged
   - Verification: focused runs only: type check clean; guard and hook check 10/10 (121 components, 0 findings); K6 98/98; K7 30/30; AppointmentReasonSteps 14/14; PatientFlow 17/17 (results review R06). The failed S3a-K6 (97/98) and S3aR-K7 (28/30) outputs are kept. The full client suite has not run for 3a.
   - Notes: ScheduleView.tsx:59 (report day rows) carried into step 3c review. Not pushed; no checkpoint.
+
+- [x] ALV-N027 slice 8 step 3a PROGRESS correction (documents only)
+  - Date: 2026-12-05
+  - Session: CC-20261123-q4vn
+  - What changed: the step 3a entry above says "9 test files updated"; the 3a commit 34f7860 changed 7 test files (Calendar, AppointmentReasonSteps, PatientFlow, AppointmentHistory, calendarLayout, Schedule, FlowBoard). The original entry is kept as written; this entry corrects the count (step 3a commit review R07).
+  - Verification: git show --name-only 34f7860 lists 7 *.test.* files
+  - Notes: none.
+
+- [x] ALV-N027 slice 8 step 3b: availability, blocked time, overlap notice, scheduling preview and patient appointments date displays (client)
+  - Date: 2026-12-05
+  - Session: CC-20261123-q4vn
+  - What changed: 7 display sites follow the practice date format (blocked time start/end cells and the Remove button's name, overlap notice When, preview block lines, the preview range sentence = inventory gap 3, patient appointments When link) via the new display helper localWhen; ISO data, URLs and inputs unchanged; useDateFormat() in 5 more components (126 total); 5 product files and 2 test files (each assertion tied to its site; new exact Remove-button name assertion). Evidence and STEP3B_EVIDENCE_NOTE.md in docs/design/evidence/ALV-N027_S8_IMPL/step3b/; review records S8-STEP3A-COMMIT-R07, S8-STEP3B-CODE-R01, S8-STEP3B-RESULTS-R02 byte-unchanged
+  - Verification: focused runs only, all passed first time: type check clean; guard and hook check 10/10 (126 components, 0 findings); K4 39/39; G2 7/7 (results review R02). The full client suite has not run for 3b.
+  - Notes: ScheduleView.tsx:59 carried into step 3c; U-094 stays open. Not pushed; no checkpoint.

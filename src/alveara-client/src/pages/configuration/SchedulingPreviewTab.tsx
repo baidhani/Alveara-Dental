@@ -9,6 +9,8 @@ import { listCalendarBlocks } from "../../services/schedulingApi";
 import type { CalendarBlock } from "../../services/schedulingApi";
 import { addDaysToDate, practiceToday } from "../../time/practiceTime";
 import { DAY_NAMES } from "./availabilityRules";
+import { formatDateOnly } from "../../components/dateOnly";
+import { useDateFormat } from "../../time/dateFormat";
 
 /** ALV-N027 slice 6 Part C (F-026, N27-7; owner 2026-12-03): blocked time is shown for 14 practice-local calendar dates, today through day 13 inclusive. */
 export const BLOCKED_TIME_PREVIEW_DAYS = 14;
@@ -19,7 +21,7 @@ type BlocksState = { kind: "loading" } | { kind: "failed" } | { kind: "loaded"; 
 export function blockText(b: CalendarBlock): string {
   const [sd, st] = [b.startLocal.slice(0, 10), b.startLocal.slice(11, 16)];
   const [ed, et] = [b.endLocal.slice(0, 10), b.endLocal.slice(11, 16)];
-  return sd === ed ? `${sd} ${st}-${et} ${b.displayLabel}` : `${sd} ${st} to ${ed} ${et} ${b.displayLabel}`;
+  return sd === ed ? `${formatDateOnly(sd)} ${st}-${et} ${b.displayLabel}` : `${formatDateOnly(sd)} ${st} to ${formatDateOnly(ed)} ${et} ${b.displayLabel}`;   // ALV-N027 slice 8 step 3b: dates in the practice format; sd/ed stay ISO for the comparison
 }
 
 type State = { kind: "loading" } | { kind: "denied" } | { kind: "error" } | { kind: "loaded"; snapshot: SchedulingSnapshot };
@@ -30,6 +32,7 @@ type State = { kind: "loading" } | { kind: "denied" } | { kind: "error" } | { ki
  * a front-desk user will be able to book.
  */
 export function SchedulingPreviewTab() {
+  useDateFormat();
   const [state, setState] = useState<State>({ kind: "loading" });
 
   const load = useCallback(async () => {
@@ -89,7 +92,7 @@ export function SchedulingPreviewTab() {
         </p>
       )}
       {blocksShown.kind === "loaded" && (
-        <p className="alv-config-panel__note">Blocked time is shown for {BLOCKED_TIME_PREVIEW_DAYS} days, {blocksShown.from} to {addDaysToDate(blocksShown.from, BLOCKED_TIME_PREVIEW_DAYS - 1)}.</p>
+        <p className="alv-config-panel__note">Blocked time is shown for {BLOCKED_TIME_PREVIEW_DAYS} days, {formatDateOnly(blocksShown.from)} to {formatDateOnly(addDaysToDate(blocksShown.from, BLOCKED_TIME_PREVIEW_DAYS - 1))}.</p>
       )}
       {snapshot.providers.length === 0 && <p className="alv-config-panel__note">No active providers.</p>}
       <ul>
@@ -126,6 +129,7 @@ export function SchedulingPreviewTab() {
 }
 
 function ProviderBlocks({ blocks }: { blocks: CalendarBlock[] }) {
+  useDateFormat();
   if (blocks.length === 0) return <div className="alv-config-panel__note">No blocked time in the next {BLOCKED_TIME_PREVIEW_DAYS} days.</div>;
   return (
     <ul aria-label="Blocked time">

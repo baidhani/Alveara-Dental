@@ -7,6 +7,7 @@ import { ConfigurationHubPage } from "./ConfigurationHubPage";
 import { validateWindows } from "./configuration/availabilityRules";
 import type { WindowRow } from "./configuration/availabilityRules";
 import { addDaysToDate, practiceToday } from "../time/practiceTime";
+import { formatDateOnly } from "../components/dateOnly";
 import { NotificationProvider } from "../components/Notification";
 import { AuthProvider } from "../contexts/AuthContext";  // ALV-N020: the staff tab reads the signed-in permissions, as in the app
 import { signedInSession } from "../test/signedInSession";
@@ -274,13 +275,13 @@ describe("ConfigurationHubPage (ALV-N003)", () => {
     await userEvent.click(screen.getByRole("tab", { name: "Scheduling preview" }));
     const list = await screen.findByRole("list", { name: "Blocked time" });
     expect(within(list).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
-      `${today} 12:00-13:00 Lunch`,
-      `${addDaysToDate(today, 13)} 16:00 to ${addDaysToDate(today, 14)} 09:00 Training`,
+      `${formatDateOnly(today)} 12:00-13:00 Lunch`,   // ALV-N027 slice 8 step 3b: the dates in the practice format (MDY); the days are relative to today
+      `${formatDateOnly(addDaysToDate(today, 13))} 16:00 to ${formatDateOnly(addDaysToDate(today, 14))} 09:00 Training`,
     ]);
     expect(screen.queryByText(/Meeting/)).not.toBeInTheDocument();     // another provider's block is not listed under Dr. Rivera
     const call = fetchMock.mock.calls.map(([u]) => String(u)).find((u) => u.includes("/api/calendar/blocked-time"))!;
     expect(call.endsWith(`/api/calendar/blocked-time?from=${today}&to=${addDaysToDate(today, 13)}`)).toBe(true);   // 14 dates, inclusive; every provider
-    expect(screen.getByText(`Blocked time is shown for 14 days, ${today} to ${addDaysToDate(today, 13)}.`)).toBeInTheDocument();
+    expect(screen.getByText(`Blocked time is shown for 14 days, ${formatDateOnly(today)} to ${formatDateOnly(addDaysToDate(today, 13))}.`)).toBeInTheDocument();
   });
 
   it("Part C: says when a provider has no blocked time in the 14 days", async () => {
@@ -481,9 +482,10 @@ describe("Availability tab", () => {
     await user.click(blockForm().getByRole("button", { name: "Add blocked time" }));
     expect(await screen.findByText("Blocked time added.")).toBeInTheDocument();
     expect(blockPosts(fetchMock)[0]).toEqual({ startLocal: "2030-01-14T12:00", endLocal: "2030-01-14T13:00", reason: "Rep visit", calendarLabel: "lunch" });
-    const row = within(await screen.findByRole("row", { name: /2030-01-14 12:00/ }));
+    const row = within(await screen.findByRole("row", { name: /01\/14\/2030 12:00/ }));
     expect(row.getByText("Lunch")).toBeInTheDocument();
     expect(row.getByText("Rep visit")).toBeInTheDocument();
+    expect(row.getByRole("button", { name: "Remove blocked time starting 01/14/2030 12:00" })).toBeInTheDocument();   // ALV-N027 slice 8 step 3b (code review R01): the Remove button's name, in the practice format
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                          // ALV-N027 F3c (row 53): the panel closed after the add
     expect(row.getByText("Just saved")).toBeInTheDocument();
   });
@@ -503,7 +505,7 @@ describe("Availability tab", () => {
     await tryBlock(user);
 
     const notice = within(await screen.findByRole("alert", { name: "This blocked time covers booked appointments" }));
-    expect(notice.getByRole("row", { name: /2030-01-14 09:00–10:00 Ann Lee Dr. Rivera Op 1 Confirmed/ })).toBeInTheDocument();
+    expect(notice.getByRole("row", { name: /01\/14\/2030 09:00–10:00 Ann Lee Dr. Rivera Op 1 Confirmed/ })).toBeInTheDocument();
     expect(blockForm().queryByRole("button", { name: "Add blocked time" })).not.toBeInTheDocument();   // the choice is now in the notice
 
     await user.click(notice.getByRole("button", { name: "Add blocked time and flag these appointments" }));

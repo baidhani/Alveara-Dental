@@ -96,12 +96,13 @@ describe("Appointments sub-tab (F-083) and the moved exports (U-034)", () => {
     expect(screen.getByRole("link", { name: "Book another appointment" })).toHaveAttribute("href", `/schedule?patient=${A}`);
   });
 
-  // ALV-N027 slice 8 pre-change capture (gap 2, baseline review R04): the When cell shows the appointment's practice-local start as stored
-  // (startLocal "2030-01-14T09:00" -> "2030-01-14 09:00"), and links to that calendar day. Slice 8 converts the date part to the practice format.
-  it("shows each appointment's practice-local start as its When text, linking to that day on the calendar (pre-change capture)", async () => {
+  // ALV-N027 slice 8 (gap 2): captured before the change as stored ISO text ("2030-01-14 09:00", baseline review R04); since step 3b the When cell shows the
+  // practice-local start with its date in the practice format (startLocal "2030-01-14T09:00" -> "01/14/2030 09:00" under MDY), and still links to that
+  // calendar day by its ISO date.
+  it("shows each appointment's practice-local start in the practice date format as its When text, linking to that day on the calendar by its ISO date", async () => {
     open(`/patients/${A}/appointments`);
     const table = await screen.findByRole("table", { name: "Upcoming first, then past appointments" });
-    const when = within(table).getByRole("link", { name: "2030-01-14 09:00" });
+    const when = within(table).getByRole("link", { name: "01/14/2030 09:00" });
     expect(when).toHaveAttribute("href", "/calendar?day=2030-01-14&appointment=ap1");
   });
 

@@ -1,0 +1,5 @@
+command: npx tsc --noEmit -p tsconfig.app.json
+started: 2026-12-05 00:19:16 -0600
+-----
+----- exit code: 0
+wall-clock seconds: 11

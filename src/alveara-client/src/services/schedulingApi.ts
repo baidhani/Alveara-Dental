@@ -5,6 +5,7 @@
  * ("yyyy-MM-ddTHH:mm"); the server owns the time zone.
  */
 import { ApiError, fetchCsrfToken, request, requestWithCsrf } from "./authApi";
+import { formatDateOnly } from "../components/dateOnly";
 
 export interface Appointment {
   id: string;
@@ -122,6 +123,8 @@ export const UNAVAILABLE_REASONS: Record<string, string> = {
 /** "09:00" from a practice-local "yyyy-MM-ddTHH:mm". */
 export const timeOf = (local: string) => local.slice(11, 16);
 export const dateOf = (local: string) => local.slice(0, 10);
+/** ALV-N027 slice 8 step 3b: a practice-local "yyyy-MM-ddTHH:mm" shown for reading - the date in the practice format, then the time ("01/14/2030 12:00"). Display only; the value itself stays ISO. */
+export const localWhen = (local: string) => `${formatDateOnly(dateOf(local))} ${timeOf(local)}`;
 
 // ---------- ALV-004-C01: the calendar and what can happen to a booked appointment ----------
 
