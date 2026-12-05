@@ -1,8 +1,8 @@
-# ALV-N027 slice 7 (reports and measurement): closure reconciliation (DRAFT for closure review)
+# ALV-N027 slice 7 (reports and measurement): closure reconciliation (CLOSED / APPROVED)
 
 - **Session:** CC-20261123-q4vn
 - **Date:** 2026-12-04
-- **Status:** **DRAFT. Not closed and not approved.** Drafted on campaign review R01 ("GO to draft the closure reconciliation, not to close slice 7"; SHA-256 `8a9a4a9d7bc2ac561e2fb5bb944f38832fd8f52e8d2a78aea6347192585e844e`). Committed as a DRAFT in a local closure-preparation commit (closure review R02); not closed.
+- **Status:** **CLOSED / APPROVED.** Slice 7 is closed by closure review R04 (APPROVED FOR SLICE 7 CLOSURE, 2026-12-04; review file SHA-256 `bd76af51167d8a9c80ba8adc428854c7f2ee26f43d7d064052b1c56514054e0b`), on correction commit `26c7b04`. The content is revision 4, unchanged apart from this status, the title and §10. It was drafted on campaign review R01 (SHA-256 `8a9a4a9d7bc2ac561e2fb5bb944f38832fd8f52e8d2a78aea6347192585e844e`).
   - **ALV-N027 as a whole remains open:** slice 8, BR-7, the final ALV-N027 review and the story closure are still outstanding.
   - **Known limitation, not a green gate:** the final full client suite was **2765/2767**. Both failures match the frozen U-054 signatures (§5.3). U-054 remains open.
   - **Evidence limit and its repair:** the original campaign's backend runs B1–B9 have no saved runner output (§6.1). Closure review R01 approved one supplemental B1–B9 run with full saved output; it is recorded as a separate segment (§5.4) and does not replace the original results.
@@ -215,6 +215,21 @@ The JSON hash above covers `reports-evidence.json` only. The nine W1 screenshots
 
 ## 10. Closure record
 
-**Not closed and not approved.** This file is committed as a DRAFT in a local documents-only closure-preparation commit (closure review R02), which contains: this file; the campaign evidence (§6.2); the supplemental backend evidence (§5.4); the survey and form-inventory notes (§9); the four review records above, byte-unchanged; and a PROGRESS.md entry. It awaits the final closure review.
+**Decision:** closure review R04, APPROVED FOR SLICE 7 CLOSURE (2026-12-04), on local commit `26c7b04` (revision 4). `origin/main` was `0c849dc`. This does not close ALV-N027: slice 8, BR-7, the final ALV-N027 review and the story closure still need their own authorization.
+
+**Closure history:** the closure-preparation commit `289e1ba` (closure review R02) added this file as a DRAFT with the campaign evidence (§6.2), the supplemental backend evidence (§5.4), the survey and form-inventory notes (§9) and four review records. Correction commit `26c7b04` (closure review R03) made the committed-blob hashes primary. The closure commit adds the R03 and R04 records below, byte-unchanged.
+
+| Review | Decision | File | SHA-256 |
+|---|---|---|---|
+| Closure R01 | CHANGES REQUIRED; supplemental run approved | `S7-CLOSURE-R01.md` | `5aa516b69637044655512ece839d201524db6ae9cfc05ee6d36e5f554964defa` |
+| Closure R02 | supplemental evidence accepted; preparation commit approved | `S7-CLOSURE-R02.md` | `26deaf33e7644d7f17876527b2507ad5d07d0e65dfe2b006b238a103b6f109a5` |
+| Closure R03 | CHANGES REQUIRED (committed-blob hashes primary) | `S7-CLOSURE-R03.md` | `ba3a26a4aeec16d08da7cee81bd355fbd53ffe7d73caaa74b796a770543b4307` |
+| Closure R04 | APPROVED FOR SLICE 7 CLOSURE | `S7-CLOSURE-R04.md` | `bd76af51167d8a9c80ba8adc428854c7f2ee26f43d7d064052b1c56514054e0b` |
+
+**Retained by closure:** the client suite is **2765/2767, not green** (two U-054 signatures; U-054 open); the original campaign's B1–B9 output was not saved (agent-reported), and the supplemental segment's 63/63 is the saved evidence; F-157 not reproduced (slowest post-startup call 186 ms); ALV-N013 must call the duplicate diagnostic before applying migrations.
+
+**Unchanged by closure:** the frozen manifest, the campaign and supplemental evidence, the finding survey, the form inventory, the product code and the tests.
+
+**Not done:** `main` is not pushed, and no checkpoint was made. Each needs a separate decision.
 
 **Not done:** `main` is not pushed, and no checkpoint was made. Each needs a separate decision.

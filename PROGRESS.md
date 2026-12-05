@@ -5318,3 +5318,10 @@
   - What changed: docs/design/ALV-N027_S7_CLOSURE_RECONCILIATION.md revision 4: committed-blob SHA-256 from 289e1ba made primary in 5.4 (B0-B9) and 6.2 (W1.log, CH.log, K2.log, K4.log, reports-evidence.json), originals kept and labelled; states that Git normalised line endings in W1.log, CH.log and the ten supplemental files; the JSON hash no longer stands for the screenshots (the nine screenshot hashes listed separately, byte-identical); metadata refreshed (289e1ba 36 ahead of 0c849dc; tested tree stays 4fe9fcd)
   - Verification: every committed hash computed with git show 289e1ba:<path> (not from the working copy); no evidence, review record, survey, inventory, product or test file changed; no rerun
   - Notes: slice 7 NOT closed; awaits the final closure review. Review record R03 (ba3a26a4...) kept outside the repository for now. Not pushed; no checkpoint.
+
+- [x] ALV-N027 slice 7 CLOSED (closure review R04; documents only)
+  - Date: 2026-12-04
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N027_S7_CLOSURE_RECONCILIATION.md marked CLOSED / APPROVED by closure review R04 (bd76af51...), content revision 4 unchanged apart from the status, title and the closure record; review records S7-CLOSURE-R03 (ba3a26a4...) and S7-CLOSURE-R04 (bd76af51...) committed byte-unchanged to .alveara/reviews/ALV-N027/
+  - Verification: closure review R04 approved revision 4 on 26c7b04 (all 24 primary evidence hashes matched); review record hashes checked before and after commit; no rerun
+  - Notes: slice 7 is CLOSED; ALV-N027 remains OPEN (slice 8, BR-7, final ALV-N027 review, story closure). Retained: client suite 2765/2767 NOT green (U-054). Not pushed; no checkpoint.
