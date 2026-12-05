@@ -1,0 +1,12 @@
+command: dotnet ef migrations has-pending-model-changes
+cwd: /c/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/Alveara.Api
+tree: 
+started: 2026-12-05 15:09:03 -0600
+----- stdout and stderr -----
+Build started...
+Build succeeded.
+No changes have been made to the model since the last migration.
+----- end of output -----
+ended: 2026-12-05 15:09:23 -0600
+wall-clock seconds: 20
+exit code: 0

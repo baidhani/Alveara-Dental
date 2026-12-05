@@ -1,0 +1,22 @@
+Database AlveraWalk_playwright_external_cases_config_a76027ad created in C:\.alvera-data\Test-Data\Database
+Done.
+Database state: SetUp
+Chain host healthy on http://127.0.0.1:5072 (environment Test, test support on); running playwright.external-cases.config.ts ...
+
+Running 10 tests using 1 worker
+
+  ok  1 [chromium] › e2e\external-cases-real-backend.spec.ts:127:1 › SETUP: a patient with a radiograph already in the document library (211ms)
+  ok  2 [chromium] › e2e\external-cases-real-backend.spec.ts:134:1 › PARTIES: the office manager adds a referral provider and a lab vendor; a dentist cannot (2.6s)
+  ok  3 [chromium] › e2e\external-cases-real-backend.spec.ts:160:1 › REFERRAL: the dentist starts it (the form is checked first), sends it with a past date and links the radiograph (1.9s)
+  ok  4 [chromium] › e2e\external-cases-real-backend.spec.ts:197:1 › CHASE: within seconds the system makes an unassigned task; the front desk finds it in the work queue and follows it to the case (17.3s)
+  ok  5 [chromium] › e2e\external-cases-real-backend.spec.ts:214:1 › COMPLETE: recording the report and completing the case closes the chase task by itself (12.5s)
+  ok  6 [chromium] › e2e\external-cases-real-backend.spec.ts:233:1 › LAB: a lab case goes out and back and is sent back for a remake (which needs a note); a change by someone else is explained (2.0s)
+  ok  7 [chromium] › e2e\external-cases-real-backend.spec.ts:277:1 › BROKEN LINK: a document whose file goes missing stays in the case, flagged (621ms)
+  ok  8 [chromium] › e2e\external-cases-real-backend.spec.ts:287:1 › ROLES: a role that only reads sees no buttons, and billing sees nothing (5.3s)
+  ok  9 [chromium] › e2e\external-cases-real-backend.spec.ts:304:1 › AUDIT: the audit trail names every action and holds no reason or note (138ms)
+  ok 10 [chromium] › e2e\external-cases-real-backend.spec.ts:315:1 › SLICE 5 PART E: an edit names its changed fields in the history, and a remake shows the new dates after a reload (992ms)
+
+  10 passed (50.6s)
+Database AlveraWalk_playwright_external_cases_config_a76027ad dropped (its files went with it).
+Output kept in C:\Users\firas\AppData\Local\Temp\claude\dfe629a69afb811c\afb95fc1-46b3-41b8-895f-3a50adaec3d9\scratchpad\s8-campaign\W8-external-cases
+exit code: 0

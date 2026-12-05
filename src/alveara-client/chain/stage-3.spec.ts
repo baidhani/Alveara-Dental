@@ -194,7 +194,7 @@ test("3.10 two windows book the same free slot (Dr. Dana, Operatory 1, 15:00) fr
 test("3.13 day and week views, the provider and operatory filters and Today change what is shown; working hours are marked", async () => {
   const desk = pages.desk!;
   await gotoCalendar(desk);
-  await expect(desk.getByRole("heading", { name: /2026-01-15/ })).toBeVisible();
+  await expect(desk.getByRole("heading", { name: /01\/15\/2026/ })).toBeVisible();   // ALV-N027 slice 8 (chain failure review R06): the practice date format (default MDY)
   await expect(desk.locator('[data-working="08:00-17:00"]')).toHaveCount(2);   // each provider's weekly hours on the day view
   const dayBlocks = await desk.locator(".cal__block").count();
   expect(dayBlocks).toBe((await dayList(desk)).length);
@@ -208,7 +208,7 @@ test("3.13 day and week views, the provider and operatory filters and Today chan
   await desk.getByLabel("Operatory", { exact: true }).selectOption({ label: "All operatories" });
 
   await desk.getByRole("button", { name: "Week" }).click();
-  await expect(desk.getByRole("heading", { name: "Week of 2026-01-12 to 2026-01-18" })).toBeVisible();
+  await expect(desk.getByRole("heading", { name: "Week of 01/12/2026 to 01/18/2026" })).toBeVisible();   // ALV-N027 slice 8 (chain failure review R06): the practice date format (default MDY)
   await expect(desk.locator(".cal__block")).toHaveCount(dayBlocks);   // nothing else is booked that week
 
   // Today: the page's "today" is the BROWSER's practice-zone day (A3 scope), not the injected one; it moves the view there

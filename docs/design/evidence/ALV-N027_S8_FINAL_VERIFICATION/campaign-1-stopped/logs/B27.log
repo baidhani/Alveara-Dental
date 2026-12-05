@@ -1,0 +1,13 @@
+command: dotnet test src/Alveara.Api.Tests --no-build --filter FullyQualifiedName~Alveara.Api.Tests.PrescriptionIssueOwnershipTests.
+cwd: /c/Users/firas/Documents/AI-Project-[Alveara-Dental]
+tree: 
+started: 2026-12-05 15:35:22 -0600
+----- stdout and stderr -----
+Test run for C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\bin\Debug\net10.0\Alveara.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:     3, Skipped:     0, Total:     3, Duration: 31 s - Alveara.Api.Tests.dll (net10.0)
+----- end of output -----
+ended: 2026-12-05 15:35:56 -0600
+wall-clock seconds: 34
+exit code: 0

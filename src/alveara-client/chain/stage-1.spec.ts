@@ -168,7 +168,7 @@ test("1.10 after sign-out the browser Back button shows the sign-in page and no 
   await page.goBack();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   await expect(page.getByText("Alice Anderson")).toHaveCount(0);
-  await expect(page.getByText("1985-03-14")).toHaveCount(0);
+  await expect(page.getByText("03/14/1985")).toHaveCount(0);   // ALV-N027 slice 8 (R06): the date of birth as the screen shows it (MDY), so the absence check still proves something
   await context.close();
 });
 

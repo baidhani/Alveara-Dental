@@ -1,0 +1,14 @@
+Database AlveraWalk_playwright_practice_time_config_b1626258 created in C:\.alvera-data\Test-Data\Database
+Done.
+Database state: SetUp
+Chain host healthy on http://127.0.0.1:5072 (environment Test, test support on); running playwright.practice-time.config.ts ...
+
+Running 2 tests using 1 worker
+
+  ok 1 [chromium] › e2e\practice-time-zones-real-backend.spec.ts:74:3 › A browser in America/Chicago shows and enters times in the practice zone (America/Chicago) (2.0s)
+  ok 2 [chromium] › e2e\practice-time-zones-real-backend.spec.ts:74:3 › A browser in Asia/Tokyo shows and enters times in the practice zone (America/Chicago) (1.4s)
+
+  2 passed (7.9s)
+Database AlveraWalk_playwright_practice_time_config_b1626258 dropped (its files went with it).
+Output kept in C:\Users\firas\AppData\Local\Temp\claude\dfe629a69afb811c\afb95fc1-46b3-41b8-895f-3a50adaec3d9\scratchpad\s8-campaign\W7-practice-time-zones
+exit code: 0

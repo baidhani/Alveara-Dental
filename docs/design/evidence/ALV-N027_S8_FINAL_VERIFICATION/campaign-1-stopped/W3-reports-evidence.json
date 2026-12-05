@@ -1,0 +1,327 @@
+{
+  "axe": {
+    "schedule-light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "schedule-dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "collections-light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "collections-dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "measurement-light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "measurement-dark": {
+      "blocking": 0,
+      "violations": []
+    }
+  },
+  "sql": {
+    "appointments": "5",
+    "cancelled": "2",
+    "paymentsReceived": "40.00"
+  },
+  "screen": {
+    "schedule": {
+      "appointments": 5,
+      "cancelled": 2,
+      "scheduled": 3
+    },
+    "collections": {
+      "received": 40
+    },
+    "measurement": {
+      "cancellations": "2 of 5",
+      "baselines": 1,
+      "metricsStored": 7
+    }
+  },
+  "stamp": 1796506724893,
+  "audit": {
+    "exportDetails": "Report schedule exported as CSV: 1 day(s), 8 line(s)."
+  },
+  "permissionsCalls": [
+    {
+      "seq": 1,
+      "page": "Admin",
+      "phase": "startup",
+      "status": 401,
+      "ms": 12
+    },
+    {
+      "seq": 2,
+      "page": "Admin",
+      "phase": "post-startup",
+      "status": 401,
+      "ms": 14
+    },
+    {
+      "seq": 3,
+      "page": "Admin",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 75
+    },
+    {
+      "seq": 4,
+      "page": "FrontDesk",
+      "phase": "post-startup",
+      "status": 401,
+      "ms": 2
+    },
+    {
+      "seq": 5,
+      "page": "FrontDesk",
+      "phase": "post-startup",
+      "status": 401,
+      "ms": 3
+    },
+    {
+      "seq": 6,
+      "page": "FrontDesk",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 45
+    },
+    {
+      "seq": 7,
+      "page": "Billing",
+      "phase": "post-startup",
+      "status": 401,
+      "ms": 2
+    },
+    {
+      "seq": 8,
+      "page": "Billing",
+      "phase": "post-startup",
+      "status": 401,
+      "ms": 3
+    },
+    {
+      "seq": 9,
+      "page": "Billing",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 5
+    },
+    {
+      "seq": 10,
+      "page": "Dentist",
+      "phase": "post-startup",
+      "status": 401,
+      "ms": 3
+    },
+    {
+      "seq": 11,
+      "page": "Dentist",
+      "phase": "post-startup",
+      "status": 401,
+      "ms": 4
+    },
+    {
+      "seq": 12,
+      "page": "Dentist",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 4
+    },
+    {
+      "seq": 13,
+      "page": "OfficeManager",
+      "phase": "post-startup",
+      "status": 401,
+      "ms": 2
+    },
+    {
+      "seq": 14,
+      "page": "OfficeManager",
+      "phase": "post-startup",
+      "status": 401,
+      "ms": 2
+    },
+    {
+      "seq": 15,
+      "page": "OfficeManager",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 4
+    },
+    {
+      "seq": 16,
+      "page": "FrontDesk",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 5
+    },
+    {
+      "seq": 17,
+      "page": "FrontDesk",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 10
+    },
+    {
+      "seq": 18,
+      "page": "Billing",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 7
+    },
+    {
+      "seq": 19,
+      "page": "Billing",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 9
+    },
+    {
+      "seq": 20,
+      "page": "Dentist",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 6
+    },
+    {
+      "seq": 21,
+      "page": "Dentist",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 9
+    },
+    {
+      "seq": 22,
+      "page": "OfficeManager",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 5
+    },
+    {
+      "seq": 23,
+      "page": "OfficeManager",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 8
+    },
+    {
+      "seq": 24,
+      "page": "Billing",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 8
+    },
+    {
+      "seq": 25,
+      "page": "Billing",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 10
+    },
+    {
+      "seq": 26,
+      "page": "FrontDesk",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 7
+    },
+    {
+      "seq": 27,
+      "page": "FrontDesk",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 15
+    },
+    {
+      "seq": 28,
+      "page": "Billing",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 14
+    },
+    {
+      "seq": 29,
+      "page": "Billing",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 16
+    },
+    {
+      "seq": 30,
+      "page": "FrontDesk",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 6
+    },
+    {
+      "seq": 31,
+      "page": "FrontDesk",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 9
+    },
+    {
+      "seq": 32,
+      "page": "FrontDesk",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 8
+    },
+    {
+      "seq": 33,
+      "page": "FrontDesk",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 11
+    },
+    {
+      "seq": 34,
+      "page": "OfficeManager",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 8
+    },
+    {
+      "seq": 35,
+      "page": "OfficeManager",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 17
+    },
+    {
+      "seq": 36,
+      "page": "OfficeManager",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 6
+    },
+    {
+      "seq": 37,
+      "page": "OfficeManager",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 9
+    },
+    {
+      "seq": 38,
+      "page": "OfficeManager",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 4
+    },
+    {
+      "seq": 39,
+      "page": "OfficeManager",
+      "phase": "post-startup",
+      "status": 200,
+      "ms": 7
+    }
+  ]
+}

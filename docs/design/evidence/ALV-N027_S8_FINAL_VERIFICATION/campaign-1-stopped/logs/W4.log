@@ -1,0 +1,32 @@
+Database AlveraWalk_playwright_board_config_06afcc60 created in C:\.alvera-data\Test-Data\Database
+Done.
+Database state: SetUp
+Clock: injected, now = 2030-01-14T13:30:00Z
+Chain host healthy on http://127.0.0.1:5072 (environment Test, test support on); running playwright.board.config.ts ...
+
+Running 18 tests using 1 worker
+
+  ok  1 [chromium] › e2e\visit-board-real-backend.spec.ts:173:1 › SETUP: the practice, six staff (the dentist linked to Dr. Rivera), five patients, two required forms and their real signing state (2.3s)
+  ok  2 [chromium] › e2e\visit-board-real-backend.spec.ts:236:1 › BOARD: a column per state with each appointment where the server put it, the real form readiness at check-in, who each visit waits for, and no axe violations (3.1s)
+  ok  3 [chromium] › e2e\visit-board-real-backend.spec.ts:267:1 › FRONT OFFICE: the front desk confirms and then checks in from the board; chairside buttons are not offered to them (1.7s)
+  ok  4 [chromium] › e2e\visit-board-real-backend.spec.ts:291:1 › CHAIRSIDE: the assistant marks patients ready and seats one; they cannot do the front desk's moves (944ms)
+  ok  5 [chromium] › e2e\visit-board-real-backend.spec.ts:313:1 › ROOM: a second patient cannot be seated in an occupied room; the refusal says so in words and nothing changes (2.1s)
+  ok  6 [chromium] › e2e\visit-board-real-backend.spec.ts:328:1 › WHOLE PATH: the booked dentist treats, the checkout is resolved, the manager completes; the room frees and the record is complete and attributed (5.1s)
+  ok  7 [chromium] › e2e\visit-board-real-backend.spec.ts:386:1 › PROVIDER AND ROOM: the manager moves the booking to another provider with a reason (both notified); a chairside person can change only the room; occupied rooms are refused (2.9s)
+  ok  8 [chromium] › e2e\visit-board-real-backend.spec.ts:441:1 › CONFLICT: when someone else changed the visit first, the stale press is reported and not applied, and Reload shows the real state (2.6s)
+  ok  9 [chromium] › e2e\visit-board-real-backend.spec.ts:465:1 › LIVE: what another workstation does shows up on an open board by itself, without a reload or a click (15.7s)
+  ok 10 [chromium] › e2e\visit-board-real-backend.spec.ts:479:1 › CANCELLED AND NO-SHOW: they stay on the board, apart from the path and distinct from completed (554ms)
+  ok 11 [chromium] › e2e\visit-board-real-backend.spec.ts:494:1 › LEFT OPEN: a visit still open from an earlier day appears on today's board marked as carried over, and the room it holds stays blocked (2.5s)
+  ok 12 [chromium] › e2e\visit-board-real-backend.spec.ts:516:1 › PERMISSIONS: the dentist moves patients chairside only; billing has no board and no way in; STORY-011's own endpoints run the same policy (665ms)
+  ok 13 [chromium] › e2e\visit-board-real-backend.spec.ts:544:1 › KEYBOARD: a move can be made without a mouse and focus stays on the visit (361ms)
+  ok 14 [chromium] › e2e\visit-board-real-backend.spec.ts:555:1 › RESPONSIVE: at tablet and phone width the page does not scroll sideways, a phone stacks the columns, and a card's actions stay reachable (3.3s)
+  ok 15 [chromium] › e2e\visit-board-real-backend.spec.ts:610:1 › PARITY: for each role and state the Calendar drawer and the Board card offer the same visit actions, blocked the same way, with the same next-actor text (6.5s)
+  ok 16 [chromium] › e2e\visit-board-real-backend.spec.ts:636:1 › ACCEPTANCE: every state and assignment change is in the audit log with user and time and no patient details or reasons (39ms)
+  ok 17 [chromium] › e2e\visit-board-real-backend.spec.ts:660:1 › REASON DIALOG: undo check-in on a card asks in a modal dialog named with the patient and time; a typed reason is kept; a conflict is said inside; success moves the card and focus follows (828ms)
+COMPLETE DIALOG outcome {"modalNamedWithTime":true,"notInsideCard":true,"cancelFocus":true,"focusOnMovedCard":true}
+  ok 18 [chromium] › e2e\visit-board-real-backend.spec.ts:721:1 › COMPLETE DIALOG: a card's Complete visit asks in a modal confirmation named with the patient and time; it waits for checkout; one completion; focus follows (1.7s)
+
+  18 passed (1.0m)
+Database AlveraWalk_playwright_board_config_06afcc60 dropped (its files went with it).
+Output kept in C:\Users\firas\AppData\Local\Temp\claude\dfe629a69afb811c\afb95fc1-46b3-41b8-895f-3a50adaec3d9\scratchpad\s8-campaign\W4-visit-board
+exit code: 0
