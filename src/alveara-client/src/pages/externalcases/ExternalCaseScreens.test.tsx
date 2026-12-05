@@ -239,6 +239,16 @@ describe("ALV-009-C02 case detail", () => {
     expect(sent("PUT", /referrals/)).toHaveLength(0);
   });
 
+  // ALV-N027 slice 8 pre-change capture (gap 6, baseline review R04): each option in the link picker names the document with its date as stored
+  // (library entry Bitewing, Radiograph, date-only "2026-10-02" -> "Bitewing (Radiograph, 2026-10-02)"). Slice 8 converts the date to the practice format.
+  it("names each document the picker offers with its category and its date as stored (pre-change capture)", async () => {
+    docs = [doc()];
+    detail();
+    await userEvent.click(await screen.findByRole("button", { name: "Link a document" }));
+    const pick = await screen.findByLabelText(/Link another of this patient/);
+    expect(await within(pick).findByRole("option", { name: "Bitewing (Radiograph, 2026-10-02)" })).toHaveValue("d2");
+  });
+
   it("links one of the patient's other documents, removes a link and flags a broken one", async () => {
     docs = [doc(), doc({ documentId: "d3", fileName: "scan.png", broken: true, brokenReason: "The document's file is missing from storage." })];
     detail();

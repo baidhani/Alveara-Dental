@@ -135,6 +135,17 @@ describe("reading the ledger", () => {
     expect(screen.queryByText(/Accounts this patient is responsible for/)).not.toBeInTheDocument();     // only their own account: nothing beyond it to show
   });
 
+  // ALV-N027 slice 8 pre-change capture (gap 5, baseline review R04): the responsibility sentence and its history show effectiveFrom as stored
+  // (date-only "2030-01-01": Gus Guarantor responsible for Ann from that day). Slice 8 converts both to the practice format.
+  it("shows the date responsibility took effect as stored, in the sentence and in the history (pre-change capture)", async () => {
+    stubApi({ responsibility: guarantorResponsible() });
+    await openPanel(false);
+    expect(screen.getByText(/, effective from 2030-01-01\.$/)).toBeInTheDocument();
+    const history = screen.getByRole("table", { name: "Who has been responsible" });
+    const first = within(history).getByText("Gus pays for Ann").closest("tr")!;
+    expect(within(first).getByRole("cell", { name: "2030-01-01" })).toBeInTheDocument();
+  });
+
   it("says who is responsible and where that comes from, with the history, and lists the accounts a guarantor answers for", async () => {
     stubApi({
       responsibility: guarantorResponsible(),

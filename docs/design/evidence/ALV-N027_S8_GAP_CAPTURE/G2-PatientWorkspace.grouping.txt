@@ -1,0 +1,23 @@
+command: npx vitest run src/PatientWorkspace.grouping.test.tsx
+cwd: src/alveara-client (upper-case C: path)
+tree: ca212e7c032c556b180b26279a4633065b26c33a plus the six-gap pre-change capture tests (uncommitted)
+started: 2026-12-04 21:52:29 -0600
+----- stdout and stderr -----
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  21:52:31
+   Duration  8.47s (transform 59%, environment 16%, import 10%, tests 10%, setup 5%)
+
+  Transform  transforming modules took 4.98s · 59% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
+----- end of output -----
+ended: 2026-12-04 21:52:39 -0600
+exit code: 0
+summary:  Test Files  1 passed (1) /       Tests  7 passed (7)
+wall-clock seconds: 10

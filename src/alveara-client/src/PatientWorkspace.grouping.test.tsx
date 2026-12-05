@@ -96,6 +96,15 @@ describe("Appointments sub-tab (F-083) and the moved exports (U-034)", () => {
     expect(screen.getByRole("link", { name: "Book another appointment" })).toHaveAttribute("href", `/schedule?patient=${A}`);
   });
 
+  // ALV-N027 slice 8 pre-change capture (gap 2, baseline review R04): the When cell shows the appointment's practice-local start as stored
+  // (startLocal "2030-01-14T09:00" -> "2030-01-14 09:00"), and links to that calendar day. Slice 8 converts the date part to the practice format.
+  it("shows each appointment's practice-local start as its When text, linking to that day on the calendar (pre-change capture)", async () => {
+    open(`/patients/${A}/appointments`);
+    const table = await screen.findByRole("table", { name: "Upcoming first, then past appointments" });
+    const when = within(table).getByRole("link", { name: "2030-01-14 09:00" });
+    expect(when).toHaveAttribute("href", "/calendar?day=2030-01-14&appointment=ap1");
+  });
+
   it("puts Export patient file and Download readable record in Details, and no export button in the page header", async () => {
     open(`/patients/${A}`);
     const section = await screen.findByRole("region", { name: "Patient file and exports" });

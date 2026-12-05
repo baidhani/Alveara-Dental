@@ -5353,3 +5353,10 @@
   - What changed: docs/design/ALV-N027_S8_BASELINE_PLAN.md (revision 2, as approved by plan review R02); new docs/design/ALV-N027_S8_BASELINE_RESULTS.md (segment 1 stopped at B10 23/24; resumed backend after U-093 and S2 client, committed-blob hashes primary); 33 output files under docs/design/evidence/ALV-N027_S8_BASELINE/ (backend B0-B10, R-B0 and R-B10-R-B21; client K1-K9); review records S8-BASELINE-PLAN-R01 (514cbe2d...), S8-BASELINE-PLAN-R02 (808e2aa0...), S8-BASELINE-B10-RULING (db2a65ca...), S8-BASELINE-R03 (a14172c3...) byte-unchanged
   - Verification: backend 266/266 after the U-093 repair (B1-B9 plus R-B10-R-B21), segment 1's B10 failure kept as recorded; client 475/475, no skips; residue 1 0 0; data check clean; evidence accepted by baseline review R03
   - Notes: the six date-display gaps still need pre-change tests before conversion; slice 8 implementation needs its own Go. Not pushed; no checkpoint.
+
+- [x] ALV-N027 slice 8 six-gap pre-change date captures (test only)
+  - Date: 2026-12-04
+  - Session: CC-20261123-q4vn
+  - What changed: new tests capturing today's ISO display text on unchanged product code: PatientWorkspace.grouping.test.tsx (gap 2 appointments tab), PatientWorkspace.test.tsx (gap 3 search date of birth), PatientMergeScreens.test.tsx (gap 4, two tests), BillingLedgerPanel.test.tsx (gap 5 effectiveFrom), ExternalCaseScreens.test.tsx (gap 6 document option); five saved outputs and GAP_CAPTURE_NOTE.md in docs/design/evidence/ALV-N027_S8_GAP_CAPTURE/ (gap 1 was an inventory mistake: Calendar.test.tsx:307 and :470 already assert it); review record S8-GAP-CAPTURE-R05 byte-unchanged
+  - Verification: G2 7/7, G3 28/28, G4 41/41, G5 35/35, G6 35/35 (69 s), tsc clean; accepted by gap-capture review R05
+  - Notes: no product code; baseline plan and evidence unchanged. Slice 8 implementation plan needs review. Not pushed; no checkpoint.

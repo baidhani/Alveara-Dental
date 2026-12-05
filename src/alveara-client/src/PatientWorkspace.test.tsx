@@ -318,6 +318,15 @@ describe("patient search", () => {
     expect(screen.getByLabelText("Search patients")).toHaveAttribute("placeholder", expect.stringContaining("11-digit MRN"));
   });
 
+  // ALV-N027 slice 8 pre-change capture (gap 3, baseline review R04): the search results show the date of birth as stored (date-only, no zone),
+  // in Ben Moss's row: "1990-01-01". Slice 8 converts it to the practice format.
+  it("shows each patient's date of birth in the results row as stored (pre-change capture)", async () => {
+    open("/patients");
+    const table = await screen.findByRole("table", { name: /Patients, in name order/ });
+    const ben = within(table).getByRole("link", { name: "Ben Moss" }).closest("tr")!;
+    expect(within(ben).getByRole("cell", { name: "1990-01-01" })).toBeInTheDocument();
+  });
+
   it("says so when nothing matches, and when the search itself fails", async () => {
     open("/patients");
     await userEvent.type(await screen.findByLabelText("Search patients"), "zzz");

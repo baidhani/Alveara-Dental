@@ -180,6 +180,22 @@ describe("the duplicate list", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  // ALV-N027 slice 8 pre-change capture (gap 4, baseline review R04): both merge screens show the date of birth as stored (date-only, no zone).
+  // The pair list's Date of birth cell and the review table's Date of birth row read "1985-03-09" for Ann and Anne. Slice 8 converts it to the practice format.
+  it("shows the shared date of birth as stored in the pair list and in the review table (pre-change capture)", async () => {
+    await openReview();
+    const table = screen.getByRole("table", { name: /The two records side by side/ });
+    const dob = within(within(table).getByRole("rowheader", { name: "Date of birth" }).closest("tr")!).getAllByRole("cell").map((c) => c.textContent);
+    expect(dob).toEqual(["1985-03-09", "1985-03-09"]);
+  });
+
+  it("shows the pair's date of birth as stored in the list of possible duplicates (pre-change capture)", async () => {
+    renderPage();
+    const list = await screen.findByRole("table", { name: "Possible duplicate patient records" });
+    const row = within(list).getByRole("button", { name: /Compare records for Ann Lee and Anne Lee/ }).closest("tr")!;
+    expect(within(row).getByRole("cell", { name: "1985-03-09" })).toBeInTheDocument();
+  });
+
   it("says so when there is nothing to review and shows the merge log with who and when", async () => {
     pairs = [];
     log = [{ mergeId: "m0", source: anne, survivor: ann, mergedByUserId: "u1", mergedByName: "admin-hana", mergedAtUtc: "2026-10-24T10:00:00Z", reason: "Front desk registered twice", rowsMoved: 5, recordsLeftBehind: 1 }];
