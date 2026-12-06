@@ -1,0 +1,19 @@
+# ALV-N027 owner walkthrough guide review R13
+
+**Decision:** Revise the guide and launcher plan before any owner session. Draft the two launcher scripts for code review after incorporating the safety requirements below; do not run them. This review authorizes no environment start, browser walkthrough, cleanup, commit, push, or ALV-N027 closure.
+
+**Reviewed:** `docs/design/ALV-N027_OWNER_WALKTHROUGH_GUIDE.md` draft revision 1, SHA-256 `1e50d096600e71cae0027d68872566a58aa0fad4852de1c0725bde4d8803dc67`, against the ALV-N027 brief §12 and current setup, route-gate, report-baseline and launcher source on HEAD `ffcbed1`.
+
+## Guide corrections
+
+1. **First-run account and MFA:** setup creates a **Deployment Administrator** (`Role.Admin`, `AccountKind.DeploymentAdministrator`) with `MustEnrollMfa = true`. A3 cannot expect the Dashboard immediately after first sign-in: the required MFA enrolment gate comes first. Add the exact owner actions for enrolling and confirming MFA, then continuing to the app. State that an authenticator app is needed; do not record the setup token, password, MFA secret or recovery codes in the observation sheet, logs, or screenshots. The setup password must meet the source's minimum length of 12 characters.
+2. **Practice Owner is separate:** `owner1` is not automatically designated Practice Owner by first-run setup. Replace “As the Practice Owner” in B2 with the actual initial state, and add a clear owner-designation step if the walkthrough expects the Practice Owner notice or owner-only behaviour. The designation target must be an eligible staff member with an Administrator login, not the Deployment Administrator account itself. Verify the exact UI path before freezing the guide.
+3. **Usable observation sheet:** the current guide has 27 named steps (A1–H1); the agent's “30 steps” report is incorrect. §4 contains only A1, A2, an ellipsis and H1 while saying it lists every step. List every actual step in the sheet, with a place for the owner's observation. If a step is conditional or optional, provide an N/A choice and say it does not count as a pass without being performed. In particular, G6's optional PDF cannot be claimed as owner verification unless a document is actually created and opened.
+4. **Actionable checks:** make E2 a reproducible deactivate/reactivate action on a disposable non-owner record rather than “look for” words. Give F1/F2 concrete past periods and distinct names so the first baseline can be saved before testing overlap and duplicate refusal. Use dates relative to the walkthrough day where the UI requires a past period. Confirm the exact refusal and Specialty wording against source before calling them expected observations.
+5. **Browser isolation:** ask the owner to use a fresh private window or browser profile for `localhost:5173`; a normal browser may retain cookies or local storage from a previous local installation at that same origin. Do not claim that the installation is separate merely because it uses a new database.
+
+## Launcher code-review requirements
+
+Show the exact proposed scripts before execution. The start script must explicitly bind the setup-token CLI and product API to the same validated throwaway connection string, point all storage/key/backup paths inside the named test root, disable test-support routes, bind the API to loopback, check ports, confirm the API reports setup mode, and never fall back to `AlveraDev`. Record session metadata without secrets and handle partial-start failure. The stop script must validate the recorded database name, process identities and resolved absolute folder paths before stopping or deleting anything; it must touch only that session's resources and report residue. Do not persist the token in the session file or logs.
+
+Keep the user's owner observations separate from automated evidence. The OneDrive sync and 72 `Test-Data/` archive remain deferred.
