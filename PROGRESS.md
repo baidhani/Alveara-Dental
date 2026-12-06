@@ -5479,3 +5479,10 @@
   - What changed: evidence only. Campaign 3 (frozen manifest revision 6, 239a417) is preserved in docs/design/evidence/ALV-N027_S8_FINAL_VERIFICATION/campaign-3-stopped/ (44 logs, progress record, runner, chain evidence.json and clock-mode.json, W3 timing record, the note with committed-blob hashes). Review records S8-CAMPAIGN3-DRAFT-GO-R15, S8-FINAL-MANIFEST-REV6-R16, S8-FINAL-CAMPAIGN3-GO-R17, S8-CAMPAIGN3-K2-STOP-R18 byte-unchanged
   - Verification: P1-P8 passed; backend 339/339; walkthroughs 100/100 (W1 13/13); F-157 valid (39 calls, slowest 102 ms); chain PASS 44, FAIL 0, TRACKED_EXCEPTION 0, SKIPPED_BLOCKED 0; K1 exit 0; KG 10/10; K2 2799/2801 NOT GREEN (U-054 line 68 and U-072 line 127; U-072 stopped the campaign under the frozen rule); K3 and K4 did not run in campaign 3; residue 1 0 0 (review R18, commit review R20)
   - Notes: campaign 3 is permanently recorded as stopped and its K2 suite as not green. The separate supplemental K3/K4 record follows in its own commit and does not change this verdict. U-054, U-072, U-094, U-095 and U-096 remain open. Not pushed; no checkpoint.
+
+- [x] ALV-N027 slice 8: supplemental K3/K4 record (separate from campaign 3)
+  - Date: 2026-12-05
+  - Session: CC-20261123-q4vn
+  - What changed: evidence only. The supplemental K3/K4 run authorised by review R18 on frozen HEAD 239a417 is preserved in docs/design/evidence/ALV-N027_S8_FINAL_VERIFICATION/supplemental-k3k4/ (K3.log, K4.log, the empty skip-identity diff, the boundary checks, the note). Review records S8-SUPPLEMENTAL-K3K4-RESULTS-R19 and S8-CAMPAIGN3-EVIDENCE-COMMIT-R20 byte-unchanged
+  - Verification: K3 npm run build exit 0 (14 s); K4 npx playwright test exit 0, 191 passed, 33 skipped, all 33 skip identities match K4_EXPECTED_SKIPS.txt; before, between and after: HEAD 239a417, three tree entries, 72 Test-Data/ files matching, residue 1 0 0 (review R19)
+  - Notes: a separate record, not a continuation of campaign 3; it does not change campaign 3's verdict (K2 2799/2801, not green). The empty tree: headers in both logs are disclosed and left unedited. Not pushed; no checkpoint.
