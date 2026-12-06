@@ -1,0 +1,10 @@
+﻿powershell.exe : The specified wildcard character pattern is not valid: AI-Project-[Alveara-Dental]
+At line:1 char:521
++ ... 0=Get-Date; & powershell -NoProfile -ExecutionPolicy Bypass -File .\s ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (The specified w...Alveara-Dental]:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    + CategoryInfo          : NotSpecified: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : RuntimeException
+ 

@@ -1,0 +1,8 @@
+databases: 
+residue 1 0 0
+session folders: ls: cannot access '/c/.alvera-data/Test-Data/Temp/owner-walkthrough': No such file or directory
+db files: 
+port 5072 FREE
+port 5173 FREE
+HEAD 84e3913; tree:  M "GPT Docs/Alveara_Dental_Execution_Plan_v4.md"|?? Test-Data/|?? docs/design/ALV-N013_UPDATE_DISTRIBUTION_AND_LIFECYCLE_ARCHITECTURE.md|
+Test-Data 72 unchanged

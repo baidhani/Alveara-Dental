@@ -26,6 +26,14 @@ function Get-WalkExpected([string]$Id) {
     }
 }
 
+# True if $Path is $Root itself or lies under $Root + '\'. Plain ordinal, case-insensitive string comparison of the canonical full paths: no
+# wildcard syntax (a '[' in a path is an ordinary character; R19), and a sibling sharing the prefix (e.g. ...\Dev-Data2) is NOT inside.
+function Test-PathInside([string]$Path, [string]$Root) {
+    $p = [IO.Path]::GetFullPath($Path).TrimEnd('\')
+    $r = [IO.Path]::GetFullPath($Root).TrimEnd('\')
+    return ([string]::Equals($p, $r, [StringComparison]::OrdinalIgnoreCase) -or $p.StartsWith($r + '\', [StringComparison]::OrdinalIgnoreCase))
+}
+
 # Throws if $Path, or any existing ancestor of it up to and including the data root, is a reparse point (junction or symbolic link).
 function Assert-NoReparseOnPath([string]$Path) {
     $stop = [IO.Path]::GetFullPath($DataRoot).TrimEnd('\')

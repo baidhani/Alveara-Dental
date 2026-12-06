@@ -38,8 +38,8 @@ if ($exp.Database -cnotmatch '^AlveraWalk_owner_[0-9a-f]{8}$') { throw "Unsafe d
 $subFolders = @($settings['StorageRoot'], $settings['DataProtectionKeysPath'], $settings['Backup__Root'], $settings['Pdf__WorkDirectory'])
 foreach ($p in @($script:WalkDbDir, $exp.Root) + $subFolders) {
     $full = [IO.Path]::GetFullPath($p)
-    if ($full -like "$([IO.Path]::GetFullPath($DevData))*") { throw "Refusing: $full is inside Dev-Data." }
-    if ($full -like "$([IO.Path]::GetFullPath($RepoRoot))*") { throw "Refusing: $full is inside the repository." }
+    if (Test-PathInside $full $DevData) { throw "Refusing: $full is inside Dev-Data." }          # R19: path containment, not a -like wildcard
+    if (Test-PathInside $full $RepoRoot) { throw "Refusing: $full is inside the repository." }
 }
 if (Test-Path -LiteralPath $exp.Root) { throw "Refusing: the session folder $($exp.Root) already exists; it is never reused." }
 Assert-NoReparseOnPath $exp.Root

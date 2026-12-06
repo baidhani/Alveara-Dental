@@ -1,0 +1,16 @@
+﻿PASS  expected=True  got=True  repo root itself
+PASS  expected=True  got=True  repo root, trailing slash
+PASS  expected=True  got=True  child of the bracketed repo
+PASS  expected=True  got=True  child, other case
+PASS  expected=False got=False sibling sharing the prefix
+PASS  expected=False got=False sibling without brackets (old wildcard would match)
+PASS  expected=False got=False walkthrough session folder vs repo
+PASS  expected=False got=False walkthrough database folder vs repo
+PASS  expected=True  got=True  Dev-Data itself
+PASS  expected=True  got=True  child of Dev-Data
+PASS  expected=False got=False sibling Dev-Data2
+PASS  expected=False got=False walkthrough session folder vs Dev-Data
+PASS  expected=True  got=True  dot-dot normalised into Dev-Data
+old -like form reproduces R19: The specified wildcard character pattern is not valid: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]*
+cases: 13, failures: 0
+exit 0

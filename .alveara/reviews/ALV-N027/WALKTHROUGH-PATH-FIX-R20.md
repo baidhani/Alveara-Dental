@@ -1,0 +1,11 @@
+# ALV-N027 owner walkthrough R19 path fix review R20
+
+**Decision: ACCEPT the two-script R19 code fix. HOLD the proposed evidence commit until its note and exact file inventory exist for review.** Do not retry the start under this review. No database, API, browser server, or setup token was started or issued in this review.
+
+**Reviewed working-copy SHA-256:** `scripts/OwnerWalkthroughSession.ps1` `a4a5955868da74afb836d5588389f581a2d4edae22afcc5b5eba4b49bc32788b`; `scripts/Start-OwnerWalkthrough.ps1` `02ecb77bbf7d28083872cf68e2e52b927ebc456ece84cc0886272716ce974e6a`.
+
+The diff adds `Test-PathInside`, using `GetFullPath`, a separator-bounded root, and `OrdinalIgnoreCase`; both Dev-Data and repository preflight checks now call it. No path `-like` remains in the four owner-walkthrough scripts. I inspected the saved, read-only `check-pathinside.ps1` and its log: all 13 cases passed, including the bracketed repository, sibling paths, `Dev-Data2`, and a `..` path normalizing into Dev-Data; the old `-like` expression reproduced the R19 error. The check script's SHA-256 is `8e580686a8cb3df75e1eae202af1f5dd110dc88f91362af84d755abb9138701b`; its log is `2c53220b69bacb3ae6cbd5ddee87cdbfeba821cf6290696b45d7b2cbda49af21`. I independently parsed both edited scripts with zero errors. These checks do not prove that the full start succeeds.
+
+The repository currently has only the two walkthrough scripts modified in this task, alongside the two pre-existing unrelated files and untracked `Test-Data/`. The proposed `docs/design/evidence/ALV-N027_OWNER_WALKTHROUGH/start-attempt-1/` folder and note were not present at this review, nor were review-record copies or a `PROGRESS.md` entry. Prepare the stopped-attempt folder with the four saved files, the path-check script and log, and a note that corrects the earlier claim that the script never ran. Give the exact path set, source and staged-blob hashes, and proposed `PROGRESS.md` text for commit review. Preserve the failed attempt unchanged; keep unrelated files and `Test-Data/` out.
+
+The first Go in R18 was consumed. A corrected start requires a **new** explicit Go after a reviewed commit and repeat prechecks. Do not issue the owner's setup token through agent tools.
