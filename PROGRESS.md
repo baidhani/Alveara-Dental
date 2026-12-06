@@ -5514,3 +5514,10 @@
   - What changed: test-only. src/alveara-client/e2e/slice2-matrix-real-backend.spec.ts test 5 now waits for Add location (the Location section on the Practice tab) and always runs the F-020 checks (form in view, focus inside, axe and overflow) in every viewport and theme; the optional "not offered on this tab" branch is removed (owner rulings R02, R03). docs/design/ALV-N027_BR7_VERIFY_FIRST_PROPOSAL.md revision 3: BR-7 scope and gates from the brief, the mocked suite = K4 (four projects, 224 tests = 191 passed + 33 skipped), 53 real-backend specs (52 excluded; server-states gives 4 of the 33 skips), the matrix audit (no drift), the optional-branch weakness, estimate about 3 to 4 minutes. Review records BR7-VERIFY-FIRST-R01, BR7-MATRIX-AUDIT-R02, BR7-MATRIX-TEST-CHANGE-R03, BR7-TEST-PROPOSAL-COMMIT-R04, BR7-TEST-PROPOSAL-COMMIT-R05 byte-unchanged
   - Verification: diff reviewed and approved (R03; spec SHA-256 174bf3dc...465b); proposal revision 3 approved for commit (R05); committed blobs checked. Not run: the repaired spec has not been executed (BR-7 needs a frozen manifest and its own Go)
   - Notes: no product code changed. Not pushed; no checkpoint.
+
+- [x] ALV-N027 BR-7: run manifest frozen (documents only)
+  - Date: 2026-12-05
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N027_BR7_MANIFEST.md revision 2 (SHA-256 015ed04f...155c) frozen on tree 0e73e8a: build, then the complete mocked Playwright suite (191 passed, 33 skips by identity incl. 4 server-states), then the visual matrix (10 passed, six test-5 form-top-px measurements and six Add location axe entries with blocking 0); read-only prechecks P1-P7 (incl. port 5173 free), the P8 wrapper probe, between-run tree/Test-Data/residue checks, caps 120/120/300 s and 10 min total, one attempt each
+  - Verification: approved for freeze by manifest review R08 (2e547eaf...97df) after R07; committed blob checked; two-file diff from 0e73e8a; source pin (only the matrix spec differs from 4c971ad)
+  - Notes: the run is NOT authorised by this commit (separate Go). R07 and R08 kept out of this commit for the two-file check. Not pushed; no checkpoint.
