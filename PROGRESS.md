@@ -5493,3 +5493,10 @@
   - What changed: docs/design/ALV-N027_S8_K2_SUPPLEMENTAL_PLAN.md revision 2 (SHA-256 65de8c7e...f0c3) frozen. One K2-only run (npx vitest run) on source equivalent to 239a417, in a unique output folder, one attempt, 300 s cap, with before and after checks. Predeclared outcomes: 2801/2801 green; 2800/2801 or 2799/2801 with only exact U-054 failures, accepted but not green (exit 1); U-072 or any other drift stops
   - Verification: approved for freeze by review R24 (b66cd144...d2c); committed blob checked against the reviewed hash; two-file commit
   - Notes: the K2 run is NOT authorised by this commit (separate Go). The closure draft stays uncommitted. Campaign 3 stays stopped at K2 2799/2801, not green; slice 8 is not closed. Not pushed; no checkpoint.
+
+- [x] ALV-N027 slice 8: separate green supplemental K2 run record
+  - Date: 2026-12-05
+  - Session: CC-20261123-q4vn
+  - What changed: evidence only. The single K2-only supplemental run under the frozen plan (b1698a2, Go R25) is preserved in docs/design/evidence/ALV-N027_S8_FINAL_VERIFICATION/supplemental-k2/ (K2.log, checks.txt, the note with committed-blob hashes). Review records S8-EVIDENCE-COMMITS-R21, S8-CLOSURE-DRAFT-R22, S8-CLOSURE-AND-K2-PLAN-R23, S8-K2-PLAN-FREEZE-R24, S8-K2-SUPPLEMENTAL-GO-R25, S8-K2-SUPPLEMENTAL-RESULTS-R26, S8-K2-EVIDENCE-COMMIT-R27 byte-unchanged
+  - Verification: a separate green supplemental K2 run: 207/207 files, 2801/2801 tests, exit 0, 223 s (cap 300); source equivalent to 239a417; HEAD, tree, closure-draft hash, Test-Data/ (72 files) and residue 1 0 0 unchanged before and after (review R26, commit review R27)
+  - Notes: not a passing end-to-end campaign. Campaign 3 remains stopped at its own K2, 2799/2801, not green. U-054 and U-072 stay open (neither occurred in this attempt). Disclosed: the Windows-form path for the header's git -C, and a hard timeout 300. Slice 8 is not closed. Not pushed; no checkpoint.

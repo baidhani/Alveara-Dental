@@ -1,0 +1,22 @@
+command: npx vitest run (one attempt; hard cap: timeout 300)
+cwd: /C/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+HEAD: b1698a264675fe5611f1827cf8913ae273479f74
+started: 2026-12-05 21:42:04 -0600
+----- stdout and stderr -----
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+
+ Test Files  207 passed (207)
+      Tests  2801 passed (2801)
+   Start at  21:42:06
+   Duration  220.86s (tests 58%, environment 27%, setup 7%, import 5%, transform 4%)
+
+Environment  jsdom was created 207 times · 367.96s total, 27% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+----- end of output -----
+ended: 2026-12-05 21:45:47 -0600
+wall-clock seconds: 223
+exit code: 0
