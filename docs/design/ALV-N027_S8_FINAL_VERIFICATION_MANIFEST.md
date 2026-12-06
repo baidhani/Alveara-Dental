@@ -1,8 +1,20 @@
-# ALV-N027 slice 8 wrap-up: final verification manifest, revision 5 (DRAFT for independent review)
+# ALV-N027 slice 8 wrap-up: final verification manifest, revision 6 (DRAFT for independent review)
 
 - **Session:** CC-20261123-q4vn
 - **Date:** 2026-12-05
-- **Status:** DRAFT revision 5, not frozen (drafting decision R09, SHA-256 `de7e3764a6248c279b266f418bfba69cf67234b6ec9bd6aab5f8f10030a4c3ac`).
+- **Status:** DRAFT revision 6, not frozen (drafting decision R15, SHA-256 `2b62eafbcb4580519bed93964532edbc3b26a844b480eea0acd56534230f097f`).
+  - **Revision 5** (SHA-256 `37918ce9…ab5c`, approved by review R10) was frozen in `f7b5dbb` on tree `36eadde`. Campaign 2 ran under it (Go R11) and **stopped at W1** (§0, campaign 2). It stays committed, unchanged.
+  - **What revision 6 changes, and nothing else:**
+    - the tree under test (`ad5081b`);
+    - a new scratchpad path (`s8-campaign-3`);
+    - P1, P2 and P2a;
+    - campaign 2 and U-096 as separate history (§0);
+    - one stop rule for a W1 recurrence (stop rule 10);
+    - the runner-review gate before P1 (§1).
+
+    The scope, order, commands, pinned counts, caps, F-157 rule, chain verdict, `Test-Data/` check, K4 skip identities and known failures are revision 5's, unchanged.
+
+  Revision-5 history (drafting decision R09, SHA-256 `de7e3764a6248c279b266f418bfba69cf67234b6ec9bd6aab5f8f10030a4c3ac`):
   - **Revision 4** (SHA-256 `9948e98b…0f09`, approved by manifest review R04) was frozen in `ab6ae04` on tree `3fd756d`. Campaign 1 ran under it (Go R05) and **stopped at the chain** (§0). It stays committed, unchanged, as the record of that attempt.
   - **What revision 5 changes, and nothing else:**
     - the tree under test (`36eadde`, the R06 chain repair);
@@ -30,24 +42,31 @@
   R01 kept all nine walkthroughs, accepted the estimate and cap, and accepted the OneDrive folder as a provisional archive destination only.
   - **Freeze:** once reviewed, the owner confirms its SHA-256, and it is committed unchanged in a documents-only freeze commit with PROGRESS.md before the first run.
     - The two frozen lists are **unchanged** and are not re-committed: `TEST_DATA_INVENTORY.txt` (SHA-256 `d951027b…4158`) and `K4_EXPECTED_SKIPS.txt` (`d1a82b4a…67d3`).
-    - Their bytes are identical in `ab6ae04` and `36eadde`. A commit cannot contain a file whose bytes did not change, so they are pinned by hash instead (P2a).
+    - Their bytes are identical in `ab6ae04`, `36eadde`, `f7b5dbb` and `ad5081b`. A commit cannot contain a file whose bytes did not change, so they are pinned by hash instead (P2a).
     - If either had to change, this manifest would return for review (R09).
   - **After the freeze:** nothing below may change — the class list, the order, the walkthroughs, the clock, the commands or the rules.
   - **Results:** recorded in the slice 8 closure reconciliation, never in this file.
-- **Product tree under test:** `36eadde` (the R06 chain repair, test-only, on top of `3fd756d` plus the revision-4 freeze), with no product or test change after it.
-  - `origin/main` is `798c020`; `36eadde` is 16 commits ahead of it. Both values are checked again just before the freeze commit.
+- **Product tree under test:** `ad5081b`, which is the R06 chain repair (`36eadde`) plus documents and evidence only:
+  - the revision-5 freeze `f7b5dbb`;
+  - the campaign 2 record and U-096 in `ad5081b`.
+
+  No product or test code has changed since `36eadde`.
+  - `origin/main` is `798c020`; `ad5081b` is 18 commits ahead of it. Both values are checked again just before the freeze commit.
   - Nothing is pushed.
 - **Contract:**
   - `ALV-N027_S8_VERIFY_FIRST_PROPOSAL.md` revision 3;
   - brief amendments 01 (revision 2) and 02 (revision 2);
   - `ALV-N027_S8_IMPLEMENTATION_PLAN.md` revision 4;
-  - chain failure review R06, repair reviews R07 and R08, drafting decision R09.
+  - chain failure review R06, repair reviews R07 and R08, drafting decision R09;
+  - revision-5 review R10, campaign 2 Go R11, W1 failure review R12, standalone result review R13, record commit review R14, drafting decision R15.
 
 ## 0. Campaign 1 (stopped): a failed first attempt, not part of these results
 
+(Campaign 2 is §0b.)
+
 - **Record:** campaign 1 is committed in `docs/design/evidence/ALV-N027_S8_FINAL_VERIFICATION/campaign-1-stopped/` (`36eadde`).
 - **What it reached:** pre-run checks passed; backend 339/339; walkthroughs 100/100; F-157 valid.
-- **Where it stopped:** the chain gave PASS 42, FAIL 1, SKIPPED_BLOCKED 1. Case 3.13 failed on an ISO calendar heading, and 3.14 was blocked by it. K1–K4 did not run.
+- **Where it stopped:** the chain gave PASS 42, FAIL 1, SKIPPED_BLOCKED 1. Case 3.13 failed on an ISO calendar heading, and 3.14 was blocked by it. K1, KG, K2, K3 and K4 did not run.
 - **Not merged:** none of those numbers is counted in this campaign. This campaign's results stand alone.
 - **Its outputs stay untouched:** the old scratchpad folder `C:\Users\firas\AppData\Local\Temp\claude\dfe629a69afb811c\afb95fc1-46b3-41b8-895f-3a50adaec3d9\scratchpad\s8-campaign`, and its chain run folder `C:\.alvera-data\Test-Data\Temp\chain-output\65a5ee6f66ce44aa99ec437b6715403d\`. No command here reads or writes either.
 - **Its automatic failure trace:** `…\65a5ee6f66ce44aa99ec437b6715403d\playwright-artifacts\stage-3-3-13-day-and-week--60020-wn-working-hours-are-marked-chromium\trace.zip`, 1,710,752 bytes, SHA-256 `2085f2045930d4e1f0c4a4f9ce7f5ebaac829e794691e6e149be746fad110f24`. It stays in place (§4b).
@@ -64,11 +83,34 @@
 
 **Intended ISO exception:** `e2e/bulk-import-real-backend.spec.ts:462` checks that two dates of birth are absent from the import audit entries. That is server text read from the API, which keeps ISO.
 
+## 0b. Campaign 2 (stopped): a second failed attempt, separate history
+
+- **Record:** campaign 2 ran under revision 5 (freeze `f7b5dbb`, tree `36eadde`). It is committed in `docs/design/evidence/ALV-N027_S8_FINAL_VERIFICATION/campaign-2-stopped/` (`ad5081b`).
+- **What it reached:** P1–P8 passed and the backend passed 339/339.
+- **Where it stopped:** W1 calendar gave **7 passed, 1 failed, 5 did not run**. Test 8, "NO-SHOW", hit the page's data-load error state, "Could not load the calendar".
+- **What did not run:** W2–W9, F-157, CH, K1, KG, K2, K3 and K4.
+- **The automatic failure snapshot:** original SHA-256 `ed69f0a7ae4b4e7618d78f7494236436a09e916efc7306e3bd0cdccd0b558c84` (CRLF), committed blob `133f3823a7ec1b6e077e047c066b3adc1f9e1c05e9fd85d16110dcf62b90ea51` (LF).
+- **U-096** (`docs/stabilization/UNASSIGNED_FINDINGS.md`) is **open, cause unknown**.
+- **One unchanged standalone W1 run** without capture (R12) passed **13/13**. That neither resolves U-096 nor establishes its cause.
+- **Not merged:** none of these results is counted in this campaign.
+- **Untouched by this campaign:** campaign 2's scratchpad folders (`C:\Users\firas\AppData\Local\Temp\claude\dfe629a69afb811c\afb95fc1-46b3-41b8-895f-3a50adaec3d9\scratchpad\s8-campaign-2\`, `C:\Users\firas\AppData\Local\Temp\claude\dfe629a69afb811c\afb95fc1-46b3-41b8-895f-3a50adaec3d9\scratchpad\s8-campaign2-W1-failure-snapshot\`, `C:\Users\firas\AppData\Local\Temp\claude\dfe629a69afb811c\afb95fc1-46b3-41b8-895f-3a50adaec3d9\scratchpad\s8-w1-standalone\`) and campaign 1's (§0). No command here reads or writes any of them.
+
 ## 1. Commands
+
+**Runner review gate (R15; the R11 timing deviation is not to be repeated):**
+- The campaign 3 runner is a copy of campaign 2's runner (`campaign-2-stopped/s8campaign2.sh`).
+- Its exact diff is shown to the owner **and reviewed before P1**. The campaign starts only after the owner confirms the diff, in a later step; never in the same step as showing it.
+- Allowed differences, and only these:
+  - the scratchpad path (`s8-campaign-3`);
+  - the expected HEAD (P1);
+  - P2's base (`ad5081b`);
+  - P2a;
+  - harmless header or history comments.
+- Any other behaviour change stops for review.
 
 All paths are relative to the repository root.
 
-- **`<S>`** is `C:\Users\firas\AppData\Local\Temp\claude\dfe629a69afb811c\afb95fc1-46b3-41b8-895f-3a50adaec3d9\scratchpad\s8-campaign-2`. It is a **new** path: it must not exist before P1, and is created empty at the start. Campaign 1's `\s8-campaign` is a different folder, and nothing here touches it (§0).
+- **`<S>`** is `C:\Users\firas\AppData\Local\Temp\claude\dfe629a69afb811c\afb95fc1-46b3-41b8-895f-3a50adaec3d9\scratchpad\s8-campaign-3`. It is a **new** path: it must not exist before P1, and is created empty at the start. Campaign 1's `\s8-campaign` and campaign 2's `\s8-campaign-2` are different folders, and nothing here touches them (§0, §0b).
 - **Runner logs:** every run's full output (stdout and stderr, with the command, start and end times, exit code and wall-clock seconds) is saved to `<S>\logs\<id>.log`.
 - **Walkthrough artifacts:** W1–W8 write to `<S>\<id>-<name>` (§4a).
 - **Nothing is written to the repository during the campaign.** The logs are copied into `docs/design/evidence/ALV-N027_S8_FINAL_VERIFICATION/campaign/` only in the closure commit, after the last run.
@@ -94,9 +136,9 @@ All paths are relative to the repository root.
 
 | # | Check | Required |
 |---|---|---|
-| P1 | `git rev-parse --short HEAD` | the revision-5 freeze commit |
-| P2 | `git diff --name-only 36eadde HEAD` | exactly this manifest and PROGRESS.md |
-| P2a | `sha256sum` of the two frozen lists (committed blobs `git show HEAD:<path>`) | `TEST_DATA_INVENTORY.txt` `d951027be3be0e9be9de1179c8b5726496cfe7bb891acd94a219cf166e7c4158`; `K4_EXPECTED_SKIPS.txt` `d1a82b4ac311094fc34aed50937611cd9889e4cc10efca21692107b9dfb467d3`; and `git diff --name-only ab6ae04 HEAD` lists neither |
+| P1 | `git rev-parse --short HEAD` | the revision-6 freeze commit |
+| P2 | `git diff --name-only ad5081b HEAD` | exactly this manifest and PROGRESS.md |
+| P2a | `sha256sum` of the two frozen lists (committed blobs `git show HEAD:<path>`) | `TEST_DATA_INVENTORY.txt` `d951027be3be0e9be9de1179c8b5726496cfe7bb891acd94a219cf166e7c4158`; `K4_EXPECTED_SKIPS.txt` `d1a82b4ac311094fc34aed50937611cd9889e4cc10efca21692107b9dfb467d3`; and `git diff --name-only ab6ae04 HEAD` lists neither. If either list's bytes had changed, the manifest returns for review (R15) |
 | P3 | `git status --porcelain` | exactly three entries: the two never-committed files (`GPT Docs/Alveara_Dental_Execution_Plan_v4.md`, `docs/design/ALV-N013_UPDATE_DISTRIBUTION_AND_LIFECYCLE_ARCHITECTURE.md`) and `?? Test-Data/` |
 | P3a | `Test-Data/` full rehash (§2a, the T-check) | exactly the 72 files of `TEST_DATA_INVENTORY.txt`, each byte-identical, and no other file |
 | P4 | Model check (§1) | "No changes have been made to the model since the last migration." |
@@ -300,6 +342,7 @@ A failure counts as known only when the exact test **and** signature recur:
    - a run reports a Total other than its pinned count (§3, §4a, §5);
    - a run reports any skipped test, except K4's 33 named skips;
    - a missing or unreadable summary line counts as zero tests.
+10. **W1 again (R15):** if W1 fails again, in any test, stop at once. Preserve the automatic failure context (`src/alveara-client/test-results/…/error-context.md`) byte-identically outside the repository before any other Playwright run. Then wait for a separate owner decision on capture. No API log, trace or rerun is approved by this manifest.
 
 ## 9. Not part of this verification
 
