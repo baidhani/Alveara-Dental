@@ -1,0 +1,63 @@
+Database AlveraWalk_playwright_calendar_config_178ce135 created in C:\.alvera-data\Test-Data\Database
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.01
+Done.
+Database state: SetUp
+Chain host healthy on http://127.0.0.1:5072 (environment Test, test support on); running playwright.calendar.config.ts ...
+
+Running 13 tests using 1 worker
+
+  ok  1 [chromium] › e2e\calendar-real-backend.spec.ts:144:1 › SETUP: the practice (two providers, two operatories, two types, a blocked lunch) and six patients (1.1s)
+  ok  2 [chromium] › e2e\calendar-real-backend.spec.ts:162:1 › CALENDAR: the day view shows the practice's real provider and operatory assignments at the right time and size, with working hours and filters (2.9s)
+  ok  3 [chromium] › e2e\calendar-real-backend.spec.ts:198:1 › BOOK + CONFLICTS: the drawer books an appointment; provider, operatory, patient, hours and blocked-time conflicts are each explained and nothing is booked (5.7s)
+  ok  4 [chromium] › e2e\calendar-real-backend.spec.ts:251:1 › RESCHEDULE: moving an appointment through the drawer, a refused move, and the history that remembers where it went from and to (734ms)
+  ok  5 [chromium] › e2e\calendar-real-backend.spec.ts:278:1 › STALE EDIT: a second user moves the appointment first; the first user's change is reported and NOT applied, and Reload shows the real state (2.9s)
+  ok  6 [chromium] › e2e\calendar-real-backend.spec.ts:303:1 › CONCURRENT EDITS: six appointments racing into one slot produce one winner; two users rescheduling the same appointment produce one change; no double booking (227ms)
+  ok  7 [chromium] › e2e\calendar-real-backend.spec.ts:323:1 › CANCEL: a cancellation needs a category (ALV-N021 A2; the note is optional), the appointment stays on the calendar marked cancelled (and holds no time), and its history is kept (2.9s)
+  x   8 [chromium] › e2e\calendar-real-backend.spec.ts:353:1 › NO-SHOW: not before the start time; once the start has passed the appointment is marked no-show, shown distinctly, and stays on the record (5.8s)
+  -   9 [chromium] › e2e\calendar-real-backend.spec.ts:382:1 › PATIENT OVERLAP + WEEK VIEW: a patient cannot be in two places at once; the week view puts overlapping providers side by side
+  -  10 [chromium] › e2e\calendar-real-backend.spec.ts:402:1 › PERMISSIONS: a dentist sees the calendar and appointment details but cannot change anything (the API returns 403); billing has no Calendar
+  -  11 [chromium] › e2e\calendar-real-backend.spec.ts:427:1 › KEYBOARD: an appointment can be rescheduled without a mouse
+  -  12 [chromium] › e2e\calendar-real-backend.spec.ts:443:1 › ACCEPTANCE: the audit trail holds every create, reschedule, cancel, no-show and refusal with user and time, and no patient details or reasons
+  -  13 [chromium] › e2e\calendar-real-backend.spec.ts:466:1 › DRAWER STEPS: Reschedule is a step of the drawer and the Note is protected; Back and discard store nothing; the move is stored once at the new time
+
+
+  1) [chromium] › e2e\calendar-real-backend.spec.ts:353:1 › NO-SHOW: not before the start time; once the start has passed the appointment is marked no-show, shown distinctly, and stays on the record 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Calendar', exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Calendar', exact: true }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Calendar', exact: true })
+
+
+       97 | async function gotoCalendar(page: Page, day: string, view: "Day" | "Week" = "Day") {
+       98 |   await page.goto("/calendar");
+    >  99 |   await expect(page.getByRole("heading", { name: "Calendar", exact: true })).toBeVisible();
+          |                                                                              ^
+      100 |   await page.getByLabel("Date", { exact: true }).fill(day);
+      101 |   if (view === "Week") await page.getByRole("button", { name: "Week" }).click();
+      102 |   await expect(page.locator(".cal")).toBeVisible();
+        at gotoCalendar (C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\alveara-client\e2e\calendar-real-backend.spec.ts:99:78)
+        at C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\alveara-client\e2e\calendar-real-backend.spec.ts:367:3
+
+    Error Context: test-results\calendar-real-backend-NO-S-cf294-tly-and-stays-on-the-record-chromium\error-context.md
+
+    Error Context: test-results\calendar-real-backend-NO-S-cf294-tly-and-stays-on-the-record-chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e\calendar-real-backend.spec.ts:353:1 › NO-SHOW: not before the start time; once the start has passed the appointment is marked no-show, shown distinctly, and stays on the record 
+  5 did not run
+  7 passed (28.9s)
+Database AlveraWalk_playwright_calendar_config_178ce135 dropped (its files went with it).
+Output kept in C:\Users\firas\AppData\Local\Temp\claude\dfe629a69afb811c\afb95fc1-46b3-41b8-895f-3a50adaec3d9\scratchpad\s8-campaign-2\W1-calendar
+exit code: 1
