@@ -5521,3 +5521,10 @@
   - What changed: docs/design/ALV-N027_BR7_MANIFEST.md revision 2 (SHA-256 015ed04f...155c) frozen on tree 0e73e8a: build, then the complete mocked Playwright suite (191 passed, 33 skips by identity incl. 4 server-states), then the visual matrix (10 passed, six test-5 form-top-px measurements and six Add location axe entries with blocking 0); read-only prechecks P1-P7 (incl. port 5173 free), the P8 wrapper probe, between-run tree/Test-Data/residue checks, caps 120/120/300 s and 10 min total, one attempt each
   - Verification: approved for freeze by manifest review R08 (2e547eaf...97df) after R07; committed blob checked; two-file diff from 0e73e8a; source pin (only the matrix spec differs from 4c971ad)
   - Notes: the run is NOT authorised by this commit (separate Go). R07 and R08 kept out of this commit for the two-file check. Not pushed; no checkpoint.
+
+- [x] ALV-N027 BR-7: frontend breadth run passed (evidence record)
+  - Date: 2026-12-06 (run 2026-12-05 23:52-23:55)
+  - Session: CC-20261123-q4vn
+  - What changed: evidence only. The BR-7 run under the frozen manifest (eb7439a, Go R09) is preserved in docs/design/evidence/ALV-N027_BR7/ (B, M, X and P8 logs, the empty skip-identity diff, slice2-matrix-evidence.json, the progress record, the exact runner script, the note with committed-blob hashes). The 84 matrix screenshots stay outside the repository. Review records BR7-TEST-COMMIT-R06, BR7-MANIFEST-R07, BR7-MANIFEST-R08, BR7-RUN-GO-R09, BR7-RESULTS-R10, BR7-EVIDENCE-COMMIT-R11 byte-unchanged
+  - Verification: first attempt, 207 s (cap 600): P1-P8 passed; B exit 0; M 191 passed and 33 skipped, all 33 matching K4_EXPECTED_SKIPS.txt by identity; X 10/10; six test-5 form-top-px values present and in range (59 each); six Add location axe entries present with blocking 0; no skipped-branch key; all 84 axe entries blocking 0; tree, Test-Data/ and residue 1 0 0 unchanged at every boundary (results review R10, commit review R11)
+  - Notes: frontend regression only. ALV-N027 remains open (owner walkthrough, final package review, DEFERRED_TO_ALV-N028 record, handoff, status files and ZIP). Not pushed; no checkpoint.

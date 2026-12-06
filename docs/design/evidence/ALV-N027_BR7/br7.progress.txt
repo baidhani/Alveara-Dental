@@ -1,0 +1,20 @@
+23:52:25 +0s P1 ok: HEAD eb7439ae9a68f6ede1bbffc7ed0db3f5e43075e0
+23:52:25 +0s P2 ok: two-file diff from 0e73e8a
+23:52:25 +0s P2a ok: only the matrix spec differs from 4c971ad; blob a42a63c0
+23:52:25 +0s P2b ok: K4_EXPECTED_SKIPS.txt pinned
+23:52:26 +1s P3 ok: three entries
+23:52:26 +1s P4 ok: Test-Data 72 files rehashed from the root
+23:52:26 +1s P5 ok: residue 1 0 0
+23:52:26 +1s P6 ok: <S> does not exist
+23:52:28 +3s P7 ok: nothing listening on 5173
+23:52:28 +3s P8 ok: log and wrapper both 7
+23:52:41 +16s B exit=0 13s
+23:52:42 +17s after B: P3, P4, P5 ok
+23:53:10 +45s M exit=0 28s ::  33 skipped; 191 passed (25.8s);
+23:53:10 +45s M skip identity: the 33 skips equal K4_EXPECTED_SKIPS.txt
+23:53:10 +45s after M: P3, P4, P5 ok
+23:53:12 +47s P7 before X ok: 5173 free
+23:55:52 +207s X exit=0 160s ::  10 passed (1.9m);
+23:55:52 +207s X evidence: EVIDENCE-OK axe entries=84 measurements=204
+23:55:52 +207s after X: P3, P4, P5 ok
+23:55:52 +207s BR-7 COMPLETE in 207 s

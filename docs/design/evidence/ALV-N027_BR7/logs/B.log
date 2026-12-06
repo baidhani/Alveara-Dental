@@ -1,0 +1,34 @@
+command: npm run build
+cwd: /C/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+HEAD: eb7439ae9a68f6ede1bbffc7ed0db3f5e43075e0
+started: 2026-12-05 23:52:28 -0600
+----- stdout and stderr -----
+
+> alveara-client@0.0.0 build
+> tsc -b && vite build
+
+[36mvite v8.3.1 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 523 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                     0.46 kB │ gzip:   0.29 kB
+dist/assets/dentalkeep-logo-DnEABs3P.svg            5.21 kB │ gzip:   2.19 kB
+dist/assets/tile-violet-operatory-CVme0Zod.jpg     89.94 kB
+dist/assets/tile-blue-operatory-D-uiB-R3.jpg      100.54 kB
+dist/assets/tile-teal-doodle-UoQMjMRQ.jpg         117.87 kB
+dist/assets/tile-neon-doodle-D9J29Zwq.jpg         137.87 kB
+dist/assets/tile-blue-doodle-CyTpkTTL.jpg         173.37 kB
+dist/assets/index-BSUQhr5-.css                    103.53 kB │ gzip:  15.78 kB
+dist/assets/index-B_W9uEdy.js                   1,465.43 kB │ gzip: 372.77 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 397ms[39m
+----- end of output -----
+ended: 2026-12-05 23:52:41 -0600
+wall-clock seconds: 13
+exit code: 0
