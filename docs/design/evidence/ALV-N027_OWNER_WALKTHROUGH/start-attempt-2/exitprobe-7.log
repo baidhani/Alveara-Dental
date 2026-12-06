@@ -1,0 +1,3 @@
+﻿child command line: "C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -Command "Set-Location -LiteralPath 'C:\Users\firas\AppData\Local\Temp\claude\dfe629a69afb811c\afb95fc1-46b3-41b8-895f-3a50adaec3d9\scratchpad\walk-start2\exitprobe-[Alveara-Dental]'; & '.\exit7.ps1'; exit $LASTEXITCODE"
+probe ran; PWD=C:\Users\firas\AppData\Local\Temp\claude\dfe629a69afb811c\afb95fc1-46b3-41b8-895f-3a50adaec3d9\scratchpad\walk-start2\exitprobe-[Alveara-Dental]; exiting 7
+wrapper exit code: 7

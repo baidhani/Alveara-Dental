@@ -1,0 +1,44 @@
+﻿--- P1: -File <absolute probe path>, cwd = bracketed repo
+probe ran; PWD=C:\WINDOWS\System32\WindowsPowerShell\v1.0
+exit 0
+--- P2: same -File, cwd = scratch (no brackets)
+probe ran; PWD=C:\Users\firas\AppData\Local\Temp\claude\dfe629a69afb811c\afb95fc1-46b3-41b8-895f-3a50adaec3d9\scratchpad\walk-start2
+exit 0
+--- P3: -Command, cwd = bracketed repo
+probe ran; PWD=C:\WINDOWS\System32\WindowsPowerShell\v1.0
+exit 0
+--- P4: -File .\probe.ps1 (relative), cwd = scratch folder with brackets
+probe ran; PWD=C:\WINDOWS\System32\WindowsPowerShell\v1.0
+exit 0
+--- P5: -File <absolute bracketed path>, cwd = same
+probe ran; PWD=C:\WINDOWS\System32\WindowsPowerShell\v1.0
+exit 0
+--- P6: -File .\probe.ps1 (RELATIVE), cwd = scratch\probe-[Alveara-Dental]
+The specified wildcard character pattern is not valid: probe-[Alveara-Dental]
+    + CategoryInfo          : NotSpecified: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : RuntimeException
+ 
+exit 1
+--- P7: -File <ABSOLUTE>, same cwd
+The specified wildcard character pattern is not valid: probe-[Alveara-Dental]
+    + CategoryInfo          : NotSpecified: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : RuntimeException
+ 
+exit 1
+--- P8: -File .\scripts\DevEnvironment.ps1 would run repo code; instead -File .\NONEXISTENT.ps1 (RELATIVE), cwd = repo
+The argument '.\NONEXISTENT.ps1' to the -File parameter does not exist. Provide the path to an existing '.ps1' file as an argument to the -File parameter.
+Windows PowerShell 5.1
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+exit -196608
+--- '[Alveara-Dental]' as a wildcard:
+invalid: The specified wildcard character pattern is not valid: AI-Project-[Alveara-Dental]
+--- P9: -File <absolute path inside probe-[Alveara-Dental]>, cwd = scratch (no brackets)
+The specified wildcard character pattern is not valid: probe-[Alveara-Dental]
+    + CategoryInfo          : NotSpecified: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : RuntimeException
+ 
+exit 1
+--- P10: -Command with Set-Location -LiteralPath and & '.\probe.ps1', same folder
+probe ran; PWD=C:\Users\firas\AppData\Local\Temp\claude\dfe629a69afb811c\afb95fc1-46b3-41b8-895f-3a50adaec3d9\scratchpad\walk-start2\probe-[Alveara-Dental]
+exit 0
