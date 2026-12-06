@@ -5486,3 +5486,10 @@
   - What changed: evidence only. The supplemental K3/K4 run authorised by review R18 on frozen HEAD 239a417 is preserved in docs/design/evidence/ALV-N027_S8_FINAL_VERIFICATION/supplemental-k3k4/ (K3.log, K4.log, the empty skip-identity diff, the boundary checks, the note). Review records S8-SUPPLEMENTAL-K3K4-RESULTS-R19 and S8-CAMPAIGN3-EVIDENCE-COMMIT-R20 byte-unchanged
   - Verification: K3 npm run build exit 0 (14 s); K4 npx playwright test exit 0, 191 passed, 33 skipped, all 33 skip identities match K4_EXPECTED_SKIPS.txt; before, between and after: HEAD 239a417, three tree entries, 72 Test-Data/ files matching, residue 1 0 0 (review R19)
   - Notes: a separate record, not a continuation of campaign 3; it does not change campaign 3's verdict (K2 2799/2801, not green). The empty tree: headers in both logs are disclosed and left unedited. Not pushed; no checkpoint.
+
+- [x] ALV-N027 slice 8: K2-only supplemental plan frozen (documents only)
+  - Date: 2026-12-05
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N027_S8_K2_SUPPLEMENTAL_PLAN.md revision 2 (SHA-256 65de8c7e...f0c3) frozen. One K2-only run (npx vitest run) on source equivalent to 239a417, in a unique output folder, one attempt, 300 s cap, with before and after checks. Predeclared outcomes: 2801/2801 green; 2800/2801 or 2799/2801 with only exact U-054 failures, accepted but not green (exit 1); U-072 or any other drift stops
+  - Verification: approved for freeze by review R24 (b66cd144...d2c); committed blob checked against the reviewed hash; two-file commit
+  - Notes: the K2 run is NOT authorised by this commit (separate Go). The closure draft stays uncommitted. Campaign 3 stays stopped at K2 2799/2801, not green; slice 8 is not closed. Not pushed; no checkpoint.
