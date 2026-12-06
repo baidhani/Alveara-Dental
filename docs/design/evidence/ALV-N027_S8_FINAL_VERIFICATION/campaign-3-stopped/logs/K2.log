@@ -1,0 +1,984 @@
+command: npx vitest run
+cwd: /C/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+tree: 
+started: 2026-12-05 20:22:06 -0600
+----- stdout and stderr -----
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+ ❯ src/app/MfaEnrollmentRequired.test.tsx (3 tests | 1 failed) 586ms
+   ❯ S52: required MFA enrolment (client) (3)
+     × a gated user lands on the enrolment page with the notice, from the dashboard or a deep link, and sees no app page 179ms
+ ❯ src/pages/BackupRecoveryPage.test.tsx (37 tests | 1 failed) 19159ms
+   ❯ Backup & recovery page - manual backup and notifications (4)
+     × makes notification delivery testable and shows a broken channel as a failure 5087ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/MfaEnrollmentRequired.test.tsx > S52: required MFA enrolment (client) > a gated user lands on the enrolment page with the notice, from the dashboard or a deep link, and sees no app page
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Set up an authenticator app"
+
+Here are the accessible roles:
+
+  banner:
+
+  Name "":
+  [36m<header[39m
+    [33mclass[39m=[32m"alv-page-header"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Multi-factor authentication":
+  [36m<h1[39m
+    [33mclass[39m=[32m"alv-page-header__title"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"alv-page-header__description"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  status:
+
+  Name "":
+  [36m<div[39m
+    [33mclass[39m=[32m"alv-login__banner alv-login__banner--warning"[39m
+    [33mdata-testid[39m=[32m"mfa-required-notice"[39m
+    [33mrole[39m=[32m"status"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<div[39m
+    [33maria-live[39m=[32m"polite"[39m
+    [33mclass[39m=[32m"alv-state alv-state--loading"[39m
+    [33mrole[39m=[32m"status"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Sign out":
+  [36m<button[39m
+    [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-login alv-mfa-page"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"alv-page-header"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"alv-page-header__title"[39m
+          [36m>[39m
+            [0mMulti-factor authentication[0m
+          [36m</h1>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"alv-page-header__description"[39m
+          [36m>[39m
+            [0mAdd or replace the authenticator app used to sign in. No network access is required to use it.[0m
+          [36m</p>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-login__banner alv-login__banner--warning"[39m
+        [33mdata-testid[39m=[32m"mfa-required-notice"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m>[39m
+        [0mYour Deployment Administrator account must set up multi-factor authentication before you continue.[0m
+      [36m</div>[39m
+      [36m<div[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"alv-state alv-state--loading"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"alv-spinner"[39m
+        [36m/>[39m
+        [36m<span>[39m
+          [0mLoading…[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<button[39m
+        [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0mSign out[0m
+      [36m</button>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/app/MfaEnrollmentRequired.test.tsx:68:21
+     66|       const { unmount } = renderAt(path);
+     67|       await waitFor(() => expect(screen.getByTestId("mfa-required-noti…
+     68|       expect(screen.getByRole("button", { name: "Set up an authenticat…
+       |                     ^
+     69|       expect(screen.getByRole("button", { name: "Sign out" })).toBeInT…
+     70|       expect(screen.queryByText("Dashboard")).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/pages/BackupRecoveryPage.test.tsx > Backup & recovery page - manual backup and notifications > makes notification delivery testable and shows a broken channel as a failure
+TestingLibraryElementError: Found multiple elements with the text: /could NOT be delivered/
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+[36m<p[39m
+  [33mclass[39m=[32m"alv-config-panel__result"[39m
+  [33mrole[39m=[32m"status"[39m
+[36m>[39m
+  [0mThe test notification could NOT be delivered - check the notification folder.[0m
+[36m</p>[39m
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33mclass[39m=[32m"alv-notification alv-notification--danger"[39m
+[36m>[39m
+  [0mThe test notification could NOT be delivered - check the notification folder.[0m
+[36m</div>[39m
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<header[39m
+      [33mclass[39m=[32m"alv-page-header"[39m
+    [36m>[39m
+      [36m<div>[39m
+        [36m<h1[39m
+          [33mclass[39m=[32m"alv-page-header__title"[39m
+        [36m>[39m
+          [0mBackup & recovery[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-page-header__description"[39m
+        [36m>[39m
+          [0mEncrypted full-state backups of the database, documents and encryption keys - with proof they can be restored. Restoring always goes to an isolated copy first.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</header>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"Backup status"[39m
+      [33mclass[39m=[32m"alv-backup-status"[39m
+    [36m>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"alv-backup-facts"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<dt>[39m
+            [0mLast successful backup[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [0m09/30/2026, 3:01:00 AM (5.0 MB)[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt>[39m
+            [0mLast failed backup[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [0mnone[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt>[39m
+            [0mSchedule[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [0mEvery 24 hour(s), keeping the latest 7[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt>[39m
+            [0mStorage target[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [0mD:\Backups[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt>[39m
+            [0mVerification[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [0m2[0m
+            [0m of [0m
+            [0m2[0m
+            [0m required restore drill(s) passed. Last: [0m
+            [0m09/29/2026, 3:00:00 AM[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<p[39m
+        [33maria-label[39m=[32m"Asset coverage"[39m
+        [33mclass[39m=[32m"alv-backup-coverage"[39m
+      [36m>[39m
+        [0mThe last backup includes every managed asset class: Database, Documents, Encryption keys.[0m
+      [36m</p>[39m
+    [36m</section>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"Backup actions"[39m
+      [33mclass[39m=[32m"alv-config-panel"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-config-panel__form-actions"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"alv-button alv-button--primary"[39m
+        [36m>[39m
+          [0mRun backup now[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+        [36m>[39m
+          [0mSend test notification[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"alv-config-panel__result"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m>[39m
+        [0mThe test notification could NOT be delivered - check the notification folder.[0m
+      [36m</p>[39m
+    [36m</section>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"Recovery key"[39m
+      [33mclass[39m=[32m"alv-config-panel"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"alv-config-panel__form-title"[39m
+        [33mid[39m=[32m"recovery-key-panel-title"[39m
+        [33mtabindex[39m=[32m"-1"[39m
+      [36m>[39m
+        [0mRecovery key[0m
+      [36m</h2>[39m
+      [36m<p>[39m
+        [0mA recovery key is set up (fingerprint [0m
+        [36m<code>[39m
+          [0mabcdef0123456789[0m
+        [36m</code>[39m
+        [0m, 09/01/2026[0m
+        [0m). The server holds only its public half, so it can create backups but can never read them back - restoring needs the key file and passphrase you stored offline.[0m
+      [36m</p>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-config-panel__form-actions"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+        [36m>[39m
+          [0mReplace recovery key[0m
+        [36m</button>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"Backup settings"[39m
+      [33mclass[39m=[32m"alv-config-panel"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"alv-config-panel__form-title"[39m
+      [36m>[39m
+        [0mSchedule, retention and verification policy[0m
+      [36m</h2>[39m
+      [36m<form[39m
+        [33maria-label[39m=[32m"Backup settings form"[39m
+        [33mclass[39m=[32m"alv-config-panel__form"[39m
+        [33mnovalidate[39m=[32m""[39m
+      [36m>[39m
+        [36m<fieldset[39m
+          [33mclass[39m=[32m"alv-config-panel__fields"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"alv-config-panel__toggle"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mchecked[39m=[32m""[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0mRun scheduled backups automatically[0m
+          [36m</label>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"alv-form-field"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"alv-form-field__label"[39m
+              [33mfor[39m=[32m"_r_2v_"[39m
+            [36m>[39m
+              [0mHours between scheduled backups[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33mclass[39m=[32m"alv-form-field__input"[39m
+              [33mid[39m=[32m"_r_2v_"[39m
+              [33mmax[39m=[32m"168"[39m
+              [33mmin[39m=[32m"1"[39m
+              [33mtype[39m=[32m"number"[39m
+              [33mvalue[39m=[32m"24"[39m
+            [36m/>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"alv-form-field"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"alv-form-field__label"[39m
+              [33mfor[39m=[32m"_r_30_"[39m
+            [36m>[39m
+              [0mBackups to keep[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33maria-describedby[39m=[32m"_r_30_-hint"[39m
+              [33mclass[39m=[32m"alv-form-field__input"[39m
+              [33mid[39m=[32m"_r_30_"[39m
+              [33mmax[39m=[32m"365"[39m
+              [33mmin[39m=[32m"1"[39m
+              [33mtype[39m=[32m"number"[39m
+              [33mvalue[39m=[32m"7"[39m
+            [36m/>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"alv-form-field__hint"[39m
+              [33mid[39m=[32m"_r_30_-hint"[39m
+            [36m>[39m
+              [0mThe newest restore-proven backup is always kept.[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"alv-form-field"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"alv-form-field__label"[39m
+              [33mfor[39m=[32m"_r_31_"[39m
+            [36m>[39m
+              [0mBackup folder[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33maria-describedby[39m=[32m"_r_31_-hint"[39m
+              [33mclass[39m=[32m"alv-form-field__input"[39m
+              [33mid[39m=[32m"_r_31_"[39m
+              [33mvalue[39m=[32m"D:\\Backups"[39m
+            [36m/>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"alv-form-field__hint"[39m
+              [33mid[39m=[32m"_r_31_-hint"[39m
+            [36m>[39m
+              [0mLeave blank to use the default (server default).[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"alv-form-field"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"alv-form-field__label"[39m
+              [33mfor[39m=[32m"_r_32_"[39m
+            [36m>[39m
+              [0mVerifications required before scheduled backups are trusted[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33maria-describedby[39m=[32m"_r_32_-hint"[39m
+              [33mclass[39m=[32m"alv-form-field__input"[39m
+              [33mid[39m=[32m"_r_32_"[39m
+              [33mmax[39m=[32m"10"[39m
+              [33mmin[39m=[32m"0"[39m
+              [33mtype[39m=[32m"number"[39m
+              [33mvalue[39m=[32m"2"[39m
+            [36m/>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"alv-form-field__hint"[39m
+              [33mid[39m=[32m"_r_32_-hint"[39m
+            [36m>[39m
+              [0mFull verifications or restore drills with the recovery key.[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"alv-form-field"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"alv-form-field__label"[39m
+              [33mfor[39m=[32m"_r_33_"[39m
+            [36m>[39m
+              [0mRe-verify at least every (days)[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33mclass[39m=[32m"alv-form-field__input"[39m
+              [33mid[39m=[32m"_r_33_"[39m
+              [33mmax[39m=[32m"365"[39m
+              [33mmin[39m=[32m"1"[39m
+              [33mtype[39m=[32m"number"[39m
+              [33mvalue[39m=[32m"30"[39m
+            [36m/>[39m
+          [36m</div>[39m
+        [36m</fieldset>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"alv-config-panel__form-actions"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"alv-button alv-button--primary"[39m
+            [33mdisabled[39m=[32m""[39m
+            [33mtype[39m=[32m"submit"[39m
+          [36m>[39m
+            [0mSave settings[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</form>[39m
+    [36m</section>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"Recover from a retained backup file"[39m
+      [33mclass[39m=[32m"alv-config-panel"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"alv-config-panel__form-title"[39m
+      [36m>[39m
+        [0mRecover from a retained backup file[0m
+      [36m</h2>[39m
+      [36m<p>[39m
+        [0mUse this on a replacement server, or when the backup history is unavailable. Copy the retained [0m
+        [36m<code>[39m
+          [0m.abk[0m
+        [36m</code>[39m
+        [0m file into this server's import folder; it is listed below with no history needed. You will need the recovery key file and passphrase you stored offline.[0m
+      [36m</p>[39m
+      [36m<p>[39m
+        [0mNo backup files were found in the backup or import folders.[0m
+      [36m</p>[39m
+    [36m</section>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"Backup history"[39m
+      [33mclass[39m=[32m"alv-config-panel"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"alv-config-panel__form-title"[39m
+      [36m>[39m
+        [0mBackup history[0m
+      [36m</h2>[39m
+      [36m<table[39m
+        [33mclass[39m=[32m"alv-config-panel__table"[39m
+      [36m>[39m
+        [36m<thead>[39m
+          [36m<tr>[39m
+            [36m<th>[39m
+              [0mStarted[0m
+            [36m</th>[39m
+            [36m<th>[39m
+              [0mType[0m
+            [36m</th>[39m
+            [36m<th>[39m
+              [0mResult[0m
+            [36m</th>[39m
+            [36m<th>[39m
+              [0mSize[0m
+            [36m</th>[39m
+            [36m<th>[39m
+              [0mContains[0m
+            [36m</th>[39m
+            [36m<th>[39m
+              [0mVerification[0m
+            [36m</th>[39m
+            [36m<th>[39m
+              [0mActions[0m
+            [36m</th>[39m
+          [36m</tr>[39m
+        [36m</thead>[39m
+        [36m<tbody>[39m
+          [36m<tr>[39m
+            [36m<td>[39m
+              [0m09/30/2026, 3:00:00 AM[0m
+            [36m</td>[39m
+            [36m<td>[39m
+              [0mManual[0m
+            [36m</td>[39m
+            [36m<td>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"alv-status-badge alv-status-badge--enabled"[39m
+              [36m>[39m
+                [0mSucceeded[0m
+              [36m</span>[39m
+            [36m</td>[39m
+            [36m<td>[39m
+              [0m5.0 MB[0m
+            [36m</td>[39m
+            [36m<td>[39m
+              [0mDatabase, Documents, Encryption keys[0m
+            [36m</td>[39m
+            [36m<td>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"alv-status-badge alv-status-badge--neutral"[39m
+              [36m>[39m
+                [0mFile hash verified only[0m
+              [36m</span>[39m
+            [36m</td>[39m
+            [36m<td[39m
+              [33mclass[39m=[32m"alv-config-panel__actions"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33maria-label[39m=[32m"Check file hash for backup of 09/30/2026, 3:00:00 AM"[39m
+                [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+              [36m>[39m
+                [0mCheck file hash[0m
+              [36m</button>[39m
+              [36m<button[39m
+                [33maria-label[39m=[32m"Verify or restore backup of 09/30/2026, 3:00:00 AM"[39m
+                [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+                [33mdata-restore-source[39m=[32m"backup:0b0b0b0b-0000-4000-8000-0000000000b1"[39m
+              [36m>[39m
+                [0mVerify / restore…[0m
+              [36m</button>[39m
+            [36m</td>[39m
+          [36m</tr>[39m
+        [36m</tbody>[39m
+      [36m</table>[39m
+    [36m</section>[39m
+    [36m<div[39m
+      [33maria-live[39m=[32m"polite"[39m
+      [33mclass[39m=[32m"alv-notification-region"[39m
+      [33mrole[39m=[32m"status"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-notification alv-notification--danger"[39m
+      [36m>[39m
+        [0mThe test notification could NOT be delivered - check the notification folder.[0m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<header[39m
+      [33mclass[39m=[32m"alv-page-header"[39m
+    [36m>[39m
+      [36m<div>[39m
+        [36m<h1[39m
+          [33mclass[39m=[32m"alv-page-header__title"[39m
+        [36m>[39m
+          [0mBackup & recovery[0m
+        [36m</h1>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-page-header__description"[39m
+        [36m>[39m
+          [0mEncrypted full-state backups of the database, documents and encryption keys - with proof they can be restored. Restoring always goes to an isolated copy first.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</header>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"Backup status"[39m
+      [33mclass[39m=[32m"alv-backup-status"[39m
+    [36m>[39m
+      [36m<dl[39m
+        [33mclass[39m=[32m"alv-backup-facts"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<dt>[39m
+            [0mLast successful backup[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [0m09/30/2026, 3:01:00 AM (5.0 MB)[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt>[39m
+            [0mLast failed backup[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [0mnone[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt>[39m
+            [0mSchedule[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [0mEvery 24 hour(s), keeping the latest 7[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt>[39m
+            [0mStorage target[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [0mD:\Backups[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+        [36m<div>[39m
+          [36m<dt>[39m
+            [0mVerification[0m
+          [36m</dt>[39m
+          [36m<dd>[39m
+            [0m2[0m
+            [0m of [0m
+            [0m2[0m
+            [0m required restore drill(s) passed. Last: [0m
+            [0m09/29/2026, 3:00:00 AM[0m
+          [36m</dd>[39m
+        [36m</div>[39m
+      [36m</dl>[39m
+      [36m<p[39m
+        [33maria-label[39m=[32m"Asset coverage"[39m
+        [33mclass[39m=[32m"alv-backup-coverage"[39m
+      [36m>[39m
+        [0mThe last backup includes every managed asset class: Database, Documents, Encryption keys.[0m
+      [36m</p>[39m
+    [36m</section>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"Backup actions"[39m
+      [33mclass[39m=[32m"alv-config-panel"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-config-panel__form-actions"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"alv-button alv-button--primary"[39m
+        [36m>[39m
+          [0mRun backup now[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+        [36m>[39m
+          [0mSend test notification[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"alv-config-panel__result"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m>[39m
+        [0mThe test notification could NOT be delivered - check the notification folder.[0m
+      [36m</p>[39m
+    [36m</section>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"Recovery key"[39m
+      [33mclass[39m=[32m"alv-config-panel"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"alv-config-panel__form-title"[39m
+        [33mid[39m=[32m"recovery-key-panel-title"[39m
+        [33mtabindex[39m=[32m"-1"[39m
+      [36m>[39m
+        [0mRecovery key[0m
+      [36m</h2>[39m
+      [36m<p>[39m
+        [0mA recovery key is set up (fingerprint [0m
+        [36m<code>[39m
+          [0mabcdef0123456789[0m
+        [36m</code>[39m
+        [0m, 09/01/2026[0m
+        [0m). The server holds only its public half, so it can create backups but can never read them back - restoring needs the key file and passphrase you stored offline.[0m
+      [36m</p>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-config-panel__form-actions"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+        [36m>[39m
+          [0mReplace recovery key[0m
+        [36m</button>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"Backup settings"[39m
+      [33mclass[39m=[32m"alv-config-panel"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"alv-config-panel__form-title"[39m
+      [36m>[39m
+        [0mSchedule, retention and verification policy[0m
+      [36m</h2>[39m
+      [36m<form[39m
+        [33maria-label[39m=[32m"Backup settings form"[39m
+        [33mclass[39m=[32m"alv-config-panel__form"[39m
+        [33mnovalidate[39m=[32m""[39m
+      [36m>[39m
+        [36m<fieldset[39m
+          [33mclass[39m=[32m"alv-config-panel__fields"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"alv-config-panel__toggle"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mchecked[39m=[32m""[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0mRun scheduled backups automatically[0m
+          [36m</label>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"alv-form-field"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"alv-form-field__label"[39m
+              [33mfor[39m=[32m"_r_2v_"[39m
+            [36m>[39m
+              [0mHours between scheduled backups[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33mclass[39m=[32m"alv-form-field__input"[39m
+              [33mid[39m=[32m"_r_2v_"[39m
+              [33mmax[39m=[32m"168"[39m
+              [33mmin[39m=[32m"1"[39m
+              [33mtype[39m=[32m"number"[39m
+              [33mvalue[39m=[32m"24"[39m
+            [36m/>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"alv-form-field"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"alv-form-field__label"[39m
+              [33mfor[39m=[32m"_r_30_"[39m
+            [36m>[39m
+              [0mBackups to keep[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33maria-describedby[39m=[32m"_r_30_-hint"[39m
+              [33mclass[39m=[32m"alv-form-field__input"[39m
+              [33mid[39m=[32m"_r_30_"[39m
+              [33mmax[39m=[32m"365"[39m
+              [33mmin[39m=[32m"1"[39m
+              [33mtype[39m=[32m"number"[39m
+              [33mvalue[39m=[32m"7"[39m
+            [36m/>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"alv-form-field__hint"[39m
+              [33mid[39m=[32m"_r_30_-hint"[39m
+            [36m>[39m
+              [0mThe newest restore-proven backup is always kept.[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"alv-form-field"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"alv-form-field__label"[39m
+              [33mfor[39m=[32m"_r_31_"[39m
+            [36m>[39m
+              [0mBackup folder[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33maria-describedby[39m=[32m"_r_31_-hint"[39m
+              [33mclass[39m=[32m"alv-form-field__input"[39m
+              [33mid[39m=[32m"_r_31_"[39m
+              [33mvalue[39m=[32m"D:\\Backups"[39m
+            [36m/>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"alv-form-field__hint"[39m
+              [33mid[39m=[32m"_r_31_-hint"[39m
+            [36m>[39m
+              [0mLeave blank to use the default (server default).[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"alv-form-field"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"alv-form-field__label"[39m
+              [33mfor[39m=[32m"_r_32_"[39m
+            [36m>[39m
+              [0mVerifications required before scheduled backups are trusted[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33maria-describedby[39m=[32m"_r_32_-hint"[39m
+              [33mclass[39m=[32m"alv-form-field__input"[39m
+              [33mid[39m=[32m"_r_32_"[39m
+              [33mmax[39m=[32m"10"[39m
+              [33mmin[39m=[32m"0"[39m
+              [33mtype[39m=[32m"number"[39m
+              [33mvalue[39m=[32m"2"[39m
+            [36m/>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"alv-form-field__hint"[39m
+              [33mid[39m=[32m"_r_32_-hint"[39m
+            [36m>[39m
+              [0mFull verifications or restore drills with the recovery key.[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"alv-form-field"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"alv-form-field__label"[39m
+              [33mfor[39m=[32m"_r_33_"[39m
+            [36m>[39m
+              [0mRe-verify at least every (days)[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33mclass[39m=[32m"alv-form-field__input"[39m
+              [33mid[39m=[32m"_r_33_"[39m
+              [33mmax[39m=[32m"365"[39m
+              [33mmin[39m=[32m"1"[39m
+              [33mtype[39m=[32m"number"[39m
+              [33mvalue[39m=[32m"30"[39m
+            [36m/>[39m
+          [36m</div>[39m
+        [36m</fieldset>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"alv-config-panel__form-actions"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"alv-button alv-button--primary"[39m
+            [33mdisabled[39m=[32m""[39m
+            [33mtype[39m=[32m"submit"[39m
+          [36m>[39m
+            [0mSave settings[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</form>[39m
+    [36m</section>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"Recover from a retained backup file"[39m
+      [33mclass[39m=[32m"alv-config-panel"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"alv-config-panel__form-title"[39m
+      [36m>[39m
+        [0mRecover from a retained backup file[0m
+      [36m</h2>[39m
+      [36m<p>[39m
+        [0mUse this on a replacement server, or when the backup history is unavailable. Copy the retained [0m
+        [36m<code>[39m
+          [0m.abk[0m
+        [36m</code>[39m
+        [0m file into this server's import folder; it is listed below with no history needed. You will need the recovery key file and passphrase you stored offline.[0m
+      [36m</p>[39m
+      [36m<p>[39m
+        [0mNo backup files were found in the backup or import folders.[0m
+      [36m</p>[39m
+    [36m</section>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"Backup history"[39m
+      [33mclass[39m=[32m"alv-config-panel"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"alv-config-panel__form-title"[39m
+      [36m>[39m
+        [0mBackup history[0m
+      [36m</h2>[39m
+      [36m<table[39m
+        [33mclass[39m=[32m"alv-config-panel__table"[39m
+      [36m>[39m
+        [36m<thead>[39m
+          [36m<tr>[39m
+            [36m<th>[39m
+              [0mStarted[0m
+            [36m</th>[39m
+            [36m<th>[39m
+              [0mType[0m
+            [36m</th>[39m
+            [36m<th>[39m
+              [0mResult[0m
+            [36m</th>[39m
+            [36m<th>[39m
+              [0mSize[0m
+            [36m</th>[39m
+            [36m<th>[39m
+              [0mContains[0m
+            [36m</th>[39m
+            [36m<th>[39m
+              [0mVerification[0m
+            [36m</th>[39m
+            [36m<th>[39m
+              [0mActions[0m
+            [36m</th>[39m
+          [36m</tr>[39m
+        [36m</thead>[39m
+        [36m<tbody>[39m
+          [36m<tr>[39m
+            [36m<td>[39m
+              [0m09/30/2026, 3:00:00 AM[0m
+            [36m</td>[39m
+            [36m<td>[39m
+              [0mManual[0m
+            [36m</td>[39m
+            [36m<td>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"alv-status-badge alv-status-badge--enabled"[39m
+              [36m>[39m
+                [0mSucceeded[0m
+              [36m</span>[39m
+            [36m</td>[39m
+            [36m<td>[39m
+              [0m5.0 MB[0m
+            [36m</td>[39m
+            [36m<td>[39m
+              [0mDatabase, Documents, Encryption keys[0m
+            [36m</td>[39m
+            [36m<td>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"alv-status-badge alv-status-badge--neutral"[39m
+              [36m>[39m
+                [0mFile hash verified only[0m
+              [36m</span>[39m
+            [36m</td>[39m
+            [36m<td[39m
+              [33mclass[39m=[32m"alv-config-panel__actions"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33maria-label[39m=[32m"Check file hash for backup of 09/30/2026, 3:00:00 AM"[39m
+                [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+              [36m>[39m
+                [0mCheck file hash[0m
+              [36m</button>[39m
+              [36m<button[39m
+                [33maria-label[39m=[32m"Verify or restore backup of 09/30/2026, 3:00:00 AM"[39m
+                [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+                [33mdata-restore-source[39m=[32m"backup:0b0b0b0b-0000-4000-8000-0000000000b1"[39m
+              [36m>[39m
+                [0mVerify / restore…[0m
+              [36m</button>[39m
+            [36m</td>[39m
+          [36m</tr>[39m
+        [36m</tbody>[39m
+      [36m</table>[39m
+    [36m</section>[39m
+    [36m<div[39m
+      [33maria-live[39m=[32m"polite"[39m
+      [33mclass[39m=[32m"alv-notification-region"[39m
+      [33mrole[39m=[32m"status"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-notification alv-notification--danger"[39m
+      [36m>[39m
+        [0mThe test notification could NOT be delivered - check the notification folder.[0m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/pages/BackupRecoveryPage.test.tsx:127:25
+    125|     renderPage();
+    126|     await userEvent.click(await screen.findByRole("button", { name: "S…
+    127|     expect(await screen.findByText(/could NOT be delivered/)).toBeInTh…
+       |                         ^
+    128|   });
+    129|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 205 passed (207)
+      Tests  2 failed | 2799 passed (2801)
+   Start at  20:22:08
+   Duration  221.44s (tests 59%, environment 23%, transform 6%, setup 6%, import 5%)
+
+    Isolate  207 workers spawned · ~1.81s startup each (spawn + environment, per file)
+             at least ~14.44s faster with isolate: false — reuses workers across files instead of one per file
+
+----- end of output -----
+ended: 2026-12-05 20:25:49 -0600
+wall-clock seconds: 223
+exit code: 1

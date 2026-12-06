@@ -1,0 +1,9 @@
+command: npx tsc --noEmit -p tsconfig.app.json
+cwd: /C/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+tree: 
+started: 2026-12-05 20:21:46 -0600
+----- stdout and stderr -----
+----- end of output -----
+ended: 2026-12-05 20:21:56 -0600
+wall-clock seconds: 10
+exit code: 0

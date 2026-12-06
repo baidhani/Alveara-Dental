@@ -1,0 +1,18 @@
+command: npx vitest run src/test/dateFormatGuard.test.ts
+cwd: /C/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+tree: 
+started: 2026-12-05 20:21:56 -0600
+----- stdout and stderr -----
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  20:21:58
+   Duration  6.96s (tests 38%, environment 30%, import 20%, setup 10%, transform 2%)
+
+----- end of output -----
+ended: 2026-12-05 20:22:05 -0600
+wall-clock seconds: 9
+exit code: 0

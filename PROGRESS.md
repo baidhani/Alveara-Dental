@@ -5472,3 +5472,10 @@
   - What changed: docs/design/ALV-N027_S8_FINAL_VERIFICATION_MANIFEST.md revision 6 (SHA-256 91c4892b...4576), frozen for campaign 3 on tree ad5081b with a new scratchpad path (s8-campaign-3): P1, P2 (base ad5081b) and P2a updated; campaign 2 and U-096 recorded as separate history; stop rule 10 (a W1 recurrence stops for a capture decision); the runner diff must be reviewed before P1. Scope, order, counts, caps and known failures unchanged. R16's two history edits applied (KG among campaign 1's checks that did not run; section 0a placed before 0b)
   - Verification: approved by manifest review R16 (ed7ad717...5c3e); a sorted comparison with the reviewed draft differs in that one line only; committed blob checked; two-file diff from ad5081b
   - Notes: campaign 3 not run; its runner diff is to be reviewed before P1 (separate Go). U-096 open. Not pushed; no checkpoint.
+
+- [x] ALV-N027 slice 8: campaign 3 stopped record (K2 not green)
+  - Date: 2026-12-05
+  - Session: CC-20261123-q4vn
+  - What changed: evidence only. Campaign 3 (frozen manifest revision 6, 239a417) is preserved in docs/design/evidence/ALV-N027_S8_FINAL_VERIFICATION/campaign-3-stopped/ (44 logs, progress record, runner, chain evidence.json and clock-mode.json, W3 timing record, the note with committed-blob hashes). Review records S8-CAMPAIGN3-DRAFT-GO-R15, S8-FINAL-MANIFEST-REV6-R16, S8-FINAL-CAMPAIGN3-GO-R17, S8-CAMPAIGN3-K2-STOP-R18 byte-unchanged
+  - Verification: P1-P8 passed; backend 339/339; walkthroughs 100/100 (W1 13/13); F-157 valid (39 calls, slowest 102 ms); chain PASS 44, FAIL 0, TRACKED_EXCEPTION 0, SKIPPED_BLOCKED 0; K1 exit 0; KG 10/10; K2 2799/2801 NOT GREEN (U-054 line 68 and U-072 line 127; U-072 stopped the campaign under the frozen rule); K3 and K4 did not run in campaign 3; residue 1 0 0 (review R18, commit review R20)
+  - Notes: campaign 3 is permanently recorded as stopped and its K2 suite as not green. The separate supplemental K3/K4 record follows in its own commit and does not change this verdict. U-054, U-072, U-094, U-095 and U-096 remain open. Not pushed; no checkpoint.

@@ -1,0 +1,58 @@
+19:38:27 +0s campaign start; <S> created empty
+19:38:27 +0s P1 ok: HEAD 239a417
+19:38:27 +0s P2 ok: two-file diff from ad5081b
+19:38:27 +1s P2a ok: both frozen lists pinned and unchanged since ab6ae04
+19:38:28 +1s P3 ok: three entries
+19:38:28 +1s P3a ok: Test-Data/ 72 files rehashed
+19:38:49 +22s P4 ok: model check clean
+19:39:04 +37s P5 ok: 51316 once (PrintIssueVersions), 51315 once (BaselineNameKeyUnique)
+19:39:04 +37s P6 ok: residue 1 0 0
+19:39:05 +38s P7 ok: variables unset
+19:39:05 +38s P8 ok: log and wrapper both 7
+19:39:15 +48s build ok (9 s)
+19:39:42 +75s B1 PracticeDateFormatMigrationTests exit=0 27s :: Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 22 s - Alveara.Api.Tests.dll (net10.0)
+19:40:28 +121s B2 PrintIssueVersionsMigrationTests exit=0 44s :: Passed!  - Failed:     0, Passed:     5, Skipped:     0, Total:     5, Duration: 42 s - Alveara.Api.Tests.dll (net10.0)
+19:40:32 +125s B3 RealMigrationInventoryTests exit=0 4s :: Passed!  - Failed:     0, Passed:     5, Skipped:     0, Total:     5, Duration: 484 ms - Alveara.Api.Tests.dll (net10.0)
+19:41:50 +203s B4 PracticeDateFormatTests exit=0 78s :: Passed!  - Failed:     0, Passed:    15, Skipped:     0, Total:    15, Duration: 1 m 14 s - Alveara.Api.Tests.dll (net10.0)
+19:43:24 +297s B5 PracticeConfigurationServiceTests exit=0 94s :: Passed!  - Failed:     0, Passed:    21, Skipped:     0, Total:    21, Duration: 1 m 30 s - Alveara.Api.Tests.dll (net10.0)
+19:44:08 +341s B6 VisitWorkflowSettingsTests exit=0 44s :: Passed!  - Failed:     0, Passed:     6, Skipped:     0, Total:     6, Duration: 41 s - Alveara.Api.Tests.dll (net10.0)
+19:45:09 +402s B7 ConfigurationApiTests exit=0 60s :: Passed!  - Failed:     0, Passed:    10, Skipped:     0, Total:    10, Duration: 56 s - Alveara.Api.Tests.dll (net10.0)
+19:45:54 +447s B8 PracticeTimeZoneSessionTests exit=0 45s :: Passed!  - Failed:     0, Passed:     6, Skipped:     0, Total:     6, Duration: 42 s - Alveara.Api.Tests.dll (net10.0)
+19:46:48 +501s B9 AuthControllerPermissionMatrixTests exit=0 53s :: Passed!  - Failed:     0, Passed:     8, Skipped:     0, Total:     8, Duration: 50 s - Alveara.Api.Tests.dll (net10.0)
+19:47:24 +537s B10 UserPreferencesApiTests exit=0 34s :: Passed!  - Failed:     0, Passed:     3, Skipped:     0, Total:     3, Duration: 31 s - Alveara.Api.Tests.dll (net10.0)
+19:47:27 +540s B11 PrintDatesTests exit=0 3s :: Passed!  - Failed:     0, Passed:    22, Skipped:     0, Total:    22, Duration: 40 ms - Alveara.Api.Tests.dll (net10.0)
+19:47:31 +544s B12 PrescriptionPdfTextTests exit=0 3s :: Passed!  - Failed:     0, Passed:     9, Skipped:     0, Total:     9, Duration: 22 ms - Alveara.Api.Tests.dll (net10.0)
+19:47:35 +548s B13 FinancialDocumentTemplateVersionTests exit=0 3s :: Passed!  - Failed:     0, Passed:    26, Skipped:     0, Total:    26, Duration: 196 ms - Alveara.Api.Tests.dll (net10.0)
+19:47:38 +551s B14 BillingDocumentBuilderTests exit=0 3s :: Passed!  - Failed:     0, Passed:    15, Skipped:     0, Total:    15, Duration: 81 ms - Alveara.Api.Tests.dll (net10.0)
+19:47:41 +555s B15 PracticeTimeTextTests exit=0 3s :: Passed!  - Failed:     0, Passed:     4, Skipped:     0, Total:     4, Duration: 15 ms - Alveara.Api.Tests.dll (net10.0)
+19:47:52 +565s B16 PdfEngineTests exit=0 10s :: Passed!  - Failed:     0, Passed:    13, Skipped:     0, Total:    13, Duration: 7 s - Alveara.Api.Tests.dll (net10.0)
+19:51:25 +779s B17 PrescriptionWorkflowApiTests exit=0 213s :: Passed!  - Failed:     0, Passed:    43, Skipped:     0, Total:    43, Duration: 3 m 30 s - Alveara.Api.Tests.dll (net10.0)
+19:54:17 +950s B18 BillingStatementsApiTests exit=0 171s :: Passed!  - Failed:     0, Passed:    30, Skipped:     0, Total:    30, Duration: 2 m 47 s - Alveara.Api.Tests.dll (net10.0)
+19:56:01 +1054s B19 TreatmentPlanCopyApiTests exit=0 104s :: Passed!  - Failed:     0, Passed:    17, Skipped:     0, Total:    17, Duration: 1 m 40 s - Alveara.Api.Tests.dll (net10.0)
+19:57:25 +1138s B20 ClinicalRecordCopyApiTests exit=0 84s :: Passed!  - Failed:     0, Passed:    15, Skipped:     0, Total:    15, Duration: 1 m 21 s - Alveara.Api.Tests.dll (net10.0)
+19:58:45 +1218s B21 ReadableRecordLoaderTests exit=0 78s :: Passed!  - Failed:     0, Passed:     9, Skipped:     0, Total:     9, Duration: 1 m 15 s - Alveara.Api.Tests.dll (net10.0)
+19:59:46 +1279s B22 BillingDocumentTemplateVersionServiceTests exit=0 61s :: Passed!  - Failed:     0, Passed:     8, Skipped:     0, Total:     8, Duration: 58 s - Alveara.Api.Tests.dll (net10.0)
+20:01:37 +1390s B23 BillingDocumentServiceTests exit=0 110s :: Passed!  - Failed:     0, Passed:    19, Skipped:     0, Total:    19, Duration: 1 m 47 s - Alveara.Api.Tests.dll (net10.0)
+20:02:34 +1447s B24 PatientReadableRecordServiceTests exit=0 56s :: Passed!  - Failed:     0, Passed:     5, Skipped:     0, Total:     5, Duration: 53 s - Alveara.Api.Tests.dll (net10.0)
+20:04:19 +1552s B25 PatientDataPackageServiceTests exit=0 104s :: Passed!  - Failed:     0, Passed:    12, Skipped:     0, Total:    12, Duration: 1 m 41 s - Alveara.Api.Tests.dll (net10.0)
+20:05:05 +1598s B26 ClinicalRecordCopyOwnershipTests exit=0 45s :: Passed!  - Failed:     0, Passed:     5, Skipped:     0, Total:     5, Duration: 42 s - Alveara.Api.Tests.dll (net10.0)
+20:05:40 +1633s B27 PrescriptionIssueOwnershipTests exit=0 35s :: Passed!  - Failed:     0, Passed:     3, Skipped:     0, Total:     3, Duration: 32 s - Alveara.Api.Tests.dll (net10.0)
+20:06:16 +1669s B28 TreatmentPlanCopyIssueOwnershipTests exit=0 35s :: Passed!  - Failed:     0, Passed:     3, Skipped:     0, Total:     3, Duration: 32 s - Alveara.Api.Tests.dll (net10.0)
+20:07:14 +1727s W1 calendar exit=0 58s ::  13 passed (34.4s);
+20:07:56 +1769s W2 schedule exit=0 41s ::  10 passed (18.6s);
+20:08:41 +1814s W3 reports exit=0 44s ::  8 passed (20.8s);
+20:08:42 +1815s W3 F-157: VALID calls=39 maxPost=102 maxAll=102
+20:10:09 +1902s W4 visit-board exit=0 87s ::  18 passed (1.1m);
+20:10:47 +1940s W5 patient-registration exit=0 37s ::  7 passed (13.7s);
+20:12:04 +2017s W6 patient-workspace exit=0 76s ::  16 passed (51.5s);
+20:12:36 +2049s W7 practice-time-zones exit=0 31s ::  2 passed (8.0s);
+20:13:53 +2126s W8 external-cases exit=0 77s ::  10 passed (52.1s);
+20:14:58 +2191s W9 auth exit=0 64s ::  16 passed (40.6s);
+20:21:45 +2598s CH exit=0 406s evidence: C:\.alvera-data\Test-Data\Temp\chain-output\ca0857d687674877a265ca38d1424176
+20:21:45 +2598s CH VERDICT-OK runId=ca0857d687674877a265ca38d1424176 stage=0 label=FRESH exitCode=0 counts={"PASS":44,"FAIL":0,"TRACKED_EXCEPTION":0,"SKIPPED_BLOCKED":0} clock=injected/injected
+20:21:56 +2609s K1 exit=0 11s
+20:22:05 +2618s KG exit=0 9s ::  Tests 10 passed (10)
+20:25:49 +2842s K2 exit=1 223s ::  Test Files 2 failed | 205 passed (207) /  Tests 2 failed | 2799 passed (2801)
+20:25:50 +2843s STOP: K2 two failures that are not exactly U-054: src/app/MfaEnrollmentRequired.test.tsx > S52: required MFA enrolment (client) > a gated user lands on the enrolment page with the notice, from the dashboard or a deep link, and sees no app page
+src/pages/BackupRecoveryPage.test.tsx > Backup & recovery page - manual backup and notifications > makes notification delivery testable and shows a broken channel as a failure
+20:25:50 +2843s residue now: 100
