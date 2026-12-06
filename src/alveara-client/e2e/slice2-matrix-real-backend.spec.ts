@@ -277,19 +277,20 @@ test("5 Practice Configuration: read-only fields (F-019); Add location opens in 
     await check(cell, "05-configuration");
     expect(await tz.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("dashed");
     await expectContrast(cell, "05-configuration", "read-only value", "input[readonly]");
+    // BR-7 (matrix audit review R02): the Location section and its Add location button are on this Practice tab. Wait for the button (the Location
+    // panel loads after the tab), then require the F-020 checks in every viewport and theme; the old optional branch could skip them while it loaded.
     const add = cell.page.getByRole("button", { name: "Add location" });
-    if (await add.count()) {
-      await add.click();
-      const form = cell.page.getByRole("form", { name: "Add location" });
-      await expect(form).toBeVisible();
-      const top = await form.evaluate((f) => Math.round(f.getBoundingClientRect().top));
-      record(`05-configuration/${cell.vp.name}/${cell.theme}/form-top-px`, top);
-      expect(top).toBeGreaterThanOrEqual(-1);
-      expect(top).toBeLessThan(cell.vp.viewport.height);
-      expect(await form.evaluate((f) => f.contains(document.activeElement))).toBe(true);
-      await check(cell, "05-configuration-add-location");
-      await form.getByRole("button", { name: "Cancel" }).click();
-    } else record(`05-configuration/${cell.vp.name}/${cell.theme}/add-location`, "not offered on this tab");
+    await expect(add).toBeVisible();
+    await add.click();
+    const form = cell.page.getByRole("form", { name: "Add location" });
+    await expect(form).toBeVisible();
+    const top = await form.evaluate((f) => Math.round(f.getBoundingClientRect().top));
+    record(`05-configuration/${cell.vp.name}/${cell.theme}/form-top-px`, top);
+    expect(top).toBeGreaterThanOrEqual(-1);
+    expect(top).toBeLessThan(cell.vp.viewport.height);
+    expect(await form.evaluate((f) => f.contains(document.activeElement))).toBe(true);
+    await check(cell, "05-configuration-add-location");
+    await form.getByRole("button", { name: "Cancel" }).click();
   }
 });
 
