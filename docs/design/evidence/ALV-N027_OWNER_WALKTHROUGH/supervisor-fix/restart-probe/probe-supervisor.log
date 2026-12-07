@@ -1,0 +1,31 @@
+﻿source: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\scripts\Watch-OwnerWalkApi.ps1 sha256 5f5be30255ab7d9cb00f00ca860b2460c3f4683ab30717134ee004ca42df9e74
+== restart request then clean exit (75 -> 0) : fake exits 75,0; returned 0 (expected 0); children started 2 (expected 2) -> PASS
+   child started pid <n>
+   child pid <n> exited with code 75
+   restart 1 of 3 (restart requested by the child)
+   child started pid <n>
+   child pid <n> exited with code 0
+   not a restart request; supervisor ends
+== crash, no restart (3) : fake exits 3; returned 3 (expected 3); children started 1 (expected 1) -> PASS
+   child started pid <n>
+   child pid <n> exited with code 3
+   not a restart request; supervisor ends
+== restart cap (75 x4) : fake exits 75,75,75,75; returned 1 (expected 1); children started 4 (expected 4) -> PASS
+   child started pid <n>
+   child pid <n> exited with code 75
+   restart 1 of 3 (restart requested by the child)
+   child started pid <n>
+   child pid <n> exited with code 75
+   restart 2 of 3 (restart requested by the child)
+   child started pid <n>
+   child pid <n> exited with code 75
+   restart 3 of 3 (restart requested by the child)
+   child started pid <n>
+   child pid <n> exited with code 75
+   restart requested but the cap of 3 restarts is reached; supervisor ends
+== port never frees (75) : fake exits 75,0; returned 1 (expected 1); children started 1 (expected 1) -> PASS
+   child started pid <n>
+   child pid <n> exited with code 75
+   port still in use after the exit; not restarting; supervisor ends
+cases: 4, failures: 0
+probe exit code: 0

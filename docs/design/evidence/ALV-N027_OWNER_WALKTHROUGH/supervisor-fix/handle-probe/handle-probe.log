@@ -1,0 +1,6 @@
+﻿== shell : wrapper RETURNED after ~1 s; wrapper exit code: 7; fake child 23944 alive: True
+   wrapper log: fake child pid 23944 (shell)
+== inherit : wrapper did NOT return within 30 s (hung on the inherited output handle); fake child 25556 alive: True
+   wrapper log: fake child pid 25556 (inherit)
+   after stopping the fake child: wrapper returned: wrapper exit code: 7
+runner exit code: 0

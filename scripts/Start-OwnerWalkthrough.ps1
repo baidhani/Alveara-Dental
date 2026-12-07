@@ -10,7 +10,8 @@
      as it starts.
   2. Creates AlveraWalk_owner_<id> (files in <root>\Test-Data\Database) and applies every migration, leaving it FRESH (Setup mode).
   3. Starts the PRODUCT API (src\Alveara.Api; no test-support routes) on http://127.0.0.1:5072 (loopback only) with the settings from
-     Get-WalkApiSettings (the same ones Show-OwnerSetupToken.ps1 uses), and requires GET /api/setup/status -> mode "setup".
+     Get-WalkApiSettings (the same ones Show-OwnerSetupToken.ps1 uses), under Watch-OwnerWalkApi.ps1, which starts it again when it exits
+     with the restart-request code 75 after setup completes; and requires GET /api/setup/status -> mode "setup".
   4. Starts the client dev server on http://localhost:5173 (--strictPort).
   It does NOT issue a setup token (review R14): the owner issues it with Show-OwnerSetupToken.ps1 in their own interactive window.
   On any failure it runs the verified teardown (OwnerWalkthroughSession.ps1, Invoke-WalkTeardown) and says exactly what remains; exit 1 if the
@@ -105,13 +106,21 @@ try {
     finally { $ErrorActionPreference = 'Stop'; Pop-Location }
     if (-not (Test-Path -LiteralPath $apiDll)) { throw "The built API was not found at $apiDll." }
 
-    # ---------- 3. the product API: loopback; its console output is not captured (nothing is logged to a file) ----------
-    $apiPsi = New-WalkApiStartInfo $id $apiDll ('"' + $apiDll + '"')
+    # ---------- 3. the product API under its supervisor (Watch-OwnerWalkApi.ps1): loopback; the API's console output is not captured ----------
+    # The supervisor restarts the API when it exits with the restart-request code 75 after setup (as the Windows service does in a real
+    # installation); the API is its child, so the recorded process is the supervisor and the teardown's taskkill /T stops both.
+    # Launched with -Command + Set-Location -LiteralPath + &, never -File: -File fails on the invalid wildcard '[Alveara-Dental]' in the path (R23).
+    $apiPsi = New-Object System.Diagnostics.ProcessStartInfo
+    $apiPsi.FileName = 'powershell.exe'
+    $apiPsi.Arguments = '-NoProfile -ExecutionPolicy Bypass -Command "Set-Location -LiteralPath ''' + $PSScriptRoot.Replace("'", "''") + '''; & ''.\Watch-OwnerWalkApi.ps1'' -SessionId ''' + $id + '''; exit $LASTEXITCODE"'
+    # R28: started through ShellExecute in a hidden window, so it does NOT inherit this script's output handles (an inherited handle kept the
+    # caller's output pipe open until teardown in start attempt 3). Its output (and the API's) goes to that hidden console only; nothing is saved.
+    $apiPsi.UseShellExecute = $true; $apiPsi.WindowStyle = [System.Diagnostics.ProcessWindowStyle]::Hidden
     $api = [System.Diagnostics.Process]::Start($apiPsi)
     $session.api = Get-ProcessRecord $api; Save-WalkSession $session
     $status = $null
     for ($i = 0; $i -lt 40 -and -not $status; $i++) {
-        if ($api.HasExited) { throw "The API exited at start-up (exit code $($api.ExitCode))." }
+        if ($api.HasExited) { throw "The API supervisor exited at start-up (exit code $($api.ExitCode))." }
         try { $status = Invoke-RestMethod "$script:WalkApiUrl/api/setup/status" -TimeoutSec 3 } catch { Start-Sleep -Seconds 2 }
     }
     if (-not $status) { throw 'The API did not answer /api/setup/status within 80 s.' }
@@ -121,7 +130,7 @@ try {
     # ---------- 4. the client dev server ----------
     $cpsi = New-Object System.Diagnostics.ProcessStartInfo
     $cpsi.FileName = 'cmd.exe'; $cpsi.Arguments = '/d /c npm run dev -- --port 5173 --strictPort'; $cpsi.WorkingDirectory = $clientDir
-    $cpsi.UseShellExecute = $false; $cpsi.CreateNoWindow = $true
+    $cpsi.UseShellExecute = $true; $cpsi.WindowStyle = [System.Diagnostics.ProcessWindowStyle]::Hidden   # R28: no inherited output handles; output is not saved
     $client = [System.Diagnostics.Process]::Start($cpsi)
     $session.client = Get-ProcessRecord $client; Save-WalkSession $session
     $up = $false
