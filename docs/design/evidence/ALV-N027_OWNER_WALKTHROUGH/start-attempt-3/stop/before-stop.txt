@@ -1,0 +1,20 @@
+stop script sha256 14dade878be0fd5824c6e0548ebd44334c6d65db87ea0cfa0c86954ee3d88013 (expected 14dade878be0fd5824c6e0548ebd44334c6d65db87ea0cfa0c86954ee3d88013)
+time 2026-12-06T17:37:36-06:00
+HEAD 7c5d6042eec1157c71b9bea524d5a653ae8a7f25
+tree:  M "GPT Docs/Alveara_Dental_Execution_Plan_v4.md"| M scripts/Start-OwnerWalkthrough.ps1|?? Test-Data/|?? docs/design/ALV-N013_UPDATE_DISTRIBUTION_AND_LIFECYCLE_ARCHITECTURE.md|?? scripts/Watch-OwnerWalkApi.ps1|
+Test-Data: inventory lines 72, files on disk 72, mismatches 0
+residue 1 1 0
+AlveraWalk dbs: AlveraWalk_owner_8a503a5b 
+owner-walkthrough folder: 8a503a5b 
+owner db files: AlveraWalk_owner_8a503a5b.mdf AlveraWalk_owner_8a503a5b_log.ldf  (count 2)
+port 5072 FREE
+port 5173 IN USE: TCP [::1]:5173 [::]:0 LISTENING 40632
+session folder listing (recursive, names and sizes only):
+d 0 
+d 0 Backup
+d 0 Keys
+f 1016 Keys/key-148eb915-0d83-4b16-8d30-927a7d06335c.xml
+d 0 PdfWork
+f 965 session.json
+d 0 Storage
+server db files: C:\.alvera-data\Test-Data\Database\AlveraWalk_owner_8a503a5b.mdf C:\.alvera-data\Test-Data\Database\AlveraWalk_owner_8a503a5b_log.ldf 

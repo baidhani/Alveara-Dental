@@ -1,0 +1,10 @@
+time 2026-12-06T12:23:23-06:00
+HEAD 7c5d6042eec1157c71b9bea524d5a653ae8a7f25
+tree:  M "GPT Docs/Alveara_Dental_Execution_Plan_v4.md"|?? Test-Data/|?? docs/design/ALV-N013_UPDATE_DISTRIBUTION_AND_LIFECYCLE_ARCHITECTURE.md|
+Test-Data: inventory lines 72, files on disk 72, mismatches 0
+residue 1 0 0
+AlveraWalk dbs: 
+owner-walkthrough folder: ls: cannot access '/c/.alvera-data/Test-Data/Temp/owner-walkthrough': No such file or directory 
+owner db files:  (count 0)
+port 5072 FREE
+port 5173 FREE

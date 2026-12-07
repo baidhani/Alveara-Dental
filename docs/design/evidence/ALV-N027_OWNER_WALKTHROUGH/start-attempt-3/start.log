@@ -1,0 +1,18 @@
+﻿Database AlveraWalk_owner_8a503a5b created in C:\.alvera-data\Test-Data\Database
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Reporting\MeasurementBaselineService.cs(66,48): warning EF1003: Method 'SqlQueryRaw' inserts concatenated strings directly into the SQL, without any protection against SQL injection. Consider using 'SqlQuery' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Alveara.Api.csproj]
+
+Build succeeded.
+
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Reporting\MeasurementBaselineService.cs(66,48): warning EF1003: Method 'SqlQueryRaw' inserts concatenated strings directly into the SQL, without any protection against SQL injection. Consider using 'SqlQuery' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Alveara.Api.csproj]
+    1 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:20.95
+Done.
+API on http://127.0.0.1:5072 in Setup mode, database AlveraWalk_owner_8a503a5b
+
+Ready. Session file: C:\.alvera-data\Test-Data\Temp\owner-walkthrough\8a503a5b\session.json
+Open a FRESH private browser window at http://localhost:5173/setup
+The setup token is NOT issued here. The owner issues it in their own PowerShell window (guide section 1.4):
+  .\scripts\Show-OwnerSetupToken.ps1 -SessionFile "C:\.alvera-data\Test-Data\Temp\owner-walkthrough\8a503a5b\session.json"
+Stop with: scripts\Stop-OwnerWalkthrough.ps1 -SessionFile "C:\.alvera-data\Test-Data\Temp\owner-walkthrough\8a503a5b\session.json"

@@ -1,0 +1,5 @@
+﻿Stopped cmd 16004 and its child processes; confirmed gone.
+Process 24868 (dotnet) is not running.
+Database AlveraWalk_owner_8a503a5b dropped; confirmed gone.
+Session folder C:\.alvera-data\Test-Data\Temp\owner-walkthrough\8a503a5b deleted; confirmed gone.
+Residue (AlveraTest_ AlveraWalk_ AlveraChain): 1 0 0

@@ -1,0 +1,45 @@
+time 2026-12-06T12:24:32-06:00
+HEAD 7c5d6042eec1157c71b9bea524d5a653ae8a7f25
+tree:  M "GPT Docs/Alveara_Dental_Execution_Plan_v4.md"|?? Test-Data/|?? docs/design/ALV-N013_UPDATE_DISTRIBUTION_AND_LIFECYCLE_ARCHITECTURE.md|
+Test-Data: inventory lines 72, files on disk 72, mismatches 0
+residue 1 1 0
+AlveraWalk dbs: AlveraWalk_owner_8a503a5b 
+owner-walkthrough folder: 8a503a5b 
+owner db files: AlveraWalk_owner_8a503a5b.mdf AlveraWalk_owner_8a503a5b_log.ldf  (count 2)
+port 5072 IN USE: TCP 127.0.0.1:5072 0.0.0.0:0 LISTENING 24868
+port 5173 IN USE: TCP [::1]:5173 [::]:0 LISTENING 40632
+start.exit.txt: started 2026-12-06T12:23:34.8106425-06:00 
+setup/status: {"mode":"setup","setupAvailable":true}
+client: HTTP 200 for http://localhost:5173/setup
+session.json:
+﻿{
+    "id":  "8a503a5b",
+    "database":  "AlveraWalk_owner_8a503a5b",
+    "sqlServer":  ".\\SQLEXPRESS",
+    "sessionRoot":  "C:\\.alvera-data\\Test-Data\\Temp\\owner-walkthrough\\8a503a5b",
+    "databaseFiles":  [
+                          "C:\\.alvera-data\\Test-Data\\Database\\AlveraWalk_owner_8a503a5b.mdf",
+                          "C:\\.alvera-data\\Test-Data\\Database\\AlveraWalk_owner_8a503a5b_log.ldf"
+                      ],
+    "api":  {
+                "pid":  24868,
+                "startTime":  "2026-12-06T12:24:14.6845726-06:00",
+                "name":  "dotnet"
+            },
+    "client":  {
+                   "pid":  16004,
+                   "startTime":  "2026-12-06T12:24:16.4141140-06:00",
+                   "name":  "cmd"
+               },
+    "apiUrl":  "http://127.0.0.1:5072",
+    "clientUrl":  "http://localhost:5173",
+    "state":  "running",
+    "createdAt":  "2026-12-06T12:23:36.4823512-06:00"
+}
+
+session folder:
+Backup
+Keys
+PdfWork
+Storage
+session.json

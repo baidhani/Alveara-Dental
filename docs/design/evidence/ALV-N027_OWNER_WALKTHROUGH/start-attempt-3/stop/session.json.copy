@@ -1,0 +1,24 @@
+﻿{
+    "id":  "8a503a5b",
+    "database":  "AlveraWalk_owner_8a503a5b",
+    "sqlServer":  ".\\SQLEXPRESS",
+    "sessionRoot":  "C:\\.alvera-data\\Test-Data\\Temp\\owner-walkthrough\\8a503a5b",
+    "databaseFiles":  [
+                          "C:\\.alvera-data\\Test-Data\\Database\\AlveraWalk_owner_8a503a5b.mdf",
+                          "C:\\.alvera-data\\Test-Data\\Database\\AlveraWalk_owner_8a503a5b_log.ldf"
+                      ],
+    "api":  {
+                "pid":  24868,
+                "startTime":  "2026-12-06T12:24:14.6845726-06:00",
+                "name":  "dotnet"
+            },
+    "client":  {
+                   "pid":  16004,
+                   "startTime":  "2026-12-06T12:24:16.4141140-06:00",
+                   "name":  "cmd"
+               },
+    "apiUrl":  "http://127.0.0.1:5072",
+    "clientUrl":  "http://localhost:5173",
+    "state":  "running",
+    "createdAt":  "2026-12-06T12:23:36.4823512-06:00"
+}
