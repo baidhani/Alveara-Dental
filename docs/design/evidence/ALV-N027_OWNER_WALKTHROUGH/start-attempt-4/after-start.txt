@@ -1,0 +1,50 @@
+time 2026-12-06T18:21:38-06:00
+HEAD 6913e9d2607bdfb5453cbe5038dc115395d8b1c2
+tree:  M "GPT Docs/Alveara_Dental_Execution_Plan_v4.md"|?? Test-Data/|?? docs/design/ALV-N013_UPDATE_DISTRIBUTION_AND_LIFECYCLE_ARCHITECTURE.md|
+Test-Data: inventory lines 72, files on disk 72, mismatches 0
+residue 1 1 0
+AlveraWalk dbs: AlveraWalk_owner_d5230084 
+owner-walkthrough folder: d5230084 
+owner db files: AlveraWalk_owner_d5230084.mdf AlveraWalk_owner_d5230084_log.ldf  (count 2)
+port 5072 IN USE: TCP 127.0.0.1:5072 0.0.0.0:0 LISTENING 48980
+port 5173 IN USE: TCP [::1]:5173 [::]:0 LISTENING 8212
+setup/status: {"mode":"setup","setupAvailable":true}
+client: HTTP 200 for http://localhost:5173/setup
+session.json:
+﻿{
+    "id":  "d5230084",
+    "database":  "AlveraWalk_owner_d5230084",
+    "sqlServer":  ".\\SQLEXPRESS",
+    "sessionRoot":  "C:\\.alvera-data\\Test-Data\\Temp\\owner-walkthrough\\d5230084",
+    "databaseFiles":  [
+                          "C:\\.alvera-data\\Test-Data\\Database\\AlveraWalk_owner_d5230084.mdf",
+                          "C:\\.alvera-data\\Test-Data\\Database\\AlveraWalk_owner_d5230084_log.ldf"
+                      ],
+    "api":  {
+                "pid":  19112,
+                "startTime":  "2026-12-06T18:21:25.1635436-06:00",
+                "name":  "powershell"
+            },
+    "client":  {
+                   "pid":  11060,
+                   "startTime":  "2026-12-06T18:21:29.4310232-06:00",
+                   "name":  "cmd"
+               },
+    "apiUrl":  "http://127.0.0.1:5072",
+    "clientUrl":  "http://localhost:5173",
+    "state":  "running",
+    "createdAt":  "2026-12-06T18:20:44.4525265-06:00"
+}
+
+session folder: Backup Keys PdfWork Storage api-supervisor.log session.json 
+api-supervisor.log:
+﻿2026-12-06T18:21:25.7029057-06:00 child started pid 48980
+
+ProcessId ParentProcessId Name          
+--------- --------------- ----          
+    19112           37760 powershell.exe
+    35224           19112 conhost.exe   
+    48980           19112 dotnet.exe    
+    11060           37760 cmd.exe       
+
+

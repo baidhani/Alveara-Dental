@@ -1,0 +1,24 @@
+﻿{
+    "id":  "d5230084",
+    "database":  "AlveraWalk_owner_d5230084",
+    "sqlServer":  ".\\SQLEXPRESS",
+    "sessionRoot":  "C:\\.alvera-data\\Test-Data\\Temp\\owner-walkthrough\\d5230084",
+    "databaseFiles":  [
+                          "C:\\.alvera-data\\Test-Data\\Database\\AlveraWalk_owner_d5230084.mdf",
+                          "C:\\.alvera-data\\Test-Data\\Database\\AlveraWalk_owner_d5230084_log.ldf"
+                      ],
+    "api":  {
+                "pid":  19112,
+                "startTime":  "2026-12-06T18:21:25.1635436-06:00",
+                "name":  "powershell"
+            },
+    "client":  {
+                   "pid":  11060,
+                   "startTime":  "2026-12-06T18:21:29.4310232-06:00",
+                   "name":  "cmd"
+               },
+    "apiUrl":  "http://127.0.0.1:5072",
+    "clientUrl":  "http://localhost:5173",
+    "state":  "running",
+    "createdAt":  "2026-12-06T18:20:44.4525265-06:00"
+}

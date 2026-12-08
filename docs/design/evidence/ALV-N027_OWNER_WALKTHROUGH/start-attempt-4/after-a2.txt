@@ -1,0 +1,10 @@
+time 2026-12-06T18:59:15-06:00
+api-supervisor.log:
+﻿2026-12-06T18:21:25.7029057-06:00 child started pid 48980
+2026-12-06T18:41:37.0034997-06:00 child pid 48980 exited with code 75
+2026-12-06T18:41:37.6406531-06:00 restart 1 of 3 (restart requested by the child)
+2026-12-06T18:41:37.6489288-06:00 child started pid 28876
+setup/status: {"mode":"normal","setupAvailable":false} HTTP 200
+ TCP 127.0.0.1:5072 0.0.0.0:0 LISTENING 28876
+ TCP [::1]:5173 [::]:0 LISTENING 8212
+powershell.exe               19112 Console                    1    138,040 K

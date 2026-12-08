@@ -1,0 +1,4 @@
+0eb096e4edf3878ec3a3877f70d0c7ab04f8987eaee95896c6d78faeeff10bfc */c/.alvera-data/Test-Data/Temp/owner-walkthrough/d5230084/session.json
+0eb096e4edf3878ec3a3877f70d0c7ab04f8987eaee95896c6d78faeeff10bfc */c/Users/firas/AppData/Local/Temp/claude/dfe629a69afb811c/afb95fc1-46b3-41b8-895f-3a50adaec3d9/scratchpad/walk-stop2/session.json.copy
+a1cf4e51db9d9f15433396bb52ab5aa3e0e0508342d431cdf5b657fa6ef080d2 */c/.alvera-data/Test-Data/Temp/owner-walkthrough/d5230084/api-supervisor.log
+a1cf4e51db9d9f15433396bb52ab5aa3e0e0508342d431cdf5b657fa6ef080d2 */c/Users/firas/AppData/Local/Temp/claude/dfe629a69afb811c/afb95fc1-46b3-41b8-895f-3a50adaec3d9/scratchpad/walk-stop2/api-supervisor.log.copy

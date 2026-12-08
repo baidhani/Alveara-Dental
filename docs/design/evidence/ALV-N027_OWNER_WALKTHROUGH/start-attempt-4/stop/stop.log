@@ -1,0 +1,5 @@
+﻿Stopped cmd 11060 and its child processes; confirmed gone.
+Stopped powershell 19112 and its child processes; confirmed gone.
+Database AlveraWalk_owner_d5230084 dropped; confirmed gone.
+Session folder C:\.alvera-data\Test-Data\Temp\owner-walkthrough\d5230084 deleted; confirmed gone.
+Residue (AlveraTest_ AlveraWalk_ AlveraChain): 1 0 0

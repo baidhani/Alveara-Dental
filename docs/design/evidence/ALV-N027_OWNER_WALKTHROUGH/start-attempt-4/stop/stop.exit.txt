@@ -1,0 +1,1 @@
+﻿stop exit code 0 after 3 s

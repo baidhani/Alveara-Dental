@@ -1,0 +1,10 @@
+time 2026-12-06T18:20:35-06:00
+HEAD 6913e9d2607bdfb5453cbe5038dc115395d8b1c2
+tree:  M "GPT Docs/Alveara_Dental_Execution_Plan_v4.md"|?? Test-Data/|?? docs/design/ALV-N013_UPDATE_DISTRIBUTION_AND_LIFECYCLE_ARCHITECTURE.md|
+Test-Data: inventory lines 72, files on disk 72, mismatches 0
+residue 1 0 0
+AlveraWalk dbs: 
+owner-walkthrough folder: 
+owner db files:  (count 0)
+port 5072 FREE
+port 5173 FREE

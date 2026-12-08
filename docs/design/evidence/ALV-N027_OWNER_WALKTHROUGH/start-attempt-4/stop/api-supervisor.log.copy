@@ -1,0 +1,4 @@
+﻿2026-12-06T18:21:25.7029057-06:00 child started pid 48980
+2026-12-06T18:41:37.0034997-06:00 child pid 48980 exited with code 75
+2026-12-06T18:41:37.6406531-06:00 restart 1 of 3 (restart requested by the child)
+2026-12-06T18:41:37.6489288-06:00 child started pid 28876

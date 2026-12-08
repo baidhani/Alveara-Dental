@@ -1,0 +1,16 @@
+time 2026-12-07T19:08:48-06:00
+HEAD 6913e9d2607bdfb5453cbe5038dc115395d8b1c2
+tree:  M "GPT Docs/Alveara_Dental_Execution_Plan_v4.md"|?? Test-Data/|?? docs/design/ALV-N013_UPDATE_DISTRIBUTION_AND_LIFECYCLE_ARCHITECTURE.md|
+Test-Data: inventory lines 72, files on disk 72, mismatches 0
+residue 1 1 0
+AlveraWalk dbs: AlveraWalk_owner_d5230084 
+owner-walkthrough folder: d5230084 
+owner db files: AlveraWalk_owner_d5230084.mdf AlveraWalk_owner_d5230084_log.ldf  (count 2)
+port 5072 IN USE: TCP 127.0.0.1:5072 0.0.0.0:0 LISTENING 28876
+port 5173 IN USE: TCP [::1]:5173 [::]:0 LISTENING 8212
+stop script sha256: 14dade878be0fd5824c6e0548ebd44334c6d65db87ea0cfa0c86954ee3d88013
+session folder: Backup Keys PdfWork Storage api-supervisor.log session.json 
+"powershell.exe","19112","Console","1","55,904 K"
+"dotnet.exe","28876","Console","1","178,492 K"
+"cmd.exe","11060","Console","1","5,660 K"
+setup/status: {"mode":"normal","setupAvailable":false}
