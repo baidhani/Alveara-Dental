@@ -1,0 +1,10 @@
+( set -C
+  D=/c/Users/firas/AppData/Local/Temp/claude/dfe629a69afb811c/afb95fc1-46b3-41b8-895f-3a50adaec3d9/scratchpad
+  SH=$D/br7-attempt2-prep/br7final.sh; JS=$D/br7-final-script-r3/br7-evidence.js
+  OUT=$D/br7-final-run-2.driver.out; EXF=$D/br7-final-run-2.driver.exit.txt
+  for f in "$D/br7-final-run-2" "$OUT" "$EXF"; do if [ -e "$f" ] || [ -L "$f" ]; then echo "LAUNCH REFUSED: $f exists"; exit 91; fi; done
+  [ "$(sha256sum "$SH" | cut -c1-64)" = a6050c004050b8823849b63409cad0c118ba9cfcf161a6361678712314afb721 ] || { echo "LAUNCH REFUSED: script hash"; exit 92; }
+  BR7_FREEZE_SHA=be92dd6799007d8f2d3caa57737da7e8c8b1fe96 BR7_ADDENDUM_SHA=3733584f106a26236b917989dfe8e3d65c1874eeda4cb62aa7050fb6c622ac89 BR7_EVIDENCE_JS="$JS" BR7_EVIDENCE_JS_SHA=26bc69eb1a19c1dd54614284ad8b9d59a42eedef95a6b24d8e75730ad09c837b bash "$SH" > "$OUT" 2>&1
+  rc=$?
+  echo "$rc" > "$EXF" || { echo "RECORDING FAILED: could not write $EXF (driver exit $rc)"; exit 93; }
+  exit "$rc" )

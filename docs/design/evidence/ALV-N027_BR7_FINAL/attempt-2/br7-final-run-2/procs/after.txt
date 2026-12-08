@@ -1,0 +1,6 @@
+12460|13020|node.exe|2026-12-08T16:41:55.6844330-06:00|"C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1205-35-0_26.1205.35.0_x64__3k8sg7r9htsxt\dependencies\node\bin\node.exe" "C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1205-35-0_26.1205.35.0_x64__3k8sg7r9htsxt\dependencies\node\node_modules\@oai\artifact-tool\dist\artifact-session\host-daemon.mjs"
+23988|50708|node.exe|2026-12-08T16:41:56.1627890-06:00|"C:\Program Files\WindowsApps\OpenAI.Codex_26.1201.5006.0_x64__2p2nqsd0c76g0\app\resources\cua_node\bin\node.exe"  ./server.mjs
+34404|47532|node.exe|2026-12-08T16:44:18.5936510-06:00|"C:\Program Files\WindowsApps\OpenAI.Codex_26.1201.5006.0_x64__2p2nqsd0c76g0\app\resources\cua_node\bin\node.exe"  ./server.mjs
+47532|47528|cmd.exe|2026-12-08T16:44:18.5599380-06:00|"C:\WINDOWS\system32\cmd.exe" /d /s /c call ./scripts/launch_codex_app_tools_mcp.cmd ./server.mjs
+50708|47528|cmd.exe|2026-12-08T16:41:56.1315140-06:00|"C:\WINDOWS\system32\cmd.exe" /d /s /c call ./scripts/launch_codex_app_tools_mcp.cmd ./server.mjs
+55204|4528|powershell.exe|2026-12-08T16:41:34.9912440-06:00|C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -noexit -command "try { . \"c:\Users\firas\AppData\Local\Programs\Microsoft VS Code\b26542a094\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1\" } catch {}"

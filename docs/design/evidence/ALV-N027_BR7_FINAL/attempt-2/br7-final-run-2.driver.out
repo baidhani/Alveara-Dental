@@ -1,0 +1,32 @@
+16:48:39 +0s start: script /c/Users/firas/AppData/Local/Temp/claude/dfe629a69afb811c/afb95fc1-46b3-41b8-895f-3a50adaec3d9/scratchpad/br7-attempt2-prep/br7final.sh (a6050c004050b8823849b63409cad0c118ba9cfcf161a6361678712314afb721); companion /c/Users/firas/AppData/Local/Temp/claude/dfe629a69afb811c/afb95fc1-46b3-41b8-895f-3a50adaec3d9/scratchpad/br7-final-script-r3/br7-evidence.js (26bc69eb1a19c1dd54614284ad8b9d59a42eedef95a6b24d8e75730ad09c837b)
+16:48:39 +0s P1 ok: HEAD be92dd6799007d8f2d3caa57737da7e8c8b1fe96, sole parent 88136c369e6337cf15c79645a3c0a211c31a1157
+16:48:40 +1s P2 ok: attempt-2 diff (PROGRESS.md and the addendum); addendum pinned; frozen manifest 1d2f5ce2, axe keys 5838db14, screenshots f54829dd unchanged at HEAD
+16:48:41 +2s P2a ok: 16 src/scripts blobs pinned
+16:48:41 +2s P2b ok: K4_EXPECTED_SKIPS.txt pinned
+16:48:42 +3s P2c ok: configs, .gitattributes, Playwright 1.63.0
+16:48:42 +3s P3 ok: three entries
+16:48:42 +3s P4 ok: Test-Data 72 files rehashed from the root
+16:48:43 +4s P5 ok: environment .\SQLEXPRESS / C:\.alvera-data, visibility 1, residue 1 0 0
+16:48:43 +4s P6 ok: <S> does not exist
+16:48:44 +5s P7 ok: nothing listening on 5173
+16:48:45 +6s P8 ok: log and wrapper both 7
+16:48:56 +17s B exit=0 11s
+16:48:57 +18s after B: HEAD, P3, P4, P5 ok
+16:49:28 +49s M exit=0 31s ::  33 skipped; 191 passed (27.5s);
+16:49:28 +49s M skip identity: the 33 skips equal K4_EXPECTED_SKIPS.txt
+16:49:29 +50s after M: HEAD, P3, P4, P5 ok
+16:49:31 +52s P7 before X ok: 5173 free
+16:49:32 +53s before inventory: inventory rc=0 lines=6 malformed_lines=0
+16:49:33 +54s fresh output ok: X-matrix absent; launching X
+16:52:07 +208s X exit=0 153.944s (cap 300 s, over=0) ::  10 passed (1.8m);
+16:52:07 +208s after inventory: inventory rc=0 lines=6 malformed_lines=0
+16:52:08 +209s X evidence (rc 0): EVIDENCE-OK axe=90 overflow=90 png=90 measurements=228
+16:52:08 +209s X process boundary: classification rc=0; baseline lines 6 (disclosed in procs/before.txt; not called idle or unrelated)
+16:52:08 +209s after X: HEAD ok
+16:52:08 +209s after X: P3 ok
+16:52:08 +209s after X: P4 ok (72 files)
+16:52:08 +209s after X: P5 ok (residue 1 0 0)
+16:52:08 +209s after X: total ok (209 s)
+16:52:08 +209s BR-7 COMPLETE in 209 s
+16:52:08 +209s CHECK RESULT BEFORE FINALIZATION (provisional; the authoritative status is the driver's exit code and DRIVER STATUS line, kept beside this folder): exit 0
+DRIVER STATUS: exit 0; finalization: ok (hashes.txt: 107 files, complete coverage, re-check OK); first failure: none
