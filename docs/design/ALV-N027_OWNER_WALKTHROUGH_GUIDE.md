@@ -2,7 +2,8 @@
 
 - **Session:** CC-20261123-q4vn
 - **Date:** 2026-12-06
-- **Status:** **DRAFT revision 5, for review (R27, R28)**: adds the API supervisor, the `-Command` launch and the output-handle rule (§1.1) and corrects A2/A3 (after setup the page shows "restarting" and then opens the sign-in page by itself; in that submit-and-restart flow there is no "Go to sign in" link; the page shows that link only in its separate "already set up" and error states). Revision 4 was approved and committed in `84e3913`.
+- **Status:** **DRAFT revision 6, for review (R41)**: corrects D1, D2 and G1, which could not be completed as written in start attempt 4 (`evidence/ALV-N027_OWNER_WALKTHROUGH/start-attempt-4/`): D1 first adds an eligible colleague (the Deployment Administrator is not offered in recipient search); D2 creates the follow-up on Ann's Follow-ups tab with the signed-in Practice Owner chosen as Responsible person; G1 first saves the practice information (the Date format section appears only after that). The 30 step IDs and sheet rows are unchanged. Revision 5 was approved and committed in `6913e9d`.
+- **Revision 5:**  adds the API supervisor, the `-Command` launch and the output-handle rule (§1.1) and corrects A2/A3 (after setup the page shows "restarting" and then opens the sign-in page by itself; in that submit-and-restart flow there is no "Go to sign in" link; the page shows that link only in its separate "already set up" and error states). Revision 4 was approved and committed in `84e3913`.
 - **Revision 4:** with the two R16 wording corrections (SHA-256 `80a7cb555f9df976c9fc1e3e5cb7c93f95b3ac1607dbe638f07427f7f592a09a`): the token script's stream check "may reject" redirected or non-console launches (it cannot detect pipeline consumption); a failed first stage names what was not created (session folder, database, process).
   - Revision 3 (`ed5dc111…dfc71`) was reviewed in R15 (SHA-256 `687facf9077a60fe0cce3ba879f2d4f4501c427991bebc1038a54f63d98232e9`, HOLD). R15 corrected R14 (B3 was never duplicated) and required: teardown keeps the session folder and file when database files remain; the start script's first folder and session-file writes get their own failure path; the token handoff is stated as an operational requirement, without a claim that the token cannot enter a transcript or log.
   - Revision 2 (`1ae1cbf2…12fc`) was reviewed in R14 (SHA-256 `cac3fee0193236e1de2ba8ab1a162a4130811f3de77a50c9a00a20ee9d6de645`). R14 required:
@@ -154,8 +155,8 @@ Each step says what to do and what to expect. "Expect" is what a **Pass** looks 
 
 | # | Do | Expect |
 |---|---|---|
-| D1 | DAILY WORK > **Messages** > **New message**. Find `deploy1`, tick it, subject "Walkthrough", any text, priority Normal. Send. | The message is sent and appears in your sent list. |
-| D2 | DAILY WORK > **My follow-ups** > **New follow-up**: for Ann, title "Walkthrough call", due tomorrow at 09:30. Create. | The follow-up is listed with its due date as MM/DD/YYYY and the time. |
+| D1 | First add a colleague to message: PRACTICE SETUP > **Practice configuration** > **Staff** tab > **Add staff member**: display name "Walk Colleague", username `walk1`, any working role (for example Front desk). If **Make this person the Practice Owner** is shown, leave it unticked. Save; a temporary password is shown once: do not record it, close the panel. Then DAILY WORK > **Messages** > **New message**. In **Find a person** type "Walk", tick **Walk Colleague**, subject "Walkthrough", any text, priority Normal. Send. | "Walk Colleague" is listed on the Staff tab as Active. The message is sent and appears in your **Sent** list. (`deploy1`, the Deployment Administrator, is not offered in recipient search.) |
+| D2 | Open Ann's record > **Follow-ups** tab (in the Grouped layout: Visits & Orders > Follow-ups) > **New follow-up**: title "Walkthrough call", due tomorrow at 09:30, and in **Responsible person** choose yourself, the signed-in Practice Owner, by the name the list shows (not the username). Create. Then DAILY WORK > **My follow-ups** (it lists only follow-ups assigned to you; it has no New follow-up button). If it is not listed, do not create another: check its Responsible person on Ann's Follow-ups tab and note what you see. | In **My follow-ups** the follow-up is listed with its due date as MM/DD/YYYY and the time. |
 | D3 | Open **Notifications**. | The notification views are separate tabs with a visible gap between them (F-139, F-167). |
 
 ### E. Configuration and wording (slice 6)
@@ -178,7 +179,7 @@ Each step says what to do and what to expect. "Expect" is what a **Pass** looks 
 
 | # | Do | Expect |
 |---|---|---|
-| G1 | PRACTICE SETUP > **Practice configuration** > Practice tab > **Date format**: **DD/MM/YYYY (for example 14/03/1985)** > **Save date format**. | Saved, with no sign-out. |
+| G1 | PRACTICE SETUP > **Practice configuration** > Practice tab. If no **Date format** section is shown yet, first enter a practice name (for example "Walkthrough Practice") and click **Save practice information**; the **Date format** section then appears below it. Then **Date format**: **DD/MM/YYYY (for example 14/03/1985)** > **Save date format**. | The practice information is saved (if it was needed) and the **Date format** section is shown. The date format is saved, with no sign-out. |
 | G2 | Open Ann's record. | The patient bar shows "DOB 14/03/1985". |
 | G3 | SCHEDULE > **Calendar**: the day view, then **Week**. | The headings use DD/MM/YYYY (for example "Monday 07/12/2026", "Week of 07/12/2026 to 13/12/2026"). Times keep their usual form. |
 | G4 | DAILY WORK > **My follow-ups**: "Walkthrough call". | Its due date shows as DD/MM/YYYY. |
