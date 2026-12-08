@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "preGates": "PASS",
+  "discovery": "PASS",
+  "runner": "EXIT_0",
+  "childExitCode": 0,
+  "summary": "PASS",
+  "evidence": "FAIL",
+  "postGates": "PASS",
+  "exitCode": 88,
+  "overall": "FAIL",
+  "failureReasons": [
+    "EVIDENCE_MALFORMED_JSON: Expected property name or '}' in JSON at position 2 (line 1 column 3)"
+  ],
+  "note": "SYNTHETIC fixture: never acceptable as V4 execution evidence"
+}

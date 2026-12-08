@@ -1,0 +1,14 @@
+ M "GPT Docs/Alveara_Dental_Execution_Plan_v4.md"
+ M scripts/Invoke-RealBackendWalkthrough.ps1
+ M src/alveara-client/e2e/slice2-matrix-real-backend.spec.ts
+ M src/alveara-client/src/components/ConfigEntityPanel.css
+ M src/alveara-client/src/components/ConfigEntityPanel.tsx
+ M src/alveara-client/src/components/FormField.css
+ M src/alveara-client/src/components/FormField.test.tsx
+ M src/alveara-client/src/pages/BackupRecoveryPage.test.tsx
+ M src/alveara-client/src/pages/backup/BackupLists.tsx
+ M src/alveara-client/src/pages/billing/Billing.css
+ M src/alveara-client/src/pages/billing/BillingSettingsPage.test.tsx
+ M src/alveara-client/src/pages/billing/BillingSettingsPage.tsx
+?? Test-Data/
+?? docs/design/ALV-N013_UPDATE_DISTRIBUTION_AND_LIFECYCLE_ARCHITECTURE.md

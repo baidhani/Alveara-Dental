@@ -1,0 +1,20 @@
+{
+  "synthetic": true,
+  "preGates": "PASS",
+  "discovery": "PASS",
+  "runner": "EXIT_1",
+  "childExitCode": 1,
+  "summary": "FAIL",
+  "evidence": "FAIL",
+  "postGates": "PASS",
+  "exitCode": 87,
+  "overall": "FAIL",
+  "failureReasons": [
+    "RUNNER_EXIT_1",
+    "SUMMARY_NOT_EXACTLY_10_PASSED: []",
+    "SUMMARY_NO_TESTS_FOUND",
+    "SUMMARY_LAST_LINE: \"exit code: 1\"",
+    "EVIDENCE_MISSING"
+  ],
+  "note": "SYNTHETIC fixture: never acceptable as V4 execution evidence"
+}

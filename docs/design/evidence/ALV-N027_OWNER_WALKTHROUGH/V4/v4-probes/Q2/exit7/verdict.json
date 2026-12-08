@@ -1,0 +1,18 @@
+{
+  "synthetic": false,
+  "preGates": "PASS",
+  "discovery": "PASS",
+  "runner": "EXIT_7",
+  "childExitCode": 7,
+  "summary": "FAIL",
+  "evidence": "FAIL",
+  "postGates": "PASS",
+  "exitCode": 87,
+  "overall": "FAIL",
+  "failureReasons": [
+    "RUNNER_EXIT_7",
+    "SUMMARY_NOT_EXACTLY_10_PASSED: []",
+    "SUMMARY_LAST_LINE: \"exit code: 7\"",
+    "EVIDENCE_MISSING"
+  ]
+}

@@ -1,0 +1,2 @@
+2026-12-08 00:37:46.611 x_launch limit=30s command: powershell -NoProfile -Command "Write-Output ('X child PID ' + $PID + ' started ' + (Get-Process -Id $PID).StartTime.ToUniversalTime().ToString('o')); & cmd.exe /c exit 7; exit $LASTEXITCODE"
+2026-12-08 00:37:47.402 x_launch rc=7 seconds=1 timeout-messages=0 other-stderr-lines=0 status=EXIT 7 identity: X child PID 7268 started 2026-12-08T06:37:46.6685045Z

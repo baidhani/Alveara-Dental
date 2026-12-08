@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "preGates": "PASS",
+  "discovery": "PASS",
+  "runner": "EXIT_0",
+  "childExitCode": 0,
+  "summary": "PASS",
+  "evidence": "PASS",
+  "postGates": "FAIL",
+  "exitCode": 89,
+  "overall": "FAIL",
+  "failureReasons": [
+    "POST_GATES_FAIL: FAIL port 5173 in use"
+  ],
+  "note": "SYNTHETIC fixture: never acceptable as V4 execution evidence"
+}

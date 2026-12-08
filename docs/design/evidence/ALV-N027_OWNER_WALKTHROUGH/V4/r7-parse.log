@@ -1,0 +1,2 @@
+bash -n rc=0
+node --check rc=0

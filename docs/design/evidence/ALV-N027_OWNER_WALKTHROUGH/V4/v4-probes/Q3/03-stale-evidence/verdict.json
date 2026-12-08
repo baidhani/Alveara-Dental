@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "preGates": "PASS",
+  "discovery": "PASS",
+  "runner": "EXIT_0",
+  "childExitCode": 0,
+  "summary": "PASS",
+  "evidence": "FAIL",
+  "postGates": "PASS",
+  "exitCode": 88,
+  "overall": "FAIL",
+  "failureReasons": [
+    "EVIDENCE_NOT_FRESH: mtime=1796712051.5497262 window=[1796715651,1796719251]"
+  ],
+  "note": "SYNTHETIC fixture: never acceptable as V4 execution evidence"
+}

@@ -1,0 +1,275 @@
+diff --git a/docs/stabilization/UNASSIGNED_FINDINGS.md b/docs/stabilization/UNASSIGNED_FINDINGS.md
+index 521816e..d60048c 100644
+--- a/docs/stabilization/UNASSIGNED_FINDINGS.md
++++ b/docs/stabilization/UNASSIGNED_FINDINGS.md
+@@ -116,3 +116,4 @@ This list is separate from `DISPOSITION_REGISTER.json`, which maps the raw ids o
+ | U-100 | 2026-12-07 | Owner, ALV-N027 owner walkthrough start attempt 4 (session `d5230084`, evidence `367e83b`), first pass point 2 | **Open: design request.** Patient workspace: the "Tab layout" control sits in a different place in the Grouped and All tabs layouts and moves when its value changes, because its position follows the number of tabs shown. | The control looks randomly placed and jumps when used. | Owner suggestion: one fixed place below the heading text and above the tabs. Design decision. | OPEN |
+ | U-101 | 2026-12-07 | Owner, ALV-N027 owner walkthrough start attempt 4 (session `d5230084`, evidence `367e83b`), first pass point 3 | **Open: design request.** Patient workspace > Details: Demographics and Contact details are shown as one long single column of label/value pairs. | Hard to scan; the owner finds it unintuitive. | A denser, more readable layout (for example several columns or grouped fields). Design decision. | OPEN |
+ | U-102 | 2026-12-07 | Owner, ALV-N027 owner walkthrough start attempt 4 (session `d5230084`, evidence `367e83b`), first pass points 5 and 8 | **Open: design question and requests.** Side menu: the group holding the current page cannot be closed (by design, D-05, `AppShell.tsx:59`; the only explanation is a hover tooltip), so a group appears "stuck" and which group it is changes from page to page. Requests: Expand all and Collapse all buttons; bold group headings; items indented under an open group. | The by-design lock reads as a defect to the owner; the headings are hard to tell from items. | Revisit D-05 (for example allow closing, or show the reason visibly) and add the requested controls and styling. Design decision. | OPEN |
++| U-103 | 2026-12-08 | ALV-N027 V4 diagnostic matrix run (failed and closed by R76; evidence in session scratchpad `v4-test5/`: `X.log`, `verdict.json`, `out/slice2-matrix-evidence.json`), test 5, cell `05-configuration-staff/390/light` | **Open: the page scrolls sideways on Practice configuration > Staff at a 390 px viewport.** The page overflows by 78 px (`sideways-overflow-px` = 78): `table.alv-config-panel__table` extends to right=468 inside a 358 px `section.alv-config-panel`, and the ancestors listed in the diagnostic (`section.alv-config-panel`, its parent `div`, `main.alv-shell__content`, `div.alv-shell__main-wrap`) are `overflow-x: visible`. Source cause (static reading): `ConfigEntityPanel.tsx` renders the list as a bare table with no horizontal containment, and its CSS sets `width: 100%` without horizontal containment. Whether this predates the U-099 actions-cell edit is not established; no browser comparison against the committed layout was made. Distinct from U-099 (row-divider alignment), whose measurements passed in every cell recorded. Related surfaces using the same bare table class, not verified and not observed failing: `backup/ArchivePanel.tsx:25`, `backup/BackupLists.tsx:54` and `:177`, `configuration/AvailabilityTab.tsx:404`, `configuration/BlockOverlapNotice.tsx:33`. | On a narrow screen the whole page moves sideways instead of the list, obscuring the page layout and failing the matrix's no-page-overflow check. | Contain the table in the existing labelled, focusable `.alv-table-scroll` region (drafted in the working tree under R77, not yet browser-proven); decide separately whether the five related tables get the same treatment. | OPEN |
+diff --git a/scripts/Invoke-RealBackendWalkthrough.ps1 b/scripts/Invoke-RealBackendWalkthrough.ps1
+index c6a5360..49ce2a4 100644
+--- a/scripts/Invoke-RealBackendWalkthrough.ps1
++++ b/scripts/Invoke-RealBackendWalkthrough.ps1
+@@ -91,7 +91,7 @@ try {
+         # Windows PowerShell treats text a native command writes to its error stream (a build warning) as an error when errors stop the script; the exit code decides instead.
+         $ErrorActionPreference = 'Continue'
+         if (-not $SkipBuild) {
+-            & dotnet build $hostProject --nologo -v q   # the chain host project builds the API and the test-support library with it
++            & dotnet build $hostProject --nologo -v q -nr:false   # the chain host project builds the API and the test-support library with it; -nr:false: no MSBuild node stays running after the build (ALV-N027 V4, R77)
+             if ($LASTEXITCODE -ne 0) { throw 'dotnet build failed.' }
+         }
+         & dotnet ef database update --no-build --connection $connection
+diff --git a/src/alveara-client/e2e/slice2-matrix-real-backend.spec.ts b/src/alveara-client/e2e/slice2-matrix-real-backend.spec.ts
+index 7d2c047..767c607 100644
+--- a/src/alveara-client/e2e/slice2-matrix-real-backend.spec.ts
++++ b/src/alveara-client/e2e/slice2-matrix-real-backend.spec.ts
+@@ -269,13 +269,28 @@ test("4 Notifications: the toggles are tabs that do not touch (F-139, F-167)", a
+   }
+ });
+ 
+-test("5 Practice Configuration: read-only fields (F-019); Add location opens in view with focus (F-020)", async () => {
++test("5 Practice Configuration: read-only fields (F-019, U-097); Add location opens in view with focus (F-020); Staff row cells aligned (U-099)", async () => {
++  // U-099: two Staff rows to compare - an ordinary colleague, and a Practice Owner whose row carries the wrapped "Transfer the Practice Owner
++  // designation first." note under its buttons. Status-only requests: the response carries a one-time temporary password, so its body is never
++  // parsed, read or recorded here (the shared api() helper would parse it).
++  for (const [key, member] of [
++    ["colleague", { displayName: "Matrix Colleague", jobTitle: "Office Manager", username: `matrix-colleague-${stamp}`, role: "FrontDesk", practiceOwner: false }],
++    ["owner", { displayName: "Matrix Owner", jobTitle: "Primary Dentist", username: `matrix-owner-${stamp}`, role: "Admin", practiceOwner: true }],
++  ] as const) {
++    const created = await admin.request.post("/api/config/staff-members", { headers: { "X-CSRF-Token": await csrf(admin), "Idempotency-Key": `s2m-staff-${key}-${stamp}` }, data: member });
++    expect(created.status(), `create staff member ${key}`).toBe(201);
++  }
++  const ownerNoteLines: { vp: string; theme: string; lines: number }[] = [];             // U-099: rendered text lines of the owner note per cell
+   for (const cell of cells) {
+     await cell.page.goto("/admin/configuration");
+     const tz = cell.page.getByLabel("Time zone");
+     await expect(tz).toBeVisible();
+     await check(cell, "05-configuration");
+     expect(await tz.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("dashed");
++    // U-097: an editable select on the same form keeps the editable look (browsers match :read-only for every select)
++    const country = cell.page.getByLabel("Default patient country");
++    await expect(country).toBeEnabled();
++    expect(await country.evaluate((el) => getComputedStyle(el).borderTopStyle)).not.toBe("dashed");
+     await expectContrast(cell, "05-configuration", "read-only value", "input[readonly]");
+     // BR-7 (matrix audit review R02): the Location section and its Add location button are on this Practice tab. Wait for the button (the Location
+     // panel loads after the tab), then require the F-020 checks in every viewport and theme; the old optional branch could skip them while it loaded.
+@@ -291,7 +306,33 @@ test("5 Practice Configuration: read-only fields (F-019); Add location opens in
+     expect(await form.evaluate((f) => f.contains(document.activeElement))).toBe(true);
+     await check(cell, "05-configuration-add-location");
+     await form.getByRole("button", { name: "Cancel" }).click();
++    // U-099: in every Staff row all cells end on the same line, so the row divider is continuous (a flex <td> did not follow the row)
++    await cell.page.getByRole("tab", { name: "Staff" }).click();
++    const rows = cell.page.locator("table.alv-config-panel__table tbody tr");
++    await expect(rows.filter({ hasText: "Matrix Colleague" })).toHaveCount(1);
++    const ownerRow = rows.filter({ hasText: "Matrix Owner" });
++    await expect(ownerRow).toHaveCount(1);
++    await expect(ownerRow.getByText("This person is the Practice Owner. Transfer the Practice Owner designation first.")).toBeVisible();
++    // the note sits inside the owner row's actions cell, which makes that cell (and so the row) taller at every width; the cell must contain it
++    // fully, whatever the width does to the wrapping, so the divider below that row is the case the spread check must hold for
++    const ownerActions = ownerRow.locator("td").last();
++    const inside = await ownerActions.evaluate((td) => { const n = [...td.querySelectorAll(".alv-form-field__hint")].find((e) => e.textContent?.startsWith("This person is the Practice Owner")); if (!n) return null; const c = td.getBoundingClientRect(), r = n.getBoundingClientRect(); return { top: r.top - c.top, bottom: c.bottom - r.bottom }; });
++    record(`05-configuration-staff/${cell.vp.name}/${cell.theme}/owner-note-inset-px`, inside);
++    expect(inside, "the owner note is inside the actions cell").not.toBeNull();
++    expect(inside!.top).toBeGreaterThanOrEqual(-1);
++    expect(inside!.bottom).toBeGreaterThanOrEqual(-1);
++    // count the note's rendered text lines (distinct line-box tops of its text); the wrapped case must occur in at least one narrow viewport
++    const lines = await ownerActions.evaluate((td) => { const n = [...td.querySelectorAll(".alv-form-field__hint")].find((e) => e.textContent?.startsWith("This person is the Practice Owner"))!; const r = document.createRange(); r.selectNodeContents(n); return new Set([...r.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top))).size; });
++    record(`05-configuration-staff/${cell.vp.name}/${cell.theme}/owner-note-lines`, lines);
++    ownerNoteLines.push({ vp: cell.vp.name, theme: cell.theme, lines });
++    const spread = await rows.evaluateAll((trs) => Math.max(...trs.map((tr) => { const b = [...tr.children].map((td) => td.getBoundingClientRect().bottom); return Math.max(...b) - Math.min(...b); })));
++    record(`05-configuration-staff/${cell.vp.name}/${cell.theme}/row-cell-bottom-spread-px`, spread);
++    expect(spread).toBeLessThanOrEqual(1);
++    expect(await rows.first().locator("td").last().evaluate((td) => getComputedStyle(td).display)).toBe("table-cell");
++    await check(cell, "05-configuration-staff");
+   }
++  // U-099 (R52): the wrapped owner note (more than one rendered line) is proven in at least one narrow viewport (390 px or 200 % zoom)
++  expect(ownerNoteLines.filter((c) => c.vp !== "1280" && c.lines > 1), `owner note lines per cell: ${JSON.stringify(ownerNoteLines)}`).not.toHaveLength(0);
+ });
+ 
+ test("6 Import a patient: file input on its own line (U-028); no empty status box (U-035)", async () => {
+diff --git a/src/alveara-client/src/components/ConfigEntityPanel.css b/src/alveara-client/src/components/ConfigEntityPanel.css
+index 03108df..bd28b56 100644
+--- a/src/alveara-client/src/components/ConfigEntityPanel.css
++++ b/src/alveara-client/src/components/ConfigEntityPanel.css
+@@ -54,6 +54,8 @@
+   opacity: 0.7;
+ }
+ 
++/* U-099: this flex layout is for a wrapper element, never a table cell: a flex <td> stops following its row's height and bottom border.
++   Tables put it on a <div> inside <td className="alv-config-panel__actions-cell">; the temporary-password panel uses a plain <div>. */
+ .alv-config-panel__actions {
+   display: flex;
+   gap: var(--space-2);
+diff --git a/src/alveara-client/src/components/ConfigEntityPanel.tsx b/src/alveara-client/src/components/ConfigEntityPanel.tsx
+index aec2c04..d77a264 100644
+--- a/src/alveara-client/src/components/ConfigEntityPanel.tsx
++++ b/src/alveara-client/src/components/ConfigEntityPanel.tsx
+@@ -352,6 +352,7 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
+           {state.rows.length > 0 && visibleRows.length === 0 && <EmptyState title={`No ${nounPlural} match "${search}"`} />}
+ 
+           {visibleRows.length > 0 && (
++            <div className="alv-table-scroll" role="region" aria-label={`${nounPlural} (table)`} tabIndex={0}>{/* ALV-N027 V4 (R77): a wide list scrolls inside this region, never the page */}
+             <table className="alv-config-panel__table">
+               <thead>
+                 <tr>
+@@ -373,7 +374,8 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
+                         {row.isActive ? "Active" : "Inactive"}
+                       </span>
+                     </td>
+-                    <td className="alv-config-panel__actions">
++                    <td className="alv-config-panel__actions-cell">
++                      <div className="alv-config-panel__actions">
+                       {(canEdit?.(row) ?? true) && (
+                         <Button onClick={() => openForm(row)} disabled={saving} aria-label={`Edit ${searchText(row)}`}>
+                           Edit
+@@ -387,11 +389,13 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
+                       )}
+                       {activeToggleDisabledReason?.(row) && <span className="alv-form-field__hint">{activeToggleDisabledReason(row)}</span>}
+                       {rowActions?.(row, async () => { await refresh(); })}
++                      </div>
+                     </td>
+                   </tr>
+                 ))}
+               </tbody>
+             </table>
++            </div>
+           )}
+         </>
+       )}
+diff --git a/src/alveara-client/src/components/FormField.css b/src/alveara-client/src/components/FormField.css
+index f377961..1bccb29 100644
+--- a/src/alveara-client/src/components/FormField.css
++++ b/src/alveara-client/src/components/FormField.css
+@@ -20,8 +20,9 @@
+   color: var(--color-text);
+ }
+ 
+-/* ALV-N027 (F-019): a read-only field must not look editable - no box fill, a dashed edge, the default cursor. Its text keeps full contrast. */
+-.alv-form-field__input:read-only:not(:disabled) {
++/* ALV-N027 (F-019): a read-only field must not look editable - no box fill, a dashed edge, the default cursor. Its text keeps full contrast.
++   U-097: a <select> has no read-only state, yet browsers match :read-only for every select, so selects are excluded; a disabled one keeps the disabled look. */
++.alv-form-field__input:read-only:not(:disabled):not(select) {
+   background: transparent;
+   border-style: dashed;
+   border-color: var(--color-border);
+diff --git a/src/alveara-client/src/components/FormField.test.tsx b/src/alveara-client/src/components/FormField.test.tsx
+index 644f60d..c71792e 100644
+--- a/src/alveara-client/src/components/FormField.test.tsx
++++ b/src/alveara-client/src/components/FormField.test.tsx
+@@ -54,6 +54,6 @@ describe("ALV-N027 (F-019): read-only fields", () => {
+   it("the stylesheet gives them a distinct, non-editable look", async () => {
+     const { readFileSync } = await import("node:fs");
+     const css = readFileSync(`${process.cwd()}/src/components/FormField.css`, "utf-8");
+-    expect(css).toMatch(/\.alv-form-field__input:read-only:not\(:disabled\)\s*\{[^}]*border-style:\s*dashed[^}]*\}/);
++    expect(css).toMatch(/\.alv-form-field__input:read-only:not\(:disabled\):not\(select\)\s*\{[^}]*border-style:\s*dashed[^}]*\}/);
+   });
+ });
+diff --git a/src/alveara-client/src/pages/BackupRecoveryPage.test.tsx b/src/alveara-client/src/pages/BackupRecoveryPage.test.tsx
+index 0b8e1ff..330a0fb 100644
+--- a/src/alveara-client/src/pages/BackupRecoveryPage.test.tsx
++++ b/src/alveara-client/src/pages/BackupRecoveryPage.test.tsx
+@@ -82,6 +82,14 @@ describe("Backup & recovery page - truthful status", () => {
+     expect(within(table).getByText(/does not match the hash recorded/)).toBeInTheDocument();
+     expect(within(table).getByText("Failed")).toBeInTheDocument();
+     expect(within(table).getByText(/destination is not available or not writable/)).toBeInTheDocument();
++    // U-099: the action buttons sit in a flex wrapper inside an ordinary table cell, never in a flex <td>
++    const hashButtons = await within(table).findAllByRole("button", { name: /Check file hash/ });
++    for (const button of hashButtons) {
++      expect(button.parentElement).toHaveClass("alv-config-panel__actions");
++      expect(button.parentElement!.tagName).toBe("DIV");
++      expect(button.closest("td")).toHaveClass("alv-config-panel__actions-cell");
++      expect(button.closest("td")).not.toHaveClass("alv-config-panel__actions");
++    }
+   });
+ });
+ 
+diff --git a/src/alveara-client/src/pages/backup/BackupLists.tsx b/src/alveara-client/src/pages/backup/BackupLists.tsx
+index 99c7f2d..7f6a935 100644
+--- a/src/alveara-client/src/pages/backup/BackupLists.tsx
++++ b/src/alveara-client/src/pages/backup/BackupLists.tsx
+@@ -81,7 +81,8 @@ export function BackupHistory({ records, canManage, onChanged, onRestore }: { re
+                 {r.verificationStatus === "VerificationFailed" && <div>{describeBackupCode(r.verificationFailureCode)}</div>}
+               </td>
+               {canManage && (
+-                <td className="alv-config-panel__actions">
++                <td className="alv-config-panel__actions-cell">
++                  <div className="alv-config-panel__actions">
+                   {r.status === "Succeeded" && (
+                     <>
+                       <Button disabled={busyId !== null} onClick={() => hashCheck(r)} aria-label={`Check file hash for backup of ${when(r.startedAtUtc)}`}>
+@@ -92,6 +93,7 @@ export function BackupHistory({ records, canManage, onChanged, onRestore }: { re
+                       </Button>
+                     </>
+                   )}
++                  </div>
+                 </td>
+               )}
+             </tr>
+diff --git a/src/alveara-client/src/pages/billing/Billing.css b/src/alveara-client/src/pages/billing/Billing.css
+index c9a565e..4eadb5f 100644
+--- a/src/alveara-client/src/pages/billing/Billing.css
++++ b/src/alveara-client/src/pages/billing/Billing.css
+@@ -35,3 +35,11 @@
+   .alv-bill__print, .alv-bill__print * { visibility: visible; }
+   .alv-bill__print { position: absolute; left: 0; top: 0; width: 100%; padding: 0; color: #000; background: #fff; }
+ }
++
++/* U-098: Billing settings shows no default status; an empty status line is not drawn as an empty box (as U-035 for exports). */
++.alv-bill > .alv-clinical__status:empty {
++  border: 0;
++  padding: 0;
++  margin: 0;
++  min-height: 0;
++}
+diff --git a/src/alveara-client/src/pages/billing/BillingSettingsPage.test.tsx b/src/alveara-client/src/pages/billing/BillingSettingsPage.test.tsx
+index 697468b..22cfeab 100644
+--- a/src/alveara-client/src/pages/billing/BillingSettingsPage.test.tsx
++++ b/src/alveara-client/src/pages/billing/BillingSettingsPage.test.tsx
+@@ -54,7 +54,7 @@ describe("the Billing settings page", () => {
+     const api = stubApi({ methods: [...builtIns(), venmo({ isActive: false })] });
+     await openPage();
+     expect(api.calls.some((c) => c.method === "GET" && c.url.includes("/api/billing/payment-methods") && c.url.includes("includeInactive=true"))).toBe(true);
+-    expect(screen.getByRole("status")).toHaveTextContent("Nothing has been changed in this visit.");
++    expect(screen.getByRole("status")).toBeEmptyDOMElement(); // U-098: no default status text before any action
+     await userEvent.setup().click(screen.getByText("Payment methods"));
+     expect(within(screen.getByRole("table", { name: "Payment methods" })).getByText("Venmo")).toBeInTheDocument();
+   });
+@@ -67,6 +67,8 @@ describe("the Billing settings page", () => {
+     expect(screen.queryByRole("button", { name: "Add a payment method" })).not.toBeInTheDocument();
+   });
+ 
++  /** U-098: the page's polite live status region (the one under the heading, not a row's "Just saved" label). */
++  const liveStatus = () => { const el = document.querySelector<HTMLElement>(".alv-bill > p.alv-clinical__status"); expect(el).toHaveAttribute("role", "status"); expect(el).toHaveAttribute("aria-live", "polite"); return el!; };
+   it("lists the methods with built-ins always in use, adds a named method of one of the four kinds, and stops using one without deleting it", async () => {
+     const user = userEvent.setup();
+     const api = stubApi({ methods: [...builtIns(), venmo()] });
+@@ -83,12 +85,14 @@ describe("the Billing settings page", () => {
+     await user.click(screen.getByRole("button", { name: "Add method" }));
+     expect(posts(api, "/api/billing/payment-methods").find((c) => !c.url.includes("/active"))?.body).toEqual({ name: "Zelle", kind: "Other" });
+     expect(await screen.findByText("Payment method Zelle is available.")).toBeInTheDocument();
++    expect(liveStatus()).toHaveTextContent("Payment method Zelle is available.");                         // U-098: the action message is in the live status region
+     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                          // closed after the add, the new method marked
+     expect(within(table).getByText("Zelle").closest("tr")).toHaveTextContent("Just saved");
+ 
+     await user.click(within(section).getByRole("button", { name: "Stop using Venmo" }));
+     expect(posts(api, "/active")[0].body).toEqual({ active: false, rowVersion: "vv1" });
+     expect(await screen.findByText("Venmo is no longer offered for new payments.")).toBeInTheDocument();
++    expect(liveStatus()).toHaveTextContent("Venmo is no longer offered for new payments.");
+   });
+ 
+   it("shows why a method could not be added and keeps what was typed", async () => {
+diff --git a/src/alveara-client/src/pages/billing/BillingSettingsPage.tsx b/src/alveara-client/src/pages/billing/BillingSettingsPage.tsx
+index d82c694..569d4a3 100644
+--- a/src/alveara-client/src/pages/billing/BillingSettingsPage.tsx
++++ b/src/alveara-client/src/pages/billing/BillingSettingsPage.tsx
+@@ -35,7 +35,8 @@ export function BillingSettingsPage() {
+         The payment methods the practice records payments under. The four built-in methods are always available. A method you add is one of those four kinds for reporting; a method you stop using is no longer
+         offered for new payments, and the payments already recorded under it keep showing it. A method is never deleted or renamed.
+       </p>
+-      <p className="alv-clinical__status" role="status" aria-live="polite">{status ?? "Nothing has been changed in this visit."}</p>
++      {/* U-098: no default text; the live region stays mounted so the messages from actions in this visit are announced */}
++      <p className="alv-clinical__status" role="status" aria-live="polite">{status}</p>
+       <PaymentMethodsSettings methods={methods} onChanged={(m, text) => { setMethods(m); setStatus(text); }} />
+     </section>
+   );

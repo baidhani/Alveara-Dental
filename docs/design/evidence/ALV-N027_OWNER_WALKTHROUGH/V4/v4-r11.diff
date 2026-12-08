@@ -1,0 +1,37 @@
+--- v4-plan-r10/v4.sh	2026-12-08 07:12:25.308612600 -0600
++++ v4-plan-r11/v4.sh	2026-12-08 08:14:53.966985500 -0600
+@@ -1,6 +1,7 @@
+-# ALV-N027 V4 driver, revision R10 (corrections of reviews R57, R58, R61, R62 and R71; R80: runner pin, Q5 build probe, fresh V4 folder;
++# ALV-N027 V4 driver, revision R11 (corrections of reviews R57, R58, R61, R62 and R71; R80: runner pin, Q5 build probe, fresh V4 folder;
+ # R82: start.epoch restored, Q5 needs a usable baseline inventory, Q5 builds from the runner's working directory;
+-# R84: a failed Set-Location stops Q5's PowerShell before dotnet build; R85: the U-103 ledger in the allowed tree and pinned by every gate).
++# R84: a failed Set-Location stops Q5's PowerShell before dotnet build; R85: the U-103 ledger in the allowed tree and pinned by every gate;
++# R88: V4 does not start discovery or X without a usable baseline process inventory).
+ # Bash, Git Bash. DIAGNOSTIC ONLY - its result is never BR-7 evidence.
+ # Nothing here kills any process except the one PowerShell process that x_launch itself starts (via GNU timeout, unverified until Q1);
+ # nothing here deletes any database or folder.
+@@ -20,8 +21,8 @@
+ REPO_WIN='C:\Users\firas\Documents\AI-Project-[Alveara-Dental]'
+ CLIENT="$REPO/src/alveara-client"
+ S=/c/Users/firas/AppData/Local/Temp/claude/dfe629a69afb811c/afb95fc1-46b3-41b8-895f-3a50adaec3d9/scratchpad
+-PLAN="$S/v4-plan-r10"
+-MANIFEST="$S/v4-manifest/v4-r10.sha256"
++PLAN="$S/v4-plan-r11"
++MANIFEST="$S/v4-manifest/v4-r11.sha256"
+ EXP_HEAD=1b0083eb0b1b86b7bde4aa32643b36949fbb1b8b
+ EXP_DIFF=e039d8003a36df40d54c67a90c462a657a37cb748e62c7a0db7d0cf5eb9cf85e   # R80: revision 4 plus the R77 table-scroll wrapper
+ RUNNER=scripts/Invoke-RealBackendWalkthrough.ps1
+@@ -241,6 +242,13 @@
+   log "V4 run (diagnostic only, not BR-7 evidence)"; log "$MANIFEST_LINE"
+   procs "$B/procs-before.txt"; pb=$?
+   gate before "$B/gates-before.txt"; status_of $? > "$B/pre.status"
++  # R88: an unusable baseline inventory (pb != 0) blocks discovery and X. pre.status becomes NOT_VERIFIED with the saved inventory status;
++  # a before-gate FAIL keeps FAIL first (FAIL wins, as in gate()). Either way pre.status is not PASS, so the verdict is 80, never PASS.
++  # The bounded after gate, after inventory, classification (which also reports the failed inventory as NOT_VERIFIED), verdict and finish() run.
++  # Processes in the baseline with the same PID and creation time afterwards are baseline, not new; they are not called idle or unrelated.
++  if [ $pb -ne 0 ]; then g0=$(cat "$B/pre.status"); [ "$g0" = FAIL ] || g0=NOT_VERIFIED
++    echo "$g0 baseline process inventory not usable ($(cat "$B/procs-before.txt.status")); before gate $(cat "$B/pre.status"); discovery and X not run" > "$B/pre.status"
++    log "baseline inventory not usable: $(cat "$B/pre.status")"; fi
+   if [ "$(cat "$B/pre.status")" = PASS ]; then
+     discovery "$(cygpath -w "$B/discovery-out")"
+     if [ "$(cat "$B/discovery.status")" = PASS ]; then

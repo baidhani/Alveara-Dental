@@ -1,0 +1,24 @@
+{
+  "synthetic": true,
+  "preGates": "PASS",
+  "discovery": "PASS",
+  "runner": "EXIT_0",
+  "childExitCode": 0,
+  "summary": "PASS",
+  "evidence": "FAIL",
+  "postGates": "PASS",
+  "exitCode": 88,
+  "overall": "FAIL",
+  "failureReasons": [
+    "AXE_KEY_SET: missing=[\"01-sign-in/390/dark\",\"01-sign-in/1280/dark\",\"01-sign-in/zoom200/dark\",\"02-setup-done/390/dark\",\"02-setup-done/1280/dark\",\"02-setup-done/zoom200/dark\",\"03-dashboard/390/dark\",\"03-dashboard/1280/dark\",\"03-dashboard/zoom200/dark\",\"04-notifications/390/dark\",\"04-notifications/1280/dark\",\"04-notifications/zoom200/dark\",\"05-configuration/390/dark\",\"05-configuration/1280/dark\",\"05-configuration/zoom200/dark\",\"05-configuration-add-location/390/dark\",\"05-configuration-add-location/1280/dark\",\"05-configuration-add-location/zoom200/dark\",\"05-configuration-staff/390/dark\",\"05-configuration-staff/1280/dark\",\"05-configuration-staff/zoom200/dark\",\"06-import/390/dark\",\"06-import/1280/dark\",\"06-import/zoom200/dark\",\"07-workspace/390/dark\",\"07-workspace/1280/dark\",\"07-workspace/zoom200/dark\",\"08-billing/390/dark\",\"08-billing/1280/dark\",\"08-billing/zoom200/dark\",\"08-billing-refused/390/dark\",\"08-billing-refused/1280/dark\",\"08-billing-refused/zoom200/dark\",\"08-billing-replacement/390/dark\",\"08-billing-replacement/1280/dark\",\"08-billing-replacement/zoom200/dark\",\"09-permissions/390/dark\",\"09-permissions/1280/dark\",\"09-permissions/zoom200/dark\",\"10-users/390/dark\",\"10-users/1280/dark\",\"10-users/zoom200/dark\",\"10-user-details/390/dark\",\"10-user-details/1280/dark\",\"10-user-details/zoom200/dark\"] extra=[\"01-sign-in/390/night\",\"01-sign-in/1280/night\",\"01-sign-in/zoom200/night\",\"02-setup-done/390/night\",\"02-setup-done/1280/night\",\"02-setup-done/zoom200/night\",\"03-dashboard/390/night\",\"03-dashboard/1280/night\",\"03-dashboard/zoom200/night\",\"04-notifications/390/night\",\"04-notifications/1280/night\",\"04-notifications/zoom200/night\",\"05-configuration/390/night\",\"05-configuration/1280/night\",\"05-configuration/zoom200/night\",\"05-configuration-add-location/390/night\",\"05-configuration-add-location/1280/night\",\"05-configuration-add-location/zoom200/night\",\"05-configuration-staff/390/night\",\"05-configuration-staff/1280/night\",\"05-configuration-staff/zoom200/night\",\"06-import/390/night\",\"06-import/1280/night\",\"06-import/zoom200/night\",\"07-workspace/390/night\",\"07-workspace/1280/night\",\"07-workspace/zoom200/night\",\"08-billing/390/night\",\"08-billing/1280/night\",\"08-billing/zoom200/night\",\"08-billing-refused/390/night\",\"08-billing-refused/1280/night\",\"08-billing-refused/zoom200/night\",\"08-billing-replacement/390/night\",\"08-billing-replacement/1280/night\",\"08-billing-replacement/zoom200/night\",\"09-permissions/390/night\",\"09-permissions/1280/night\",\"09-permissions/zoom200/night\",\"10-users/390/night\",\"10-users/1280/night\",\"10-users/zoom200/night\",\"10-user-details/390/night\",\"10-user-details/1280/night\",\"10-user-details/zoom200/night\"]",
+    "FORM_TOP zoom200/light=undefined",
+    "ROW_SPREAD zoom200/light=undefined",
+    "OWNER_NOTE_INSET zoom200/light=undefined",
+    "OWNER_NOTE_LINES zoom200/light=undefined",
+    "FORM_TOP zoom200/dark=undefined",
+    "ROW_SPREAD zoom200/dark=undefined",
+    "OWNER_NOTE_INSET zoom200/dark=undefined",
+    "OWNER_NOTE_LINES zoom200/dark=undefined"
+  ],
+  "note": "SYNTHETIC fixture: never acceptable as V4 execution evidence"
+}

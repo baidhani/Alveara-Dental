@@ -1,0 +1,14 @@
+after ok SQL instance .\SQLEXPRESS
+after ok data root C:\.alvera-data
+after ok HEAD 1b0083eb0b1b86b7bde4aa32643b36949fbb1b8b
+after ok tree: exactly the 13 allowed entries
+after ok src diff bd18e2d2b52bbfb8b5f9ba928cec8a3236426e0a58906b7b34b776d440253f84
+after ok matrix config 215ae0668c047b77e2320bda64af933e9cfd0aed8d17c1b8f09be6d73552d716
+after ok playwright 1.63.0 (package.json)
+after ok Test-Data 72 listed, 0 hash mismatches, path sets equal (find and diff rc 0)
+after ok VIEW ANY DATABASE = 1
+after ok residue 1 0 0
+after ok no AlveraWalk_ database
+after ok port 5072 free
+after ok port 5173 free
+after phase seconds 1

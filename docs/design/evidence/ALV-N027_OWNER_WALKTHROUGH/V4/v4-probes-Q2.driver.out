@@ -1,0 +1,4 @@
+manifest f95c0238f5ad71b5a052b9002e5e1829aa13232693a53e59ec61c3d535769457 verified: expected-titles.txt: OK q3.js: OK v4-verdict.js: OK v4.sh: OK 
+exit 7: x_launch rc=7 x.status=EXIT 7 verdict exit=87
+exit 0: x_launch rc=0 x.status=EXIT 0 verdict exit=87
+Q2 PASS (exit 0 propagates; the verdict still fails without a real 10-passed summary and evidence)

@@ -1,0 +1,13 @@
+Listing tests:
+  [chromium] › slice2-matrix-real-backend.spec.ts:196:1 › 1 Sign-in: themed controls and button (S2-01) at every width
+  [chromium] › slice2-matrix-real-backend.spec.ts:210:1 › 2 Setup page after setup: the Go to sign in link (U-044)
+  [chromium] › slice2-matrix-real-backend.spec.ts:224:1 › 3 Dashboard: banner tokens (F-168), owner-notice link (U-044), narrow menu (F-161) and F-163
+  [chromium] › slice2-matrix-real-backend.spec.ts:258:1 › 4 Notifications: the toggles are tabs that do not touch (F-139, F-167)
+  [chromium] › slice2-matrix-real-backend.spec.ts:272:1 › 5 Practice Configuration: read-only fields (F-019, U-097); Add location opens in view with focus (F-020); Staff row cells aligned (U-099)
+  [chromium] › slice2-matrix-real-backend.spec.ts:338:1 › 6 Import a patient: file input on its own line (U-028); no empty status box (U-035)
+  [chromium] › slice2-matrix-real-backend.spec.ts:356:1 › 7 Patient workspace: the tab pattern (D-02) and the export status (U-035); F-162 on Patients
+  [chromium] › slice2-matrix-real-backend.spec.ts:378:1 › 8 Billing: money boxes bounded and refused on save (U-014); the receipt reason field spaced (U-013); busy pattern (F-075)
+  [chromium] › slice2-matrix-real-backend.spec.ts:417:1 › 9 Permission matrix: header stays in view; only non-default cells marked (F-213, F-215)
+  [chromium] › slice2-matrix-real-backend.spec.ts:437:1 › 10 Security Administration: Users list and User details buttons (S2-01, F-075)
+Total: 10 tests in 1 file
+exit code: 0

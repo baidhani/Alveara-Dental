@@ -1,0 +1,2 @@
+RESIDUE 48276|28248|powershell.exe|2026-12-08T00:45:29.3623660-06:00|C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='powershell.exe' or Name='pwsh.exe' or Name='node.exe' or Name='dotnet.exe' or Name='chrome.exe' or Name='msedge.exe' or Name='cmd.exe' or Name='Alveara.ChainHost.exe'\" | ForEach-Object { '{0}|{1}|{2}|{3:o}|{4}' -f $_.ProcessId, $_.ParentProcessId, $_.Name, $_.CreationDate, ($_.CommandLine -replace '[\r\n]+',' ') }"
+classification rc=1

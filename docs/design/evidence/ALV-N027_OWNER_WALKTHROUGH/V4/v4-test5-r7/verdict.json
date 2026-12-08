@@ -1,0 +1,13 @@
+{
+  "synthetic": false,
+  "preGates": "PASS",
+  "discovery": "PASS",
+  "runner": "EXIT_0",
+  "childExitCode": 0,
+  "summary": "PASS",
+  "evidence": "PASS",
+  "postGates": "PASS",
+  "exitCode": 0,
+  "overall": "PASS",
+  "failureReasons": []
+}

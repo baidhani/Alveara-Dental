@@ -1,0 +1,6 @@
+2026-12-08 00:10:18.699 Q1 timeout probe (no product, database or browser)
+2026-12-08 00:10:18.723 manifest 59b67390cfc71d54fc3141fe24db5d3e2e2cea22de79aebc45be3e7c90531554 verified: expected-titles.txt: OK q3.js: OK v4-verdict.js: OK v4.sh: OK 
+2026-12-08 00:10:20.378 x_launch limit=5s command: powershell -NoProfile -Command "Write-Output ('X child PID ' + $PID + ' started ' + (Get-Process -Id $PID).StartTime.ToUniversalTime().ToString('o')); Start-Sleep 30"
+2026-12-08 00:10:25.863 x_launch rc=124 seconds=5 timeout-messages=1 other-stderr-lines=0 status=TIMEOUT_AMBIGUOUS 124 identity: X child PID 45892 started 2026-12-08T06:10:20.4276425Z
+2026-12-08 00:10:26.942 x_launch limit=30s command: powershell -NoProfile -Command "Write-Output ('X child PID ' + $PID + ' started ' + (Get-Process -Id $PID).StartTime.ToUniversalTime().ToString('o')); exit 137"
+2026-12-08 00:10:27.755 x_launch rc=137 seconds=1 timeout-messages=0 other-stderr-lines=0 status=EXIT 137 identity: X child PID 49372 started 2026-12-08T06:10:26.9974055Z

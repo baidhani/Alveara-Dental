@@ -1,0 +1,16 @@
+manifest 59b67390cfc71d54fc3141fe24db5d3e2e2cea22de79aebc45be3e7c90531554 verified: expected-titles.txt: OK q3.js: OK v4-verdict.js: OK v4.sh: OK 
+warning: in the working copy of 'src/alveara-client/src/components/ConfigEntityPanel.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/components/FormField.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/components/FormField.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/pages/billing/BillingSettingsPage.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/pages/billing/BillingSettingsPage.tsx', LF will be replaced by CRLF the next time Git touches it
+CHECK sentinel-identity: PASS pid 51604 start 2026-12-08T06:10:18.7780547Z
+CHECK sentinel-before: PASS powershell|2026-12-08T06:10:18.7780547Z
+CHECK child-identity: PASS pid 45892 start 2026-12-08T06:10:20.4276425Z
+CHECK timeout-status: FAIL status 'TIMEOUT_AMBIGUOUS 124' rc 124
+CHECK child-terminated: PASS pid 45892 with start 2026-12-08T06:10:20.4276425Z is gone (now: NONE)
+CHECK sentinel-after: PASS powershell|2026-12-08T06:10:18.7780547Z
+CHECK plain-exit-137: PASS rc 137, EXIT 137, no timeout message
+CHECK post-gates: PASS 
+note: the sentinel exits by itself about 180 s after it started; Q1 does not stop it
+Q1 FAIL

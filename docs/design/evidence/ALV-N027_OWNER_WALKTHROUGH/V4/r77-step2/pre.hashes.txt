@@ -1,0 +1,2 @@
+26b9608cda3df8b808400640800af82f2f0d848d52cd16f7756c1c95250a705e *src/alveara-client/src/components/ConfigEntityPanel.tsx
+4841f8210b4399d3a9e69ffda8c0210a60a7272412105eeb47d1d9c420a4efc2 *scripts/Invoke-RealBackendWalkthrough.ps1

@@ -3,3 +3,5 @@ src/Alveara.Api/Pdf/Templates/** -text
 build/pdf-engine.manifest.json -text
 # ALV-N027 (U-047): the temporary-password word lists are pinned by SHA-256 of their exact bytes (LF); never convert their line endings.
 src/Alveara.Api/Architecture/Identity/TemporaryPassword*.v1.txt -text
+# ALV-N027 V4 evidence: run logs and hash lists are pinned by SHA-256 of their exact bytes (mixed CRLF/LF); never convert their line endings.
+docs/design/evidence/ALV-N027_OWNER_WALKTHROUGH/V4/** -text

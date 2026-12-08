@@ -1,0 +1,3 @@
+baseline inventory rc=0 (inventory rc=0 lines=11 malformed_lines=0); before-gate PASS; build PASS exit 0 (3s); after-gate PASS; process classification rc=0 (0 required)
+visibility limit: process inventories are snapshots before and after the build; short-lived processes started and ended during it are not observed
+Q5 PASS

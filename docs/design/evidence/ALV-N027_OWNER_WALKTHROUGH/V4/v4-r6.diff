@@ -1,0 +1,33 @@
+--- v4-plan-r5/v4.sh	2026-12-08 00:26:49.794085400 -0600
++++ v4-plan-r6/v4.sh	2026-12-08 00:49:26.260558100 -0600
+@@ -1,4 +1,4 @@
+-# ALV-N027 V4 driver, revision R5 (corrections of reviews R57, R58, R61 and R62). Bash, Git Bash. DIAGNOSTIC ONLY - its result is never BR-7 evidence.
++# ALV-N027 V4 driver, revision R6 (corrections of reviews R57, R58, R61, R62 and R71). Bash, Git Bash. DIAGNOSTIC ONLY - its result is never BR-7 evidence.
+ # Nothing here kills any process except the one PowerShell process that x_launch itself starts (via GNU timeout, unverified until Q1);
+ # nothing here deletes any database or folder.
+ # Every mode first checks the four source files against the independent manifest whose SHA-256 the reviewer approved; the caller passes
+@@ -15,8 +15,8 @@
+ REPO_WIN='C:\Users\firas\Documents\AI-Project-[Alveara-Dental]'
+ CLIENT="$REPO/src/alveara-client"
+ S=/c/Users/firas/AppData/Local/Temp/claude/dfe629a69afb811c/afb95fc1-46b3-41b8-895f-3a50adaec3d9/scratchpad
+-PLAN="$S/v4-plan-r5"
+-MANIFEST="$S/v4-manifest/v4-r5.sha256"
++PLAN="$S/v4-plan-r6"
++MANIFEST="$S/v4-manifest/v4-r6.sha256"
+ EXP_HEAD=1b0083eb0b1b86b7bde4aa32643b36949fbb1b8b
+ EXP_DIFF=bd18e2d2b52bbfb8b5f9ba928cec8a3236426e0a58906b7b34b776d440253f84
+ EXP_CFG=215ae0668c047b77e2320bda64af933e9cfd0aed8d17c1b8f09be6d73552d716
+@@ -106,10 +106,11 @@
+ status_of() { case $1 in 0) echo PASS;; 1) echo FAIL;; *) echo NOT_VERIFIED;; esac; }
+ 
+ # R57 item 3. procs <file>: process inventory (evidence only; NOT containment): pid|ppid|name|created|commandline for the process names a
+-# run can start. Returns 0 only if the inventory command succeeded AND every line has pid, ppid, name and creation time; writes <file>.status.
++# run can start. R71: the inventory PowerShell leaves out only its OWN live process (its $PID), before formatting; nothing else is
++# filtered. Returns 0 only if the inventory command succeeded AND every line has pid, ppid, name and creation time; writes <file>.status.
+ procs() {
+   local raw r bad
+-  raw=$(timeout 60 powershell.exe -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='powershell.exe' or Name='pwsh.exe' or Name='node.exe' or Name='dotnet.exe' or Name='chrome.exe' or Name='msedge.exe' or Name='cmd.exe' or Name='Alveara.ChainHost.exe'\" | ForEach-Object { '{0}|{1}|{2}|{3:o}|{4}' -f \$_.ProcessId, \$_.ParentProcessId, \$_.Name, \$_.CreationDate, (\$_.CommandLine -replace '[\r\n]+',' ') }" 2>&1); r=$?
++  raw=$(timeout 60 powershell.exe -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='powershell.exe' or Name='pwsh.exe' or Name='node.exe' or Name='dotnet.exe' or Name='chrome.exe' or Name='msedge.exe' or Name='cmd.exe' or Name='Alveara.ChainHost.exe'\" | Where-Object { \$_.ProcessId -ne \$PID } | ForEach-Object { '{0}|{1}|{2}|{3:o}|{4}' -f \$_.ProcessId, \$_.ParentProcessId, \$_.Name, \$_.CreationDate, (\$_.CommandLine -replace '[\r\n]+',' ') }" 2>&1); r=$?
+   printf '%s\n' "$raw" | tr -d '\r' | grep -v '^$' | sort > "$1"
+   bad=$(grep -cvE '^[0-9]+\|[0-9]+\|[^|]+\|[0-9]{4}-[0-9]{2}-[0-9]{2}T[^|]+\|' "$1")
+   echo "inventory rc=$r lines=$(wc -l < "$1") malformed_lines=$bad" > "$1.status"

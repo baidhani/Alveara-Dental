@@ -1,0 +1,32 @@
+--- v4-plan-r8/v4.sh	2026-12-08 06:28:35.472526800 -0600
++++ v4-plan-r9/v4.sh	2026-12-08 06:43:35.123646600 -0600
+@@ -1,5 +1,6 @@
+-# ALV-N027 V4 driver, revision R8 (corrections of reviews R57, R58, R61, R62 and R71; R80: runner pin, Q5 build probe, fresh V4 folder;
+-# R82: start.epoch restored, Q5 needs a usable baseline inventory, Q5 builds from the runner's working directory).
++# ALV-N027 V4 driver, revision R9 (corrections of reviews R57, R58, R61, R62 and R71; R80: runner pin, Q5 build probe, fresh V4 folder;
++# R82: start.epoch restored, Q5 needs a usable baseline inventory, Q5 builds from the runner's working directory;
++# R84: a failed Set-Location stops Q5's PowerShell before dotnet build).
+ # Bash, Git Bash. DIAGNOSTIC ONLY - its result is never BR-7 evidence.
+ # Nothing here kills any process except the one PowerShell process that x_launch itself starts (via GNU timeout, unverified until Q1);
+ # nothing here deletes any database or folder.
+@@ -19,8 +20,8 @@
+ REPO_WIN='C:\Users\firas\Documents\AI-Project-[Alveara-Dental]'
+ CLIENT="$REPO/src/alveara-client"
+ S=/c/Users/firas/AppData/Local/Temp/claude/dfe629a69afb811c/afb95fc1-46b3-41b8-895f-3a50adaec3d9/scratchpad
+-PLAN="$S/v4-plan-r8"
+-MANIFEST="$S/v4-manifest/v4-r8.sha256"
++PLAN="$S/v4-plan-r9"
++MANIFEST="$S/v4-manifest/v4-r9.sha256"
+ EXP_HEAD=1b0083eb0b1b86b7bde4aa32643b36949fbb1b8b
+ EXP_DIFF=e039d8003a36df40d54c67a90c462a657a37cb748e62c7a0db7d0cf5eb9cf85e   # R80: revision 4 plus the R77 table-scroll wrapper
+ RUNNER=scripts/Invoke-RealBackendWalkthrough.ps1
+@@ -319,7 +320,8 @@
+   if [ $pb -ne 0 ]; then echo "FAIL not run: baseline process inventory not usable ($(cat "$B/procs-before.txt.status"))" > "$B/build.status"
+   elif [ $g1 -eq 0 ]; then
+     # R82 item 3: the same working directory as the runner (Push-Location -LiteralPath $apiProject = src\Alveara.Api), same absolute project.
+-    bcmd="Set-Location -LiteralPath '$API_DIR_WIN'; & dotnet build '$HOST_PROJECT_WIN' --nologo -v q -nr:false; exit \$LASTEXITCODE"
++    # R84: -ErrorAction Stop makes a failed location change a terminating error; with -Command, PowerShell then exits 1 before dotnet build.
++    bcmd="Set-Location -LiteralPath '$API_DIR_WIN' -ErrorAction Stop; & dotnet build '$HOST_PROJECT_WIN' --nologo -v q -nr:false; exit \$LASTEXITCODE"
+     log "build limit=${BUILD_LIMIT}s command: powershell -NoProfile -Command \"$bcmd\""
+     t0=$SECONDS; timeout --foreground --verbose -s KILL "$BUILD_LIMIT" powershell -NoProfile -Command "$bcmd" > "$B/build.log" 2> "$B/build.timeout.log"; br=$?; t1=$SECONDS
+     echo "exit code: $br" >> "$B/build.log"

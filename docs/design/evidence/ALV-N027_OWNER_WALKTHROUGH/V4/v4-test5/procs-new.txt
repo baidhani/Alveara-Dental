@@ -1,0 +1,2 @@
+NOTVERIFIED MSBuild node (reuse-capable; idleness and V4 relationship not established): 50280|44496|dotnet.exe|2026-12-08T00:58:27.8732360-06:00|"C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\10.0.403\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:true /low:false
+classification rc=2

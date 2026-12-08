@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "preGates": "PASS",
+  "discovery": "PASS",
+  "runner": "TIMEOUT_AMBIGUOUS",
+  "childExitCode": 1,
+  "summary": "PASS",
+  "evidence": "PASS",
+  "postGates": "PASS",
+  "exitCode": 87,
+  "overall": "FAIL",
+  "failureReasons": [
+    "RUNNER_TIMEOUT_AMBIGUOUS_1"
+  ],
+  "note": "SYNTHETIC fixture: never acceptable as V4 execution evidence"
+}

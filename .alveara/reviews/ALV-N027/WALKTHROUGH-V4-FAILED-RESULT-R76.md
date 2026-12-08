@@ -1,0 +1,25 @@
+# ALV-N027 — V4 diagnostic failure review (R76)
+
+Date: 2026-12-08
+
+## Decision
+
+**V4 failed and is closed as a failed diagnostic.** The driver exited 87 after 82 seconds. There was no timeout. The result has two independent blockers: a real narrow-screen overflow in matrix test 5, and a NOT_VERIFIED post-run process boundary due to a newly observed MSBuild reuse node. The initial BR-7 evidence remains separate; V4 does not validate the U-097–U-099 application diff. The application commit, BR-7 manifest and BR-7 run remain blocked. No retry, manual cleanup or source edit is authorized by this review.
+
+## Evidence independently checked
+
+All nine reported headline files match their supplied SHA-256 hashes. `hashes.txt` is SHA-256 `0f9e6fefe78a713df7a97a1040a4041eecef8efe81282325c714feda540034c7`; I independently rehashed its 53 listed files and compared the path set to the 53 files on disk excluding `hashes.txt`: zero hash or path differences. The package holds 54 files total. The driver exit record says 87 after 82 seconds, and `driver.exit.txt` says 87.
+
+The before, before-X and after gate phases each passed all 13 checks. Discovery selected the exact ten tests. The X child exited 1, with no timeout diagnostic. `X.log` reports four passed, one failed and five did not run; the runner reported its throwaway database dropped and its output retained. The after gates report free ports, residue `1 0 0`, unchanged HEAD, the expected 13 working-tree entries, unchanged `git diff -- src` hash and all 72 Test-Data files matching.
+
+Matrix test 5 failed at `05-configuration-staff/390/light`: sideways page overflow was 78 px against an allowance of 1 px. Its diagnostic identifies `table.alv-config-panel__table` reaching right=468 inside a 358 px section, with the relevant ancestors reporting `overflow-x=visible`. Earlier Staff measurements show row-cell bottom spread 0; the owner note is contained and wraps to five lines at 390 light. Thus the U-099 row-divider checks passed in the cells reached, but the page overflow blocks acceptance. Only 12 of 24 required measurements and 33 of 90 axe entries exist; all 33 recorded axe entries have zero blocking violations. The remaining combinations were not run. The precise source cause of the overflow and whether it predates the U-099 edit are not established.
+
+The process comparison found one new `dotnet.exe` running `MSBuild.dll /nodeReuse:true` (PID 50280, start `2026-12-08T00:58:27.8732360-06:00`). Under the reviewed R58 rule, this is NOT_VERIFIED, so the post-run boundary failed. The PID is now absent by read-only check; that does not retroactively pass the boundary. `verdict.json` is non-synthetic and retains runner, summary, incomplete evidence and post-gate failure reasons, with `overall: FAIL` and exit 87. No cleanup was performed in this review.
+
+## Next work authorized: read-only analysis and proposals only
+
+1. **Responsive Staff/configuration table.** Determine the narrow-width constraint from the current markup and CSS, and compare the committed table behavior with the U-099 working diff without executing a browser. Prepare a small product change proposal that keeps table semantics, the row-divider fix and keyboard access, and prevents page-level sideways scrolling at 390 px and 200% zoom in both themes. If an internal horizontal scroll region is proposed, specify its accessible name, focus behavior and visual affordance. Show the exact proposed diff and scope across all configuration lists. Propose how to record this newly observed overflow (as a separate finding or an extension of U-099); do not append a finding yet.
+2. **MSBuild node reuse.** Inspect the runner's `dotnet build` command and propose a narrowly scoped way to prevent a reuse node from remaining after the run. Keep the R58 NOT_VERIFIED rule intact. Prefer an explicit `-nr:false`/`-nodeReuse:false` build switch if it can be passed through the existing runner cleanly; Microsoft documents that the switch disables node reuse and that `dotnet build` passes MSBuild switches through. A driver-scoped `MSBUILDDISABLENODEREUSE=1` is an alternative to evaluate, but the MSBuild repository warns that some environment variables may be unsupported. State which frozen runner/source pins would change, and propose a controlled verification of the build-process outcome before another full V4 run. Sources: https://learn.microsoft.com/en-us/visualstudio/msbuild/msbuild-command-line-reference and https://github.com/dotnet/msbuild/blob/main/documentation/wiki/MSBuild-Environment-Variables.md
+3. **Verification and freeze.** Prepare a revised application and diagnostic-source plan with exact files, expected checks, fresh output names, hashes and stop rules. Preserve V3, Q1–Q4 and failed V4 evidence. Do not run a build, browser, probe or BR-7, and do not commit or stage anything until the proposals are reviewed.
+
+The product overflow and process-boundary issue require separate evidence in the next review. Neither can be waived because the other is fixed.

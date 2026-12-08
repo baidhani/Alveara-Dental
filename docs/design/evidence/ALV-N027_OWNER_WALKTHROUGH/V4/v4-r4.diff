@@ -1,0 +1,42 @@
+--- v4-plan-r3/v4.sh	2026-12-08 00:02:12.098457900 -0600
++++ v4-plan-r4/v4.sh	2026-12-08 00:16:33.220710900 -0600
+@@ -1,4 +1,4 @@
+-# ALV-N027 V4 driver, revision R3 (corrections of reviews R57 and R58). Bash, Git Bash. DIAGNOSTIC ONLY - its result is never BR-7 evidence.
++# ALV-N027 V4 driver, revision R4 (corrections of reviews R57, R58 and R61). Bash, Git Bash. DIAGNOSTIC ONLY - its result is never BR-7 evidence.
+ # Nothing here kills any process except the one PowerShell process that x_launch itself starts (via GNU timeout, unverified until Q1);
+ # nothing here deletes any database or folder.
+ # Every mode first checks the four source files against the independent manifest whose SHA-256 the reviewer approved; the caller passes
+@@ -15,8 +15,8 @@
+ REPO_WIN='C:\Users\firas\Documents\AI-Project-[Alveara-Dental]'
+ CLIENT="$REPO/src/alveara-client"
+ S=/c/Users/firas/AppData/Local/Temp/claude/dfe629a69afb811c/afb95fc1-46b3-41b8-895f-3a50adaec3d9/scratchpad
+-PLAN="$S/v4-plan-r3"
+-MANIFEST="$S/v4-manifest/v4-r3.sha256"
++PLAN="$S/v4-plan-r4"
++MANIFEST="$S/v4-manifest/v4-r4.sha256"
+ EXP_HEAD=1b0083eb0b1b86b7bde4aa32643b36949fbb1b8b
+ EXP_DIFF=bd18e2d2b52bbfb8b5f9ba928cec8a3236426e0a58906b7b34b776d440253f84
+ EXP_CFG=215ae0668c047b77e2320bda64af933e9cfd0aed8d17c1b8f09be6d73552d716
+@@ -148,8 +148,10 @@
+ # R57 item 2. x_launch <limitSec> <powershellCommand> <logFile>: the BR-7 X launch shape, under GNU timeout (UNVERIFIED until Q1).
+ # The child's stdout goes to <logFile>; stderr (GNU timeout's own --verbose message, and any child stderr) goes to <logFile%.log>.timeout.log.
+ # The child first prints its own PID and start time (identity). x.status:
+-#   "TIMEOUT"              only if the stderr file holds exactly one line, the "timeout: sending signal" message, rc is 137 (KILL) and the
+-#                          measured wall time is at least the limit minus 1 s;
++#   "TIMEOUT"              only if the stderr file holds exactly one line, exactly "timeout: sending signal KILL to command 'powershell'",
++#                          rc is 124 and the measured wall time is at least the limit minus 1 s (R61: without --preserve-status GNU timeout
++#                          exits 124 for a timed-out command; Q1 under R60 observed 124 after 5 s. 137 means the command OR timeout itself
++#                          received KILL, so 137 never attributes a timeout);
+ #   "TIMEOUT_AMBIGUOUS n"  if the message is there but anything else does not fit (attribution ambiguous -> runner failure);
+ #   "EXIT n"               if there is no message (so a child's own exit 137 is EXIT 137 - a runner failure).
+ x_launch() {
+@@ -162,7 +164,8 @@
+   echo "exit code: $rc" >> "$xlog"
+   nmsg=$(tr -d '\r' < "$tlog" | grep -c '^timeout: sending signal'); nother=$(tr -d '\r' < "$tlog" | grep -vc '^timeout: sending signal')
+   if [ "$nmsg" = 0 ]; then echo "EXIT $rc" > "$B/x.status"
+-  elif [ "$nmsg" = 1 ] && [ "$nother" = 0 ] && [ $rc -eq 137 ] && [ $((t1 - t0)) -ge $((limit - 1)) ]; then echo TIMEOUT > "$B/x.status"
++  elif [ "$nmsg" = 1 ] && [ "$nother" = 0 ] && [ "$(tr -d '\r' < "$tlog")" = "timeout: sending signal KILL to command 'powershell'" ] \
++       && [ $rc -eq 124 ] && [ $((t1 - t0)) -ge $((limit - 1)) ]; then echo TIMEOUT > "$B/x.status"
+   else echo "TIMEOUT_AMBIGUOUS $rc" > "$B/x.status"; fi
+   log "x_launch rc=$rc seconds=$((t1 - t0)) timeout-messages=$nmsg other-stderr-lines=$nother status=$(cat "$B/x.status") identity: $(grep -m1 'X child PID' "$xlog" | tr -d '\r')"
+   return $rc

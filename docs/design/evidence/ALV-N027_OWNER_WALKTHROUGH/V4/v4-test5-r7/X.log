@@ -1,0 +1,29 @@
+X child PID 31008 started 2026-12-08T14:55:02.8420353Z
+Database AlveraWalk_playwright_slice2_matrix_config_4ef6bb89 created in C:\.alvera-data\Test-Data\Database
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.09
+Done.
+Database state: SetUp
+Chain host healthy on http://127.0.0.1:5072 (environment Test, test support on); running playwright.slice2-matrix.config.ts ...
+
+Running 10 tests using 1 worker
+
+  ok  1 [chromium] › e2e\slice2-matrix-real-backend.spec.ts:196:1 › 1 Sign-in: themed controls and button (S2-01) at every width (6.1s)
+  ok  2 [chromium] › e2e\slice2-matrix-real-backend.spec.ts:210:1 › 2 Setup page after setup: the Go to sign in link (U-044) (6.8s)
+  ok  3 [chromium] › e2e\slice2-matrix-real-backend.spec.ts:224:1 › 3 Dashboard: banner tokens (F-168), owner-notice link (U-044), narrow menu (F-161) and F-163 (8.9s)
+  ok  4 [chromium] › e2e\slice2-matrix-real-backend.spec.ts:258:1 › 4 Notifications: the toggles are tabs that do not touch (F-139, F-167) (6.0s)
+  ok  5 [chromium] › e2e\slice2-matrix-real-backend.spec.ts:272:1 › 5 Practice Configuration: read-only fields (F-019, U-097); Add location opens in view with focus (F-020); Staff row cells aligned (U-099) (17.9s)
+  ok  6 [chromium] › e2e\slice2-matrix-real-backend.spec.ts:338:1 › 6 Import a patient: file input on its own line (U-028); no empty status box (U-035) (6.1s)
+  ok  7 [chromium] › e2e\slice2-matrix-real-backend.spec.ts:356:1 › 7 Patient workspace: the tab pattern (D-02) and the export status (U-035); F-162 on Patients (8.8s)
+  ok  8 [chromium] › e2e\slice2-matrix-real-backend.spec.ts:378:1 › 8 Billing: money boxes bounded and refused on save (U-014); the receipt reason field spaced (U-013); busy pattern (F-075) (17.9s)
+  ok  9 [chromium] › e2e\slice2-matrix-real-backend.spec.ts:417:1 › 9 Permission matrix: header stays in view; only non-default cells marked (F-213, F-215) (20.4s)
+  ok 10 [chromium] › e2e\slice2-matrix-real-backend.spec.ts:437:1 › 10 Security Administration: Users list and User details buttons (S2-01, F-075) (11.6s)
+
+  10 passed (2.1m)
+Database AlveraWalk_playwright_slice2_matrix_config_4ef6bb89 dropped (its files went with it).
+Output kept in C:\Users\firas\AppData\Local\Temp\claude\dfe629a69afb811c\afb95fc1-46b3-41b8-895f-3a50adaec3d9\scratchpad\v4-test5-r7\out
+exit code: 0

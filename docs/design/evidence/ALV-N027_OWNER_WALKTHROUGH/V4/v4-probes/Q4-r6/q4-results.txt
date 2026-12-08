@@ -1,0 +1,3 @@
+before-gate PASS; discovery PASS; after-gate PASS; process classification rc=0 (0 required); discovery-out contents: 
+visibility limit: process inventories are snapshots before and after discovery; short-lived processes started and ended during discovery are not observed
+Q4 PASS

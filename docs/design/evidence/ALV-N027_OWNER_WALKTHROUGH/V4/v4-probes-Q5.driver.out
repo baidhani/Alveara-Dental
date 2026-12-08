@@ -1,0 +1,14 @@
+manifest 1103570ad93d6bf0a359bfed106bd9cf7f171e415abf65ec3a4d2bc19ba90ebe verified: expected-titles.txt: OK q3.js: OK v4-verdict.js: OK v4.sh: OK 
+warning: in the working copy of 'src/alveara-client/src/components/ConfigEntityPanel.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/components/FormField.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/components/FormField.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/pages/billing/BillingSettingsPage.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/pages/billing/BillingSettingsPage.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/components/ConfigEntityPanel.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/components/FormField.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/components/FormField.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/pages/billing/BillingSettingsPage.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/pages/billing/BillingSettingsPage.tsx', LF will be replaced by CRLF the next time Git touches it
+baseline inventory rc=0 (inventory rc=0 lines=11 malformed_lines=0); before-gate PASS; build PASS exit 0 (3s); after-gate PASS; process classification rc=0 (0 required)
+visibility limit: process inventories are snapshots before and after the build; short-lived processes started and ended during it are not observed
+Q5 PASS

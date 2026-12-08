@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "preGates": "PASS",
+  "discovery": "PASS",
+  "runner": "EXIT_0",
+  "childExitCode": 0,
+  "summary": "PASS",
+  "evidence": "FAIL",
+  "postGates": "PASS",
+  "exitCode": 88,
+  "overall": "FAIL",
+  "failureReasons": [
+    "AXE_BLOCKING 05-configuration-staff/zoom200/light=1"
+  ],
+  "note": "SYNTHETIC fixture: never acceptable as V4 execution evidence"
+}

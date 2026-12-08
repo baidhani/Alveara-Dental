@@ -1,0 +1,3 @@
+exit 7: x_launch rc=7 x.status=EXIT 7 verdict exit=87
+exit 0: x_launch rc=0 x.status=EXIT 0 verdict exit=87
+Q2 PASS (exit 0 propagates; the verdict still fails without a real 10-passed summary and evidence)

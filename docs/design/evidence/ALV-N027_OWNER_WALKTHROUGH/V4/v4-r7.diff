@@ -1,0 +1,99 @@
+--- v4-plan-r6/v4.sh	2026-12-08 00:49:26.260558100 -0600
++++ v4-plan-r7/v4.sh	2026-12-08 06:20:37.378170000 -0600
+@@ -1,4 +1,5 @@
+-# ALV-N027 V4 driver, revision R6 (corrections of reviews R57, R58, R61, R62 and R71). Bash, Git Bash. DIAGNOSTIC ONLY - its result is never BR-7 evidence.
++# ALV-N027 V4 driver, revision R7 (corrections of reviews R57, R58, R61, R62 and R71; R80: runner pin, Q5 build probe, fresh V4 folder).
++# Bash, Git Bash. DIAGNOSTIC ONLY - its result is never BR-7 evidence.
+ # Nothing here kills any process except the one PowerShell process that x_launch itself starts (via GNU timeout, unverified until Q1);
+ # nothing here deletes any database or folder.
+ # Every mode first checks the four source files against the independent manifest whose SHA-256 the reviewer approved; the caller passes
+@@ -9,16 +10,22 @@
+ #   V4_MANIFEST_SHA=<hash> bash v4.sh q2 <freshDir>   exit codes through x_launch: cmd /c exit 7, then exit 0 (verdict, not PASS: no evidence)
+ #   V4_MANIFEST_SHA=<hash> bash v4.sh q3 <freshDir>   node q3.js <freshDir> (fixtures through the same verdict function)
+ #   V4_MANIFEST_SHA=<hash> bash v4.sh q4 <freshDir>   discovery only, with the gates and process inventories before and after
++#   V4_MANIFEST_SHA=<hash> bash v4.sh q5 <freshDir>   build only (the runner's exact dotnet build ... -nr:false), gates and process inventories
++#                                                     before and after; no database, API, Vite or browser; nothing is stopped
+ # Driver exit codes: 77 manifest, 78 finalization (hashes or required files), 79 final() rejected verdict.json, 80-89 verdict precedence
+ # (see v4-verdict.js), 85 probe FAIL, 90 fresh folder refused, 0 PASS.
+ REPO='c:/Users/firas/Documents/AI-Project-[Alveara-Dental]'
+ REPO_WIN='C:\Users\firas\Documents\AI-Project-[Alveara-Dental]'
+ CLIENT="$REPO/src/alveara-client"
+ S=/c/Users/firas/AppData/Local/Temp/claude/dfe629a69afb811c/afb95fc1-46b3-41b8-895f-3a50adaec3d9/scratchpad
+-PLAN="$S/v4-plan-r6"
+-MANIFEST="$S/v4-manifest/v4-r6.sha256"
++PLAN="$S/v4-plan-r7"
++MANIFEST="$S/v4-manifest/v4-r7.sha256"
+ EXP_HEAD=1b0083eb0b1b86b7bde4aa32643b36949fbb1b8b
+-EXP_DIFF=bd18e2d2b52bbfb8b5f9ba928cec8a3236426e0a58906b7b34b776d440253f84
++EXP_DIFF=e039d8003a36df40d54c67a90c462a657a37cb748e62c7a0db7d0cf5eb9cf85e   # R80: revision 4 plus the R77 table-scroll wrapper
++RUNNER=scripts/Invoke-RealBackendWalkthrough.ps1
++EXP_RUNNER=0ddb37676b925784393d72b8ffb948e5843ddb6062d956c95286cccf475536d5   # R80: the reviewed runner with -nr:false (R77)
++HOST_PROJECT_WIN="$REPO_WIN\\src\\Alveara.Api.ChainHost\\Alveara.Api.ChainHost.csproj"   # the runner's $hostProject (runner line 64)
++BUILD_LIMIT=300
+ EXP_CFG=215ae0668c047b77e2320bda64af933e9cfd0aed8d17c1b8f09be6d73552d716
+ EXP_PW=1.63.0
+ X_LIMIT=600; LIST_LIMIT=60; PHASE_LIMIT=60
+@@ -27,7 +34,7 @@
+   ' M src/alveara-client/src/components/ConfigEntityPanel.css' ' M src/alveara-client/src/components/ConfigEntityPanel.tsx' ' M src/alveara-client/src/components/FormField.css' \
+   ' M src/alveara-client/src/components/FormField.test.tsx' ' M src/alveara-client/src/pages/BackupRecoveryPage.test.tsx' ' M src/alveara-client/src/pages/backup/BackupLists.tsx' \
+   ' M src/alveara-client/src/pages/billing/Billing.css' ' M src/alveara-client/src/pages/billing/BillingSettingsPage.test.tsx' ' M src/alveara-client/src/pages/billing/BillingSettingsPage.tsx' \
+-  '?? Test-Data/' '?? docs/design/ALV-N013_UPDATE_DISTRIBUTION_AND_LIFECYCLE_ARCHITECTURE.md' | sort)
++  ' M scripts/Invoke-RealBackendWalkthrough.ps1' '?? Test-Data/' '?? docs/design/ALV-N013_UPDATE_DISTRIBUTION_AND_LIFECYCLE_ARCHITECTURE.md' | sort)
+ EXPECTED_TITLES="$PLAN/expected-titles.txt"
+ MANIFEST_NAMES=$(printf '%s\n' expected-titles.txt q3.js v4-verdict.js v4.sh)
+ 
+@@ -70,9 +77,13 @@
+   if left head; then v=$(timeout "$(cap 20)" git rev-parse HEAD 2>&1); r=$?
+     if [ $r -ne 0 ]; then unk "git rev-parse failed or timed out (rc $r)"; elif [ "$v" = "$EXP_HEAD" ]; then ok "HEAD $v"; else no "HEAD $v"; fi; fi
+   if left tree; then v=$(set -o pipefail; timeout "$(cap 20)" git status --short --untracked-files=normal | sort); r=$?
+-    if [ $r -ne 0 ]; then unk "git status failed or timed out (rc $r)"; elif [ "$v" = "$ALLOWED" ]; then ok "tree: exactly the 13 allowed entries"; else no "tree: $(echo "$v" | tr '\n' '|')"; fi; fi
++    if [ $r -ne 0 ]; then unk "git status failed or timed out (rc $r)"; elif [ "$v" = "$ALLOWED" ]; then ok "tree: exactly the 14 allowed entries"; else no "tree: $(echo "$v" | tr '\n' '|')"; fi; fi
+   if left diff; then v=$(set -o pipefail; timeout "$(cap 20)" git diff -- src | sha256sum | cut -c1-64); r=$?
+     if [ $r -ne 0 ]; then unk "git diff hash failed or timed out (rc $r)"; elif [ "$v" = "$EXP_DIFF" ]; then ok "src diff $v"; else no "src diff $v"; fi; fi
++  # R80: the runner is pinned in every gate phase (before discovery/build, right before X, after the run). A mismatch is FAIL, so it stops X
++  # (pre.status) and prevents PASS (post.status); an unreadable hash is NOT_VERIFIED, which also stops X and prevents PASS.
++  if left runner; then v=$(set -o pipefail; timeout "$(cap 20)" sha256sum "$RUNNER" | cut -c1-64); r=$?
++    if [ $r -ne 0 ]; then unk "runner hash failed or timed out (rc $r)"; elif [ "$v" = "$EXP_RUNNER" ]; then ok "runner $v"; else no "runner $v"; fi; fi
+   if left config; then v=$(set -o pipefail; timeout "$(cap 20)" sha256sum src/alveara-client/playwright.slice2-matrix.config.ts | cut -c1-64); r=$?
+     if [ $r -ne 0 ]; then unk "config hash failed or timed out (rc $r)"; elif [ "$v" = "$EXP_CFG" ]; then ok "matrix config $v"; else no "matrix config $v"; fi; fi
+   if left playwright; then v=$(timeout "$(cap 20)" node -p "require('./src/alveara-client/node_modules/@playwright/test/package.json').version" 2>&1); r=$?
+@@ -216,7 +227,7 @@
+ case "$1" in
+ run)
+   verify_manifest
+-  B="$S/v4-test5"; fresh "$B"; now > "$B/start.epoch"
++  B="$S/v4-test5-r7"; fresh "$B"   # R80: fresh folder; the failed v4-test5 stays as it is; now > "$B/start.epoch"
+   log "V4 run (diagnostic only, not BR-7 evidence)"; log "$MANIFEST_LINE"
+   procs "$B/procs-before.txt"; pb=$?
+   gate before "$B/gates-before.txt"; status_of $? > "$B/pre.status"
+@@ -292,5 +303,29 @@
+   echo "visibility limit: process inventories are snapshots before and after discovery; short-lived processes started and ended during discovery are not observed" >> "$B/q4-results.txt"
+   [ $g1 -eq 0 ] && [ "$(cat "$B/discovery.status")" = PASS ] && [ $g2 -eq 0 ] && [ $c -eq 0 ] && { echo "Q4 PASS" >> "$B/q4-results.txt"; cat "$B/q4-results.txt"; exit 0; }
+   echo "Q4 FAIL" >> "$B/q4-results.txt"; cat "$B/q4-results.txt"; exit 85 ;;
+-*) echo "usage: V4_MANIFEST_SHA=<approved hash> bash v4.sh run | q1|q2|q3|q4 <freshDir>"; exit 2 ;;
++q5)
++  # R80: build-only probe. The same command shape as the runner (PowerShell, & dotnet build <hostProject> --nologo -v q -nr:false), under a
++  # GNU timeout of BUILD_LIMIT seconds that kills only the PowerShell it starts. No database, API, Vite or browser; no process is stopped.
++  # PASS (exit 0) only if: before-gate PASS (incl. runner pin), build exit 0 with no timeout message, after-gate PASS, classification rc 0.
++  # Any new MSBuild node, compiler server (classified UNIDENTIFIED: dotnet ... VBCSCompiler.dll), unknown or V4-related process fails Q5 (85).
++  verify_manifest
++  B="$2"; fresh "$B"; log "Q5 build probe (no database, API, Vite or browser)"; log "$MANIFEST_LINE"; procs "$B/procs-before.txt"; pb=$?
++  gate before "$B/gates-before.txt"; g1=$?
++  if [ $g1 -eq 0 ]; then
++    bcmd="& dotnet build '$HOST_PROJECT_WIN' --nologo -v q -nr:false; exit \$LASTEXITCODE"
++    log "build limit=${BUILD_LIMIT}s command: powershell -NoProfile -Command \"$bcmd\""
++    t0=$SECONDS; timeout --foreground --verbose -s KILL "$BUILD_LIMIT" powershell -NoProfile -Command "$bcmd" > "$B/build.log" 2> "$B/build.timeout.log"; br=$?; t1=$SECONDS
++    echo "exit code: $br" >> "$B/build.log"
++    if grep -q '^timeout: sending signal' <(tr -d '\r' < "$B/build.timeout.log"); then echo "FAIL timeout or kill message present (rc $br, ${BUILD_LIMIT}s limit, $((t1 - t0))s)" > "$B/build.status"
++    elif [ $br -eq 0 ]; then echo "PASS exit 0 ($((t1 - t0))s)" > "$B/build.status"
++    else echo "FAIL exit $br ($((t1 - t0))s)" > "$B/build.status"; fi
++  else echo "FAIL not run: before-gate $(status_of $g1)" > "$B/build.status"; fi
++  log "build: $(cat "$B/build.status")"
++  gate after "$B/gates-after.txt"; g2=$?; procs "$B/procs-after.txt"; pa=$?
++  classify_new "$B/procs-before.txt" $pb "$B/procs-after.txt" $pa "$B/procs-new.txt"; c=$?
++  echo "before-gate $(status_of $g1); build $(cat "$B/build.status"); after-gate $(status_of $g2); process classification rc=$c (0 required)" > "$B/q5-results.txt"
++  echo "visibility limit: process inventories are snapshots before and after the build; short-lived processes started and ended during it are not observed" >> "$B/q5-results.txt"
++  [ $g1 -eq 0 ] && [[ "$(cat "$B/build.status")" == PASS* ]] && [ $g2 -eq 0 ] && [ $c -eq 0 ] && { echo "Q5 PASS" >> "$B/q5-results.txt"; cat "$B/q5-results.txt"; exit 0; }
++  echo "Q5 FAIL" >> "$B/q5-results.txt"; cat "$B/q5-results.txt"; exit 85 ;;
++*) echo "usage: V4_MANIFEST_SHA=<approved hash> bash v4.sh run | q1|q2|q3|q4|q5 <freshDir>"; exit 2 ;;
+ esac

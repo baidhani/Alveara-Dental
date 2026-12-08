@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "preGates": "PASS",
+  "discovery": "PASS",
+  "runner": "EXIT_0",
+  "childExitCode": 0,
+  "summary": "PASS",
+  "evidence": "FAIL",
+  "postGates": "PASS",
+  "exitCode": 88,
+  "overall": "FAIL",
+  "failureReasons": [
+    "AXE_KEY_SET: missing=[\"05-configuration-staff/390/light\"] extra=[\"99-unknown/390/light\"]"
+  ],
+  "note": "SYNTHETIC fixture: never acceptable as V4 execution evidence"
+}

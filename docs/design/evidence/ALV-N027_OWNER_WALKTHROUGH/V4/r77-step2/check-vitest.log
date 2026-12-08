@@ -1,0 +1,12 @@
+cmd: npx vitest run src/components/ConfigEntityPanel.test.tsx
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+
+ Test Files  1 passed (1)
+      Tests  27 passed (27)
+   Start at  06:11:07
+   Duration  7.92s (tests 76%, environment 14%, setup 5%, transform 3%, import 1%)
+
+exit code: 0
+seconds: 9

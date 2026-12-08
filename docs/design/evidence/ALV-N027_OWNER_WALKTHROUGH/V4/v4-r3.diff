@@ -1,0 +1,126 @@
+--- v4-plan-r2/v4.sh	2026-12-07 23:54:33.400036300 -0600
++++ v4-plan-r3/v4.sh	2026-12-08 00:02:12.098457900 -0600
+@@ -1,4 +1,4 @@
+-# ALV-N027 V4 driver, revision R2 (corrections of review R57). Bash, Git Bash. DIAGNOSTIC ONLY - its result is never BR-7 evidence.
++# ALV-N027 V4 driver, revision R3 (corrections of reviews R57 and R58). Bash, Git Bash. DIAGNOSTIC ONLY - its result is never BR-7 evidence.
+ # Nothing here kills any process except the one PowerShell process that x_launch itself starts (via GNU timeout, unverified until Q1);
+ # nothing here deletes any database or folder.
+ # Every mode first checks the four source files against the independent manifest whose SHA-256 the reviewer approved; the caller passes
+@@ -15,8 +15,8 @@
+ REPO_WIN='C:\Users\firas\Documents\AI-Project-[Alveara-Dental]'
+ CLIENT="$REPO/src/alveara-client"
+ S=/c/Users/firas/AppData/Local/Temp/claude/dfe629a69afb811c/afb95fc1-46b3-41b8-895f-3a50adaec3d9/scratchpad
+-PLAN="$S/v4-plan-r2"
+-MANIFEST="$S/v4-manifest/v4-r2.sha256"
++PLAN="$S/v4-plan-r3"
++MANIFEST="$S/v4-manifest/v4-r3.sha256"
+ EXP_HEAD=1b0083eb0b1b86b7bde4aa32643b36949fbb1b8b
+ EXP_DIFF=bd18e2d2b52bbfb8b5f9ba928cec8a3236426e0a58906b7b34b776d440253f84
+ EXP_CFG=215ae0668c047b77e2320bda64af933e9cfd0aed8d17c1b8f09be6d73552d716
+@@ -50,48 +50,56 @@
+   echo "$MANIFEST_LINE"
+ }
+ 
+-# sqlcmd with -b (error -> nonzero), login timeout 10 s, query timeout 15 s, hard cap 25 s; an error is NEVER read as an empty result
+-sq() { (set -o pipefail; MSYS_NO_PATHCONV=1 timeout 25 sqlcmd -S '.\SQLEXPRESS' -E -b -l 10 -t 15 -h -1 -W -Q "SET NOCOUNT ON; $1" 2>&1 | tr -d '\r'); }
++# sq <limitSec> <query>: sqlcmd with -b (error -> nonzero), login timeout 10 s, query timeout 15 s, hard cap <limitSec> (the phase's remaining
++# time, at most 25 s); an error or timeout is NEVER read as an empty result
++sq() { (set -o pipefail; MSYS_NO_PATHCONV=1 timeout "$1" sqlcmd -S '.\SQLEXPRESS' -E -b -l 10 -t 15 -h -1 -W -Q "SET NOCOUNT ON; $2" 2>&1 | tr -d '\r'); }
+ 
+ # gate <phase> <outfile>: ok/FAIL/NOTVERIFIED lines to <outfile>; returns 0 = PASS, 1 = FAIL, 2 = NOT_VERIFIED (FAIL wins).
+-# R57 item 4: cumulative PHASE_LIMIT per phase (checks after the limit are not run -> NOT_VERIFIED; a phase that ends past the limit is
+-# NOT_VERIFIED); every command is bounded by its own timeout and its exit status is kept; a failed command is never read as a pass.
++# R57 item 4 / R58 item 1: a HARD cumulative PHASE_LIMIT per phase. Every command's timeout is capped by the phase's remaining time (cap);
++# no new command starts when no time remains (left); a timed-out or incomplete check is NOT_VERIFIED; every exit status is kept separately;
++# a failed command is never read as a pass.
+ gate() {
+-  local ph=$1 out=$2 fail=0 nv=0 stopped=0 v r t0=$SECONDS
++  local ph=$1 out=$2 fail=0 nv=0 stopped=0 v r t0=$SECONDS dl=$((SECONDS + PHASE_LIMIT))
+   ok() { echo "$ph ok $*" >> "$out"; }; no() { echo "$ph FAIL $*" >> "$out"; fail=1; }; unk() { echo "$ph NOTVERIFIED $*" >> "$out"; nv=1; }
+-  left() { [ $stopped -eq 1 ] && return 1; [ $((SECONDS - t0)) -lt $PHASE_LIMIT ] && return 0
++  left() { [ $stopped -eq 1 ] && return 1; [ $((dl - SECONDS)) -ge 1 ] && return 0
+     unk "phase limit ${PHASE_LIMIT}s reached after $((SECONDS - t0))s; check '$1' and later checks not run"; stopped=1; return 1; }
++  cap() { local c=$((dl - SECONDS)); [ $c -gt "$1" ] && c=$1; [ $c -lt 1 ] && c=1; echo $c; }   # timeout 0 would mean "no limit": never pass 0
+   : > "$out"; cd "$REPO" || { no "cannot cd to repo"; return 1; }
+   { [ -z "${ALVERA_SQL_SERVER:-}" ] || [ "$ALVERA_SQL_SERVER" = '.\SQLEXPRESS' ]; } && ok "SQL instance .\\SQLEXPRESS" || no "ALVERA_SQL_SERVER=$ALVERA_SQL_SERVER"
+   { [ -z "${ALVERA_DATA_ROOT:-}" ] || [ "$ALVERA_DATA_ROOT" = 'C:\.alvera-data' ]; } && ok "data root C:\\.alvera-data" || no "ALVERA_DATA_ROOT=$ALVERA_DATA_ROOT"
+-  if left head; then v=$(timeout 20 git rev-parse HEAD 2>&1); r=$?
+-    if [ $r -ne 0 ]; then unk "git rev-parse failed (rc $r)"; elif [ "$v" = "$EXP_HEAD" ]; then ok "HEAD $v"; else no "HEAD $v"; fi; fi
+-  if left tree; then v=$(set -o pipefail; timeout 20 git status --short --untracked-files=normal | sort); r=$?
+-    if [ $r -ne 0 ]; then unk "git status failed (rc $r)"; elif [ "$v" = "$ALLOWED" ]; then ok "tree: exactly the 13 allowed entries"; else no "tree: $(echo "$v" | tr '\n' '|')"; fi; fi
+-  if left diff; then v=$(set -o pipefail; timeout 20 git diff -- src | sha256sum | cut -c1-64); r=$?
+-    if [ $r -ne 0 ]; then unk "git diff hash failed (rc $r)"; elif [ "$v" = "$EXP_DIFF" ]; then ok "src diff $v"; else no "src diff $v"; fi; fi
+-  if left config; then v=$(set -o pipefail; timeout 20 sha256sum src/alveara-client/playwright.slice2-matrix.config.ts | cut -c1-64); r=$?
+-    if [ $r -ne 0 ]; then unk "config hash failed (rc $r)"; elif [ "$v" = "$EXP_CFG" ]; then ok "matrix config $v"; else no "matrix config $v"; fi; fi
+-  if left playwright; then v=$(timeout 20 node -p "require('./src/alveara-client/node_modules/@playwright/test/package.json').version" 2>&1); r=$?
+-    if [ $r -ne 0 ]; then unk "playwright version read failed (rc $r)"; elif [ "$v" = "$EXP_PW" ]; then ok "playwright $v (package.json)"; else no "playwright $v"; fi; fi
+-  if left test-data; then local m mr l lr x xr
+-    m=$(timeout 40 sha256sum -c --quiet "$INV" 2>&1); mr=$?
+-    l=$(set -o pipefail; tr -d '\r' < "$INV" | grep -c .); lr=$?
+-    x=$(set -o pipefail; diff <(sed -E 's/^[0-9a-f]{64} \*//' "$INV" | tr -d '\r' | sort) <(timeout 20 find Test-Data -type f | sort) | wc -l); xr=$?
+-    if [ $mr -eq 124 ] || [ $lr -ne 0 ]; then unk "Test-Data check incomplete (sha rc $mr, count rc $lr)"
+-    elif [ $mr -eq 0 ] && [ "$l" = 72 ] && [ "$x" = 0 ]; then ok "Test-Data 72 listed, 0 mismatches, path sets equal"
+-    else no "Test-Data listed $l sha-rc $mr path-diff-lines $x (diff rc $xr): $(echo "$m" | head -3 | tr '\n' '|')"; fi; fi
+-  if left perms; then v=$(sq "SELECT HAS_PERMS_BY_NAME(NULL, NULL, 'VIEW ANY DATABASE')"); r=$?
+-    if [ $r -ne 0 ]; then unk "database visibility query failed (rc $r): $v"; elif [ "$v" = 1 ]; then ok "VIEW ANY DATABASE = 1"; else unk "VIEW ANY DATABASE = '$v'"; fi; fi
+-  if left residue; then v=$(sq "SELECT CONCAT(SUM(CASE WHEN name LIKE 'AlveraTest[_]%' THEN 1 ELSE 0 END),' ',SUM(CASE WHEN name LIKE 'AlveraWalk[_]%' THEN 1 ELSE 0 END),' ',SUM(CASE WHEN name LIKE 'AlveraChain%' THEN 1 ELSE 0 END)) FROM sys.databases"); r=$?
+-    if [ $r -ne 0 ]; then unk "residue query failed (rc $r): $v"; elif [ "$v" = "1 0 0" ]; then ok "residue 1 0 0"; elif [[ "$v" =~ ^[0-9]+\ [0-9]+\ [0-9]+$ ]]; then no "residue $v"; else unk "residue unparseable '$v'"; fi; fi
+-  if left walk-dbs; then v=$(sq "SELECT name + ' ' + CONVERT(varchar(30), create_date, 126) FROM sys.databases WHERE name LIKE 'AlveraWalk[_]%'"); r=$?
+-    if [ $r -ne 0 ]; then unk "walkthrough inventory failed (rc $r)"; elif [ -z "$v" ]; then ok "no AlveraWalk_ database"; else no "AlveraWalk_ databases: $(echo "$v" | tr '\n' '|')"; fi; fi
+-  if left ports; then local ns p hit; ns=$(timeout 20 netstat -ano 2>&1); r=$?
++  if left head; then v=$(timeout "$(cap 20)" git rev-parse HEAD 2>&1); r=$?
++    if [ $r -ne 0 ]; then unk "git rev-parse failed or timed out (rc $r)"; elif [ "$v" = "$EXP_HEAD" ]; then ok "HEAD $v"; else no "HEAD $v"; fi; fi
++  if left tree; then v=$(set -o pipefail; timeout "$(cap 20)" git status --short --untracked-files=normal | sort); r=$?
++    if [ $r -ne 0 ]; then unk "git status failed or timed out (rc $r)"; elif [ "$v" = "$ALLOWED" ]; then ok "tree: exactly the 13 allowed entries"; else no "tree: $(echo "$v" | tr '\n' '|')"; fi; fi
++  if left diff; then v=$(set -o pipefail; timeout "$(cap 20)" git diff -- src | sha256sum | cut -c1-64); r=$?
++    if [ $r -ne 0 ]; then unk "git diff hash failed or timed out (rc $r)"; elif [ "$v" = "$EXP_DIFF" ]; then ok "src diff $v"; else no "src diff $v"; fi; fi
++  if left config; then v=$(set -o pipefail; timeout "$(cap 20)" sha256sum src/alveara-client/playwright.slice2-matrix.config.ts | cut -c1-64); r=$?
++    if [ $r -ne 0 ]; then unk "config hash failed or timed out (rc $r)"; elif [ "$v" = "$EXP_CFG" ]; then ok "matrix config $v"; else no "matrix config $v"; fi; fi
++  if left playwright; then v=$(timeout "$(cap 20)" node -p "require('./src/alveara-client/node_modules/@playwright/test/package.json').version" 2>&1); r=$?
++    if [ $r -ne 0 ]; then unk "playwright version read failed or timed out (rc $r)"; elif [ "$v" = "$EXP_PW" ]; then ok "playwright $v (package.json)"; else no "playwright $v"; fi; fi
++  # Test-Data (R58 item 1): four separate steps, each status kept: hash check (0 match, 1 mismatch, else NOT_VERIFIED), listed paths,
++  # enumeration (find), comparison (diff: 0 equal, 1 different, else NOT_VERIFIED). Any step not run, failed or timed out -> NOT_VERIFIED.
++  local m=- mr=- lst=- lr=- l=- fnd=- fr=- dout=- dr=- td=1
++  if left test-data-hash; then m=$(timeout "$(cap 40)" sha256sum -c --quiet "$INV" 2>&1); mr=$?; else td=0; fi
++  if [ $td -eq 1 ] && left test-data-list; then lst=$(set -o pipefail; timeout "$(cap 10)" sed -E 's/^[0-9a-f]{64} [ *]//' "$INV" | tr -d '\r' | sort); lr=$?; l=$(grep -c . <<< "$lst"); else td=0; fi
++  if [ $td -eq 1 ] && left test-data-find; then fnd=$(set -o pipefail; timeout "$(cap 20)" find Test-Data -type f | sort); fr=$?; else td=0; fi
++  if [ $td -eq 1 ] && left test-data-compare; then dout=$(timeout "$(cap 10)" diff <(printf '%s\n' "$lst") <(printf '%s\n' "$fnd")); dr=$?; else td=0; fi
++  if [ $td -eq 0 ]; then unk "Test-Data check not completed within the phase budget (hash rc $mr, list rc $lr, find rc $fr, diff rc $dr)"
++  elif { [ "$mr" != 0 ] && [ "$mr" != 1 ]; } || [ "$lr" != 0 ] || [ "$fr" != 0 ] || { [ "$dr" != 0 ] && [ "$dr" != 1 ]; }; then
++    unk "Test-Data check incomplete (hash rc $mr, list rc $lr, find rc $fr, diff rc $dr)"
++  elif [ "$mr" = 0 ] && [ "$l" = 72 ] && [ "$dr" = 0 ]; then ok "Test-Data 72 listed, 0 hash mismatches, path sets equal (find and diff rc 0)"
++  else no "Test-Data listed $l, hash rc $mr, path sets differ (diff rc $dr): $(printf '%s\n' "$m" "$dout" | grep . | head -4 | tr '\n' '|')"; fi
++  if left perms; then v=$(sq "$(cap 25)" "SELECT HAS_PERMS_BY_NAME(NULL, NULL, 'VIEW ANY DATABASE')"); r=$?
++    if [ $r -ne 0 ]; then unk "database visibility query failed or timed out (rc $r): $v"; elif [ "$v" = 1 ]; then ok "VIEW ANY DATABASE = 1"; else unk "VIEW ANY DATABASE = '$v'"; fi; fi
++  if left residue; then v=$(sq "$(cap 25)" "SELECT CONCAT(SUM(CASE WHEN name LIKE 'AlveraTest[_]%' THEN 1 ELSE 0 END),' ',SUM(CASE WHEN name LIKE 'AlveraWalk[_]%' THEN 1 ELSE 0 END),' ',SUM(CASE WHEN name LIKE 'AlveraChain%' THEN 1 ELSE 0 END)) FROM sys.databases"); r=$?
++    if [ $r -ne 0 ]; then unk "residue query failed or timed out (rc $r): $v"; elif [ "$v" = "1 0 0" ]; then ok "residue 1 0 0"; elif [[ "$v" =~ ^[0-9]+\ [0-9]+\ [0-9]+$ ]]; then no "residue $v"; else unk "residue unparseable '$v'"; fi; fi
++  if left walk-dbs; then v=$(sq "$(cap 25)" "SELECT name + ' ' + CONVERT(varchar(30), create_date, 126) FROM sys.databases WHERE name LIKE 'AlveraWalk[_]%'"); r=$?
++    if [ $r -ne 0 ]; then unk "walkthrough inventory failed or timed out (rc $r)"; elif [ -z "$v" ]; then ok "no AlveraWalk_ database"; else no "AlveraWalk_ databases: $(echo "$v" | tr '\n' '|')"; fi; fi
++  if left ports; then local ns p hit; ns=$(timeout "$(cap 20)" netstat -ano 2>&1); r=$?
+     if [ $r -ne 0 ] || ! grep -q 'LISTENING' <<< "$ns"; then unk "port check not verified: netstat rc $r or no LISTENING lines"
+     else for p in 5072 5173; do hit=$(grep -E "[:.]$p\s.*LISTENING" <<< "$ns" | tr -s ' ' | head -2 | tr '\n' '|')
+       if [ -n "$hit" ]; then no "port $p in use: $hit"; else ok "port $p free"; fi; done; fi; fi
+-  [ $stopped -eq 0 ] && [ $((SECONDS - t0)) -gt $PHASE_LIMIT ] && unk "phase took $((SECONDS - t0))s > ${PHASE_LIMIT}s"
++  [ $((SECONDS - t0)) -gt $PHASE_LIMIT ] && unk "phase took $((SECONDS - t0))s > ${PHASE_LIMIT}s"
+   echo "$ph phase seconds $((SECONDS - t0))" >> "$out"
+   [ $fail -eq 1 ] && return 1; [ $nv -eq 1 ] && return 2; return 0
+ }
+@@ -109,7 +117,8 @@
+ }
+ # classify_new <before> <beforeRc> <after> <afterRc> <out>: processes in <after> but not in <before> (same pid AND creation time).
+ # Returns 0 nothing related or unknown, 1 V4 residue, 2 NOT_VERIFIED (failed inventory, missing metadata, unidentified). RESIDUE wins.
+-# Order: related evidence first, then missing metadata, then the idle MSBuild reuse node (INFO), then known unrelated tools.
++# Order: related evidence first, then missing metadata, then known unrelated tools. R58 item 2: no process is INFO any more; a new MSBuild
++# reuse-capable node (MSBuild.dll + nodeReuse:true) is NOT_VERIFIED, because neither its idleness nor its lack of V4 relationship is established.
+ classify_new() {
+   local before=$1 brc=$2 after=$3 arc=$4 out=$5 rc=0 line pid ppid name created cmd
+   : > "$out"
+@@ -119,7 +128,7 @@
+     if [[ "$name" == Alveara.ChainHost.exe || "$cmd" == *"$REPO_WIN"* || "$cmd" == *Alveara* || "$cmd" == *5173* || "$cmd" == *5072* || "$cmd" == *ms-playwright* || "$cmd" == *v4-test5* || "$cmd" == *v4-probes* ]]; then
+       echo "RESIDUE $line" >> "$out"; rc=1
+     elif [ -z "$pid" ] || [ -z "$created" ] || [ -z "$cmd" ]; then echo "NOTVERIFIED missing metadata: $line" >> "$out"; [ $rc -eq 0 ] && rc=2
+-    elif [[ "$cmd" == *MSBuild.dll* && "$cmd" == *nodeReuse:true* ]]; then echo "INFO idle MSBuild reuse node: $line" >> "$out"
++    elif [[ "$cmd" == *MSBuild.dll* ]]; then echo "NOTVERIFIED MSBuild node (reuse-capable; idleness and V4 relationship not established): $line" >> "$out"; [ $rc -eq 0 ] && rc=2
+     elif [[ "$cmd" == *"Microsoft VS Code"* || "$cmd" == *.vscode* || "$cmd" == *OpenAI.Codex* || "$cmd" == *claude* || "$cmd" == *Get-CimInstance* ]]; then echo "UNRELATED $line" >> "$out"
+     else echo "UNIDENTIFIED $line" >> "$out"; [ $rc -eq 0 ] && rc=2; fi
+   done < <(comm -13 <(cut -d'|' -f1,4 "$before" | sort) <(cut -d'|' -f1,4 "$after" | sort) | while IFS='|' read -r pid created; do awk -F'|' -v p="$pid" -v c="$created" '$1 == p && $4 == c' "$after" | head -1; done)

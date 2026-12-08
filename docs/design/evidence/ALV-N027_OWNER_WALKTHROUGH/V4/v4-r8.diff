@@ -1,0 +1,63 @@
+--- v4-plan-r7/v4.sh	2026-12-08 06:20:37.378170000 -0600
++++ v4-plan-r8/v4.sh	2026-12-08 06:28:35.472526800 -0600
+@@ -1,4 +1,5 @@
+-# ALV-N027 V4 driver, revision R7 (corrections of reviews R57, R58, R61, R62 and R71; R80: runner pin, Q5 build probe, fresh V4 folder).
++# ALV-N027 V4 driver, revision R8 (corrections of reviews R57, R58, R61, R62 and R71; R80: runner pin, Q5 build probe, fresh V4 folder;
++# R82: start.epoch restored, Q5 needs a usable baseline inventory, Q5 builds from the runner's working directory).
+ # Bash, Git Bash. DIAGNOSTIC ONLY - its result is never BR-7 evidence.
+ # Nothing here kills any process except the one PowerShell process that x_launch itself starts (via GNU timeout, unverified until Q1);
+ # nothing here deletes any database or folder.
+@@ -18,13 +19,14 @@
+ REPO_WIN='C:\Users\firas\Documents\AI-Project-[Alveara-Dental]'
+ CLIENT="$REPO/src/alveara-client"
+ S=/c/Users/firas/AppData/Local/Temp/claude/dfe629a69afb811c/afb95fc1-46b3-41b8-895f-3a50adaec3d9/scratchpad
+-PLAN="$S/v4-plan-r7"
+-MANIFEST="$S/v4-manifest/v4-r7.sha256"
++PLAN="$S/v4-plan-r8"
++MANIFEST="$S/v4-manifest/v4-r8.sha256"
+ EXP_HEAD=1b0083eb0b1b86b7bde4aa32643b36949fbb1b8b
+ EXP_DIFF=e039d8003a36df40d54c67a90c462a657a37cb748e62c7a0db7d0cf5eb9cf85e   # R80: revision 4 plus the R77 table-scroll wrapper
+ RUNNER=scripts/Invoke-RealBackendWalkthrough.ps1
+ EXP_RUNNER=0ddb37676b925784393d72b8ffb948e5843ddb6062d956c95286cccf475536d5   # R80: the reviewed runner with -nr:false (R77)
+ HOST_PROJECT_WIN="$REPO_WIN\\src\\Alveara.Api.ChainHost\\Alveara.Api.ChainHost.csproj"   # the runner's $hostProject (runner line 64)
++API_DIR_WIN="$REPO_WIN\\src\\Alveara.Api"   # the runner's $apiProject (runner line 62), its build working directory (R82 item 3)
+ BUILD_LIMIT=300
+ EXP_CFG=215ae0668c047b77e2320bda64af933e9cfd0aed8d17c1b8f09be6d73552d716
+ EXP_PW=1.63.0
+@@ -227,7 +229,9 @@
+ case "$1" in
+ run)
+   verify_manifest
+-  B="$S/v4-test5-r7"; fresh "$B"   # R80: fresh folder; the failed v4-test5 stays as it is; now > "$B/start.epoch"
++  # R80: fresh folder; the failed v4-test5 stays as it is. R82 item 1: start.epoch is written on its own executable line.
++  B="$S/v4-test5-r7"; fresh "$B"
++  now > "$B/start.epoch"
+   log "V4 run (diagnostic only, not BR-7 evidence)"; log "$MANIFEST_LINE"
+   procs "$B/procs-before.txt"; pb=$?
+   gate before "$B/gates-before.txt"; status_of $? > "$B/pre.status"
+@@ -311,8 +315,11 @@
+   verify_manifest
+   B="$2"; fresh "$B"; log "Q5 build probe (no database, API, Vite or browser)"; log "$MANIFEST_LINE"; procs "$B/procs-before.txt"; pb=$?
+   gate before "$B/gates-before.txt"; g1=$?
+-  if [ $g1 -eq 0 ]; then
+-    bcmd="& dotnet build '$HOST_PROJECT_WIN' --nologo -v q -nr:false; exit \$LASTEXITCODE"
++  # R82 item 2: no build without a usable baseline inventory (procs-before.txt.status keeps its rc and line counts).
++  if [ $pb -ne 0 ]; then echo "FAIL not run: baseline process inventory not usable ($(cat "$B/procs-before.txt.status"))" > "$B/build.status"
++  elif [ $g1 -eq 0 ]; then
++    # R82 item 3: the same working directory as the runner (Push-Location -LiteralPath $apiProject = src\Alveara.Api), same absolute project.
++    bcmd="Set-Location -LiteralPath '$API_DIR_WIN'; & dotnet build '$HOST_PROJECT_WIN' --nologo -v q -nr:false; exit \$LASTEXITCODE"
+     log "build limit=${BUILD_LIMIT}s command: powershell -NoProfile -Command \"$bcmd\""
+     t0=$SECONDS; timeout --foreground --verbose -s KILL "$BUILD_LIMIT" powershell -NoProfile -Command "$bcmd" > "$B/build.log" 2> "$B/build.timeout.log"; br=$?; t1=$SECONDS
+     echo "exit code: $br" >> "$B/build.log"
+@@ -323,9 +330,9 @@
+   log "build: $(cat "$B/build.status")"
+   gate after "$B/gates-after.txt"; g2=$?; procs "$B/procs-after.txt"; pa=$?
+   classify_new "$B/procs-before.txt" $pb "$B/procs-after.txt" $pa "$B/procs-new.txt"; c=$?
+-  echo "before-gate $(status_of $g1); build $(cat "$B/build.status"); after-gate $(status_of $g2); process classification rc=$c (0 required)" > "$B/q5-results.txt"
++  echo "baseline inventory rc=$pb ($(cat "$B/procs-before.txt.status")); before-gate $(status_of $g1); build $(cat "$B/build.status"); after-gate $(status_of $g2); process classification rc=$c (0 required)" > "$B/q5-results.txt"
+   echo "visibility limit: process inventories are snapshots before and after the build; short-lived processes started and ended during it are not observed" >> "$B/q5-results.txt"
+-  [ $g1 -eq 0 ] && [[ "$(cat "$B/build.status")" == PASS* ]] && [ $g2 -eq 0 ] && [ $c -eq 0 ] && { echo "Q5 PASS" >> "$B/q5-results.txt"; cat "$B/q5-results.txt"; exit 0; }
++  [ $pb -eq 0 ] && [ $g1 -eq 0 ] && [[ "$(cat "$B/build.status")" == PASS* ]] && [ $g2 -eq 0 ] && [ $c -eq 0 ] && { echo "Q5 PASS" >> "$B/q5-results.txt"; cat "$B/q5-results.txt"; exit 0; }
+   echo "Q5 FAIL" >> "$B/q5-results.txt"; cat "$B/q5-results.txt"; exit 85 ;;
+ *) echo "usage: V4_MANIFEST_SHA=<approved hash> bash v4.sh run | q1|q2|q3|q4|q5 <freshDir>"; exit 2 ;;
+ esac

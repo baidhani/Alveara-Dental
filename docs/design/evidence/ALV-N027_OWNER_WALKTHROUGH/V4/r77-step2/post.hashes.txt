@@ -1,0 +1,4 @@
+beb89f459949033d4e0d8d6fb0d88d44b6c8b66c314d21e819a42d5a2e619c5c *src/alveara-client/src/components/ConfigEntityPanel.tsx
+0ddb37676b925784393d72b8ffb948e5843ddb6062d956c95286cccf475536d5 *scripts/Invoke-RealBackendWalkthrough.ps1
+e039d8003a36df40d54c67a90c462a657a37cb748e62c7a0db7d0cf5eb9cf85e */c/Users/firas/AppData/Local/Temp/claude/dfe629a69afb811c/afb95fc1-46b3-41b8-895f-3a50adaec3d9/scratchpad/r77-step2/src-after.diff
+f6502f2341923e88d327f5d38859404d84b0c50583724cde6d1671a96a7b30d3 */c/Users/firas/AppData/Local/Temp/claude/dfe629a69afb811c/afb95fc1-46b3-41b8-895f-3a50adaec3d9/scratchpad/r77-step2/r77-change.diff

@@ -1,0 +1,55 @@
+--- v4-plan-r9/v4.sh	2026-12-08 06:43:35.123646600 -0600
++++ v4-plan-r10/v4.sh	2026-12-08 07:12:25.308612600 -0600
+@@ -1,6 +1,6 @@
+-# ALV-N027 V4 driver, revision R9 (corrections of reviews R57, R58, R61, R62 and R71; R80: runner pin, Q5 build probe, fresh V4 folder;
++# ALV-N027 V4 driver, revision R10 (corrections of reviews R57, R58, R61, R62 and R71; R80: runner pin, Q5 build probe, fresh V4 folder;
+ # R82: start.epoch restored, Q5 needs a usable baseline inventory, Q5 builds from the runner's working directory;
+-# R84: a failed Set-Location stops Q5's PowerShell before dotnet build).
++# R84: a failed Set-Location stops Q5's PowerShell before dotnet build; R85: the U-103 ledger in the allowed tree and pinned by every gate).
+ # Bash, Git Bash. DIAGNOSTIC ONLY - its result is never BR-7 evidence.
+ # Nothing here kills any process except the one PowerShell process that x_launch itself starts (via GNU timeout, unverified until Q1);
+ # nothing here deletes any database or folder.
+@@ -20,12 +20,14 @@
+ REPO_WIN='C:\Users\firas\Documents\AI-Project-[Alveara-Dental]'
+ CLIENT="$REPO/src/alveara-client"
+ S=/c/Users/firas/AppData/Local/Temp/claude/dfe629a69afb811c/afb95fc1-46b3-41b8-895f-3a50adaec3d9/scratchpad
+-PLAN="$S/v4-plan-r9"
+-MANIFEST="$S/v4-manifest/v4-r9.sha256"
++PLAN="$S/v4-plan-r10"
++MANIFEST="$S/v4-manifest/v4-r10.sha256"
+ EXP_HEAD=1b0083eb0b1b86b7bde4aa32643b36949fbb1b8b
+ EXP_DIFF=e039d8003a36df40d54c67a90c462a657a37cb748e62c7a0db7d0cf5eb9cf85e   # R80: revision 4 plus the R77 table-scroll wrapper
+ RUNNER=scripts/Invoke-RealBackendWalkthrough.ps1
+ EXP_RUNNER=0ddb37676b925784393d72b8ffb948e5843ddb6062d956c95286cccf475536d5   # R80: the reviewed runner with -nr:false (R77)
++LEDGER=docs/stabilization/UNASSIGNED_FINDINGS.md
++EXP_LEDGER=9dffef6ca84bd1e7814581cdd004276c669d1248c837ed9e975134c6d7cf8233   # R85: the ledger with the R83-approved U-103 row appended
+ HOST_PROJECT_WIN="$REPO_WIN\\src\\Alveara.Api.ChainHost\\Alveara.Api.ChainHost.csproj"   # the runner's $hostProject (runner line 64)
+ API_DIR_WIN="$REPO_WIN\\src\\Alveara.Api"   # the runner's $apiProject (runner line 62), its build working directory (R82 item 3)
+ BUILD_LIMIT=300
+@@ -37,7 +39,7 @@
+   ' M src/alveara-client/src/components/ConfigEntityPanel.css' ' M src/alveara-client/src/components/ConfigEntityPanel.tsx' ' M src/alveara-client/src/components/FormField.css' \
+   ' M src/alveara-client/src/components/FormField.test.tsx' ' M src/alveara-client/src/pages/BackupRecoveryPage.test.tsx' ' M src/alveara-client/src/pages/backup/BackupLists.tsx' \
+   ' M src/alveara-client/src/pages/billing/Billing.css' ' M src/alveara-client/src/pages/billing/BillingSettingsPage.test.tsx' ' M src/alveara-client/src/pages/billing/BillingSettingsPage.tsx' \
+-  ' M scripts/Invoke-RealBackendWalkthrough.ps1' '?? Test-Data/' '?? docs/design/ALV-N013_UPDATE_DISTRIBUTION_AND_LIFECYCLE_ARCHITECTURE.md' | sort)
++  ' M scripts/Invoke-RealBackendWalkthrough.ps1' ' M docs/stabilization/UNASSIGNED_FINDINGS.md' '?? Test-Data/' '?? docs/design/ALV-N013_UPDATE_DISTRIBUTION_AND_LIFECYCLE_ARCHITECTURE.md' | sort)
+ EXPECTED_TITLES="$PLAN/expected-titles.txt"
+ MANIFEST_NAMES=$(printf '%s\n' expected-titles.txt q3.js v4-verdict.js v4.sh)
+ 
+@@ -80,13 +82,16 @@
+   if left head; then v=$(timeout "$(cap 20)" git rev-parse HEAD 2>&1); r=$?
+     if [ $r -ne 0 ]; then unk "git rev-parse failed or timed out (rc $r)"; elif [ "$v" = "$EXP_HEAD" ]; then ok "HEAD $v"; else no "HEAD $v"; fi; fi
+   if left tree; then v=$(set -o pipefail; timeout "$(cap 20)" git status --short --untracked-files=normal | sort); r=$?
+-    if [ $r -ne 0 ]; then unk "git status failed or timed out (rc $r)"; elif [ "$v" = "$ALLOWED" ]; then ok "tree: exactly the 14 allowed entries"; else no "tree: $(echo "$v" | tr '\n' '|')"; fi; fi
++    if [ $r -ne 0 ]; then unk "git status failed or timed out (rc $r)"; elif [ "$v" = "$ALLOWED" ]; then ok "tree: exactly the 15 allowed entries"; else no "tree: $(echo "$v" | tr '\n' '|')"; fi; fi
+   if left diff; then v=$(set -o pipefail; timeout "$(cap 20)" git diff -- src | sha256sum | cut -c1-64); r=$?
+     if [ $r -ne 0 ]; then unk "git diff hash failed or timed out (rc $r)"; elif [ "$v" = "$EXP_DIFF" ]; then ok "src diff $v"; else no "src diff $v"; fi; fi
+   # R80: the runner is pinned in every gate phase (before discovery/build, right before X, after the run). A mismatch is FAIL, so it stops X
+   # (pre.status) and prevents PASS (post.status); an unreadable hash is NOT_VERIFIED, which also stops X and prevents PASS.
+   if left runner; then v=$(set -o pipefail; timeout "$(cap 20)" sha256sum "$RUNNER" | cut -c1-64); r=$?
+     if [ $r -ne 0 ]; then unk "runner hash failed or timed out (rc $r)"; elif [ "$v" = "$EXP_RUNNER" ]; then ok "runner $v"; else no "runner $v"; fi; fi
++  # R85: the findings ledger is pinned the same way, in every gate phase. Mismatch FAIL; unreadable or timed-out hash NOT_VERIFIED.
++  if left ledger; then v=$(set -o pipefail; timeout "$(cap 20)" sha256sum "$LEDGER" | cut -c1-64); r=$?
++    if [ $r -ne 0 ]; then unk "ledger hash failed or timed out (rc $r)"; elif [ "$v" = "$EXP_LEDGER" ]; then ok "ledger $v"; else no "ledger $v"; fi; fi
+   if left config; then v=$(set -o pipefail; timeout "$(cap 20)" sha256sum src/alveara-client/playwright.slice2-matrix.config.ts | cut -c1-64); r=$?
+     if [ $r -ne 0 ]; then unk "config hash failed or timed out (rc $r)"; elif [ "$v" = "$EXP_CFG" ]; then ok "matrix config $v"; else no "matrix config $v"; fi; fi
+   if left playwright; then v=$(timeout "$(cap 20)" node -p "require('./src/alveara-client/node_modules/@playwright/test/package.json').version" 2>&1); r=$?

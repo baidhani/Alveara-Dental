@@ -1,0 +1,17 @@
+manifest 6bd469f888804013e59df01fe0e6572de5027f135236210c46c5de47713fb3c9 verified: expected-titles.txt: OK q3.js: OK v4-verdict.js: OK v4.sh: OK 
+warning: in the working copy of 'src/alveara-client/src/components/ConfigEntityPanel.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/components/FormField.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/components/FormField.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/pages/billing/BillingSettingsPage.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/pages/billing/BillingSettingsPage.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/components/ConfigEntityPanel.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/components/FormField.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/components/FormField.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/pages/billing/BillingSettingsPage.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/pages/billing/BillingSettingsPage.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/components/ConfigEntityPanel.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/components/FormField.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/components/FormField.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/pages/billing/BillingSettingsPage.test.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/alveara-client/src/pages/billing/BillingSettingsPage.tsx', LF will be replaced by CRLF the next time Git touches it
+verdict exit 87, final() exit 87, hashes verified (53 files); driver exit 87 (see /c/Users/firas/AppData/Local/Temp/claude/dfe629a69afb811c/afb95fc1-46b3-41b8-895f-3a50adaec3d9/scratchpad/v4-test5/verdict.json)
