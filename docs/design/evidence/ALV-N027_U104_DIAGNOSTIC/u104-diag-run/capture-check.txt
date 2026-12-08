@@ -1,0 +1,3 @@
+INTEGRITY OK entries=12 counts={"request-failed-cancelled":6,"2xx-valid-json":6} pendingAtEnd=0 unsettledAfterWait=0 listenerErrors=0
+PLAYWRIGHT test7=ok 7 passed (1.1m)
+VERDICT CONCLUSIVE TEST7-OBSERVED test7-outcomes-by-cell={"1280/light":["request-failed-cancelled","2xx-valid-json"],"1280/dark":["request-failed-cancelled","2xx-valid-json"],"390/light":["request-failed-cancelled","2xx-valid-json"],"390/dark":["request-failed-cancelled","2xx-valid-json"],"zoom200/light":["request-failed-cancelled","2xx-valid-json"],"zoom200/dark":["request-failed-cancelled","2xx-valid-json"]}

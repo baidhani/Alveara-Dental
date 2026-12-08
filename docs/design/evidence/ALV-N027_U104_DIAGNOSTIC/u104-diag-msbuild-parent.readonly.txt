@@ -1,0 +1,7 @@
+53960|33756|dotnet.exe|2026-12-08T12:42:18.1224230-06:00|"C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\10.0.403\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:true /low:false
+26880|33756|dotnet.exe|2026-12-08T12:42:18.1224580-06:00|"C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\10.0.403\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:true /low:false
+52756|33756|dotnet.exe|2026-12-08T12:42:18.1224700-06:00|"C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\10.0.403\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:true /low:false
+59800|33756|dotnet.exe|2026-12-08T12:42:18.1226330-06:00|"C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\10.0.403\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:true /low:false
+55176|33756|dotnet.exe|2026-12-08T12:42:18.1227590-06:00|"C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\10.0.403\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:true /low:false
+56428|33756|dotnet.exe|2026-12-08T12:42:18.1228990-06:00|"C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\10.0.403\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:true /low:false
+55424|33756|dotnet.exe|2026-12-08T12:42:18.1230360-06:00|"C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\10.0.403\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:true /low:false

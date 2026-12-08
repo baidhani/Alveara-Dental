@@ -1,0 +1,28 @@
+Database AlveraWalk_diag_u104_config_723f9566 created in C:\.alvera-data\Test-Data\Database
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Reporting\MeasurementBaselineService.cs(66,48): warning EF1003: Method 'SqlQueryRaw' inserts concatenated strings directly into the SQL, without any protection against SQL injection. Consider using 'SqlQuery' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Alveara.Api.csproj]
+
+Build succeeded.
+
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Reporting\MeasurementBaselineService.cs(66,48): warning EF1003: Method 'SqlQueryRaw' inserts concatenated strings directly into the SQL, without any protection against SQL injection. Consider using 'SqlQuery' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Alveara.Api.csproj]
+    1 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:21.88
+Done.
+Database state: SetUp
+Chain host healthy on http://127.0.0.1:5072 (environment Test, test support on); running diag-u104.config.ts ...
+
+Running 7 tests using 1 worker
+
+  ok 1 [chromium] › e2e\diag-u104-patient-load.spec.ts:315:1 › 1 Sign-in: themed controls and button (S2-01) at every width (5.3s)
+  ok 2 [chromium] › e2e\diag-u104-patient-load.spec.ts:329:1 › 2 Setup page after setup: the Go to sign in link (U-044) (5.0s)
+  ok 3 [chromium] › e2e\diag-u104-patient-load.spec.ts:343:1 › 3 Dashboard: banner tokens (F-168), owner-notice link (U-044), narrow menu (F-161) and F-163 (7.7s)
+  ok 4 [chromium] › e2e\diag-u104-patient-load.spec.ts:377:1 › 4 Notifications: the toggles are tabs that do not touch (F-139, F-167) (5.5s)
+  ok 5 [chromium] › e2e\diag-u104-patient-load.spec.ts:391:1 › 5 Practice Configuration: read-only fields (F-019, U-097); Add location opens in view with focus (F-020); Staff row cells aligned (U-099) (16.4s)
+  ok 6 [chromium] › e2e\diag-u104-patient-load.spec.ts:457:1 › 6 Import a patient: file input on its own line (U-028); no empty status box (U-035) (5.7s)
+  ok 7 [chromium] › e2e\diag-u104-patient-load.spec.ts:475:1 › 7 Patient workspace: the tab pattern (D-02) and the export status (U-035); F-162 on Patients (7.9s)
+
+  7 passed (1.1m)
+Database AlveraWalk_diag_u104_config_723f9566 dropped (its files went with it).
+Output kept in C:\Users\firas\AppData\Local\Temp\claude\dfe629a69afb811c\afb95fc1-46b3-41b8-895f-3a50adaec3d9\scratchpad\u104-diag-run\out
+exit code: 0

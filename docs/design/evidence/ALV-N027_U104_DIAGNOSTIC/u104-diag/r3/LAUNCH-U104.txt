@@ -1,0 +1,10 @@
+( set -C
+  D=/c/Users/firas/AppData/Local/Temp/claude/dfe629a69afb811c/afb95fc1-46b3-41b8-895f-3a50adaec3d9/scratchpad
+  SH=$D/u104-diag/r3/u104diag.sh
+  OUT=$D/u104-diag-run.driver.out; EXF=$D/u104-diag-run.driver.exit.txt
+  for f in "$D/u104-diag-run" "$OUT" "$EXF"; do if [ -e "$f" ] || [ -L "$f" ]; then echo "LAUNCH REFUSED: $f exists"; exit 91; fi; done
+  [ "$(sha256sum "$SH" | cut -c1-64)" = 41fc8066872f1f873775e55b8e32b3471c946782686fb006177be732cbbf54b6 ] || { echo "LAUNCH REFUSED: script hash"; exit 92; }
+  bash "$SH" > "$OUT" 2>&1
+  rc=$?
+  echo "$rc" > "$EXF" || { echo "RECORDING FAILED: could not write $EXF (driver exit $rc)"; exit 93; }
+  exit "$rc" )
