@@ -81,7 +81,8 @@ export function BackupHistory({ records, canManage, onChanged, onRestore }: { re
                 {r.verificationStatus === "VerificationFailed" && <div>{describeBackupCode(r.verificationFailureCode)}</div>}
               </td>
               {canManage && (
-                <td className="alv-config-panel__actions">
+                <td className="alv-config-panel__actions-cell">
+                  <div className="alv-config-panel__actions">
                   {r.status === "Succeeded" && (
                     <>
                       <Button disabled={busyId !== null} onClick={() => hashCheck(r)} aria-label={`Check file hash for backup of ${when(r.startedAtUtc)}`}>
@@ -92,6 +93,7 @@ export function BackupHistory({ records, canManage, onChanged, onRestore }: { re
                       </Button>
                     </>
                   )}
+                  </div>
                 </td>
               )}
             </tr>

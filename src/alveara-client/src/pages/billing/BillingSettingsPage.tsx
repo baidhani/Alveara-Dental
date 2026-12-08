@@ -35,7 +35,8 @@ export function BillingSettingsPage() {
         The payment methods the practice records payments under. The four built-in methods are always available. A method you add is one of those four kinds for reporting; a method you stop using is no longer
         offered for new payments, and the payments already recorded under it keep showing it. A method is never deleted or renamed.
       </p>
-      <p className="alv-clinical__status" role="status" aria-live="polite">{status ?? "Nothing has been changed in this visit."}</p>
+      {/* U-098: no default text; the live region stays mounted so the messages from actions in this visit are announced */}
+      <p className="alv-clinical__status" role="status" aria-live="polite">{status}</p>
       <PaymentMethodsSettings methods={methods} onChanged={(m, text) => { setMethods(m); setStatus(text); }} />
     </section>
   );

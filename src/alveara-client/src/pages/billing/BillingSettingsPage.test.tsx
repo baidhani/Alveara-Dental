@@ -54,7 +54,7 @@ describe("the Billing settings page", () => {
     const api = stubApi({ methods: [...builtIns(), venmo({ isActive: false })] });
     await openPage();
     expect(api.calls.some((c) => c.method === "GET" && c.url.includes("/api/billing/payment-methods") && c.url.includes("includeInactive=true"))).toBe(true);
-    expect(screen.getByRole("status")).toHaveTextContent("Nothing has been changed in this visit.");
+    expect(screen.getByRole("status")).toBeEmptyDOMElement(); // U-098: no default status text before any action
     await userEvent.setup().click(screen.getByText("Payment methods"));
     expect(within(screen.getByRole("table", { name: "Payment methods" })).getByText("Venmo")).toBeInTheDocument();
   });
@@ -67,6 +67,8 @@ describe("the Billing settings page", () => {
     expect(screen.queryByRole("button", { name: "Add a payment method" })).not.toBeInTheDocument();
   });
 
+  /** U-098: the page's polite live status region (the one under the heading, not a row's "Just saved" label). */
+  const liveStatus = () => { const el = document.querySelector<HTMLElement>(".alv-bill > p.alv-clinical__status"); expect(el).toHaveAttribute("role", "status"); expect(el).toHaveAttribute("aria-live", "polite"); return el!; };
   it("lists the methods with built-ins always in use, adds a named method of one of the four kinds, and stops using one without deleting it", async () => {
     const user = userEvent.setup();
     const api = stubApi({ methods: [...builtIns(), venmo()] });
@@ -83,12 +85,14 @@ describe("the Billing settings page", () => {
     await user.click(screen.getByRole("button", { name: "Add method" }));
     expect(posts(api, "/api/billing/payment-methods").find((c) => !c.url.includes("/active"))?.body).toEqual({ name: "Zelle", kind: "Other" });
     expect(await screen.findByText("Payment method Zelle is available.")).toBeInTheDocument();
+    expect(liveStatus()).toHaveTextContent("Payment method Zelle is available.");                         // U-098: the action message is in the live status region
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();                                          // closed after the add, the new method marked
     expect(within(table).getByText("Zelle").closest("tr")).toHaveTextContent("Just saved");
 
     await user.click(within(section).getByRole("button", { name: "Stop using Venmo" }));
     expect(posts(api, "/active")[0].body).toEqual({ active: false, rowVersion: "vv1" });
     expect(await screen.findByText("Venmo is no longer offered for new payments.")).toBeInTheDocument();
+    expect(liveStatus()).toHaveTextContent("Venmo is no longer offered for new payments.");
   });
 
   it("shows why a method could not be added and keeps what was typed", async () => {

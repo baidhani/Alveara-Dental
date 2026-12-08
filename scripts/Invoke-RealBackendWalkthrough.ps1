@@ -91,7 +91,7 @@ try {
         # Windows PowerShell treats text a native command writes to its error stream (a build warning) as an error when errors stop the script; the exit code decides instead.
         $ErrorActionPreference = 'Continue'
         if (-not $SkipBuild) {
-            & dotnet build $hostProject --nologo -v q   # the chain host project builds the API and the test-support library with it
+            & dotnet build $hostProject --nologo -v q -nr:false   # the chain host project builds the API and the test-support library with it; -nr:false: no MSBuild node stays running after the build (ALV-N027 V4, R77)
             if ($LASTEXITCODE -ne 0) { throw 'dotnet build failed.' }
         }
         & dotnet ef database update --no-build --connection $connection

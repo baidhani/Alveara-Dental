@@ -352,6 +352,7 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
           {state.rows.length > 0 && visibleRows.length === 0 && <EmptyState title={`No ${nounPlural} match "${search}"`} />}
 
           {visibleRows.length > 0 && (
+            <div className="alv-table-scroll" role="region" aria-label={`${nounPlural} (table)`} tabIndex={0}>{/* ALV-N027 V4 (R77): a wide list scrolls inside this region, never the page */}
             <table className="alv-config-panel__table">
               <thead>
                 <tr>
@@ -373,7 +374,8 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
                         {row.isActive ? "Active" : "Inactive"}
                       </span>
                     </td>
-                    <td className="alv-config-panel__actions">
+                    <td className="alv-config-panel__actions-cell">
+                      <div className="alv-config-panel__actions">
                       {(canEdit?.(row) ?? true) && (
                         <Button onClick={() => openForm(row)} disabled={saving} aria-label={`Edit ${searchText(row)}`}>
                           Edit
@@ -387,11 +389,13 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
                       )}
                       {activeToggleDisabledReason?.(row) && <span className="alv-form-field__hint">{activeToggleDisabledReason(row)}</span>}
                       {rowActions?.(row, async () => { await refresh(); })}
+                      </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            </div>
           )}
         </>
       )}

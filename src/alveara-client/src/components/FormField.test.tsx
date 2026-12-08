@@ -54,6 +54,6 @@ describe("ALV-N027 (F-019): read-only fields", () => {
   it("the stylesheet gives them a distinct, non-editable look", async () => {
     const { readFileSync } = await import("node:fs");
     const css = readFileSync(`${process.cwd()}/src/components/FormField.css`, "utf-8");
-    expect(css).toMatch(/\.alv-form-field__input:read-only:not\(:disabled\)\s*\{[^}]*border-style:\s*dashed[^}]*\}/);
+    expect(css).toMatch(/\.alv-form-field__input:read-only:not\(:disabled\):not\(select\)\s*\{[^}]*border-style:\s*dashed[^}]*\}/);
   });
 });

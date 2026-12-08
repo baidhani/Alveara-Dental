@@ -82,6 +82,14 @@ describe("Backup & recovery page - truthful status", () => {
     expect(within(table).getByText(/does not match the hash recorded/)).toBeInTheDocument();
     expect(within(table).getByText("Failed")).toBeInTheDocument();
     expect(within(table).getByText(/destination is not available or not writable/)).toBeInTheDocument();
+    // U-099: the action buttons sit in a flex wrapper inside an ordinary table cell, never in a flex <td>
+    const hashButtons = await within(table).findAllByRole("button", { name: /Check file hash/ });
+    for (const button of hashButtons) {
+      expect(button.parentElement).toHaveClass("alv-config-panel__actions");
+      expect(button.parentElement!.tagName).toBe("DIV");
+      expect(button.closest("td")).toHaveClass("alv-config-panel__actions-cell");
+      expect(button.closest("td")).not.toHaveClass("alv-config-panel__actions");
+    }
   });
 });
 

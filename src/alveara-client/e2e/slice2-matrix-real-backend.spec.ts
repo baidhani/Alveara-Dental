@@ -269,13 +269,28 @@ test("4 Notifications: the toggles are tabs that do not touch (F-139, F-167)", a
   }
 });
 
-test("5 Practice Configuration: read-only fields (F-019); Add location opens in view with focus (F-020)", async () => {
+test("5 Practice Configuration: read-only fields (F-019, U-097); Add location opens in view with focus (F-020); Staff row cells aligned (U-099)", async () => {
+  // U-099: two Staff rows to compare - an ordinary colleague, and a Practice Owner whose row carries the wrapped "Transfer the Practice Owner
+  // designation first." note under its buttons. Status-only requests: the response carries a one-time temporary password, so its body is never
+  // parsed, read or recorded here (the shared api() helper would parse it).
+  for (const [key, member] of [
+    ["colleague", { displayName: "Matrix Colleague", jobTitle: "Office Manager", username: `matrix-colleague-${stamp}`, role: "FrontDesk", practiceOwner: false }],
+    ["owner", { displayName: "Matrix Owner", jobTitle: "Primary Dentist", username: `matrix-owner-${stamp}`, role: "Admin", practiceOwner: true }],
+  ] as const) {
+    const created = await admin.request.post("/api/config/staff-members", { headers: { "X-CSRF-Token": await csrf(admin), "Idempotency-Key": `s2m-staff-${key}-${stamp}` }, data: member });
+    expect(created.status(), `create staff member ${key}`).toBe(201);
+  }
+  const ownerNoteLines: { vp: string; theme: string; lines: number }[] = [];             // U-099: rendered text lines of the owner note per cell
   for (const cell of cells) {
     await cell.page.goto("/admin/configuration");
     const tz = cell.page.getByLabel("Time zone");
     await expect(tz).toBeVisible();
     await check(cell, "05-configuration");
     expect(await tz.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("dashed");
+    // U-097: an editable select on the same form keeps the editable look (browsers match :read-only for every select)
+    const country = cell.page.getByLabel("Default patient country");
+    await expect(country).toBeEnabled();
+    expect(await country.evaluate((el) => getComputedStyle(el).borderTopStyle)).not.toBe("dashed");
     await expectContrast(cell, "05-configuration", "read-only value", "input[readonly]");
     // BR-7 (matrix audit review R02): the Location section and its Add location button are on this Practice tab. Wait for the button (the Location
     // panel loads after the tab), then require the F-020 checks in every viewport and theme; the old optional branch could skip them while it loaded.
@@ -291,7 +306,33 @@ test("5 Practice Configuration: read-only fields (F-019); Add location opens in 
     expect(await form.evaluate((f) => f.contains(document.activeElement))).toBe(true);
     await check(cell, "05-configuration-add-location");
     await form.getByRole("button", { name: "Cancel" }).click();
+    // U-099: in every Staff row all cells end on the same line, so the row divider is continuous (a flex <td> did not follow the row)
+    await cell.page.getByRole("tab", { name: "Staff" }).click();
+    const rows = cell.page.locator("table.alv-config-panel__table tbody tr");
+    await expect(rows.filter({ hasText: "Matrix Colleague" })).toHaveCount(1);
+    const ownerRow = rows.filter({ hasText: "Matrix Owner" });
+    await expect(ownerRow).toHaveCount(1);
+    await expect(ownerRow.getByText("This person is the Practice Owner. Transfer the Practice Owner designation first.")).toBeVisible();
+    // the note sits inside the owner row's actions cell, which makes that cell (and so the row) taller at every width; the cell must contain it
+    // fully, whatever the width does to the wrapping, so the divider below that row is the case the spread check must hold for
+    const ownerActions = ownerRow.locator("td").last();
+    const inside = await ownerActions.evaluate((td) => { const n = [...td.querySelectorAll(".alv-form-field__hint")].find((e) => e.textContent?.startsWith("This person is the Practice Owner")); if (!n) return null; const c = td.getBoundingClientRect(), r = n.getBoundingClientRect(); return { top: r.top - c.top, bottom: c.bottom - r.bottom }; });
+    record(`05-configuration-staff/${cell.vp.name}/${cell.theme}/owner-note-inset-px`, inside);
+    expect(inside, "the owner note is inside the actions cell").not.toBeNull();
+    expect(inside!.top).toBeGreaterThanOrEqual(-1);
+    expect(inside!.bottom).toBeGreaterThanOrEqual(-1);
+    // count the note's rendered text lines (distinct line-box tops of its text); the wrapped case must occur in at least one narrow viewport
+    const lines = await ownerActions.evaluate((td) => { const n = [...td.querySelectorAll(".alv-form-field__hint")].find((e) => e.textContent?.startsWith("This person is the Practice Owner"))!; const r = document.createRange(); r.selectNodeContents(n); return new Set([...r.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top))).size; });
+    record(`05-configuration-staff/${cell.vp.name}/${cell.theme}/owner-note-lines`, lines);
+    ownerNoteLines.push({ vp: cell.vp.name, theme: cell.theme, lines });
+    const spread = await rows.evaluateAll((trs) => Math.max(...trs.map((tr) => { const b = [...tr.children].map((td) => td.getBoundingClientRect().bottom); return Math.max(...b) - Math.min(...b); })));
+    record(`05-configuration-staff/${cell.vp.name}/${cell.theme}/row-cell-bottom-spread-px`, spread);
+    expect(spread).toBeLessThanOrEqual(1);
+    expect(await rows.first().locator("td").last().evaluate((td) => getComputedStyle(td).display)).toBe("table-cell");
+    await check(cell, "05-configuration-staff");
   }
+  // U-099 (R52): the wrapped owner note (more than one rendered line) is proven in at least one narrow viewport (390 px or 200 % zoom)
+  expect(ownerNoteLines.filter((c) => c.vp !== "1280" && c.lines > 1), `owner note lines per cell: ${JSON.stringify(ownerNoteLines)}`).not.toHaveLength(0);
 });
 
 test("6 Import a patient: file input on its own line (U-028); no empty status box (U-035)", async () => {
