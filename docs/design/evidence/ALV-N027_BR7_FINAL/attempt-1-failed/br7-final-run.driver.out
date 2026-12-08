@@ -1,0 +1,34 @@
+11:46:39 +0s start: script /c/Users/firas/AppData/Local/Temp/claude/dfe629a69afb811c/afb95fc1-46b3-41b8-895f-3a50adaec3d9/scratchpad/br7-final-script-r3/br7final.sh (17f6009bb827acf8aa62597f3a1df2a9b0acf439795121b8ca684d816aa732c7); companion /c/Users/firas/AppData/Local/Temp/claude/dfe629a69afb811c/afb95fc1-46b3-41b8-895f-3a50adaec3d9/scratchpad/br7-final-script-r3/br7-evidence.js (26bc69eb1a19c1dd54614284ad8b9d59a42eedef95a6b24d8e75730ad09c837b)
+11:46:40 +1s P1 ok: HEAD caf907139ef58db1d4c6b763930a1b7138670681, sole parent fbf3d1286b91edcad30a8fb2bfa534f158004f1f
+11:46:40 +1s P2 ok: four freeze paths; manifest 1d2f5ce2, axe keys 5838db14, screenshots f54829dd
+11:46:41 +2s P2a ok: 16 src/scripts blobs pinned
+11:46:41 +2s P2b ok: K4_EXPECTED_SKIPS.txt pinned
+11:46:42 +3s P2c ok: configs, .gitattributes, Playwright 1.63.0
+11:46:42 +3s P3 ok: three entries
+11:46:42 +3s P4 ok: Test-Data 72 files rehashed from the root
+11:46:42 +3s P5 ok: environment .\SQLEXPRESS / C:\.alvera-data, visibility 1, residue 1 0 0
+11:46:42 +4s P6 ok: <S> does not exist
+11:46:44 +5s P7 ok: nothing listening on 5173
+11:46:44 +5s P8 ok: log and wrapper both 7
+11:46:55 +16s B exit=0 11s
+11:46:56 +17s after B: HEAD, P3, P4, P5 ok
+11:47:25 +46s M exit=0 28s ::  33 skipped; 191 passed (26.4s);
+11:47:25 +46s M skip identity: the 33 skips equal K4_EXPECTED_SKIPS.txt
+11:47:26 +47s after M: HEAD, P3, P4, P5 ok
+11:47:27 +48s P7 before X ok: 5173 free
+11:47:29 +50s before inventory: inventory rc=0 lines=4 malformed_lines=0
+11:47:29 +50s fresh output ok: X-matrix absent; launching X
+11:49:16 +157s X exit=1 106.698s (cap 300 s, over=0) ::  1 failed; 3 did not run; 6 passed (1.1m);
+11:49:17 +158s after inventory: inventory rc=0 lines=4 malformed_lines=0
+11:49:17 +158s X evidence (rc 1): EVIDENCE-BAD axe=51 overflow=51 png=51 measurements=150 :: axe key set differs (got 51); overflow key set differs (got 51); screenshot name set differs (got 51)
+11:49:17 +158s X process boundary: classification rc=0; baseline lines 4 (disclosed in procs/before.txt; not called idle or unrelated)
+11:49:17 +158s FAIL: X exit 1
+11:49:17 +158s FAIL: X counts:  1 failed; 3 did not run; 6 passed (1.1m);
+11:49:17 +158s FAIL: X evidence
+11:49:17 +158s after X: HEAD ok
+11:49:18 +159s after X: P3 ok
+11:49:18 +159s after X: P4 ok (72 files)
+11:49:18 +159s after X: P5 ok (residue 1 0 0)
+11:49:18 +159s after X: total ok (159 s)
+11:49:18 +159s CHECK RESULT BEFORE FINALIZATION (provisional; the authoritative status is the driver's exit code and DRIVER STATUS line, kept beside this folder): exit 9 :: first failure: X exit 1
+DRIVER STATUS: exit 9; finalization: ok (hashes.txt: 68 files, complete coverage, re-check OK); first failure: X exit 1

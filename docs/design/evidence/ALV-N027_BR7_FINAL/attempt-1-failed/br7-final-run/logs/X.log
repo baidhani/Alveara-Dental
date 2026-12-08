@@ -1,0 +1,62 @@
+Database AlveraWalk_playwright_slice2_matrix_config_34af77e8 created in C:\.alvera-data\Test-Data\Database
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Reporting\MeasurementBaselineService.cs(66,48): warning EF1003: Method 'SqlQueryRaw' inserts concatenated strings directly into the SQL, without any protection against SQL injection. Consider using 'SqlQuery' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Alveara.Api.csproj]
+
+Build succeeded.
+
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Reporting\MeasurementBaselineService.cs(66,48): warning EF1003: Method 'SqlQueryRaw' inserts concatenated strings directly into the SQL, without any protection against SQL injection. Consider using 'SqlQuery' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Alveara.Api.csproj]
+    1 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:18.71
+Done.
+Database state: SetUp
+Chain host healthy on http://127.0.0.1:5072 (environment Test, test support on); running playwright.slice2-matrix.config.ts ...
+
+Running 10 tests using 1 worker
+
+  ok  1 [chromium] › e2e\slice2-matrix-real-backend.spec.ts:196:1 › 1 Sign-in: themed controls and button (S2-01) at every width (5.6s)
+  ok  2 [chromium] › e2e\slice2-matrix-real-backend.spec.ts:210:1 › 2 Setup page after setup: the Go to sign in link (U-044) (6.1s)
+  ok  3 [chromium] › e2e\slice2-matrix-real-backend.spec.ts:224:1 › 3 Dashboard: banner tokens (F-168), owner-notice link (U-044), narrow menu (F-161) and F-163 (7.5s)
+  ok  4 [chromium] › e2e\slice2-matrix-real-backend.spec.ts:258:1 › 4 Notifications: the toggles are tabs that do not touch (F-139, F-167) (5.8s)
+  ok  5 [chromium] › e2e\slice2-matrix-real-backend.spec.ts:272:1 › 5 Practice Configuration: read-only fields (F-019, U-097); Add location opens in view with focus (F-020); Staff row cells aligned (U-099) (16.7s)
+  ok  6 [chromium] › e2e\slice2-matrix-real-backend.spec.ts:338:1 › 6 Import a patient: file input on its own line (U-028); no empty status box (U-035) (5.7s)
+  x   7 [chromium] › e2e\slice2-matrix-real-backend.spec.ts:356:1 › 7 Patient workspace: the tab pattern (D-02) and the export status (U-035); F-162 on Patients (9.3s)
+  -   8 [chromium] › e2e\slice2-matrix-real-backend.spec.ts:378:1 › 8 Billing: money boxes bounded and refused on save (U-014); the receipt reason field spaced (U-013); busy pattern (F-075)
+  -   9 [chromium] › e2e\slice2-matrix-real-backend.spec.ts:417:1 › 9 Permission matrix: header stays in view; only non-default cells marked (F-213, F-215)
+  -  10 [chromium] › e2e\slice2-matrix-real-backend.spec.ts:437:1 › 10 Security Administration: Users list and User details buttons (S2-01, F-075)
+
+
+  1) [chromium] › e2e\slice2-matrix-real-backend.spec.ts:356:1 › 7 Patient workspace: the tab pattern (D-02) and the export status (U-035); F-162 on Patients 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('navigation', { name: 'Patient workspace sections' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('navigation', { name: 'Patient workspace sections' }) with timeout 5000ms
+      - waiting for getByRole('navigation', { name: 'Patient workspace sections' })
+
+
+      357 |   for (const cell of cells) {
+      358 |     await cell.page.goto(`/patients/${patientId}`);
+    > 359 |     await expect(cell.page.getByRole("navigation", { name: "Patient workspace sections" })).toBeVisible();
+          |                                                                                             ^
+      360 |     await check(cell, "07-workspace");
+      361 |     const tab = cell.page.locator(".alv-tabs > .alv-tab").nth(1);
+      362 |     expect(await tab.evaluate((t) => getComputedStyle(t).borderTopStyle)).toBe("solid");                // every tab has a shape
+        at C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\alveara-client\e2e\slice2-matrix-real-backend.spec.ts:359:93
+
+    Error Context: test-results\slice2-matrix-real-backend-732f2-tus-U-035-F-162-on-Patients-chromium\error-context.md
+
+    Error Context: test-results\slice2-matrix-real-backend-732f2-tus-U-035-F-162-on-Patients-chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e\slice2-matrix-real-backend.spec.ts:356:1 › 7 Patient workspace: the tab pattern (D-02) and the export status (U-035); F-162 on Patients 
+  3 did not run
+  6 passed (1.1m)
+Database AlveraWalk_playwright_slice2_matrix_config_34af77e8 dropped (its files went with it).
+Output kept in C:\Users\firas\AppData\Local\Temp\claude\dfe629a69afb811c\afb95fc1-46b3-41b8-895f-3a50adaec3d9\scratchpad\br7-final-run\X-matrix
+exit code: 1
