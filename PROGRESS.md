@@ -5683,3 +5683,10 @@
   - What changed: execution plan item 64a ALV-N033 (administrator-assisted staff MFA reset; approved briefing scope and exclusions) with item 64 NEXT -> 64a, ALV-N029 and ALV-N028 dependencies + NEXT updated; EXECUTION_STATUS adds ALV-N033 (num 64.1, PLANNED, acceptance total 0 until its brief) and ALV-N029 DEFERRED -> PLANNED, ALV-N033 added to ALV-N029 and ALV-N028 dependencies; owner decision record addendum (original U-051 ruling unchanged); U-051 row ASSIGNED -> ALV-N033; BUILD_STATE line
   - Verification: owner Go 2026-12-09; EXECUTION_STATUS parses; every plan edit anchored to exactly one match
   - Notes: Order ALV-N027 -> ALV-N033 -> ALV-N029 -> ALV-N028. ALV-N031 not used (taken in ALV-N021 records). No implementation, no test run; not pushed.
+
+- [x] ALV-N033 pre-implementation brief recorded (revision 4, approved; documents only)
+  - Date: 2026-12-09
+  - Session: CC-20261123-q4vn
+  - What changed: added docs/design/ALV-N033_PRE_IMPLEMENTATION_BRIEF.md (administrator-assisted staff MFA reset: ResetAccountMfa AdminOnly, Deployment Administrator required for Administrator/owner targets, structured reason codes, in-person recovery handoff bound to one committed session, durable MfaRecoveryRequired flag, separate reset and reissue, guarded migration Down, 12 acceptance criteria); SHA-256 5578cfc4f8a62bf585a5a1f61099c0394867394ec4f2a2af16a4c9071da9ca67
+  - Verification: review rounds rev1-rev3 CHANGES_REQUIRED, revision 4 approved 2026-12-09 with two wording clarifications applied (unknown commit outcome; application stopped during rollback-eligibility check)
+  - Notes: ALV-N033 stays PLANNED (0/0). Regression amendment, implementation and test runs need separate approval. No test run; not pushed.
