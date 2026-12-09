@@ -189,7 +189,8 @@ public class MfaEnrollmentGateTests : IAsyncLifetime
             .OrderBy(n => n, StringComparer.Ordinal).ToArray();
         Assert.Equal(new[]
         {
-            "AuthController.ConfirmMfa", "AuthController.EnrollMfa", "AuthController.GetCsrfToken", "AuthController.Logout", "AuthController.MyPermissions",
+            // ALV-N033: the same five actions; enrol and confirm moved unchanged to MfaEnrollmentController (AuthController was over the 500-line ceiling)
+            "AuthController.GetCsrfToken", "AuthController.Logout", "AuthController.MyPermissions", "MfaEnrollmentController.ConfirmMfa", "MfaEnrollmentController.EnrollMfa",
         }, allowed);
     }
 

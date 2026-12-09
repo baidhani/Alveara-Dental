@@ -165,6 +165,8 @@ public class PermissionPolicyWriteTests : IAsyncLifetime
     [InlineData("Dentist", "ManageMfaPolicy")]
     [InlineData("Dentist", "IssuePasswordResets")]
     [InlineData("OfficeManager", "ManagePermissionGrants")]
+    [InlineData("OfficeManager", "ResetAccountMfa")]   // ALV-N033 (D-1)
+    [InlineData("Dentist", "ResetAccountMfa")]         // ALV-N033 (D-1)
     public async Task A_protected_permission_can_never_be_written_for_any_role(string role, string permission)
     {
         var admin = await _api.SessionAsync("Admin");
@@ -443,6 +445,7 @@ public class PermissionPolicyWriteTests : IAsyncLifetime
     [InlineData("OfficeManager", "ManageUsers", "Dentist")]
     [InlineData("OfficeManager", "ManagePermissionGrants", "Dentist")]
     [InlineData("OfficeManager", "IssuePasswordResets", "Dentist")]
+    [InlineData("OfficeManager", "ResetAccountMfa", "Dentist")]   // ALV-N033 (D-1)
     [InlineData("OfficeManager", "ManageAccountStatus", "Dentist")]
     [InlineData("OfficeManager", "RevokeSessions", "Dentist")]
     [InlineData("Dentist", "ImportDocuments", "Hygienist")]

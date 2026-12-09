@@ -91,11 +91,12 @@ public class SystemStatusController(AlveraDbContext db, BackgroundJobRunnerHeart
         }
         try
         {
-            var rows = await db.UserAccounts.AsNoTracking().Select(a => new { a.IsDisabled, a.LockedOutUntilUtc, a.MfaEnabled }).ToListAsync(ct);
+            var rows = await db.UserAccounts.AsNoTracking().Select(a => new { a.IsDisabled, a.LockedOutUntilUtc, a.MfaEnabled, a.MfaRecoveryRequired }).ToListAsync(ct);
             accounts = new
             {
                 enabled = rows.Count(a => !a.IsDisabled), disabled = rows.Count(a => a.IsDisabled), locked = rows.Count(a => !a.IsDisabled && a.LockedOutUntilUtc > now),
                 enabledWithoutMfa = rows.Count(a => !a.IsDisabled && !a.MfaEnabled),
+                mfaRecoveryInProgress = rows.Count(a => a.MfaRecoveryRequired),   // ALV-N033 (brief 4.7): every account in recovery, disabled included; a count only, no names
             };
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

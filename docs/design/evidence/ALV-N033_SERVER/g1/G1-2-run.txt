@@ -1,0 +1,28 @@
+﻿command: dotnet test src/Alveara.Api.Tests --no-build --filter "FullyQualifiedName~Alveara.Api.Tests.MfaRecoveryAuthorizationTests.|FullyQualifiedName~Alveara.Api.Tests.MfaRecoveryFlowTests.|FullyQualifiedName~Alveara.Api.Tests.MfaRecoveryConcurrencyTests.|FullyQualifiedName~Alveara.Api.Tests.MfaRecoveryLockingTests.|FullyQualifiedName~Alveara.Api.Tests.MfaRecoveryMigrationTests.|FullyQualifiedName~Alveara.Api.Tests.PolicySnapshotBuilderTests.|FullyQualifiedName~Alveara.Api.Tests.PermissionPolicyWriteTests."
+tree: 55cd95e5d0b884c2206f55584cc5dfd4d22f0230 + uncommitted ALV-N033 server slice (corrections applied)
+sql instance: .\SQLEXPRESS (@@SERVERNAME = Feercy-Legion7i\SQLEXPRESS)
+started: 2026-12-09 09:16:54 -06:00
+databases before (Alvera*):
+  AlveraDev | created 2026-10-30 10:31:34
+  AlveraTest_b62446e8a04748309f05f9cdfb48b0a4 | created 2026-11-16 08:56:36
+----- stdout and stderr -----
+Test run for C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\bin\Debug\net10.0\Alveara.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:04:51.69]     Alveara.Api.Tests.PermissionPolicyWriteTests.The_office_manager_grants_and_removes_document_import_for_a_working_role_and_the_history_says_it_was_delegated [FAIL]
+  Failed Alveara.Api.Tests.PermissionPolicyWriteTests.The_office_manager_grants_and_removes_document_import_for_a_working_role_and_the_history_says_it_was_delegated [622 ms]
+  Error Message:
+   Assert.DoesNotContain() Failure: Item found in set
+Set:   ["CompleteForms", "CompleteOwnStartedVisit", "ImportDocuments", "ManageClinicalNotes", "ManageClinicalTemplates", ···]
+Found: "ImportDocuments"
+  Stack Trace:
+     at Alveara.Api.Tests.PermissionPolicyWriteTests.The_office_manager_grants_and_removes_document_import_for_a_working_role_and_the_history_says_it_was_delegated() in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\PermissionPolicyWriteTests.cs:line 326
+--- End of stack trace from previous location ---
+
+Failed!  - Failed:     1, Passed:   179, Skipped:     0, Total:   180, Duration: 11 m 15 s - Alveara.Api.Tests.dll (net10.0)
+----- end of output -----
+ended: 2026-12-09 09:28:14 -06:00
+dotnet test exit code: 1
+wall-clock seconds: 680
+databases after (Alvera*):
+  AlveraDev | created 2026-10-30 10:31:34
+  AlveraTest_b62446e8a04748309f05f9cdfb48b0a4 | created 2026-11-16 08:56:36

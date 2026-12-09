@@ -18,7 +18,7 @@ namespace Alveara.Api.Data;
 /// this type is only ever constructed inside the API process — LAN/browser clients have no
 /// connection string and no direct database access; they only ever call the HTTP API.
 /// </summary>
-public class AlveraDbContext(DbContextOptions<AlveraDbContext> options) : DbContext(options)
+public partial class AlveraDbContext(DbContextOptions<AlveraDbContext> options) : DbContext(options)
 {
     public DbSet<UserAccount> UserAccounts => Set<UserAccount>();
     public DbSet<StaffProfile> StaffProfiles => Set<StaffProfile>();
@@ -175,6 +175,7 @@ public class AlveraDbContext(DbContextOptions<AlveraDbContext> options) : DbCont
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        ConfigureMfaRecovery(modelBuilder);   // ALV-N033: in AlveraDbContext.MfaRecovery.cs (this file is over the size ceiling)
         modelBuilder.Entity<UserAccount>(e =>
         {
             e.HasIndex(u => u.Username).IsUnique();

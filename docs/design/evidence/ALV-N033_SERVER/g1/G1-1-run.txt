@@ -1,0 +1,130 @@
+﻿command: dotnet test src/Alveara.Api.Tests --no-build --filter "FullyQualifiedName~Alveara.Api.Tests.MfaRecoveryAuthorizationTests.|FullyQualifiedName~Alveara.Api.Tests.MfaRecoveryFlowTests.|FullyQualifiedName~Alveara.Api.Tests.MfaRecoveryConcurrencyTests.|FullyQualifiedName~Alveara.Api.Tests.MfaRecoveryLockingTests.|FullyQualifiedName~Alveara.Api.Tests.MfaRecoveryMigrationTests.|FullyQualifiedName~Alveara.Api.Tests.PolicySnapshotBuilderTests.|FullyQualifiedName~Alveara.Api.Tests.PermissionPolicyWriteTests."
+tree: 55cd95e5d0b884c2206f55584cc5dfd4d22f0230 + uncommitted ALV-N033 server slice (corrections applied)
+sql instance: .\SQLEXPRESS (@@SERVERNAME = Feercy-Legion7i\SQLEXPRESS)
+started: 2026-12-09 08:54:08 -06:00
+databases before (Alvera*):
+  AlveraDev | created 2026-10-30 10:31:34
+  AlveraTest_b62446e8a04748309f05f9cdfb48b0a4 | created 2026-11-16 08:56:36
+----- stdout and stderr -----
+Test run for C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\bin\Debug\net10.0\Alveara.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:45.74]     Alveara.Api.Tests.MfaRecoveryConcurrencyTests.An_injected_fault_before_the_reset_commits_leaves_target_handoffs_and_stamp_unchanged [FAIL]
+  Failed Alveara.Api.Tests.MfaRecoveryConcurrencyTests.An_injected_fault_before_the_reset_commits_leaves_target_handoffs_and_stamp_unchanged [163 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 11
+Actual:   14
+  Stack Trace:
+     at Alveara.Api.Tests.MfaRecoveryConcurrencyTests.An_injected_fault_before_the_reset_commits_leaves_target_handoffs_and_stamp_unchanged() in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\MfaRecoveryConcurrencyTests.cs:line 60
+--- End of stack trace from previous location ---
+[xUnit.net 00:05:32.74]     Alveara.Api.Tests.PermissionPolicyWriteTests.The_office_manager_grants_and_removes_document_import_for_a_working_role_and_the_history_says_it_was_delegated [FAIL]
+  Failed Alveara.Api.Tests.PermissionPolicyWriteTests.The_office_manager_grants_and_removes_document_import_for_a_working_role_and_the_history_says_it_was_delegated [562 ms]
+  Error Message:
+   Assert.DoesNotContain() Failure: Item found in set
+Set:   ["CompleteForms", "CompleteOwnStartedVisit", "ImportDocuments", "ManageClinicalNotes", "ManageClinicalTemplates", ···]
+Found: "ImportDocuments"
+  Stack Trace:
+     at Alveara.Api.Tests.PermissionPolicyWriteTests.The_office_manager_grants_and_removes_document_import_for_a_working_role_and_the_history_says_it_was_delegated() in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\PermissionPolicyWriteTests.cs:line 326
+--- End of stack trace from previous location ---
+[xUnit.net 00:09:35.89]     Alveara.Api.Tests.MfaRecoveryFlowTests.A_missing_ended_or_expired_bound_session_row_refuses_enrolment_at_the_gate_and_the_service(how: "expired") [FAIL]
+  Failed Alveara.Api.Tests.MfaRecoveryFlowTests.A_missing_ended_or_expired_bound_session_row_refuses_enrolment_at_the_gate_and_the_service(how: "expired") [255 ms]
+  Error Message:
+   Microsoft.Data.SqlClient.SqlException : The identity of a session lifecycle record never changes.
+  Stack Trace:
+     at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at Microsoft.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString, Boolean isInternal, Boolean forDescribeParameterEncryption, Boolean shouldCacheForAlwaysEncrypted)
+   at Microsoft.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader(Boolean isInternal, Boolean forDescribeParameterEncryption)
+   at Microsoft.Data.SqlClient.SqlCommand.InternalEndExecuteNonQuery(IAsyncResult asyncResult, Boolean isInternal, String endMethod)
+   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteNonQueryAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteNonQueryAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteNonQueryAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Alveara.Api.Tests.MfaRecoveryTestBase.WithDbAsync[T](Func`2 work) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\MfaRecoveryTestBase.cs:line 86
+   at Alveara.Api.Tests.MfaRecoveryFlowTests.A_missing_ended_or_expired_bound_session_row_refuses_enrolment_at_the_gate_and_the_service(String how) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\MfaRecoveryFlowTests.cs:line 178
+--- End of stack trace from previous location ---
+[xUnit.net 00:09:40.89]     Alveara.Api.Tests.MfaRecoveryFlowTests.A_missing_ended_or_expired_bound_session_row_refuses_enrolment_at_the_gate_and_the_service(how: "ended") [FAIL]
+  Failed Alveara.Api.Tests.MfaRecoveryFlowTests.A_missing_ended_or_expired_bound_session_row_refuses_enrolment_at_the_gate_and_the_service(how: "ended") [256 ms]
+  Error Message:
+   Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(Alveara.Api.Architecture.Identity.MfaRecoveryException)
+Actual:   typeof(Alveara.Api.Architecture.Identity.MfaNotEnabledException)
+---- Alveara.Api.Architecture.Identity.MfaNotEnabledException : MFA is not enabled for this account.
+  Stack Trace:
+     at Alveara.Api.Tests.MfaRecoveryFlowTests.A_missing_ended_or_expired_bound_session_row_refuses_enrolment_at_the_gate_and_the_service(String how) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\MfaRecoveryFlowTests.cs:line 188
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at Alveara.Api.Architecture.Identity.AccountService.ConfirmMfaEnrollmentAsync(Guid userAccountId, String code, CancellationToken cancellationToken, Nullable`1 sessionId) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Identity\AccountService.Mfa.cs:line 216
+[xUnit.net 00:09:46.33]     Alveara.Api.Tests.MfaRecoveryFlowTests.A_missing_ended_or_expired_bound_session_row_refuses_enrolment_at_the_gate_and_the_service(how: "deleted") [FAIL]
+  Failed Alveara.Api.Tests.MfaRecoveryFlowTests.A_missing_ended_or_expired_bound_session_row_refuses_enrolment_at_the_gate_and_the_service(how: "deleted") [577 ms]
+  Error Message:
+   Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(Alveara.Api.Architecture.Identity.MfaRecoveryException)
+Actual:   typeof(Alveara.Api.Architecture.Identity.MfaNotEnabledException)
+---- Alveara.Api.Architecture.Identity.MfaNotEnabledException : MFA is not enabled for this account.
+  Stack Trace:
+     at Alveara.Api.Tests.MfaRecoveryFlowTests.A_missing_ended_or_expired_bound_session_row_refuses_enrolment_at_the_gate_and_the_service(String how) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\MfaRecoveryFlowTests.cs:line 188
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at Alveara.Api.Architecture.Identity.AccountService.ConfirmMfaEnrollmentAsync(Guid userAccountId, String code, CancellationToken cancellationToken, Nullable`1 sessionId) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Identity\AccountService.Mfa.cs:line 216
+[xUnit.net 00:09:51.45]     Alveara.Api.Tests.MfaRecoveryFlowTests.A_repeated_reset_returns_changed_false_keeps_the_first_code_valid_and_audits_nothing [FAIL]
+  Failed Alveara.Api.Tests.MfaRecoveryFlowTests.A_repeated_reset_returns_changed_false_keeps_the_first_code_valid_and_audits_nothing [232 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 15
+Actual:   18
+  Stack Trace:
+     at Alveara.Api.Tests.MfaRecoveryFlowTests.A_repeated_reset_returns_changed_false_keeps_the_first_code_valid_and_audits_nothing() in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\MfaRecoveryFlowTests.cs:line 74
+--- End of stack trace from previous location ---
+[xUnit.net 00:10:43.34]     Alveara.Api.Tests.MfaRecoveryFlowTests.The_account_list_shows_mfaState_and_System_Status_counts_accounts_in_recovery [FAIL]
+  Failed Alveara.Api.Tests.MfaRecoveryFlowTests.The_account_list_shows_mfaState_and_System_Status_counts_accounts_in_recovery [476 ms]
+  Error Message:
+   Assert.Equal() Failure: Strings differ
+                       ↓ (pos 12)
+Expected: "RecoveryCodeExpiredOrVoid"
+Actual:   "RecoveryCodeIssued"
+                       ↑ (pos 12)
+  Stack Trace:
+     at Alveara.Api.Tests.MfaRecoveryFlowTests.The_account_list_shows_mfaState_and_System_Status_counts_accounts_in_recovery() in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\MfaRecoveryFlowTests.cs:line 335
+--- End of stack trace from previous location ---
+[xUnit.net 00:10:48.59]     Alveara.Api.Tests.MfaRecoveryFlowTests.With_MustChangePassword_verify_waits_for_the_password_change_then_recovery_completes [FAIL]
+  Failed Alveara.Api.Tests.MfaRecoveryFlowTests.With_MustChangePassword_verify_waits_for_the_password_change_then_recovery_completes [208 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   Forbidden
+  Stack Trace:
+     at Alveara.Api.Tests.MfaRecoveryFlowTests.With_MustChangePassword_verify_waits_for_the_password_change_then_recovery_completes() in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\MfaRecoveryFlowTests.cs:line 293
+--- End of stack trace from previous location ---
+[xUnit.net 00:11:00.36]     Alveara.Api.Tests.MfaRecoveryFlowTests.Before_verification_a_session_is_limited_to_the_frozen_recovery_route_set [FAIL]
+  Failed Alveara.Api.Tests.MfaRecoveryFlowTests.Before_verification_a_session_is_limited_to_the_frozen_recovery_route_set [204 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0
+  Stack Trace:
+     at Alveara.Api.Tests.MfaRecoveryFlowTests.Before_verification_a_session_is_limited_to_the_frozen_recovery_route_set() in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\MfaRecoveryFlowTests.cs:line 90
+--- End of stack trace from previous location ---
+[xUnit.net 00:11:15.83]     Alveara.Api.Tests.MfaRecoveryFlowTests.Reissue_works_from_a_voided_handoff [FAIL]
+  Failed Alveara.Api.Tests.MfaRecoveryFlowTests.Reissue_works_from_a_voided_handoff [261 ms]
+  Error Message:
+   Assert.Contains() Failure: Sub-string not found
+String:    "MFA recovery code reissued: previousHando"···
+Not found: "previousState=Voided"
+  Stack Trace:
+     at Alveara.Api.Tests.MfaRecoveryFlowTests.Reissue_works_from_a_voided_handoff() in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\MfaRecoveryFlowTests.cs:line 280
+--- End of stack trace from previous location ---
+
+Failed!  - Failed:    10, Passed:   170, Skipped:     0, Total:   180, Duration: 11 m 14 s - Alveara.Api.Tests.dll (net10.0)
+----- end of output -----
+ended: 2026-12-09 09:05:25 -06:00
+dotnet test exit code: 1
+wall-clock seconds: 677
+databases after (Alvera*):
+  AlveraDev | created 2026-10-30 10:31:34
+  AlveraTest_b62446e8a04748309f05f9cdfb48b0a4 | created 2026-11-16 08:56:36

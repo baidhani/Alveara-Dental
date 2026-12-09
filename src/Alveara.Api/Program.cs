@@ -244,6 +244,7 @@ builder.Services.AddHostedService<BackgroundJobHostedService>();
 // LAN-only app. The default challenge/forbid behavior redirects to a login *page*, which makes
 // no sense for a JSON API, so both are overridden to return plain status codes instead.
 builder.Services.AddScoped<AccountService>();
+builder.Services.AddScoped<MfaRecoveryService>();   // ALV-N033: administrator-assisted MFA reset, reissue and the employee's verification
 builder.Services.AddScoped<DeploymentSetupService>();   // ALV-N030: first-run setup (token CLI and setup route)
 builder.Services.AddScoped<DeploymentRecoveryService>();   // ALV-N030-C01 (brief 18.6): Deployment Administrator recovery (token CLI and recovery route)
 builder.Services.AddScoped<StaffMemberService>();      // ALV-N030: Add staff member and legacy login
@@ -367,7 +368,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
             var db = context.HttpContext.RequestServices.GetRequiredService<AlveraDbContext>();
             var current = await db.UserAccounts
                 .Where(u => u.Id == userId)
-                .Select(u => new { u.SecurityStamp, u.MustChangePassword, u.MustEnrollMfa, PolicyVersion = db.PermissionPolicyStates.Select(s => (long?)s.Version).FirstOrDefault() })
+                .Select(u => new { u.SecurityStamp, u.MustChangePassword, u.MustEnrollMfa, u.MfaRecoveryRequired, PolicyVersion = db.PermissionPolicyStates.Select(s => (long?)s.Version).FirstOrDefault() })
                 .SingleOrDefaultAsync();
 
             if (current is null || current.SecurityStamp.ToString() != stampClaim)
@@ -377,7 +378,8 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
             }
             // ALV-N030: the forced-change gate reads the flag from this same query (no extra round trip); PasswordChangeGateMiddleware enforces it
             if (current.MustChangePassword) context.HttpContext.Items[PasswordChangeGateMiddleware.ItemKey] = true;
-            if (current.MustEnrollMfa) context.HttpContext.Items[MfaEnrollmentGateMiddleware.ItemKey] = true;   // ALV-N030-C02: the same query, no extra round trip
+            // ALV-N030-C02 / ALV-N033 (4.5): the enrolment key, or the recovery key for a session of an account in recovery that is not the live bound session
+            await MfaRecoveryGateMiddleware.ClassifyAsync(context.HttpContext, db, context.Principal!, userId, current.MustEnrollMfa, current.MfaRecoveryRequired, current.MustChangePassword);
             if (current.PolicyVersion is { } policyVersion) context.HttpContext.Items[Alveara.Api.Architecture.Permissions.PolicyVersionHandoff.Key] = policyVersion;
         };
     });
@@ -465,6 +467,7 @@ app.UseCors(LocalClientCorsPolicy);
 
 app.UseAuthentication();
 app.UseMiddleware<PasswordChangeGateMiddleware>();   // ALV-N030: 403 password_change_required for a signed-in account that must change its password first
+app.UseMiddleware<MfaRecoveryGateMiddleware>();      // ALV-N033: then 403 mfa_recovery_verification_required for a session of an account in MFA recovery that has not verified
 app.UseMiddleware<MfaEnrollmentGateMiddleware>();    // ALV-N030-C02: then 403 mfa_enrollment_required for a Deployment Administrator that must enrol MFA first
 app.UseAuthorization();
 app.UseAntiforgery();

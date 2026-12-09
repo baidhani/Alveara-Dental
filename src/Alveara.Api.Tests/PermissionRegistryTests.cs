@@ -5,7 +5,7 @@ namespace Alveara.Api.Tests;
 
 /// <summary>
 /// ALV-N017: the committed permission registry and the protected-permission rules. A permission cannot be removed or renamed silently (the enum and the registry must agree); a stored policy row may only name
-/// a registered permission; the five protected permissions are the administrator's alone and can neither be granted nor delegated; the two administrator-assignable ones can be granted but never delegated.
+/// a registered permission; the six protected permissions are the administrator's alone and can neither be granted nor delegated; the two administrator-assignable ones can be granted but never delegated.
 /// </summary>
 public class PermissionRegistryTests
 {
@@ -43,9 +43,10 @@ public class PermissionRegistryTests
     }
 
     [Fact]
-    public void The_five_protected_permissions_are_the_administrators_alone_and_neither_grantable_nor_delegable()
+    public void The_six_protected_permissions_are_the_administrators_alone_and_neither_grantable_nor_delegable()
     {
-        var protectedSet = new[] { Permission.ManageUsers, Permission.ManageRoles, Permission.ManageMfaPolicy, Permission.IssuePasswordResets, Permission.ManagePermissionGrants };
+        // ALV-N033 (brief 3.1, D-1) added ResetAccountMfa as the sixth.
+        var protectedSet = new[] { Permission.ManageUsers, Permission.ManageRoles, Permission.ManageMfaPolicy, Permission.IssuePasswordResets, Permission.ManagePermissionGrants, Permission.ResetAccountMfa };
         Assert.Equal(protectedSet.OrderBy(p => p), PermissionProtection.AdminOnly.OrderBy(p => p));
         foreach (var p in protectedSet)
         {

@@ -10,6 +10,7 @@ public static class PermissionProtection
     public static readonly IReadOnlySet<Permission> AdminOnly = new HashSet<Permission>
     {
         Permission.ManageUsers, Permission.ManageRoles, Permission.ManageMfaPolicy, Permission.IssuePasswordResets, Permission.ManagePermissionGrants,
+        Permission.ResetAccountMfa,   // ALV-N033 (D-1)
     };
 
     public static readonly IReadOnlySet<Permission> AdminAssignableNeverDelegable = new HashSet<Permission>

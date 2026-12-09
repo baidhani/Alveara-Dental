@@ -183,4 +183,14 @@ public static class AuditEventTypes
     public const string PracticeOwnerDesignated = "PracticeOwnerDesignated";
     public const string PracticeOwnerTransferred = "PracticeOwnerTransferred";
     public const string PracticeOwnerInvariantViolation = "PracticeOwnerInvariantViolation";   // ALV-N030-C01 (brief 18.7): written by OwnerInvariantAudit only   // ALV-N030-C01 (brief 18.5); details hold ids only
+
+    // ALV-N033 (brief 4.4, 5.2-5.4): administrator-assisted MFA recovery. Details hold ids, codes from closed lists, counts and times; never a password, an
+    // authenticator code, a recovery code or a handoff code.
+    public const string MfaResetByAdministrator = "MfaResetByAdministrator";
+    public const string MfaRecoveryHandoffReissued = "MfaRecoveryHandoffReissued";
+    public const string MfaRecoveryVerified = "MfaRecoveryVerified";
+    public const string MfaRecoveryVerifyFailed = "MfaRecoveryVerifyFailed";
+    public const string MfaRecoveryHandoffVoided = "MfaRecoveryHandoffVoided";
+    public const string MfaRecoveryCompleted = "MfaRecoveryCompleted";
+    public const string MfaRecoveryVerificationRequiredRefusal = "MfaRecoveryVerificationRequiredRefusal";   // one row per session, as the other gates
 }

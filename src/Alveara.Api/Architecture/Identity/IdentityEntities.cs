@@ -73,6 +73,11 @@ public class UserAccount
     /// set the server refuses every signed-in request except the five marked <see cref="AllowedWhileMfaEnrollmentRequiredAttribute"/>. Cleared in the same update
     /// that activates a confirmed MFA factor. Existing accounts keep the default (false): nothing is forced on an account that existed before.</summary>
     public bool MustEnrollMfa { get; set; }
+
+    /// <summary>ALV-N033 (brief 4.1): the durable recovery restriction. Set only by an administrator MFA reset; cleared only by an enrolment confirmed in the session
+    /// bound by a verified recovery code. While it is set, only that live bound session may enrol; every other session is held by the recovery gate, whatever state
+    /// the handoff rows are in (expired, voided, lapsed or missing).</summary>
+    public bool MfaRecoveryRequired { get; set; }
 }
 
 /// <summary>ALV-N030: the kind of a login account. Stored as a tinyint; values are append-only.</summary>

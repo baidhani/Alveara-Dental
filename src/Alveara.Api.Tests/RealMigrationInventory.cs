@@ -80,6 +80,7 @@ public static class RealMigrationInventory
         new(typeof(BaselineNameKeyMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N027 slice 7: report baseline uniqueness, guard 51315 (Amendment 01)
         new(typeof(PracticeDateFormatMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N027 slice 8 step 1: practice date format (PD-37), exact-code CHECK
         new(typeof(PrintIssueVersionsMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N027 slice 8 step 4a: print-version CHECKs widened (amendment 02), guard 51316
+        new(typeof(MfaRecoveryMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N033: MFA recovery flag and handoffs, refused-rollback guard 51317
         new(typeof(MrnMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N025 slice 3 (listed by ALV-N030, U-036)
         new(typeof(DemographicsMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N025 slice 4 (listed by ALV-N030, U-036)
         new(typeof(PatientAccessTrailTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N025 slice 5: proves a rollback past AddPatientAccessAudit is refused (listed by ALV-N030, U-036)

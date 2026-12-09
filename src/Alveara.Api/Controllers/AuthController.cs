@@ -27,7 +27,7 @@ public record AccountResponse(Guid Id, string Username, string Role);
 /// <summary>ALV-N020 (F-021): <see cref="LinkedStaffDisplayName"/> and <see cref="LinkedStaffIsActive"/> name the staff profile linked to the account, when there is one.</summary>
 public record AdminUserSummary(Guid Id, string Username, string Role, bool IsDisabled, bool MfaEnabled, int SessionTimeoutMinutes, DateTimeOffset CreatedAtUtc,
     string? LinkedStaffDisplayName = null, bool? LinkedStaffIsActive = null, string AccountKind = "Staff", bool MustChangePassword = false,
-    DateTimeOffset? TemporaryPasswordExpiresAtUtc = null);   // ALV-N027 (Amendment A2): pending/expired onboarding is shown from the server's value
+    DateTimeOffset? TemporaryPasswordExpiresAtUtc = null, string MfaState = "NotSetUp");   // ALV-N033 (brief 7): see MfaStates   // ALV-N027 (Amendment A2): pending/expired onboarding is shown from the server's value
 
 /// <summary>
 /// STORY-001 + ALV-001-C01: login (with MFA/lockout/disabled; ALV-N030 removed sign-up and the first-admin bootstrap route - first-run setup is SetupController
@@ -39,7 +39,7 @@ public record AdminUserSummary(Guid Id, string Username, string Role, bool IsDis
 [ApiController]
 [Route("api/auth")]
 public class AuthController(AccountService accountService, AlveraDbContext db, IEffectivePermissions permissions, IPracticeClock clock,
-    ILogger<Alveara.Api.Architecture.Auditing.AuditSessionStore> sessionLogger, ILogger<AuthController> logger) : ControllerBase
+    ILogger<Alveara.Api.Architecture.Auditing.AuditSessionStore> sessionLogger) : ControllerBase
 {
     [HttpPost("login")]
     [EnableRateLimiting("AuthAttempts")]
@@ -97,6 +97,7 @@ public class AuthController(AccountService accountService, AlveraDbContext db, I
     [HttpPost("logout")]
     [AllowedWhilePasswordChangeRequired]
     [AllowedWhileMfaEnrollmentRequired]
+    [AllowedWhileMfaRecoveryVerificationRequired]
     [Authorize]
     [RequireCsrfToken]
     public async Task<IActionResult> Logout(CancellationToken cancellationToken)
@@ -122,6 +123,7 @@ public class AuthController(AccountService accountService, AlveraDbContext db, I
     [HttpGet("csrf-token")]
     [AllowedWhilePasswordChangeRequired]
     [AllowedWhileMfaEnrollmentRequired]
+    [AllowedWhileMfaRecoveryVerificationRequired]
     public IActionResult GetCsrfToken([FromServices] IAntiforgery antiforgery)
     {
         var tokens = antiforgery.GetAndStoreTokens(HttpContext);
@@ -137,6 +139,7 @@ public class AuthController(AccountService accountService, AlveraDbContext db, I
     [HttpGet("permissions")]
     [AllowedWhilePasswordChangeRequired]
     [AllowedWhileMfaEnrollmentRequired]
+    [AllowedWhileMfaRecoveryVerificationRequired]
     [Authorize]
     public async Task<IActionResult> MyPermissions()
     {
@@ -173,6 +176,7 @@ public class AuthController(AccountService accountService, AlveraDbContext db, I
             // ALV-N030: the client's identity call is this route (whoami is Administrator-only), so the forced-change and account-kind facts ride here
             mustChangePassword = me.MustChangePassword,
             mustEnrollMfa = me.MustEnrollMfa,   // ALV-N030-C02 (brief 19.5 item 5): presentation only; MfaEnrollmentGateMiddleware is the control
+            mustVerifyMfaRecovery = HttpContext.Items.ContainsKey(MfaRecoveryGateMiddleware.ItemKey),   // ALV-N033: THIS session must enter the recovery code; presentation only
             accountKind = me.AccountKind.ToString(),
             isPracticeOwner = me.IsPracticeOwner,
             practiceOwnerExists = me.PracticeOwnerExists,
@@ -220,80 +224,6 @@ public class AuthController(AccountService accountService, AlveraDbContext db, I
     }
 
 
-    // ---------- MFA enrollment (self-service, for the current authenticated user) ----------
-
-    [HttpPost("mfa/enroll")]
-    [AllowedWhileMfaEnrollmentRequired]
-    [Authorize]
-    [RequireCsrfToken]
-    [EnableRateLimiting("AuthAttempts")]
-    public async Task<IActionResult> EnrollMfa([FromBody] EnrollMfaRequest? request, CancellationToken cancellationToken)
-    {
-        var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-        try
-        {
-            var (secret, recoveryCodes) = await accountService.BeginMfaEnrollmentAsync(userId, request?.CurrentPassword, cancellationToken);
-            // ALV-N030-C02 Stage 1 (19.3): additive fields - the provisioning link and its locally generated QR picture. Never logged or audited;
-            // no-store so no cache keeps the secret.
-            var username = await db.UserAccounts.AsNoTracking().Where(u => u.Id == userId).Select(u => u.Username).SingleAsync(cancellationToken);
-            var otpauthUri = MfaProvisioning.BuildUri(username, secret);
-            string qrSvg;
-            try
-            {
-                qrSvg = MfaProvisioning.BuildQrSvg(otpauthUri);
-            }
-            catch (QrGenerationException ex)
-            {
-                // The class and the account id only; the link holds the secret and is never logged.
-                logger.LogError("{Event} {ErrorClass} for account {AccountId}: {InnerClass}", "mfa_qr_generation_failed", "QrGenerationError", userId, ex.InnerException?.GetType().Name);
-                Response.Headers.CacheControl = "no-store";
-                return StatusCode(StatusCodes.Status500InternalServerError, new { error = "qr_generation_failed" });
-            }
-            Response.Headers.CacheControl = "no-store";
-            return Ok(new { base32Secret = secret, otpauthUri, qrSvg, recoveryCodes });
-        }
-        catch (CurrentPasswordRequiredToReplaceMfaException)
-        {
-            return StatusCode(StatusCodes.Status400BadRequest, new { error = "current_password_required", message = "Enter your current password to replace an existing MFA factor." });
-        }
-        catch (InvalidCurrentPasswordException)
-        {
-            return Unauthorized(new { error = "invalid_current_password" });
-        }
-        catch (AccountLockedOutException ex)
-        {
-            return StatusCode(StatusCodes.Status423Locked, new { error = "account_locked", lockedUntilUtc = ex.LockedOutUntilUtc });
-        }
-    }
-
-    [HttpPost("mfa/confirm")]
-    [AllowedWhileMfaEnrollmentRequired]
-    [Authorize]
-    [RequireCsrfToken]
-    public async Task<IActionResult> ConfirmMfa([FromBody] ConfirmMfaRequest request, CancellationToken cancellationToken)
-    {
-        var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-        try
-        {
-            var account = await accountService.ConfirmMfaEnrollmentAsync(userId, request.Code, cancellationToken);
-            // ALV-N009: confirmation rotates SecurityStamp (by design - it invalidates every OTHER
-            // outstanding session), which would otherwise also invalidate the caller's own current
-            // cookie on their very next request. Re-issuing the cookie here with the fresh stamp
-            // keeps the confirming caller's own session genuinely valid, rather than silently
-            // signing them out as a side effect of the action they just took.
-            await SignInAsync(account);
-            return Ok();
-        }
-        catch (InvalidMfaCodeException)
-        {
-            return BadRequest(new { error = "invalid_mfa_code" });
-        }
-        catch (MfaNotEnabledException)
-        {
-            return BadRequest(new { error = "no_pending_enrollment", message = "There is no MFA enrollment in progress to confirm." });
-        }
-    }
-
     // ---------- Admin-only account/role/session administration ----------
 
     /// <summary>
@@ -320,7 +250,11 @@ public class AuthController(AccountService accountService, AlveraDbContext db, I
             .Select(u => new AdminUserSummary(u.Id, u.Username, u.Role.ToString(), u.IsDisabled, u.MfaEnabled, u.SessionTimeoutMinutes, u.CreatedAtUtc,
                 db.StaffProfiles.Where(s => s.UserAccountId == u.Id).Select(s => s.DisplayName).FirstOrDefault(),
                 db.StaffProfiles.Where(s => s.UserAccountId == u.Id).Select(s => (bool?)s.IsActive).FirstOrDefault(),
-                u.AccountKind.ToString(), u.MustChangePassword, u.TemporaryPasswordExpiresAtUtc))   // ALV-N030: Security Administration labels the Deployment Administrator, legacy rows and pending first sign-ins
+                u.AccountKind.ToString(), u.MustChangePassword, u.TemporaryPasswordExpiresAtUtc,   // ALV-N030: Security Administration labels the Deployment Administrator, legacy rows and pending first sign-ins
+                MfaStates.Of(u.MfaEnabled, u.MfaRecoveryRequired,   // ALV-N033 (brief 7): from the current handoff, if any
+                    db.MfaRecoveryHandoffs.Where(h => h.UserAccountId == u.Id && h.CompletedAtUtc == null && h.VoidedAtUtc == null).Select(h => h.VerifiedAtUtc).FirstOrDefault(),
+                    db.MfaRecoveryHandoffs.Where(h => h.UserAccountId == u.Id && h.CompletedAtUtc == null && h.VoidedAtUtc == null).Select(h => (DateTimeOffset?)h.ExpiresAtUtc).FirstOrDefault(),
+                    clock.UtcNow)))
             .ToListAsync(cancellationToken);
         return Ok(users);
     }

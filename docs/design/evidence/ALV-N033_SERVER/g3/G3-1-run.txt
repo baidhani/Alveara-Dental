@@ -1,0 +1,19 @@
+﻿command: dotnet test src/Alveara.Api.Tests --no-build --filter "FullyQualifiedName~Alveara.Api.Tests.AccountServiceMfaTests.|FullyQualifiedName~Alveara.Api.Tests.AuthControllerMfaConfirmSessionTests.|FullyQualifiedName~Alveara.Api.Tests.AccountSafetyTests.|FullyQualifiedName~Alveara.Api.Tests.DeploymentRecoveryTests.|FullyQualifiedName~Alveara.Api.Tests.PasswordChangeGateTests.|FullyQualifiedName~Alveara.Api.Tests.MfaEnrollmentGateTests.|FullyQualifiedName~Alveara.Api.Tests.PermissionRegistryTests."
+tree: 55cd95e5d0b884c2206f55584cc5dfd4d22f0230 + uncommitted ALV-N033 server slice (same tree as G1-2)
+sql instance: .\SQLEXPRESS (@@SERVERNAME = Feercy-Legion7i\SQLEXPRESS)
+started: 2026-12-09 09:46:48 -06:00
+databases before (Alvera*):
+  AlveraDev | created 2026-10-30 10:31:34
+  AlveraTest_b62446e8a04748309f05f9cdfb48b0a4 | created 2026-11-16 08:56:36
+----- stdout and stderr -----
+Test run for C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\bin\Debug\net10.0\Alveara.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    92, Skipped:     0, Total:    92, Duration: 6 m 5 s - Alveara.Api.Tests.dll (net10.0)
+----- end of output -----
+ended: 2026-12-09 09:52:56 -06:00
+dotnet test exit code: 0
+wall-clock seconds: 368
+databases after (Alvera*):
+  AlveraDev | created 2026-10-30 10:31:34
+  AlveraTest_b62446e8a04748309f05f9cdfb48b0a4 | created 2026-11-16 08:56:36

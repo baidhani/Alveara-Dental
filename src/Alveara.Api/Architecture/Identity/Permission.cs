@@ -169,4 +169,8 @@ public enum Permission
     // ALV-N026 (PD-24): editing, inactivating and reactivating a document. ImportDocuments no longer implies it. It never bypasses the read rule (a clinical document also needs
     // ViewClinicalDocumentation). Default Admin and OfficeManager; grantable. Appended last so existing ordinals are undisturbed.
     ManageDocuments,
+
+    // ALV-N033 (brief 3.1, D-1): resetting another account's MFA and reissuing its in-person recovery code. AdminOnly (PermissionProtection): never granted to
+    // another role, never delegated. The actor must also hold an active authenticator, and the target rules apply. Appended last so ordinals are undisturbed.
+    ResetAccountMfa,
 }

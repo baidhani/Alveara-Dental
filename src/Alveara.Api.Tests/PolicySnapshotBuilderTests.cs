@@ -77,6 +77,8 @@ public class PolicySnapshotBuilderTests
     [InlineData("OfficeManager", "IssuePasswordResets", "Grant", InvalidRowReason.ProtectedPermissionOverride)]
     [InlineData("OfficeManager", "ManageMfaPolicy", "Grant", InvalidRowReason.ProtectedPermissionOverride)]
     [InlineData("OfficeManager", "ManagePermissionGrants", "Grant", InvalidRowReason.ProtectedPermissionOverride)]
+    [InlineData("OfficeManager", "ResetAccountMfa", "Grant", InvalidRowReason.ProtectedPermissionOverride)]   // ALV-N033 (D-1)
+    [InlineData("Dentist", "ResetAccountMfa", "Grant", InvalidRowReason.ProtectedPermissionOverride)]         // ALV-N033 (D-1)
     public void An_invalid_override_for_a_known_role_puts_that_role_in_repair_and_never_restores_access(string role, string permission, string effect, InvalidRowReason reason)
     {
         var snapshot = Build(Row(role, permission, effect));
@@ -131,6 +133,7 @@ public class PolicySnapshotBuilderTests
     [Theory]
     [InlineData("OfficeManager", "ManageUsers", "Dentist", InvalidRowReason.DelegationProtectedPermission)]
     [InlineData("OfficeManager", "ManagePermissionGrants", "Dentist", InvalidRowReason.DelegationProtectedPermission)]
+    [InlineData("OfficeManager", "ResetAccountMfa", "Dentist", InvalidRowReason.DelegationProtectedPermission)]   // ALV-N033 (D-1)
     [InlineData("OfficeManager", "ManageAccountStatus", "Dentist", InvalidRowReason.DelegationNotDelegable)]
     [InlineData("OfficeManager", "RevokeSessions", "Dentist", InvalidRowReason.DelegationNotDelegable)]
     [InlineData("OfficeManager", "NoSuchPermission", "Dentist", InvalidRowReason.DelegationUnknownPermission)]
