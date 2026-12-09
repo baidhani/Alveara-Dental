@@ -165,6 +165,18 @@ describe("MfaSettingsPage", () => {
   });
 });
 
+describe("ALV-N027 (U-052): MFA page spacing", () => {
+  it("renders inside the alv-mfa-page container that carries the notice and button spacing rules", async () => {
+    stubApi(() => jsonResponse(enrollment()));
+    renderPage();
+    const setUp = await screen.findByRole("button", { name: "Set up an authenticator app" });
+    const container = setUp.closest(".alv-mfa-page");
+    expect(container).not.toBeNull();
+    expect(container?.classList.contains("alv-login")).toBe(true);
+    expect(setUp.parentElement).toBe(container);   // the button is a direct child, which the ".alv-mfa-page > .alv-button + .alv-button" rule needs
+  });
+});
+
 describe("mfaProvisioningDisplay", () => {
   it("groups the key in fours for display and copies it without spaces or padding", () => {
     expect(groupKey("abcdefghijklmnopqr==")).toBe("ABCD EFGH IJKL MNOP QR");

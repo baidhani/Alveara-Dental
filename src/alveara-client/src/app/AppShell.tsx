@@ -93,7 +93,7 @@ export function AppShell() {
 
       <aside className={`alv-shell__sidebar${menuOpen ? " alv-shell__sidebar--open" : ""}`}>
         <div className="alv-shell__brand">
-          <div className="alv-shell__brand-mark">AD</div>
+          <div className="alv-shell__brand-mark">DK</div>
           <div className="alv-shell__brand-text">
             DentalKeep
             <small>Application</small>

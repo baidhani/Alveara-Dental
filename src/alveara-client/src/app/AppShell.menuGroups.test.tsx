@@ -27,6 +27,15 @@ describe("ALV-N027 slice 6 Part E (O-E7a): the sidebar brand is the product", ()
     expect(document.querySelector(".alv-shell__brand-text")?.firstChild?.textContent?.trim()).toBe("DentalKeep");
     expect(vi.mocked(fetch).mock.calls.some(([u]) => String(u).includes("/api/config/practice"))).toBe(false);
   });
+
+  it("ALV-N027 (U-091): the compact brand mark reads DK, the product's initials, next to DentalKeep", async () => {
+    renderShell("u1");
+    await screen.findByRole("link", { name: "Dashboard" });
+    const brand = document.querySelector(".alv-shell__brand");
+    expect(brand?.querySelector(".alv-shell__brand-mark")?.textContent).toBe("DK");
+    expect(brand?.querySelector(".alv-shell__brand-mark")?.nextElementSibling?.classList.contains("alv-shell__brand-text")).toBe(true);
+    expect(within(brand as HTMLElement).queryByText("AD")).toBeNull();
+  });
 });
 
 describe("the frozen menu (D-05)", () => {

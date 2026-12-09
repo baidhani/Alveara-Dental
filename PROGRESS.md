@@ -5641,3 +5641,10 @@
   - What changed: review stored unchanged at .alveara/reviews/ALV-N027/R01.md; EXECUTION_STATUS ALV-N027 record to CHANGES_REQUIRED with review block (AC-2, AC-3 accepted; AC-1, AC-4, AC-5 outstanding) and blocking issues; BUILD_STATE line
   - Verification: review SHA-256 f7f1115a...3dbf verified on receipt and after copy; EXECUTION_STATUS parses and only the ALV-N027 record changed (Go R136)
   - Notes: R01 handoff, evidence, ZIP and historical 1/5 tally untouched. R02 evidence reconciliation and the U-091 owner decision need separate approval. Not pushed; no checkpoint.
+
+- [x] ALV-N027 R02 implementation: U-091 sidebar mark DK; U-052 spacing proof (component and mocked browser)
+  - Date: 2026-12-08
+  - Session: CC-20261123-q4vn
+  - What changed: AppShell.tsx brand mark AD -> DK (owner decision, R137); AppShell.menuGroups.test.tsx asserts DK next to DentalKeep and no AD; MfaSettingsPage.test.tsx asserts the alv-mfa-page container and the button as its direct child; new mocked spec e2e/mfa-page-spacing.spec.ts measures the three U-052 gaps on /enroll-mfa (desktop project; 1280 and 390 px, both themes)
+  - Verification: U-091 test failed against AD (Expected "DK", Received "AD"; 9 others passed), then 10/10 after the change; tsc -p tsconfig.app.json --noEmit exit 0; MfaSettingsPage.test.tsx 12/12; mfa-page-spacing 4/4 measuring 16/12/16 px (below notice / between buttons / below success) in every cell; isolated negative control (the two U-052 rules removed, rebuilt) measured 0/8/0 px and failed 4/4; CSS restored byte for byte (SHA-256 4135A6E2...784D) and rebuilt; OperationalReportsApiTests 4/4 incl. invalid_range (P3; residue 1 0 0 post-run only, before-count unavailable) (R138, R139)
+  - Notes: the first spacing run saved one cell's measurements only (parallel workers overwrote one file); the spec now writes one file per cell and mocks /api/setup/status, and the rerun produced all four. The new spec adds four desktop tests and four tablet skips to the next full mocked-suite baseline; the historical BR-7 result stays 191 passed, 33 skipped. Not pushed; no checkpoint.
