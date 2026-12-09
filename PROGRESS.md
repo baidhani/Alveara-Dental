@@ -5739,3 +5739,10 @@
   - What changed: .alveara/reviews/ALV-N033/R01.md stored unchanged (SHA-256 7368190dab9dc07055caaf88d5362bd64e7f181765d05ef5fafee46ddd0bb7e0); EXECUTION_STATUS ALV-N033 AWAITING_REVIEW -> COMPLETE (R01 approved, 12/12, evidenceCommit and review.reviewedEvidenceCommit 50680dbb679aaa4db9326caeea90e4bf47bc01fc, packageSha256, completedAt 2026-12-09T18:31:29Z); BUILD_STATE line; regression ledger approval line; U-051 FIXED in ALV-N033 R01
   - Verification: review R01 APPROVED names implementation ceabc7e, evidence 50680db and package SHA-256 AD243276...DCB47; EXECUTION_STATUS parses and only the ALV-N033 record changed
   - Notes: fullRegression DEFERRED_TO_ALV-N028 and releaseCertified false kept; R01 handoff and ZIP unchanged; U-105 stays OPEN as an ALV-N028 preflight item. Not pushed.
+
+- [x] ALV-N029 plan item 65a wording change (documents only)
+  - Date: 2026-12-09
+  - Session: CC-20261123-q4vn
+  - What changed: GPT Docs/Alveara_Dental_Execution_Plan_v4.md item 65a Scope, Acceptance and Required coverage paragraphs: daily or weekly rotation in sequential or random order over an administrator-selected list, practice time zone, start date (weekly on the week-start day, never rounded; a passed unchanged date does not block other saves), fixed background shown until the start date and protected from inactivation, "Shuffle again" effective at the next boundary with the previous-period image link resolving the outgoing background with the old order, no-repeat guarantee with its exception (schedule settings and usable backgrounds unchanged), shared resolved selection for the sign-in page and the current-and-previous-period image link
+  - Verification: owner-reviewed diff SHA-256 b09c11e22b43bfe76ea75d793f0b88eb8d799847ec9b2904004bd0e916fac8bf applied with git apply --check first; result byte-identical to the reviewed draft; git diff 3 lines changed, all in item 65a (lines 3923, 3925, 3927)
+  - Notes: ALV-N029 stays PLANNED. The revision 5 brief (docs/design/ALV-N029_PRE_IMPLEMENTATION_BRIEF.md, SHA-256 68863a33...4cdc) stays untracked for its own approval. No implementation, no test run; not pushed.
