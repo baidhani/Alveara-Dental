@@ -5690,3 +5690,10 @@
   - What changed: added docs/design/ALV-N033_PRE_IMPLEMENTATION_BRIEF.md (administrator-assisted staff MFA reset: ResetAccountMfa AdminOnly, Deployment Administrator required for Administrator/owner targets, structured reason codes, in-person recovery handoff bound to one committed session, durable MfaRecoveryRequired flag, separate reset and reissue, guarded migration Down, 12 acceptance criteria); SHA-256 5578cfc4f8a62bf585a5a1f61099c0394867394ec4f2a2af16a4c9071da9ca67
   - Verification: review rounds rev1-rev3 CHANGES_REQUIRED, revision 4 approved 2026-12-09 with two wording clarifications applied (unknown commit outcome; application stopped during rollback-eligibility check)
   - Notes: ALV-N033 stays PLANNED (0/0). Regression amendment, implementation and test runs need separate approval. No test run; not pushed.
+
+- [x] ALV-N033 owner regression amendment recorded (ALV-N033 only; documents only)
+  - Date: 2026-12-09
+  - Session: CC-20261123-q4vn
+  - What changed: execution plan owner amendment of 2026-12-09 after the line-148 exception and item 64a coverage text; HANDOFF_SCHEMA adds ALV-N033 to the deferred-regression state and closure route; regression ledger authority line, rows N33-1 to N33-5 and an ALV-N033 section. Only broad regression is deferred to ALV-N028; focused acceptance, security, concurrency, migration, integration and browser proof stay mandatory; releaseCertified false
+  - Verification: owner approval 2026-12-09 of patch SHA-256 0f9f67e1...3721 (three-file diff); every edit anchored to exactly one match
+  - Notes: EXECUTION_STATUS unchanged (ALV-N033 PLANNED; route recorded at closure). No test run; not pushed.
