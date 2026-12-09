@@ -5634,3 +5634,10 @@
   - What changed: .alveara/handoffs/ALV-N027/R01.md and R01-evidence/ (TEST_RESULTS, ACCEPTANCE_EVIDENCE, PARENT_REGRESSION, DEMO_EVIDENCE, CHANGED_FILES, OPEN_FINDINGS, NEXT_STORY_IMPACT); EXECUTION_STATUS ALV-N027 record to AWAITING_REVIEW (attempt R01, implementation 35f475b, evidenceCommit null, fullRegression DEFERRED_TO_ALV-N028, releaseCertified false); BUILD_STATE line; PROGRAM_REGRESSION_LEDGER rows N27-1 to N27-6 and section ALV-N027
   - Verification: EXECUTION_STATUS parses as JSON and only the ALV-N027 record changed; no src/ or scripts/ change from 35f475b; no test run (R135)
   - Notes: acceptance 1 of 5 passed (AC-3); AC-1 supported with limits, pending reviewer disposition; AC-2, AC-4 and the AC-5 case list not separately evidenced, for reviewer decision; open findings carried with proposed dispositions. ZIP built after the commit. Not pushed; no checkpoint.
+
+- [x] ALV-N027 R01 review recorded: CHANGES_REQUIRED (documents only)
+  - Date: 2026-12-08
+  - Session: CC-20261123-q4vn
+  - What changed: review stored unchanged at .alveara/reviews/ALV-N027/R01.md; EXECUTION_STATUS ALV-N027 record to CHANGES_REQUIRED with review block (AC-2, AC-3 accepted; AC-1, AC-4, AC-5 outstanding) and blocking issues; BUILD_STATE line
+  - Verification: review SHA-256 f7f1115a...3dbf verified on receipt and after copy; EXECUTION_STATUS parses and only the ALV-N027 record changed (Go R136)
+  - Notes: R01 handoff, evidence, ZIP and historical 1/5 tally untouched. R02 evidence reconciliation and the U-091 owner decision need separate approval. Not pushed; no checkpoint.
