@@ -5662,3 +5662,10 @@
   - What changed: review stored unchanged at .alveara/reviews/ALV-N027/R02.md; EXECUTION_STATUS ALV-N027 record COMPLETE (R02 approved, 5/5, reviewed 57ca6fd / 1e468ce, package FE280568...379C, completedAt 2026-12-09T03:52:50Z); BUILD_STATE line; regression-ledger Approved line; findings ledger U-091 FIXED (57ca6fd, R137) and U-103 note (five tables open for ALV-N028)
   - Verification: review SHA-256 02cebb1c...050d verified on receipt; EXECUTION_STATUS parses and only the ALV-N027 record changed; fullRegression DEFERRED_TO_ALV-N028 and releaseCertified false kept (Go R142)
   - Notes: R01 and R02 handoffs and ZIPs unchanged. No test run. Not pushed; no checkpoint; Test-Data archive and ALV-N028 not started.
+
+- [x] ALV-N027 closure status correction: top-level evidenceCommit filled (R143)
+  - Date: 2026-12-08
+  - Session: CC-20261123-q4vn
+  - What changed: EXECUTION_STATUS ALV-N027 record top-level evidenceCommit null -> 1e468cea22648c67fd568b23a3d46d147ddb359c, per the engineering reference closure rule; closure commit bc5935d and completedAt 2026-12-09T03:52:50Z unchanged
+  - Verification: R143 approval SHA-256 d4e5eee2...f22e verified; EXECUTION_STATUS parses and only that field changed; R02 ZIP snapshot untouched
+  - Notes: No test run. Not pushed; no checkpoint.
