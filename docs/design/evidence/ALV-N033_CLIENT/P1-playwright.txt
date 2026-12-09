@@ -1,0 +1,43 @@
+command (cwd src/alveara-client): npx playwright test e2e/mfa-recovery.spec.ts --project=desktop
+tree: ade7bfdf9fd98f7ef81cbe1b73d8f9d3f0d98af3 + uncommitted ALV-N033 client slice (as V3)
+started: 2026-12-09 10:59:49 -0600
+----- output -----
+
+Running 6 tests using 6 workers
+
+[WebServer] 10:59:55 AM [vite] http proxy error: /api/notifications/summary
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 10:59:55 AM [vite] http proxy error: /api/backup/alerts/unacknowledged
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 10:59:55 AM [vite] http proxy error: /api/notifications/summary
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 10:59:55 AM [vite] http proxy error: /api/backup/alerts/unacknowledged
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 10:59:55 AM [vite] http proxy error: /api/notifications/summary
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 10:59:55 AM [vite] http proxy error: /api/backup/alerts/unacknowledged
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 10:59:55 AM [vite] http proxy error: /api/notifications/summary
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 10:59:55 AM [vite] http proxy error: /api/backup/alerts/unacknowledged
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+  ok 1 [desktop] › e2e\mfa-recovery.spec.ts:105:3 › employee: recovery-code entry with a refusal, then the authenticator setup, keyboard, light (1.4s)
+  ok 4 [desktop] › e2e\mfa-recovery.spec.ts:105:3 › employee: recovery-code entry with a refusal, then the authenticator setup, keyboard, dark (1.4s)
+  ok 5 [desktop] › e2e\mfa-recovery.spec.ts:65:5 › Issue new recovery code dialog and one-time code, keyboard, light (1.5s)
+  ok 3 [desktop] › e2e\mfa-recovery.spec.ts:65:5 › Reset MFA dialog and one-time code, keyboard, light (1.5s)
+  ok 6 [desktop] › e2e\mfa-recovery.spec.ts:65:5 › Issue new recovery code dialog and one-time code, keyboard, dark (1.5s)
+  ok 2 [desktop] › e2e\mfa-recovery.spec.ts:65:5 › Reset MFA dialog and one-time code, keyboard, dark (1.5s)
+
+  6 passed (5.2s)
+----- end -----
+ended: 2026-12-09 10:59:56 -0600
+exit code: 0
+wall-clock seconds: 7

@@ -75,7 +75,8 @@ describe("AdminUsersPage", () => {
 
     await waitFor(() => expect(screen.getByText("front-desk-1")).toBeInTheDocument());
     expect(screen.getByText("Enabled")).toBeInTheDocument();
-    expect(screen.getByText("Not enabled")).toBeInTheDocument();
+    // ALV-N033 (brief 7): the MFA column says "Not set up" (an older server without mfaState falls back to mfaEnabled)
+    expect(screen.getByText("Not set up")).toBeInTheDocument();
     vi.unstubAllGlobals();
   });
 

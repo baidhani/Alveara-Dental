@@ -1,0 +1,18 @@
+/* ALV-N033 (brief 7): the one-time MFA recovery code. It is read out or handed over in person, so it cannot be selected, copied or printed. */
+.alv-mfa-recovery-code__value {
+  font-family: monospace;
+  font-size: var(--font-size-lg);
+  letter-spacing: 0.1em;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.alv-mfa-recovery__consequences {
+  margin: 0 0 var(--space-3);
+}
+
+@media print {
+  .alv-mfa-recovery-code {
+    display: none !important;
+  }
+}

@@ -12,6 +12,9 @@ export type AuthState =
       mustChangePassword?: boolean;
       /** ALV-N030-C02: the account must set up MFA first; every route but the enrolment page sends it there. */
       mustEnrollMfa?: boolean;
+      /** ALV-N033: THIS session must enter the recovery code from an administrator before anything else (presentation only; the server's recovery gate
+       *  is the control). Checked before mustEnrollMfa: enrolment follows verification. */
+      mustVerifyMfaRecovery?: boolean;
       /** ALV-N030: "Staff" or "DeploymentAdministrator" (the account-only first-run administrator). */
       accountKind?: string;
       /** ALV-N030: this account's staff member is the Practice Owner; and whether the practice has one at all. */

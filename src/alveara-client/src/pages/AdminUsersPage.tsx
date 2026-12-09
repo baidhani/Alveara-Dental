@@ -19,6 +19,9 @@ import { getPracticeOwner } from "../services/accountsApi";
 import { TransferPracticeOwnerDialog } from "./TransferPracticeOwnerDialog";
 import { OWNER_PROTECTED, SELF_DISABLE } from "./configuration/PeopleTabs";
 import { accountLabels } from "./accountLabels";
+import { MfaRecoveryDialog } from "./MfaRecoveryDialog";
+import type { MfaRecoveryMode } from "./MfaRecoveryDialog";
+import { mfaRowAction, mfaStateLabel } from "./mfaRecoveryRules";
 import "./AdminUsersPage.css";
 
 const ROLES = ["Dentist", "Hygienist", "Assistant", "FrontDesk", "Billing", "OfficeManager", "Admin"];
@@ -45,6 +48,8 @@ export function AdminUsersPage() {
   // ALV-N027 (U-053): the signed-in account's own row (usernames are unique); its Disable control is off, the server refuses regardless
   const isSelf = (user: AdminUserSummary) => auth.kind === "signed-in" && user.username === auth.username;
   const [transferOpen, setTransferOpen] = useState(false);
+  // ALV-N033 (brief 7): the open Reset MFA / Issue new recovery code dialog, if any
+  const [mfaDialog, setMfaDialog] = useState<{ mode: MfaRecoveryMode; user: AdminUserSummary } | null>(null);
   // ALV-N027 F5 part 14 (row 68): after a transfer the list reloads (the opener is briefly gone), so focus is applied once, after the render that shows the
   // loaded list again: the opener if it is still offered, otherwise the page heading.
   const transferOpenerRef = useRef<HTMLButtonElement>(null);
@@ -134,6 +139,12 @@ export function AdminUsersPage() {
   const canManageStatus = hasPermission("ManageAccountStatus");
   const canIssueResets = hasPermission("IssuePasswordResets");
   const canRevokeSessions = hasPermission("RevokeSessions");
+  // ALV-N033 (brief 7): MFA reset is offered only to a holder of ResetAccountMfa whose own authenticator is active (the server checks both regardless)
+  const mfaActor = {
+    canReset: hasPermission("ResetAccountMfa"),
+    actorHasMfa: state.kind === "loaded" && state.users.some((u) => isSelf(u) && u.mfaEnabled),
+    isDeploymentAdministrator,
+  };
 
   return (
     <>
@@ -158,6 +169,19 @@ export function AdminUsersPage() {
           }}
         />
       )}
+      {mfaDialog && (
+        <MfaRecoveryDialog
+          mode={mfaDialog.mode}
+          userId={mfaDialog.user.id}
+          accountName={mfaDialog.user.linkedStaffDisplayName ? `${mfaDialog.user.linkedStaffDisplayName} (${mfaDialog.user.username})` : mfaDialog.user.username}
+          returnFocusTo="alv-admin-users-table"
+          onNotice={(message) => notify("info", message)}
+          onClosed={(changed) => {
+            setMfaDialog(null);
+            if (changed) void load();
+          }}
+        />
+      )}
       {state.kind === "loading" && <LoadingState label="Loading users…" />}
       {state.kind === "permission-denied" && <PermissionDenied requiredPermission="ManageUsers" />}
       {state.kind === "error" && (
@@ -168,7 +192,7 @@ export function AdminUsersPage() {
       )}
 
       {state.kind === "loaded" && state.users.length > 0 && (
-        <div className="alv-table-scroll" role="region" aria-label="User accounts (table)" tabIndex={0}>{/* ALV-N027: scrolls inside, never the page */}
+        <div id="alv-admin-users-table" className="alv-table-scroll" role="region" aria-label="User accounts (table)" tabIndex={0}>{/* ALV-N027: scrolls inside, never the page */}
         <table className="alv-admin-users">
             <thead>
               <tr>
@@ -215,7 +239,7 @@ export function AdminUsersPage() {
                       {user.isDisabled ? "Disabled" : "Enabled"}
                     </span>
                   </td>
-                  <td>{user.mfaEnabled ? "Enabled" : "Not enabled"}</td>
+                  <td>{mfaStateLabel(user)}</td>
                   <td>{user.linkedStaffDisplayName ? `${user.linkedStaffDisplayName}${user.linkedStaffIsActive === false ? " (inactive)" : ""}` : "None"}</td>
                   <td>
                     <Link to={`/admin/users/${user.id}`} state={{ user }}>
@@ -242,6 +266,22 @@ export function AdminUsersPage() {
                         Revoke sessions
                       </Button>
                     )}
+                    {(() => {
+                      const action = mfaRowAction(user, mfaActor, isSelf(user), isOwner(user));
+                      if (!action) return null;
+                      const hintId = `alv-mfa-action-${user.id}`;
+                      return (
+                        <>
+                          <Button variant="danger" disabled={action.disabledReason !== null}
+                            aria-describedby={action.disabledReason ? hintId : undefined}
+                            aria-label={`${action.kind === "reset" ? "Reset MFA" : "Issue new recovery code"} for ${user.username}`}
+                            onClick={() => setMfaDialog({ mode: action.kind, user })}>
+                            {action.kind === "reset" ? "Reset MFA" : "Issue new recovery code"}
+                          </Button>
+                          {action.disabledReason && <span id={hintId} className="alv-form-field__hint">{action.disabledReason}</span>}
+                        </>
+                      );
+                    })()}
                   </td>
                 </tr>
               ))}

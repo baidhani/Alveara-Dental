@@ -1,0 +1,96 @@
+command (cwd src/alveara-client): npx vitest run src/pages/mfaRecoveryRules.test.ts src/services/mfaRecoveryApi.test.ts src/pages/AdminUsersPage.mfaRecovery.test.tsx src/pages/MfaRecoveryVerifyPage.test.tsx src/pages/AdminUsersPage.test.tsx src/app/MfaEnrollmentRequired.test.tsx src/App.routeGuards.test.tsx
+tree: ade7bfdf9fd98f7ef81cbe1b73d8f9d3f0d98af3 + uncommitted ALV-N033 client slice
+started: 2026-12-09 10:53:37 -0600
+----- output -----
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+ ❯ src/pages/AdminUsersPage.mfaRecovery.test.tsx (8 tests | 1 failed) 3936ms
+   ❯ ALV-N033 Security Administration: MFA state and actions (8)
+     × shows each account's MFA state and offers the right action on the right rows 45ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pages/AdminUsersPage.mfaRecovery.test.tsx > ALV-N033 Security Administration: MFA state and actions > shows each account's MFA state and offers the right action on the right rows
+TestingLibraryElementError: Found multiple elements with the text: Enabled
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+[36m<span[39m
+  [33mclass[39m=[32m"alv-status-badge alv-status-badge--enabled"[39m
+[36m>[39m
+  [0mEnabled[0m
+[36m</span>[39m
+
+Ignored nodes: comments, script, style
+[36m<td>[39m
+  [0mEnabled[0m
+[36m</td>[39m
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+[36m<tr>[39m
+  [36m<td>[39m
+    [0mhyg[0m
+  [36m</td>[39m
+  [36m<td>[39m
+    [0mHygienist[0m
+  [36m</td>[39m
+  [36m<td>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"alv-status-badge alv-status-badge--enabled"[39m
+    [36m>[39m
+      [0mEnabled[0m
+    [36m</span>[39m
+  [36m</td>[39m
+  [36m<td>[39m
+    [0mEnabled[0m
+  [36m</td>[39m
+  [36m<td>[39m
+    [0mHana Hyg[0m
+  [36m</td>[39m
+  [36m<td>[39m
+    [36m<a[39m
+      [33mdata-discover[39m=[32m"true"[39m
+      [33mhref[39m=[32m"/admin/users/a-hyg"[39m
+    [36m>[39m
+      [0mView[0m
+    [36m</a>[39m
+  [36m</td>[39m
+  [36m<td[39m
+    [33mclass[39m=[32m"alv-admin-users__actions"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Reset MFA for hyg"[39m
+      [33mclass[39m=[32m"alv-button alv-button--danger"[39m
+    [36m>[39m
+      [0mReset MFA[0m
+    [36m</button>[39m
+  [36m</td>[39m
+[36m</tr>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ getElementError node_modules/@testing-library/dom/dist/query-helpers.js:20:35
+ ❯ getMultipleElementsFoundError node_modules/@testing-library/dom/dist/query-helpers.js:23:10
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:55:13
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/pages/AdminUsersPage.mfaRecovery.test.tsx:89:31
+     87|     await waitFor(() => expect(screen.getByText("hyg")).toBeInTheDocum…
+     88|
+     89|     expect(within(row("hyg")).getByText("Enabled")).toBeInTheDocument(…
+       |                               ^
+     90|     expect(within(row("front")).getByText("Recovery code expired or vo…
+     91|     expect(within(row("billing")).getByText("Not set up")).toBeInTheDo…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 6 passed (7)
+      Tests  1 failed | 70 passed (71)
+   Start at  10:53:39
+   Duration  10.18s (environment 38%, tests 28%, transform 15%, setup 14%, import 4%)
+----- end -----
+ended: 2026-12-09 10:53:49 -0600
+exit code: 1
+wall-clock seconds: 12

@@ -17,6 +17,7 @@ import { LoginLayout } from "./pages/login/LoginLayout";
 import { AdminUsersPage } from "./pages/AdminUsersPage";
 import { AdminUserDetailPage } from "./pages/AdminUserDetailPage";
 import { MfaSettingsPage } from "./pages/MfaSettingsPage";
+import { MfaRecoveryVerifyPage } from "./pages/MfaRecoveryVerifyPage";
 import { PermissionMatrixPage } from "./pages/PermissionMatrixPage";
 import { AuditLogPage } from "./pages/AuditLogPage";
 import { ConfigurationHubPage } from "./pages/ConfigurationHubPage";
@@ -62,7 +63,7 @@ import { useConnectionStatus } from "./hooks/useConnectionStatus";
 import { ConnectionStatusContext } from "./contexts/connectionStatusContext";
 import { applyStoredTheme } from "./app/useAppTheme";
 
-const SIGN_IN_PATHS = ["/login", "/mfa-challenge", "/reset-password", "/setup", "/change-password", "/recovery", "/enroll-mfa"];
+const SIGN_IN_PATHS = ["/login", "/mfa-challenge", "/reset-password", "/setup", "/change-password", "/recovery", "/enroll-mfa", "/verify-mfa-recovery"];
 
 /**
  * ALV-N009: rendered above every route (auth pages included, not just the signed-in shell) -
@@ -109,6 +110,8 @@ function createAppRouter() {
         <Route path="/change-password" element={<LoginLayout><ChangePasswordPage /></LoginLayout>} />
         {/* ALV-N030-C02 (brief 19.5 item 5): the required MFA enrolment, outside the shell like the forced password change (no shell requests while gated) */}
         <Route path="/enroll-mfa" element={<LoginLayout><MfaSettingsPage standalone /></LoginLayout>} />
+        {/* ALV-N033 (brief 7): the employee enters the administrator's recovery code, outside the shell, then goes on to /enroll-mfa */}
+        <Route path="/verify-mfa-recovery" element={<LoginLayout><MfaRecoveryVerifyPage /></LoginLayout>} />
 
         {/* ALV-N009: every route behind the shell requires a real session - RequireAuth denies
             (redirecting to /login) before AppShell or any child route even mounts, so a

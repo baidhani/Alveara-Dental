@@ -30,6 +30,15 @@ type PageState =
  */
 /** ALV-N030-C02 (brief 19.5 item 5): the notice for a Deployment Administrator the server requires to enrol (exact wording from the brief). */
 export const MFA_REQUIRED_NOTICE = "Your Deployment Administrator account must set up multi-factor authentication before you continue.";
+/** ALV-N033 (brief 7): the notice for a staff account whose MFA an administrator reset (it has entered the recovery code and now sets up a new app). */
+export const MFA_RECOVERY_NOTICE = "An administrator reset your multi-factor authentication. Set up your authenticator app again before you continue. Finish within 30 minutes of entering your recovery code.";
+
+/** ALV-N033: enrolment refused because this session is not (or no longer) the one bound by the recovery code, or the account changed meanwhile. */
+const RECOVERY_ENROLMENT_ERRORS: Record<string, string> = {
+  mfa_recovery_verification_required:
+    "This setup can no longer be finished here: the 30 minutes after your recovery code have passed, or recovery was restarted. Ask your administrator for a new recovery code.",
+  mfa_enrollment_state_changed: "Your account changed while you were setting up the authenticator app. Start again.",
+};
 
 /**
  * `standalone`: rendered at /enroll-mfa, outside the app shell (the required enrolment). It then offers Sign out, and Continue once MFA is confirmed.
@@ -44,6 +53,7 @@ export function MfaSettingsPage({ standalone = false }: { standalone?: boolean }
   const { state: auth, refresh, logout } = useAuth();
   const navigate = useNavigate();
   const required = auth.kind === "signed-in" && auth.mustEnrollMfa === true;
+  const requiredNotice = auth.kind === "signed-in" && auth.accountKind === "DeploymentAdministrator" ? MFA_REQUIRED_NOTICE : MFA_RECOVERY_NOTICE;
 
   useEffect(() => {
     (async () => {
@@ -77,6 +87,8 @@ export function MfaSettingsPage({ standalone = false }: { standalone?: boolean }
         setState({ kind: "step-up-required" });
       } else if (err instanceof ApiError && err.code === "invalid_current_password") {
         setError("That password isn't correct.");
+      } else if (err instanceof ApiError && RECOVERY_ENROLMENT_ERRORS[err.code]) {
+        setError(RECOVERY_ENROLMENT_ERRORS[err.code]);
       } else {
         setError("Could not start MFA enrollment. Please try again.");
       }
@@ -108,7 +120,9 @@ export function MfaSettingsPage({ standalone = false }: { standalone?: boolean }
       setError(
         err instanceof ApiError && err.code === "invalid_mfa_code"
           ? "That code isn't valid. Check the time on your authenticator app and try again."
-          : "Could not confirm MFA. Please try again."
+          : err instanceof ApiError && RECOVERY_ENROLMENT_ERRORS[err.code]
+            ? RECOVERY_ENROLMENT_ERRORS[err.code]
+            : "Could not confirm MFA. Please try again."
       );
     } finally {
       setSubmitting(false);
@@ -124,10 +138,12 @@ export function MfaSettingsPage({ standalone = false }: { standalone?: boolean }
 
       {required && (
         <div className="alv-login__banner alv-login__banner--warning" role="status" data-testid="mfa-required-notice">
-          {MFA_REQUIRED_NOTICE}
+          {requiredNotice}
         </div>
       )}
 
+      {/* ALV-N033: a session still held by the recovery gate enters the recovery code first (the server refuses enrolment until it does) */}
+      {auth.kind === "signed-in" && auth.mustVerifyMfaRecovery && <Navigate to="/verify-mfa-recovery" replace />}
       {state.kind === "loading" && <LoadingState label="Loading…" />}
       {state.kind === "signed-out" && <Navigate to="/login?reason=expired" replace />}
       {state.kind === "error" && <ErrorState title="Could not load MFA settings" />}

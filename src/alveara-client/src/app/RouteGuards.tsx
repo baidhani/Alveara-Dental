@@ -33,6 +33,11 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   if (state.mustChangePassword) {
     return <Navigate to="/change-password" replace />;
   }
+  // ALV-N033 (brief 4.5, 4.6): an account whose MFA an administrator reset enters the recovery code first (after any password change above), then enrols.
+  // Presentation only; the server refuses every other route (403 mfa_recovery_verification_required) for this session until it verifies.
+  if (state.mustVerifyMfaRecovery) {
+    return <Navigate to="/verify-mfa-recovery" replace />;
+  }
   // ALV-N030-C02 (brief 19.5 item 5): a newly created or recovered Deployment Administrator sets up MFA before anything else. Presentation only; the server
   // refuses every other signed-in route (403 mfa_enrollment_required) until enrolment is confirmed.
   if (state.mustEnrollMfa) {

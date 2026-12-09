@@ -65,7 +65,7 @@ describe("S52: required MFA enrolment (client)", () => {
       stubServer(true);
       const { unmount } = renderAt(path);
       await waitFor(() => expect(screen.getByTestId("mfa-required-notice")).toHaveTextContent(MFA_REQUIRED_NOTICE));
-      expect(screen.getByRole("button", { name: "Set up an authenticator app" })).toBeInTheDocument();
+      expect(await screen.findByRole("button", { name: "Set up an authenticator app" })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
       expect(screen.queryByText("Dashboard")).toBeNull();
       expect(screen.queryByText("Patients")).toBeNull();
@@ -86,7 +86,7 @@ describe("S52: required MFA enrolment (client)", () => {
     renderAt("/");
     const user = userEvent.setup();
     await waitFor(() => expect(screen.getByTestId("mfa-required-notice")).toBeInTheDocument());
-    await user.click(screen.getByRole("button", { name: "Set up an authenticator app" }));
+    await user.click(await screen.findByRole("button", { name: "Set up an authenticator app" }));
     await waitFor(() => expect(screen.getByTestId("mfa-secret")).toBeInTheDocument());
     await user.type(screen.getByLabelText("Enter the current code from your authenticator app"), "123456");
     await user.click(screen.getByRole("button", { name: "Confirm" }));

@@ -1,0 +1,16 @@
+command (cwd src/alveara-client): npx vitest run src/pages/mfaRecoveryRules.test.ts src/services/mfaRecoveryApi.test.ts src/pages/AdminUsersPage.mfaRecovery.test.tsx src/pages/MfaRecoveryVerifyPage.test.tsx src/pages/AdminUsersPage.test.tsx src/app/MfaEnrollmentRequired.test.tsx src/App.routeGuards.test.tsx
+tree: ade7bfdf9fd98f7ef81cbe1b73d8f9d3f0d98af3 + uncommitted ALV-N033 client slice (V1 fix: MFA cell; V2 fix: findByRole for the setup button in MfaEnrollmentRequired.test.tsx)
+started: 2026-12-09 10:59:23 -0600
+----- output -----
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+
+ Test Files  7 passed (7)
+      Tests  71 passed (71)
+   Start at  10:59:25
+   Duration  8.46s (tests 41%, environment 27%, transform 19%, setup 7%, import 5%, worker 1%)
+----- end -----
+ended: 2026-12-09 10:59:34 -0600
+exit code: 0
+wall-clock seconds: 11
