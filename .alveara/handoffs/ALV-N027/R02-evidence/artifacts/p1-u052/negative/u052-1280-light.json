@@ -1,0 +1,10 @@
+{
+  "width": 1280,
+  "theme": "light",
+  "space3": 12,
+  "space4": 16,
+  "gapBelowNotice": 0,
+  "sideBySide": true,
+  "buttonGap": 8,
+  "gapBelowSuccess": 0
+}

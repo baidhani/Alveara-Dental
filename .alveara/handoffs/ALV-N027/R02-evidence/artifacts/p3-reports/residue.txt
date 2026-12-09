@@ -1,0 +1,4 @@
+﻿residue before: 
+exit 0; 76 s
+residue after: 
+residue after (measured post-run, 2026-12-08T21:09:29): 1 0 0

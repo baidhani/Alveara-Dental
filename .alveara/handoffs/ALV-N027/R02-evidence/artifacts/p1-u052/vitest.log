@@ -1,0 +1,9 @@
+﻿
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  21:12:34
+   Duration  3.33s (environment 41%, tests 37%, setup 11%, transform 5%, import 4%, worker 1%)
+

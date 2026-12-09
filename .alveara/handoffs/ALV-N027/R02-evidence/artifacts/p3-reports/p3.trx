@@ -1,0 +1,111 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="3d7abcd0-6a98-4a75-ab4a-d156e5c1d864" name="firas@FEERCY-LEGION7I 2026-12-08 21:09:08" runUser="FEERCY-LEGION7I\firas" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-08T21:09:08.4125319-06:00" queuing="2026-12-08T21:09:08.4125322-06:00" start="2026-12-08T21:08:38.4589134-06:00" finish="2026-12-08T21:09:21.8014185-06:00" />
+  <TestSettings name="default" id="aee8e560-6c37-48ce-bda1-8dc5345b84c5">
+    <Deployment runDeploymentRoot="firas_FEERCY-LEGION7I_2026-12-08_21_09_08" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="69213e1d-5aaa-4918-bff4-3aecd63a2aad" testId="8d62713e-ca02-54bf-3dc6-55e0711d654e" testName="Alveara.Api.Tests.OperationalReportsApiTests.A_bad_request_gets_a_stable_code_and_a_malformed_id_is_a_plain_400" computerName="FEERCY-LEGION7I" duration="00:00:00.1270499" startTime="2026-12-08T21:09:08.3984297-06:00" endTime="2026-12-08T21:09:12.9867275-06:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="69213e1d-5aaa-4918-bff4-3aecd63a2aad" />
+    <UnitTestResult executionId="f8fedeeb-cf2f-4fe7-887c-346eb25ba369" testId="c39a8250-f49c-7cf6-2e86-0f01a0a2fe72" testName="Alveara.Api.Tests.OperationalReportsApiTests.The_permission_is_held_by_the_administrator_the_office_manager_and_the_front_desk_and_can_be_granted_to_another_role" computerName="FEERCY-LEGION7I" duration="00:00:00.0057148" startTime="2026-12-08T21:09:17.2685862-06:00" endTime="2026-12-08T21:09:21.6319245-06:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f8fedeeb-cf2f-4fe7-887c-346eb25ba369" />
+    <UnitTestResult executionId="ff359087-e184-4f31-97d7-009f07ae2732" testId="847e1153-5287-2051-2518-2c69a27ba85c" testName="Alveara.Api.Tests.OperationalReportsApiTests.Every_route_is_refused_to_anonymous_callers_and_to_roles_without_the_permission" computerName="FEERCY-LEGION7I" duration="00:00:00.6967001" startTime="2026-12-08T21:08:42.4856386-06:00" endTime="2026-12-08T21:09:08.3719920-06:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ff359087-e184-4f31-97d7-009f07ae2732" />
+    <UnitTestResult executionId="9c96ce24-6c67-4659-b54e-e84744076d7b" testId="1318a0de-88b6-139c-c9ee-23fa6ce6eb51" testName="Alveara.Api.Tests.OperationalReportsApiTests.A_report_is_no_store_carries_its_envelope_and_names_no_patient" computerName="FEERCY-LEGION7I" duration="00:00:00.0622815" startTime="2026-12-08T21:09:12.9885593-06:00" endTime="2026-12-08T21:09:17.2679307-06:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9c96ce24-6c67-4659-b54e-e84744076d7b" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Alveara.Api.Tests.OperationalReportsApiTests.A_bad_request_gets_a_stable_code_and_a_malformed_id_is_a_plain_400" storage="c:\users\firas\documents\ai-project-[alveara-dental]\src\alveara.api.tests\bin\debug\net10.0\alveara.api.tests.dll" id="8d62713e-ca02-54bf-3dc6-55e0711d654e">
+      <Execution id="69213e1d-5aaa-4918-bff4-3aecd63a2aad" />
+      <TestMethod codeBase="C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\bin\Debug\net10.0\Alveara.Api.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Alveara.Api.Tests.OperationalReportsApiTests" name="A_bad_request_gets_a_stable_code_and_a_malformed_id_is_a_plain_400" />
+    </UnitTest>
+    <UnitTest name="Alveara.Api.Tests.OperationalReportsApiTests.Every_route_is_refused_to_anonymous_callers_and_to_roles_without_the_permission" storage="c:\users\firas\documents\ai-project-[alveara-dental]\src\alveara.api.tests\bin\debug\net10.0\alveara.api.tests.dll" id="847e1153-5287-2051-2518-2c69a27ba85c">
+      <Execution id="ff359087-e184-4f31-97d7-009f07ae2732" />
+      <TestMethod codeBase="C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\bin\Debug\net10.0\Alveara.Api.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Alveara.Api.Tests.OperationalReportsApiTests" name="Every_route_is_refused_to_anonymous_callers_and_to_roles_without_the_permission" />
+    </UnitTest>
+    <UnitTest name="Alveara.Api.Tests.OperationalReportsApiTests.The_permission_is_held_by_the_administrator_the_office_manager_and_the_front_desk_and_can_be_granted_to_another_role" storage="c:\users\firas\documents\ai-project-[alveara-dental]\src\alveara.api.tests\bin\debug\net10.0\alveara.api.tests.dll" id="c39a8250-f49c-7cf6-2e86-0f01a0a2fe72">
+      <Execution id="f8fedeeb-cf2f-4fe7-887c-346eb25ba369" />
+      <TestMethod codeBase="C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\bin\Debug\net10.0\Alveara.Api.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Alveara.Api.Tests.OperationalReportsApiTests" name="The_permission_is_held_by_the_administrator_the_office_manager_and_the_front_desk_and_can_be_granted_to_another_role" />
+    </UnitTest>
+    <UnitTest name="Alveara.Api.Tests.OperationalReportsApiTests.A_report_is_no_store_carries_its_envelope_and_names_no_patient" storage="c:\users\firas\documents\ai-project-[alveara-dental]\src\alveara.api.tests\bin\debug\net10.0\alveara.api.tests.dll" id="1318a0de-88b6-139c-c9ee-23fa6ce6eb51">
+      <Execution id="9c96ce24-6c67-4659-b54e-e84744076d7b" />
+      <TestMethod codeBase="C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\bin\Debug\net10.0\Alveara.Api.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Alveara.Api.Tests.OperationalReportsApiTests" name="A_report_is_no_store_carries_its_envelope_and_names_no_patient" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="8d62713e-ca02-54bf-3dc6-55e0711d654e" executionId="69213e1d-5aaa-4918-bff4-3aecd63a2aad" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c39a8250-f49c-7cf6-2e86-0f01a0a2fe72" executionId="f8fedeeb-cf2f-4fe7-887c-346eb25ba369" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="847e1153-5287-2051-2518-2c69a27ba85c" executionId="ff359087-e184-4f31-97d7-009f07ae2732" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1318a0de-88b6-139c-c9ee-23fa6ce6eb51" executionId="9c96ce24-6c67-4659-b54e-e84744076d7b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="4" executed="4" passed="4" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)&#xD;
+[xUnit.net 00:00:00.61]   Discovering: Alveara.Api.Tests&#xD;
+[xUnit.net 00:00:02.48]   Discovered:  Alveara.Api.Tests&#xD;
+[xUnit.net 00:00:02.51]   Starting:    Alveara.Api.Tests&#xD;
+[TestDatabaseTemplate] {"timestamp":"2026-12-09T03:08:44.3835977+00:00","level":"warn","service":"backend-tests","role":"run","event":"template_leftover_reported","outcome":"success","context":{"count":2,"leftovers":["backup AlveraTemplate_c07fd9ca1dd643b1b16246bdc35a5ce7.bak (540.5 h old)","backup AlveraTemplate_c7784207f6c44316887b4e839070353d.bak (320.3 h old)"]}}&#xD;
+[TestDatabaseTemplate] {"timestamp":"2026-12-09T03:09:00.4628372+00:00","level":"info","service":"backend-tests","role":"run","event":"template_built","outcome":"success","context":{"migrations":96,"migrate_ms":12584,"total_ms":16070,"backup_bytes":8577024}}&#xD;
+2026-12-09T03:09:02.840Z info: Alveara.Api[0]&#xD;
+      startup_mode Normal 0&#xD;
+2026-12-09T03:09:03.057Z info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+2026-12-09T03:09:03.089Z info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+2026-12-09T03:09:03.089Z info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api&#xD;
+2026-12-09T03:09:03.573Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]&#xD;
+      Failed to determine the https port for redirect.&#xD;
+2026-12-09T03:09:03.914Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]&#xD;
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0&#xD;
+2026-12-09T03:09:05.324Z info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+2026-12-09T03:09:09.002Z info: Alveara.Api[0]&#xD;
+      startup_mode Normal 0&#xD;
+2026-12-09T03:09:09.156Z info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+2026-12-09T03:09:09.156Z info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+2026-12-09T03:09:09.156Z info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api&#xD;
+2026-12-09T03:09:09.210Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]&#xD;
+      Failed to determine the https port for redirect.&#xD;
+2026-12-09T03:09:09.288Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]&#xD;
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0&#xD;
+2026-12-09T03:09:09.945Z info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+2026-12-09T03:09:13.479Z info: Alveara.Api[0]&#xD;
+      startup_mode Normal 0&#xD;
+2026-12-09T03:09:13.588Z info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+2026-12-09T03:09:13.588Z info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+2026-12-09T03:09:13.588Z info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api&#xD;
+2026-12-09T03:09:13.643Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]&#xD;
+      Failed to determine the https port for redirect.&#xD;
+2026-12-09T03:09:13.753Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]&#xD;
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0&#xD;
+2026-12-09T03:09:14.227Z info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+2026-12-09T03:09:17.834Z info: Alveara.Api[0]&#xD;
+      startup_mode Normal 0&#xD;
+2026-12-09T03:09:17.902Z info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+2026-12-09T03:09:17.902Z info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+2026-12-09T03:09:17.902Z info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api&#xD;
+2026-12-09T03:09:17.954Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]&#xD;
+      Failed to determine the https port for redirect.&#xD;
+2026-12-09T03:09:18.066Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]&#xD;
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0&#xD;
+2026-12-09T03:09:18.580Z info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+[xUnit.net 00:00:41.73]   Finished:    Alveara.Api.Tests&#xD;
+[TestDatabaseTemplate] {"timestamp":"2026-12-09T03:09:21.6721887+00:00","level":"info","service":"backend-tests","role":"run","event":"template_summary","outcome":"success","context":{"builds":1,"rebuilds":0,"clones":4,"fallbacks":0,"real_migration_fixtures":0,"build_ms":16070,"restore_ms_total":1134}}&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

@@ -5645,6 +5645,13 @@
 - [x] ALV-N027 R02 implementation: U-091 sidebar mark DK; U-052 spacing proof (component and mocked browser)
   - Date: 2026-12-08
   - Session: CC-20261123-q4vn
-  - What changed: AppShell.tsx brand mark AD -> DK (owner decision, R137); AppShell.menuGroups.test.tsx asserts DK next to DentalKeep and no AD; MfaSettingsPage.test.tsx asserts the alv-mfa-page container and the button as its direct child; new mocked spec e2e/mfa-page-spacing.spec.ts measures the three U-052 gaps on /enroll-mfa (desktop project; 1280 and 390 px, both themes)
+  - What changed: AppShell.tsx brand mark AD -> DK (the design direction approved in R137); AppShell.menuGroups.test.tsx asserts DK next to DentalKeep and no AD; MfaSettingsPage.test.tsx asserts the alv-mfa-page container and the button as its direct child; new mocked spec e2e/mfa-page-spacing.spec.ts measures the three U-052 gaps on /enroll-mfa (desktop project; 1280 and 390 px, both themes)
   - Verification: U-091 test failed against AD (Expected "DK", Received "AD"; 9 others passed), then 10/10 after the change; tsc -p tsconfig.app.json --noEmit exit 0; MfaSettingsPage.test.tsx 12/12; mfa-page-spacing 4/4 measuring 16/12/16 px (below notice / between buttons / below success) in every cell; isolated negative control (the two U-052 rules removed, rebuilt) measured 0/8/0 px and failed 4/4; CSS restored byte for byte (SHA-256 4135A6E2...784D) and rebuilt; OperationalReportsApiTests 4/4 incl. invalid_range (P3; residue 1 0 0 post-run only, before-count unavailable) (R138, R139)
   - Notes: the first spacing run saved one cell's measurements only (parallel workers overwrote one file); the spec now writes one file per cell and mocks /api/setup/status, and the rerun produced all four. The new spec adds four desktop tests and four tablet skips to the next full mocked-suite baseline; the historical BR-7 result stays 191 passed, 33 skipped. Not pushed; no checkpoint.
+
+- [x] ALV-N027 R02 review package: handoff, evidence and status (documents only)
+  - Date: 2026-12-08
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/handoffs/ALV-N027/R02.md and R02-evidence/ (ACCEPTANCE_EVIDENCE reconciling AC-1, AC-4, AC-5; TEST_RESULTS section 6 with the R02 focused proof; OPEN_FINDINGS with the U-103 scope determination and U-091 fixed; P1-P3 artifacts); EXECUTION_STATUS ALV-N027 record to AWAITING_REVIEW (attempt R02, implementation 57ca6fd, evidenceCommit null, acceptance 3/5 proposed); BUILD_STATE line; regression-ledger R02 line
+  - Verification: EXECUTION_STATUS parses and only the ALV-N027 record changed; R01 files untouched; no test run for the package (R141)
+  - Notes: AC-1 and AC-4 pending reviewer disposition (U-103 scope; no rendered DK capture). P3 residue 1 0 0 post-run only. Historical BR-7 screenshots show the old AD; DK is proven by the component test only. Not pushed; no checkpoint.
