@@ -196,3 +196,12 @@ The staff-profile story (U-048) and the setup-wizard story are later design stor
 - **F-169:** Unhide is kept (not dropped or deferred). It needs a trigger migration under Addendum 03, an exception to "no migration".
 - **F-136:** recall changes in the follow-up timeline under Addendum 04 (an index migration). Legacy rows are shown generically, and old audit text is never parsed.
 - **F-132:** tests and documentation only. **F-135:** the reason is the opt-out reason only. **S5-12:** completion only (not Cancel); all recipients and due times of that task. **Q-5br:** a fixed field-name allowlist, never values. **Q-5bu:** answered, no change.
+
+## Addendum 2026-12-09: U-051 story assignment (owner)
+- **Story id:** U-051 is assigned to **ALV-N033**, plan item **64a**. The original U-051 ruling above is unchanged.
+- **Order:** ALV-N027 → ALV-N033 → ALV-N029 → ALV-N028. The ALV-N028 integrated candidate includes ALV-N033 and ALV-N029.
+- **Dependencies:** ALV-N027, ALV-N030-C01, ALV-N030-C02.
+- **Approved briefing scope:** administrator-assisted staff MFA reset with re-authentication, a reason, server-side authorization, revocation of sessions and recovery codes, re-enrolment at the next sign-in, and privacy-safe audit.
+- **Excluded:** self-service turn-off, self-reset, Deployment Administrator console recovery, and changes to enforcement policy.
+- **For the brief:** it must settle the exact permission, the protected-account rules and the regression route before implementation approval.
+- **ID note:** ALV-N031 was not used because the ALV-N021 records already use it (`docs/design/ALV-N021_PLAN_CHANGE_PROPOSAL.md`).

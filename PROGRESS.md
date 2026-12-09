@@ -5676,3 +5676,10 @@
   - What changed: added docs/design/ALV-N013_UPDATE_DISTRIBUTION_AND_LIFECYCLE_ARCHITECTURE.md (sources: ACCT brief Q2-Q4 and 16.5 CR-8, ALV-N030 R02 review, owner documents Go 2026-12-09; setup mode once the database is current, controlled restart after Deployment Administrator creation, supervisor handles exit code 75; manual package verified by SHA-256 against a trusted release record, signing and managed updates deferred; backup-availability status indicator a proposed follow-up); execution plan item 66 gains the binding-architecture bullet and ALV-N028 in its dependency lists (matching the status record)
   - Verification: owner read-only review of both documents; every edit anchored to exactly one match; no code or status change
   - Notes: ALV-N013 implementation stays planned after ALV-N028. No test run; not pushed.
+
+- [x] U-051 assigned to ALV-N033 and pre-ALV-N028 sequence recorded (planning only)
+  - Date: 2026-12-09
+  - Session: CC-20261123-q4vn
+  - What changed: execution plan item 64a ALV-N033 (administrator-assisted staff MFA reset; approved briefing scope and exclusions) with item 64 NEXT -> 64a, ALV-N029 and ALV-N028 dependencies + NEXT updated; EXECUTION_STATUS adds ALV-N033 (num 64.1, PLANNED, acceptance total 0 until its brief) and ALV-N029 DEFERRED -> PLANNED, ALV-N033 added to ALV-N029 and ALV-N028 dependencies; owner decision record addendum (original U-051 ruling unchanged); U-051 row ASSIGNED -> ALV-N033; BUILD_STATE line
+  - Verification: owner Go 2026-12-09; EXECUTION_STATUS parses; every plan edit anchored to exactly one match
+  - Notes: Order ALV-N027 -> ALV-N033 -> ALV-N029 -> ALV-N028. ALV-N031 not used (taken in ALV-N021 records). No implementation, no test run; not pushed.

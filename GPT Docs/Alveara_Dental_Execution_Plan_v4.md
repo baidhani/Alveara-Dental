@@ -3871,12 +3871,36 @@ The setup wizard is a separate later story.
 
 **Required coverage:** R05 stages 11 and 12 plus cross-cutting accessibility/usability checks, cases 9.01-10.05 and 12.01-12.03, and every mapped PKG-13/14 finding. Use two-stage review when the selected change risk requires broad regression.
 
-**NEXT:** After final approval and closure, continue to item 65.
+**NEXT:** After final approval and closure, continue to item 64a — ALV-N033.
+
+## 64a — ALV-N033 — Administrator-Assisted Staff MFA Reset
+
+**Type:** New Production — security story (U-051)
+**Dependencies:** ALV-N027, ALV-N030-C01, ALV-N030-C02
+
+**Scope:** U-051, assigned by the owner decision of 2026-11-26 (`docs/design/ALV-N027_OWNER_DECISION_RECORD.md`, story id assigned by its addendum of 2026-12-09). A staff member who loses both the authenticator and every recovery code can today be locked out permanently. An authorized administrator can reset **another** account's MFA:
+- the acting administrator re-authenticates (step-up) and gives a reason;
+- the server enforces authorization;
+- the reset revokes the target's sessions and recovery codes and clears the enrolment;
+- the target must re-enrol at the next sign-in;
+- successful and refused attempts are audited without secrets.
+
+Recovery codes remain the method until this story closes.
+
+**Explicit exclusions:** self-service MFA turn-off; self-reset; Deployment Administrator console recovery (delivered by ALV-N030-C01); any change to MFA enforcement policy.
+
+**Before implementation approval:** the pre-implementation brief must settle the exact permission, the protected-account rules (Deployment Administrator, Practice Owner), and the regression route, and must be independently approved. No implementation code before that approval.
+
+**Acceptance:** The reset works end to end for an authorized administrator and is refused, with an audited refusal, for every unauthorized, self-targeted or protected case the brief defines. After a reset, the target's old sessions and recovery codes no longer work and the next sign-in forces re-enrolment. Repeated and concurrent resets are idempotent. Audit records carry no secrets.
+
+**Required coverage:** The brief's focused security matrix (authorization, step-up, reason, self-target, protected accounts, revocation, re-enrolment, concurrency, audit privacy) and the affected browser flow. Post-Gate-E deferred-regression route unless the brief decides otherwise: `fullRegression: DEFERRED_TO_ALV-N028`, `releaseCertified: false`.
+
+**NEXT:** After final approval and closure, continue to item 65a — ALV-N029.
 
 ## 65 — ALV-N028 — Complete Automated Accumulated-State Chain and Stabilization Exit Evidence
 
 **Type:** New Production  
-**Dependencies:** ALV-N019, ALV-N020, ALV-N020-C01, ALV-N021, ALV-N022, ALV-N023, ALV-N024, ALV-N025, ALV-N026, ALV-N030, ALV-N027, ALV-N029
+**Dependencies:** ALV-N019, ALV-N020, ALV-N020-C01, ALV-N021, ALV-N022, ALV-N023, ALV-N024, ALV-N025, ALV-N026, ALV-N030, ALV-N027, ALV-N033, ALV-N029
 
 **Scope:** R05 PKG-16. Run the complete chain once from an empty controlled environment with no resume, verify the tracked-exception register has no release-blocking entry, and package exit evidence.
 
@@ -3884,18 +3908,18 @@ The setup wizard is a separate later story.
 
 **Required coverage:** Full uninterrupted R05 chain and register-agreement self-test. This is an integrated milestone and requires Stage 1 approval before one frozen Stage 2 run.
 
-**NEXT:** After `ALV-N029` has closed, run this final integrated certification. When it passes, the owner may select further features only through a separate approved package and must then re-establish an integrated release candidate. When no selected additional work remains, the owner chooses the timing of one final manual E2E. Only the owner's explicit clear-to-go after that manual E2E authorizes item 66.
+**NEXT:** After `ALV-N033` and then `ALV-N029` have closed, freeze the integrated release candidate, which includes both, and run this final integrated certification. When it passes, the owner may select further features only through a separate approved package and must then re-establish an integrated release candidate. When no selected additional work remains, the owner chooses the timing of one final manual E2E. Only the owner's explicit clear-to-go after that manual E2E authorizes item 66.
 
 ## 65a — ALV-N029 — DentalKeep Scheduled Login Theme Rotation
 
 **Type:** New Production — owner-approved deferred enhancement
-**Dependencies:** ALV-N020-C01, ALV-N027
+**Dependencies:** ALV-N020-C01, ALV-N027, ALV-N033
 
 **Scope:** Add the deliberately deferred automatic scheduling mode for the curated local DentalKeep login-theme catalog after the existing stabilization work is complete. Manual selection remains available. The scheduling mode changes only which already-approved bundled image or active administrator-added server-generated derivative is active; it does not introduce external content, new upload capability, or a new authentication path.
 
 **Acceptance:** An authorized administrator can choose manual mode or a deterministic weekly rotation schedule based on server time and the approved catalog. The selection is consistent for all users at a given server time, predictable across restart, time-zone/DST boundaries, and empty/missing catalog recovery. Schedule and mode changes are validated, concurrency-safe, and auditable. The active theme remains a bundled or active-approved-derived allow-list identifier with a safe fallback. No PHI, credential, browser identity, or client-specific fingerprint influences theme selection.
 
-**Required coverage:** Cover manual-to-scheduled and scheduled-to-manual transitions, deterministic weekly boundary behavior including DST/time-zone cases, restart persistence, invalid configuration rejection, missing-asset fallback, authorization denial, audit evidence, and unchanged login security/accessibility behavior. This item is deliberately placed immediately before `ALV-N028` so the one final accumulated-state chain and release-candidate regression include its implementation.
+**Required coverage:** Cover manual-to-scheduled and scheduled-to-manual transitions, deterministic weekly boundary behavior including DST/time-zone cases, restart persistence, invalid configuration rejection, missing-asset fallback, authorization denial, audit evidence, and unchanged login security/accessibility behavior. It runs after `ALV-N033`. This item is deliberately placed immediately before `ALV-N028` so the one final accumulated-state chain and release-candidate regression include its implementation.
 
 **NEXT:** Continue to item 65 — ALV-N028.
 
