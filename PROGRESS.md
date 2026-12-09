@@ -5627,3 +5627,10 @@
   - What changed: UNASSIGNED_FINDINGS.md records the owner recheck PASS of U-097, U-098 and U-099, and of U-103 for Staff only (U-103 stays open for ArchivePanel, BackupLists x2, AvailabilityTab and BlockOverlapNotice); U-104 stays OPEN
   - Verification: owner report in the execution chat ("everything else passed and working as expected") on throwaway walkthrough session 5b3b61d4 (code at 52b3daf); teardown reported by Stop-OwnerWalkthrough.ps1: both processes confirmed gone, database AlveraWalk_owner_5b3b61d4 dropped, session folder deleted, residue 1 0 0 (R134 Go)
   - Notes: owner note that the built-in payment methods cannot be edited is by design (docs/BILLING_LEDGER.md:25: the four built-ins stay active and method names are preserved for historical payments); no new finding. Not pushed; no checkpoint.
+
+- [x] ALV-N027 R01 review package: handoff, evidence and status (documents only)
+  - Date: 2026-12-08
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/handoffs/ALV-N027/R01.md and R01-evidence/ (TEST_RESULTS, ACCEPTANCE_EVIDENCE, PARENT_REGRESSION, DEMO_EVIDENCE, CHANGED_FILES, OPEN_FINDINGS, NEXT_STORY_IMPACT); EXECUTION_STATUS ALV-N027 record to AWAITING_REVIEW (attempt R01, implementation 35f475b, evidenceCommit null, fullRegression DEFERRED_TO_ALV-N028, releaseCertified false); BUILD_STATE line; PROGRAM_REGRESSION_LEDGER rows N27-1 to N27-6 and section ALV-N027
+  - Verification: EXECUTION_STATUS parses as JSON and only the ALV-N027 record changed; no src/ or scripts/ change from 35f475b; no test run (R135)
+  - Notes: acceptance 1 of 5 passed (AC-3); AC-1 supported with limits, pending reviewer disposition; AC-2, AC-4 and the AC-5 case list not separately evidenced, for reviewer decision; open findings carried with proposed dispositions. ZIP built after the commit. Not pushed; no checkpoint.

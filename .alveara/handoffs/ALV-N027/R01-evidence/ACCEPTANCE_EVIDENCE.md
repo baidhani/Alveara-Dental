@@ -1,0 +1,20 @@
+# ALV-N027 R01: acceptance evidence
+
+**Source of the acceptance items:** execution plan v4, item 64, "Acceptance" and "Required coverage" (committed text at `0c4cff2`). The plan gives these as two paragraphs; the split into five items below is this package's reading of them (the status record carries `acceptance.total: 5`). Each item is quoted exactly.
+
+**Verdict words:** SUPPORTED (reviewable evidence covers it); SUPPORTED WITH LIMITS (covered, with named open items); NOT SEPARATELY EVIDENCED (no dedicated proof exists; flagged for the reviewer).
+
+| # | Exact item | Evidence | Proposed verdict |
+|---|---|---|---|
+| AC-1 | "Complete all mapped operational communication, follow-up, report, configuration, accessibility, and usability corrections" | Brief section 4 maps all 70 PKG-13/PKG-14 register rows, 22 assigned U findings, D-09, D-10, F-193, case 12.02, PD-37 and the two owner additions, each to one slice and acceptance id. Slice closures: A4 (`735e3d7`), S5 (`f3260bc`), S6 (`a195543`), S7 (`145b93b`), S8 (`4c971ad`); slices 1-4 focused records (TEST_RESULTS section 1); finding-survey outcomes `docs/design/ALV-N027_FINDING_SURVEY.md`; BR-7 attempt 2 (`52b3daf`); owner walkthrough and recheck (DEMO_EVIDENCE). | **SUPPORTED WITH LIMITS, pending reviewer disposition (not counted as passed).** Open: U-103 (five related tables unverified), U-094/U-095 (server-built ISO dates, outside slice 8 scope), U-100 to U-102 (new owner design requests from the walkthrough, not mapped items). Slices 1-4 had no separate closure review (by design, brief section 12): this review is their first package-level review. |
+| AC-2 | "without turning messages into clinical documentation" | Slice 5 changed presentation and read contracts of messages, notifications and follow-ups (Addenda 02-04) and added no link from a message to the clinical record. Audit rows never hold a message body (brief section 3). | **NOT SEPARATELY EVIDENCED.** No dedicated test asserts the boundary; it rests on the scope of the slice 5 changes. Reviewer to decide whether that suffices. |
+| AC-3 | "Resolve PD-31, PD-34, and PD-37 before dependent behavior" | Decisions recorded before the brief: `docs/design/ALV-N027_OWNER_DECISION_RECORD.md` (PD-31, PD-34, PD-37), brief approved BRIEFING-R03 (`dee8de0`) before any code. Behaviour: PD-31 slice 6 N27-S6-01 (Addendum 05, `CodeProviderSpecialties`); PD-34 slice 6 N27-S6-08; PD-37 slice 8 N27-S8-01 (`PracticeDateFormat`, print form). | **SUPPORTED.** |
+| AC-4 | "DentalKeep public-facing identity must remain consistent throughout these surfaces." | No ALV-N027 change renamed or rebranded a surface; the DentalKeep identity was set by ALV-N019 / ALV-N020-C01. The owner walkthrough raised no identity point. | **NOT SEPARATELY EVIDENCED.** No identity check was run across the changed surfaces. Open U-091 (the sidebar "AD" mark next to "DentalKeep") bears on it. |
+| AC-5 | "Required coverage: R05 stages 11 and 12 plus cross-cutting accessibility/usability checks, cases 9.01-10.05 and 12.01-12.03, and every mapped PKG-13/14 finding." | Every mapped PKG-13/14 finding: brief section 4 count check. Cross-cutting accessibility/usability: slice 2 visual matrix (both themes, 1280/390 px, 200 % zoom; axe), BR-7 X (90 axe entries clean), A4 form presentation. Case 12.02: N27-S7-05. | **SUPPORTED for the mapped findings and the cross-cutting checks; NOT SEPARATELY EVIDENCED for the stage/case list.** R05 stages 11 and 12 and cases 9.01-10.05, 12.01 and 12.03 were not re-executed case by case; they are covered only through the register rows derived from them. |
+
+## Tally
+- SUPPORTED: 1 (AC-3).
+- SUPPORTED WITH LIMITS, pending reviewer disposition: 1 (AC-1).
+- Partly supported: 1 (AC-5).
+- NOT SEPARATELY EVIDENCED: 2 (AC-2, AC-4).
+- **Passed: 1 of 5** (AC-3). The status record carries `acceptance.passed: 1`. AC-1 is supported with limits, pending reviewer disposition, and is not counted as passed ("all mapped corrections" would treat the limits as accepted). AC-2, AC-4 and AC-5 are left for the reviewer's decision.
