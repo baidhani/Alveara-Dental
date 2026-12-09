@@ -5669,3 +5669,10 @@
   - What changed: EXECUTION_STATUS ALV-N027 record top-level evidenceCommit null -> 1e468cea22648c67fd568b23a3d46d147ddb359c, per the engineering reference closure rule; closure commit bc5935d and completedAt 2026-12-09T03:52:50Z unchanged
   - Verification: R143 approval SHA-256 d4e5eee2...f22e verified; EXECUTION_STATUS parses and only that field changed; R02 ZIP snapshot untouched
   - Notes: No test run. Not pushed; no checkpoint.
+
+- [x] ALV-N013 update and lifecycle architecture direction recorded (documents only)
+  - Date: 2026-12-09
+  - Session: CC-20261123-q4vn
+  - What changed: added docs/design/ALV-N013_UPDATE_DISTRIBUTION_AND_LIFECYCLE_ARCHITECTURE.md (sources: ACCT brief Q2-Q4 and 16.5 CR-8, ALV-N030 R02 review, owner documents Go 2026-12-09; setup mode once the database is current, controlled restart after Deployment Administrator creation, supervisor handles exit code 75; manual package verified by SHA-256 against a trusted release record, signing and managed updates deferred; backup-availability status indicator a proposed follow-up); execution plan item 66 gains the binding-architecture bullet and ALV-N028 in its dependency lists (matching the status record)
+  - Verification: owner read-only review of both documents; every edit anchored to exactly one match; no code or status change
+  - Notes: ALV-N013 implementation stays planned after ALV-N028. No test run; not pushed.

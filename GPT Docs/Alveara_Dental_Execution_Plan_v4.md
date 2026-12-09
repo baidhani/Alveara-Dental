@@ -3902,7 +3902,7 @@ The setup wizard is a separate later story.
 # 66 — ALV-N013 — Windows Installation, Upgrade, Schema Migration, and Rollback
 
 **Type:** New Production
-**Dependencies:** ALV-N004, ALV-018-C01, ALV-N002
+**Dependencies:** ALV-N004, ALV-018-C01, ALV-N002, ALV-N028
 
 ### Full Coding-Agent Prompt
 
@@ -3910,7 +3910,7 @@ The setup wizard is a separate later story.
 
 No course parent. This is production work omitted by the generated course backlog or deliberately separated from course completion.
 
-**Dependencies:** ALV-N004, ALV-018-C01, ALV-N002
+**Dependencies:** ALV-N004, ALV-018-C01, ALV-N002, ALV-N028
 
 **User story:** As the practice administrator, I want a repeatable install and upgrade path with safe migration/rollback so that a local Alveara server can be maintained without risking clinical or financial history.
 
@@ -3918,6 +3918,7 @@ No course parent. This is production work omitted by the generated course backlo
 
 **Implementation scope**
 
+- **Binding architecture source:** `docs/design/ALV-N013_UPDATE_DISTRIBUTION_AND_LIFECYCLE_ARCHITECTURE.md`. ALV-N013 implements the installer-led initial installation and safe manual-update path defined there: privileged database provisioning belongs to the installer, the running application uses only its least-privilege database identity, pending migrations cause an upgrade-required state rather than automatic startup migration, setup mode is available only after a current database exists, and the controlled restart follows Deployment Administrator creation; the installed supervisor handles exit code 75 as the controlled restart signal (ACCT brief section 16.5, CR-8). The first-release manual package is verified by SHA-256 against a trusted release record. Do not add periodic update checks, background staging, automatic installation, or a release-feed/signing implementation without a separately approved managed-update story.
 - Repeatable first-time Windows-server installation/deployment path for the chosen stack
 - Service/application startup and restart behavior
 - Versioned application/configuration/schema migration workflow
