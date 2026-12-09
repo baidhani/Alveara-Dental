@@ -1,0 +1,45 @@
+﻿command (cwd repo root): .\scripts\Invoke-RealBackendWalkthrough.ps1 -Config playwright.mfa-admin-reset.config.ts -OutputVariable MFA_ADMIN_RESET_E2E_OUT -OutputDir "C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\docs\design\evidence\ALV-N033_WALKTHROUGH\W-2-artifacts"
+tree: c919363639fe3c08fd34be1826dceaf1a0a24cdd + uncommitted ALV-N033 walkthrough (3 client test files)
+started: 2026-12-09 11:38:24 -06:00
+databases before (Alvera*):
+  AlveraDev | created 2026-10-30 10:31:34
+  AlveraTest_b62446e8a04748309f05f9cdfb48b0a4 | created 2026-11-16 08:56:36
+----- output -----
+Database AlveraWalk_playwright_mfa_admin_reset_config_efe8848a created in C:\.alvera-data\Test-Data\Database
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.13
+Done.
+Database state: SetUp
+Chain host healthy on http://127.0.0.1:5072 (environment Test, test support on); running playwright.mfa-admin-reset.config.ts ...
+[WebServer] (node:24368) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 8 tests using 1 worker
+
+(node:10032) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] 11:38:55 AM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+[WebServer] 11:38:57 AM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+  ok 1 [chromium] › e2e\mfa-admin-reset-real-backend.spec.ts:149:1 › W0 fixture: accounts, Practice Owner, the administrator and both staff members enrol MFA (7.5s)
+  ok 2 [chromium] › e2e\mfa-admin-reset-real-backend.spec.ts:189:1 › W1 an ordinary Administrator resets a staff member's MFA; their session ends; a repeated reset changes nothing (2.3s)
+  ok 3 [chromium] › e2e\mfa-admin-reset-real-backend.spec.ts:214:1 › W2 context A: password sign-in, the old recovery code is refused, the administrator's code binds this session (1.4s)
+  ok 4 [chromium] › e2e\mfa-admin-reset-real-backend.spec.ts:234:1 › W3 context B: a password sign-in after verification stays blocked and cannot use the code (1.1s)
+  ok 5 [chromium] › e2e\mfa-admin-reset-real-backend.spec.ts:251:1 › W4 context A completes enrolment and reaches the app; context B's session has ended (1.8s)
+  ok 6 [chromium] › e2e\mfa-admin-reset-real-backend.spec.ts:263:1 › W5 a reissue after the binding lapses gives a new code that works; the old code does not (6.1s)
+  ok 7 [chromium] › e2e\mfa-admin-reset-real-backend.spec.ts:306:1 › W6 protected targets: disabled or hidden in the list, and refused by the server (1.1s)
+  ok 8 [chromium] › e2e\mfa-admin-reset-real-backend.spec.ts:335:1 › W7 the audit log has the recovery entries and no password, authenticator key or code (591ms)
+
+  8 passed (23.9s)
+Database AlveraWalk_playwright_mfa_admin_reset_config_efe8848a dropped (its files went with it).
+Output kept in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\docs\design\evidence\ALV-N033_WALKTHROUGH\W-2-artifacts
+----- end -----
+ended: 2026-12-09 11:39:15 -06:00
+exit code: 0
+wall-clock seconds: 52
+databases after (Alvera*):
+  AlveraDev | created 2026-10-30 10:31:34
+  AlveraTest_b62446e8a04748309f05f9cdfb48b0a4 | created 2026-11-16 08:56:36
