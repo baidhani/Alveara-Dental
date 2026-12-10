@@ -5920,3 +5920,9 @@
   - What changed: new real-backend spec e2e/practice-setup-wizard-resume-real-backend.spec.ts (R0 fresh practice to wizard; R1 save practice information, a location and an operatory, step 4, sign out, sign in, dashboard card "you stopped at step 4 of 7", resume at step 4 with data on screen and via API; R2 Close guided setup, card gone also after reload, Practice Configuration "Open guided setup" reopens at step 4 with the same data, state InProgress) and its config playwright.practice-setup-wizard-resume.config.ts; evidence W-4 (failed run) and W-5.
   - Verification: W-5 3/3 passed, exit 0, wall 46 s, 6 screenshots checked (no credentials); W-4 kept as a failed run (test omitted the location operatories require; product correct).
   - Notes: local only, not pushed (push hold stands). Owner-approved run.
+- [x] ALV-N034 R02 follow-up: complete-log rerun W-6
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: evidence only, docs/design/evidence/ALV-N034/walkthrough/W-6_{command,output}.txt and W-6_screens (6 images). The committed W-4 and W-5 logs lack Playwright's own lines (native output bypassed the PowerShell pipe); W-6 captured from bash with stdout and stderr to the file.
+  - Verification: W-6 3/3 passed, exit 0, wall 66 s (tests 19.7 s), output lines 23-27; 6 screenshots checked (no credentials).
+  - Notes: local only, not pushed. <= 5 min run (standing rule). A first W-6 launch failed on shell quoting before anything ran (no database created); its output file was overwritten.

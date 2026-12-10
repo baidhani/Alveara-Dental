@@ -1,0 +1,30 @@
+Database AlveraWalk_playwright_practice_setup_wizard_resume__b7d72679 created in C:\.alvera-data\Test-Data\Database
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Reporting\MeasurementBaselineService.cs(66,48): warning EF1003: Method 'SqlQueryRaw' inserts concatenated strings directly into the SQL, without any protection against SQL injection. Consider using 'SqlQuery' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Alveara.Api.csproj]
+
+Build succeeded.
+
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Reporting\MeasurementBaselineService.cs(66,48): warning EF1003: Method 'SqlQueryRaw' inserts concatenated strings directly into the SQL, without any protection against SQL injection. Consider using 'SqlQuery' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Alveara.Api.csproj]
+    1 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:22.54
+Done.
+Database state: Fresh
+Chain host healthy on http://127.0.0.1:5072 (environment Test, test support on); running playwright.practice-setup-wizard-resume.config.ts ...
+
+Running 3 tests using 1 worker
+
+The chain host asked to be restarted (exit code 75); starting it again (1).
+[WebServer] 1:28:58 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 1:29:03 PM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+[WebServer] 1:29:03 PM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+  ok 1 [chromium] › e2e\practice-setup-wizard-resume-real-backend.spec.ts:85:1 › R0 fresh practice: the Practice Owner's first sign-in and password change opens the wizard at step 1 (13.9s)
+  ok 2 [chromium] › e2e\practice-setup-wizard-resume-real-backend.spec.ts:121:1 › R1 save data, move to step 4, sign out and back in: setup resumes at step 4 with the saved data intact (2.2s)
+  ok 3 [chromium] › e2e\practice-setup-wizard-resume-real-backend.spec.ts:163:1 › R2 Close guided setup: the dashboard card disappears; Practice Configuration reopens at the same step with the same data (1.2s)
+
+  3 passed (19.7s)
+Chain host restarts on exit code 75: 1
+Database AlveraWalk_playwright_practice_setup_wizard_resume__b7d72679 dropped (its files went with it).
+Output kept in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\docs\design\evidence\ALV-N034\walkthrough\W-6_screens
