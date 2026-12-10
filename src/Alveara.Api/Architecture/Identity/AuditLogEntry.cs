@@ -193,4 +193,11 @@ public static class AuditEventTypes
     public const string MfaRecoveryHandoffVoided = "MfaRecoveryHandoffVoided";
     public const string MfaRecoveryCompleted = "MfaRecoveryCompleted";
     public const string MfaRecoveryVerificationRequiredRefusal = "MfaRecoveryVerificationRequiredRefusal";   // one row per session, as the other gates
+
+    // ALV-N034 (combined brief rev4, section 3): the guided Practice Setup wizard. Details hold the state and step only; refusals hold the rule and the attempted action word.
+    public const string PracticeSetupStarted = "PracticeSetupStarted";
+    public const string PracticeSetupResumed = "PracticeSetupResumed";
+    public const string PracticeSetupFinished = "PracticeSetupFinished";
+    public const string PracticeSetupDismissed = "PracticeSetupDismissed";
+    public const string PracticeSetupRefused = "PracticeSetupRefused";
 }

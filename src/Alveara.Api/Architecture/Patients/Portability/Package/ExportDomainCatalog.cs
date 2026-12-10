@@ -57,7 +57,7 @@ public static class ExportDomainCatalog
             ["AuditLogEntries", "DataExportHistory", "AuditSessions", "PatientRecordOpens"]),
         new("practice_configuration",
             "Practice-wide settings and schedules that belong to the practice and not to a patient.",
-            ["PracticeSettings", "PatientRegistrationSettings", "RecallSettings", "DocumentSettings", "BlockedFileExtensions", "ProviderWeeklyAvailabilities", "ProviderBlockedTimes", "ConditionTypeEvents", "ProcedureEvents", "LoginBackgroundImages", "LoginPresentationSettings", "LoginThemeRotationEntries", "LoginThemeRotationEpochs"]),
+            ["PracticeSettings", "PracticeSetupProgress", "PatientRegistrationSettings", "RecallSettings", "DocumentSettings", "BlockedFileExtensions", "ProviderWeeklyAvailabilities", "ProviderBlockedTimes", "ConditionTypeEvents", "ProcedureEvents", "LoginBackgroundImages", "LoginPresentationSettings", "LoginThemeRotationEntries", "LoginThemeRotationEpochs"]),
         new("system_operations",
             "Technical bookkeeping of the running system (job queue, replay protection, backups, measurements, counters, per-user cursors) with no clinical or administrative content about a patient.",
             ["ImportBatches", "ImportBatchRows", "ReportBaselines", "ReportBaselineMetrics", "BackgroundJobs", "BackgroundJobEffectReceipts", "MeasurementEvents", "IdempotencyReceipts", "BackupSettings", "BackupRecords", "RestoreDrills", "BackupNotifications", "BackupAlertAcknowledgements", "DeploymentInvariants", "DocumentEventCounter", "NotificationCursors", "SetupTokens", "UserPreferences"]),

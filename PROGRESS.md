@@ -5893,3 +5893,10 @@
   - What changed: new .alveara/reviews/PRE-N028-BRIEF/PART-A-R02.md with the reviewer's decision verbatim and the three implementation-review focus points; ALV-N034 status record gains its briefing reference (R02, brief rev4 blob 1bcb15d0...a8219, commit 2a9dfbb); status stays PLANNED until implementation starts.
   - Verification: EXECUTION_STATUS.json parses; decision text matches the relayed text.
   - Notes: local only, not pushed. Part B pending its separate review.
+
+- [x] ALV-N034 server slice: practice setup wizard progress record and API (checkpoint for the ALV-N034 review)
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: new PracticeSetupProgress singleton table (migration 20261210181828_AddPracticeSetupProgress, create only), pure PracticeSetupRules (visit/finish/dismiss), PracticeSetupWizardService (Practice Owner only, refusal audited, serializable retry capped at 3), GET/PUT /api/setup-wizard (CSRF on PUT, no-store), five audit event types, table classified excluded in ExportDomainCatalog; tests PracticeSetupRulesTests and PracticeSetupWizardApiTests; evidence docs/design/evidence/ALV-N034/server (G1-1 failed compile kept, G1-2) with a -text rule.
+  - Verification: G1-2 focused run 38/38 passed, exit 0, 69 s (owner verified the saved output).
+  - Notes: local only, not pushed. Client and real-backend walkthrough follow; review covers all three together.

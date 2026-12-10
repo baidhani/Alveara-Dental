@@ -44,6 +44,7 @@ public partial class AlveraDbContext(DbContextOptions<AlveraDbContext> options) 
 
     // ALV-N003: practice/scheduling configuration.
     public DbSet<PracticeSettings> PracticeSettings => Set<PracticeSettings>();
+    public DbSet<PracticeSetupProgress> PracticeSetupProgress => Set<PracticeSetupProgress>();   // ALV-N034
     public DbSet<PracticeLocation> PracticeLocations => Set<PracticeLocation>();
     public DbSet<Operatory> Operatories => Set<Operatory>();
     public DbSet<AppointmentType> AppointmentTypes => Set<AppointmentType>();
@@ -276,6 +277,19 @@ public partial class AlveraDbContext(DbContextOptions<AlveraDbContext> options) 
 
         // ALV-N003 configuration. Every foreign key into configuration is Restrict: referenced
         // configuration can only be inactivated, never destructively deleted out from under history.
+        // ALV-N034: one practice-level row; the state list and step range are also checked by the database
+        modelBuilder.Entity<PracticeSetupProgress>(e =>
+        {
+            e.ToTable("PracticeSetupProgress", t =>
+            {
+                t.HasCheckConstraint("CK_PracticeSetupProgress_State", "[State] IN (N'NotStarted', N'InProgress', N'Completed', N'Dismissed')");
+                t.HasCheckConstraint("CK_PracticeSetupProgress_LastStep", "[LastStep] IS NULL OR ([LastStep] >= 1 AND [LastStep] <= 7)");
+                t.HasCheckConstraint("CK_PracticeSetupProgress_Singleton", "[Id] = '00000000-0000-0000-0000-00000000a534'");
+            });
+            e.HasKey(p => p.Id);
+            e.Property(p => p.Id).ValueGeneratedNever();
+            e.Property(p => p.State).HasMaxLength(16);
+        });
         modelBuilder.Entity<PracticeSettings>(e =>
         {
             e.Property(s => s.Name).HasMaxLength(120);

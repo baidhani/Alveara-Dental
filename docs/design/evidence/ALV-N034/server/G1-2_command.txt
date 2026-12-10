@@ -1,0 +1,3 @@
+COMMAND: dotnet test src/Alveara.Api.Tests --logger "console;verbosity=normal" --filter "FullyQualifiedName~Alveara.Api.Tests.PracticeSetupRulesTests|FullyQualifiedName~Alveara.Api.Tests.PracticeSetupWizardApiTests|FullyQualifiedName~Alveara.Api.Tests.ExportDomainCatalogTests"
+TREE: c6316d3b9975cb537da9c565e83906ad4faee9b3 + uncommitted ALV-N034 server slice
+EXIT: 0  WALL: 69 s

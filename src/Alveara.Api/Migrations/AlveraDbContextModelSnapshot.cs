@@ -2577,6 +2577,46 @@ namespace Alveara.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Alveara.Api.Architecture.Configuration.PracticeSetupProgress", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("CompletedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("DismissedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int?>("LastStep")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("StartedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("UpdatedByUserAccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PracticeSetupProgress", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_PracticeSetupProgress_LastStep", "[LastStep] IS NULL OR ([LastStep] >= 1 AND [LastStep] <= 7)");
+
+                            t.HasCheckConstraint("CK_PracticeSetupProgress_Singleton", "[Id] = '00000000-0000-0000-0000-00000000a534'");
+
+                            t.HasCheckConstraint("CK_PracticeSetupProgress_State", "[State] IN (N'NotStarted', N'InProgress', N'Completed', N'Dismissed')");
+                        });
+                });
+
             modelBuilder.Entity("Alveara.Api.Architecture.Configuration.ProviderBlockedTime", b =>
                 {
                     b.Property<Guid>("Id")
