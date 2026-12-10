@@ -5802,3 +5802,10 @@
   - What changed: LoginThemeRotationWriter.KeepUnstartedRandom + one call in LoginPresentationService.SaveAsync: a save with no scheduling field while a stored Random rotation has not started reuses the stored schedule, so the existing re-anchor updates the first order's predecessor to the new fixed background in the same transaction (seed, list and start date kept; stored list not re-validated, so an entry made unavailable since does not refuse the save). New LoginThemeRotationFixedSwitchTests (Daily, Weekly, unavailable entry). Evidence docs/design/evidence/ALV-N029_R02/ (+ .gitattributes -text rule).
   - Verification: G5 dotnet test (LoginThemeRotationFixedSwitchTests, LoginThemeRotationApiTests, LoginThemeRotationGraceApiTests, LoginThemeRotationRaceTests, LoginThemeScheduleTests): 53/53, exit 0, wall 162 s. The three new cases verify B just before and A at the start boundary and that the seed (compared as bytes, not printed), list and start date are preserved.
   - Notes: R01 records untouched. Not committed, not packaged, not pushed.
+
+- [x] ALV-N029 R02 handoff and status records
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: handoff .alveara/handoffs/ALV-N029/R02.md + R02-evidence (7 summaries) on implementation fdef31fec91a037f5e5b7f4aa61a793506fe02f5, linking review R01 (CHANGES_REQUIRED) and mapping the AC-4 fix to G5 53/53 (Daily, Weekly, unavailable entry); EXECUTION_STATUS.json ALV-N029 only -> AWAITING_REVIEW, attempt R02, proposed 8/9 fully met (AC-6 non-blocking limitation carried forward), prior review recorded, evidenceCommit null, fullRegression DEFERRED_TO_ALV-N028, releaseCertified false; BUILD_STATE.md line; ledger R02 note.
+  - Verification: records only, no tests rerun; EXECUTION_STATUS.json parses as JSON; G5 hashes from the committed evidence of fdef31f.
+  - Notes: R01 handoff, evidence, review and ZIP untouched; U-105 to U-107 remain ALV-N028 preflight items. Not committed, no ZIP, not pushed.
