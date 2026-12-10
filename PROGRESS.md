@@ -5907,3 +5907,10 @@
   - What changed: wizard page /setup-wizard (7 steps reusing the existing configuration tabs, review + Finish, Close guided setup), dashboard first-run opening and "Continue practice setup" card, "Open guided setup" in Practice Configuration, Practice Owner notice wording (owner-confirmed); wizard-only SaveGuardProvider + saveReconcile (reload and compare before any retry; unknown outcome kept pending when the reload fails, no second write); staff Idempotency-Key per wizard submission (manual configuration keeps the username key); brief section 3 wording correction (visit workflow answers 200 on already-applied values; disclosed in evidence/ALV-N034/BRIEF_CORRECTION.md, original approved hash 1bcb15d0...a8219); new real-backend spec and config.
   - Verification: C-1 tsc clean + vitest 174/174 (30 s); real-backend W-3 10/10 passed, exit 0, wall 50 s, 10 screenshots; W-1 and W-2 kept as failed runs (test assumptions, not product defects).
   - Notes: local only, not pushed. Finding to log: the shared staff-members API replays by key alone (manual configuration's username-derived key means a same-username, different-details submission there gets "already added"); the wizard no longer depends on it.
+
+- [x] ALV-N034 R01 engineering handoff (documents only)
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/handoffs/ALV-N034/R01.md and R01-evidence (acceptance map to server G1-2 38/38, client C-1 174/174, real-backend W-3 10/10; test results; package exclusions of the two password screenshots; changed files; demo; parent regression; next-story impact; open findings); EXECUTION_STATUS ALV-N034 AWAITING_REVIEW R01 (evidenceCommit null, fullRegression DEFERRED_TO_ALV-N028, push hold); ledger rows N34-1 to N34-4 and R01 line; U-108 (shared staff replay by key) in UNASSIGNED_FINDINGS; BUILD_STATE line.
+  - Verification: all 17 remaining walkthrough images checked; evidence hashes recomputed from committed files; EXECUTION_STATUS.json parses and only the ALV-N034 record changed.
+  - Notes: local only; push on hold (password screenshots in the history of 35e0d0b). No test run.
