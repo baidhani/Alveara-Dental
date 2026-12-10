@@ -5788,3 +5788,10 @@
   - What changed: handoff .alveara/handoffs/ALV-N029/R01.md + R01-evidence (7 summaries) with implementation SHA c3135e75df49ce37fa548d2afe69d3ea5584143c and the follow-up row in the slice table; EXECUTION_STATUS.json ALV-N029 only -> AWAITING_REVIEW, attempt R01, acceptance 8/9 proposed (AC-6 flagged), evidenceCommit null, fullRegression DEFERRED_TO_ALV-N028, releaseCertified false; PROGRAM_REGRESSION_LEDGER.md rows N29-1..N29-5 + R01 note; BUILD_STATE.md line.
   - Verification: records only, no tests rerun; EXECUTION_STATUS.json parses as JSON; evidence hashes unchanged from the committed logs (W1 on 44cac03; G4/V3 on the follow-up tree; G3 33/35 exit 1).
   - Notes: U-105, U-106, U-107 OPEN, carried into the ALV-N028 preflight. Not committed, no ZIP, not pushed; ALV-N029 not marked COMPLETE.
+
+- [x] ALV-N029 R01 review recorded (CHANGES_REQUIRED)
+  - Date: 2026-12-09
+  - Session: CC-20261123-q4vn
+  - What changed: review stored at .alveara/reviews/ALV-N029/R01.md (implementation c3135e7, evidence 3522852, ZIP SHA-256 FCFEFE34...86C821); EXECUTION_STATUS.json ALV-N029 only -> CHANGES_REQUIRED, attempt R01, review tally 7/9 fully met with the 8/9 R01 snapshot kept as history, AC-4 blocking issue, AC-6 limitation; BUILD_STATE.md and regression ledger notes.
+  - Verification: documents only, no tests run; EXECUTION_STATUS.json parses as JSON; R01 handoff, evidence and ZIP unchanged.
+  - Notes: R02 fix (fixed-only save must refresh the first random order's predecessor, seed kept, boundary test) awaits its own Go. Not pushed.
