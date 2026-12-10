@@ -45,12 +45,22 @@ public class LoginBackgroundCatalogTests
         }
     }
 
+    /// <summary>
+    /// U-106 (ALV-N028 Step 0): the logo is the owner-supplied SVG since ALV-N020-C02 (its bytes are hash-pinned by the client test loginLogo.test.ts).
+    /// The no-metadata intent of the former PNG chunk check, for SVG: no metadata element, no script, no foreignObject, no event-handler attribute and no
+    /// external reference (only same-document "#id" links), within a size ceiling.
+    /// </summary>
     [Fact]
-    public void The_bundled_logo_carries_no_metadata_chunks()
+    public void The_bundled_logo_carries_no_metadata_chunks() => AssertCleanSvg(File.ReadAllText(Path.Combine(Assets, "dentalkeep-logo.svg")));
+
+    internal static void AssertCleanSvg(string svg)
     {
-        var bytes = File.ReadAllBytes(Path.Combine(Assets, "dentalkeep-logo.png"));
-        var chunks = LoginTestImages.PngChunkTypes(bytes);
-        foreach (var forbidden in new[] { "tEXt", "iTXt", "zTXt", "eXIf", "tIME" }) Assert.DoesNotContain(forbidden, chunks);
-        Assert.True(bytes.Length <= 60_000, $"logo is {bytes.Length} bytes");
+        Assert.True(svg.Length <= 60_000, $"logo is {svg.Length} characters");
+        Assert.Contains("<svg", svg);
+        foreach (var element in new[] { "metadata", "script", "foreignObject" })
+            Assert.False(Regex.IsMatch(svg, $@"<\s*(\w+:)?{element}\b", RegexOptions.IgnoreCase), $"the logo contains a <{element}> element");
+        Assert.False(Regex.IsMatch(svg, @"\son[a-z]+\s*=", RegexOptions.IgnoreCase), "the logo contains an event-handler attribute");
+        foreach (Match link in Regex.Matches(svg, @"(?:xlink:)?href\s*=\s*[""']([^""']*)[""']", RegexOptions.IgnoreCase))
+            Assert.True(link.Groups[1].Value.StartsWith('#'), $"the logo links outside itself: {link.Groups[1].Value}");
     }
 }

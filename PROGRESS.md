@@ -5837,3 +5837,10 @@
   - What changed: PermissionPolicyWriteTests delegation test now targets the Hygienist (no ImportDocuments default) and asserts the Dentist keeps its U-008 ImportDocuments default before and after the delegation; grant, revert, no_change and delegated-history/audit assertions unchanged. U-105 marked FIXED. Evidence docs/design/evidence/ALV-N028_STEP0/ (+ .gitattributes -text rule).
   - Verification: dotnet test PermissionPolicyWriteTests: 66/66, exit 0, wall 313 s (test run 4.64 min).
   - Notes: the run exceeded its estimate (under 2 min) and the 5-minute no-permission bound by 13 s; disclosed. Not pushed.
+
+- [x] ALV-N028 Step 0: U-106 stale logo test rewritten for the SVG (test-only)
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: LoginBackgroundCatalogTests.The_bundled_logo_carries_no_metadata_chunks reads dentalkeep-logo.svg and asserts no metadata/script/foreignObject element, no event-handler attribute, only same-document #id links and a size ceiling (shared helper AssertCleanSvg). U-106 marked FIXED.
+  - Verification: LoginBackgroundCatalogTests 3/3, exit 0, wall 20 s; negative control in a scratch worktree of 0094490 with an injected <metadata> element: 1 failed ("the logo contains a <metadata> element"), exit 1, wall 22 s; worktree removed.
+  - Notes: not pushed.
