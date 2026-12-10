@@ -176,6 +176,12 @@ public class PatientDataPackageServiceTests : MergeChartTestBase
         var listedExcluded = manifest.GetProperty("excluded").EnumerateArray().SelectMany(g => g.GetProperty("tables").EnumerateArray().Select(t => t.GetString())).ToList();
         Assert.Contains("UserAccounts", listedExcluded);                                                         // left out, and said so
         Assert.Contains("AuditLogEntries", listedExcluded);
+        foreach (var table in new[] { "MfaRecoveryHandoffs", "UserPreferences" })                                // U-107: classified as excluded, never carried
+        {
+            Assert.Contains(table, listedExcluded);
+            Assert.DoesNotContain($"\"{table}\"", text, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain(entries.Keys, k => k.Contains(table, StringComparison.OrdinalIgnoreCase));
+        }
     }
 
     [Fact]

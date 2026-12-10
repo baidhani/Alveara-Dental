@@ -30,7 +30,7 @@ public class ExportDomainCatalogTests
 
     /// <summary>
     /// ALV-N029 R01 follow-up (AC-8): the two sign-in theme rotation tables are tables of the model and each is named exactly once in the catalog. Focused on
-    /// ALV-N029's tables only, so it does not depend on the completeness test above (which fails while U-107 is open).
+    /// ALV-N029's tables only, so it does not depend on the completeness test above (which failed while U-107 was open; fixed in ALV-N028 Step 0).
     /// </summary>
     [Theory]
     [InlineData("LoginThemeRotationEntries")]
@@ -39,6 +39,18 @@ public class ExportDomainCatalogTests
     {
         Assert.Contains(table, ModelTables());
         Assert.Equal(1, ExportDomainCatalog.AllTables.Count(t => t == table));
+    }
+
+    /// <summary>U-107 (ALV-N028 Step 0): the two staff-only tables are excluded in their decided groups and never part of a patient package.</summary>
+    [Theory]
+    [InlineData("MfaRecoveryHandoffs", "accounts_and_credentials")]
+    [InlineData("UserPreferences", "system_operations")]
+    public void The_staff_only_tables_are_excluded_in_their_decided_group(string table, string group)
+    {
+        Assert.Contains(table, ModelTables());
+        Assert.Contains(table, Assert.Single(ExportDomainCatalog.Excluded, g => g.Key == group).Tables);
+        Assert.DoesNotContain(table, ExportDomainCatalog.IncludedTables);
+        Assert.DoesNotContain(table, ExportDomainCatalog.LookupTables);
     }
 
     [Fact]

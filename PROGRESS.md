@@ -5844,3 +5844,10 @@
   - What changed: LoginBackgroundCatalogTests.The_bundled_logo_carries_no_metadata_chunks reads dentalkeep-logo.svg and asserts no metadata/script/foreignObject element, no event-handler attribute, only same-document #id links and a size ceiling (shared helper AssertCleanSvg). U-106 marked FIXED.
   - Verification: LoginBackgroundCatalogTests 3/3, exit 0, wall 20 s; negative control in a scratch worktree of 0094490 with an injected <metadata> element: 1 failed ("the logo contains a <metadata> element"), exit 1, wall 22 s; worktree removed.
   - Notes: not pushed.
+
+- [x] ALV-N028 Step 0: U-107 export classification of MfaRecoveryHandoffs and UserPreferences
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: ExportDomainCatalog excludes MfaRecoveryHandoffs (accounts_and_credentials) and UserPreferences (system_operations), as the owner decided; new ExportDomainCatalogTests theory for the decided groups; PatientDataPackageServiceTests.Nothing_secret_and_no_account_is_in_the_package also asserts both tables are listed as excluded and absent from the package. U-107 marked FIXED.
+  - Verification: dotnet test ExportDomainCatalogTests + PatientDataPackageServiceTests + PatientOwnedDataTests: 27/27, exit 0, wall 124 s; the catalog completeness test passes.
+  - Notes: production change limited to two table names; no migration. Not pushed.

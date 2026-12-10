@@ -1,0 +1,1 @@
+COMMAND: dotnet test src/Alveara.Api.Tests --logger "console;verbosity=detailed" --filter "FullyQualifiedName~Alveara.Api.Tests.ExportDomainCatalogTests|FullyQualifiedName~Alveara.Api.Tests.PatientDataPackageServiceTests|FullyQualifiedName~Alveara.Api.Tests.PatientOwnedDataTests"
