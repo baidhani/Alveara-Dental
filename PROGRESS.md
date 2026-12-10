@@ -5926,3 +5926,9 @@
   - What changed: evidence only, docs/design/evidence/ALV-N034/walkthrough/W-6_{command,output}.txt and W-6_screens (6 images). The committed W-4 and W-5 logs lack Playwright's own lines (native output bypassed the PowerShell pipe); W-6 captured from bash with stdout and stderr to the file.
   - Verification: W-6 3/3 passed, exit 0, wall 66 s (tests 19.7 s), output lines 23-27; 6 screenshots checked (no credentials).
   - Notes: local only, not pushed. <= 5 min run (standing rule). A first W-6 launch failed on shell quoting before anything ran (no database created); its output file was overwritten.
+- [x] ALV-N034 R02 engineering handoff (documents only)
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/handoffs/ALV-N034/R02.md and R02-evidence/{ACCEPTANCE_EVIDENCE,TEST_RESULTS}.md (proposed 8/8; AC-3 and AC-5 by W-6; corrects R01 branch-state line, origin/main 0b3bcf9; owner file-size decisions: Program.cs within 600-line approval, AlveraDbContext.cs one-time exception for 14 lines); EXECUTION_STATUS ALV-N034 R02 (implementation 385a97d, acceptance 8/8, priorAttempts R01, fileSizeExceptions); ledger N34-4 includes the new spec plus R02 line; BUILD_STATE line. R01 files unchanged.
+  - Verification: EXECUTION_STATUS.json parses, diff limited to the ALV-N034 record; hashes in TEST_RESULTS computed from committed blobs.
+  - Notes: local only; push on hold. No test run.
