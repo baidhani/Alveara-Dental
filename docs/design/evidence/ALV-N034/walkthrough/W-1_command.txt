@@ -1,0 +1,1 @@
+﻿powershell -NoProfile -ExecutionPolicy Bypass -File scripts\Invoke-RealBackendWalkthrough.ps1 -Config playwright.practice-setup-wizard.config.ts -OutputVariable PRACTICE_SETUP_E2E_OUT -OutputDir docs\design\evidence\ALV-N034\walkthrough\screens -DatabaseState Fresh

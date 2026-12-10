@@ -23,10 +23,14 @@ import { DAY_NAMES, validateWindows } from "./availabilityRules";
 import type { WindowRow } from "./availabilityRules";
 import { localWhen } from "../../services/schedulingApi";
 import { useDateFormat } from "../../time/dateFormat";
+import { useSaveGuard } from "../../components/SaveGuardContext";
 
 let nextKey = 1;
 const toRows = (windows: { dayOfWeek: number; startLocal: string; endLocal: string }[]): WindowRow[] =>
   windows.map((w) => ({ key: nextKey++, dayOfWeek: String(w.dayOfWeek), startLocal: w.startLocal, endLocal: w.endLocal }));
+/** ALV-N034: order- and seconds-independent form of a schedule, for the wizard's save check. */
+const windowsKey = (ws: { dayOfWeek: number | string; startLocal: string; endLocal: string }[]) =>
+  ws.map((w) => `${w.dayOfWeek} ${w.startLocal.slice(0, 5)}-${w.endLocal.slice(0, 5)}`).sort().join(",");
 const snapshot = (rows: WindowRow[]) => JSON.stringify(rows.map(({ dayOfWeek, startLocal, endLocal }) => ({ dayOfWeek, startLocal, endLocal })));
 
 type ProvidersState = { kind: "loading" } | { kind: "denied" } | { kind: "error" } | { kind: "loaded"; providers: ProviderRecord[] };
@@ -49,6 +53,7 @@ type ProvidersState = { kind: "loading" } | { kind: "denied" } | { kind: "error"
 export function AvailabilityTab({ onDirtyChange }: { onDirtyChange: (dirty: boolean) => void }) {
   useDateFormat();
   const { notify } = useNotifications();
+  const guard = useSaveGuard();
   const [providersState, setProvidersState] = useState<ProvidersState>({ kind: "loading" });
   const [providerId, setProviderId] = useState("");
   /** The provider whose schedule is actually in `rows`/`revision`/`blocked`; "" while nothing valid is loaded. */
@@ -202,11 +207,10 @@ export function AvailabilityTab({ onDirtyChange }: { onDirtyChange: (dirty: bool
     const draftAtSubmit = draftRef.current; // what the user had typed when they submitted
     setSaving(true);
     try {
-      const result = await replaceAvailability(
-        targetId,
-        rows.map((r) => ({ dayOfWeek: Number(r.dayOfWeek), startLocal: r.startLocal, endLocal: r.endLocal })),
-        revision
-      );
+      const windows = rows.map((r) => ({ dayOfWeek: Number(r.dayOfWeek), startLocal: r.startLocal, endLocal: r.endLocal }));
+      const result = await guard(() => replaceAvailability(targetId, windows, revision), () => ({ kind: "update", noun: "availability", label: "weekly availability",
+        submitted: { schedule: windowsKey(windows) }, reload: async () => [await getAvailability(targetId)].map((s) => ({ ...s, schedule: windowsKey(s.windows) })),
+        find: (all) => all[0] }));
       if (session !== sessionRef.current) return; // abandoned session (even if the same provider is open again): ignore
       setRevision(result.revision);
       setConflict(null);

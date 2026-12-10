@@ -1,0 +1,1 @@
+npx tsc -p tsconfig.app.json --noEmit && npx vitest run src/services/saveReconcile.test.ts src/pages/setup src/pages/configuration src/pages/dashboard src/pages/AccountBootstrap.test.tsx

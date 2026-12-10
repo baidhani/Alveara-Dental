@@ -15,7 +15,7 @@ import "./PracticeOwnerNotice.css";
 /** The Deployment Administrator's notice while no Practice Owner exists (brief section 9; wording approved by the owner 2026-11-24). */
 export const DEPLOYMENT_ADMINISTRATOR_NOTICE =
   "No Practice Owner has been created yet. This deployment account is intended to create the first Practice Owner. Before configuring the practice, " +
-  "add the owner as a staff member and select Practice Owner. The Practice Owner will use the guided practice setup when it becomes available. " +
+  "add the owner as a staff member and select Practice Owner. The Practice Owner is guided through practice setup after signing in for the first time and changing their temporary password. " +
   "You can still configure the practice manually with this account if necessary.";
 
 /**

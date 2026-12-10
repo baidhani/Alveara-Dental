@@ -5,7 +5,8 @@ import { ConcurrencyConflictBanner } from "../../components/ConcurrencyConflictB
 import { useNotifications } from "../../components/Notification";
 import { ApiError, isConcurrencyConflict } from "../../services/authApi";
 import type { ConcurrencyConflictProblem } from "../../services/authApi";
-import { saveVisitWorkflow } from "../../services/configApi";
+import { getPractice, saveVisitWorkflow } from "../../services/configApi";
+import { useSaveGuard } from "../../components/SaveGuardContext";
 import type { PracticeInfo } from "../../services/configApi";
 
 const fromInfo = (info: PracticeInfo) => ({ confirmationRequired: info.confirmationRequired ?? true, markReadyRequired: info.markReadyRequired ?? true });
@@ -21,6 +22,7 @@ export function VisitWorkflowPanel({ info, onSaved, onReload }: { info: Practice
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [conflict, setConflict] = useState<ConcurrencyConflictProblem | null>(null);
+  const guard = useSaveGuard();
   const dirty = JSON.stringify(form) !== JSON.stringify(fromInfo(info));
 
   async function submit(event: FormEvent) {
@@ -28,7 +30,8 @@ export function VisitWorkflowPanel({ info, onSaved, onReload }: { info: Practice
     setError(null);
     setSaving(true);
     try {
-      onSaved(await saveVisitWorkflow({ ...form, rowVersion: info.rowVersion }));
+      onSaved(await guard(() => saveVisitWorkflow({ ...form, rowVersion: info.rowVersion }), () => ({ kind: "update", noun: "visit workflow", label: "visit workflow",
+        submitted: { ...form }, reload: async () => [await getPractice()], find: (rows: PracticeInfo[]) => rows[0] })));
       notify("success", "Visit workflow saved. It applies from the next move.");
     } catch (err) {
       if (isConcurrencyConflict(err)) setConflict(err.body);

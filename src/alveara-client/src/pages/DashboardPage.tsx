@@ -2,6 +2,7 @@ import { PageHeader } from "../components/PageHeader";
 import { useAuth } from "../contexts/AuthContext";
 import { sessionToday } from "../time/practiceTime";
 import { PracticeOwnerNotice } from "./dashboard/PracticeOwnerNotice";
+import { SetupDashboardEntry } from "./setup/SetupEntry";
 import { MyFollowUpsWidget, TodayScheduleWidget, UnreadMessagesWidget } from "./dashboard/DashboardWidgets";
 import "./dashboard/Dashboard.css";
 
@@ -17,6 +18,7 @@ export function DashboardPage() {
     <>
       <PageHeader title="Dashboard" />
       <PracticeOwnerNotice />
+      <SetupDashboardEntry />
       <div className="alv-dashboard-grid">
         {hasPermission("ViewSchedule") && <TodayScheduleWidget today={today} />}
         {hasPermission("ViewFollowUps") && <MyFollowUpsWidget today={today} />}

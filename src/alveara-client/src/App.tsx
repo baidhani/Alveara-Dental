@@ -21,6 +21,7 @@ import { MfaRecoveryVerifyPage } from "./pages/MfaRecoveryVerifyPage";
 import { PermissionMatrixPage } from "./pages/PermissionMatrixPage";
 import { AuditLogPage } from "./pages/AuditLogPage";
 import { ConfigurationHubPage } from "./pages/ConfigurationHubPage";
+import { PracticeSetupWizardPage } from "./pages/setup/PracticeSetupWizardPage";
 import { BackupRecoveryPage } from "./pages/BackupRecoveryPage";
 import { RestoreWizardPage } from "./pages/backup/RestoreWizardPage";
 import { DocumentSettingsPage } from "./pages/documents/DocumentSettingsPage";
@@ -165,6 +166,14 @@ function createAppRouter() {
             element={
               <RequirePermission permission="ManagePracticeConfiguration">
                 <ConfigurationHubPage />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="/setup-wizard"
+            element={
+              <RequirePermission permission="ManagePracticeConfiguration">
+                <PracticeSetupWizardPage />
               </RequirePermission>
             }
           />

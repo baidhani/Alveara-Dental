@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ConfirmStaffInactivation, UnlinkLoginAction } from "./StaffLoginDialogs";
 import { LegacyLoginAction, TemporaryPasswordPanel } from "./StaffMemberDialogs";
 import type { IssuedLogin } from "./StaffMemberDialogs";
@@ -7,7 +7,8 @@ import { useAuth } from "../../contexts/AuthContext";
 import { useNotifications } from "../../components/Notification";
 import { ConfigEntityPanel } from "../../components/ConfigEntityPanel";
 import type { ConfigField } from "../../components/ConfigEntityPanel";
-import { ApiError } from "../../services/authApi";
+import { ApiError, listUsers } from "../../services/authApi";
+import { useInSaveGuard, useSaveGuard } from "../../components/SaveGuardContext";
 import { addStaffMember, getPracticeOwner, WORKING_ROLES } from "../../services/accountsApi";
 import {
   createProvider, listProviders, listStaff, setProviderActive, setStaffActive,
@@ -56,6 +57,18 @@ export function StaffTab({ onDirtyChange }: TabProps) {
   const canManageUsers = hasPermission("ManageUsers");
   const ownerExists = state.kind === "signed-in" && state.practiceOwnerExists === true;
   const [refreshKey, setRefreshKey] = useState(0);
+  const guard = useSaveGuard();
+  // ALV-N034: in the wizard each new submission gets its own Idempotency-Key, reused only to retry that same submission, so a new submission with
+  // the same username and different details reaches the server's username check (a conflict) instead of replaying the first one.
+  // Manual configuration keeps the username-derived key.
+  const inWizard = useInSaveGuard();
+  const submission = useRef<{ values: string; key: string } | null>(null);
+  const keyFor = (values: Record<string, string>) => {
+    if (!inWizard) return undefined;
+    const fingerprint = JSON.stringify(["displayName", "jobTitle", "username", "role", "practiceOwner"].map((k) => (values[k] ?? "").trim()));
+    if (submission.current?.values !== fingerprint) submission.current = { values: fingerprint, key: `staff-member:${crypto.randomUUID()}` };
+    return submission.current.key;
+  };
   useEffect(() => {
     if (!canManageUsers || !ownerExists) return;
     let cancelled = false;
@@ -121,7 +134,11 @@ export function StaffTab({ onDirtyChange }: TabProps) {
       create={async (v) => {
         let created;
         try {
-          created = await addStaffMember(v.displayName.trim(), v.jobTitle.trim(), v.username.trim(), v.role, v.practiceOwner === "true");
+          // ALV-N034: in the wizard an unknown outcome is reloaded and compared first; a retry of the same submission reuses its own Idempotency-Key (keyFor)
+          const key = keyFor(v);
+          created = await guard(() => addStaffMember(v.displayName.trim(), v.jobTitle.trim(), v.username.trim(), v.role, v.practiceOwner === "true", key), () => ({
+            kind: "create", noun: "staff member", label: v.username.trim(), submitted: { displayName: v.displayName.trim(), jobTitle: v.jobTitle.trim(), role: v.role },
+            reload: staffWithLogins, find: (rows) => rows.find((r) => r.username.toLowerCase() === v.username.trim().toLowerCase()) })) as StaffMemberCreated;
         } catch (err) {
           throw err instanceof ApiError && ADD_STAFF_ERRORS[err.code] ? new ApiError(err.status, err.code, ADD_STAFF_ERRORS[err.code], err.body) : err;
         }
@@ -162,6 +179,7 @@ export function StaffTab({ onDirtyChange }: TabProps) {
 
 /** Provider profiles: a clinical profile that belongs to exactly one active staff member. */
 export function ProvidersTab({ onDirtyChange }: TabProps) {
+  const guard = useSaveGuard();
   const [staff, setStaff] = useState<StaffRecord[]>([]);
   const [providers, setProviders] = useState<ProviderRecord[]>([]);
   const [optionsKey, setOptionsKey] = useState(0);
@@ -239,11 +257,16 @@ export function ProvidersTab({ onDirtyChange }: TabProps) {
       ]}
       load={listProviders}
       create={async (v) => {
-        const created = await createProvider(v.staffProfileId, v.specialtyCode, customTextFor(v));
+        const submitted = { staffProfileId: v.staffProfileId, specialtyCode: v.specialtyCode, specialtyCustomText: customTextFor(v) };
+        const created = await guard(() => createProvider(v.staffProfileId, v.specialtyCode, customTextFor(v)), () => ({ kind: "create", noun: "provider",
+          label: staff.find((s) => s.id === v.staffProfileId)?.displayName ?? "this staff member", submitted,
+          reload: () => listProviders(true), find: (rows) => rows.find((r) => r.staffProfileId === v.staffProfileId) }));
         setOptionsKey((k) => k + 1);
         return created;
       }}
-      update={(row, v) => updateProvider(row.id, v.specialtyCode, customTextFor(v), row.rowVersion)}
+      update={(row, v) => guard(() => updateProvider(row.id, v.specialtyCode, customTextFor(v), row.rowVersion), () => ({ kind: "update", noun: "provider",
+        label: row.displayName ?? row.specialty, submitted: { specialtyCode: v.specialtyCode, specialtyCustomText: customTextFor(v) },
+        reload: () => listProviders(true), find: (rows) => rows.find((r) => r.id === row.id) }))}
       setActive={(row, active) => setProviderActive(row.id, active, row.rowVersion)}
       // A provider that needs review can be deactivated, but not edited or reactivated (the server refuses both with 409 provider_needs_review)
       canEdit={(r) => !r.needsReview}
@@ -256,3 +279,12 @@ export function ProvidersTab({ onDirtyChange }: TabProps) {
 
 /** Addendum 05 section 5: the eligibility sentence shown with the "Needs review" badge. */
 export const NEEDS_REVIEW = "This provider needs review: only a dentist or hygienist can be a provider. Change the staff member's account role to Dentist or Hygienist first.";
+
+/** ALV-N034: staff joined to their logins, so the wizard's save check can find a person by the username it sent. */
+async function staffWithLogins(): Promise<{ displayName: string; jobTitle: string | null; username: string; role: string }[]> {
+  const [staff, users] = await Promise.all([listStaff(true), listUsers()]);
+  return staff.flatMap((s) => {
+    const u = users.find((x) => x.id === s.userAccountId);
+    return u ? [{ displayName: s.displayName, jobTitle: s.jobTitle, username: u.username, role: u.role }] : [];
+  });
+}

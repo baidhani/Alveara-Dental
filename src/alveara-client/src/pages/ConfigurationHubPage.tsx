@@ -9,6 +9,7 @@ import { AvailabilityTab } from "./configuration/AvailabilityTab";
 import { SchedulingPreviewTab } from "./configuration/SchedulingPreviewTab";
 import { SignInScreenTab } from "./configuration/SignInScreenTab";
 import { useAuth } from "../contexts/AuthContext";
+import { OpenGuidedSetupLink } from "./setup/SetupEntry";
 import "./ConfigurationHubPage.css";
 
 const TABS = [
@@ -53,6 +54,7 @@ export function ConfigurationHubPage() {
       <PageHeader
         title="Practice configuration"
         description="Set up the practice, its staff and providers, operatories, appointment types, and working hours. Changes are audited; nothing is ever deleted, only deactivated."
+        actions={<OpenGuidedSetupLink />}
       />
       <div role="tablist" aria-label="Configuration sections" className="alv-config-tabs alv-tabs">
         {tabs.map((tab) => (

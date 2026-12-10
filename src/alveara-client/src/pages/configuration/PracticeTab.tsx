@@ -13,6 +13,7 @@ import { ApiError, isConcurrencyConflict } from "../../services/authApi";
 import type { ConcurrencyConflictProblem } from "../../services/authApi";
 import { getPractice, savePractice } from "../../services/configApi";
 import type { PracticeInfo } from "../../services/configApi";
+import { useSaveGuard } from "../../components/SaveGuardContext";
 import { LocationPanel } from "./SimpleTabs";
 import { VisitWorkflowPanel } from "./VisitWorkflowPanel";
 import { DateFormatPanel } from "./DateFormatPanel";
@@ -36,6 +37,7 @@ export function PracticeTab({ onDirtyChange }: { onDirtyChange: (dirty: boolean)
   const [conflict, setConflict] = useState<ConcurrencyConflictProblem | null>(null);
   const [panelDirty, setPanelDirty] = useState(false);
   const [saving, setSaving] = useState(false);
+  const guard = useSaveGuard();
 
   const dirty = JSON.stringify(form) !== JSON.stringify(initial);
   useUnsavedChangesWarning(dirty);
@@ -72,7 +74,10 @@ export function PracticeTab({ onDirtyChange }: { onDirtyChange: (dirty: boolean)
     setNameError(null);
     setSaving(true); // pending-write policy: inputs are disabled until the response, so it can never overwrite newer typing
     try {
-      const info = await savePractice({ ...form, name: form.name.trim(), rowVersion: state.info.rowVersion });
+      const body = { ...form, name: form.name.trim() };
+      // ALV-N034: in the wizard a lost or stale answer is reloaded and compared before any retry (confirmed save adopts the new row version)
+      const info = await guard(() => savePractice({ ...body, rowVersion: state.info.rowVersion }), () => ({ kind: "update", noun: "practice information",
+        label: body.name, submitted: body, reload: async () => [await getPractice()], find: (rows: PracticeInfo[]) => rows[0] }));
       setState({ kind: "loaded", info });
       setForm(toForm(info));
       setInitial(toForm(info));

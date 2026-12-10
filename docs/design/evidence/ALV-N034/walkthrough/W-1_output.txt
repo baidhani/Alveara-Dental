@@ -1,0 +1,85 @@
+﻿Database AlveraWalk_playwright_practice_setup_wizard_config_6e394e4b created in C:\.alvera-data\Test-Data\Database
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Reporting\MeasurementBaselineService.cs(66,48): warning EF1003: Method 'SqlQueryRaw' inserts concatenated strings directly into the SQL, without any protection against SQL injection. Consider using 'SqlQuery' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Alveara.Api.csproj]
+
+Build succeeded.
+
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Reporting\MeasurementBaselineService.cs(66,48): warning EF1003: Method 'SqlQueryRaw' inserts concatenated strings directly into the SQL, without any protection against SQL injection. Consider using 'SqlQuery' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Alveara.Api.csproj]
+    1 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:18.12
+Done.
+Database state: Fresh
+Chain host healthy on http://127.0.0.1:5072 (environment Test, test support on); running playwright.practice-setup-wizard.config.ts ...
+powershell.exe : [WebServer] (node:43268) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being 
+set.
+At line:1 char:841
++ ... StartNew(); & powershell -NoProfile -ExecutionPolicy Bypass -Command  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([WebServer] (no... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 10 tests using 1 worker
+
+(node:41120) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+The chain host asked to be restarted (exit code 75); starting it again (1).
+[WebServer] 12:42:16 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+  ok  1 [chromium] › e2e\practice-setup-wizard-real-backend.spec.ts:102:1 › W0 fresh practice: setup, the Deployment Administrator adds the Practice Owner, whose first sign-in opens the wizard (13.5s)
+[WebServer] 12:42:24 PM [vite] (client) [console.warn] {"level":"warn","service":"client","event":"setup_save_reconcile
+d","outcome":"confirmed_save","error_class":"SaveOutcomeUnknown","context":{"noun":"practice information"}}
+[WebServer] 12:42:24 PM [vite] (client) [console.warn] {"level":"warn","service":"client","event":"setup_save_reconcile
+d","outcome":"confirmed_save","error_class":"SaveOutcomeUnknown","context":{"noun":"location"}}
+  ok  2 [chromium] › e2e\practice-setup-wizard-real-backend.spec.ts:145:1 › W1 step 1: practice information and the location survive lost answers (confirmed saves, one record) (562ms)
+[WebServer] 12:42:25 PM [vite] (client) [console.warn] {"level":"warn","service":"client","event":"setup_save_reconcile
+d","outcome":"confirmed_save","error_class":"SaveOutcomeUnknown","context":{"noun":"visit workflow"}}
+  x   3 [chromium] › e2e\practice-setup-wizard-real-backend.spec.ts:167:1 › W2 step 1 stale saves: a lost visit-workflow answer is a confirmed save; a change made elsewhere is a conflict and nothing is overwritten (549ms)
+  -   4 [chromium] › e2e\practice-setup-wizard-real-backend.spec.ts:210:1 › W3 step 1 location edit: lost answer is a confirmed save; a rename elsewhere is a conflict, then reload-inspect-edit works
+  -   5 [chromium] › e2e\practice-setup-wizard-real-backend.spec.ts:250:1 › W4 step 2 staff: a lost answer is confirmed by the reload with NO second POST, and the owner can reissue the password
+  -   6 [chromium] › e2e\practice-setup-wizard-real-backend.spec.ts:276:1 › W5 step 2 staff: a request that never arrived is not saved; the retry carries the SAME Idempotency-Key; username_taken for another person is a conflict
+  -   7 [chromium] › e2e\practice-setup-wizard-real-backend.spec.ts:303:1 › W6 step 3 providers: lost answer is a confirmed save; provider_exists with another specialty is a conflict
+  -   8 [chromium] › e2e\practice-setup-wizard-real-backend.spec.ts:330:1 › W7 steps 4 and 5: operatory and appointment type lost answers are confirmed saves; same names with other details are conflicts
+  -   9 [chromium] › e2e\practice-setup-wizard-real-backend.spec.ts:364:1 › W8 step 6 availability: lost answer is a confirmed save; a schedule replaced elsewhere is a conflict and is kept
+  -  10 [chromium] › e2e\practice-setup-wizard-real-backend.spec.ts:392:1 › W9 review and Finish: the summary links back, Finish completes once, the dashboard card is gone
+
+
+  1) [chromium] › e2e\practice-setup-wizard-real-backend.spec.ts:167:1 › W2 step 1 stale saves: a lost visit-workflow answer is a confirmed save; a change made elsewhere is a conflict and nothing is overwritten 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 409
+    Received: 200
+
+      181 |   const staleRetry = await owner.request.put("/api/config/visit-workflow", { headers: { "X-CSRF-Token": token },
+      182 |     data: { confirmationRequired: after.confirmationRequired, markReadyRequired: after.markReadyRequired, rowVersion: before.rowVersion } });
+    > 183 |   expect(staleRetry.status()).toBe(409);
+          |                               ^
+      184 |
+      185 |   // (b) another administrator renames the practice between read and save
+      186 |   await owner.reload();
+        at C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\alveara-client\e2e\practice-setup-wizard-real-backend.spec.ts:183:31
+
+    Error Context: test-results\practice-setup-wizard-real-ba9bf--and-nothing-is-overwritten-chromium\error-context.md
+
+    Error Context: test-results\practice-setup-wizard-real-ba9bf--and-nothing-is-overwritten-chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e\practice-setup-wizard-real-backend.spec.ts:167:1 › W2 step 1 stale saves: a lost visit-workflow answer is a confirmed save; a change made elsewhere is a conflict and nothing is overwritten 
+  7 did not run
+  2 passed (17.5s)
+Chain host restarts on exit code 75: 1
+Database AlveraWalk_playwright_practice_setup_wizard_config_6e394e4b dropped (its files went with it).
+Remove-Item : An object at the specified path 
+C:\Users\firas\Documents\AI-Project-`[Alveara-Dental`]\docs\design\evidence\ALV-N034\walkthrough\screens does not 
+exist.
+At C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\scripts\Invoke-RealBackendWalkthrough.ps1:222 char:9
++         Remove-Item -LiteralPath $OutputDir -Force -ErrorAction Silen ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidArgument: (:) [Remove-Item], PSArgumentException
+    + FullyQualifiedErrorId : Argument,Microsoft.PowerShell.Commands.RemoveItemCommand
+ 
+The run produced no output files.

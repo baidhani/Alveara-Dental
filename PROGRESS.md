@@ -5900,3 +5900,10 @@
   - What changed: new PracticeSetupProgress singleton table (migration 20261210181828_AddPracticeSetupProgress, create only), pure PracticeSetupRules (visit/finish/dismiss), PracticeSetupWizardService (Practice Owner only, refusal audited, serializable retry capped at 3), GET/PUT /api/setup-wizard (CSRF on PUT, no-store), five audit event types, table classified excluded in ExportDomainCatalog; tests PracticeSetupRulesTests and PracticeSetupWizardApiTests; evidence docs/design/evidence/ALV-N034/server (G1-1 failed compile kept, G1-2) with a -text rule.
   - Verification: G1-2 focused run 38/38 passed, exit 0, 69 s (owner verified the saved output).
   - Notes: local only, not pushed. Client and real-backend walkthrough follow; review covers all three together.
+
+- [x] ALV-N034 client slice: guided Practice Setup wizard, save-outcome reconciliation, real-backend walkthrough
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: wizard page /setup-wizard (7 steps reusing the existing configuration tabs, review + Finish, Close guided setup), dashboard first-run opening and "Continue practice setup" card, "Open guided setup" in Practice Configuration, Practice Owner notice wording (owner-confirmed); wizard-only SaveGuardProvider + saveReconcile (reload and compare before any retry; unknown outcome kept pending when the reload fails, no second write); staff Idempotency-Key per wizard submission (manual configuration keeps the username key); brief section 3 wording correction (visit workflow answers 200 on already-applied values; disclosed in evidence/ALV-N034/BRIEF_CORRECTION.md, original approved hash 1bcb15d0...a8219); new real-backend spec and config.
+  - Verification: C-1 tsc clean + vitest 174/174 (30 s); real-backend W-3 10/10 passed, exit 0, wall 50 s, 10 screenshots; W-1 and W-2 kept as failed runs (test assumptions, not product defects).
+  - Notes: local only, not pushed. Finding to log: the shared staff-members API replays by key alone (manual configuration's username-derived key means a same-username, different-details submission there gets "already added"); the wizard no longer depends on it.

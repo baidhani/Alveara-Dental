@@ -1,0 +1,124 @@
+﻿Database AlveraWalk_playwright_practice_setup_wizard_config_89680c74 created in C:\.alvera-data\Test-Data\Database
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.74
+Done.
+Database state: Fresh
+Chain host healthy on http://127.0.0.1:5072 (environment Test, test support on); running playwright.practice-setup-wizard.config.ts ...
+powershell.exe : [WebServer] (node:31448) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being 
+set.
+At line:1 char:884
++ ... StartNew(); & powershell -NoProfile -ExecutionPolicy Bypass -Command  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([WebServer] (no... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 10 tests using 1 worker
+
+(node:46000) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+The chain host asked to be restarted (exit code 75); starting it again (1).
+[WebServer] 12:46:19 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 12:46:24 PM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+  ok  1 [chromium] › e2e\practice-setup-wizard-real-backend.spec.ts:101:1 › W0 fresh practice: setup, the Deployment Administrator adds the Practice Owner, whose first sign-in opens the wizard (13.8s)
+[WebServer] 12:46:27 PM [vite] (client) [console.warn] {"level":"warn","service":"client","event":"setup_save_reconcile
+d","outcome":"confirmed_save","error_class":"SaveOutcomeUnknown","context":{"noun":"practice information"}}
+[WebServer] 12:46:27 PM [vite] (client) [console.warn] {"level":"warn","service":"client","event":"setup_save_reconcile
+d","outcome":"confirmed_save","error_class":"SaveOutcomeUnknown","context":{"noun":"location"}}
+  ok  2 [chromium] › e2e\practice-setup-wizard-real-backend.spec.ts:144:1 › W1 step 1: practice information and the location survive lost answers (confirmed saves, one record) (569ms)
+[WebServer] 12:46:28 PM [vite] (client) [console.warn] {"level":"warn","service":"client","event":"setup_save_reconcile
+d","outcome":"confirmed_save","error_class":"SaveOutcomeUnknown","context":{"noun":"visit workflow"}}
+[WebServer] 12:46:29 PM [vite] (client) [console.warn] {"level":"warn","service":"client","event":"setup_save_reconcile
+d","outcome":"conflict","error_class":"StaleOnSave","context":{"noun":"practice information"}}
+[WebServer] 12:46:29 PM [vite] (client) [console.warn] {"level":"warn","service":"client","event":"setup_save_reconcile
+d","outcome":"conflict","error_class":"StaleOnSave","context":{"noun":"practice information"}}
+  ok  3 [chromium] › e2e\practice-setup-wizard-real-backend.spec.ts:166:1 › W2 step 1 stale saves: a lost visit-workflow answer is a confirmed save; a change made elsewhere is a conflict and nothing is overwritten (1.9s)
+[WebServer] 12:46:30 PM [vite] (client) [console.warn] {"level":"warn","service":"client","event":"setup_save_reconcile
+d","outcome":"confirmed_save","error_class":"SaveOutcomeUnknown","context":{"noun":"location"}}
+[WebServer] 12:46:30 PM [vite] (client) [console.warn] {"level":"warn","service":"client","event":"setup_save_reconcile
+d","outcome":"conflict","error_class":"StaleOnSave","context":{"noun":"location"}}
+  ok  4 [chromium] › e2e\practice-setup-wizard-real-backend.spec.ts:218:1 › W3 step 1 location edit: lost answer is a confirmed save; a rename elsewhere is a conflict, then reload-inspect-edit works (1.1s)
+[WebServer] 12:46:31 PM [vite] (client) [console.warn] {"level":"warn","service":"client","event":"setup_save_reconcile
+d","outcome":"confirmed_save","error_class":"SaveOutcomeUnknown","context":{"noun":"staff member"}}
+  ok  5 [chromium] › e2e\practice-setup-wizard-real-backend.spec.ts:258:1 › W4 step 2 staff: a lost answer is confirmed by the reload with NO second POST, and the owner can reissue the password (1.3s)
+[WebServer] 12:46:32 PM [vite] (client) [console.warn] {"level":"warn","service":"client","event":"setup_save_reconcile
+d","outcome":"not_found","error_class":"SaveOutcomeUnknown","context":{"noun":"staff member"}}
+[WebServer] 12:46:32 PM [vite] (client) [console.warn] {"level":"warn","service":"client","event":"setup_save_reconcile
+d","outcome":"conflict","error_class":"KeyConflictOnSave","context":{"noun":"staff member"}}
+  ok  6 [chromium] › e2e\practice-setup-wizard-real-backend.spec.ts:284:1 › W5 step 2 staff: a request that never arrived is not saved; the retry carries the SAME Idempotency-Key; the same owner re-using the username with other details is a conflict (533ms)
+  x   7 [chromium] › e2e\practice-setup-wizard-real-backend.spec.ts:318:1 › W6 step 3 providers: lost answer is a confirmed save; provider_exists with another specialty is a conflict (30.0s)
+  -   8 [chromium] › e2e\practice-setup-wizard-real-backend.spec.ts:345:1 › W7 steps 4 and 5: operatory and appointment type lost answers are confirmed saves; same names with other details are conflicts
+  -   9 [chromium] › e2e\practice-setup-wizard-real-backend.spec.ts:379:1 › W8 step 6 availability: lost answer is a confirmed save; a schedule replaced elsewhere is a conflict and is kept
+  -  10 [chromium] › e2e\practice-setup-wizard-real-backend.spec.ts:407:1 › W9 review and Finish: the summary links back, Finish completes once, the dashboard card is gone
+
+
+  1) [chromium] › e2e\practice-setup-wizard-real-backend.spec.ts:318:1 › W6 step 3 providers: lost answer is a confirmed save; provider_exists with another specialty is a conflict 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Target page, context or browser has been closed
+    Call log:
+      - waiting for getByRole('button', { name: /^3\. / })
+        - locator resolved to <button type="button" class="alv-setup-steps__step">3. Providers</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <div aria-modal="true" role="alertdialog" aria-labelledby="_r_1_" aria-describedby="_r_2_" class="alv-surface alv-surface--panel alv-surface--discarding">…</div> from <div data-surface-host="">…</div> subtree intercepts pointer events
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <div aria-modal="true" role="alertdialog" aria-labelledby="_r_1_" aria-describedby="_r_2_" class="alv-surface alv-surface--panel alv-surface--discarding">…</div> from <div data-surface-host="">…</div> subtree intercepts pointer events
+        - retrying click action
+          - waiting 100ms
+        57 × waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - <div aria-modal="true" role="alertdialog" aria-labelledby="_r_1_" aria-describedby="_r_2_" class="alv-surface alv-surface--panel alv-surface--discarding">…</div> from <div data-surface-host="">…</div> subtree intercepts pointer events
+         - retrying click action
+           - waiting 500ms
+
+
+      88 |
+      89 | async function goToStep(page: Page, n: number) {
+    > 90 |   await page.getByRole("button", { name: new RegExp(`^${n}\\. `) }).click();
+         |                                                                     ^
+      91 |   await expect(step(page, n)).toBeVisible();
+      92 | }
+      93 |
+        at goToStep (C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\alveara-client\e2e\practice-setup-wizard-real-backend.spec.ts:90:69)
+        at C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\alveara-client\e2e\practice-setup-wizard-real-backend.spec.ts:319:9
+
+    Error Context: test-results\practice-setup-wizard-real-ece91-her-specialty-is-a-conflict-chromium\error-context.md
+
+    Error Context: test-results\practice-setup-wizard-real-ece91-her-specialty-is-a-conflict-chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e\practice-setup-wizard-real-backend.spec.ts:318:1 › W6 step 3 providers: lost answer is a confirmed save; provider_exists with another specialty is a conflict 
+  3 did not run
+  6 passed (51.5s)
+Chain host restarts on exit code 75: 1
+Database AlveraWalk_playwright_practice_setup_wizard_config_89680c74 dropped (its files went with it).
+Remove-Item : An object at the specified path 
+C:\Users\firas\Documents\AI-Project-`[Alveara-Dental`]\docs\design\evidence\ALV-N034\walkthrough\screens-W2 does not 
+exist.
+At C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\scripts\Invoke-RealBackendWalkthrough.ps1:222 char:9
++         Remove-Item -LiteralPath $OutputDir -Force -ErrorAction Silen ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidArgument: (:) [Remove-Item], PSArgumentException
+    + FullyQualifiedErrorId : Argument,Microsoft.PowerShell.Commands.RemoveItemCommand
+ 
+The run produced no output files.
+exit=1 wall=77s
