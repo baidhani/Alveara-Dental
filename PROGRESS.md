@@ -5795,3 +5795,10 @@
   - What changed: review stored at .alveara/reviews/ALV-N029/R01.md (implementation c3135e7, evidence 3522852, ZIP SHA-256 FCFEFE34...86C821); EXECUTION_STATUS.json ALV-N029 only -> CHANGES_REQUIRED, attempt R01, review tally 7/9 fully met with the 8/9 R01 snapshot kept as history, AC-4 blocking issue, AC-6 limitation; BUILD_STATE.md and regression ledger notes.
   - Verification: documents only, no tests run; EXECUTION_STATUS.json parses as JSON; R01 handoff, evidence and ZIP unchanged.
   - Notes: R02 fix (fixed-only save must refresh the first random order's predecessor, seed kept, boundary test) awaits its own Go. Not pushed.
+
+- [x] ALV-N029 R02 fix: a fixed-only save re-points the first random order (review R01, AC-4)
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: LoginThemeRotationWriter.KeepUnstartedRandom + one call in LoginPresentationService.SaveAsync: a save with no scheduling field while a stored Random rotation has not started reuses the stored schedule, so the existing re-anchor updates the first order's predecessor to the new fixed background in the same transaction (seed, list and start date kept; stored list not re-validated, so an entry made unavailable since does not refuse the save). New LoginThemeRotationFixedSwitchTests (Daily, Weekly, unavailable entry). Evidence docs/design/evidence/ALV-N029_R02/ (+ .gitattributes -text rule).
+  - Verification: G5 dotnet test (LoginThemeRotationFixedSwitchTests, LoginThemeRotationApiTests, LoginThemeRotationGraceApiTests, LoginThemeRotationRaceTests, LoginThemeScheduleTests): 53/53, exit 0, wall 162 s. The three new cases verify B just before and A at the start boundary and that the seed (compared as bytes, not printed), list and start date are preserved.
+  - Notes: R01 records untouched. Not committed, not packaged, not pushed.

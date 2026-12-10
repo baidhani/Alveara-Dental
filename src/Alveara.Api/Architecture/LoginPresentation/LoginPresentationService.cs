@@ -213,8 +213,10 @@ public class LoginPresentationService(AlveraDbContext db, LoginBackgroundStore s
 
         var s = await SettingsAsync(true, ct);
         var now = clock.UtcNow;
-        var plan = await LoginThemeRotationWriter.ValidateAsync(db, request, s, LoginThemeSchedule.PracticeDate(clock.PracticeTimeZone, now), ct);   // ALV-N029: refusals before any write
+        var today = LoginThemeSchedule.PracticeDate(clock.PracticeTimeZone, now);
+        var plan = await LoginThemeRotationWriter.ValidateAsync(db, request, s, today, ct);                  // ALV-N029: refusals before any write
         var before = await LoginThemeState.LoadAsync(db, s, ct);
+        plan ??= LoginThemeRotationWriter.KeepUnstartedRandom(before, today);                               // R02: a fixed-only save still re-points the first order
         ConfigurationWrite.ApplyExpectedVersion(db, s, request.RowVersion);
         var beforeRef = Describe(s.BackgroundKind, s.BundledKey, s.AddedImageId);
         var afterRef = Describe(request.BackgroundKind!, bundledKey, addedId);

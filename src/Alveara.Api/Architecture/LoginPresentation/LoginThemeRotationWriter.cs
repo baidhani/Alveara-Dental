@@ -69,6 +69,17 @@ public static class LoginThemeRotationWriter
         return new(LoginThemeModes.Scheduled, r.Period, r.Order, weekStart?.ToString(), start, entries, r.NewRandomOrder == true);
     }
 
+    /// <summary>
+    /// ALV-N029 R02 (review R01, AC-4): for a save that carries no scheduling field while a stored Random rotation has not started yet, returns the stored
+    /// schedule unchanged, so <see cref="ApplyAsync"/> re-points the first order's predecessor at a changed fixed background (brief 3.4.1, "First Random save"). The
+    /// seed, list and start date are kept. The stored list is taken as it is, not re-validated, so an entry made unavailable since does not refuse the save.
+    /// Null otherwise (the stored schedule stays untouched, as before).
+    /// </summary>
+    public static LoginSchedulePlan? KeepUnstartedRandom(LoginThemeScheduleState before, DateOnly today) =>
+        before.IsRandom && !LoginThemeSchedule.HasStarted(before, today)
+            ? new(LoginThemeModes.Scheduled, before.Period, before.Order, before.WeekStartDay?.ToString(), before.StartDate, before.Entries, false)
+            : null;
+
     private static async Task<IReadOnlyList<LoginTheme>> EntriesAsync(AlveraDbContext db, IReadOnlyList<LoginRotationEntryRequest?>? rotation, CancellationToken ct)
     {
         if (rotation is null || rotation.Count < MinEntries || rotation.Count > MaxEntries)
