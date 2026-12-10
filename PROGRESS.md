@@ -5816,3 +5816,10 @@
   - What changed: review decision stored at .alveara/reviews/ALV-N029/R02.md (APPROVED, 8/9 fully met; implementation fdef31fec91a037f5e5b7f4aa61a793506fe02f5, evidence 407c7b2bb39e440b825f03a7a884be89ea181432, ZIP SHA-256 0BBDD8C3...0834C34); EXECUTION_STATUS.json ALV-N029 -> COMPLETE on owner order (R02 approved, evidenceCommit 407c7b2, completedAt), fullRegression DEFERRED_TO_ALV-N028 and releaseCertified false kept; BUILD_STATE.md and regression ledger lines.
   - Verification: owner-relayed review approval; EXECUTION_STATUS.json parses as JSON; no tests run.
   - Notes: the reviewer's own R02 text was not supplied; R02.md records only the decision as relayed. U-105 to U-107 stay OPEN for the ALV-N028 preflight. R01/R02 handoffs and ZIPs unchanged. Not pushed.
+
+- [x] ALV-N029 R02 review: reviewer's original decision appended
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: the reviewer's original R02 decision appended verbatim to .alveara/reviews/ALV-N029/R02.md under the existing decision record (commit and package references unchanged).
+  - Verification: documentation only; closure status (af6fb09) and both handoff packages unchanged; no tests run.
+  - Notes: not pushed.
