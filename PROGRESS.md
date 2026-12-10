@@ -5809,3 +5809,10 @@
   - What changed: handoff .alveara/handoffs/ALV-N029/R02.md + R02-evidence (7 summaries) on implementation fdef31fec91a037f5e5b7f4aa61a793506fe02f5, linking review R01 (CHANGES_REQUIRED) and mapping the AC-4 fix to G5 53/53 (Daily, Weekly, unavailable entry); EXECUTION_STATUS.json ALV-N029 only -> AWAITING_REVIEW, attempt R02, proposed 8/9 fully met (AC-6 non-blocking limitation carried forward), prior review recorded, evidenceCommit null, fullRegression DEFERRED_TO_ALV-N028, releaseCertified false; BUILD_STATE.md line; ledger R02 note.
   - Verification: records only, no tests rerun; EXECUTION_STATUS.json parses as JSON; G5 hashes from the committed evidence of fdef31f.
   - Notes: R01 handoff, evidence, review and ZIP untouched; U-105 to U-107 remain ALV-N028 preflight items. Not committed, no ZIP, not pushed.
+
+- [x] ALV-N029 closure: R02 approval recorded
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: review decision stored at .alveara/reviews/ALV-N029/R02.md (APPROVED, 8/9 fully met; implementation fdef31fec91a037f5e5b7f4aa61a793506fe02f5, evidence 407c7b2bb39e440b825f03a7a884be89ea181432, ZIP SHA-256 0BBDD8C3...0834C34); EXECUTION_STATUS.json ALV-N029 -> COMPLETE on owner order (R02 approved, evidenceCommit 407c7b2, completedAt), fullRegression DEFERRED_TO_ALV-N028 and releaseCertified false kept; BUILD_STATE.md and regression ledger lines.
+  - Verification: owner-relayed review approval; EXECUTION_STATUS.json parses as JSON; no tests run.
+  - Notes: the reviewer's own R02 text was not supplied; R02.md records only the decision as relayed. U-105 to U-107 stay OPEN for the ALV-N028 preflight. R01/R02 handoffs and ZIPs unchanged. Not pushed.
