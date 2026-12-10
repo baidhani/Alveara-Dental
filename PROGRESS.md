@@ -5938,3 +5938,9 @@
   - What changed: playwright.config.ts REAL_BACKEND_SPECS gains practice-setup-wizard-real-backend.spec.ts and practice-setup-wizard-resume-real-backend.spec.ts (review R02 item 1); listing evidence docs/design/evidence/ALV-N034/r03/M-0..M-3; U-109 logged (server-states-real-backend.spec.ts, ALV-N030, also missing from the list; out of scope).
   - Verification: playwright --list only: mocked desktop+tablet before 254 tests/19 files with 26 wizard entries, after 228/17 with 0; dedicated configs still list 10 and 3.
   - Notes: local only; push on hold. No browser run (reviewer: carry W-3 and W-6 forward).
+- [x] ALV-N034 R03 engineering handoff (documents only)
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/reviews/ALV-N034/R02.md (review R02 CHANGES_REQUIRED, verbatim as relayed); .alveara/handoffs/ALV-N034/R03.md and R03-evidence/TEST_RESULTS.md (mocked-listing proof, AlveraDbContext.cs exception with the owner's verbatim answer, W-3/W-6 carry-forward equivalence); EXECUTION_STATUS ALV-N034 R03 (implementation 3230f1c); ledger R03 line; BUILD_STATE line. R01 and R02 files unchanged.
+  - Verification: EXECUTION_STATUS.json parses, diff limited to the ALV-N034 record; hashes computed from committed blobs.
+  - Notes: local only; push on hold. No test run.
