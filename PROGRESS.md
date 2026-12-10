@@ -5879,3 +5879,10 @@
   - What changed: new .alveara/reviews/PRE-N028-BRIEF/PART-A-R01.md with the reviewer's decision verbatim (ALV-N034 only; findings 1 lost-response retries and staff route, 2 handoff-schema eligibility); snapshot aae0a1d unchanged.
   - Verification: file content matches the relayed text; commit contains only this record and PROGRESS.md.
   - Notes: local only, not pushed.
+
+- [x] Pre-ALV-N028 brief revision 4, owner regression amendment for the five stories, Part A review request R02 (no code)
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: brief rev4 (save-outcome reconciliation: confirmed save vs same-name conflict, staff idempotency key and lost temporary password, provider_exists, stale PUT retries; acceptance 7-8; real-backend lost-response, conflict and stale-PUT tests; staff route POST /api/config/staff-members; route rule cites the amendment); owner amendment of 2026-12-10 placing ALV-N034, ALV-N035, ALV-N036, ALV-N031, ALV-N032 under the line-148 exception, broad regression only (plan, HANDOFF_SCHEMA eligibility list and route paragraph, ledger authority and section); new PART-A-REVIEW-REQUEST-R02.md pinned to the staged brief blob.
+  - Verification: amendment anchors applied once each; line endings unchanged; staged brief blob SHA-256 1bcb15d0...a8219 recorded in the request and compared with the committed blob.
+  - Notes: local only, not pushed; aae0a1d and ce5c98d unchanged; no ALV-N034 code before the Part A approval.

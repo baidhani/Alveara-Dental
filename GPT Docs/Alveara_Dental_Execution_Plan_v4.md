@@ -152,6 +152,11 @@ Every story must run its acceptance, parent-course, material failure/security/co
 - **Not deferred:** acceptance, focused security, failure, concurrency and migration proof, the changed-subsystem integration tests, and the browser proof its approved brief requires (`docs/design/ALV-N033_PRE_IMPLEMENTATION_BRIEF.md`, including the real-backend walkthrough). All of these remain mandatory before review.
 - **Closure:** only after independent approval of that focused proof, with `fullRegression: "DEFERRED_TO_ALV-N028"` and `releaseCertified: false`.
 
+**Owner amendment of 2026-12-10 (five pre-ALV-N028 stories only):** `ALV-N034`, `ALV-N035`, `ALV-N036`, `ALV-N031` and `ALV-N032` (items 65f, 65e, 65b, 65c, 65d) are placed under this exception. It is limited to those five stories and extends the route to no other item.
+- **Deferred:** only their broad regression (full backend, client, repository and mocked-browser suites; the full walkthrough collection; the accumulated chain), which moves to `ALV-N028`.
+- **Not deferred:** acceptance, focused failure, authorization, idempotency, concurrency and migration proof, the changed-subsystem integration tests, and the browser and real-backend walkthrough proof each approved brief requires (`docs/design/PRE_ALV-N028_COMBINED_BRIEF.md`). All of these remain mandatory before review.
+- **Closure:** each story separately, only after independent approval of its own focused proof, with `fullRegression: "DEFERRED_TO_ALV-N028"` and `releaseCertified: false`.
+
 **Binding owner test-execution permission (2026-11-12):** The product owner grants standing permission for a focused test group that is reasonably expected, from a documented command/history, to finish in **five minutes or less**. A group with an unknown duration, expected duration above five minutes, any broad/full regression, or any chain/walkthrough group expected to exceed five minutes still requires the owner's explicit permission before it starts. If a standing-permission run materially exceeds its expected duration, stop it at a safe boundary and record the result; do not silently let it become a long run. Each evidence record must name the permission route and expected/actual duration. This policy does not authorize implementation before a required pre-implementation briefing is independently approved.
 
 **Binding pre-implementation briefing:** Before changing code, tests, schema, configuration, UI, documentation, or runtime assets for every newly authorized ALV stabilization or release story, create `docs/design/<ALV-ID>_PRE_IMPLEMENTATION_BRIEF.md` and stop for independent review. The briefing must state: the intended user-visible and technical result; every planned creation, change, removal, redesign, migration, and compatibility impact; the observed problem and proposed root cause for a fix; all affected permissions, audit/history, data, integration, accessibility, recovery, performance, and test implications; the exact acceptance/evidence plan; and the focused Stage 1 and frozen Stage 2 plan when broad regression applies. It must list every relevant finding/question/observation identifier and reproduce the full corresponding raw-log entry from the approved Manual E2E source, including the source heading and observed-result detail. A summary, paraphrase, or identifier-only list is insufficient. Do not begin implementation or an expensive regression until this briefing has been independently approved. This briefing is planning evidence, not a handoff attempt.
@@ -3943,7 +3948,7 @@ Recovery codes remain the method until this story closes.
 
 **Acceptance:** Only the designated Practice Owner is offered the wizard; each step saves through the existing configuration services and permission checks; leaving and resuming keeps completed steps; repeating a step does not duplicate records; the review step shows what was set up; skipping to manual setup works at any point; refusals and failures leave no partial state.
 
-**Required coverage:** Each step's happy and failure path, resume after sign-out, idempotent re-entry, authorization for non-owners, and a real-backend walkthrough of a fresh practice. Post-Gate-E deferred-regression route unless its brief decides otherwise: `fullRegression: DEFERRED_TO_ALV-N028`, `releaseCertified: false`; focused proof (happy path, failure paths, authorization, idempotency, audit) stays mandatory.
+**Required coverage:** Each step's happy and failure path, resume after sign-out, idempotent re-entry, authorization for non-owners, and a real-backend walkthrough of a fresh practice. Post-Gate-E deferred-regression route under the owner amendment of 2026-12-10 (line 148 exception, these five stories only): `fullRegression: DEFERRED_TO_ALV-N028`, `releaseCertified: false`; only broad regression is deferred, and focused proof (happy path, failure paths, authorization, idempotency, concurrency, audit, browser and walkthrough) stays mandatory.
 
 **NEXT:** After final approval and closure, continue to item 65e — ALV-N035.
 
@@ -3960,7 +3965,7 @@ Recovery codes remain the method until this story closes.
 
 **Acceptance:** Authorized users can create and edit the approved fields with validation; unauthorized users can neither see restricted fields nor edit any; existing staff records migrate without loss and repeat migration is a no-op; the photo is stored and served through the existing document controls; identification numbers cannot be stored; changes are audited without sensitive values.
 
-**Required coverage:** Field validation, authorization per field, migration of 0, 1 and many existing staff, photo upload failure paths, idempotency and the affected browser flow. Post-Gate-E deferred-regression route unless its brief decides otherwise: `fullRegression: DEFERRED_TO_ALV-N028`, `releaseCertified: false`; focused proof (happy path, failure paths, authorization, idempotency, audit) stays mandatory.
+**Required coverage:** Field validation, authorization per field, migration of 0, 1 and many existing staff, photo upload failure paths, idempotency and the affected browser flow. Post-Gate-E deferred-regression route under the owner amendment of 2026-12-10 (line 148 exception, these five stories only): `fullRegression: DEFERRED_TO_ALV-N028`, `releaseCertified: false`; only broad regression is deferred, and focused proof (happy path, failure paths, authorization, idempotency, concurrency, audit, browser and walkthrough) stays mandatory.
 
 **NEXT:** After final approval and closure, continue to item 65b — ALV-N036.
 
@@ -3975,7 +3980,7 @@ Recovery codes remain the method until this story closes.
 
 **Acceptance:** Per the proposal: the replacement and the cancellation commit together or not at all; both appointments show the link; a repeated or concurrent request cannot create two replacements; audit records the link and the reason.
 
-**Required coverage:** Transaction failure paths, concurrency and idempotency, authorization, audit, and the affected calendar flow. Post-Gate-E deferred-regression route unless its brief decides otherwise: `fullRegression: DEFERRED_TO_ALV-N028`, `releaseCertified: false`; focused proof (happy path, failure paths, authorization, idempotency, audit) stays mandatory.
+**Required coverage:** Transaction failure paths, concurrency and idempotency, authorization, audit, and the affected calendar flow. Post-Gate-E deferred-regression route under the owner amendment of 2026-12-10 (line 148 exception, these five stories only): `fullRegression: DEFERRED_TO_ALV-N028`, `releaseCertified: false`; only broad regression is deferred, and focused proof (happy path, failure paths, authorization, idempotency, concurrency, audit, browser and walkthrough) stays mandatory.
 
 **NEXT:** After final approval and closure, continue to item 65c — ALV-N031.
 
@@ -3990,7 +3995,7 @@ Recovery codes remain the method until this story closes.
 
 **Acceptance:** Per the proposal: reminders are produced once per appointment and business day, reach only front-desk users, respect the practice calendar and settings, and are idempotent across restarts.
 
-**Required coverage:** Business-day boundaries (weekends, closures, time zone), idempotency, authorization and settings validation. Post-Gate-E deferred-regression route unless its brief decides otherwise: `fullRegression: DEFERRED_TO_ALV-N028`, `releaseCertified: false`; focused proof (happy path, failure paths, authorization, idempotency, audit) stays mandatory.
+**Required coverage:** Business-day boundaries (weekends, closures, time zone), idempotency, authorization and settings validation. Post-Gate-E deferred-regression route under the owner amendment of 2026-12-10 (line 148 exception, these five stories only): `fullRegression: DEFERRED_TO_ALV-N028`, `releaseCertified: false`; only broad regression is deferred, and focused proof (happy path, failure paths, authorization, idempotency, concurrency, audit, browser and walkthrough) stays mandatory.
 
 **NEXT:** After final approval and closure, continue to item 65d — ALV-N032.
 
@@ -4005,7 +4010,7 @@ Recovery codes remain the method until this story closes.
 
 **Acceptance:** Per the proposal: thresholds are applied once and deterministically; an arrival before the threshold prevents the no-show; the fee is charged only when enabled and never twice; corrections are authorized, reasoned and audited.
 
-**Required coverage:** Threshold boundaries, clock and restart behaviour, idempotency, fee ledger effects and corrections, authorization and audit. Post-Gate-E deferred-regression route unless its brief decides otherwise: `fullRegression: DEFERRED_TO_ALV-N028`, `releaseCertified: false`; focused proof (happy path, failure paths, authorization, idempotency, audit) stays mandatory.
+**Required coverage:** Threshold boundaries, clock and restart behaviour, idempotency, fee ledger effects and corrections, authorization and audit. Post-Gate-E deferred-regression route under the owner amendment of 2026-12-10 (line 148 exception, these five stories only): `fullRegression: DEFERRED_TO_ALV-N028`, `releaseCertified: false`; only broad regression is deferred, and focused proof (happy path, failure paths, authorization, idempotency, concurrency, audit, browser and walkthrough) stays mandatory.
 
 **NEXT:** After final approval and closure, continue to item 65 — ALV-N028.
 

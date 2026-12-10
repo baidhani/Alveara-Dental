@@ -1,6 +1,6 @@
 # Combined pre-implementation brief: ALV-N034, ALV-N035, ALV-N036, ALV-N031, ALV-N032
 
-- **Date:** 2026-12-10. **Session:** CC-20261123-q4vn. **Status:** rev3. Section 9 records the owner's answers, confirmed by the owner's Go of 2026-12-10. **Part A submitted for independent review 2026-12-10** (request: `.alveara/reviews/PRE-N028-BRIEF/PART-A-REVIEW-REQUEST.md`). Part B gets its own, separate review decision. **Approval in two parts:** part A (sections 1, 2 and 3, the wizard) goes to independent review first so the week-1 target is not held up; part B (sections 4 to 8) follows.
+- **Date:** 2026-12-10. **Session:** CC-20261123-q4vn. **Status:** rev4. Section 9 records the owner's answers, confirmed by the owner's Go of 2026-12-10. Part A rev3 (commit `aae0a1d`) was reviewed: **R01 CHANGES_REQUIRED** (`.alveara/reviews/PRE-N028-BRIEF/PART-A-R01.md`). Rev4 answers both findings: save-outcome reconciliation in section 3 (finding 1) and the owner regression amendment of 2026-12-10 for all five stories (finding 2). **Part A rev4 resubmitted for independent review** (request: `.alveara/reviews/PRE-N028-BRIEF/PART-A-REVIEW-REQUEST-R02.md`). Part B gets its own, separate review decision. **Approval in two parts:** part A (sections 1, 2 and 3, the wizard) goes to independent review first so the week-1 target is not held up; part B (sections 4 to 8) follows.
 - **Owner instruction (2026-12-10):** one combined brief; the wizard uses the existing staff profile; all five approved scopes stay before ALV-N028; wizard in week 1, all five in 11 to 14 working days; review gaps used for preparation and ALV-N028 preflight evidence; separate acceptance and closure records per story; any decision that changes scope, implementation overlap or release order goes to the owner.
 - **Sources:** `docs/design/ALV-N027_OWNER_DECISION_RECORD.md` (Sequence item 3; addenda 2026-11-26 and 2026-12-10); `docs/design/ALV-N027_PD-04_ACCOUNT_OWNER_AND_SETUP_ARCHITECTURE.md` (lines 35 to 62); `docs/design/ALV-N021_OWNER_DECISION_RECORD.md` (OD-33 to OD-37); `docs/design/ALV-N021_PLAN_CHANGE_PROPOSAL.md` (items 65b to 65d, which stay the detailed specification for the three appointment stories); `docs/stabilization/UNASSIGNED_FINDINGS.md` U-048; `docs/stabilization/BACKLOG_RECONCILIATION_2026-12-10.md`.
 - **No implementation code before this brief is approved.** Nothing in it is decided until the owner answers section 9 and the reviewer approves.
@@ -10,7 +10,7 @@
 ## 1. Ground rules shared by all five stories
 
 1. **One story, one record.** Each story has its own acceptance list (below), its own handoff, ZIP, independent review and closure commit, and its own status record. Nothing is closed as a group.
-2. **Regression route:** post-Gate-E deferred route. `fullRegression: DEFERRED_TO_ALV-N028`, `releaseCertified: false`. Focused proof is mandatory for every story: happy path, failure paths, authorization denial, idempotency, audit, and a real-backend walkthrough of the affected flow. Each story adds its broad-regression rows to `.alveara/PROGRAM_REGRESSION_LEDGER.md` at closure.
+2. **Regression route:** post-Gate-E deferred route under the **owner amendment of 2026-12-10** (execution plan, line 148 exception; `.alveara/HANDOFF_SCHEMA.md` eligibility list; regression-ledger authority), which places ALV-N034, ALV-N035, ALV-N036, ALV-N031 and ALV-N032 under the exception and defers **only their broad regression**. `fullRegression: DEFERRED_TO_ALV-N028`, `releaseCertified: false`. Focused proof is mandatory for every story: happy path, failure paths, authorization denial, idempotency, audit, and a real-backend walkthrough of the affected flow. Each story adds its broad-regression rows to `.alveara/PROGRAM_REGRESSION_LEDGER.md` at closure.
 3. **Reuse before building.** Existing services, permission checks, scheduling guards, notification pipeline (source-key idempotency), hosted-service pattern (`FollowUpReminderHostedService`), injected practice clock and ledger rules are reused. A new table, permission or ledger kind is named in this brief or it is not built.
 4. **Every side effect is idempotent** (source keys, idempotency keys, row versions). Every background job has bounded retries, logs failures with an error class, and never swallows an error.
 5. **No PHI in notifications:** time and a link only; patient names only inside the app.
@@ -35,9 +35,9 @@
 
 Schedule risks: each review correction round adds about a day; ALV-N032 is the most likely to slip; slow answers or reviews move the dates one for one. Any change to the release order is brought to the owner (D-10).
 
-**Plan and dependency edits** (recorded 2026-12-10 on the owner's Go, uncommitted; the wizard uses the existing staff profile):
+**Plan and dependency edits** (recorded 2026-12-10 on the owner's Go and committed in `aae0a1d`; the wizard uses the existing staff profile):
 
-| Story | Today's uncommitted entry | Proposed |
+| Story | First entry (before the revision) | Recorded |
 |---|---|---|
 | ALV-N034 (65f) | depends on ALV-N030, ALV-N030-C01, ALV-N027, ALV-N035 (Stage 1) | depends on ALV-N030, ALV-N030-C01, ALV-N027, ALV-N029; **first** in the order |
 | ALV-N035 (65e) | depends on ALV-N029; Stage 1 before the wizard, Stage 2 after | depends on ALV-N034; **no stages**; built after the wizard |
@@ -60,7 +60,7 @@ The plan text (items 65e and 65f, ALV-N029 NEXT, the status notes, BUILD_STATE l
 | Step | Existing component and API |
 |---|---|
 | 1. Practice information, locations, visit workflow | `PracticeTab`, `VisitWorkflowPanel`; `PUT /api/config/practice`, `/locations`, `/visit-workflow` |
-| 2. Staff members | `StaffTab` with `StaffMemberDialogs`; `POST /api/staff-members` (profile and account as one pair, temporary password) |
+| 2. Staff members | `StaffTab` with `StaffMemberDialogs`; `POST /api/config/staff-members` (profile and account as one pair, temporary password, `Idempotency-Key` header) |
 | 3. Providers from eligible staff | `ProvidersTab`; `/api/config/providers` |
 | 4. Operatories | `OperatoriesTab`; `/api/config/operatories` |
 | 5. Appointment types | `AppointmentTypesTab`; `/api/config/appointment-types` |
@@ -71,6 +71,23 @@ The plan text (items 65e and 65f, ALV-N029 NEXT, the status notes, BUILD_STATE l
 - **Setup progress record** (decision D-2): one practice-level record with state `NotStarted | InProgress | Completed | Dismissed`, the last step visited, and who/when for each change. One additive migration. Server routes: `GET /api/setup-wizard` and `PUT /api/setup-wizard` (step visited, finish, dismiss, resume), CSRF-protected, allowed only for the current Practice Owner's account.
 - **Entry point** (decision D-1): after the Practice Owner's first sign-in and forced password change, the app opens the wizard once; afterwards a dashboard card "Continue practice setup" stays until setup is Completed or Dismissed. **After a dismissal**, the owner can reopen the wizard from Practice Configuration ("Open guided setup") and continues where they left off; dismissing never discards progress. The Deployment Administrator notice and `PracticeOwnerNotice.tsx` wording "when it becomes available" changes to point to the wizard.
 - **Unsaved changes:** leaving a step with unsaved edits uses the existing dirty-change guard (`onDirtyChange`).
+
+**Save-outcome reconciliation (review R01, finding 1).** The wizard reuses the existing APIs unchanged. Only staff creation takes an idempotency key; locations, operatories, appointment types and providers are protected by uniqueness instead (`location_name_taken`, `operatory_name_taken` per location, `appointment_type_name_taken`, `provider_exists` per staff member, all 409), and every replace (PUT) carries the record's row version (availability: its revision), so a retry of a PUT that already succeeded is answered as stale (409). The wizard therefore classifies every save:
+
+| Outcome of a save | Meaning | What the wizard does |
+|---|---|---|
+| 2xx | saved | show it saved; adopt the returned row version |
+| 400, 403, 404, or 409 other than those below | refused; nothing written | show the existing message; no reconcile |
+| **unknown**: timeout, dropped connection, 5xx, no response | may or may not be saved | **reload before any retry** (below) |
+| create answered `*_name_taken` or `provider_exists` | a record with that key exists | reload and compare (below) |
+| PUT answered stale row version / revision | the record changed since it was read | reload and compare (below) |
+
+**Reload and compare.** The wizard keeps the pending submission (all fields it sent) until the outcome is definite, reloads that step's data with the existing GET routes, and finds the record by its natural key (location name; operatory location and name; appointment type name; provider's staff member; for a PUT, the record id). Then:
+- **Confirmed save:** the record exists and **every submitted field equals** the server's value. Shown as saved; no retry is offered; nothing more is written. (A record that already existed with identical values is treated the same way; no duplicate can arise.)
+- **Same-name conflict:** a record with that key exists but **any field differs** (for example an operatory "Room 1" created earlier with another location's settings, or a practice record changed by another administrator). It is **never** shown as saved and **nothing is written**. The wizard shows "A <record> named X already exists with different details" (for a PUT: "This was changed elsewhere") with the server's current values next to the wizard's, and the owner chooses: keep the existing record, edit it (a normal PUT on the reloaded row version), or change the name.
+- **Not found** (create only): the first save did not happen; the wizard offers the retry, which is then the first real write.
+- **Staff members:** the dialog's `Idempotency-Key` is generated once per submission and reused for every retry until a definite answer. A replay answer (200 `already_created`) is a confirmed save: exactly one profile and one login exist. Because the temporary password is returned only in the first 201 body, the wizard then says the account was created but its temporary password was not received, and offers the existing reset-password action. A `username_taken` answer for another person is a same-name conflict.
+- The reconcile is client logic over existing GET routes; **no server write path changes**. Every reconcile outcome other than "saved" is logged with an error class.
 
 **Authorization.** Only the account holding the active Practice Owner designation can open, advance, finish or dismiss the wizard (server-enforced; 403 otherwise, audited). Every step's writes go through the existing permission checks unchanged; the wizard grants nothing. Manual configuration stays available to everyone who has it today.
 
@@ -85,8 +102,14 @@ The plan text (items 65e and 65f, ALV-N029 NEXT, the status notes, BUILD_STATE l
 4. The review step shows what was configured and links back to each step; Finish marks setup Completed once, and a repeated Finish is a no-op.
 5. Dismiss is possible at any step; manual configuration remains available; the dashboard card disappears after Completed or Dismissed; after a dismissal the owner can reopen the wizard from Practice Configuration and resumes at the last visited step with progress intact.
 6. Refused or failed saves leave no partial state and show the existing message; the wizard's own routes are CSRF-protected and audited.
+7. After a save whose response is lost, resuming the wizard reloads before any retry and creates **no duplicate**: for locations, operatories, appointment types, providers and staff members, exactly one record exists and is shown as saved (a **confirmed save**).
+8. A same-name record with different details (create) or a record changed elsewhere (PUT, stale row version or revision) is shown as a **conflict**, never as saved; nothing is written until the owner chooses; a stale retry of a PUT that had in fact succeeded is shown as a confirmed save, not as a conflict.
 
-**Focused proof:** server tests for the progress routes (owner, non-owner, Deployment Administrator, transfer mid-setup, repeat finish, concurrent updates); client tests for step navigation, dirty guard and resume; one real-backend walkthrough from a fresh practice through Finish.
+**Focused proof:** server tests for the progress routes (owner, non-owner, Deployment Administrator, transfer mid-setup, repeat finish, concurrent updates); client tests for step navigation, dirty guard and resume; one real-backend walkthrough from a fresh practice through Finish. **Save-outcome tests (acceptance 7 and 8):**
+- **Lost response, real backend:** a real-backend Playwright test lets each request reach the server (`route.fetch()`) and then drops the response (`route.abort()`), for a location, an operatory, an appointment type, a provider and a staff member; the wizard is resumed; the test asserts through the API that **exactly one** record exists and the screen shows it saved; for staff, the retry carries the same `Idempotency-Key`, receives `already_created`, and the reset-password guidance appears.
+- **Same-name conflict:** for each create kind, a record with the same key but different details is created first through the API; the wizard's save is shown as a conflict, nothing new is written (record count and values unchanged), and nothing is shown as saved; staff: `username_taken` for another person is a conflict.
+- **Stale PUT retries:** practice information, visit workflow, a location edit and provider availability: (a) the first PUT succeeds with its response dropped, the retry carries the old row version or revision and gets the stale answer, and the wizard shows a **confirmed save** after reload; (b) another administrator changes the record between read and save, and the wizard shows a **conflict** with both values and overwrites nothing.
+- **Client unit tests** of the classifier and the compare rule (each outcome row, field-by-field equality, natural-key matching).
 
 ---
 
