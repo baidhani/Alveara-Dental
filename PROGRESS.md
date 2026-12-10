@@ -5872,3 +5872,10 @@
   - What changed: the two planning entries above committed locally as one planning-only commit (11 paths); the Part A request now describes a committed review snapshot pinned to the SHA-256 of the staged brief blob.
   - Verification: staged list checked against the 11 intended paths; committed brief blob SHA-256 compared with the hash in the request.
   - Notes: local only, not pushed; Test-Data/ excluded; no ALV-N034 code before the Part A approval.
+
+- [x] Record the Part A R01 review decision (CHANGES_REQUIRED) for the combined pre-ALV-N028 brief
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: new .alveara/reviews/PRE-N028-BRIEF/PART-A-R01.md with the reviewer's decision verbatim (ALV-N034 only; findings 1 lost-response retries and staff route, 2 handoff-schema eligibility); snapshot aae0a1d unchanged.
+  - Verification: file content matches the relayed text; commit contains only this record and PROGRESS.md.
+  - Notes: local only, not pushed.
