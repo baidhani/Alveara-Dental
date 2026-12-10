@@ -5932,3 +5932,9 @@
   - What changed: .alveara/handoffs/ALV-N034/R02.md and R02-evidence/{ACCEPTANCE_EVIDENCE,TEST_RESULTS}.md (proposed 8/8; AC-3 and AC-5 by W-6; corrects R01 branch-state line, origin/main 0b3bcf9; owner file-size decisions: Program.cs within 600-line approval, AlveraDbContext.cs one-time exception for 14 lines); EXECUTION_STATUS ALV-N034 R02 (implementation 385a97d, acceptance 8/8, priorAttempts R01, fileSizeExceptions); ledger N34-4 includes the new spec plus R02 line; BUILD_STATE line. R01 files unchanged.
   - Verification: EXECUTION_STATUS.json parses, diff limited to the ALV-N034 record; hashes in TEST_RESULTS computed from committed blobs.
   - Notes: local only; push on hold. No test run.
+- [x] ALV-N034 R03 fix: keep both wizard walkthroughs out of the mocked Playwright run
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: playwright.config.ts REAL_BACKEND_SPECS gains practice-setup-wizard-real-backend.spec.ts and practice-setup-wizard-resume-real-backend.spec.ts (review R02 item 1); listing evidence docs/design/evidence/ALV-N034/r03/M-0..M-3; U-109 logged (server-states-real-backend.spec.ts, ALV-N030, also missing from the list; out of scope).
+  - Verification: playwright --list only: mocked desktop+tablet before 254 tests/19 files with 26 wizard entries, after 228/17 with 0; dedicated configs still list 10 and 3.
+  - Notes: local only; push on hold. No browser run (reviewer: carry W-3 and W-6 forward).

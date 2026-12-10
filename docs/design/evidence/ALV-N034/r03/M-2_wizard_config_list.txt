@@ -1,0 +1,12 @@
+Listing tests:
+  [chromium] › practice-setup-wizard-real-backend.spec.ts:110:1 › W0 fresh practice: setup, the Deployment Administrator adds the Practice Owner, whose first sign-in opens the wizard
+  [chromium] › practice-setup-wizard-real-backend.spec.ts:153:1 › W1 step 1: practice information and the location survive lost answers (confirmed saves, one record)
+  [chromium] › practice-setup-wizard-real-backend.spec.ts:175:1 › W2 step 1 stale saves: a lost visit-workflow answer is a confirmed save; a change made elsewhere is a conflict and nothing is overwritten
+  [chromium] › practice-setup-wizard-real-backend.spec.ts:227:1 › W3 step 1 location edit: lost answer is a confirmed save; a rename elsewhere is a conflict, then reload-inspect-edit works
+  [chromium] › practice-setup-wizard-real-backend.spec.ts:267:1 › W4 step 2 staff: a lost answer is confirmed by the reload with NO second POST, and the owner can reissue the password
+  [chromium] › practice-setup-wizard-real-backend.spec.ts:293:1 › W5 step 2 staff: a request that never arrived is not saved; the retry carries the SAME Idempotency-Key; the same owner re-using the username with other details is a conflict
+  [chromium] › practice-setup-wizard-real-backend.spec.ts:327:1 › W6 step 3 providers: lost answer is a confirmed save; provider_exists with another specialty is a conflict
+  [chromium] › practice-setup-wizard-real-backend.spec.ts:354:1 › W7 steps 4 and 5: operatory and appointment type lost answers are confirmed saves; same names with other details are conflicts
+  [chromium] › practice-setup-wizard-real-backend.spec.ts:388:1 › W8 step 6 availability: lost answer is a confirmed save; a schedule replaced elsewhere is a conflict and is kept
+  [chromium] › practice-setup-wizard-real-backend.spec.ts:416:1 › W9 review and Finish: the summary links back, Finish completes once, the dashboard card is gone
+Total: 10 tests in 1 file

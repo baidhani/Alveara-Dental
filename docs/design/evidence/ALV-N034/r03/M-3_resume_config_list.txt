@@ -1,0 +1,5 @@
+Listing tests:
+  [chromium] › practice-setup-wizard-resume-real-backend.spec.ts:85:1 › R0 fresh practice: the Practice Owner's first sign-in and password change opens the wizard at step 1
+  [chromium] › practice-setup-wizard-resume-real-backend.spec.ts:121:1 › R1 save data, move to step 4, sign out and back in: setup resumes at step 4 with the saved data intact
+  [chromium] › practice-setup-wizard-resume-real-backend.spec.ts:163:1 › R2 Close guided setup: the dashboard card disappears; Practice Configuration reopens at the same step with the same data
+Total: 3 tests in 1 file
