@@ -13,3 +13,4 @@ docs/design/evidence/ALV-N027_U104_DIAGNOSTIC/** -text
 docs/design/evidence/ALV-N027_BR7_FINAL/attempt-2/** -text
 # ALV-N029 server slice: test logs pinned by SHA-256 of their exact as-run bytes (CRLF); never convert their line endings.
 docs/design/evidence/ALV-N029_SERVER/** -text
+docs/design/evidence/ALV-N029_CLIENT/** -text

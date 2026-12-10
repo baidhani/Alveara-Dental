@@ -40,6 +40,51 @@ export interface AddedBackground {
   rowVersion: string;
 }
 
+/** ALV-N029: the scheduling choices (brief 3.8). */
+export type ThemeMode = "Manual" | "Scheduled";
+export type RotationPeriod = "Daily" | "Weekly";
+export type RotationOrder = "Sequential" | "Random";
+export const WEEK_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
+export type WeekDay = (typeof WEEK_DAYS)[number];
+
+/** One entry of the ordered rotation list (a bundled key or an added image, with its display mode). */
+export interface RotationEntry {
+  kind: "Bundled" | "Added";
+  bundledKey: string | null;
+  addedImageId: string | null;
+  displayMode: LoginDisplayMode;
+}
+
+/** A list entry as the server reads it now: `usable` is false when it cannot be shown (inactive or missing image, unknown key). */
+export interface RotationEntryView extends RotationEntry {
+  usable: boolean;
+}
+
+/** One row of the server-computed preview: from `from` (a practice date) the sign-in page shows this theme. */
+export interface ThemePreviewPeriod {
+  from: string;
+  kind: "Bundled" | "Added";
+  bundledKey: string | null;
+  addedImageId: string | null;
+  displayMode: LoginDisplayMode;
+  isFixed: boolean;
+  isFallback: boolean;
+}
+
+/** ALV-N029: the saved schedule, the practice's today, the date a scheduled new random order starts, and the preview. Never carries a seed. */
+export interface ThemeScheduleView {
+  mode: ThemeMode;
+  period: RotationPeriod | null;
+  order: RotationOrder | null;
+  weekStartDay: WeekDay | null;
+  startDate: string | null;
+  today: string;
+  rotation: RotationEntryView[];
+  scheduledRandomOrderFrom: string | null;
+  hasUnavailableEntry: boolean;
+  preview: ThemePreviewPeriod[];
+}
+
 export interface AdminLoginPresentation {
   backgroundKind: "Bundled" | "Added";
   bundledKey: string | null;
@@ -52,6 +97,8 @@ export interface AdminLoginPresentation {
   added: AddedBackground[];
   maxActiveAdded: number;
   rowVersion: string;
+  /** ALV-N029; absent from a server that predates it (then the tab behaves as Manual). */
+  schedule?: ThemeScheduleView;
 }
 
 export interface SaveLoginPresentation {
@@ -63,6 +110,14 @@ export interface SaveLoginPresentation {
   useDefaultNotice: boolean;
   showFooterNotice: boolean;
   rowVersion: string;
+  /** ALV-N029: sent only when the schedule changed; omitted, the server keeps the stored schedule. */
+  mode?: ThemeMode;
+  period?: RotationPeriod | null;
+  order?: RotationOrder | null;
+  rotation?: RotationEntry[];
+  weekStartDay?: WeekDay | null;
+  startDate?: string | null;
+  newRandomOrder?: boolean;
 }
 
 async function send<T>(url: string, method: string, body: BodyInit, json: boolean): Promise<T> {

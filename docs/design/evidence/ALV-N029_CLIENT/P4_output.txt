@@ -1,0 +1,138 @@
+
+Running 16 tests using 12 workers
+
+[WebServer] 6:54:18 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:18 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:18 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:18 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:18 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:18 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:18 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:18 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:18 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:18 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:18 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+  ok  6 [desktop] › e2e\login-presentation.spec.ts:94:1 › keyboard-only: Tab reaches Username, Password and Sign in in order; the notice is plain text and not focusable (499ms)
+[WebServer] 6:54:18 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+  ok 12 [desktop] › e2e\login-presentation.spec.ts:109:1 › a disabled notice is not on the page at all (319ms)
+[WebServer] 6:54:18 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:18 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:18 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:19 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:19 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:19 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+  ok  9 [desktop] › e2e\login-presentation.spec.ts:62:1 › each display mode renders as specified (Stretch fills exactly, Fill covers and centres) (802ms)
+[WebServer] 6:54:19 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:19 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:19 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+  ok  4 [desktop] › e2e\login-presentation.spec.ts:47:3 › tile-readiness gate: teal-doodle in Tile mode at 1920x1080, 1280x800 and 375x812 (978ms)
+[WebServer] 6:54:19 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:19 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:19 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:19 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:19 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:19 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+  ok  1 [desktop] › e2e\login-presentation.spec.ts:47:3 › tile-readiness gate: violet-operatory in Tile mode at 1920x1080, 1280x800 and 375x812 (1.1s)
+  ok 10 [desktop] › e2e\login-presentation.spec.ts:47:3 › tile-readiness gate: blue-operatory in Tile mode at 1920x1080, 1280x800 and 375x812 (1.0s)
+  ok  5 [desktop] › e2e\login-presentation.spec.ts:47:3 › tile-readiness gate: neon-doodle in Tile mode at 1920x1080, 1280x800 and 375x812 (1.0s)
+  ok 13 [desktop] › e2e\login-theme-schedule.spec.ts:57:1 › keyboard navigation, date field filled programmatically: switch to a scheduled random rotation, order it, shuffle again and save (523ms)
+  ok 11 [desktop] › e2e\login-presentation.spec.ts:47:3 › tile-readiness gate: blue-doodle in Tile mode at 1920x1080, 1280x800 and 375x812 (1.0s)
+[WebServer] 6:54:19 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+  ok 16 [desktop] › e2e\login-theme-schedule.spec.ts:116:1 › a 375 px width shows the editor without horizontal scroll (265ms)
+[WebServer] 6:54:19 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:19 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:19 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+  ok 14 [desktop] › e2e\login-theme-schedule.spec.ts:105:3 › accessibility: the schedule editor with an unavailable entry passes axe in the light theme (873ms)
+[WebServer] 6:54:19 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:19 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:19 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+  ok 15 [desktop] › e2e\login-theme-schedule.spec.ts:105:3 › accessibility: the schedule editor with an unavailable entry passes axe in the dark theme (825ms)
+[WebServer] 6:54:19 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:20 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:20 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:20 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:54:20 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+  ok  3 [desktop] › e2e\login-presentation.spec.ts:78:5 › accessibility: every bundled background passes axe in light theme at 375px, with the notice shown (2.1s)
+  ok  2 [desktop] › e2e\login-presentation.spec.ts:78:5 › accessibility: every bundled background passes axe in dark theme at 375px, with the notice shown (2.2s)
+  ok  8 [desktop] › e2e\login-presentation.spec.ts:78:5 › accessibility: every bundled background passes axe in dark theme at 1280px, with the notice shown (2.2s)
+  ok  7 [desktop] › e2e\login-presentation.spec.ts:78:5 › accessibility: every bundled background passes axe in light theme at 1280px, with the notice shown (2.3s)
+
+  16 passed (5.9s)

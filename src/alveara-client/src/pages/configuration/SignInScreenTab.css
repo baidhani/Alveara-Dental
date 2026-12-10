@@ -105,3 +105,65 @@
 .alv-signin-config__message--error {
   color: var(--color-danger);
 }
+
+/* ALV-N029: the background schedule editor and its preview */
+.alv-signin-config__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 4px);
+  margin: var(--space-3, 12px) 0 0;
+  max-width: 20rem;
+}
+
+.alv-signin-config__subheading {
+  font-size: var(--font-size-md, 1rem);
+  margin: var(--space-4, 16px) 0 var(--space-1, 4px);
+}
+
+.alv-signin-config__rotation {
+  margin: var(--space-2, 8px) 0;
+  padding-left: var(--space-5, 24px);
+}
+
+.alv-signin-config__rotation li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2, 8px);
+  padding: var(--space-1, 4px) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.alv-signin-config__rotation-name {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.alv-signin-config__unavailable {
+  color: var(--color-warning-text);
+}
+
+.alv-signin-config__add-entry,
+.alv-signin-config__shuffle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2, 8px);
+  margin: var(--space-3, 12px) 0 0;
+}
+
+.alv-signin-config__add-entry label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 4px);
+}
+
+.alv-signin-config__preview-schedule {
+  margin: 0 0 var(--space-4, 16px);
+}
+
+.alv-signin-config__preview-list {
+  margin: var(--space-2, 8px) 0;
+  padding-left: var(--space-5, 24px);
+}

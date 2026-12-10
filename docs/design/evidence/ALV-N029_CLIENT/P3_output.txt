@@ -1,0 +1,169 @@
+
+Running 16 tests using 12 workers
+
+[WebServer] 6:46:23 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:23 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:23 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:23 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:23 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:23 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:23 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:23 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:23 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:23 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+  ok  9 [desktop] › e2e\login-presentation.spec.ts:109:1 › a disabled notice is not on the page at all (472ms)
+[WebServer] 6:46:23 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:23 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+  ok 10 [desktop] › e2e\login-presentation.spec.ts:94:1 › keyboard-only: Tab reaches Username, Password and Sign in in order; the notice is plain text and not focusable (530ms)
+[WebServer] 6:46:23 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:23 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+  ok  1 [desktop] › e2e\login-presentation.spec.ts:62:1 › each display mode renders as specified (Stretch fills exactly, Fill covers and centres) (741ms)
+[WebServer] 6:46:24 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:24 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:24 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:24 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:24 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+  ok  5 [desktop] › e2e\login-presentation.spec.ts:47:3 › tile-readiness gate: neon-doodle in Tile mode at 1920x1080, 1280x800 and 375x812 (896ms)
+[WebServer] 6:46:24 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:24 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:24 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:24 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:24 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:24 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+  ok  8 [desktop] › e2e\login-presentation.spec.ts:47:3 › tile-readiness gate: violet-operatory in Tile mode at 1920x1080, 1280x800 and 375x812 (1.0s)
+  ok 11 [desktop] › e2e\login-presentation.spec.ts:47:3 › tile-readiness gate: blue-operatory in Tile mode at 1920x1080, 1280x800 and 375x812 (983ms)
+[WebServer] 6:46:24 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:24 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+  ok  4 [desktop] › e2e\login-presentation.spec.ts:47:3 › tile-readiness gate: teal-doodle in Tile mode at 1920x1080, 1280x800 and 375x812 (1.0s)
+  ok  3 [desktop] › e2e\login-presentation.spec.ts:47:3 › tile-readiness gate: blue-doodle in Tile mode at 1920x1080, 1280x800 and 375x812 (1.1s)
+  x  13 [desktop] › e2e\login-theme-schedule.spec.ts:57:1 › keyboard navigation, date field filled programmatically: switch to a scheduled random rotation, order it, shuffle again and save (485ms)
+  ok 16 [desktop] › e2e\login-theme-schedule.spec.ts:116:1 › a 375 px width shows the editor without horizontal scroll (312ms)
+[WebServer] 6:46:24 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:24 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:24 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:24 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+  ok 14 [desktop] › e2e\login-theme-schedule.spec.ts:105:3 › accessibility: the schedule editor with an unavailable entry passes axe in the light theme (851ms)
+  ok 15 [desktop] › e2e\login-theme-schedule.spec.ts:105:3 › accessibility: the schedule editor with an unavailable entry passes axe in the dark theme (834ms)
+[WebServer] 6:46:24 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:24 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:25 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:25 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:25 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:25 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:25 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+[WebServer] 6:46:25 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+  ok  7 [desktop] › e2e\login-presentation.spec.ts:78:5 › accessibility: every bundled background passes axe in dark theme at 1280px, with the notice shown (2.2s)
+  ok  2 [desktop] › e2e\login-presentation.spec.ts:78:5 › accessibility: every bundled background passes axe in light theme at 1280px, with the notice shown (2.3s)
+  ok  6 [desktop] › e2e\login-presentation.spec.ts:78:5 › accessibility: every bundled background passes axe in light theme at 375px, with the notice shown (2.3s)
+  ok 12 [desktop] › e2e\login-presentation.spec.ts:78:5 › accessibility: every bundled background passes axe in dark theme at 375px, with the notice shown (2.1s)
+
+
+  1) [desktop] › e2e\login-theme-schedule.spec.ts:57:1 › keyboard navigation, date field filled programmatically: switch to a scheduled random rotation, order it, shuffle again and save 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('status')
+    Expected: "Sign-in screen saved."
+    Error: strict mode violation: getByRole('status') resolved to 2 elements:
+        1) <p role="status" class="alv-signin-config__message alv-signin-config__message--ok">Sign-in screen saved.</p> aka getByText('Sign-in screen saved.')
+        2) <div role="status" aria-live="polite" class="alv-notification-region"></div> aka getByRole('status').filter({ hasText: /^$/ })
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        - locator resolved to <div role="status" aria-live="polite" class="alv-notification-region"></div>
+        - unexpected value ""
+
+
+      94 |   await page.getByRole("button", { name: "Save" }).focus();
+      95 |   await page.keyboard.press("Enter");
+    > 96 |   await expect(page.getByRole("status")).toHaveText("Sign-in screen saved.");
+         |                                          ^
+      97 |   expect(puts).toHaveLength(1);
+      98 |   expect(puts[0]).toMatchObject({
+      99 |     rowVersion: "s1", mode: "Scheduled", period: "Daily", order: "Random", weekStartDay: null, startDate: "2030-01-20", newRandomOrder: true,
+        at C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\alveara-client\e2e\login-theme-schedule.spec.ts:96:42
+
+    Error Context: test-results\login-theme-schedule-keybo-10404-r-it-shuffle-again-and-save-desktop\error-context.md
+
+  1 failed
+    [desktop] › e2e\login-theme-schedule.spec.ts:57:1 › keyboard navigation, date field filled programmatically: switch to a scheduled random rotation, order it, shuffle again and save 
+  15 passed (6.2s)

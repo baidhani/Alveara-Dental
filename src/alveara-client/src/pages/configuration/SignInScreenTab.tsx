@@ -10,6 +10,10 @@ import type { LoginDisplayMode } from "../login/loginBackgrounds";
 import { AddBackgroundForm, PUBLIC_IMAGE_WARNING } from "./AddBackgroundForm";
 import { SidePanel } from "../../components/surface/SidePanel";
 import { requestCloseActive } from "../../components/surface/useSurface";
+import { ThemeScheduleFields } from "./ThemeScheduleFields";
+import { ThemeSchedulePreview } from "./ThemeSchedulePreview";
+import { scheduleDraftOf, scheduleFields, scheduleProblems } from "./themeScheduleDraft";
+import type { ScheduleDraft } from "./themeScheduleDraft";
 import "./SignInScreenTab.css";
 
 const MODE_NOTES: Record<LoginDisplayMode, string> = {
@@ -19,19 +23,23 @@ const MODE_NOTES: Record<LoginDisplayMode, string> = {
 };
 const NOTICE_MAX = 1000;
 
-type Draft = Omit<SaveLoginPresentation, "rowVersion">;
+type FixedDraft = Pick<SaveLoginPresentation, "backgroundKind" | "bundledKey" | "addedImageId" | "displayMode" | "footerNoticeText" | "useDefaultNotice" | "showFooterNotice">;
+/** ALV-N029: the fixed background and notice as before, plus the schedule (sent only when it changed). */
+type Draft = FixedDraft & { schedule: ScheduleDraft };
 
 function draftOf(p: AdminLoginPresentation): Draft {
   return {
     backgroundKind: p.backgroundKind, bundledKey: p.bundledKey, addedImageId: p.addedImageId, displayMode: p.displayMode,
     footerNoticeText: p.footerNoticeText, useDefaultNotice: p.footerNoticeText === null, showFooterNotice: p.showFooterNotice,
+    schedule: scheduleDraftOf(p.schedule),
   };
 }
 
 /**
  * ALV-N020-C01: Practice configuration -> Sign-in screen, for the holder of the account permission ManageLoginPresentation (the server enforces it on every
  * call). Pick a background (bundled or added), its display mode, and the footer notice; add a background from this computer; make an added one unavailable
- * (never deleted; the one shown now cannot be made unavailable).
+ * (never deleted; the saved fixed background cannot be made unavailable). ALV-N029: Manual or Scheduled (ThemeScheduleFields) and the server-computed preview
+ * (ThemeSchedulePreview); the fixed background is what Manual shows and what shows until the rotation starts.
  */
 export function SignInScreenTab({ onDirtyChange }: { onDirtyChange?: (dirty: boolean) => void }) {
   const [data, setData] = useState<AdminLoginPresentation | null>(null);
@@ -64,11 +72,17 @@ export function SignInScreenTab({ onDirtyChange }: { onDirtyChange?: (dirty: boo
   const shownId = data.backgroundKind === "Added" ? data.addedImageId : null;
   const update = (patch: Partial<Draft>) => { setDraft({ ...draft, ...patch }); setMessage(null); };
 
+  const savedSchedule = scheduleDraftOf(data.schedule);
+  const today = data.schedule?.today ?? "";
+
   async function save() {
     if (!draft || !data) return;
+    const problems = scheduleProblems(draft.schedule, savedSchedule, today);
+    if (problems.length > 0) { setMessage({ kind: "error", text: problems.join(" ") }); return; }
+    const { schedule, ...fixed } = draft;
     setBusy(true);
     try {
-      const saved = await saveLoginPresentation({ ...draft, rowVersion: data.rowVersion });
+      const saved = await saveLoginPresentation({ ...fixed, rowVersion: data.rowVersion, ...scheduleFields(schedule, savedSchedule) });
       setData(saved);
       setDraft(draftOf(saved));
       setMessage({ kind: "ok", text: "Sign-in screen saved." });
@@ -101,9 +115,18 @@ export function SignInScreenTab({ onDirtyChange }: { onDirtyChange?: (dirty: boo
       <h2 id="signin-config-heading">Sign-in screen</h2>
       {message && <p role={message.kind === "error" ? "alert" : "status"} className={`alv-signin-config__message alv-signin-config__message--${message.kind}`}>{message.text}</p>}
 
+      {data.schedule && (
+        <>
+          <ThemeScheduleFields data={data} draft={draft.schedule} saved={savedSchedule} today={today} disabled={busy}
+            onChange={(patch) => update({ schedule: { ...draft.schedule, ...patch } })} />
+          <ThemeSchedulePreview data={data} unsaved={dirty} />
+        </>
+      )}
+
       <fieldset>
-        <legend>Background</legend>
-        <div className="alv-signin-config__grid" role="radiogroup" aria-label="Background">
+        <legend>{data.schedule ? "Fixed background" : "Background"}</legend>
+        {data.schedule && <p className="alv-signin-config__hint">Shown in Manual mode and until the rotation starts.</p>}
+        <div className="alv-signin-config__grid" role="radiogroup" aria-label={data.schedule ? "Fixed background" : "Background"}>
           {data.bundled.map((b) => (
             <label key={b.key} className="alv-signin-config__choice">
               <input type="radio" name="background" checked={draft.backgroundKind === "Bundled" && draft.bundledKey === b.key}
@@ -125,7 +148,7 @@ export function SignInScreenTab({ onDirtyChange }: { onDirtyChange?: (dirty: boo
             </div>
           ))}
         </div>
-        <p className="alv-signin-config__hint">The background shown now cannot be made unavailable; choose another one and save first. {active.length} of {data.maxActiveAdded} added backgrounds available.</p>
+        <p className="alv-signin-config__hint">{data.schedule ? "The saved fixed background cannot be made unavailable; choose another one and save first." : "The background shown now cannot be made unavailable; choose another one and save first."} {active.length} of {data.maxActiveAdded} added backgrounds available.</p>
         {inactive.length > 0 && (
           <ul className="alv-signin-config__inactive" aria-label="Unavailable backgrounds">
             {inactive.map((a) => (
