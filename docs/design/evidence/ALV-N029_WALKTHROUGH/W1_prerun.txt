@@ -1,0 +1,7 @@
+﻿PRE-RUN CHECKS 2026-12-09T20:21:36.7503928-06:00
+port 5072 listening: False
+port 5073 listening: False
+port 5173 listening: False
+dotnet/ChainHost processes: 0
+AlveraWalk databases: 
+output dir exists before: False

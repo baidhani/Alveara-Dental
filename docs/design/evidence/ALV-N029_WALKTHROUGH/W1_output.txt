@@ -1,0 +1,36 @@
+﻿Database AlveraWalk_playwright_login_theme_config_3e46aa91 created in C:\.alvera-data\Test-Data\Database
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Reporting\MeasurementBaselineService.cs(66,48): warning EF1003: Method 'SqlQueryRaw' inserts concatenated strings directly into the SQL, without any protection against SQL injection. Consider using 'SqlQuery' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Alveara.Api.csproj]
+
+Build succeeded.
+
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Reporting\MeasurementBaselineService.cs(66,48): warning EF1003: Method 'SqlQueryRaw' inserts concatenated strings directly into the SQL, without any protection against SQL injection. Consider using 'SqlQuery' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Alveara.Api.csproj]
+    1 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:22.72
+Done.
+Database state: SetUp
+Clock: injected, now = 2030-01-15T18:00:00Z
+Chain host healthy on http://127.0.0.1:5072 (environment Test, test support on); running playwright.login-theme.config.ts ...
+[WebServer] (node:38624) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 11 tests using 1 worker
+
+(node:32208) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [chromium] › e2e\login-theme-rotation-real-backend.spec.ts:131:1 › R0 fixture: an administrator with the presentation permission adds four backgrounds (3.6s)
+  ok  2 [chromium] › e2e\login-theme-rotation-real-backend.spec.ts:170:1 › R1 Daily Random starting tomorrow: the fixed background still shows (1.7s)
+  ok  3 [chromium] › e2e\login-theme-rotation-real-backend.spec.ts:190:1 › R2 cross into the start date: the rotation's first theme shows and the fixed background's link still loads (641ms)
+  ok  4 [chromium] › e2e\login-theme-rotation-real-backend.spec.ts:199:1 › R3 cross the next midnight: a different theme, and yesterday's link still loads (547ms)
+  ok  5 [chromium] › e2e\login-theme-rotation-real-backend.spec.ts:208:1 › R4 a newly started backend process on the same database shows the same theme (2.0s)
+  ok  6 [chromium] › e2e\login-theme-rotation-real-backend.spec.ts:244:1 › R5 Weekly Sequential: the fixed background until the start, then the list in order across two week starts (1.5s)
+  ok  7 [chromium] › e2e\login-theme-rotation-real-backend.spec.ts:263:1 › R6 inactivating a listed image drops it out at once (695ms)
+  ok  8 [chromium] › e2e\login-theme-rotation-real-backend.spec.ts:275:1 › R7 with the usable set held steady, three more boundaries without a consecutive repeat (181ms)
+  ok  9 [chromium] › e2e\login-theme-rotation-real-backend.spec.ts:284:1 › R8 Random, then Shuffle again: the background stays until the next boundary, then the new order applies; the outgoing link still loads (2.0s)
+  ok 10 [chromium] › e2e\login-theme-rotation-real-backend.spec.ts:311:1 › R9 the fixed background cannot be made unavailable (360ms)
+  ok 11 [chromium] › e2e\login-theme-rotation-real-backend.spec.ts:320:1 › R10 back to Manual: the fixed background shows (1.3s)
+
+  11 passed (17.5s)
+Database AlveraWalk_playwright_login_theme_config_3e46aa91 dropped (its files went with it).
+Output kept in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\Test-Data\Temp\walkthrough-output\W1-artifacts-ALV-N029
