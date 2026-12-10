@@ -5956,3 +5956,9 @@
   - What changed: docs/design/ALV-N035_PRE_IMPLEMENTATION_BRIEF.md (staff profiles from combined brief Part B section 4: data model, migration, legacy handling, server-enforced visibility, photo via the shared image pipeline and blob store with integrity-sweep reference, callers to update, acceptance 1-8 incl. wizard staff step, focused proof G1/C1/W1/W2/M, owner decisions D-N35-1..8); .alveara/reviews/ALV-N035-BRIEF/REVIEW-REQUEST-R01.md.
   - Verification: code survey at 4ed69f6 (file paths and line counts cited in the brief); no code written; no tests run.
   - Notes: local only; push on hold. Owner answers to D-N35-1..8 needed before implementation.
+- [x] ALV-N035 pre-implementation brief rev2 and review request R02 (documents only)
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N035_PRE_IMPLEMENTATION_BRIEF.md rev2 per owner Go: duplicate display names allowed (unique index made non-unique; every name lookup listed with its change; username_taken and same-key replay kept distinct; display-only qualifier in lists and pickers); private fields (phone, email, date of birth, emergency contact) need ManagePracticeConfiguration and ManageUsers, omitted otherwise, ordinary edits keep stored values; failed photo replacement keeps the current photo and blob; D-N35-1..8 recorded, D-N35-9 (photo not private) for the reviewer; .alveara/reviews/ALV-N035-BRIEF/REVIEW-REQUEST-R02.md.
+  - Verification: code survey at 20669f6 (file and line references cited in the brief); no code written; no tests run.
+  - Notes: local only; implementation and push on hold until review decision R02.
