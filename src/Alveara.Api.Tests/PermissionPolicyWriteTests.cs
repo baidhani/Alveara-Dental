@@ -322,7 +322,10 @@ public class PermissionPolicyWriteTests : IAsyncLifetime
         var admin = await _api.SessionAsync("Admin");
         var manager = await _api.SessionAsync("OfficeManager");
         var dentist = await _api.SessionAsync("Dentist");
-        var perms = async () => (await GetAsync(dentist, "/api/auth/permissions")).Body.GetProperty("permissions").EnumerateArray().Select(e => e.GetString()).ToHashSet();
+        var hygienist = await _api.SessionAsync("Hygienist");
+        var permsOf = async (Session s) => (await GetAsync(s, "/api/auth/permissions")).Body.GetProperty("permissions").EnumerateArray().Select(e => e.GetString()).ToHashSet();
+        Assert.Contains("ImportDocuments", await permsOf(dentist));                                         // U-008 (ALV-N026): a Dentist imports documents by default
+        var perms = async () => await permsOf(hygienist);                                                   // U-105: delegate to a working role without that default
         Assert.DoesNotContain("ImportDocuments", await perms());
 
         var card = (await GetAsync(manager, "/api/permissions/my-delegations")).Body;
@@ -331,19 +334,20 @@ public class PermissionPolicyWriteTests : IAsyncLifetime
         Assert.Equal(new[] { "Assistant", "Billing", "Dentist", "FrontDesk", "Hygienist" }, group.GetProperty("targets").EnumerateArray().Select(t => Str(t, "role")).OrderBy(x => x).ToArray());
 
         var v = card.GetProperty("policyVersion").GetInt64();
-        var granted = await DelegateAsync(manager, "Dentist", "ImportDocuments", true, v, Key());
+        var granted = await DelegateAsync(manager, "Hygienist", "ImportDocuments", true, v, Key());
         Assert.Equal((HttpStatusCode.OK, "Granted", true), (granted.Status, Str(granted.Body, "change"), granted.Body.GetProperty("effective").GetBoolean()));
         Assert.Contains("ImportDocuments", await perms());
-        var removed = await DelegateAsync(manager, "Dentist", "ImportDocuments", false, v + 1, Key());
+        var removed = await DelegateAsync(manager, "Hygienist", "ImportDocuments", false, v + 1, Key());
         Assert.Equal(("Reverted", false), (Str(removed.Body, "change"), removed.Body.GetProperty("effective").GetBoolean()));
         Assert.DoesNotContain("ImportDocuments", await perms());
-        Assert.Equal("no_change", Error((await DelegateAsync(manager, "Dentist", "ImportDocuments", false, v + 2, Key())).Body));
+        Assert.Equal("no_change", Error((await DelegateAsync(manager, "Hygienist", "ImportDocuments", false, v + 2, Key())).Body));
 
         await using var db = _fixture.CreateContext();
         var history = await db.RolePermissionHistories.AsNoTracking().OrderBy(h => h.PolicyVersion).ToListAsync();
         Assert.All(history, h => Assert.True(h.ViaDelegation));
         Assert.All(history, h => Assert.Equal(manager.UserId, h.ChangedByUserId));
         Assert.Equal(HttpStatusCode.OK, (await GetAsync(admin, "/api/permissions/history")).Status);
+        Assert.Contains("ImportDocuments", await permsOf(dentist));                                         // the Dentist default is untouched by the delegation
     }
 
     [Theory]

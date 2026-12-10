@@ -1,0 +1,1058 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Reporting\MeasurementBaselineService.cs(66,48): warning EF1003: Method 'SqlQueryRaw' inserts concatenated strings directly into the SQL, without any protection against SQL injection. Consider using 'SqlQuery' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Alveara.Api.csproj]
+  Alveara.Api -> C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\bin\Debug\net10.0\Alveara.Api.dll
+  Alveara.Api.TestSupport -> C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.TestSupport\bin\Debug\net10.0\Alveara.Api.TestSupport.dll
+  Alveara.Api.ChainHost -> C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.ChainHost\bin\Debug\net10.0\Alveara.Api.ChainHost.dll
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\AccountSafetyTests.cs(54,72): warning CS0108: 'AccountSafetyTests.AuditAsync(string)' hides inherited member 'SafetyTestBase.AuditAsync(string)'. Use the new keyword if hiding was intended. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\CompletedProcedureAdoptionServiceTests.cs(44,100): warning CS0108: 'CompletedProcedureAdoptionServiceTests.CountsAsync()' hides inherited member 'TreatmentPlanTestBase.CountsAsync()'. Use the new keyword if hiding was intended. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\CompletionDeadlockTests.cs(127,78): warning CS0108: 'CompletionDeadlockTests.CountsAsync()' hides inherited member 'TreatmentPlanTestBase.CountsAsync()'. Use the new keyword if hiding was intended. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\ClinicalReportsTests.cs(59,46): warning CS0108: 'ClinicalReportsTests.Plans(AlveraDbContext)' hides inherited member 'TreatmentPlanTestBase.Plans(AlveraDbContext)'. Use the new keyword if hiding was intended. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\ExternalCaseServiceTests.cs(25,54): warning CS0108: 'ExternalCaseServiceTests.Refused<T>(Func<Task<T>>)' hides inherited member 'TreatmentPlanTestBase.Refused<T>(Func<Task<T>>)'. Use the new keyword if hiding was intended. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\ExternalCaseServiceTests.cs(55,38): warning CS0108: 'ExternalCaseServiceTests.AuditAsync(string)' hides inherited member 'SafetyTestBase.AuditAsync(string)'. Use the new keyword if hiding was intended. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\BillingApiTests.cs(68,67): warning CS8604: Possible null reference argument for parameter 'planId' in 'Task LegacyCompletionFixture.CompleteItemAsync(TestDatabaseFixture fixture, string planId, string itemId, Guid actor)'. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\BillingLedgerApiTests.cs(71,71): warning CS8604: Possible null reference argument for parameter 'planId' in 'Task LegacyCompletionFixture.CompleteItemAsync(TestDatabaseFixture fixture, string planId, string itemId, Guid actor)'. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\BillingReconciliationTests.cs(245,40): warning CS8602: Dereference of a possibly null reference. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\BillingStatementsApiTests.cs(67,71): warning CS8604: Possible null reference argument for parameter 'planId' in 'Task LegacyCompletionFixture.CompleteItemAsync(TestDatabaseFixture fixture, string planId, string itemId, Guid actor)'. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\CompletionAdoptionSchemaTests.cs(36,9): warning CS8631: The type 'string?' cannot be used as type parameter 'T' in the generic type or method 'Assert.Equal<T>(ReadOnlySpan<T>, T[])'. Nullability of type argument 'string?' doesn't match constraint type 'System.IEquatable<string?>'. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\MfaProvisioningTests.cs(40,9): warning CS8631: The type 'string?' cannot be used as type parameter 'T' in the generic type or method 'Assert.Equal<T>(ReadOnlySpan<T>, T[])'. Nullability of type argument 'string?' doesn't match constraint type 'System.IEquatable<string?>'. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\OwnerInvariantAuditTests.cs(97,9): warning CS8631: The type 'string?' cannot be used as type parameter 'T' in the generic type or method 'Assert.Equal<T>(ReadOnlySpan<T>, T[])'. Nullability of type argument 'string?' doesn't match constraint type 'System.IEquatable<string?>'. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\PracticeDateFormatTests.cs(49,16): warning CS8619: Nullability of reference types in value of type 'List<(string EventType, string Details, Guid? PerformedByUserAccountId)>' doesn't match target type 'List<(string EventType, string? Details, Guid? By)>'. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\DataExportHistorySchemaTests.cs(138,83): warning xUnit1026: Theory method 'A_state_outside_the_model_is_refused_by_the_database' on test class 'DataExportHistorySchemaTests' does not use parameter 'name'. Use the parameter, or remove the parameter and associated data. (https://xunit.net/xunit.analyzers/rules/xUnit1026) [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\CompletionApiTests.cs(356,9): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\CompletionApiTests.cs(371,9): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\DocumentTestBase.cs(96,95): warning EF1002: Method 'ExecuteSqlRawAsync' inserts interpolated strings directly into the SQL, without any protection against SQL injection. Consider using 'ExecuteSqlAsync' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\DocumentImportServiceTests.cs(225,40): warning EF1002: Method 'ExecuteSqlRawAsync' inserts interpolated strings directly into the SQL, without any protection against SQL injection. Consider using 'ExecuteSqlAsync' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\DocumentContextServiceTests.cs(264,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\DocumentLibraryServiceTests.cs(237,40): warning EF1002: Method 'ExecuteSqlRawAsync' inserts interpolated strings directly into the SQL, without any protection against SQL injection. Consider using 'ExecuteSqlAsync' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\MergeChartTestBase.cs(30,65): warning EF1002: Method 'SqlQueryRaw' inserts interpolated strings directly into the SQL, without any protection against SQL injection. Consider using 'SqlQuery' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\MergeChartTestBase.cs(37,34): warning EF1002: Method 'SqlQueryRaw' inserts interpolated strings directly into the SQL, without any protection against SQL injection. Consider using 'SqlQuery' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\MergeChartTestBase.cs(44,34): warning EF1002: Method 'SqlQueryRaw' inserts interpolated strings directly into the SQL, without any protection against SQL injection. Consider using 'SqlQuery' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\MergeChartTestBase.cs(109,40): warning EF1002: Method 'SqlQueryRaw' inserts interpolated strings directly into the SQL, without any protection against SQL injection. Consider using 'SqlQuery' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\MergeTriggerIntegrityTests.cs(191,73): warning EF1002: Method 'SqlQueryRaw' inserts interpolated strings directly into the SQL, without any protection against SQL injection. Consider using 'SqlQuery' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\MetricsTests.cs(133,9): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\MrnTests.cs(135,84): warning EF1002: Method 'ExecuteSqlRawAsync' inserts interpolated strings directly into the SQL, without any protection against SQL injection. Consider using 'ExecuteSqlAsync' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\PatientIdExceptionTests.cs(24,9): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\PatientMergeHostileInputTests.cs(49,27): warning EF1002: Method 'ExecuteSqlRawAsync' inserts interpolated strings directly into the SQL, without any protection against SQL injection. Consider using 'ExecuteSqlAsync' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\PatientMergeServiceTests.cs(40,65): warning EF1002: Method 'SqlQueryRaw' inserts interpolated strings directly into the SQL, without any protection against SQL injection. Consider using 'SqlQuery' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\PatientMergeServiceTests.cs(49,27): warning EF1002: Method 'ExecuteSqlRawAsync' inserts interpolated strings directly into the SQL, without any protection against SQL injection. Consider using 'ExecuteSqlAsync' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\PatientMergeRecoveryTests.cs(56,74): warning EF1002: Method 'ExecuteSqlRawAsync' inserts interpolated strings directly into the SQL, without any protection against SQL injection. Consider using 'ExecuteSqlAsync' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\PatientUnmergeServiceTests.cs(35,143): warning EF1002: Method 'ExecuteSqlRawAsync' inserts interpolated strings directly into the SQL, without any protection against SQL injection. Consider using 'ExecuteSqlAsync' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\PatientUnmergeSchemaTests.cs(82,22): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\PdfEngineTests.cs(152,9): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\PatientUnmergeServiceTests.cs(265,74): warning EF1002: Method 'ExecuteSqlRawAsync' inserts interpolated strings directly into the SQL, without any protection against SQL injection. Consider using 'ExecuteSqlAsync' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\PrescriptionWorkflowServiceTests.cs(64,93): warning EF1002: Method 'ExecuteSqlRawAsync' inserts interpolated strings directly into the SQL, without any protection against SQL injection. Consider using 'ExecuteSqlAsync' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\PrintIssueVersionsMigrationTests.cs(198,83): warning EF1003: Method 'ExecuteSqlRawAsync' inserts concatenated strings directly into the SQL, without any protection against SQL injection. Consider using 'ExecuteSqlAsync' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\ReversibleNotificationVisibilityMigrationTests.cs(111,9): warning xUnit2000: The literal or constant value ReversibleNotificationVisibility.OriginalGuard should be passed as the 'expected' argument in the call to 'Assert.Equal(expected, actual)' in method 'The_restored_text_is_character_for_character_the_trigger_of_the_original_migration' on type 'ReversibleNotificationVisibilityMigrationTests'. Swap the parameter values. (https://xunit.net/xunit.analyzers/rules/xUnit2000) [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\TemporaryPasswordGeneratorTests.cs(98,9): warning xUnit2000: The literal or constant value 3 should be passed as the 'expected' argument in the call to 'Assert.Equal(expected, actual)' in method 'The_production_path_uses_the_crypto_source_and_every_value_meets_the_policy' on type 'TemporaryPasswordGeneratorTests'. Swap the parameter values. (https://xunit.net/xunit.analyzers/rules/xUnit2000) [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\RecallJobTests.cs(171,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\TreatmentPlanItemAppointmentLinkMergeTests.cs(127,37): warning EF1002: Method 'SqlQueryRaw' inserts interpolated strings directly into the SQL, without any protection against SQL injection. Consider using 'SqlQuery' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning. [C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\Alveara.Api.Tests.csproj]
+  Alveara.Api.Tests -> C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\bin\Debug\net10.0\Alveara.Api.Tests.dll
+Test run for C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\bin\Debug\net10.0\Alveara.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\bin\Debug\net10.0\Alveara.Api.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.60]   Discovering: Alveara.Api.Tests
+[xUnit.net 00:00:02.07]   Discovered:  Alveara.Api.Tests
+[xUnit.net 00:00:02.09]   Starting:    Alveara.Api.Tests
+[TestDatabaseTemplate] {"timestamp":"2026-12-10T14:58:01.5673482+00:00","level":"warn","service":"backend-tests","role":"run","event":"template_leftover_reported","outcome":"success","context":{"count":2,"leftovers":["backup AlveraTemplate_c07fd9ca1dd643b1b16246bdc35a5ce7.bak (576.3 h old)","backup AlveraTemplate_c7784207f6c44316887b4e839070353d.bak (356.1 h old)"]}}
+[TestDatabaseTemplate] {"timestamp":"2026-12-10T14:58:18.4387201+00:00","level":"info","service":"backend-tests","role":"run","event":"template_built","outcome":"success","context":{"migrations":98,"migrate_ms":13508,"total_ms":16862,"backup_bytes":8642560}}
+2026-12-10T14:58:19.471Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:58:19.695Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:58:19.695Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:58:19.695Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:58:20.266Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T14:58:20.478Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T14:58:21.199Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.The_office_manager_cannot_go_beyond_the_closed_delegation_table(target: "Dentist", permission: "ManagePermissionGrants") [2 s]
+2026-12-10T14:58:24.699Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:58:24.802Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:58:24.802Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:58:24.802Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:58:24.840Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T14:58:24.901Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T14:58:25.068Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.The_office_manager_cannot_go_beyond_the_closed_delegation_table(target: "Admin", permission: "ImportDocuments") [416 ms]
+2026-12-10T14:58:28.769Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:58:28.866Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:58:28.866Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:58:28.866Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:58:28.928Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T14:58:29.038Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T14:58:29.522Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.The_office_manager_cannot_go_beyond_the_closed_delegation_table(target: "Unassigned", permission: "ImportDocuments") [891 ms]
+2026-12-10T14:58:32.965Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:58:33.068Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:58:33.068Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:58:33.068Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:58:33.123Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T14:58:33.229Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T14:58:33.428Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.The_office_manager_cannot_go_beyond_the_closed_delegation_table(target: "Dentist", permission: "ManageUsers") [500 ms]
+2026-12-10T14:58:36.850Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:58:36.930Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:58:36.930Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:58:36.930Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:58:37.062Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T14:58:37.118Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T14:58:37.386Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.The_office_manager_cannot_go_beyond_the_closed_delegation_table(target: "Dentist", permission: "ManageAccountStatus") [573 ms]
+2026-12-10T14:58:40.772Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:58:41.085Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:58:41.085Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:58:41.085Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:58:41.143Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T14:58:41.189Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T14:58:41.434Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.The_office_manager_cannot_go_beyond_the_closed_delegation_table(target: "OfficeManager", permission: "ImportDocuments") [695 ms]
+2026-12-10T14:58:44.877Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:58:44.954Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:58:44.954Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:58:44.954Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:58:45.005Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T14:58:45.115Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T14:58:45.293Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.The_office_manager_cannot_go_beyond_the_closed_delegation_table(target: "Dentist", permission: "ViewBilling") [451 ms]
+2026-12-10T14:58:48.696Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:58:48.794Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:58:48.794Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:58:48.794Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:58:48.849Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T14:58:48.952Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T14:58:49.119Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.An_ordinary_change_needs_an_explicit_confirmation_a_bounded_reason_a_key_and_the_version_seen [459 ms]
+2026-12-10T14:58:52.505Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:58:52.569Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:58:52.569Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:58:52.569Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:58:52.662Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T14:58:52.757Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T14:58:52.830Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.A_protected_permission_can_never_be_written_for_any_role(role: "Dentist", permission: "IssuePasswordResets") [357 ms]
+2026-12-10T14:58:56.243Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:58:56.310Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:58:56.310Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:58:56.310Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:58:56.364Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T14:58:56.470Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T14:58:56.511Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.A_protected_permission_can_never_be_written_for_any_role(role: "Dentist", permission: "ResetAccountMfa") [307 ms]
+2026-12-10T14:58:59.928Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:58:59.999Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:58:59.999Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:58:59.999Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:59:00.053Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T14:59:00.163Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T14:59:00.198Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.A_protected_permission_can_never_be_written_for_any_role(role: "OfficeManager", permission: "ManageUsers") [336 ms]
+2026-12-10T14:59:03.725Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:59:03.808Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:59:03.808Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:59:03.808Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:59:03.892Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T14:59:03.989Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T14:59:04.050Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.A_protected_permission_can_never_be_written_for_any_role(role: "OfficeManager", permission: "ManageRoles") [360 ms]
+2026-12-10T14:59:07.315Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:59:07.366Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:59:07.366Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:59:07.366Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:59:07.395Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T14:59:07.457Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T14:59:07.492Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.A_protected_permission_can_never_be_written_for_any_role(role: "Dentist", permission: "ManageMfaPolicy") [196 ms]
+2026-12-10T14:59:10.910Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:59:10.997Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:59:10.997Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:59:10.997Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:59:11.049Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T14:59:11.152Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T14:59:11.198Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.A_protected_permission_can_never_be_written_for_any_role(role: "OfficeManager", permission: "ManagePermissionGrants") [339 ms]
+2026-12-10T14:59:14.609Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:59:14.674Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:59:14.674Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:59:14.674Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:59:14.770Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T14:59:14.863Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T14:59:14.935Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.A_protected_permission_can_never_be_written_for_any_role(role: "OfficeManager", permission: "ResetAccountMfa") [360 ms]
+2026-12-10T14:59:18.327Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:59:18.411Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:59:18.411Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:59:18.411Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:59:18.470Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T14:59:18.569Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T14:59:18.644Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.A_high_impact_change_needs_the_permission_name_typed_exactly(permission: "ManageBackups") [351 ms]
+2026-12-10T14:59:22.087Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:59:22.156Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:59:22.156Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:59:22.156Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:59:22.209Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T14:59:22.317Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T14:59:22.385Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.A_high_impact_change_needs_the_permission_name_typed_exactly(permission: "ViewAuditLog") [374 ms]
+2026-12-10T14:59:25.796Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:59:25.900Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:59:25.900Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:59:25.900Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:59:25.953Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T14:59:26.068Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T14:59:26.127Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.A_high_impact_change_needs_the_permission_name_typed_exactly(permission: "ManageBilling") [364 ms]
+2026-12-10T14:59:29.543Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:59:29.628Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:59:29.628Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:59:29.628Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:59:29.681Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T14:59:29.782Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T14:59:29.872Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.A_high_impact_change_needs_the_permission_name_typed_exactly(permission: "ViewPatientRecords") [364 ms]
+2026-12-10T14:59:33.492Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:59:33.571Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:59:33.571Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:59:33.571Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:59:33.635Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T14:59:33.736Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T14:59:33.945Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.A_high_impact_change_needs_the_permission_name_typed_exactly(permission: "ManagePrescriptions") [494 ms]
+2026-12-10T14:59:37.325Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:59:37.417Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:59:37.417Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:59:37.417Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:59:37.471Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T14:59:37.578Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T14:59:37.862Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.A_delegate_cannot_grant_what_it_does_not_hold_and_loses_the_ability_when_the_delegation_is_removed [570 ms]
+2026-12-10T14:59:41.272Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:59:41.366Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:59:41.366Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:59:41.366Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:59:41.420Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T14:59:41.525Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T14:59:41.579Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.Names_come_from_closed_sets_and_the_fixed_roles_cannot_be_edited(role: "Dentist", permission: "ViewBilling", effect: "Allow", code: "invalid_effect") [341 ms]
+2026-12-10T14:59:44.969Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:59:45.034Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:59:45.034Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:59:45.034Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:59:45.088Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T14:59:45.197Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T14:59:45.232Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.Names_come_from_closed_sets_and_the_fixed_roles_cannot_be_edited(role: "Dentist", permission: "NoSuchPermission", effect: "Grant", code: "invalid_permission") [293 ms]
+2026-12-10T14:59:48.642Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:59:48.714Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:59:48.714Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:59:48.714Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:59:48.767Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T14:59:48.879Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T14:59:48.916Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.Names_come_from_closed_sets_and_the_fixed_roles_cannot_be_edited(role: "Dentist", permission: "17", effect: "Revoke", code: "invalid_permission") [339 ms]
+2026-12-10T14:59:52.294Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:59:52.543Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:59:52.543Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:59:52.543Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:59:52.594Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T14:59:52.704Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T14:59:52.746Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.Names_come_from_closed_sets_and_the_fixed_roles_cannot_be_edited(role: "3", permission: "ViewBilling", effect: "Grant", code: "invalid_role") [485 ms]
+2026-12-10T14:59:56.111Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:59:56.197Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:59:56.197Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:59:56.197Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:59:56.250Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T14:59:56.368Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T14:59:56.402Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.Names_come_from_closed_sets_and_the_fixed_roles_cannot_be_edited(role: "dentist", permission: "ViewBilling", effect: "Grant", code: "invalid_role") [323 ms]
+2026-12-10T14:59:59.786Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T14:59:59.864Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T14:59:59.864Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T14:59:59.864Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T14:59:59.918Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:00:00.020Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:00:00.060Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.Names_come_from_closed_sets_and_the_fixed_roles_cannot_be_edited(role: "Unassigned", permission: "ViewBilling", effect: "Grant", code: "role_not_editable") [327 ms]
+2026-12-10T15:00:03.501Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:00:03.596Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:00:03.596Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:00:03.596Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:00:03.650Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:00:03.762Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:00:03.813Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.Names_come_from_closed_sets_and_the_fixed_roles_cannot_be_edited(role: "Wizard", permission: "ViewBilling", effect: "Grant", code: "invalid_role") [352 ms]
+2026-12-10T15:00:07.316Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:00:07.380Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:00:07.380Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:00:07.380Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:00:07.434Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:00:07.542Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:00:07.614Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.Names_come_from_closed_sets_and_the_fixed_roles_cannot_be_edited(role: "Dentist", permission: "viewbilling", effect: "Revoke", code: "invalid_permission") [338 ms]
+2026-12-10T15:00:11.199Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:00:11.265Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:00:11.265Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:00:11.265Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:00:11.318Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:00:11.428Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:00:11.490Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.Names_come_from_closed_sets_and_the_fixed_roles_cannot_be_edited(role: "Dentist", permission: "ViewBilling", effect: "grant", code: "invalid_effect") [368 ms]
+2026-12-10T15:00:14.922Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:00:15.026Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:00:15.026Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:00:15.026Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:00:15.081Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:00:15.185Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:00:15.222Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.Names_come_from_closed_sets_and_the_fixed_roles_cannot_be_edited(role: "Admin", permission: "ViewBilling", effect: "Revoke", code: "role_not_editable") [338 ms]
+2026-12-10T15:00:18.703Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:00:18.792Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:00:18.792Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:00:18.792Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:00:18.842Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:00:18.974Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:00:19.034Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.Completing_a_started_visit_can_be_granted_only_to_the_hygienist(role: "OfficeManager") [374 ms]
+2026-12-10T15:00:22.558Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:00:22.637Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:00:22.637Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:00:22.637Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:00:22.688Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:00:22.804Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:00:22.859Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.Completing_a_started_visit_can_be_granted_only_to_the_hygienist(role: "FrontDesk") [356 ms]
+2026-12-10T15:00:26.374Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:00:26.475Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:00:26.475Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:00:26.475Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:00:26.533Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:00:26.633Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:00:26.726Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.Completing_a_started_visit_can_be_granted_only_to_the_hygienist(role: "Assistant") [392 ms]
+2026-12-10T15:00:30.213Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:00:30.283Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:00:30.283Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:00:30.283Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:00:30.335Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:00:30.437Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:00:30.542Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.Completing_a_started_visit_can_be_granted_only_to_the_hygienist(role: "Billing") [370 ms]
+2026-12-10T15:00:34.039Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:00:34.107Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:00:34.107Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:00:34.107Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:00:34.164Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:00:34.272Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:00:34.329Z warn: Alveara.Api.Architecture.Permissions.AuditingPolicyObserver[0]
+      permission_policy_invalid_rows count=1 degraded=False roles_needing_repair=1 policy_version=1
+2026-12-10T15:00:34.377Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.A_role_whose_stored_policy_needs_repair_cannot_be_edited_until_it_is_repaired [381 ms]
+2026-12-10T15:00:38.012Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:00:38.133Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:00:38.133Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:00:38.133Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:00:38.197Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:00:38.316Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:00:38.466Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.The_same_key_and_request_replays_quietly_and_the_same_key_with_another_request_is_refused [493 ms]
+2026-12-10T15:00:41.874Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:00:41.962Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:00:41.962Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:00:41.962Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:00:42.023Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:00:42.167Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:00:42.265Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.An_administrator_edits_the_delegation_table_within_the_closed_sets_with_history_and_audit [432 ms]
+2026-12-10T15:00:45.725Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:00:45.810Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:00:45.810Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:00:45.810Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:00:45.864Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:00:45.965Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:00:46.055Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.The_delegation_table_can_never_name_a_protected_permission_a_non_office_delegate_or_a_forbidden_target(delegateRole: "OfficeManager", permission: "ImportDocuments", target: "Unassigned") [372 ms]
+2026-12-10T15:00:49.482Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:00:49.578Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:00:49.578Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:00:49.578Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:00:49.630Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:00:49.734Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:00:49.776Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.The_delegation_table_can_never_name_a_protected_permission_a_non_office_delegate_or_a_forbidden_target(delegateRole: "OfficeManager", permission: "ManagePermissionGrants", target: "Dentist") [327 ms]
+2026-12-10T15:00:53.228Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:00:53.296Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:00:53.296Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:00:53.296Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:00:53.380Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:00:53.493Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:00:53.535Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.The_delegation_table_can_never_name_a_protected_permission_a_non_office_delegate_or_a_forbidden_target(delegateRole: "OfficeManager", permission: "ImportDocuments", target: "OfficeManager") [348 ms]
+2026-12-10T15:00:57.024Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:00:57.091Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:00:57.091Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:00:57.091Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:00:57.156Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:00:57.259Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:00:57.310Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.The_delegation_table_can_never_name_a_protected_permission_a_non_office_delegate_or_a_forbidden_target(delegateRole: "OfficeManager", permission: "ResetAccountMfa", target: "Dentist") [326 ms]
+2026-12-10T15:01:00.716Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:01:00.818Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:01:00.818Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:01:00.818Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:01:00.872Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:01:00.979Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:01:01.013Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.The_delegation_table_can_never_name_a_protected_permission_a_non_office_delegate_or_a_forbidden_target(delegateRole: "OfficeManager", permission: "ManageUsers", target: "Dentist") [342 ms]
+2026-12-10T15:01:04.564Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:01:04.647Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:01:04.647Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:01:04.647Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:01:04.716Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:01:04.837Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:01:04.887Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.The_delegation_table_can_never_name_a_protected_permission_a_non_office_delegate_or_a_forbidden_target(delegateRole: "OfficeManager", permission: "IssuePasswordResets", target: "Dentist") [367 ms]
+2026-12-10T15:01:08.352Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:01:08.448Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:01:08.448Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:01:08.448Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:01:08.501Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:01:08.618Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:01:08.692Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.The_delegation_table_can_never_name_a_protected_permission_a_non_office_delegate_or_a_forbidden_target(delegateRole: "OfficeManager", permission: "RevokeSessions", target: "Dentist") [375 ms]
+2026-12-10T15:01:12.166Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:01:12.269Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:01:12.269Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:01:12.269Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:01:12.322Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:01:12.427Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:01:12.491Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.The_delegation_table_can_never_name_a_protected_permission_a_non_office_delegate_or_a_forbidden_target(delegateRole: "Dentist", permission: "ImportDocuments", target: "Hygienist") [367 ms]
+2026-12-10T15:01:15.967Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:01:16.040Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:01:16.040Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:01:16.040Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:01:16.121Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:01:16.228Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:01:16.293Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.The_delegation_table_can_never_name_a_protected_permission_a_non_office_delegate_or_a_forbidden_target(delegateRole: "Admin", permission: "ImportDocuments", target: "Dentist") [363 ms]
+2026-12-10T15:01:19.827Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:01:19.895Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:01:19.895Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:01:19.895Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:01:19.949Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:01:20.054Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:01:20.123Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.The_delegation_table_can_never_name_a_protected_permission_a_non_office_delegate_or_a_forbidden_target(delegateRole: "OfficeManager", permission: "ManageAccountStatus", target: "Dentist") [421 ms]
+2026-12-10T15:01:23.644Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:01:23.749Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:01:23.749Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:01:23.749Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:01:23.803Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:01:23.916Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:01:23.947Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.The_delegation_table_can_never_name_a_protected_permission_a_non_office_delegate_or_a_forbidden_target(delegateRole: "OfficeManager", permission: "ImportDocuments", target: "Admin") [344 ms]
+2026-12-10T15:01:27.653Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:01:27.739Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:01:27.740Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:01:27.740Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:01:27.810Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:01:27.923Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:01:28.005Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.Concurrent_writes_from_the_same_version_produce_exactly_one_change [385 ms]
+2026-12-10T15:01:31.536Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:01:31.626Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:01:31.626Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:01:31.626Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:01:31.677Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:01:31.784Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:01:32.084Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.A_role_without_a_delegation_cannot_delegate_and_unknown_names_are_refused [698 ms]
+2026-12-10T15:01:35.515Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:01:35.591Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:01:35.591Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:01:35.591Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:01:35.646Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:01:35.759Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:01:35.842Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.The_two_assignable_permissions_need_typed_confirmation_and_are_never_delegable(permission: "ManageAccountStatus") [366 ms]
+2026-12-10T15:01:39.235Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:01:39.331Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:01:39.331Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:01:39.331Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:01:39.393Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:01:39.540Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:01:39.630Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.The_two_assignable_permissions_need_typed_confirmation_and_are_never_delegable(permission: "RevokeSessions") [431 ms]
+2026-12-10T15:01:43.255Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:01:43.337Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:01:43.337Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:01:43.337Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:01:43.422Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:01:43.528Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:01:44.258Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.The_effective_view_carries_the_affected_user_count_and_the_high_impact_flag [1 s]
+2026-12-10T15:01:47.684Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:01:47.750Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:01:47.750Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:01:47.750Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:01:47.805Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:01:47.910Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:01:48.127Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.Q5cl_an_office_manager_reads_the_matrix_but_the_api_refuses_every_change_to_it [484 ms]
+2026-12-10T15:01:51.524Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:01:51.588Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:01:51.588Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:01:51.588Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:01:51.641Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:01:51.752Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:01:51.829Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.A_change_that_leaves_the_cell_as_it_is_is_refused_and_consumes_no_version [344 ms]
+2026-12-10T15:01:55.257Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:01:55.354Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:01:55.354Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:01:55.354Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:01:55.407Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:01:55.523Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:01:56.076Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.The_office_manager_grants_and_removes_document_import_for_a_working_role_and_the_history_says_it_was_delegated [850 ms]
+2026-12-10T15:01:59.527Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:01:59.592Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:01:59.592Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:01:59.592Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:01:59.643Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:01:59.757Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:02:00.011Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.Only_an_administrator_can_write_overrides_and_the_delegation_table_and_a_write_needs_a_csrf_token [552 ms]
+2026-12-10T15:02:03.426Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:02:03.818Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:02:03.818Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:02:03.818Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:02:03.870Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:02:03.984Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:02:04.046Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.A_stale_write_is_a_409_and_stores_nothing [661 ms]
+2026-12-10T15:02:07.567Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:02:07.649Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:02:07.649Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:02:07.649Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:02:07.707Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:02:07.827Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:02:08.071Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.A_delegated_write_is_stale_checked_idempotent_and_needs_a_confirmation_and_a_reason [546 ms]
+2026-12-10T15:02:11.562Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:02:11.642Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:02:11.642Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:02:11.642Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:02:11.698Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:02:11.803Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:02:11.984Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.When_the_audit_entry_cannot_be_written_the_whole_change_is_rolled_back [461 ms]
+2026-12-10T15:02:15.393Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:02:15.470Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:02:15.470Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:02:15.470Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:02:15.523Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:02:15.628Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:02:15.891Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.A_revoke_of_a_default_keeps_the_known_403_body_and_a_revert_restores_it [532 ms]
+2026-12-10T15:02:19.285Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:02:19.382Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:02:19.383Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:02:19.383Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:02:19.433Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:02:19.549Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:02:20.104Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.Everyone_else_keeps_the_existing_denial_of_the_user_list_with_the_same_body [858 ms]
+2026-12-10T15:02:23.557Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:02:23.620Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:02:23.620Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:02:23.620Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:02:23.679Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:02:23.784Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:02:24.054Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.An_administrator_grants_and_reverts_a_cell_with_a_reason_and_it_applies_to_the_very_next_request [560 ms]
+2026-12-10T15:02:27.493Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:02:27.595Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:02:27.595Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:02:27.595Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:02:27.647Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:02:27.749Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:02:27.849Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.The_delegation_table_write_is_stale_checked_idempotent_and_needs_a_reason_and_a_confirmation [395 ms]
+2026-12-10T15:02:31.251Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T15:02:31.332Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T15:02:31.332Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T15:02:31.332Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T15:02:31.406Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T15:02:31.507Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T15:02:32.214Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+[xUnit.net 00:04:36.92]   Finished:    Alveara.Api.Tests
+[TestDatabaseTemplate] {"timestamp":"2026-12-10T15:02:35.3081548+00:00","level":"info","service":"backend-tests","role":"run","event":"template_summary","outcome":"success","context":{"builds":1,"rebuilds":0,"clones":66,"fallbacks":0,"real_migration_fixtures":0,"build_ms":16862,"restore_ms_total":22143}}
+  Passed Alveara.Api.Tests.PermissionPolicyWriteTests.A_holder_of_an_assignable_permission_sees_only_the_accounts_the_target_rule_allows_and_an_administrator_sees_all [1 s]
+
+Test Run Successful.
+Total tests: 66
+     Passed: 66
+ Total time: 4.6367 Minutes

@@ -5830,3 +5830,10 @@
   - What changed: .alveara/PROGRAM_REGRESSION_LEDGER.md gains rows N30-1 to N30-6 and an "ALV-N030 (item 63a)" section derived only from the approved ALV-N030 R01/R02 handoffs, evidence and review R02; C01-7 marked DONE. Installed-supervisor exit-75 proof kept under ALV-N013.
   - Verification: documents only, no test run; every row cites an existing ALV-N030 handoff, evidence folder or review file.
   - Notes: not pushed.
+
+- [x] ALV-N028 Step 0: U-105 stale delegation test repaired (test-only)
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: PermissionPolicyWriteTests delegation test now targets the Hygienist (no ImportDocuments default) and asserts the Dentist keeps its U-008 ImportDocuments default before and after the delegation; grant, revert, no_change and delegated-history/audit assertions unchanged. U-105 marked FIXED. Evidence docs/design/evidence/ALV-N028_STEP0/ (+ .gitattributes -text rule).
+  - Verification: dotnet test PermissionPolicyWriteTests: 66/66, exit 0, wall 313 s (test run 4.64 min).
+  - Notes: the run exceeded its estimate (under 2 min) and the 5-minute no-permission bound by 13 s; disclosed. Not pushed.
