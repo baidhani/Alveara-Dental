@@ -5886,3 +5886,10 @@
   - What changed: brief rev4 (save-outcome reconciliation: confirmed save vs same-name conflict, staff idempotency key and lost temporary password, provider_exists, stale PUT retries; acceptance 7-8; real-backend lost-response, conflict and stale-PUT tests; staff route POST /api/config/staff-members; route rule cites the amendment); owner amendment of 2026-12-10 placing ALV-N034, ALV-N035, ALV-N036, ALV-N031, ALV-N032 under the line-148 exception, broad regression only (plan, HANDOFF_SCHEMA eligibility list and route paragraph, ledger authority and section); new PART-A-REVIEW-REQUEST-R02.md pinned to the staged brief blob.
   - Verification: amendment anchors applied once each; line endings unchanged; staged brief blob SHA-256 1bcb15d0...a8219 recorded in the request and compared with the committed blob.
   - Notes: local only, not pushed; aae0a1d and ce5c98d unchanged; no ALV-N034 code before the Part A approval.
+
+- [x] Record the Part A R02 review decision (APPROVED_FOR_IMPLEMENTATION, ALV-N034)
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: new .alveara/reviews/PRE-N028-BRIEF/PART-A-R02.md with the reviewer's decision verbatim and the three implementation-review focus points; ALV-N034 status record gains its briefing reference (R02, brief rev4 blob 1bcb15d0...a8219, commit 2a9dfbb); status stays PLANNED until implementation starts.
+  - Verification: EXECUTION_STATUS.json parses; decision text matches the relayed text.
+  - Notes: local only, not pushed. Part B pending its separate review.
