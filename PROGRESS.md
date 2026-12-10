@@ -5950,3 +5950,9 @@
   - What changed: .alveara/reviews/ALV-N034/R03.md (APPROVED 8/8, verbatim as relayed); EXECUTION_STATUS ALV-N034 COMPLETE (evidenceCommit and reviewedEvidenceCommit cd1628d, reviewed implementation 3230f1c, completedAt 2026-12-10T20:00:27Z; fullRegression DEFERRED_TO_ALV-N028, releaseCertified false kept); U-109 COVERED by C01-4; ledger approval line; BUILD_STATE line.
   - Verification: reviewer approval relayed by the owner; EXECUTION_STATUS.json parses, diff limited to the ALV-N034 record. No tests run.
   - Notes: local only; push on hold while the two password screenshots remain in the history of 35e0d0b. R03 handoff and ZIP unchanged.
+- [x] ALV-N035 pre-implementation brief rev1 and review request R01 (documents only)
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N035_PRE_IMPLEMENTATION_BRIEF.md (staff profiles from combined brief Part B section 4: data model, migration, legacy handling, server-enforced visibility, photo via the shared image pipeline and blob store with integrity-sweep reference, callers to update, acceptance 1-8 incl. wizard staff step, focused proof G1/C1/W1/W2/M, owner decisions D-N35-1..8); .alveara/reviews/ALV-N035-BRIEF/REVIEW-REQUEST-R01.md.
+  - Verification: code survey at 4ed69f6 (file paths and line counts cited in the brief); no code written; no tests run.
+  - Notes: local only; push on hold. Owner answers to D-N35-1..8 needed before implementation.
