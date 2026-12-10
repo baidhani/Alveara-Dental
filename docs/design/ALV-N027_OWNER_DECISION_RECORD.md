@@ -205,3 +205,14 @@ The staff-profile story (U-048) and the setup-wizard story are later design stor
 - **Excluded:** self-service turn-off, self-reset, Deployment Administrator console recovery, and changes to enforcement policy.
 - **For the brief:** it must settle the exact permission, the protected-account rules and the regression route before implementation approval.
 - **ID note:** ALV-N031 was not used because the ALV-N021 records already use it (`docs/design/ALV-N021_PLAN_CHANGE_PROPOSAL.md`).
+
+## Addendum 2026-12-10: setup wizard, staff profiles and pre-ALV-N028 order (owner)
+- **Wizard and staff profiles before ALV-N028:** the guided Practice Setup wizard is **ALV-N034** (plan item 65f) and the staff-profile story (U-048) is **ALV-N035** (plan item 65e). Both come before ALV-N028.
+- **Staff profile in the wizard (revised the same day):** the wizard launches with the existing staff profile; ALV-N035 is built after the wizard closes, with no overlap unless the owner explicitly approves it.
+- **Order:** ALV-N034 → ALV-N035 → ALV-N036 → ALV-N031 → ALV-N032 → ALV-N028 (the appointment order follows OD-36 in the ALV-N021 record).
+- **Estimate:** the wizard is the week-one target; 16 to 20 working days for all five (11 to 14 is a stretch target only).
+- **Brief:** one combined brief, `docs/design/PRE_ALV-N028_COMBINED_BRIEF.md`, approved in two separate review decisions: Part A (wizard) first, Part B (the other four) after.
+- **Later stories:** ALV-N037 to ALV-N045 get ids now; release placement pending (plan, recorded later stories table).
+- **Records:** the agent writes the plan, status and ledger entries; the independent reviewer checks them against the owner decisions.
+- **Correction:** the 2026-12-09 ID note above was wrong. ALV-N031 is reserved for confirmation reminders in the ALV-N021 proposal, not used by another story; it now carries that story.
+- **Source:** `docs/stabilization/BACKLOG_RECONCILIATION_2026-12-10.md`, section 11.

@@ -64,3 +64,9 @@ Ids: **OD-nn**. "Attempt" says where the item is built: **A1** PKG-04 date/time,
 | OD-35 | ALV-N032 Late arrival and automatic no-show with optional no-show fee (late at 10 min, no-show at 30 min, fee off by default; late notification Important to signed-in front desk and office manager users and to the provider; a new no-show fee charge type in the ledger; a wrong fee reversed by Billing/office manager with a reason). |
 | OD-36 | Place all three after ALV-N029 and before ALV-N028; the reviewer enters them, the agent does not. |
 | OD-37 | PD-06 (hygienist authority over allergies and medications) is not changed in ALV-N021 and stays escalated. |
+
+## Addendum 2026-12-10: OD-33 to OD-36 entered into the plan (owner)
+- OD-33 Replace appointment is **ALV-N036** (plan item 65b); its provisional id ALV-N030 was reused by the account story.
+- OD-34 is **ALV-N031** (plan item 65c) and OD-35 is **ALV-N032** (plan item 65d), as proposed.
+- OD-36 placement kept: after ALV-N029 and before ALV-N028, now after ALV-N034 and ALV-N035 (ALV-N027 owner decision record, addendum 2026-12-10).
+- OD-36 gave plan entry to the reviewer; it was never done. The owner reassigned it on 2026-12-10: the agent writes the entries, the reviewer checks them.

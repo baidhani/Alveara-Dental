@@ -3857,7 +3857,7 @@ The underlying R05 source plan and its raw-log mapping remain the detailed accep
 - anonymous sign-up and the old bootstrap-admin endpoint are removed;
 - test provisioning only in a separate loopback-only TestHost.
 
-The setup wizard is a separate later story.
+The setup wizard is a separate later story. **Owner decision 2026-12-10:** it is ALV-N034 (item 65f), scheduled before ALV-N028.
 
 **Acceptance:** Every rule and focused test (S1 to S17, guards G1 to G8) in the approved brief passes. No new human staff record can be created without its linked account (legacy remediation only). The product host and its publish output contain no test-support code or route. The upgrade never silently selects a Deployment Administrator or a Practice Owner.
 
@@ -3905,7 +3905,7 @@ Recovery codes remain the method until this story closes.
 ## 65 — ALV-N028 — Complete Automated Accumulated-State Chain and Stabilization Exit Evidence
 
 **Type:** New Production  
-**Dependencies:** ALV-N019, ALV-N020, ALV-N020-C01, ALV-N021, ALV-N022, ALV-N023, ALV-N024, ALV-N025, ALV-N026, ALV-N030, ALV-N027, ALV-N033, ALV-N029
+**Dependencies:** ALV-N019, ALV-N020, ALV-N020-C01, ALV-N021, ALV-N022, ALV-N023, ALV-N024, ALV-N025, ALV-N026, ALV-N030, ALV-N027, ALV-N033, ALV-N029, ALV-N034, ALV-N035, ALV-N036, ALV-N031, ALV-N032
 
 **Scope:** R05 PKG-16. Run the complete chain once from an empty controlled environment with no resume, verify the tracked-exception register has no release-blocking entry, and package exit evidence.
 
@@ -3913,7 +3913,9 @@ Recovery codes remain the method until this story closes.
 
 **Required coverage:** Full uninterrupted R05 chain and register-agreement self-test. This is an integrated milestone and requires Stage 1 approval before one frozen Stage 2 run.
 
-**NEXT:** After `ALV-N033` and then `ALV-N029` have closed, freeze the integrated release candidate, which includes both, and run this final integrated certification. When it passes, the owner may select further features only through a separate approved package and must then re-establish an integrated release candidate. When no selected additional work remains, the owner chooses the timing of one final manual E2E. Only the owner's explicit clear-to-go after that manual E2E authorizes item 66.
+**Preflight (owner decision 2026-12-10; before Stage 1):** (1) records reconciliation: the 19 stale findings rows, the U-018 and U-019 rows, and the unclosed story assignments listed in `docs/stabilization/BACKLOG_RECONCILIATION_2026-12-10.md` section 7, each checked against its evidence; (2) U-019: record the readable-export policy for clinical document names and prove it with focused authorization and output tests; (3) map each of the 22 OPEN blocking entries in `docs/stabilization/TRACKED_EXCEPTIONS.json` to its story evidence and tagged chain proof, closing only what meets its exit condition; (4) run the chain with `--require-no-blocking` plus a register-agreement check, proven first by a negative control; (5) exclude `server-states-real-backend.spec.ts` from the mocked suite (C01-4) and prove the listing; (6) explicit dispositions for U-018 and U-041, and the investigations of U-054, U-065 and U-072; (7) reproduce U-003 with synthetic data and, if typed text can mix with a saved clinical note, fix it before the freeze; (8) owner triage of the ALV-N027 R02 retained 16 and U-100 to U-102; (9) the five U-103 tables at 390 px stay under the existing ledger obligation (no duplicate row).
+
+**NEXT:** After `ALV-N033`, `ALV-N029`, `ALV-N034`, `ALV-N035`, `ALV-N036`, `ALV-N031` and `ALV-N032` have closed (owner decision 2026-12-10), freeze the integrated release candidate, which includes both, and run this final integrated certification. When it passes, the owner may select further features only through a separate approved package and must then re-establish an integrated release candidate. When no selected additional work remains, the owner chooses the timing of one final manual E2E. Only the owner's explicit clear-to-go after that manual E2E authorizes item 66.
 
 ## 65a — ALV-N029 — DentalKeep Scheduled Login Theme Rotation
 
@@ -3924,9 +3926,104 @@ Recovery codes remain the method until this story closes.
 
 **Acceptance:** An authorized administrator can choose manual mode or a deterministic daily or weekly rotation schedule, in sequential or random order, based on the practice's configured time zone and the approved catalog. Daily rotation changes at practice-local midnight; weekly rotation changes at practice-local midnight on the configured week-start day; the saved fixed background is shown until the rotation start date and cannot be made unavailable while it is saved. A weekly start date must fall on the configured week-start day and is never rounded; an unchanged start date that has passed does not block saving other settings. A renewed random order ("Shuffle again") takes effect at the next practice-local daily or weekly boundary; the current period keeps the old order, and the previous-period image link still resolves the outgoing background with the old order. The selection is consistent for all users at a given instant, stable for the whole day or week, and predictable across restart, time-zone/DST boundaries, and empty/missing catalog recovery. Random order keeps the selection stable for the whole day or week, including across restarts, and never shows the same background in two consecutive periods while at least two selected backgrounds are usable, both at the boundary between random cycles and when unusable backgrounds are skipped. This no-repeat guarantee applies while the schedule settings and the usable backgrounds stay unchanged; a catalog or schedule-settings change can alter the current or previous period's resolved image. Unusable backgrounds are skipped deterministically, with a safe default when none is usable. The sign-in page and the image link use the same resolved selection, and an added image remains loadable only for the current and previous period (day or week) so a page loaded before a boundary keeps its image. Schedule and mode changes are validated, concurrency-safe, and auditable. The active theme remains a bundled or active-approved-derived allow-list identifier with a safe fallback. No PHI, credential, browser identity, or client-specific fingerprint influences theme selection.
 
-**Required coverage:** Cover manual-to-scheduled and scheduled-to-manual transitions and the rotation start date, deterministic daily and weekly boundary behavior at practice-local midnight including DST/time-zone cases, sequential and random order (stability within a period, and no consecutive repeats at random-cycle boundaries and after skipped backgrounds), the "Shuffle again" boundary on both sides including a restart, weekly start-date validation, restart persistence, invalid configuration rejection, missing-asset fallback for both schedules, the shared resolved selection for the sign-in page and the current-and-previous-period image link, the saved fixed background's inactivation protection, authorization denial, audit evidence, and unchanged login security/accessibility behavior. It runs after `ALV-N033`. This item is deliberately placed immediately before `ALV-N028` so the one final accumulated-state chain and release-candidate regression include its implementation.
+**Required coverage:** Cover manual-to-scheduled and scheduled-to-manual transitions and the rotation start date, deterministic daily and weekly boundary behavior at practice-local midnight including DST/time-zone cases, sequential and random order (stability within a period, and no consecutive repeats at random-cycle boundaries and after skipped backgrounds), the "Shuffle again" boundary on both sides including a restart, weekly start-date validation, restart persistence, invalid configuration rejection, missing-asset fallback for both schedules, the shared resolved selection for the sign-in page and the current-and-previous-period image link, the saved fixed background's inactivation protection, authorization denial, audit evidence, and unchanged login security/accessibility behavior. It runs after `ALV-N033`. This item was placed before `ALV-N028` so the one final accumulated-state chain and release-candidate regression include its implementation.
 
-**NEXT:** Continue to item 65 — ALV-N028.
+**NEXT:** Continue to item 65f — ALV-N034 (owner decision 2026-12-10).
+
+## 65f — ALV-N034 — Guided Practice Setup Wizard
+
+**Type:** New Production — owner-approved story (ALV-N027 owner decision record, Sequence item 3; story id and placement before ALV-N028 assigned 2026-12-10)
+**Dependencies:** ALV-N030, ALV-N030-C01, ALV-N027, ALV-N029
+
+**Order and target (owner decision 2026-12-10):** first of the five stories before ALV-N028; uses the existing staff profile; week-one target. Estimate (owner, 2026-12-10): the wizard is the week-one target; 16 to 20 working days for all five (11 to 14 is a stretch target only). Brief: docs/design/PRE_ALV-N028_COMBINED_BRIEF.md.
+
+**Scope:** Offer guided setup to the designated Practice Owner after first sign-in and the forced password change (`docs/design/ALV-N027_PD-04_ACCOUNT_OWNER_AND_SETUP_ARCHITECTURE.md`, lines 35 to 62). Steps, in order: practice information; locations and visit workflow; staff; providers; operatories; appointment types; availability; review and confirmation. It reuses the normal permission checks and the existing Practice Configuration; manual configuration stays available. Replaces the "wizard comes later" dashboard notice (`PracticeOwnerNotice.tsx`).
+
+**Before implementation approval:** an independently approved pre-implementation brief. No implementation code before that approval.
+
+**Acceptance:** Only the designated Practice Owner is offered the wizard; each step saves through the existing configuration services and permission checks; leaving and resuming keeps completed steps; repeating a step does not duplicate records; the review step shows what was set up; skipping to manual setup works at any point; refusals and failures leave no partial state.
+
+**Required coverage:** Each step's happy and failure path, resume after sign-out, idempotent re-entry, authorization for non-owners, and a real-backend walkthrough of a fresh practice. Post-Gate-E deferred-regression route unless its brief decides otherwise: `fullRegression: DEFERRED_TO_ALV-N028`, `releaseCertified: false`; focused proof (happy path, failure paths, authorization, idempotency, audit) stays mandatory.
+
+**NEXT:** After final approval and closure, continue to item 65e — ALV-N035.
+
+## 65e — ALV-N035 — Staff Profiles (U-048)
+
+**Type:** New Production — owner-approved story (owner decisions 2026-11-25, 2026-11-26; story id assigned 2026-12-10)
+**Dependencies:** ALV-N034
+
+**Scope:** Expanded staff profiles from finding U-048: first and last name (optional middle initial), phone required, optional email, optional emergency contact, date of birth, and a staff photo shown on the profile. **No identification numbers** (owner decision 2026-11-25). The brief decides address, preferred name, employment dates and clinician licensure (suggestions only), who can see and edit each field, photo storage through the existing document storage, and the migration of existing staff records (display name derived from first and last name).
+
+**Order (owner decision 2026-12-10):** built after ALV-N034 closes; the wizard launches with the existing staff profile, and no ALV-N035 code is written before ALV-N034 is closed (overlap only with the owner's explicit approval). Existing display names are preserved exactly; legacy profiles with missing required fields keep working until completed; visibility is enforced on the server.
+
+**Before implementation approval:** an independently approved pre-implementation brief. No implementation code before that approval.
+
+**Acceptance:** Authorized users can create and edit the approved fields with validation; unauthorized users can neither see restricted fields nor edit any; existing staff records migrate without loss and repeat migration is a no-op; the photo is stored and served through the existing document controls; identification numbers cannot be stored; changes are audited without sensitive values.
+
+**Required coverage:** Field validation, authorization per field, migration of 0, 1 and many existing staff, photo upload failure paths, idempotency and the affected browser flow. Post-Gate-E deferred-regression route unless its brief decides otherwise: `fullRegression: DEFERRED_TO_ALV-N028`, `releaseCertified: false`; focused proof (happy path, failure paths, authorization, idempotency, audit) stays mandatory.
+
+**NEXT:** After final approval and closure, continue to item 65b — ALV-N036.
+
+## 65b — ALV-N036 — Replace Appointment (Linked Cancel-and-Rebook)
+
+**Type:** New Production — owner decision OD-33 (`docs/design/ALV-N021_OWNER_DECISION_RECORD.md`); proposal `docs/design/ALV-N021_PLAN_CHANGE_PROPOSAL.md` item 65b (its provisional id ALV-N030 was reused for the account story, so this story is ALV-N036; owner decision 2026-12-10)
+**Dependencies:** ALV-N035
+
+**Scope:** Replace an appointment by a linked cancel-and-rebook in one transaction instead of changing its type in place. The original appointment is kept and linked to its replacement in the audit trail. Detailed settings and acceptance are in the proposal.
+
+**Before implementation approval:** an independently approved pre-implementation brief. No implementation code before that approval.
+
+**Acceptance:** Per the proposal: the replacement and the cancellation commit together or not at all; both appointments show the link; a repeated or concurrent request cannot create two replacements; audit records the link and the reason.
+
+**Required coverage:** Transaction failure paths, concurrency and idempotency, authorization, audit, and the affected calendar flow. Post-Gate-E deferred-regression route unless its brief decides otherwise: `fullRegression: DEFERRED_TO_ALV-N028`, `releaseCertified: false`; focused proof (happy path, failure paths, authorization, idempotency, audit) stays mandatory.
+
+**NEXT:** After final approval and closure, continue to item 65c — ALV-N031.
+
+## 65c — ALV-N031 — Front-Desk Confirmation Reminders
+
+**Type:** New Production — owner decision OD-34; proposal item 65c (id ALV-N031 reserved there)
+**Dependencies:** ALV-N036
+
+**Scope:** A front-desk summary and individual reminders for unconfirmed appointments, counted in practice business days, with their settings, as recorded in the proposal.
+
+**Before implementation approval:** an independently approved pre-implementation brief. No implementation code before that approval.
+
+**Acceptance:** Per the proposal: reminders are produced once per appointment and business day, reach only front-desk users, respect the practice calendar and settings, and are idempotent across restarts.
+
+**Required coverage:** Business-day boundaries (weekends, closures, time zone), idempotency, authorization and settings validation. Post-Gate-E deferred-regression route unless its brief decides otherwise: `fullRegression: DEFERRED_TO_ALV-N028`, `releaseCertified: false`; focused proof (happy path, failure paths, authorization, idempotency, audit) stays mandatory.
+
+**NEXT:** After final approval and closure, continue to item 65d — ALV-N032.
+
+## 65d — ALV-N032 — Late Arrival, Automatic No-Show and No-Show Fee
+
+**Type:** New Production — owner decision OD-35; proposal item 65d (id ALV-N032 reserved there)
+**Dependencies:** ALV-N031
+
+**Scope:** A late alert at 10 minutes and an automatic no-show at 30 minutes; the late notice goes to signed-in front-desk and office-manager users and to the provider; an optional no-show fee, off by default, as a new charge type; a wrong fee is corrected only by authorized billing users or the office manager, with a reason. Detailed settings, transaction and audit acceptance are in the proposal.
+
+**Before implementation approval:** an independently approved pre-implementation brief. No implementation code before that approval.
+
+**Acceptance:** Per the proposal: thresholds are applied once and deterministically; an arrival before the threshold prevents the no-show; the fee is charged only when enabled and never twice; corrections are authorized, reasoned and audited.
+
+**Required coverage:** Threshold boundaries, clock and restart behaviour, idempotency, fee ledger effects and corrections, authorization and audit. Post-Gate-E deferred-regression route unless its brief decides otherwise: `fullRegression: DEFERRED_TO_ALV-N028`, `releaseCertified: false`; focused proof (happy path, failure paths, authorization, idempotency, audit) stays mandatory.
+
+**NEXT:** After final approval and closure, continue to item 65 — ALV-N028.
+
+## Recorded later stories (ALV-N037 to ALV-N045) — release placement pending
+
+Owner decision 2026-12-10: these approved requests get story ids now; their release placement is decided separately. Each needs its own independently approved brief. Sources: `docs/stabilization/BACKLOG_RECONCILIATION_2026-12-10.md` and the ALV-N027 owner decision record.
+
+| Story | Scope |
+|---|---|
+| ALV-N037 | Safety tab layout: separate Alerts and Clearances, keep the summary (U-009) |
+| ALV-N038 | Treatment-plan internal layout (U-012) |
+| ALV-N039 | Patient workspace layout: tab counts and balance, U-100, U-101, U-102; the brief decides the Patient Summary sub-tab |
+| ALV-N040 | Maintained city list per practice country (U-032); needs a licensing and update policy |
+| ALV-N041 | Backup folder picker limited to approved server-side roots (U-033); needs a security design |
+| ALV-N042 | One prescribing workflow (D-04) |
+| ALV-N043 | Odontogram tooth artwork (E-01); the clinical meaning of a missing tooth (F-091/PD-09d) stays a separate decision |
+| ALV-N044 | Document filters behind a Filters button, behaviour unchanged (U-056) |
+| ALV-N045 | Confirmations for four immediate actions, one decision each: outside-party activation, account enable/disable, issuing a password reset, revoking sessions (U-057) |
 
 # 66 — ALV-N013 — Windows Installation, Upgrade, Schema Migration, and Rollback
 

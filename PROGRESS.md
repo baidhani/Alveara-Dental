@@ -5851,3 +5851,24 @@
   - What changed: ExportDomainCatalog excludes MfaRecoveryHandoffs (accounts_and_credentials) and UserPreferences (system_operations), as the owner decided; new ExportDomainCatalogTests theory for the decided groups; PatientDataPackageServiceTests.Nothing_secret_and_no_account_is_in_the_package also asserts both tables are listed as excluded and absent from the package. U-107 marked FIXED.
   - Verification: dotnet test ExportDomainCatalogTests + PatientDataPackageServiceTests + PatientOwnedDataTests: 27/27, exit 0, wall 124 s; the catalog completeness test passes.
   - Notes: production change limited to two table names; no migration. Not pushed.
+
+- [x] Planning: owner decision 2026-12-10, five stories before ALV-N028 and later story ids (no code)
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: execution plan items 65e ALV-N035 staff profiles, 65f ALV-N034 setup wizard, 65b ALV-N036 Replace appointment, 65c ALV-N031 reminders, 65d ALV-N032 late arrival/no-show, plus a recorded later-stories table ALV-N037 to ALV-N045; ALV-N028 dependencies, preflight and NEXT; status records (5 PLANNED, 9 DEFERRED); regression-ledger section; findings rows U-048, U-018, U-019; addenda in the ALV-N027 and ALV-N021 owner decision records (incl. the ALV-N031 "taken" correction); BUILD_STATE line; reconciliation sheet section 11.
+  - Verification: EXECUTION_STATUS.json parses (node JSON.parse); records listed num 65.2-65.6 and 68.1-68.9 with the intended dependencies; line endings unchanged (git ls-files --eol). Independent reviewer check pending.
+  - Notes: planning only, no test run. Not staged, not committed, not pushed.
+
+- [x] Planning: revised pre-ALV-N028 order, combined brief rev3, Part A review request (no code)
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: order ALV-N034 -> ALV-N035 -> ALV-N036 -> ALV-N031 -> ALV-N032 -> ALV-N028 in the plan (items 65f, 65e swapped; ALV-N029 NEXT to 65f), status records (ALV-N034 65.2 deps N030/N030-C01/N027/N029; ALV-N035 65.3 deps N034; ALV-N036 deps N035), BUILD_STATE, ledger, U-048 row, decision-record addenda, reconciliation section 11; no ALV-N035 Stage 1; estimate recorded (wizard week 1; 16-20 working days for all five). New docs/design/PRE_ALV-N028_COMBINED_BRIEF.md rev3 (owner answers D-1..D-11; Part B: calendar confirmation before any reminder, upgrade defaults send nothing, with a test). New .alveara/reviews/PRE-N028-BRIEF/PART-A-REVIEW-REQUEST.md (Part A only; Part B separate decision).
+  - Verification: EXECUTION_STATUS.json parses, record count unchanged, dependencies listed as intended; no "Stage 1" ordering left; line endings unchanged; brief SHA-256 9dcfc02e...e9754 recorded in the request.
+  - Notes: planning only, no test run. Not staged, not committed, not pushed. Waiting for the Part A review decision.
+
+- [x] Planning-only commit of the pre-ALV-N028 order, combined brief rev3 and Part A review request
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: the two planning entries above committed locally as one planning-only commit (11 paths); the Part A request now describes a committed review snapshot pinned to the SHA-256 of the staged brief blob.
+  - Verification: staged list checked against the 11 intended paths; committed brief blob SHA-256 compared with the hash in the request.
+  - Notes: local only, not pushed; Test-Data/ excluded; no ALV-N034 code before the Part A approval.
