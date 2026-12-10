@@ -5962,3 +5962,9 @@
   - What changed: docs/design/ALV-N035_PRE_IMPLEMENTATION_BRIEF.md rev2 per owner Go: duplicate display names allowed (unique index made non-unique; every name lookup listed with its change; username_taken and same-key replay kept distinct; display-only qualifier in lists and pickers); private fields (phone, email, date of birth, emergency contact) need ManagePracticeConfiguration and ManageUsers, omitted otherwise, ordinary edits keep stored values; failed photo replacement keeps the current photo and blob; D-N35-1..8 recorded, D-N35-9 (photo not private) for the reviewer; .alveara/reviews/ALV-N035-BRIEF/REVIEW-REQUEST-R02.md.
   - Verification: code survey at 20669f6 (file and line references cited in the brief); no code written; no tests run.
   - Notes: local only; implementation and push on hold until review decision R02.
+- [x] ALV-N035 brief review R02 recorded (APPROVED_FOR_IMPLEMENTATION)
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/reviews/ALV-N035-BRIEF/R02.md records the reviewer's approval of brief rev2 (e25db50, sha d315f884...) with three implementation checks (duplicate-name labels without logins and no usernames in scheduling responses; uncertain photo write verified before any blob delete; new spec in REAL_BACKEND_SPECS with discovery verified in both configurations).
+  - Verification: reviewer decision relayed by the owner; documents only; no tests run.
+  - Notes: local only; push on hold; implementation awaits the owner's Go.
