@@ -5823,3 +5823,10 @@
   - What changed: the reviewer's original R02 decision appended verbatim to .alveara/reviews/ALV-N029/R02.md under the existing decision record (commit and package references unchanged).
   - Verification: documentation only; closure status (af6fb09) and both handoff packages unchanged; no tests run.
   - Notes: not pushed.
+
+- [x] ALV-N028 Step 0 P0-D: ALV-N030 obligations added to the regression ledger (row C01-7 done)
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/PROGRAM_REGRESSION_LEDGER.md gains rows N30-1 to N30-6 and an "ALV-N030 (item 63a)" section derived only from the approved ALV-N030 R01/R02 handoffs, evidence and review R02; C01-7 marked DONE. Installed-supervisor exit-75 proof kept under ALV-N013.
+  - Verification: documents only, no test run; every row cites an existing ALV-N030 handoff, evidence folder or review file.
+  - Notes: not pushed.
