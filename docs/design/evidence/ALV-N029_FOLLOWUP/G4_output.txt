@@ -1,0 +1,808 @@
+﻿Test run for C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\bin\Debug\net10.0\Alveara.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\bin\Debug\net10.0\Alveara.Api.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.80]   Discovering: Alveara.Api.Tests
+[xUnit.net 00:00:02.37]   Discovered:  Alveara.Api.Tests
+[xUnit.net 00:00:02.40]   Starting:    Alveara.Api.Tests
+[TestDatabaseTemplate] {"timestamp":"2026-12-10T02:48:58.3561345+00:00","level":"warn","service":"backend-tests","role":"run","event":"template_leftover_reported","outcome":"success","context":{"count":2,"leftovers":["backup AlveraTemplate_c07fd9ca1dd643b1b16246bdc35a5ce7.bak (564.2 h old)","backup AlveraTemplate_c7784207f6c44316887b4e839070353d.bak (344.0 h old)"]}}
+[TestDatabaseTemplate] {"timestamp":"2026-12-10T02:49:17.339307+00:00","level":"info","service":"backend-tests","role":"run","event":"template_built","outcome":"success","context":{"migrations":98,"migrate_ms":15556,"total_ms":18966,"backup_bytes":8642560}}
+2026-12-10T02:49:18.203Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:49:18.449Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:49:18.450Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:49:18.450Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:49:18.630Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:49:18.888Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:49:19.725Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:49:19.861Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:49:19.861Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:49:19.861Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:49:19.871Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:49:20.014Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:49:20.045Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+2026-12-10T02:49:20.052Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.LoginThemeRotationGraceApiTests.A_restarted_host_gives_the_same_theme_for_every_instant_tested(order: "Sequential") [787 ms]
+2026-12-10T02:49:23.500Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:49:23.587Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:49:23.587Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:49:23.587Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:49:23.654Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:49:23.731Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:49:23.984Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:49:24.083Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:49:24.083Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:49:24.083Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:49:24.091Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:49:24.180Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+2026-12-10T02:49:24.181Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+2026-12-10T02:49:24.182Z fail: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_work_folder_not_deleted outcome=failure error_class=IOException
+  Passed Alveara.Api.Tests.LoginThemeRotationGraceApiTests.A_restarted_host_gives_the_same_theme_for_every_instant_tested(order: "Random") [439 ms]
+2026-12-10T02:49:28.086Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:49:28.212Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:49:28.212Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:49:28.212Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:49:28.283Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:49:28.367Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:49:28.652Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.LoginThemeRotationGraceApiTests.No_request_attribute_influences_the_public_result [183 ms]
+2026-12-10T02:49:32.080Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:49:32.385Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:49:32.385Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:49:32.385Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:49:32.482Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:49:32.554Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:49:32.633Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:49:32.642Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:49:32.750Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:49:32.751Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:49:32.767Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:49:32.769Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:49:32.950Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:49:33.035Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:49:33.035Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:49:33.035Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:49:33.059Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:49:33.203Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:49:33.222Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:49:33.490Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:49:33.490Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:49:33.490Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:49:33.496Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:49:33.645Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:49:33.760Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:49:33.842Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:49:33.842Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:49:33.842Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:49:33.848Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:49:33.977Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:49:34.058Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:49:34.162Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:49:34.162Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:49:34.162Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:49:34.168Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:49:34.255Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+2026-12-10T02:49:34.255Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+2026-12-10T02:49:34.256Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+2026-12-10T02:49:34.256Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+2026-12-10T02:49:34.256Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+2026-12-10T02:49:34.257Z fail: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_work_folder_not_deleted outcome=failure error_class=IOException
+  Passed Alveara.Api.Tests.LoginThemeRotationGraceApiTests.The_outgoing_link_survives_a_second_shuffle_for_the_whole_grace_period_and_is_404_once_neither_period_selects_it(period: "Daily") [1 s]
+2026-12-10T02:49:37.666Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:49:37.733Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:49:37.733Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:49:37.733Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:49:37.823Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:49:37.890Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:49:37.957Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:49:37.966Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:49:37.999Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:49:38.000Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:49:38.014Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:49:38.016Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:49:38.173Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:49:38.236Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:49:38.236Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:49:38.236Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:49:38.243Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:49:38.396Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:49:38.435Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:49:38.481Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:49:38.481Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:49:38.481Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:49:38.485Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:49:38.584Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:49:38.599Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:49:38.655Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:49:38.655Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:49:38.655Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:49:38.659Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:49:38.755Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:49:38.808Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:49:38.862Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:49:38.862Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:49:38.862Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:49:38.867Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:49:38.948Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+2026-12-10T02:49:38.948Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+2026-12-10T02:49:38.949Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+2026-12-10T02:49:38.950Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+2026-12-10T02:49:38.950Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+2026-12-10T02:49:38.950Z fail: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_work_folder_not_deleted outcome=failure error_class=IOException
+  Passed Alveara.Api.Tests.LoginThemeRotationGraceApiTests.The_outgoing_link_survives_a_second_shuffle_for_the_whole_grace_period_and_is_404_once_neither_period_selects_it(period: "Weekly") [994 ms]
+2026-12-10T02:49:42.348Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:49:42.423Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:49:42.423Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:49:42.423Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:49:42.477Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:49:42.575Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:49:42.774Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.LoginThemeRotationGraceApiTests.A_shuffle_before_the_rotation_starts_re_seeds_the_first_order_and_applies_from_the_first_period [162 ms]
+2026-12-10T02:49:46.256Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:49:46.330Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:49:46.330Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:49:46.330Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:49:46.396Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:49:46.482Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:49:46.530Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:49:46.538Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:49:46.571Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:49:46.572Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:49:46.587Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:49:46.590Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:49:46.604Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:49:46.606Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:49:47.107Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.LoginThemeRotationGraceApiTests.The_image_route_serves_exactly_the_current_and_previous_periods_images_including_the_fixed_background_on_the_first_day [582 ms]
+2026-12-10T02:49:50.506Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:49:50.580Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:49:50.581Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:49:50.581Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:49:50.636Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:49:50.737Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:49:50.747Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:49:50.755Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:49:50.805Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:49:50.807Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:49:50.929Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:49:51.007Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:49:51.007Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:49:51.007Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:49:51.013Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:49:51.161Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:49:51.337Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:49:51.402Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:49:51.402Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:49:51.402Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:49:51.407Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:49:51.547Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:49:51.682Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+2026-12-10T02:49:51.683Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+2026-12-10T02:49:51.683Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.LoginThemeRotationGraceApiTests.Both_public_routes_are_no_store_and_rate_limited [940 ms]
+2026-12-10T02:49:55.103Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:49:55.166Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:49:55.166Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:49:55.166Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:49:55.241Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:49:55.321Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:49:55.377Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:49:55.386Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:49:55.418Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:49:55.420Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:49:55.609Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:49:55.683Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:49:55.683Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:49:55.683Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:49:55.689Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:49:55.813Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:49:55.828Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:49:55.917Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:49:55.917Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:49:55.917Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:49:55.922Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:49:56.054Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:49:56.181Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+2026-12-10T02:49:56.182Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+2026-12-10T02:49:56.182Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.LoginThemeRotationGraceApiTests.With_two_backgrounds_A_then_B_then_A_keeps_As_link_valid_throughout [811 ms]
+2026-12-10T02:49:59.604Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:49:59.689Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:49:59.689Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:49:59.689Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:49:59.756Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:49:59.839Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:49:59.871Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:49:59.879Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:49:59.891Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:49:59.892Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:49:59.903Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:49:59.906Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:49:59.938Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:49:59.940Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:00.105Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.ExportDomainCatalogTests.Every_exclusion_has_a_reason_and_every_domain_a_stable_key_and_a_title [6 ms]
+  Passed Alveara.Api.Tests.ExportDomainCatalogTests.The_sign_in_theme_rotation_tables_are_named_in_the_catalog_exactly_once(table: "LoginThemeRotationEntries") [4 ms]
+  Passed Alveara.Api.Tests.ExportDomainCatalogTests.The_sign_in_theme_rotation_tables_are_named_in_the_catalog_exactly_once(table: "LoginThemeRotationEpochs") [< 1 ms]
+  Passed Alveara.Api.Tests.ExportDomainCatalogTests.The_catalog_names_the_domains_and_exclusion_groups_the_manifest_will_report_today [< 1 ms]
+  Passed Alveara.Api.Tests.ExportDomainCatalogTests.A_table_that_holds_credentials_or_keys_is_never_in_a_domain_the_package_carries [1 ms]
+  Passed Alveara.Api.Tests.ExportDomainCatalogTests.Every_table_that_holds_a_patient_id_is_in_a_domain_the_package_carries [2 ms]
+  Passed Alveara.Api.Tests.LoginPresentationApiTests.An_added_background_is_stored_only_as_its_derivative_and_served_only_while_selected_with_strict_headers [544 ms]
+2026-12-10T02:50:03.514Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:50:03.609Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:50:03.609Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:50:03.609Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:50:03.727Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:50:03.762Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:50:04.392Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.LoginPresentationApiTests.Configuration_needs_the_account_permission_and_CSRF_and_ManageUsers_grants_and_revokes_it_audited [916 ms]
+2026-12-10T02:50:07.831Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:50:07.926Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:50:07.926Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:50:07.926Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:50:08.004Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:50:08.079Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:50:08.117Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:08.126Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:08.246Z warn: Alveara.Api.Architecture.LoginPresentation.LoginPresentationService[0]
+      login_background_fallback reason=missing_file image=595cbbc3-1da3-4fbf-8457-8f8aa0e32104
+2026-12-10T02:50:08.252Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.LoginPresentationApiTests.A_selected_background_whose_file_is_missing_falls_back_to_the_bundled_default [461 ms]
+2026-12-10T02:50:11.668Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:50:11.738Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:50:11.738Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:50:11.738Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:50:11.859Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:50:11.902Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:50:12.155Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.LoginPresentationApiTests.Settings_are_validated_concurrency_checked_and_audited_without_the_notice_text_and_a_disabled_notice_is_not_sent [525 ms]
+2026-12-10T02:50:15.551Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:50:15.637Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:50:15.637Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:50:15.637Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:50:15.696Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:50:15.795Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:50:15.832Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:15.841Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:15.871Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:15.872Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:15.883Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:15.886Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:15.898Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:15.899Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:15.911Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:15.912Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:15.922Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:15.923Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:15.936Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:15.937Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:15.947Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:15.948Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:15.957Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:15.959Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:15.971Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:15.972Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:15.982Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:15.983Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:15.994Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:15.996Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:16.005Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:16.006Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:16.017Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:16.018Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:16.030Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:16.031Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:16.041Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:16.042Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:16.052Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:16.053Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:16.063Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:16.064Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:16.075Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:16.076Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:16.086Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:16.087Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:16.097Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:16.098Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:16.108Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:16.109Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:16.120Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:16.121Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:16.130Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:16.132Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:16.141Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:16.143Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:16.154Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:16.155Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:16.167Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:16.168Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:16.178Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:16.179Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:16.191Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:16.193Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:16.203Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:16.204Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:16.217Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:16.218Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:16.224Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.LoginPresentationApiTests.At_most_30_added_backgrounds_are_available_at_once [708 ms]
+2026-12-10T02:50:19.647Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:50:19.728Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:50:19.728Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:50:19.728Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:50:19.734Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:50:19.772Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.LoginPresentationApiTests.The_anonymous_presentation_is_the_teal_tile_default_with_the_USA_notice_and_is_never_cached [166 ms]
+2026-12-10T02:50:23.191Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:50:23.259Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:50:23.259Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:50:23.259Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:50:23.353Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:50:23.416Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:50:23.727Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.LoginPresentationApiTests.The_bootstrap_administrator_holds_the_permission_and_a_later_Admin_does_not [573 ms]
+2026-12-10T02:50:27.199Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:50:27.262Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:50:27.262Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:50:27.262Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:50:27.317Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:50:27.414Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:50:27.652Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.LoginThemeHostZoneTests.Daily_boundaries_hold_in_practice_zones_that_differ_from_the_host_zone(withDst: True) [55 ms]
+  Standard Output Messages:
+ host zone: Central Standard Time (base offset -06:00:00, DST True); practice zone under test: Europe/London (DST True)
+ Europe/London: days that are not 24 hours long in 2030: [23, 25]
+
+
+  Passed Alveara.Api.Tests.LoginThemeHostZoneTests.Daily_boundaries_hold_in_practice_zones_that_differ_from_the_host_zone(withDst: False) [2 ms]
+  Standard Output Messages:
+ host zone: Central Standard Time (base offset -06:00:00, DST True); practice zone under test: Asia/Tokyo (DST False)
+ Asia/Tokyo: days that are not 24 hours long in 2030: []
+
+
+  Passed Alveara.Api.Tests.LoginThemeRotationApiTests.Without_the_permission_403_without_sign_in_401_and_nothing_is_written [198 ms]
+2026-12-10T02:50:31.092Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:50:31.158Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:50:31.158Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:50:31.158Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:50:31.233Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:50:31.313Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:50:31.440Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.LoginThemeRotationApiTests.The_seed_is_never_in_an_audit_row_a_log_line_or_either_read_and_a_no_op_save_writes_no_audit [105 ms]
+2026-12-10T02:50:34.888Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:50:34.989Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:50:34.989Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:50:34.989Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:50:35.114Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:50:35.140Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:50:35.917Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.LoginThemeRotationApiTests.Modes_switch_with_audit_a_future_start_shows_the_fixed_background_until_that_midnight_and_Manual_restores_it [655 ms]
+2026-12-10T02:50:39.317Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:50:39.414Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:50:39.414Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:50:39.414Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:50:39.477Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:50:39.572Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:50:39.614Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:39.622Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:39.785Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.LoginThemeRotationApiTests.Every_validation_rule_is_refused_with_its_code_and_nothing_is_written [175 ms]
+2026-12-10T02:50:43.188Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:50:43.252Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:50:43.252Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:50:43.252Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:50:43.320Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:50:43.410Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:50:43.426Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:43.434Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:43.466Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:43.467Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:43.480Z warn: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[9]
+      A request body size limit could not be applied. This server does not support the IHttpMaxRequestBodySizeFeature.
+2026-12-10T02:50:43.483Z warn: Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter[1]
+      A request body size limit could not be applied. This server does not support the IHttpRequestBodySizeFeature.
+2026-12-10T02:50:43.684Z warn: Alveara.Api.Architecture.LoginPresentation.LoginPresentationService[0]
+      login_background_fallback reason=rotation_entry_unusable entry=added image 141f40fa-ce4f-4c35-8d9c-098417039658 (Fill)
+2026-12-10T02:50:43.701Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.LoginThemeRotationApiTests.The_saved_fixed_background_cannot_be_inactivated_in_any_mode_while_a_list_only_image_can_and_drops_out_at_once [280 ms]
+2026-12-10T02:50:47.060Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:50:47.127Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:50:47.127Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:50:47.127Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:50:47.239Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:50:47.280Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:50:47.463Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.LoginThemeRotationApiTests.A_stale_row_version_is_409_and_of_two_concurrent_saves_one_wins [125 ms]
+2026-12-10T02:50:50.923Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:50:50.986Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:50:50.986Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:50:50.986Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:50:51.051Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:50:51.144Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:50:51.304Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.LoginThemeRotationApiTests.A_save_that_is_not_shuffle_again_keeps_every_stored_seed [119 ms]
+2026-12-10T02:50:54.678Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T02:50:54.780Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T02:50:54.780Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T02:50:54.780Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T02:50:54.855Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T02:50:54.932Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T02:50:55.150Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+[xUnit.net 00:02:03.77]   Finished:    Alveara.Api.Tests
+[TestDatabaseTemplate] {"timestamp":"2026-12-10T02:50:58.229614+00:00","level":"info","service":"backend-tests","role":"run","event":"template_summary","outcome":"success","context":{"builds":1,"rebuilds":0,"clones":24,"fallbacks":0,"real_migration_fixtures":0,"build_ms":18966,"restore_ms_total":7598}}
+  Passed Alveara.Api.Tests.LoginThemeRotationApiTests.Start_date_rules_a_changed_date_is_checked_an_unchanged_passed_date_is_kept_and_a_weekly_change_rechecks_it [195 ms]
+
+Test Run Successful.
+Total tests: 32
+     Passed: 32
+ Total time: 2.0956 Minutes

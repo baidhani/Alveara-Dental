@@ -15,7 +15,8 @@ public record SetLoginBackgroundActiveRequest(bool? IsActive, string? RowVersion
 /// <summary>
 /// ALV-N020-C01. Anonymous: <c>GET api/public/login-presentation</c> (what the sign-in page shows; <c>no-store</c>) and
 /// <c>GET api/public/login-background/{sha256}.{png|jpg}</c> (ONLY the currently selected added derivative; 404 for anything else; fixed type, nosniff,
-/// same-origin resource policy, sandbox CSP, server-controlled name, immutable cache because the URL is content-addressed). Both are rate-limited per IP.
+/// same-origin resource policy, sandbox CSP, server-controlled name). Both are rate-limited per IP and <c>no-store</c>: ALV-N029 (brief AC-7) replaces the image's
+/// former immutable cache, because a scheduled image is served only for the current and previous period, and a cached copy must not outlive that.
 /// Configuration (signed in + <see cref="AccountPermission.ManageLoginPresentation"/>; CSRF on every change): read, save, add a background, change availability,
 /// and the administrator's own thumbnails.
 /// </summary>
@@ -55,11 +56,11 @@ public partial class LoginPresentationController(LoginPresentationService presen
     [EnableRateLimiting(ReadRateLimitPolicy)]
     public Task<IActionResult> GetPublicImage(string name, CancellationToken ct) => Run(async () =>
     {
+        Response.Headers.CacheControl = "no-store";                                                         // ALV-N029 AC-7: set first, so a 404 (e.g. after the grace period) carries it too
         var match = PublicImageName().Match(name ?? string.Empty);
         if (!match.Success) return NotFound();
         var opened = await presentation.OpenSelectedAsync(match.Groups["sha"].Value, match.Groups["ext"].Value, ct);
         if (opened is not { } file) return NotFound();
-        Response.Headers.CacheControl = "public, max-age=31536000, immutable";
         return (IActionResult)ImageResult(file.Stream, file.ContentType, file.Extension);
     });
 

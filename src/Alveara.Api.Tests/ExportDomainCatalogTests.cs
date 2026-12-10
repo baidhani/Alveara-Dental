@@ -28,6 +28,19 @@ public class ExportDomainCatalogTests
         Assert.Empty(named.Except(ModelTables()));                                                             // no name is stale
     }
 
+    /// <summary>
+    /// ALV-N029 R01 follow-up (AC-8): the two sign-in theme rotation tables are tables of the model and each is named exactly once in the catalog. Focused on
+    /// ALV-N029's tables only, so it does not depend on the completeness test above (which fails while U-107 is open).
+    /// </summary>
+    [Theory]
+    [InlineData("LoginThemeRotationEntries")]
+    [InlineData("LoginThemeRotationEpochs")]
+    public void The_sign_in_theme_rotation_tables_are_named_in_the_catalog_exactly_once(string table)
+    {
+        Assert.Contains(table, ModelTables());
+        Assert.Equal(1, ExportDomainCatalog.AllTables.Count(t => t == table));
+    }
+
     [Fact]
     public void Every_table_that_holds_a_patient_id_is_in_a_domain_the_package_carries()
     {

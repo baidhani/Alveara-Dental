@@ -69,6 +69,34 @@ public class LoginThemeRotationGraceApiTests : LoginThemeRotationTestBase
         Assert.Equal("no-store", response.Headers.CacheControl?.ToString());
     }
 
+    /// <summary>
+    /// ALV-N029 R01 follow-up (AC-7): both anonymous routes answer <c>no-store</c> and are rate-limited (fixed window of 120 per minute per address, Program.cs).
+    /// Each route is counted on a fresh host, so its limiter starts empty and the other route's requests cannot use up its budget.
+    /// </summary>
+    [Fact]
+    public async Task Both_public_routes_are_no_store_and_rate_limited()
+    {
+        var f = await AddImageAsync(30);
+        var other = await AddImageAsync(90);                                                               // active, but neither the current nor the previous selection
+        await SaveOkAsync(new Dictionary<string, object?> { ["backgroundKind"] = "Added", ["bundledKey"] = null, ["addedImageId"] = f.Id, ["displayMode"] = "Fill" });
+        foreach (var (url, status) in new[] { ("/api/public/login-presentation", HttpStatusCode.OK), (f.Url, HttpStatusCode.OK), (other.Url, HttpStatusCode.NotFound) })
+        {
+            var response = await Host.CreateClient().GetAsync(url);
+            Assert.Equal(status, response.StatusCode);
+            Assert.Equal("no-store", response.Headers.CacheControl?.ToString());                            // the image 404 carries it too
+        }
+
+        foreach (var url in new[] { "/api/public/login-presentation", f.Url })
+        {
+            await RestartAsync();                                                                          // a fresh limiter
+            var anonymous = Host.CreateClient();
+            var statuses = new List<HttpStatusCode>();
+            for (var i = 0; i < 121; i++) statuses.Add((await anonymous.GetAsync(url)).StatusCode);
+            Assert.All(statuses.Take(120), s => Assert.Equal(HttpStatusCode.OK, s));
+            Assert.Equal(HttpStatusCode.TooManyRequests, statuses[120]);
+        }
+    }
+
     [Theory]
     [InlineData("Sequential")]
     [InlineData("Random")]

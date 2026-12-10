@@ -190,6 +190,27 @@ public class LoginThemeRotationApiTests : LoginThemeRotationTestBase
         Assert.Equal((0, 0, "Manual"), await StoredAsync());
     }
 
+    /// <summary>
+    /// ALV-N029 R01 follow-up (AC-4, "other saves keep the seed"): saves that are not "Shuffle again" (the footer notice, the fixed background, an entry's display mode)
+    /// leave every stored random-order epoch unchanged: same count, start dates and seeds. Seeds are compared as booleans only, so no seed is ever printed.
+    /// </summary>
+    [Fact]
+    public async Task A_save_that_is_not_shuffle_again_keeps_every_stored_seed()
+    {
+        await SaveOkAsync(Schedule("Daily", "Random", Today, Three));
+        var before = await EpochsAsync();
+        Assert.Single(before);
+
+        await SaveOkAsync(new Dictionary<string, object?> { ["useDefaultNotice"] = false, ["footerNoticeText"] = "Staff sign-in only." });
+        await SaveOkAsync(new Dictionary<string, object?> { ["backgroundKind"] = "Bundled", ["bundledKey"] = "blue-doodle", ["addedImageId"] = null, ["displayMode"] = "Fill" });
+        await SaveOkAsync(Schedule("Daily", "Random", null, [Bundled("teal-doodle", "Fill"), Bundled("blue-doodle"), Bundled("violet-operatory")]));
+
+        var after = await EpochsAsync();
+        Assert.Equal(before.Count, after.Count);
+        Assert.Equal(before.Select(e => e.StartDate), after.Select(e => e.StartDate));
+        Assert.True(before.Zip(after).All(p => p.First.Seed.AsSpan().SequenceEqual(p.Second.Seed)), "a save that is not Shuffle again changed a stored seed");
+    }
+
     [Fact]
     public async Task The_seed_is_never_in_an_audit_row_a_log_line_or_either_read_and_a_no_op_save_writes_no_audit()
     {
