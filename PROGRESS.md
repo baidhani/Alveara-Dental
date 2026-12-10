@@ -5914,3 +5914,9 @@
   - What changed: .alveara/handoffs/ALV-N034/R01.md and R01-evidence (acceptance map to server G1-2 38/38, client C-1 174/174, real-backend W-3 10/10; test results; package exclusions of the two password screenshots; changed files; demo; parent regression; next-story impact; open findings); EXECUTION_STATUS ALV-N034 AWAITING_REVIEW R01 (evidenceCommit null, fullRegression DEFERRED_TO_ALV-N028, push hold); ledger rows N34-1 to N34-4 and R01 line; U-108 (shared staff replay by key) in UNASSIGNED_FINDINGS; BUILD_STATE line.
   - Verification: all 17 remaining walkthrough images checked; evidence hashes recomputed from committed files; EXECUTION_STATUS.json parses and only the ALV-N034 record changed.
   - Notes: local only; push on hold (password screenshots in the history of 35e0d0b). No test run.
+- [x] ALV-N034 R02 follow-up test: resume after sign-out and after Close guided setup
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: new real-backend spec e2e/practice-setup-wizard-resume-real-backend.spec.ts (R0 fresh practice to wizard; R1 save practice information, a location and an operatory, step 4, sign out, sign in, dashboard card "you stopped at step 4 of 7", resume at step 4 with data on screen and via API; R2 Close guided setup, card gone also after reload, Practice Configuration "Open guided setup" reopens at step 4 with the same data, state InProgress) and its config playwright.practice-setup-wizard-resume.config.ts; evidence W-4 (failed run) and W-5.
+  - Verification: W-5 3/3 passed, exit 0, wall 46 s, 6 screenshots checked (no credentials); W-4 kept as a failed run (test omitted the location operatories require; product correct).
+  - Notes: local only, not pushed (push hold stands). Owner-approved run.

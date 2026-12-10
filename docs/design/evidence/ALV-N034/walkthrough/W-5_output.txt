@@ -1,0 +1,16 @@
+﻿Database AlveraWalk_playwright_practice_setup_wizard_resume__23da894e created in C:\.alvera-data\Test-Data\Database
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.96
+Done.
+Database state: Fresh
+Chain host healthy on http://127.0.0.1:5072 (environment Test, test support on); running 
+playwright.practice-setup-wizard-resume.config.ts ...
+The chain host asked to be restarted (exit code 75); starting it again (1).
+Chain host restarts on exit code 75: 1
+Database AlveraWalk_playwright_practice_setup_wizard_resume__23da894e dropped (its files went with it).
+Output kept in 
+C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\docs\design\evidence\ALV-N034\walkthrough\W-5_screens
