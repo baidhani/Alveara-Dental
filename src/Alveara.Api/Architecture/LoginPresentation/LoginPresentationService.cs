@@ -2,6 +2,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Alveara.Api.Architecture.Auditing;
 using Alveara.Api.Architecture.Configuration;
+using Alveara.Api.Architecture.Time;
 using Alveara.Api.Data;
 
 namespace Alveara.Api.Architecture.LoginPresentation;
@@ -20,6 +21,8 @@ public static class LoginPresentationAuditEvents
     public const string BackgroundSelected = "LoginBackgroundSelected";
     public const string FooterNoticeChanged = "LoginFooterNoticeChanged";
     public const string FooterNoticeReset = "LoginFooterNoticeReset";
+    public const string ThemeModeChanged = "LoginThemeModeChanged";          // ALV-N029
+    public const string ThemeRotationChanged = "LoginThemeRotationChanged";  // ALV-N029: never the seed
 }
 
 /// <summary>What the sign-in page needs, identical for every visitor. <see cref="AddedImageUrl"/> is set only for an added background.</summary>
@@ -29,9 +32,16 @@ public sealed record AddedBackgroundView(Guid Id, string DisplayName, int Width,
 
 public sealed record AdminLoginPresentation(
     string BackgroundKind, string? BundledKey, Guid? AddedImageId, string DisplayMode, string? FooterNoticeText, bool ShowFooterNotice, string? DeploymentDefaultNotice,
-    IReadOnlyList<BundledBackground> Bundled, IReadOnlyList<AddedBackgroundView> Added, int MaxActiveAdded, string RowVersion);
+    IReadOnlyList<BundledBackground> Bundled, IReadOnlyList<AddedBackgroundView> Added, int MaxActiveAdded, string RowVersion, LoginThemeScheduleView Schedule);
 
-public sealed record SaveLoginPresentation(string? BackgroundKind, string? BundledKey, Guid? AddedImageId, string? DisplayMode, string? FooterNoticeText, bool? UseDefaultNotice, bool? ShowFooterNotice, string? RowVersion);
+/// <summary>
+/// The save request. The fixed-background fields are as before ALV-N020-C01. ALV-N029 adds the optional scheduling fields (brief 3.8): omitted <see cref="Mode"/>
+/// keeps the stored schedule; <see cref="Seed"/> exists only so a client-supplied seed is refused (400 <c>seed_not_accepted</c>).
+/// </summary>
+public sealed record SaveLoginPresentation(
+    string? BackgroundKind, string? BundledKey, Guid? AddedImageId, string? DisplayMode, string? FooterNoticeText, bool? UseDefaultNotice, bool? ShowFooterNotice, string? RowVersion,
+    string? Mode = null, string? Period = null, string? Order = null, IReadOnlyList<LoginRotationEntryRequest?>? Rotation = null, string? WeekStartDay = null,
+    string? StartDate = null, bool? NewRandomOrder = null, string? Seed = null);
 
 /// <summary>
 /// ALV-N020-C01: the sign-in presentation. Every write is authorized by the caller's controller (ManageLoginPresentation + CSRF), validated here, concurrency-checked
@@ -39,7 +49,7 @@ public sealed record SaveLoginPresentation(string? BackgroundKind, string? Bundl
 /// Failure modes: an invalid stored selection or a missing/unreadable derivative falls back to the bundled default at read time (and is logged); a refused
 /// upload stores nothing; a derivative whose row cannot be written is removed again. No retry: each operation is one administrator action.
 /// </summary>
-public class LoginPresentationService(AlveraDbContext db, LoginBackgroundStore store, IConfiguration configuration, ILogger<LoginPresentationService> log)
+public class LoginPresentationService(AlveraDbContext db, LoginBackgroundStore store, IConfiguration configuration, ILogger<LoginPresentationService> log, IPracticeClock clock)
 {
     public const int MaxActiveAdded = 30;
     public const int DisplayNameMaxLength = 60;
@@ -55,40 +65,86 @@ public class LoginPresentationService(AlveraDbContext db, LoginBackgroundStore s
     private Task<LoginPresentationSettings> SettingsAsync(bool track, CancellationToken ct) =>
         (track ? db.LoginPresentationSettings : db.LoginPresentationSettings.AsNoTracking()).SingleAsync(s => s.Id == LoginPresentationSettings.SingletonId, ct);
 
-    public async Task<PublicLoginPresentation> GetPublicAsync(CancellationToken ct)
+    /// <summary>Test seam (ALV-N029 read-consistency test): awaited between the settings read and the list/epoch reads. Null in production.</summary>
+    public Func<CancellationToken, Task>? AfterSettingsReadForTests { get; set; }
+
+    /// <summary>
+    /// ALV-N029: the stored schedule state and the catalog facts, read once per request for the shared resolver, as ONE consistent view. The settings, list, epochs
+    /// and images are separate queries, so outside a save they run in a short transaction holding the catalog lock shared: a save (which holds it exclusive for its
+    /// whole transaction) either committed before the first query or starts after the last, so the resolver never sees old settings with a new list or order.
+    /// Inside a save the caller's exclusive lock already gives that. Failure mode: the lock is not had within the guard's timeout = 409 <c>catalog_busy</c>.
+    /// </summary>
+    private async Task<(LoginPresentationSettings Settings, LoginThemeScheduleState State, LoginThemeUsability Usability)> ThemeStateAsync(CancellationToken ct)
     {
-        var s = await SettingsAsync(false, ct);
-        var notice = s.ShowFooterNotice ? s.FooterNoticeText ?? DeploymentDefaultNotice() : null;
-        var fallback = new PublicLoginPresentation(LoginBackgroundKinds.Bundled, LoginBackgroundCatalog.DefaultKey, null, LoginDisplayModes.Tile, notice);
-
-        if (s.BackgroundKind == LoginBackgroundKinds.Bundled)
-        {
-            var bundled = LoginBackgroundCatalog.Find(s.BundledKey);
-            if (bundled is null || (s.DisplayMode == LoginDisplayModes.Tile && !bundled.TileAllowed))
-            {
-                log.LogWarning("login_background_fallback reason=bundled_invalid key={Key}", s.BundledKey);
-                return fallback;
-            }
-            return new(LoginBackgroundKinds.Bundled, bundled.Key, null, s.DisplayMode, notice);
-        }
-
-        var image = s.AddedImageId is { } id ? await db.LoginBackgroundImages.AsNoTracking().SingleOrDefaultAsync(i => i.Id == id, ct) : null;
-        if (image is null || !image.IsActive || !store.Exists(image.StorageName))
-        {
-            log.LogWarning("login_background_fallback reason={Reason} image={ImageId}", image is null ? "missing_row" : !image.IsActive ? "inactive" : "missing_file", s.AddedImageId);
-            return fallback;
-        }
-        return new(LoginBackgroundKinds.Added, null, $"/api/public/login-background/{image.Sha256}.{image.Extension}", s.DisplayMode, notice);
+        if (db.Database.CurrentTransaction is not null) return await ReadThemeStateAsync(ct);
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await LoginBackgroundCatalogGuard.AcquireAsync(db, ct, shared: true);
+        var result = await ReadThemeStateAsync(ct);
+        await transaction.CommitAsync(ct);
+        return result;
     }
 
-    /// <summary>Opens the derivative only when <paramref name="sha256"/> is the CURRENT, active, added selection; anything else is null (the caller answers 404).</summary>
-    public async Task<(Stream Stream, string ContentType, string Extension)?> OpenSelectedAsync(string sha256, string extension, CancellationToken ct)
+    private async Task<(LoginPresentationSettings Settings, LoginThemeScheduleState State, LoginThemeUsability Usability)> ReadThemeStateAsync(CancellationToken ct)
     {
         var s = await SettingsAsync(false, ct);
-        if (s.BackgroundKind != LoginBackgroundKinds.Added || s.AddedImageId is not { } id) return null;
-        var image = await db.LoginBackgroundImages.AsNoTracking().SingleOrDefaultAsync(i => i.Id == id, ct);
-        if (image is null || !image.IsActive || image.Sha256 != sha256 || image.Extension != extension || !store.Exists(image.StorageName)) return null;
-        return (store.OpenRead(image.StorageName), image.ContentType, image.Extension);
+        if (AfterSettingsReadForTests is { } hook) await hook(ct);
+        var state = await LoginThemeState.LoadAsync(db, s, ct);
+        return (s, state, await LoginThemeState.UsabilityAsync(db, store, state, ct));
+    }
+
+    /// <summary>ALV-N029 (brief 3.1): <c>Resolve(instant)</c>, the one function behind the public read, the image route and the preview. Logs each fallback.</summary>
+    private LoginThemeResolution Resolve(LoginThemeScheduleState state, LoginThemeUsability usability, DateTimeOffset instant, bool logFallbacks)
+    {
+        var r = LoginThemeSchedule.Resolve(state, clock.PracticeTimeZone, instant, usability.IsUsable);
+        if (!logFallbacks) return r;
+        foreach (var e in r.Unusable) log.LogWarning("login_background_fallback reason=rotation_entry_unusable entry={Entry}", e.ToString());
+        if (r.Source == LoginThemeSource.RotationEmpty) log.LogWarning("login_background_fallback reason=rotation_empty");
+        return r;
+    }
+
+    public async Task<PublicLoginPresentation> GetPublicAsync(CancellationToken ct)
+    {
+        var (s, state, usability) = await ThemeStateAsync(ct);
+        var notice = s.ShowFooterNotice ? s.FooterNoticeText ?? DeploymentDefaultNotice() : null;
+        var fallback = new PublicLoginPresentation(LoginBackgroundKinds.Bundled, LoginBackgroundCatalog.DefaultKey, null, LoginDisplayModes.Tile, notice);
+        var theme = Resolve(state, usability, clock.UtcNow, logFallbacks: true).Theme;
+
+        if (theme.Kind == LoginBackgroundKinds.Bundled)
+        {
+            var bundled = LoginBackgroundCatalog.Find(theme.BundledKey);
+            if (bundled is null || (theme.DisplayMode == LoginDisplayModes.Tile && !bundled.TileAllowed))
+            {
+                log.LogWarning("login_background_fallback reason=bundled_invalid key={Key}", theme.BundledKey);
+                return fallback;
+            }
+            return new(LoginBackgroundKinds.Bundled, bundled.Key, null, theme.DisplayMode, notice);
+        }
+
+        var image = usability.Image(theme.AddedImageId);
+        if (image is null || !image.IsActive || !store.Exists(image.StorageName))
+        {
+            log.LogWarning("login_background_fallback reason={Reason} image={ImageId}", image is null ? "missing_row" : !image.IsActive ? "inactive" : "missing_file", theme.AddedImageId);
+            return fallback;
+        }
+        return new(LoginBackgroundKinds.Added, null, $"/api/public/login-background/{image.Sha256}.{image.Extension}", theme.DisplayMode, notice);
+    }
+
+    /// <summary>
+    /// Opens the derivative only when <paramref name="sha256"/> is the active added image that <c>Resolve</c> selects for the current period or for the previous
+    /// period (ALV-N029 brief 3.7: the image-link grace; Manual and before the start date both resolve to the fixed background); anything else is null (404).
+    /// </summary>
+    public async Task<(Stream Stream, string ContentType, string Extension)?> OpenSelectedAsync(string sha256, string extension, CancellationToken ct)
+    {
+        var (_, state, usability) = await ThemeStateAsync(ct);
+        var now = clock.UtcNow;
+        var previous = LoginThemeSchedule.PreviousPeriodInstant(state, clock.PracticeTimeZone, now);
+        foreach (var theme in new[] { Resolve(state, usability, now, false).Theme, Resolve(state, usability, previous, false).Theme })
+        {
+            if (theme.Kind != LoginBackgroundKinds.Added || usability.Image(theme.AddedImageId) is not { } image) continue;
+            if (image.IsActive && image.Sha256 == sha256 && image.Extension == extension && store.Exists(image.StorageName))
+                return (store.OpenRead(image.StorageName), image.ContentType, image.Extension);
+        }
+        return null;
     }
 
     /// <summary>The derivative of any added image, for the presentation administrator's own thumbnails (authorized by the caller).</summary>
@@ -101,12 +157,13 @@ public class LoginPresentationService(AlveraDbContext db, LoginBackgroundStore s
 
     public async Task<AdminLoginPresentation> GetAdminAsync(CancellationToken ct)
     {
-        var s = await SettingsAsync(false, ct);
+        var (s, state, usability) = await ThemeStateAsync(ct);
         var added = await db.LoginBackgroundImages.AsNoTracking().OrderByDescending(i => i.AddedAtUtc).ToListAsync(ct);
+        var schedule = LoginThemeState.ViewOf(s, state, usability, LoginThemeSchedule.PracticeDate(clock.PracticeTimeZone, clock.UtcNow));
         return new(s.BackgroundKind, s.BundledKey, s.AddedImageId, s.DisplayMode, s.FooterNoticeText, s.ShowFooterNotice, DeploymentDefaultNotice(),
             LoginBackgroundCatalog.Bundled,
             added.Select(i => new AddedBackgroundView(i.Id, i.DisplayName, i.Width, i.Height, i.SuggestedDisplayMode, i.IsActive, i.AddedAtUtc, Convert.ToBase64String(i.RowVersion))).ToList(),
-            MaxActiveAdded, Convert.ToBase64String(s.RowVersion));
+            MaxActiveAdded, Convert.ToBase64String(s.RowVersion), schedule);
     }
 
     /// <summary>One catalog change at a time (R02): runs <paramref name="work"/> in a transaction that holds the catalog lock; commits only if it returns.</summary>
@@ -155,6 +212,9 @@ public class LoginPresentationService(AlveraDbContext db, LoginBackgroundStore s
         }
 
         var s = await SettingsAsync(true, ct);
+        var now = clock.UtcNow;
+        var plan = await LoginThemeRotationWriter.ValidateAsync(db, request, s, LoginThemeSchedule.PracticeDate(clock.PracticeTimeZone, now), ct);   // ALV-N029: refusals before any write
+        var before = await LoginThemeState.LoadAsync(db, s, ct);
         ConfigurationWrite.ApplyExpectedVersion(db, s, request.RowVersion);
         var beforeRef = Describe(s.BackgroundKind, s.BundledKey, s.AddedImageId);
         var afterRef = Describe(request.BackgroundKind!, bundledKey, addedId);
@@ -178,6 +238,13 @@ public class LoginPresentationService(AlveraDbContext db, LoginBackgroundStore s
         else if (beforeText != noticeText || beforeShow != show)
             Audit(LoginPresentationAuditEvents.FooterNoticeChanged, actor,
                 $"Sign-in footer notice: shown {Show(beforeShow)} -> {Show(show)}; text {(beforeText == noticeText ? "unchanged" : "changed")} ({(noticeText is null ? "deployment default" : $"custom, {noticeText.Length} characters")}).");
+
+        if (plan is not null)
+        {
+            var catalog = new LoginThemeUsability(await db.LoginBackgroundImages.AsNoTracking().ToDictionaryAsync(i => i.Id, ct), store);
+            foreach (var (eventType, details) in await LoginThemeRotationWriter.ApplyAsync(db, s, plan, before, catalog.IsUsable, clock.PracticeTimeZone, now, ct))
+                Audit(eventType, actor, details);
+        }
 
         await SaveGuardedAsync(ct);
         return await GetAdminAsync(ct);

@@ -81,12 +81,75 @@ internal static class LoginPresentationModel
                 t.HasCheckConstraint("CK_LoginPresentationSettings_Mode", $"[DisplayMode] COLLATE Latin1_General_CS_AS IN ({PrescriptionModel.In(LoginDisplayModes.All)})");
                 t.HasCheckConstraint("CK_LoginPresentationSettings_Notice", "[FooterNoticeText] IS NULL OR LEN(LTRIM(RTRIM([FooterNoticeText]))) > 0");
                 t.HasCheckConstraint("CK_LoginPresentationSettings_Time", $"[UpdatedAtUtc] >= {Utc} AND [UpdatedAtUtc] < '2200-01-01'");
+                // ALV-N029: the schedule fields. Manual keeps them for a later return to Scheduled; Scheduled needs all of them, the week start only with Weekly.
+                t.HasCheckConstraint("CK_LoginPresentationSettings_ThemeMode", $"[ThemeMode] COLLATE Latin1_General_CS_AS IN ({PrescriptionModel.In(LoginThemeModes.All)})");
+                t.HasCheckConstraint("CK_LoginPresentationSettings_RotationPeriod",
+                    $"[RotationPeriod] IS NULL OR [RotationPeriod] COLLATE Latin1_General_CS_AS IN ({PrescriptionModel.In(LoginRotationPeriods.All)})");
+                t.HasCheckConstraint("CK_LoginPresentationSettings_RotationOrder",
+                    $"[RotationOrder] IS NULL OR [RotationOrder] COLLATE Latin1_General_CS_AS IN ({PrescriptionModel.In(LoginRotationOrders.All)})");
+                t.HasCheckConstraint("CK_LoginPresentationSettings_WeekStart",
+                    $"([RotationWeekStartDay] IS NULL AND ([RotationPeriod] IS NULL OR [RotationPeriod] = '{LoginRotationPeriods.Daily}')) " +
+                    $"OR ([RotationPeriod] = '{LoginRotationPeriods.Weekly}' AND [RotationWeekStartDay] COLLATE Latin1_General_CS_AS IN ({PrescriptionModel.In(LoginRotationWeekDays.All)}))");
+                t.HasCheckConstraint("CK_LoginPresentationSettings_Scheduled",
+                    $"[ThemeMode] = '{LoginThemeModes.Manual}' OR ([RotationPeriod] IS NOT NULL AND [RotationOrder] IS NOT NULL AND [RotationStartDate] IS NOT NULL)");
             });
+            e.Property(x => x.ThemeMode).HasMaxLength(10).HasDefaultValue(LoginThemeModes.Manual);
+            e.Property(x => x.RotationPeriod).HasMaxLength(10);
+            e.Property(x => x.RotationOrder).HasMaxLength(10);
+            e.Property(x => x.RotationWeekStartDay).HasMaxLength(10);
             e.HasData(new LoginPresentationSettings
             {
                 Id = LoginPresentationSettings.SingletonId, BackgroundKind = LoginBackgroundKinds.Bundled, BundledKey = LoginBackgroundCatalog.DefaultKey, AddedImageId = null,
                 DisplayMode = LoginDisplayModes.Tile, FooterNoticeText = null, ShowFooterNotice = true, UpdatedAtUtc = SeededAt, UpdatedByUserAccountId = null,
             });
         });
+
+        ConfigureThemeRotation(modelBuilder);
     }
+
+    /// <summary>ALV-N029 (brief 3.11): the rotation list and the random-order epochs. Shapes mirror the settings row; a background appears in the list at most once.</summary>
+    private static void ConfigureThemeRotation(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<LoginThemeRotationEntry>(e =>
+        {
+            e.ToTable("LoginThemeRotationEntries");
+            e.Property(x => x.Kind).HasMaxLength(10);
+            e.Property(x => x.BundledKey).HasMaxLength(40);
+            e.Property(x => x.DisplayMode).HasMaxLength(10);
+            e.HasOne<LoginBackgroundImage>().WithMany().HasForeignKey(x => x.AddedImageId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => x.Position).IsUnique();
+            e.HasIndex(x => x.BundledKey).IsUnique().HasFilter("[BundledKey] IS NOT NULL");
+            e.HasIndex(x => x.AddedImageId).IsUnique().HasFilter("[AddedImageId] IS NOT NULL");
+            e.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_LoginThemeRotationEntries_Position", $"[Position] BETWEEN 0 AND {LoginThemeRotationWriter.MaxEntries - 1}");
+                t.HasCheckConstraint("CK_LoginThemeRotationEntries_Kind", $"[Kind] COLLATE Latin1_General_CS_AS IN ({PrescriptionModel.In(LoginBackgroundKinds.All)})");
+                t.HasCheckConstraint("CK_LoginThemeRotationEntries_Shape", Shape("Kind", "BundledKey", "AddedImageId"));
+                t.HasCheckConstraint("CK_LoginThemeRotationEntries_BundledKey", "[BundledKey] IS NULL OR [BundledKey] COLLATE Latin1_General_BIN2 NOT LIKE '%[^a-z0-9-]%'");
+                t.HasCheckConstraint("CK_LoginThemeRotationEntries_Mode", $"[DisplayMode] COLLATE Latin1_General_CS_AS IN ({PrescriptionModel.In(LoginDisplayModes.All)})");
+            });
+        });
+
+        modelBuilder.Entity<LoginThemeRotationEpoch>(e =>
+        {
+            e.ToTable("LoginThemeRotationEpochs");
+            e.Property(x => x.Seed).HasMaxLength(LoginThemeRotationEpoch.SeedLength).IsFixedLength();
+            e.Property(x => x.PrecedingKind).HasMaxLength(10);
+            e.Property(x => x.PrecedingBundledKey).HasMaxLength(40);
+            e.Property(x => x.PrecedingDisplayMode).HasMaxLength(10);
+            e.HasIndex(x => x.StartDate).IsUnique();
+            e.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_LoginThemeRotationEpochs_Seed", $"DATALENGTH([Seed]) = {LoginThemeRotationEpoch.SeedLength}");
+                t.HasCheckConstraint("CK_LoginThemeRotationEpochs_Preceding",
+                    "([PrecedingKind] IS NULL AND [PrecedingBundledKey] IS NULL AND [PrecedingAddedImageId] IS NULL AND [PrecedingDisplayMode] IS NULL) " +
+                    $"OR ([PrecedingDisplayMode] COLLATE Latin1_General_CS_AS IN ({PrescriptionModel.In(LoginDisplayModes.All)}) " +
+                    $"AND ({Shape("PrecedingKind", "PrecedingBundledKey", "PrecedingAddedImageId")}))");
+            });
+        });
+    }
+
+    private static string Shape(string kind, string key, string id) =>
+        $"([{kind}] = '{LoginBackgroundKinds.Bundled}' AND [{key}] IS NOT NULL AND [{id}] IS NULL) " +
+        $"OR ([{kind}] = '{LoginBackgroundKinds.Added}' AND [{id}] IS NOT NULL AND [{key}] IS NULL)";
 }

@@ -5230,6 +5230,21 @@ namespace Alveara.Api.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
+                    b.Property<string>("RotationOrder")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("RotationPeriod")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateOnly?>("RotationStartDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("RotationWeekStartDay")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()
@@ -5238,6 +5253,13 @@ namespace Alveara.Api.Migrations
 
                     b.Property<bool>("ShowFooterNotice")
                         .HasColumnType("bit");
+
+                    b.Property<string>("ThemeMode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasDefaultValue("Manual");
 
                     b.Property<DateTimeOffset>("UpdatedAtUtc")
                         .HasColumnType("datetimeoffset");
@@ -5263,11 +5285,21 @@ namespace Alveara.Api.Migrations
 
                             t.HasCheckConstraint("CK_LoginPresentationSettings_Notice", "[FooterNoticeText] IS NULL OR LEN(LTRIM(RTRIM([FooterNoticeText]))) > 0");
 
+                            t.HasCheckConstraint("CK_LoginPresentationSettings_RotationOrder", "[RotationOrder] IS NULL OR [RotationOrder] COLLATE Latin1_General_CS_AS IN ('Sequential','Random')");
+
+                            t.HasCheckConstraint("CK_LoginPresentationSettings_RotationPeriod", "[RotationPeriod] IS NULL OR [RotationPeriod] COLLATE Latin1_General_CS_AS IN ('Daily','Weekly')");
+
+                            t.HasCheckConstraint("CK_LoginPresentationSettings_Scheduled", "[ThemeMode] = 'Manual' OR ([RotationPeriod] IS NOT NULL AND [RotationOrder] IS NOT NULL AND [RotationStartDate] IS NOT NULL)");
+
                             t.HasCheckConstraint("CK_LoginPresentationSettings_Shape", "([BackgroundKind] = 'Bundled' AND [BundledKey] IS NOT NULL AND [AddedImageId] IS NULL) OR ([BackgroundKind] = 'Added' AND [AddedImageId] IS NOT NULL AND [BundledKey] IS NULL)");
 
                             t.HasCheckConstraint("CK_LoginPresentationSettings_Singleton", "[Id] = '00000000-0000-0000-0000-00000000c01a'");
 
+                            t.HasCheckConstraint("CK_LoginPresentationSettings_ThemeMode", "[ThemeMode] COLLATE Latin1_General_CS_AS IN ('Manual','Scheduled')");
+
                             t.HasCheckConstraint("CK_LoginPresentationSettings_Time", "[UpdatedAtUtc] >= '2000-01-01' AND [UpdatedAtUtc] < '2200-01-01'");
+
+                            t.HasCheckConstraint("CK_LoginPresentationSettings_WeekStart", "([RotationWeekStartDay] IS NULL AND ([RotationPeriod] IS NULL OR [RotationPeriod] = 'Daily')) OR ([RotationPeriod] = 'Weekly' AND [RotationWeekStartDay] COLLATE Latin1_General_CS_AS IN ('Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'))");
                         });
 
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
@@ -5281,7 +5313,104 @@ namespace Alveara.Api.Migrations
                             DisplayMode = "Tile",
                             RowVersion = new byte[0],
                             ShowFooterNotice = true,
+                            ThemeMode = "Manual",
                             UpdatedAtUtc = new DateTimeOffset(new DateTime(2026, 11, 12, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        });
+                });
+
+            modelBuilder.Entity("Alveara.Api.Architecture.LoginPresentation.LoginThemeRotationEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("AddedImageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("BundledKey")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("DisplayMode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AddedImageId")
+                        .IsUnique()
+                        .HasFilter("[AddedImageId] IS NOT NULL");
+
+                    b.HasIndex("BundledKey")
+                        .IsUnique()
+                        .HasFilter("[BundledKey] IS NOT NULL");
+
+                    b.HasIndex("Position")
+                        .IsUnique();
+
+                    b.ToTable("LoginThemeRotationEntries", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_LoginThemeRotationEntries_BundledKey", "[BundledKey] IS NULL OR [BundledKey] COLLATE Latin1_General_BIN2 NOT LIKE '%[^a-z0-9-]%'");
+
+                            t.HasCheckConstraint("CK_LoginThemeRotationEntries_Kind", "[Kind] COLLATE Latin1_General_CS_AS IN ('Bundled','Added')");
+
+                            t.HasCheckConstraint("CK_LoginThemeRotationEntries_Mode", "[DisplayMode] COLLATE Latin1_General_CS_AS IN ('Tile','Stretch','Fill')");
+
+                            t.HasCheckConstraint("CK_LoginThemeRotationEntries_Position", "[Position] BETWEEN 0 AND 11");
+
+                            t.HasCheckConstraint("CK_LoginThemeRotationEntries_Shape", "([Kind] = 'Bundled' AND [BundledKey] IS NOT NULL AND [AddedImageId] IS NULL) OR ([Kind] = 'Added' AND [AddedImageId] IS NOT NULL AND [BundledKey] IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Alveara.Api.Architecture.LoginPresentation.LoginThemeRotationEpoch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("PrecedingAddedImageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("PrecedingBundledKey")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("PrecedingDisplayMode")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("PrecedingKind")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<byte[]>("Seed")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("binary(16)")
+                        .IsFixedLength();
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StartDate")
+                        .IsUnique();
+
+                    b.ToTable("LoginThemeRotationEpochs", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_LoginThemeRotationEpochs_Preceding", "([PrecedingKind] IS NULL AND [PrecedingBundledKey] IS NULL AND [PrecedingAddedImageId] IS NULL AND [PrecedingDisplayMode] IS NULL) OR ([PrecedingDisplayMode] COLLATE Latin1_General_CS_AS IN ('Tile','Stretch','Fill') AND (([PrecedingKind] = 'Bundled' AND [PrecedingBundledKey] IS NOT NULL AND [PrecedingAddedImageId] IS NULL) OR ([PrecedingKind] = 'Added' AND [PrecedingAddedImageId] IS NOT NULL AND [PrecedingBundledKey] IS NULL)))");
+
+                            t.HasCheckConstraint("CK_LoginThemeRotationEpochs_Seed", "DATALENGTH([Seed]) = 16");
                         });
                 });
 
@@ -10566,6 +10695,14 @@ namespace Alveara.Api.Migrations
                     b.HasOne("Alveara.Api.Architecture.Identity.UserAccount", null)
                         .WithMany()
                         .HasForeignKey("UpdatedByUserAccountId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Alveara.Api.Architecture.LoginPresentation.LoginThemeRotationEntry", b =>
+                {
+                    b.HasOne("Alveara.Api.Architecture.LoginPresentation.LoginBackgroundImage", null)
+                        .WithMany()
+                        .HasForeignKey("AddedImageId")
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 

@@ -36,10 +36,10 @@ public partial class LoginPresentationController(LoginPresentationService presen
     [HttpGet("public/login-presentation")]
     [AllowAnonymous]
     [EnableRateLimiting(ReadRateLimitPolicy)]
-    public async Task<IActionResult> GetPublic(CancellationToken ct)
+    public Task<IActionResult> GetPublic(CancellationToken ct) => Run(async () =>
     {
         Response.Headers.CacheControl = "no-store";
-        var p = await presentation.GetPublicAsync(ct);
+        var p = await presentation.GetPublicAsync(ct);                                                      // ALV-N029: catalog_busy (lock timeout) = 409, not 500
         return Ok(new
         {
             background = p.BackgroundKind == LoginBackgroundKinds.Bundled
@@ -48,20 +48,20 @@ public partial class LoginPresentationController(LoginPresentationService presen
             displayMode = p.DisplayMode,
             footerNotice = p.FooterNotice,
         });
-    }
+    });
 
     [HttpGet("public/login-background/{name}")]
     [AllowAnonymous]
     [EnableRateLimiting(ReadRateLimitPolicy)]
-    public async Task<IActionResult> GetPublicImage(string name, CancellationToken ct)
+    public Task<IActionResult> GetPublicImage(string name, CancellationToken ct) => Run(async () =>
     {
         var match = PublicImageName().Match(name ?? string.Empty);
         if (!match.Success) return NotFound();
         var opened = await presentation.OpenSelectedAsync(match.Groups["sha"].Value, match.Groups["ext"].Value, ct);
         if (opened is not { } file) return NotFound();
         Response.Headers.CacheControl = "public, max-age=31536000, immutable";
-        return ImageResult(file.Stream, file.ContentType, file.Extension);
-    }
+        return (IActionResult)ImageResult(file.Stream, file.ContentType, file.Extension);
+    });
 
     [HttpGet("config/login-presentation")]
     [Authorize]

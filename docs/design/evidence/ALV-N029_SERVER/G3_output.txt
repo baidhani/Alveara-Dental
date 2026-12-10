@@ -1,0 +1,39 @@
+﻿  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Alveara.Api -> C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\bin\Debug\net10.0\Alveara.Api.dll
+  Alveara.Api.TestSupport -> C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.TestSupport\bin\Debug\net10.0\Alveara.Api.TestSupport.dll
+  Alveara.Api.ChainHost -> C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.ChainHost\bin\Debug\net10.0\Alveara.Api.ChainHost.dll
+  Alveara.Api.Tests -> C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\bin\Debug\net10.0\Alveara.Api.Tests.dll
+Test run for C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\bin\Debug\net10.0\Alveara.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+dotnet : [xUnit.net 00:01:22.73]     
+Alveara.Api.Tests.LoginBackgroundCatalogTests.The_bundled_logo_carries_no_metadata_chunks [FAIL]
+At line:1 char:442
++ ... s=Get-Date; dotnet test src/Alveara.Api.Tests --filter "FullyQualifie ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([xUnit.net 00:0...a_chunks [FAIL]:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[xUnit.net 00:01:22.76]     
+Alveara.Api.Tests.ExportDomainCatalogTests.Every_table_of_the_model_is_named_in_the_catalog_exactly_once [FAIL]
+  Failed Alveara.Api.Tests.LoginBackgroundCatalogTests.The_bundled_logo_carries_no_metadata_chunks [1 ms]
+  Error Message:
+   System.IO.FileNotFoundException : Could not find file 'C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\alveara-client\src\assets\login\dentalkeep-logo.png'.
+  Stack Trace:
+     at System.IO.File.OpenHandle(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize)
+   at System.IO.File.ReadAllBytes(String path)
+   at Alveara.Api.Tests.LoginBackgroundCatalogTests.The_bundled_logo_carries_no_metadata_chunks() in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\LoginBackgroundCatalogTests.cs:line 51
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Failed Alveara.Api.Tests.ExportDomainCatalogTests.Every_table_of_the_model_is_named_in_the_catalog_exactly_once [3 ms]
+  Error Message:
+   Assert.Empty() Failure: Collection was not empty
+Collection: ["MfaRecoveryHandoffs", "UserPreferences"]
+  Stack Trace:
+     at Alveara.Api.Tests.ExportDomainCatalogTests.Every_table_of_the_model_is_named_in_the_catalog_exactly_once() in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\ExportDomainCatalogTests.cs:line 27
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Failed!  - Failed:     2, Passed:    33, Skipped:     0, Total:    35, Duration: 1 m 32 s - Alveara.Api.Tests.dll (net10.0)

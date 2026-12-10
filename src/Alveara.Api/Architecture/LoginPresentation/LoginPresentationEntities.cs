@@ -33,6 +33,16 @@ public class LoginPresentationSettings
     public bool ShowFooterNotice { get; set; }
     public DateTimeOffset UpdatedAtUtc { get; set; }
     public Guid? UpdatedByUserAccountId { get; set; }
+
+    /// <summary>ALV-N029: Manual or Scheduled. The fixed background fields above are never cleared by scheduling (shown in Manual and before the start date).</summary>
+    public string ThemeMode { get; set; } = LoginThemeModes.Manual;
+    public string? RotationPeriod { get; set; }
+    public string? RotationOrder { get; set; }
+    /// <summary>A <see cref="DayOfWeek"/> name; set only with Weekly.</summary>
+    public string? RotationWeekStartDay { get; set; }
+    /// <summary>The practice-local date of the first rotation period; for Weekly always a week-start day.</summary>
+    public DateOnly? RotationStartDate { get; set; }
+
     public byte[] RowVersion { get; set; } = [];
 }
 

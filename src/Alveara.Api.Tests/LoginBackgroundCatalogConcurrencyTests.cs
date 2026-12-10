@@ -26,7 +26,7 @@ public class LoginBackgroundCatalogConcurrencyTests : SafetyTestBase
     }
 
     private LoginPresentationService Service(AlveraDbContext db) =>
-        new(db, new LoginBackgroundStore(_root), new ConfigurationBuilder().Build(), NullLogger<LoginPresentationService>.Instance);
+        new(db, new LoginBackgroundStore(_root), new ConfigurationBuilder().Build(), NullLogger<LoginPresentationService>.Instance, new Alveara.Api.Architecture.Time.PracticeClock(TimeZoneInfo.Utc));
 
     private async Task<Exception?[]> RunTogetherAsync(params Func<LoginPresentationService, Task>[] work)
     {

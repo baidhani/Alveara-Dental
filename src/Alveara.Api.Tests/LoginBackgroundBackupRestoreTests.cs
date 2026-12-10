@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using Alveara.Api.Architecture.Backup;
 using Alveara.Api.Architecture.LoginPresentation;
+using Alveara.Api.Architecture.Time;
 using Alveara.Api.Data;
 using Xunit;
 
@@ -39,7 +40,7 @@ public class LoginBackgroundBackupRestoreTests : SafetyTestBase
     private async Task<LoginBackgroundImage> AddBackgroundAsync()
     {
         await using var db = _env.NewDb();
-        var service = new LoginPresentationService(db, new LoginBackgroundStore(_env.LoginBackgroundsRoot), new ConfigurationBuilder().Build(), NullLogger<LoginPresentationService>.Instance);
+        var service = new LoginPresentationService(db, new LoginBackgroundStore(_env.LoginBackgroundsRoot), new ConfigurationBuilder().Build(), NullLogger<LoginPresentationService>.Instance, new PracticeClock(TimeZoneInfo.Utc));
         var view = await service.AddImageAsync(LoginTestImages.Jpeg(900, 600), "front-desk.jpg", "Front desk", LoginDisplayModes.Fill, publicAcknowledged: true, S.Actor, default);
         return await db.LoginBackgroundImages.AsNoTracking().SingleAsync(i => i.Id == view.Id);
     }
@@ -90,5 +91,34 @@ public class LoginBackgroundBackupRestoreTests : SafetyTestBase
         Assert.False(check.Passed);
         Assert.Contains(image.Id.ToString(), check.Detail);
         Assert.DoesNotContain("front-desk", check.Detail);                                                  // ids and counts, never a file name
+    }
+
+    /// <summary>ALV-N029 (AC-8): a configured rotation survives the drill, and a list entry that names an INACTIVE image (file gone) does not fail the check.</summary>
+    [Fact]
+    public async Task A_configured_rotation_naming_an_inactive_image_passes_the_restore_check_and_is_restored()
+    {
+        var image = await AddBackgroundAsync();
+        await using (var db = _env.NewDb())
+        {
+            var service = new LoginPresentationService(db, new LoginBackgroundStore(_env.LoginBackgroundsRoot), new ConfigurationBuilder().Build(), NullLogger<LoginPresentationService>.Instance, new PracticeClock(TimeZoneInfo.Utc));
+            var rowVersion = Convert.ToBase64String((await db.LoginPresentationSettings.AsNoTracking().SingleAsync()).RowVersion);
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            await service.SaveAsync(new SaveLoginPresentation(LoginBackgroundKinds.Bundled, LoginBackgroundCatalog.DefaultKey, null, LoginDisplayModes.Tile, null, true, true, rowVersion,
+                LoginThemeModes.Scheduled, LoginRotationPeriods.Daily, LoginRotationOrders.Random,
+                [new(LoginBackgroundKinds.Added, null, image.Id, LoginDisplayModes.Fill), new(LoginBackgroundKinds.Bundled, "blue-doodle", null, LoginDisplayModes.Fill)],
+                null, today.ToString("yyyy-MM-dd")), S.Actor, default);
+            var imageVersion = Convert.ToBase64String((await db.LoginBackgroundImages.AsNoTracking().SingleAsync(i => i.Id == image.Id)).RowVersion);
+            await service.SetImageActiveAsync(image.Id, false, imageVersion, S.Actor, default);              // list-only: allowed
+        }
+        File.Delete(Path.Combine(_env.LoginBackgroundsRoot, image.StorageName));                            // an inactive image's file is not required
+
+        var drill = await BackupAndDrillAsync();
+
+        Assert.Equal("Succeeded", drill.Outcome);
+        Assert.True(CheckOf(drill).Passed, CheckOf(drill).Detail);
+        await using var restored = new AlveraDbContext(new DbContextOptionsBuilder<AlveraDbContext>().UseSqlServer(_env.RestoreProvider.ConnectionStringFor(drill.TargetDatabase!)).Options);
+        Assert.Equal(LoginThemeModes.Scheduled, (await restored.LoginPresentationSettings.AsNoTracking().SingleAsync()).ThemeMode);
+        Assert.Equal(2, await restored.LoginThemeRotationEntries.CountAsync());
+        Assert.Equal(1, await restored.LoginThemeRotationEpochs.CountAsync());
     }
 }
