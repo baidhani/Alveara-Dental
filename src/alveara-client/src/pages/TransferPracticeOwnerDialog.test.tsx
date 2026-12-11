@@ -170,3 +170,35 @@ describe("row 68: Transfer Practice Owner as a modal dialog", () => {
     expect(transfers).toHaveLength(1);
   });
 });
+
+describe("ALV-N035 R02 (review R01 item 2, AC-4): two candidates with the same name", () => {
+  it("the second same-name candidate has its own label, and choosing it submits its staff id", async () => {
+    const users = [...USERS, user("u-pat1", "pat.one", "Dr Pat Same"), user("u-pat2", "pat.two", "Dr Pat Same")];
+    const staff = [...STAFF,
+      { id: "s-pat1", displayName: "Dr Pat Same", jobTitle: "Dentist", userAccountId: "u-pat1", isActive: true, rowVersion: "AA==" },
+      { id: "s-pat2", displayName: "Dr Pat Same", jobTitle: "Dentist", userAccountId: "u-pat2", isActive: true, rowVersion: "AA==" }];
+    const transfers = renderPage((url) => {
+      if (url.includes("/api/practice-owner/transfer"))
+        return json({ designationId: "d-2", staffProfileId: "s-pat2", designatedAtUtc: "x", formerOwnerDisabled: false, replayed: false });
+      if (url.includes("/api/auth/users")) return json(users);
+      if (url.includes("/api/config/staff")) return json(staff);
+      return undefined;
+    });
+    await userEvent.click(await screen.findByRole("button", { name: "Transfer Practice Owner" }));
+    await within(dialog()).findByText("Dr Maya Owner");
+    const options = within(field("New Practice Owner")).getAllByRole("option").map((o) => o.textContent);
+    expect(options).toContain("Dr Pat Same (Dentist, pat.one)");
+    expect(options).toContain("Dr Pat Same (Dentist, pat.two)");
+    await userEvent.selectOptions(field("New Practice Owner"), within(field("New Practice Owner")).getByRole("option", { name: "Dr Pat Same (Dentist, pat.two)" }));
+    expect(field("New Practice Owner").value).toBe("s-pat2");
+    await userEvent.type(field(/^Reason/), "The owner sold the practice.");
+    await userEvent.type(field(/^Your password/), PASSWORD);
+    await userEvent.type(field(/^Authenticator code/), CODE);
+    await userEvent.click(field(/I am transferring the Practice Owner designation/));
+    await userEvent.click(within(dialog()).getByRole("button", { name: "Transfer" }));
+    await waitFor(() => expect(transfers).toHaveLength(1));
+    const body = JSON.parse(String(transfers[0].body));
+    expect(body.newOwnerStaffProfileId).toBe("s-pat2");
+    expect(await screen.findByText("Dr Pat Same (Dentist, pat.two) is now the Practice Owner.")).toBeInTheDocument();
+  });
+});

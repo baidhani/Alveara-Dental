@@ -5980,3 +5980,9 @@
   - What changed: .alveara/handoffs/ALV-N035/R01.md and R01-evidence/ (ACCEPTANCE_EVIDENCE, TEST_RESULTS, CHANGED_FILES, DEMO_EVIDENCE, OPEN_FINDINGS, PACKAGE_EXCLUSIONS, PARENT_REGRESSION, NEXT_STORY_IMPACT); evidence docs/design/evidence/ALV-N035/ (server, client and walkthrough logs, 30 checked screenshots, CLIENT_RUNS.md, WALKTHROUGHS.md); EXECUTION_STATUS ALV-N035 -> AWAITING_REVIEW R01 (implementation 951409d, evidenceCommit null, fullRegression DEFERRED_TO_ALV-N028); BUILD_STATE line; ledger rows N35-1 to N35-5.
   - Verification: documents only, no new test run; proposed 6/9 with AC-3, AC-4, AC-5 flagged; every retained screenshot opened and checked; log secret scan clean.
   - Notes: local only; push on hold. Three screenshots (two temporary passwords, one setup token) deleted before any commit. ZIP built after this commit.
+- [x] ALV-N035 R02 fix: id-tail labels grow on collision; transfer, legacy-provider and own-photo proof
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: staffNameLabels uses the shortest unique id tail per group of alike entries (4, 8, then the whole id; review R01 item 2); new label tests (4- and 8-character collisions) and a TransferPracticeOwnerDialog test (second same-name candidate submits its staff id); new real-backend staff-profile-followup spec + config (FU-1 legacy profile linked to a Dentist login as provider, booked and reloaded while incomplete; FU-2 own photo 200 and rendered on My profile), listed in REAL_BACKEND_SPECS.
+  - Verification: labels + transfer 15/15; negative control (old helper) 2 failed; neighbour client 88/88, admin/config pages 76/76, scheduling consumers 113/113; tsc clean; FU 2/2 exit 0 (34 s) on a fresh database; mocked list 252/19 without the new spec, follow-up config 2.
+  - Notes: local only; push on hold. Evidence docs/design/evidence/ALV-N035/r02/.
