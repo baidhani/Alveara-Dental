@@ -1,0 +1,43 @@
+Database AlveraWalk_playwright_staff_profile_followup_config_c91bfe7d created in C:\.alvera-data\Test-Data\Database
+Done.
+Database state: SetUp
+Chain host healthy on http://127.0.0.1:5072 (environment Test, test support on); running playwright.staff-profile-followup.config.ts ...
+
+Running 2 tests using 1 worker
+
+  x  1 [chromium] › e2e\staff-profile-followup-real-backend.spec.ts:74:1 › FU-1 (AC-3) an incomplete legacy profile is a provider choice; an appointment is booked for it and loads again while it stays incomplete (5.8s)
+  -  2 [chromium] › e2e\staff-profile-followup-real-backend.spec.ts:142:1 › FU-2 (AC-5) a staff member with an uploaded photo sees their own image on My profile
+
+
+  1) [chromium] › e2e\staff-profile-followup-real-backend.spec.ts:74:1 › FU-1 (AC-3) an incomplete legacy profile is a provider choice; an appointment is booked for it and loads again while it stays incomplete 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Added the provider.')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Added the provider.') with timeout 5000ms
+      - waiting for getByText('Added the provider.')
+
+
+      89 |   await shot(admin, "FU-1-provider-picker-legacy.png");
+      90 |   await form.getByRole("button", { name: "Add provider" }).click();
+    > 91 |   await expect(admin.getByText("Added the provider.")).toBeVisible();
+         |                                                        ^
+      92 |   const providers = (await api(admin, "get", "/api/config/providers?includeInactive=true")).body as { id: string; staffProfileId: string }[];
+      93 |   const providerId = providers.find((p) => p.staffProfileId === legacyId)!.id;
+      94 |   expect(providerId).toBeTruthy();
+        at C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\alveara-client\e2e\staff-profile-followup-real-backend.spec.ts:91:56
+
+    Error Context: test-results\staff-profile-followup-rea-445a2-n-while-it-stays-incomplete-chromium\error-context.md
+
+    Error Context: test-results\staff-profile-followup-rea-445a2-n-while-it-stays-incomplete-chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e\staff-profile-followup-real-backend.spec.ts:74:1 › FU-1 (AC-3) an incomplete legacy profile is a provider choice; an appointment is booked for it and loads again while it stays incomplete 
+  1 did not run
+Database AlveraWalk_playwright_staff_profile_followup_config_c91bfe7d dropped (its files went with it).
+Output kept in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\docs\design\evidence\ALV-N035\r02\FU_screens

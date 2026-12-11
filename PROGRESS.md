@@ -5986,3 +5986,9 @@
   - What changed: staffNameLabels uses the shortest unique id tail per group of alike entries (4, 8, then the whole id; review R01 item 2); new label tests (4- and 8-character collisions) and a TransferPracticeOwnerDialog test (second same-name candidate submits its staff id); new real-backend staff-profile-followup spec + config (FU-1 legacy profile linked to a Dentist login as provider, booked and reloaded while incomplete; FU-2 own photo 200 and rendered on My profile), listed in REAL_BACKEND_SPECS.
   - Verification: labels + transfer 15/15; negative control (old helper) 2 failed; neighbour client 88/88, admin/config pages 76/76, scheduling consumers 113/113; tsc clean; FU 2/2 exit 0 (34 s) on a fresh database; mocked list 252/19 without the new spec, follow-up config 2.
   - Notes: local only; push on hold. Evidence docs/design/evidence/ALV-N035/r02/.
+- [x] ALV-N035 R02 engineering handoff and review R01 record
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/reviews/ALV-N035/R01.md (CHANGES_REQUIRED 6/9, verbatim, with the owner's Go); .alveara/handoffs/ALV-N035/R02.md + R02-evidence (TEST_RESULTS, ACCEPTANCE_EVIDENCE, CHANGED_FILES, DEMO_EVIDENCE, PACKAGE_EXCLUSIONS); evidence docs/design/evidence/ALV-N035/r02/ (logs, FU outputs incl. failed attempts, 4 checked screenshots); EXECUTION_STATUS ALV-N035 -> AWAITING_REVIEW R02 (implementation 5d37c1c, priorAttempts R01, evidenceCommit null); BUILD_STATE line.
+  - Verification: documents only; proposed 9/9 on the runs in R02-evidence/TEST_RESULTS.md; 4 retained screenshots opened and checked.
+  - Notes: R01 handoff, evidence and ZIP unchanged; client 2,915/3, U-110 and the 14 deferred specs as recorded in R01. Local only; push on hold. ZIP built after this commit.

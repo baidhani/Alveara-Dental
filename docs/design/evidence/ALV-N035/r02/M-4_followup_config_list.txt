@@ -1,0 +1,4 @@
+Listing tests:
+  [chromium] › staff-profile-followup-real-backend.spec.ts:74:1 › FU-1 (AC-3) an incomplete legacy profile is a provider choice; an appointment is booked for it and loads again while it stays incomplete
+  [chromium] › staff-profile-followup-real-backend.spec.ts:149:1 › FU-2 (AC-5) a staff member with an uploaded photo sees their own image on My profile
+Total: 2 tests in 1 file

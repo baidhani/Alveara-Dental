@@ -1,0 +1,67 @@
+Database AlveraWalk_playwright_staff_profile_followup_config_5abbfe1c created in C:\.alvera-data\Test-Data\Database
+Done.
+Database state: SetUp
+Chain host healthy on http://127.0.0.1:5072 (environment Test, test support on); running playwright.staff-profile-followup.config.ts ...
+
+Running 2 tests using 1 worker
+
+[WebServer] 8:24:25 PM [vite] (client) [console.warn] Reading the server's mode failed; the app opens normally TypeError: Failed to fetch
+[WebServer]     at request (http://localhost:5173/src/services/authApi.ts:42:20)
+[WebServer]     at getSetupStatus (http://localhost:5173/src/services/accountsApi.ts:7:37)
+[WebServer]     at readServerMode (http://localhost:5173/src/app/StartupGate.tsx:12:24)
+[WebServer]     at http://localhost:5173/src/app/StartupGate.tsx:33:3
+[WebServer]     at Object.react_stack_bottom_frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=7bf83572:14178:13)
+[WebServer]     at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=7bf83572:944:66)
+[WebServer]     at commitHookEffectListMount (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=7bf83572:6901:153)
+[WebServer]     at commitHookPassiveMountEffects (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=7bf83572:6936:55)
+[WebServer]     at commitPassiveMountOnFiber (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=7bf83572:8313:22)
+[WebServer]     at recursivelyTraversePassiveMountEffects (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=7bf83572:8300:313)
+[WebServer] 8:24:25 PM [vite] (client) [console.warn] Reading the server's mode failed; the app opens normally TypeError: Failed to fetch
+[WebServer]     at request (http://localhost:5173/src/services/authApi.ts:42:20)
+[WebServer]     at getSetupStatus (http://localhost:5173/src/services/accountsApi.ts:7:37)
+[WebServer]     at readServerMode (http://localhost:5173/src/app/StartupGate.tsx:12:24)
+[WebServer]     at http://localhost:5173/src/app/StartupGate.tsx:33:3
+[WebServer]     at Object.react_stack_bottom_frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=7bf83572:14178:13)
+[WebServer]     at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=7bf83572:944:66)
+[WebServer]     at commitHookEffectListMount (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=7bf83572:6901:153)
+[WebServer]     at commitHookPassiveMountEffects (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=7bf83572:6936:55)
+[WebServer]     at reconnectPassiveEffects (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=7bf83572:8401:6)
+[WebServer]     at recursivelyTraverseReconnectPassiveEffects (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=7bf83572:8388:5)
+  x  1 [chromium] › e2e\staff-profile-followup-real-backend.spec.ts:74:1 › FU-1 (AC-3) an incomplete legacy profile is a provider choice; an appointment is booked for it and loads again while it stays incomplete (10.1s)
+  -  2 [chromium] › e2e\staff-profile-followup-real-backend.spec.ts:146:1 › FU-2 (AC-5) a staff member with an uploaded photo sees their own image on My profile
+
+
+  1) [chromium] › e2e\staff-profile-followup-real-backend.spec.ts:74:1 › FU-1 (AC-3) an incomplete legacy profile is a provider choice; an appointment is booked for it and loads again while it stays incomplete 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  getByText('Legacy Lane 859203').first()
+    Expected: visible
+    Received: hidden
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeVisible" getByText('Legacy Lane 859203').first() with timeout 5000ms
+      - waiting for getByText('Legacy Lane 859203').first()
+        14 × locator resolved to <option value="a5c4d03f-e677-4bb2-8cee-0844544d5624">Legacy Lane 859203</option>
+           - unexpected value "hidden"
+
+
+      138 |   await desk.goto(`/calendar?day=${DAY}&appointment=${listed[0].id}`);
+      139 |   await expect(desk.getByText(`Lia Legacy${suffix}`).first()).toBeVisible();
+    > 140 |   await expect(desk.getByText(LEGACY).first()).toBeVisible();
+          |                                                ^
+      141 |   await shot(desk, "FU-1-calendar-reloaded.png");
+      142 |   expect(await incomplete()).toBe(false);
+      143 |   await context.close();
+        at C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\alveara-client\e2e\staff-profile-followup-real-backend.spec.ts:140:48
+
+    Error Context: test-results\staff-profile-followup-rea-445a2-n-while-it-stays-incomplete-chromium\error-context.md
+
+    Error Context: test-results\staff-profile-followup-rea-445a2-n-while-it-stays-incomplete-chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e\staff-profile-followup-real-backend.spec.ts:74:1 › FU-1 (AC-3) an incomplete legacy profile is a provider choice; an appointment is booked for it and loads again while it stays incomplete 
+  1 did not run
+Database AlveraWalk_playwright_staff_profile_followup_config_5abbfe1c dropped (its files went with it).
+Output kept in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\docs\design\evidence\ALV-N035\r02\FU_screens

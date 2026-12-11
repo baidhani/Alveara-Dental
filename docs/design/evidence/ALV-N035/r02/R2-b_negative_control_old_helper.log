@@ -1,0 +1,48 @@
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+ ❯ src/services/staffNameLabels.test.ts (8 tests | 2 failed) 31ms
+   ❯ distinguishStaffNames (8)
+     × matching four-character id endings: the tail grows to eight characters (review R01 item 2) 6ms
+     × matching eight-character id endings: the whole id is shown (review R01 item 2) 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/services/staffNameLabels.test.ts > distinguishStaffNames > matching four-character id endings: the tail grows to eight characters (review R01 item 2)
+AssertionError: expected 'Pat Lee (Assistant, staff aaaa)' to be 'Pat Lee (Assistant, staff 1234aaaa)' // Object.is equality
+
+Expected: "Pat Lee (Assistant, staff 1234aaaa)"
+Received: "Pat Lee (Assistant, staff aaaa)"
+
+ ❯ src/services/staffNameLabels.test.ts:46:27
+     44|       { id: b, displayName: "Pat Lee", jobTitle: "Assistant" },
+     45|     ]);
+     46|     expect(labels.get(a)).toBe("Pat Lee (Assistant, staff 1234aaaa)");
+       |                           ^
+     47|     expect(labels.get(b)).toBe("Pat Lee (Assistant, staff 5678aaaa)");
+     48|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/services/staffNameLabels.test.ts > distinguishStaffNames > matching eight-character id endings: the whole id is shown (review R01 item 2)
+AssertionError: expected 'Pat Lee (staff aaaa)' to be 'Pat Lee (staff 1111111100000000000000…' // Object.is equality
+
+Expected: "Pat Lee (staff 111111110000000000000000bbbbaaaa)"
+Received: "Pat Lee (staff aaaa)"
+
+ ❯ src/services/staffNameLabels.test.ts:53:27
+     51|     const a = "11111111-0000-0000-0000-0000bbbbaaaa", b = "22222222-00…
+     52|     const labels = distinguishStaffNames([{ id: a, displayName: "Pat L…
+     53|     expect(labels.get(a)).toBe("Pat Lee (staff 11111111000000000000" +…
+       |                           ^
+     54|     expect(labels.get(b)).toBe("Pat Lee (staff 22222222000000000000" +…
+     55|     expect(new Set(labels.values()).size).toBe(2);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 6 passed (8)
+   Start at  20:21:17
+   Duration  1.61s (environment 69%, setup 22%, transform 5%, tests 2%, worker 1%)
+
