@@ -322,10 +322,10 @@
       "dependencies": ["ALV-N034"],
       "optional": false,
       "qualityGateContribution": ["Gate F"],
-      "status": "AWAITING_REVIEW",
+      "status": "COMPLETE",
       "attempt": "R02",
-      "acceptance": {"total": 9, "passed": 9, "scope": "proposed by the R02 package: 9/9 passed (review R01 found 6/9 supported; AC-3 legacy profile as provider booked and reloaded while incomplete, AC-4 4- and 8-character id-tail collisions and transfer dialog submits the second same-name candidate's staff id, AC-5 own photo 200 and rendered on My profile now proven); pending independent review"},
-      "tests": {"status": "focused_proof", "summary": "R02 (implementation 5d37c1c): labels + transfer 15/15, negative control on the old helper 2 failed, neighbour client 88/88, admin/config pages 76/76, scheduling consumers 113/113, tsc clean; real backend FU 2/2 exit 0 (attempts 1-2 failed: legacy fixture without a login, calendar locator; attempt 3 passed with the exit code lost by the launcher); mocked list 252/19 without either staff-profile spec, follow-up config 2. Carried forward from R01: server G1-b + G1-b2 83/83, G1-c2 5/5; client full Vitest 2,915 passed / 3 failed (U-110 pre-existing, U-077 isolated 10/10); W1a 10/10, W1b 3/3, W2a 7/7, W2b 7+1 skipped, W2c 4+4 skipped. Evidence .alveara/handoffs/ALV-N035/R02-evidence/TEST_RESULTS.md and R01-evidence."}, "demo": "real_backend_walkthroughs_W1a_W1b_W2a_W2b_W2c_2026-12-11_plus_FU_2026-12-10", "parentRegression": "n/a", "implementationCommit": "5d37c1cffa553e3a584e575538a49387275bafc7", "evidenceCommit": null, "handoffPath": ".alveara/handoffs/ALV-N035/R02.md",
+      "acceptance": {"total": 9, "passed": 9, "scope": "reviewed 9/9 by review R02 (focused acceptance, deferred-regression route); R01 proposed 6/9 (CHANGES_REQUIRED) remains a historical snapshot"},
+      "tests": {"status": "focused_proof", "summary": "R02 (implementation 5d37c1c): labels + transfer 15/15, negative control on the old helper 2 failed, neighbour client 88/88, admin/config pages 76/76, scheduling consumers 113/113, tsc clean; real backend FU 2/2 exit 0 (attempts 1-2 failed: legacy fixture without a login, calendar locator; attempt 3 passed with the exit code lost by the launcher); mocked list 252/19 without either staff-profile spec, follow-up config 2. Carried forward from R01: server G1-b + G1-b2 83/83, G1-c2 5/5; client full Vitest 2,915 passed / 3 failed (U-110 pre-existing, U-077 isolated 10/10); W1a 10/10, W1b 3/3, W2a 7/7, W2b 7+1 skipped, W2c 4+4 skipped. Evidence .alveara/handoffs/ALV-N035/R02-evidence/TEST_RESULTS.md and R01-evidence."}, "demo": "real_backend_walkthroughs_W1a_W1b_W2a_W2b_W2c_2026-12-11_plus_FU_2026-12-10", "parentRegression": "n/a", "implementationCommit": "5d37c1cffa553e3a584e575538a49387275bafc7", "evidenceCommit": "df2954b13535c56dde83eb90f21e21f866cf1302", "handoffPath": ".alveara/handoffs/ALV-N035/R02.md",
       "priorAttempts": [
        {
         "attempt": "R01",
@@ -335,13 +335,13 @@
         "decision": "CHANGES_REQUIRED (.alveara/reviews/ALV-N035/R01.md): 6/9 supported; close AC-3 (legacy scheduling), AC-4 (transfer selection by id, longer id tail on collision), AC-5 (own photo on My profile)"
        }
       ], "fullRegression": "DEFERRED_TO_ALV-N028", "releaseCertified": false, "regressionLedger": ".alveara/PROGRAM_REGRESSION_LEDGER.md",
-      "review": {"decision": "pending",
+      "review": {"decision": "APPROVED", "scope": "attempt R02 (focused acceptance 9/9; post-Gate-E deferred-regression route; not release certification)",
        "priorDecisions": [
         ".alveara/reviews/ALV-N035/R01.md (CHANGES_REQUIRED)"
-       ], "decisionArtifact": null, "approvedAttempt": null, "reviewedImplementationCommit": null, "reviewedEvidenceCommit": null},
+       ], "decisionArtifact": ".alveara/reviews/ALV-N035/R02.md", "approvedAttempt": "R02", "reviewedImplementationCommit": "5d37c1cffa553e3a584e575538a49387275bafc7", "reviewedEvidenceCommit": "df2954b13535c56dde83eb90f21e21f866cf1302", "packageSha256": "04A8C616CE3D4CC9AEDA85C23D00E340EDA2A9BB3186A450C5B53E5DBC27A39E", "carriedForward": "U-110 (ALV-N028 preflight); 14 deferred real-backend specs (N35-4); client full Vitest 2,915 passed / 3 failed"},
       "blockingIssues": [],
       "controlNotes": "Owner-approved staff profiles (U-048; owner decisions 2026-11-25 and 2026-11-26; id assigned 2026-12-10). No identification numbers. Built after ALV-N034 closes (no overlap without explicit owner approval); the wizard uses the existing staff profile. Order (owner decision 2026-12-10): ALV-N034 -> ALV-N035 -> ALV-N036 -> ALV-N031 -> ALV-N032 -> ALV-N028. Estimate (owner, 2026-12-10): the wizard is the week-one target; 16 to 20 working days for all five (11 to 14 is a stretch target only). Brief: docs/design/PRE_ALV-N028_COMBINED_BRIEF.md..",
-      "revalidation": {"required": false, "reason": null}, "completedAt": null
+      "revalidation": {"required": false, "reason": null}, "completedAt": "2026-12-11T02:33:40Z"
     },
     {
       "schemaVersion": "2",

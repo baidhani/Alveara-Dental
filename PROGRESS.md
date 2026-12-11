@@ -5992,3 +5992,9 @@
   - What changed: .alveara/reviews/ALV-N035/R01.md (CHANGES_REQUIRED 6/9, verbatim, with the owner's Go); .alveara/handoffs/ALV-N035/R02.md + R02-evidence (TEST_RESULTS, ACCEPTANCE_EVIDENCE, CHANGED_FILES, DEMO_EVIDENCE, PACKAGE_EXCLUSIONS); evidence docs/design/evidence/ALV-N035/r02/ (logs, FU outputs incl. failed attempts, 4 checked screenshots); EXECUTION_STATUS ALV-N035 -> AWAITING_REVIEW R02 (implementation 5d37c1c, priorAttempts R01, evidenceCommit null); BUILD_STATE line.
   - Verification: documents only; proposed 9/9 on the runs in R02-evidence/TEST_RESULTS.md; 4 retained screenshots opened and checked.
   - Notes: R01 handoff, evidence and ZIP unchanged; client 2,915/3, U-110 and the 14 deferred specs as recorded in R01. Local only; push on hold. ZIP built after this commit.
+- [x] ALV-N035 closure: record review R02 approval (COMPLETE, fullRegression DEFERRED_TO_ALV-N028, releaseCertified false)
+  - Date: 2026-12-10
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/reviews/ALV-N035/R02.md (APPROVED 9/9, verbatim); EXECUTION_STATUS ALV-N035 COMPLETE (approved R02, implementation 5d37c1c, evidence df2954b, package 04A8C616...27A39E); ledger approval line; BUILD_STATE line; U-048 marked FIXED by ALV-N035.
+  - Verification: independent review R02 APPROVED (reviewer verified FU 2/2 exit 0, ZIP hash and 48 entries, R01 handoff unchanged); JSON parses.
+  - Notes: closure only, no test run. Carried forward: U-110 (ALV-N028 preflight), 14 deferred specs (N35-4), client full Vitest 2,915 passed / 3 failed. Local only; push on hold.
