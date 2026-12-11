@@ -466,7 +466,8 @@ export function ConfigEntityPanel<T extends ConfigRecord>(props: ConfigEntityPan
                   label={field.label}
                   hint={field.hint}
                   error={errors[field.name]}
-                  type={field.type === "number" ? "number" : "text"}
+                  type={field.type === "number" || field.type === "date" || field.type === "tel" || field.type === "email" ? field.type : "text"}
+                  readOnly={field.readOnly}
                   min={field.min}
                   max={field.max}
                   step={field.step}

@@ -65,7 +65,7 @@ public class PracticeOwnerCreationTests : IAsyncLifetime
     {
         var request = new HttpRequestMessage(HttpMethod.Post, "/api/config/staff-members")
         {
-            Content = JsonContent.Create(new { displayName = name, jobTitle = "Dentist and owner", username, role, practiceOwner = owner }),
+            Content = JsonContent.Create(TestStaffFields.Request(name, "Dentist and owner", username, role, owner)),
         };
         request.Headers.Add("X-CSRF-Token", s.Csrf);
         request.Headers.Add("Idempotency-Key", key);

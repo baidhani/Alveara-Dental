@@ -169,6 +169,7 @@ public class DocumentIntegrityService(AlveraDbContext db, IBlobStorage blobs, IP
             await using var transaction = await db.Database.BeginTransactionAsync(ct);
             await TakeLockAsync(blobId, ct);                                                   // held until this transaction ends, so a simultaneous removal of the same file waits and then finds it gone
             if (await db.Documents.AsNoTracking().AnyAsync(d => d.BlobId == blobId, ct)) return OrphanOutcomes.StillReferenced;
+            if (await db.StaffProfiles.AsNoTracking().AnyAsync(s => s.PhotoBlobId == blobId, ct)) return OrphanOutcomes.StillReferenced;   // ALV-N035: a staff photo
             var info = await blobs.GetInfoAsync(blobId, ct);
             if (info is null) return OrphanOutcomes.AlreadyGone;
             if (info.LastWriteUtc >= clock.UtcNow - OrphanGracePeriod) return OrphanOutcomes.TooNew;
@@ -203,6 +204,7 @@ public class DocumentIntegrityService(AlveraDbContext db, IBlobStorage blobs, IP
     public async Task<IReadOnlyList<OrphanFile>> ListOrphansAsync(CancellationToken ct)
     {
         var known = (await db.Documents.AsNoTracking().Select(d => d.BlobId).ToListAsync(ct)).ToHashSet();
+        known.UnionWith(await db.StaffProfiles.AsNoTracking().Where(s => s.PhotoBlobId != null).Select(s => s.PhotoBlobId!.Value).ToListAsync(ct));   // ALV-N035: staff photos are references too
         var cutoff = clock.UtcNow - OrphanGracePeriod;
         var orphans = new List<OrphanFile>();
         await foreach (var blob in blobs.ListAsync(ct))

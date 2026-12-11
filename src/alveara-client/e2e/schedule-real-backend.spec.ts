@@ -3,7 +3,7 @@ import type { Browser, BrowserContext, Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { createAccount } from "./support/testAccounts";
+import { createAccount, staffMemberNames } from "./support/testAccounts";
 import { openShellMenuIfFolded } from "./support/shellMenu";
 
 // STORY-004 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
@@ -145,7 +145,7 @@ test("SETUP: the practice is configured (two providers, two operatories, two app
   expect((await post(admin, "/api/config/appointment-types", { name: "Exam", defaultDurationMinutes: 60 })).status).toBe(201);
   expect((await post(admin, "/api/config/appointment-types", { name: "Quick check", defaultDurationMinutes: 30 })).status).toBe(201);
   for (const [key, name] of [["rivera", "Dr. Rivera"], ["patel", "Dr. Patel"]] as const) {
-    const staff = await post(admin, "/api/config/staff-members", { displayName: name, jobTitle: "Dentist", username: `staff-${crypto.randomUUID()}`, role: "Dentist" }, { "Idempotency-Key": crypto.randomUUID() });   // ALV-N030: profile and login together
+    const staff = await post(admin, "/api/config/staff-members", { ...staffMemberNames(name), jobTitle: "Dentist", username: `staff-${crypto.randomUUID()}`, role: "Dentist" }, { "Idempotency-Key": crypto.randomUUID() });   // ALV-N030: profile and login together
     const provider = await post(admin, "/api/config/providers", { staffProfileId: staff.body.staffProfileId, specialty: "General dentistry" });
     ids[key] = provider.body.id as string;
     const current = (await (await admin.request.get(`/api/config/providers/${ids[key]}/availability`)).json()) as { revision: number };

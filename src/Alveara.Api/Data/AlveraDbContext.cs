@@ -226,35 +226,7 @@ public partial class AlveraDbContext(DbContextOptions<AlveraDbContext> options) 
             e.ToTable(t => t.HasTrigger("TR_PracticeOwnerDesignations_Protected"));
         });
 
-        modelBuilder.Entity<StaffProfile>(e =>
-        {
-            e.HasOne(s => s.UserAccount)
-                .WithMany()
-                .HasForeignKey(s => s.UserAccountId)
-                .OnDelete(DeleteBehavior.SetNull);
-            // ALV-002-C01: SQL Server rowversion - the database, not application code, maintains
-            // this on every UPDATE, and EF Core includes it in the WHERE clause of any UPDATE it
-            // generates, so a save against a stale-read row affects zero rows and EF raises
-            // DbUpdateConcurrencyException (translated by ConcurrencySaveGuard). See
-            // StaffProfile.RowVersion's own doc comment for why StaffProfile, not UserAccount, is
-            // this story's representative record.
-            e.Property(s => s.RowVersion).IsRowVersion();
-
-            // ALV-N003: a staff profile is inactivated, never deleted. Names are unique (a small
-            // practice disambiguates, and it makes create idempotent), and a login account links to
-            // at most one staff profile.
-            e.Property(s => s.IsActive).HasDefaultValue(true);
-            e.Property(s => s.DisplayName).HasMaxLength(120);
-            e.Property(s => s.JobTitle).HasMaxLength(80);
-            // ALV-N026 S6 (PD-11): optional prescriber details; an NPI is exactly 10 digits when present
-            e.Property(s => s.CredentialLabel).HasMaxLength(40);
-            e.Property(s => s.LicenseNumber).HasMaxLength(40);
-            e.Property(s => s.LicenseJurisdiction).HasMaxLength(40);
-            e.Property(s => s.Npi).HasMaxLength(10);
-            e.ToTable(t => t.HasCheckConstraint("CK_StaffProfiles_Npi", "[Npi] IS NULL OR ([Npi] NOT LIKE '%[^0-9]%' AND LEN([Npi]) = 10)"));
-            e.HasIndex(s => s.DisplayName).IsUnique();
-            e.HasIndex(s => s.UserAccountId).IsUnique().HasFilter("[UserAccountId] IS NOT NULL");
-        });
+        StaffProfileModel.Configure(modelBuilder);   // ALV-N035: moved to Data/StaffProfileModel.cs
 
         modelBuilder.Entity<ProviderProfile>(e =>
         {

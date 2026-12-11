@@ -4,6 +4,7 @@ import path from "node:path";
 import { test, expect } from "@playwright/test";
 import type { BrowserContext, Page, Request } from "@playwright/test";
 import { completeRequiredEnrolment } from "./support/mfaEnrolment";
+import { fillStaffNames } from "./support/testAccounts";
 
 // ALV-N034 (brief rev4 section 3; Part A R02): the guided Practice Setup in a real browser against the real application (ChainHost under Test on a fresh
 // AlveraWalk_* database, -DatabaseState Fresh). First-run setup -> the Deployment Administrator adds the Practice Owner -> the owner's first sign-in and
@@ -128,7 +129,7 @@ test("W0 fresh practice: setup, the Deployment Administrator adds the Practice O
 
   await deploy.goto("/admin/configuration?tab=staff");
   await deploy.getByRole("button", { name: "Add staff member" }).click();
-  await deploy.getByLabel("Display name").fill(OWNER.displayName);
+  await fillStaffNames(deploy, OWNER.displayName);   // ALV-N035: separate names and phone
   await deploy.getByLabel("Username").fill(OWNER.username);
   await deploy.getByLabel("Make this person the Practice Owner").check();
   await deploy.getByRole("button", { name: "Add staff member" }).last().click();
@@ -255,10 +256,21 @@ test("W3 step 1 location edit: lost answer is a confirmed save; a rename elsewhe
 
 const DENTIST = { displayName: `Dr Lost Answer ${stamp}`, username: `lost-${stamp}` };
 const HYGIENIST = { displayName: `Hy Dropped Request ${stamp}`, username: `dropped-${stamp}` };
+// ALV-N035 (acceptance 8, D-N35-2): a second person with the SAME display name and another username is a new staff member, not a conflict
+const SAME_NAME = { displayName: HYGIENIST.displayName, username: `samename-${stamp}` };
+
+type StaffRow = { id: string; displayName: string; userAccountId: string | null };
+/** ALV-N035: staff are found by the username created (its login id), never by display name, which may be shared. */
+async function staffByUsername(page: Page, username: string): Promise<StaffRow> {
+  const users = (await getJson(page, "/api/auth/users")) as { id: string; username: string }[];
+  const account = users.find((u) => u.username === username)!;
+  const staff = (await getJson(page, "/api/config/staff?includeInactive=true")) as StaffRow[];
+  return staff.find((s) => s.userAccountId === account.id)!;
+}
 
 async function fillStaff(page: Page, who: { displayName: string; username: string }, role: string) {
   const form = await openAdd(page, "staff member");
-  await form.getByLabel("Display name").fill(who.displayName);
+  await fillStaffNames(form, who.displayName);   // ALV-N035: separate names and phone
   await form.getByLabel("Username").fill(who.username);
   await form.getByLabel("Role").selectOption(role);
   return form;
@@ -274,9 +286,10 @@ test("W4 step 2 staff: a lost answer is confirmed by the reload with NO second P
   await owner.unrouteAll({ behavior: "wait" });
   writes.stop();
   expect(writes.seen).toHaveLength(1);
-  const staff = (await getJson(owner, "/api/config/staff?includeInactive=true")) as { displayName: string; userAccountId: string }[];
-  const added = staff.filter((s) => s.displayName === DENTIST.displayName);
-  expect(added).toHaveLength(1);
+  const users = (await getJson(owner, "/api/auth/users")) as { id: string; username: string }[];
+  expect(users.filter((u) => u.username === DENTIST.username)).toHaveLength(1);
+  const added = [await staffByUsername(owner, DENTIST.username)];
+  expect(added[0].displayName).toBe(DENTIST.displayName);   // derived from the separate names
   await shot(owner, "W4-staff-confirmed.png");
 
   await owner.goto(`/admin/users/${added[0].userAccountId}`);
@@ -309,7 +322,7 @@ test("W5 step 2 staff: a request that never arrived is not saved; the retry carr
   // exactly one profile and one login for the retried submission
   const users = (await getJson(owner, "/api/auth/users")) as { username: string }[];
   expect(users.filter((u) => u.username === HYGIENIST.username)).toHaveLength(1);
-  expect(((await getJson(owner, "/api/config/staff?includeInactive=true")) as { displayName: string }[]).filter((x) => x.displayName === HYGIENIST.displayName)).toHaveLength(1);
+  expect(((await getJson(owner, "/api/config/staff?includeInactive=true")) as StaffRow[]).filter((x) => x.displayName === HYGIENIST.displayName)).toHaveLength(1);
 
   // the SAME Practice Owner submits again: same username, different details -> a new key, the server's username check, a conflict
   const fresh = recordWrites(owner, /\/api\/config\/staff-members$/);
@@ -319,16 +332,26 @@ test("W5 step 2 staff: a request that never arrived is not saved; the retry carr
   fresh.stop();
   expect(fresh.seen).toHaveLength(1);
   expect(await fresh.seen[0].headerValue("idempotency-key")).not.toBe(keys[0]);
-  const staff = (await getJson(owner, "/api/config/staff?includeInactive=true")) as { displayName: string }[];
+  const staff = (await getJson(owner, "/api/config/staff?includeInactive=true")) as StaffRow[];
   expect(staff.filter((x) => x.displayName === `Someone Else ${stamp}`)).toHaveLength(0);
   await cancelDiscarding(owner);
+
+  // ALV-N035 (acceptance 8): the same display name with another username is created - two profiles share the name, each with its own login
+  const sameName = await fillStaff(owner, SAME_NAME, "Assistant");
+  await sameName.getByRole("button", { name: "Add staff member" }).click();
+  await expect(owner.getByTestId("temporary-password")).toBeVisible();
+  await owner.getByRole("button", { name: "Done, hide the password" }).click();
+  const shared = ((await getJson(owner, "/api/config/staff?includeInactive=true")) as StaffRow[]).filter((x) => x.displayName === HYGIENIST.displayName);
+  expect(shared).toHaveLength(2);
+  const [first, second] = [await staffByUsername(owner, HYGIENIST.username), await staffByUsername(owner, SAME_NAME.username)];
+  expect(first.id).not.toBe(second.id);
+  await shot(owner, "W5-same-name-second-person.png");
 });
 
 test("W6 step 3 providers: lost answer is a confirmed save; provider_exists with another specialty is a conflict", async () => {
   await goToStep(owner, 3);
-  const staff = (await getJson(owner, "/api/config/staff?includeInactive=true")) as { id: string; displayName: string }[];
-  const dentist = staff.find((s) => s.displayName === DENTIST.displayName)!;
-  const hygienist = staff.find((s) => s.displayName === HYGIENIST.displayName)!;
+  const dentist = await staffByUsername(owner, DENTIST.username);       // ALV-N035: by username, never by a possibly shared display name
+  const hygienist = await staffByUsername(owner, HYGIENIST.username);
   await loseNextAnswer(owner, /\/api\/config\/providers$/, "POST");
   let form = await openAdd(owner, "provider");
   await form.getByLabel("Staff member").selectOption(dentist.id);
@@ -387,8 +410,9 @@ test("W7 steps 4 and 5: operatory and appointment type lost answers are confirme
 
 test("W8 step 6 availability: lost answer is a confirmed save; a schedule replaced elsewhere is a conflict and is kept", async () => {
   await goToStep(owner, 6);
-  const providers = (await getJson(owner, "/api/config/providers?includeInactive=true")) as { id: string; displayName: string }[];
-  const dentist = providers.find((p) => p.displayName === DENTIST.displayName)!;
+  const dentistStaff = await staffByUsername(owner, DENTIST.username);   // ALV-N035: by username, then the provider of that staff id
+  const providers = (await getJson(owner, "/api/config/providers?includeInactive=true")) as { id: string; staffProfileId: string }[];
+  const dentist = providers.find((p) => p.staffProfileId === dentistStaff.id)!;
   await owner.getByLabel("Provider").selectOption(dentist.id);
   await owner.getByRole("button", { name: "Add window" }).click();
   await owner.getByLabel("Day for window 1").selectOption("1");

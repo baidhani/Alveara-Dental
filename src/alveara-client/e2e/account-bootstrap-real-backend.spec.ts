@@ -4,7 +4,7 @@ import path from "node:path";
 import { test, expect } from "@playwright/test";
 import { completeRequiredEnrolment } from "./support/mfaEnrolment";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
-import { createAccount } from "./support/testAccounts";
+import { createAccount, fillStaffNames } from "./support/testAccounts";
 
 // ALV-N030 S14 (brief section 11; client slice 6): the account bootstrap in a real browser against the real application (ChainHost under Test, started by
 // scripts/Invoke-RealBackendWalkthrough.ps1 on a fresh AlveraWalk_* database). The setup token comes from the product's own installer command
@@ -140,7 +140,7 @@ test("S14-d the Deployment Administrator adds the Practice Owner as a staff memb
   await deploy.getByRole("tab", { name: "Staff" }).click();
   await deploy.getByRole("button", { name: "Add staff member" }).click();
   await expect(deploy.getByLabel(/Login account/)).toHaveCount(0);                               // no "link an existing account" picker
-  await deploy.getByLabel("Display name").fill(owner.displayName);
+  await fillStaffNames(deploy, owner.displayName);   // ALV-N035: separate names and phone
   await deploy.getByLabel("Job title").fill("Dentist");
   await deploy.getByLabel("Username").fill(owner.username);
   await deploy.getByLabel("Role").selectOption("Dentist");

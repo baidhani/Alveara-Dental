@@ -110,6 +110,31 @@ public class StaffProfile
     public string? Npi { get; set; }
 
     /// <summary>
+    /// ALV-N035 (U-048): the staff profile fields. All nullable: a profile created before ALV-N035 ("legacy") keeps working until it is completed, and its
+    /// <see cref="DisplayName"/> is never rewritten. Ordinary: names and the photo. Private (ManagePracticeConfiguration AND ManageUsers, or the person
+    /// themselves): <see cref="Phone"/>, <see cref="Email"/>, <see cref="DateOfBirth"/> and the emergency contact. No identification numbers.
+    /// </summary>
+    public string? FirstName { get; set; }
+    public string? MiddleInitial { get; set; }
+    public string? LastName { get; set; }
+    public string? Phone { get; set; }
+    public string? Email { get; set; }
+    public DateOnly? DateOfBirth { get; set; }
+    public string? EmergencyContactName { get; set; }
+    public string? EmergencyContactRelationship { get; set; }
+    public string? EmergencyContactPhone { get; set; }
+
+    /// <summary>ALV-N035: true when <see cref="DisplayName"/> is derived from the names (profiles created by ALV-N035 or later); null on legacy rows, whose name is never rewritten.</summary>
+    public bool? DisplayNameDerived { get; set; }
+
+    /// <summary>ALV-N035: the stored photo derivative (re-encoded, no metadata), set only by the photo routes; counted as a reference by the integrity sweep.</summary>
+    public Guid? PhotoBlobId { get; set; }
+    public string? PhotoContentType { get; set; }
+    public string? PhotoSha256 { get; set; }
+    public int? PhotoWidth { get; set; }
+    public int? PhotoHeight { get; set; }
+
+    /// <summary>
     /// ALV-002-C01: SQL Server rowversion, configured via EF Core's <c>IsRowVersion()</c>
     /// (AlveraDbContext). StaffProfile is this story's representative currently-existing mutable
     /// record for demonstrating optimistic-concurrency/stale-edit rejection (see

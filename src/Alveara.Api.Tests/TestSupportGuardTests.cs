@@ -221,7 +221,9 @@ public class TestSupportGuardTests : IAsyncLifetime
         Assert.Equal((HttpStatusCode.NotFound, "account_not_found"), await Refused(new("Ghost Profile", null, Guid.NewGuid())));
         Assert.Equal((HttpStatusCode.BadRequest, "legacy_unlinked_required"), await Refused(new("Unflagged Profile")));
         Assert.Equal((HttpStatusCode.BadRequest, "display_name_required"), await Refused(new("  ", null, null, true)));
-        Assert.Equal((HttpStatusCode.Conflict, "staff_name_taken"), await Refused(new("Dr. Linked Fixture", null, null, true)));
+        // ALV-N035 (D-N35-2): a second profile with the same display name is allowed
+        Assert.Equal(HttpStatusCode.Created, (await client.PostAsJsonAsync(StaffRoute, new CreateTestStaffProfileRequest("Dr. Linked Fixture", null, null, true))).StatusCode);
+        Assert.Equal(2, await ProfilesNamedAsync("Dr. Linked Fixture"));
         foreach (var name in new[] { "Second Profile", "Ghost Profile", "Unflagged Profile" }) Assert.Equal(0, await ProfilesNamedAsync(name));
 
         var legacy = await client.PostAsJsonAsync(StaffRoute, new CreateTestStaffProfileRequest("Legacy Fixture", null, null, LegacyUnlinked: true));

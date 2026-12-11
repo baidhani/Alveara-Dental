@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { seedLegacyCompletion } from "./support/legacyCompletion";
-import { createAccount } from "./support/testAccounts";
+import { createAccount, staffMemberNames } from "./support/testAccounts";
 import { openBillingSection } from "./support/billingSections";
 
 // ALV-N027 slice 2, un-mocked: the fixed 10-page visual matrix (docs/design/ALV-N027_SLICE2_VISUAL_MATRIX.md) in a real Chromium against the real Vite
@@ -274,8 +274,8 @@ test("5 Practice Configuration: read-only fields (F-019, U-097); Add location op
   // designation first." note under its buttons. Status-only requests: the response carries a one-time temporary password, so its body is never
   // parsed, read or recorded here (the shared api() helper would parse it).
   for (const [key, member] of [
-    ["colleague", { displayName: "Matrix Colleague", jobTitle: "Office Manager", username: `matrix-colleague-${stamp}`, role: "FrontDesk", practiceOwner: false }],
-    ["owner", { displayName: "Matrix Owner", jobTitle: "Primary Dentist", username: `matrix-owner-${stamp}`, role: "Admin", practiceOwner: true }],
+    ["colleague", { ...staffMemberNames("Matrix Colleague"), jobTitle: "Office Manager", username: `matrix-colleague-${stamp}`, role: "FrontDesk", practiceOwner: false }],
+    ["owner", { ...staffMemberNames("Matrix Owner"), jobTitle: "Primary Dentist", username: `matrix-owner-${stamp}`, role: "Admin", practiceOwner: true }],
   ] as const) {
     const created = await admin.request.post("/api/config/staff-members", { headers: { "X-CSRF-Token": await csrf(admin), "Idempotency-Key": `s2m-staff-${key}-${stamp}` }, data: member });
     expect(created.status(), `create staff member ${key}`).toBe(201);

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ConfirmStaffInactivation, UnlinkLoginAction } from "./StaffLoginDialogs";
+import { StaffPhotoAction } from "./StaffPhotoAction";
 import { LegacyLoginAction, TemporaryPasswordPanel } from "./StaffMemberDialogs";
 import type { IssuedLogin } from "./StaffMemberDialogs";
 import type { StaffMemberCreated } from "../../services/accountsApi";
@@ -9,7 +10,9 @@ import { ConfigEntityPanel } from "../../components/ConfigEntityPanel";
 import type { ConfigField } from "../../components/ConfigEntityPanel";
 import { ApiError, listUsers } from "../../services/authApi";
 import { useInSaveGuard, useSaveGuard } from "../../components/SaveGuardContext";
-import { addStaffMember, getPracticeOwner, WORKING_ROLES } from "../../services/accountsApi";
+import { addStaffMember, derivedDisplayName, getPracticeOwner, WORKING_ROLES } from "../../services/accountsApi";
+import { newStaffProfile, staffDetailsInput, staffProfileFields, staffProfileValues, toCompleteText } from "./staffProfileFields";
+import { distinguishStaffNames } from "../../services/staffNameLabels";
 import {
   createProvider, listProviders, listStaff, setProviderActive, setStaffActive,
   updateProvider, updateStaff,
@@ -32,7 +35,7 @@ export const SELF_DISABLE = "You cannot disable your own account.";
 
 /** Also used by the dashboard's Add Practice Owner panel (ALV-N027 S3-02), which calls the same endpoint. */
 export const ADD_STAFF_ERRORS: Record<string, string> = {
-  staff_name_taken: "A staff member with that display name already exists.",
+  unknown_field: "This screen is out of date. Reload the page and try again.",
   username_taken: "That username is already in use.",
   username_required: "Enter a username.",
   role_invalid: "Choose a role.",
@@ -65,7 +68,7 @@ export function StaffTab({ onDirtyChange }: TabProps) {
   const submission = useRef<{ values: string; key: string } | null>(null);
   const keyFor = (values: Record<string, string>) => {
     if (!inWizard) return undefined;
-    const fingerprint = JSON.stringify(["displayName", "jobTitle", "username", "role", "practiceOwner"].map((k) => (values[k] ?? "").trim()));
+    const fingerprint = JSON.stringify(Object.keys(values).sort().map((k) => [k, (values[k] ?? "").trim()]));
     if (submission.current?.values !== fingerprint) submission.current = { values: fingerprint, key: `staff-member:${crypto.randomUUID()}` };
     return submission.current.key;
   };
@@ -100,9 +103,9 @@ export function StaffTab({ onDirtyChange }: TabProps) {
   };
 
   const fields = useMemo<ConfigField[]>(() => {
+    // ALV-N035: the staff profile fields; the private section only for a person who also holds Manage users (the server enforces it)
     const list: ConfigField[] = [
-      { name: "displayName", label: "Display name", type: "text", required: true, maxLength: 120 },
-      { name: "jobTitle", label: "Job title", type: "text", maxLength: 80 },
+      ...staffProfileFields(canManageUsers),
       { name: "username", label: "Username", type: "text", required: true, maxLength: 256, createOnly: true, hint: "The name this person signs in with." },
       { name: "role", label: "Role", type: "select", required: true, createOnly: true, options: WORKING_ROLES.map((r) => ({ value: r.value, label: r.label })),
         // ALV-N030-C01 (brief 18.8, owner decision 4): the owner box presets and locks the role; the server refuses any other role (E2)
@@ -112,7 +115,19 @@ export function StaffTab({ onDirtyChange }: TabProps) {
     if (!ownerExists) list.push({ name: "practiceOwner", label: "Make this person the Practice Owner", type: "checkbox", createOnly: true,
       hint: "No Practice Owner has been designated yet. Only one person can be the Practice Owner." });
     return list;
-  }, [ownerExists]);
+  }, [ownerExists, canManageUsers]);
+
+  // ALV-N035 (D-N35-2): same-name staff are told apart in the list by a display-only qualifier; with Manage users the usernames are joined in
+  const [labels, setLabels] = useState<Map<string, string>>(new Map());
+  const [usernames, setUsernames] = useState<Map<string, string>>(new Map());
+  const loadStaff = useCallback(async (includeInactive: boolean) => {
+    const [rows, users] = await Promise.all([listStaff(includeInactive), canManageUsers ? listUsers() : Promise.resolve([])]);
+    const byAccount = new Map(users.map((u) => [u.id, u.username]));
+    const names = new Map(rows.flatMap((r) => (r.userAccountId && byAccount.has(r.userAccountId) ? [[r.id, byAccount.get(r.userAccountId)!] as const] : [])));
+    setUsernames(names);
+    setLabels(distinguishStaffNames(rows.map((r) => ({ id: r.id, displayName: r.displayName, jobTitle: r.jobTitle, username: names.get(r.id) }))));
+    return rows;
+  }, [canManageUsers]);
 
   return (
     <>
@@ -126,18 +141,25 @@ export function StaffTab({ onDirtyChange }: TabProps) {
       createDisabledReason={canManageUsers ? undefined : "Adding a staff member also creates their login, which needs the Manage users permission."}
       fields={fields}
       columns={[
-        { header: "Name", render: (r) => r.displayName },
+        { header: "Name", render: (r) => labels.get(r.id) ?? r.displayName },
         { header: "Job title", render: (r) => r.jobTitle ?? "-" },
-        { header: "Login account", render: (r) => loginLabel(r) },
+        { header: "Profile", render: (r) => {
+          const missing = toCompleteText(r);
+          return missing ? <span className="alv-status-badge alv-status-badge--review" title={missing}>Profile incomplete<span className="alv-form-field__hint"> {missing}</span></span> : "Complete";
+        } },
+        { header: "Login account", render: (r) => (usernames.has(r.id) ? `${loginLabel(r)} (${usernames.get(r.id)})` : loginLabel(r)) },
       ]}
-      load={listStaff}
+      load={loadStaff}
       create={async (v) => {
         let created;
         try {
           // ALV-N034: in the wizard an unknown outcome is reloaded and compared first; a retry of the same submission reuses its own Idempotency-Key (keyFor)
           const key = keyFor(v);
-          created = await guard(() => addStaffMember(v.displayName.trim(), v.jobTitle.trim(), v.username.trim(), v.role, v.practiceOwner === "true", key), () => ({
-            kind: "create", noun: "staff member", label: v.username.trim(), submitted: { displayName: v.displayName.trim(), jobTitle: v.jobTitle.trim(), role: v.role },
+          const profile = newStaffProfile(v);
+          created = await guard(() => addStaffMember(profile, v.username.trim(), v.role, v.practiceOwner === "true", key), () => ({
+            kind: "create", noun: "staff member", label: v.username.trim(),
+            submitted: { firstName: profile.firstName, middleInitial: profile.middleInitial.replace(/\.$/, "").toUpperCase(), lastName: profile.lastName,
+              jobTitle: profile.jobTitle, role: v.role, phone: profile.phone },
             reload: staffWithLogins, find: (rows) => rows.find((r) => r.username.toLowerCase() === v.username.trim().toLowerCase()) })) as StaffMemberCreated;
         } catch (err) {
           throw err instanceof ApiError && ADD_STAFF_ERRORS[err.code] ? new ApiError(err.status, err.code, ADD_STAFF_ERRORS[err.code], err.body) : err;
@@ -148,7 +170,7 @@ export function StaffTab({ onDirtyChange }: TabProps) {
         }
         if (created.practiceOwner) {
           // ALV-N030-C01 (brief 18.4): one server call made the person and the designation together, so there is no partial outcome to report
-          notify("success", `${v.displayName.trim()} is now the Practice Owner.`);
+          notify("success", `${derivedDisplayName(newStaffProfile(v))} is now the Practice Owner.`);
           await refreshIdentity();
         }
         return created;
@@ -157,19 +179,20 @@ export function StaffTab({ onDirtyChange }: TabProps) {
       afterCreate={(result, v) => {
         const created = result as StaffMemberCreated;
         if (!created?.temporaryPassword) return null;
-        const issued: IssuedLogin = { displayName: v.displayName.trim(), username: created.username, temporaryPassword: created.temporaryPassword, expiresAtUtc: created.temporaryPasswordExpiresAtUtc };
+        const issued: IssuedLogin = { displayName: derivedDisplayName(newStaffProfile(v)), username: created.username, temporaryPassword: created.temporaryPassword, expiresAtUtc: created.temporaryPasswordExpiresAtUtc };
         return { title: "Temporary password", render: (done) => <TemporaryPasswordPanel issued={issued} onDismiss={done} /> };
       }}
-      update={(row, v) => updateStaff(row.id, v.displayName.trim(), v.jobTitle.trim(), row.rowVersion)}
+      update={(row, v) => updateStaff(row.id, staffDetailsInput(v, staffProfileValues(row), canManageUsers), row.rowVersion)}
       activeToggleDisabledReason={(row) => (canManageUsers && ownerExists && row.isActive && row.id === ownerStaffId ? OWNER_PROTECTED : undefined)}
       setActive={(row, active) => setStaffActive(row.id, active, row.rowVersion)}
-      toValues={(r) => ({ displayName: r.displayName, jobTitle: r.jobTitle ?? "" })}
-      searchText={(r) => r.displayName}
+      toValues={staffProfileValues}
+      searchText={(r) => `${r.displayName} ${usernames.get(r.id) ?? ""}`}
       beforeSetActive={beforeSetActive}
-      rowActions={(row, reload) => canManageUsers && (
+      rowActions={(row, reload) => (
         <>
-          <UnlinkLoginAction row={row} onDone={reload} />
-          <LegacyLoginAction row={row} onDone={() => setRefreshKey((k) => k + 1)} />
+          {row.isActive && <StaffPhotoAction row={row} onDone={reload} />}{/* ALV-N035: the photo follows Manage practice configuration (D-N35-9) */}
+          {canManageUsers && <UnlinkLoginAction row={row} onDone={reload} />}
+          {canManageUsers && <LegacyLoginAction row={row} onDone={() => setRefreshKey((k) => k + 1)} />}
         </>
       )}
     />
@@ -201,7 +224,9 @@ export function ProvidersTab({ onDirtyChange }: TabProps) {
   // Only active staff without a provider profile yet can become one.
   const options = useMemo(() => {
     const taken = new Set(providers.map((p) => p.staffProfileId));
-    return staff.filter((s) => !taken.has(s.id)).map((s) => ({ value: s.id, label: s.displayName }));
+    // ALV-N035 (D-N35-2): the value is always the staff id; two people with the same name get different labels
+    const labels = distinguishStaffNames(staff.map((s) => ({ id: s.id, displayName: s.displayName, jobTitle: s.jobTitle })));
+    return staff.filter((s) => !taken.has(s.id)).map((s) => ({ value: s.id, label: labels.get(s.id) ?? s.displayName }));
   }, [staff, providers]);
 
   // ALV-N027 slice 6 Part B (Addendum 05 section 6): the specialty is chosen from the server's catalogue, read afresh on each opening of the form
@@ -224,6 +249,13 @@ export function ProvidersTab({ onDirtyChange }: TabProps) {
     );
   }
   const customTextFor = (v: Record<string, string>) => (requiresText(v.specialtyCode) ? v.specialtyCustomText : null);
+  // ALV-N035 (D-N35-2): providers of same-name staff are told apart by the staff id (display-only)
+  const [providerLabels, setProviderLabels] = useState<Map<string, string>>(new Map());
+  const loadProviders = useCallback(async (includeInactive: boolean) => {
+    const rows = await listProviders(includeInactive);
+    setProviderLabels(distinguishStaffNames(rows.map((r) => ({ id: r.id, displayName: r.displayName }))));
+    return rows;
+  }, []);
 
   return (
     <ConfigEntityPanel<ProviderRecord>
@@ -244,7 +276,7 @@ export function ProvidersTab({ onDirtyChange }: TabProps) {
       columns={[
         { header: "Provider", render: (r) => (
           <>
-            {r.displayName ?? "-"}
+            {providerLabels.get(r.id) ?? r.displayName ?? "-"}
             {r.needsReview && (
               <>
                 {" "}<span className="alv-status-badge alv-status-badge--review">Needs review</span>
@@ -255,11 +287,11 @@ export function ProvidersTab({ onDirtyChange }: TabProps) {
         ) },
         { header: "Specialty", render: (r) => r.specialty },
       ]}
-      load={listProviders}
+      load={loadProviders}
       create={async (v) => {
         const submitted = { staffProfileId: v.staffProfileId, specialtyCode: v.specialtyCode, specialtyCustomText: customTextFor(v) };
         const created = await guard(() => createProvider(v.staffProfileId, v.specialtyCode, customTextFor(v)), () => ({ kind: "create", noun: "provider",
-          label: staff.find((s) => s.id === v.staffProfileId)?.displayName ?? "this staff member", submitted,
+          label: options.find((o) => o.value === v.staffProfileId)?.label ?? "this staff member", submitted,
           reload: () => listProviders(true), find: (rows) => rows.find((r) => r.staffProfileId === v.staffProfileId) }));
         setOptionsKey((k) => k + 1);
         return created;
@@ -280,11 +312,12 @@ export function ProvidersTab({ onDirtyChange }: TabProps) {
 /** Addendum 05 section 5: the eligibility sentence shown with the "Needs review" badge. */
 export const NEEDS_REVIEW = "This provider needs review: only a dentist or hygienist can be a provider. Change the staff member's account role to Dentist or Hygienist first.";
 
-/** ALV-N034: staff joined to their logins, so the wizard's save check can find a person by the username it sent. */
-async function staffWithLogins(): Promise<{ displayName: string; jobTitle: string | null; username: string; role: string }[]> {
+/** ALV-N034: staff joined to their logins, so the wizard's save check can find a person by the username it sent. ALV-N035: compared on the new fields. */
+async function staffWithLogins() {
   const [staff, users] = await Promise.all([listStaff(true), listUsers()]);
   return staff.flatMap((s) => {
     const u = users.find((x) => x.id === s.userAccountId);
-    return u ? [{ displayName: s.displayName, jobTitle: s.jobTitle, username: u.username, role: u.role }] : [];
+    return u ? [{ firstName: s.firstName ?? "", middleInitial: (s.middleInitial ?? "").trim(), lastName: s.lastName ?? "", jobTitle: s.jobTitle ?? "",
+      username: u.username, role: u.role, phone: s.private?.phone ?? "" }] : [];
   });
 }

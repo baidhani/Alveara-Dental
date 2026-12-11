@@ -3,7 +3,7 @@ import type { Browser, BrowserContext, Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { createAccount } from "./support/testAccounts";
+import { createAccount, staffMemberNames } from "./support/testAccounts";
 
 // STORY-011 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server. Run with playwright.flow.config.ts through the walkthrough runner
 // (see docs/testing/REAL_BACKEND_E2E.md). It walks a visit from the CALENDAR drawer as the receptionist and the dentist would, with every change in the appointment's history and in the
@@ -152,7 +152,7 @@ test("SETUP: the practice (two providers, the dentist linked to Dr. Rivera, two 
     // ALV-N030: a profile linked to the spec's login is a fixture (test-support route); a provider with no login is added through the real "Add staff member"
     const staff = account
       ? await call(admin, "post", "/api/test-support/staff-profiles", { displayName: name, jobTitle: "Dentist", userAccountId: account })
-      : await call(admin, "post", "/api/config/staff-members", { displayName: name, jobTitle: "Dentist", username: `staff-${crypto.randomUUID()}`, role: "Dentist" }, { "Idempotency-Key": crypto.randomUUID() });
+      : await call(admin, "post", "/api/config/staff-members", { ...staffMemberNames(name), jobTitle: "Dentist", username: `staff-${crypto.randomUUID()}`, role: "Dentist" }, { "Idempotency-Key": crypto.randomUUID() });
     expect(staff.status, JSON.stringify(staff.body)).toBe(201);
     const staffId = (account ? staff.body.id : staff.body.staffProfileId) as string;
     ids[key] = (await call(admin, "post", "/api/config/providers", { staffProfileId: staffId, specialty: "General dentistry" })).body.id as string;

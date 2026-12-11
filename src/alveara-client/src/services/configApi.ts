@@ -5,6 +5,7 @@
  * concurrency-conflict shape (see authApi.isConcurrencyConflict). There is intentionally no delete
  * call for staff/providers/operatories/appointment types/locations - only `setXActive`.
  */
+import { distinguishStaffNames } from "./staffNameLabels";
 import { request, requestWithCsrf } from "./authApi";
 
 interface Versioned {
@@ -44,10 +45,46 @@ export interface AppointmentTypeRecord extends Versioned {
   name: string;
   defaultDurationMinutes: number;
 }
+/** ALV-N035: a staff member's private fields - present only for a caller holding Manage practice configuration AND Manage users (absent otherwise). */
+export interface StaffPrivate {
+  phone: string | null;
+  email: string | null;
+  /** yyyy-MM-dd */
+  dateOfBirth: string | null;
+  emergencyContactName: string | null;
+  emergencyContactRelationship: string | null;
+  emergencyContactPhone: string | null;
+}
 export interface StaffRecord extends Versioned {
   displayName: string;
   jobTitle: string | null;
   userAccountId: string | null;
+  /** ALV-N035: separate names; empty on a legacy profile until it is completed. */
+  firstName?: string | null;
+  middleInitial?: string | null;
+  lastName?: string | null;
+  /** ALV-N035 (D-N35-3): true when the display name is kept from before profiles had separate names; it is never re-derived. */
+  displayNameKept?: boolean;
+  profileComplete?: boolean;
+  /** Names of required fields still missing ("firstName", "lastName", "phone"); never values. */
+  missingFields?: string[];
+  hasPhoto?: boolean;
+  photoSha256?: string | null;
+  private?: StaffPrivate;
+}
+/** ALV-N035: the private group of an edit. Sent whole or not at all: absent keeps every stored private value. */
+export interface StaffPrivateInput {
+  phone: string;
+  email: string | null;
+  dateOfBirth: string | null;
+  emergencyContact: { name: string; relationship: string; phone: string } | null;
+}
+export interface StaffDetailsInput {
+  firstName: string;
+  middleInitial: string;
+  lastName: string;
+  jobTitle: string;
+  private?: StaffPrivateInput;
 }
 export interface ProviderRecord extends Versioned {
   staffProfileId: string;
@@ -144,10 +181,12 @@ export const setAppointmentTypeActive = (id: string, isActive: boolean, rowVersi
 
 // ---------- Staff ----------
 export const listStaff = (includeInactive: boolean) => request<StaffRecord[]>(`/api/config/staff${q(includeInactive)}`);
-// ALV-N030 (R01 CR-1): no profile-only create and no link picker. New staff are added with their login (accountsApi.addStaffMember); an edit changes the
-// name and job title only - the login link is never sent.
-export const updateStaff = (id: string, displayName: string, jobTitle: string, rowVersion: string) =>
-  requestWithCsrf<StaffRecord>(`/api/config/staff/${id}`, "PUT", { displayName, jobTitle, rowVersion });
+// ALV-N030 (R01 CR-1): no profile-only create and no link picker. New staff are added with their login (accountsApi.addStaffMember); the login link is
+// never sent. ALV-N035: an edit sends the names and job title, and the private group only when the caller holds Manage users and changed it.
+export const updateStaff = (id: string, details: StaffDetailsInput, rowVersion: string) =>
+  requestWithCsrf<StaffRecord>(`/api/config/staff/${id}`, "PUT", { ...details, rowVersion });
+/** ALV-N035: "My profile" - the signed-in person's own staff profile (read-only). 404 no_staff_profile when the sign-in has none. */
+export const getMyStaffProfile = () => request<StaffRecord>("/api/me/staff-profile");
 export const setStaffActive = (id: string, isActive: boolean, rowVersion: string) =>
   requestWithCsrf<StaffRecord>(`/api/config/staff/${id}/active`, "PUT", { isActive, rowVersion });
 /** ALV-N020 (F-021): an administrator removes the login link from an INACTIVE staff profile, with a reason. */
@@ -191,4 +230,9 @@ export const removeBlockedTime = (providerId: string, blockId: string) =>
   requestWithCsrf<void>(`/api/config/providers/${providerId}/blocked-time/${blockId}`, "DELETE");
 
 // ---------- Scheduling read model ----------
-export const getSchedulingSnapshot = () => request<SchedulingSnapshot>("/api/config/scheduling");
+/** ALV-N035 (D-N35-2): providers of same-name staff get a display-only qualifier (by id; no usernames are added to the scheduling answer). */
+export const getSchedulingSnapshot = async () => {
+  const snapshot = await request<SchedulingSnapshot>("/api/config/scheduling");
+  const labels = distinguishStaffNames(snapshot.providers.map((p) => ({ id: p.providerId, displayName: p.displayName })));
+  return { ...snapshot, providers: snapshot.providers.map((p) => ({ ...p, displayName: labels.get(p.providerId) ?? p.displayName })) };
+};

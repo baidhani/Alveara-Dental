@@ -34,7 +34,7 @@ public class PrescriptionWorkflowApiTests : IAsyncLifetime
     private static async Task<(HttpStatusCode Status, JsonElement Body)> AddStaffMemberAsync(SchedulingApiHarness.Session admin, string displayName)
     {
         var created = await admin.SendAsync(HttpMethod.Post, "/api/config/staff-members",
-            new { displayName, jobTitle = (string?)null, username = $"staff-{Guid.NewGuid():N}", role = "Dentist" }, key: Guid.NewGuid().ToString());
+            TestStaffFields.Request(displayName, null, $"staff-{Guid.NewGuid():N}", "Dentist"), key: Guid.NewGuid().ToString());
         Assert.Equal(HttpStatusCode.Created, created.Status);
         return await admin.SendAsync(HttpMethod.Get, $"/api/config/staff/{created.Body.GetProperty("staffProfileId").GetGuid()}");
     }

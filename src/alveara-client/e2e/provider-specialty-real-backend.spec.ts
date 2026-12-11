@@ -3,7 +3,7 @@ import type { Browser, BrowserContext, Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { createAccount } from "./support/testAccounts";
+import { createAccount, staffMemberNames } from "./support/testAccounts";
 
 // ALV-N027 slice 6 Part B (Addendum 05 rev 4, section 8 "Walkthrough"), un-mocked: real Chromium -> Vite proxy -> real API -> real SQL Server on a
 // throwaway database. Provider configuration with the coded specialty: P1 a standard code, P2 a custom one, P6 the scheduling preview's display
@@ -157,7 +157,7 @@ test.beforeAll(async ({ browser }: { browser: Browser }) => {
   if (((await api(admin, "get", "/api/config/locations")).body as unknown[]).length === 0)
     expect((await api(admin, "post", "/api/config/locations", { name: `Test Location ${suffix}` })).status).toBe(201);
   for (const [key, role] of [["dentist", "Dentist"], ["hygienist", "Hygienist"], ["desk", "FrontDesk"]] as const) {
-    const s = await api(admin, "post", "/api/config/staff-members", { displayName: NAMES[key], jobTitle: "Test", username: `ps-${key}-${stamp}`, role }, { "Idempotency-Key": `ps-${key}-${stamp}` });
+    const s = await api(admin, "post", "/api/config/staff-members", { ...staffMemberNames(NAMES[key]), jobTitle: "Test", username: `ps-${key}-${stamp}`, role }, { "Idempotency-Key": `ps-${key}-${stamp}` });
     expect(s.status, JSON.stringify(s.body)).toBe(201);
     staff[key] = { staffProfileId: s.body.staffProfileId, userAccountId: s.body.userAccountId };
   }

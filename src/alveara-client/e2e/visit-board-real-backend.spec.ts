@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { sqlServer } from "./support/sqlServer";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { createAccount } from "./support/testAccounts";
+import { createAccount, staffMemberNames } from "./support/testAccounts";
 import { openShellMenuIfFolded } from "./support/shellMenu";
 
 // ALV-011-C01 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
@@ -182,7 +182,7 @@ test("SETUP: the practice, six staff (the dentist linked to Dr. Rivera), five pa
     // ALV-N030: a profile linked to the spec's login is a fixture (test-support route); a provider with no login is added through the real "Add staff member"
     const staff = account
       ? await call(admin, "post", "/api/test-support/staff-profiles", { displayName: name, jobTitle: "Dentist", userAccountId: account })
-      : await call(admin, "post", "/api/config/staff-members", { displayName: name, jobTitle: "Dentist", username: `staff-${crypto.randomUUID()}`, role: "Dentist" }, { "Idempotency-Key": crypto.randomUUID() });
+      : await call(admin, "post", "/api/config/staff-members", { ...staffMemberNames(name), jobTitle: "Dentist", username: `staff-${crypto.randomUUID()}`, role: "Dentist" }, { "Idempotency-Key": crypto.randomUUID() });
     expect(staff.status, JSON.stringify(staff.body)).toBe(201);
     const staffId = (account ? staff.body.id : staff.body.staffProfileId) as string;
     ids[key] = (await call(admin, "post", "/api/config/providers", { staffProfileId: staffId, specialty: "General dentistry" })).body.id as string;

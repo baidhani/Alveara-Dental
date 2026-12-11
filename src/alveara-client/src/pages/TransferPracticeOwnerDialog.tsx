@@ -11,6 +11,7 @@ import { getPracticeOwner, transferPracticeOwner } from "../services/accountsApi
 import type { PracticeOwner } from "../services/accountsApi";
 import { listStaff } from "../services/configApi";
 import type { StaffRecord } from "../services/configApi";
+import { distinguishStaffNames } from "../services/staffNameLabels";
 
 /** Stable codes from POST /api/practice-owner/transfer, in this dialog's words. */
 const TRANSFER_ERRORS: Record<string, string> = {
@@ -81,6 +82,9 @@ export function TransferPracticeOwnerDialog({ users, mfaEnabled, onDone, onCance
     const adminAccounts = new Set(users.filter((u) => u.role === "Admin" && !u.isDisabled && u.accountKind !== "DeploymentAdministrator").map((u) => u.id));
     return staff.filter((s) => s.isActive && s.userAccountId && adminAccounts.has(s.userAccountId) && s.id !== owner.staffProfileId);
   }, [staff, owner, users]);
+  // ALV-N035 (D-N35-2): two candidates with the same name get different labels; the value sent is always the staff id
+  const labels = useMemo(() => distinguishStaffNames(candidates.map((c) => ({ id: c.id, displayName: c.displayName, jobTitle: c.jobTitle,
+    username: users.find((u) => u.id === c.userAccountId)?.username }))), [candidates, users]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -95,7 +99,7 @@ export function TransferPracticeOwnerDialog({ users, mfaEnabled, onDone, onCance
         expectedDesignationId: owner.designationId, newOwnerStaffProfileId: destination, reason: reason.trim(), confirm: confirmed,
         currentPassword: password, mfaCode: mfaEnabled ? code.trim() : null, disableFormerOwner: disableFormer,
       }, key.current);
-      onDone(candidates.find((c) => c.id === destination)?.displayName ?? "the new owner");
+      onDone(labels.get(destination) ?? "the new owner");
     } catch (err) {
       const codeName = err instanceof ApiError ? err.code : "";
       setError(TRANSFER_ERRORS[codeName] ?? "The transfer could not be completed. Nothing was changed. Please try again.");
@@ -130,7 +134,7 @@ export function TransferPracticeOwnerDialog({ users, mfaEnabled, onDone, onCance
             <label className="alv-form-field__label" htmlFor="transfer-destination">New Practice Owner</label>
             <select id="transfer-destination" className="alv-form-field__input" value={destination} onChange={(e) => setDestination(e.target.value)} disabled={busy}>
               <option value="">Select…</option>
-              {candidates.map((c) => <option key={c.id} value={c.id}>{c.displayName}</option>)}
+              {candidates.map((c) => <option key={c.id} value={c.id}>{labels.get(c.id) ?? c.displayName}</option>)}
             </select>
             <p className="alv-form-field__hint">Only active staff members whose login is an enabled Administrator can be the Practice Owner.</p>
           </div>

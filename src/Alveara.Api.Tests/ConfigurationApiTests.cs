@@ -48,7 +48,7 @@ public class ConfigurationApiTests : IAsyncLifetime
     /// <summary>ALV-N030: staff are added with their login (POST /api/config/staff-members); returns the profile as GET /api/config/staff/{id} shows it.</summary>
     private static async Task<JsonElement> AddStaffMemberAsync(HttpClient admin, string csrf, string displayName, string? jobTitle, string role = "Dentist")
     {
-        var request = Req(HttpMethod.Post, "/api/config/staff-members", csrf, new AddStaffMemberRequest(displayName, jobTitle, $"staff-{Guid.NewGuid():N}", role));
+        var request = Req(HttpMethod.Post, "/api/config/staff-members", csrf, TestStaffFields.Request(displayName, jobTitle, $"staff-{Guid.NewGuid():N}", role));
         request.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString());
         var created = await admin.SendAsync(request);
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);

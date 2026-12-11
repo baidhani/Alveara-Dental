@@ -98,7 +98,7 @@ public class StaffMemberAndOwnerTests : IAsyncLifetime
     private static async Task<JsonElement> JsonAsync(HttpResponseMessage r) => await r.Content.ReadFromJsonAsync<JsonElement>();
     private static async Task<string> ErrorAsync(HttpResponseMessage r) => (await JsonAsync(r)).GetProperty("error").GetString()!;
 
-    private static object Member(string name, string username, string role = "FrontDesk") => new AddStaffMemberRequest(name, "Front desk", username, role);
+    private static object Member(string name, string username, string role = "FrontDesk") => TestStaffFields.Request(name, "Front desk", username, role);
 
     // ---------- S9: Add staff member ----------
 
@@ -142,8 +142,9 @@ public class StaffMemberAndOwnerTests : IAsyncLifetime
         Assert.Equal(1, await WithDbAsync(db => db.UserAccounts.CountAsync(u => u.Username == "pat.lee")));
         Assert.Equal(2, await WithDbAsync(db => db.AuditLogEntries.CountAsync(a => a.TargetUserAccountId == accountId)));
 
-        // A new key with the same name or username is a conflict, not a second person.
-        Assert.Equal("staff_name_taken", await ErrorAsync(await admin.SendAsync(HttpMethod.Post, "/api/config/staff-members", Member("Pat Lee", "pat.other"), key: "add-pat-2")));
+        // ALV-N035 (D-N35-2): a new key with the same name and a different username is a second person; the same username is still a conflict.
+        Assert.Equal(HttpStatusCode.Created, (await admin.SendAsync(HttpMethod.Post, "/api/config/staff-members", Member("Pat Lee", "pat.other"), key: "add-pat-2")).StatusCode);
+        Assert.Equal(2, await WithDbAsync(db => db.StaffProfiles.CountAsync(s => s.DisplayName == "Pat Lee")));
         Assert.Equal("username_taken", await ErrorAsync(await admin.SendAsync(HttpMethod.Post, "/api/config/staff-members", Member("Pat Other", "pat.lee"), key: "add-pat-3")));
         Assert.Equal("role_invalid", await ErrorAsync(await admin.SendAsync(HttpMethod.Post, "/api/config/staff-members", Member("Pat Role", "pat.role", "Unassigned"), key: "add-pat-4")));
 
@@ -222,7 +223,7 @@ public class StaffMemberAndOwnerTests : IAsyncLifetime
         var admin = await SignInAsync("admin.s16");
         var profiles = await WithDbAsync(db => db.StaffProfiles.CountAsync());
 
-        var create = await admin.SendAsync(HttpMethod.Post, "/api/config/staff", new SaveStaffRequest("Profile Only", null, null, null));
+        var create = await admin.SendAsync(HttpMethod.Post, "/api/config/staff", TestStaffFields.Save("Profile Only", null, null, null));
         Assert.Contains(create.StatusCode, new[] { HttpStatusCode.NotFound, HttpStatusCode.MethodNotAllowed });
         Assert.Equal(profiles, await WithDbAsync(db => db.StaffProfiles.CountAsync()));
 
@@ -232,14 +233,16 @@ public class StaffMemberAndOwnerTests : IAsyncLifetime
 
         var row = await JsonAsync(await admin.Client.GetAsync($"/api/config/staff/{legacy}"));
         var version = row.GetProperty("rowVersion").GetString();
-        var linkEdit = await admin.SendAsync(HttpMethod.Put, $"/api/config/staff/{legacy}", new SaveStaffRequest("Legacy Lou", null, spareAccount, version));
+        var linkEdit = await admin.SendAsync(HttpMethod.Put, $"/api/config/staff/{legacy}", TestStaffFields.Save("Legacy Lou", null, spareAccount, version));
         Assert.Equal("link_not_editable", await ErrorAsync(linkEdit));
         Assert.Null(await WithDbAsync(db => db.StaffProfiles.Where(s => s.Id == legacy).Select(s => s.UserAccountId).SingleAsync()));
-        var plainEdit = await admin.SendAsync(HttpMethod.Put, $"/api/config/staff/{legacy}", new SaveStaffRequest("Legacy Louise", "Hygiene", null, version));
+        var plainEdit = await admin.SendAsync(HttpMethod.Put, $"/api/config/staff/{legacy}", TestStaffFields.Save("Legacy Louise", "Hygiene", null, version));
         Assert.Equal(HttpStatusCode.OK, plainEdit.StatusCode);
 
-        // Unlinked profiles and accounts still list and read.
-        Assert.Contains("Legacy Louise", await admin.Client.GetStringAsync("/api/config/staff"));
+        // ALV-N035 (D-N35-3): completing a legacy profile's names never renames it. Unlinked profiles and accounts still list and read.
+        var kept = await WithDbAsync(db => db.StaffProfiles.Where(s => s.Id == legacy).Select(s => new { s.DisplayName, s.FirstName, s.LastName, s.JobTitle }).SingleAsync());
+        Assert.Equal(("Legacy Lou", "Legacy", "Louise", "Hygiene"), (kept.DisplayName, kept.FirstName, kept.LastName, kept.JobTitle));
+        Assert.Contains("Legacy Lou", await admin.Client.GetStringAsync("/api/config/staff"));
         Assert.Contains("spare.login", await admin.Client.GetStringAsync("/api/auth/users"));
     }
 

@@ -62,7 +62,9 @@ function fakeServer(opts: { owner?: boolean; setup?: { state: string; lastStep: 
       if (users.some((u) => u.username === b.username)) { answer = json({ error: "username_taken", message: "That username is already in use." }, 409); return answer; }
       const id = `s${staff.length + 1}`;
       keys.set(key, { staffProfileId: id, userAccountId: `u-${id}`, username: b.username, role: b.role });
-      staff.push({ id, displayName: b.displayName, jobTitle: b.jobTitle, userAccountId: `u-${id}`, isActive: true, rowVersion: "sv" });
+      // ALV-N035: the server derives the display name from the separate names
+      staff.push({ id, displayName: `${b.firstName} ${b.lastName}`, firstName: b.firstName, middleInitial: b.middleInitial, lastName: b.lastName, jobTitle: b.jobTitle,
+        userAccountId: `u-${id}`, isActive: true, rowVersion: "sv" });
       users.push({ id: `u-${id}`, username: String(b.username), role: String(b.role) });
       answer = json({ staffProfileId: id, userAccountId: `u-${id}`, username: b.username, role: b.role, temporaryPassword: "Temp-Pass-1" }, 201);
     } else if (url.includes("/api/config/staff")) answer = json(staff);
@@ -174,7 +176,7 @@ describe("ALV-N034 wizard: a reused tab's lost response is reconciled before any
     const server = fakeServer({ setup: { state: "InProgress", lastStep: 2 }, drop: (c) => (c.url.includes("/staff-members") && !dropped ? ((dropped = true), "drop-before") : null) });
     renderAt("/setup-wizard");
     await screen.findByRole("region", { name: /Step 2/ });
-    const { user, form } = await addThrough("staff member", { "Display name": "Test Hygienist", "Username": "test.hyg" });
+    const { user, form } = await addThrough("staff member", { "First name": "Test", "Last name": "Hygienist", "^Phone": "555-010-4000", "Username": "test.hyg" });
     await user.selectOptions(form.getByLabelText(/^Role/), "Hygienist");
     await user.click(form.getByRole("button", { name: /^(Save|Add)/ }));
     expect(await screen.findByText("The staff member was not saved. You can save it again.")).toBeInTheDocument();
@@ -195,17 +197,19 @@ describe("ALV-N034 wizard: staff, same Practice Owner, same username", () => {
     renderAt("/setup-wizard");
     await screen.findByRole("region", { name: /Step 2/ });
     const user = userEvent.setup();
-    async function submit(displayName: string, role: string) {
+    async function submit(firstName: string, role: string) {
       await user.click(await screen.findByRole("button", { name: "Add staff member" }));
       const form = within(await screen.findByRole("form", { name: /staff member/ }));
-      await user.type(form.getByLabelText(/Display name/), displayName);
+      await user.type(form.getByLabelText(/First name/), firstName);   // ALV-N035: separate names
+      await user.type(form.getByLabelText(/Last name/), "Person");
+      await user.type(form.getByLabelText(/^Phone/), "555-010-4001");
       await user.type(form.getByLabelText(/Username/), "same.user");
       await user.selectOptions(form.getByLabelText(/^Role/), role);
       await user.click(form.getByRole("button", { name: /^(Save|Add)/ }));
     }
-    await submit("First Person", "Hygienist");
+    await submit("First", "Hygienist");
     await user.click(await screen.findByRole("button", { name: "Done, hide the password" }));
-    await submit("Second Person", "Assistant");
+    await submit("Second", "Assistant");
     expect(await screen.findByText(/A staff member named same\.user already exists with different details\. Nothing was saved\./)).toBeInTheDocument();
     const posts = writes(server.calls, "/staff-members");
     expect(posts).toHaveLength(2);
@@ -219,7 +223,9 @@ describe("ALV-N034 wizard: staff, same Practice Owner, same username", () => {
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: "Add staff member" }));
     const form = within(await screen.findByRole("form", { name: /staff member/ }));
-    await user.type(form.getByLabelText(/Display name/), "Manual Person");
+    await user.type(form.getByLabelText(/First name/), "Manual");   // ALV-N035: separate names
+    await user.type(form.getByLabelText(/Last name/), "Person");
+    await user.type(form.getByLabelText(/^Phone/), "555-010-4002");
     await user.type(form.getByLabelText(/Username/), "manual.user");
     await user.selectOptions(form.getByLabelText(/^Role/), "Hygienist");
     await user.click(form.getByRole("button", { name: /^(Save|Add)/ }));

@@ -200,4 +200,10 @@ public static class AuditEventTypes
     public const string PracticeSetupFinished = "PracticeSetupFinished";
     public const string PracticeSetupDismissed = "PracticeSetupDismissed";
     public const string PracticeSetupRefused = "PracticeSetupRefused";
+
+    // ALV-N035 (brief sections 5 and 6): staff profiles. Details hold ids, route names and changed field names only; never a phone, email, date of birth,
+    // emergency contact or photo bytes (a photo is named by its SHA-256).
+    public const string StaffProfileAccessRefused = "StaffProfileAccessRefused";
+    public const string StaffPhotoReplaced = "StaffPhotoReplaced";
+    public const string StaffPhotoRemoved = "StaffPhotoRemoved";
 }

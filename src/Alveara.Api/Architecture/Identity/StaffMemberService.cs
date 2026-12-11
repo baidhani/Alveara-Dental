@@ -53,15 +53,17 @@ public class StaffMemberService(AlveraDbContext db, IPracticeClock clock, IEffec
     /// "Add staff member". With <paramref name="practiceOwner"/> (ALV-N030-C01, brief 18.4, the U-046 single call) the same transaction also designates the new
     /// person the Practice Owner - both or neither: the role must be Administrator (E2, 400 before anything is written), the actor an enabled Administrator
     /// (E1a, checked under its lock), and no designation may ever have existed (409 <c>owner_already_designated</c>, nothing created). Locks follow 18.3a.
+    /// ALV-N035: the request carries the staff profile fields (brief section 3.1); the display name is derived from the names and is NOT unique (D-N35-2).
+    /// The caller holds ManageUsers as well as ManagePracticeConfiguration, so the private group is accepted and phone is required.
     /// </summary>
-    public async Task<StaffMemberResult> CreateAsync(string? displayName, string? jobTitle, string? username, string? role, string? idempotencyKey, Guid actor, CancellationToken ct,
-        bool practiceOwner = false)
+    public async Task<StaffMemberResult> CreateAsync(StaffNameFields? names, StaffPrivateFields? privateFields, string? jobTitle, string? username, string? role,
+        string? idempotencyKey, Guid actor, CancellationToken ct, bool practiceOwner = false)
     {
         var key = RequireKey(idempotencyKey);
         var staffId = DerivedId("profile", actor, key);
         if (await ReplayAsync(staffId, ct) is { } replay) return replay;
 
-        var name = ConfigurationWrite.RequireName(displayName, "Display name");
+        var (clean, priv) = StaffProfileInput.Validate(names, privateFields, privateRequired: true, PracticeToday());
         var title = ConfigurationWrite.OptionalText(jobTitle, "Job title", 80);
         var login = RequireUsername(username);
         var targetRole = await RequireAllowedRoleAsync(role, actor, ct);
@@ -69,14 +71,17 @@ public class StaffMemberService(AlveraDbContext db, IPracticeClock clock, IEffec
             throw new ConfigurationException(PracticeOwnerGuard.TargetMustBeAdministrator,
                 "The Practice Owner must sign in with the Administrator role. Choose Administrator as the role.");
         if (practiceOwner && await db.PracticeOwnerDesignations.AnyAsync(ct)) throw PracticeOwnerService.AlreadyDesignated();   // early; re-checked under the locks
-        if (await db.StaffProfiles.AnyAsync(s => s.DisplayName == name, ct))
-            throw new ConfigurationException("staff_name_taken", "A staff profile with that display name already exists.", 409);
         if (await db.UserAccounts.AnyAsync(u => u.Username == login, ct))
             throw new ConfigurationException("username_taken", "That username is already in use.", 409);
 
         var password = GenerateTemporaryPassword();
         var account = NewAccount(DerivedId("account", actor, key), login, targetRole, password);
-        var staff = new StaffProfile { Id = staffId, DisplayName = name, JobTitle = title, IsActive = true, CreatedAtUtc = clock.UtcNow };
+        var staff = new StaffProfile
+        {
+            Id = staffId, DisplayName = clean.DisplayName, DisplayNameDerived = true, FirstName = clean.FirstName, MiddleInitial = clean.MiddleInitial, LastName = clean.LastName,
+            JobTitle = title, IsActive = true, CreatedAtUtc = clock.UtcNow,
+        };
+        StaffProfileInput.ApplyPrivate(staff, priv!);
 
         await using var tx = practiceOwner
             ? await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, ct)
@@ -125,7 +130,7 @@ public class StaffMemberService(AlveraDbContext db, IPracticeClock clock, IEffec
             await tx.RollbackAsync(ct);
             db.ChangeTracker.Clear();
             if (await ReplayAsync(staffId, ct) is { } concurrent) return concurrent;   // the same key won a race
-            throw new ConfigurationException("staff_member_conflict", "That display name or username was just taken. Check the staff list and try again.", 409);
+            throw new ConfigurationException("staff_member_conflict", "That username was just taken. Check the staff list and try again.", 409);
         }
         return new StaffMemberResult(staff.Id, account.Id, account.Username, account.Role.ToString(), password, Replayed: false, PracticeOwner: practiceOwner,
             TemporaryPasswordExpiresAtUtc: account.TemporaryPasswordExpiresAtUtc);
@@ -173,6 +178,8 @@ public class StaffMemberService(AlveraDbContext db, IPracticeClock clock, IEffec
         return new StaffMemberResult(staffId, account.Id, account.Username, account.Role.ToString(), password, Replayed: false,
             TemporaryPasswordExpiresAtUtc: account.TemporaryPasswordExpiresAtUtc);
     }
+
+    private DateOnly PracticeToday() => DateOnly.FromDateTime(clock.ToPracticeLocal(clock.UtcNow).DateTime);
 
     private async Task<StaffMemberResult?> ReplayAsync(Guid staffId, CancellationToken ct)
     {

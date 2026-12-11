@@ -248,6 +248,7 @@ builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<MfaRecoveryService>();   // ALV-N033: administrator-assisted MFA reset, reissue and the employee's verification
 builder.Services.AddScoped<DeploymentSetupService>();   // ALV-N030: first-run setup (token CLI and setup route)
 builder.Services.AddScoped<DeploymentRecoveryService>();   // ALV-N030-C01 (brief 18.6): Deployment Administrator recovery (token CLI and recovery route)
+builder.Services.AddScoped<StaffPhotoService>();       // ALV-N035: staff photos
 builder.Services.AddScoped<StaffMemberService>();      // ALV-N030: Add staff member and legacy login
 builder.Services.AddScoped<PracticeOwnerService>();    // ALV-N030: the Practice Owner designation
 builder.Services.AddScoped<PracticeOwnerTransferService>();    // ALV-N030-C01 (brief 18.5): ownership transfer

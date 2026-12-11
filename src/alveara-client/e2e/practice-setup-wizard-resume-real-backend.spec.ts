@@ -4,6 +4,7 @@ import path from "node:path";
 import { test, expect } from "@playwright/test";
 import type { BrowserContext, Page } from "@playwright/test";
 import { completeRequiredEnrolment } from "./support/mfaEnrolment";
+import { fillStaffNames } from "./support/testAccounts";
 import { totpCode } from "./support/totp";
 
 // ALV-N034 R02 follow-up (brief rev4 section 3; acceptance 3 and 5): in a real browser against the real application (ChainHost under Test on a fresh
@@ -98,7 +99,7 @@ test("R0 fresh practice: the Practice Owner's first sign-in and password change 
   await completeRequiredEnrolment(deploy);
   await deploy.goto("/admin/configuration?tab=staff");
   await deploy.getByRole("button", { name: "Add staff member" }).click();
-  await deploy.getByLabel("Display name").fill(OWNER.displayName);
+  await fillStaffNames(deploy, OWNER.displayName);   // ALV-N035: separate names and phone
   await deploy.getByLabel("Username").fill(OWNER.username);
   await deploy.getByLabel("Make this person the Practice Owner").check();
   await deploy.getByRole("button", { name: "Add staff member" }).last().click();

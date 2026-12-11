@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
-import { createAccount } from "./support/testAccounts";
+import { createAccount, staffMemberNames, fillStaffNames } from "./support/testAccounts";
 
 // ALV-001-C01 R02 (review finding ALV-001-C01-R01-05): unlike every other e2e spec in this
 // directory, this file deliberately does NOT mock the API via page.route() - the reviewer's
@@ -66,7 +66,7 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
     const username = `newstaff-${Date.now()}`;
     const added = await page.request.post("/api/config/staff-members", {
       headers: { "X-CSRF-Token": csrf, "Idempotency-Key": `add-${username}` },
-      data: { displayName: `New Staff ${Date.now()}`, jobTitle: "Front desk", username, role: "FrontDesk" },
+      data: { ...staffMemberNames(`New Staff ${Date.now()}`), jobTitle: "Front desk", username, role: "FrontDesk" },
     });
     expect(added.status()).toBe(201);
     const { temporaryPassword } = await added.json();
@@ -224,7 +224,7 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
     // ALV-N030: staff are added with their login ("Add staff member"); the temporary password is shown once, then hidden.
     await page.getByRole("tab", { name: "Staff" }).click();
     await page.getByRole("button", { name: "Add staff member" }).click();
-    await page.getByLabel("Display name").fill("Dr. E2E");
+    await fillStaffNames(page, "Dr. E2E");   // ALV-N035: separate names and phone
     await page.getByLabel("Job title").fill("Dentist");
     await page.getByLabel("Username").fill(`dr-e2e-${Date.now()}`);
     await page.getByLabel("Role").selectOption("Dentist");
@@ -304,7 +304,7 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
     await page.goto("/admin/configuration");
     await page.getByRole("tab", { name: "Staff" }).click();
     await page.getByRole("button", { name: "Add staff member" }).click();
-    await page.getByLabel("Display name").fill("E2E Leaver");
+    await fillStaffNames(page, "E2E Leaver");   // ALV-N035: separate names and phone
     await page.getByLabel("Username").fill(leaver);
     await page.getByLabel("Role").selectOption("Hygienist");
     await page.getByRole("button", { name: "Add staff member" }).last().click();

@@ -103,10 +103,14 @@ test("C01-a recovery creates the Deployment Administrator on an installation tha
 });
 
 test("C01-b the Deployment Administrator transfers ownership; the former owner's session ends", async () => {
-  for (const username of [ownerA, ownerB])
-    expect((await createAccount(deploy.request, { username, password: PASSWORD, role: "Admin", withStaffProfile: true })).ok()).toBeTruthy();
-  const staff = await (await deploy.request.get("/api/config/staff")).json() as { id: string; displayName: string }[];
-  const staffA = staff.find((s) => s.displayName === ownerA)!;
+  // ALV-N035 (D-N35-2): display names may be shared, so the staff profile is taken from the fixture's own answer (by id), not looked up by name
+  const created: Record<string, string> = {};
+  for (const username of [ownerA, ownerB]) {
+    const response = await createAccount(deploy.request, { username, password: PASSWORD, role: "Admin", withStaffProfile: true });
+    expect(response.ok()).toBeTruthy();
+    created[username] = (await response.json()).staffProfileId as string;
+  }
+  const staffA = { id: created[ownerA] };
   expect((await call(deploy, "POST", "/api/practice-owner/initial", { staffProfileId: staffA.id, confirm: true })).status()).toBe(201);
 
   await signIn(ownerPage, ownerA, PASSWORD);

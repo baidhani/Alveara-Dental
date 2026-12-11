@@ -16,13 +16,9 @@ public record SaveDateFormatRequest(string? DateFormat, string? RowVersion);   /
 public record SaveLocationRequest(string? Name, string? RowVersion);
 public record SaveOperatoryRequest(string? Name, string? RowVersion);
 public record SaveAppointmentTypeRequest(string? Name, int DefaultDurationMinutes, string? RowVersion);
-/// <summary>ALV-N030: <see cref="UserAccountId"/> is no longer accepted; it is kept only so a request that still sends it is refused with 400 <c>link_not_editable</c>.</summary>
-public record SaveStaffRequest(string? DisplayName, string? JobTitle, Guid? UserAccountId, string? RowVersion);
-public record SavePrescriberDetailsRequest(string? CredentialLabel, string? LicenseNumber, string? LicenseJurisdiction, string? Npi, string? RowVersion);   // ALV-N026 S6
 /// <summary>ALV-N027 slice 6 Part B (Addendum 05 rev 4, section 4.1): <c>Specialty</c> is the legacy text, kept for compatibility; the coded fields are additive.</summary>
 public record SaveProviderRequest(Guid? StaffProfileId, string? Specialty, string? RowVersion, string? SpecialtyCode = null, string? SpecialtyCustomText = null);
 public record SetActiveRequest(bool IsActive, string? RowVersion);
-public record UnlinkStaffAccountRequest(string? Reason, string? RowVersion);
 public record ReplaceAvailabilityRequest(List<AvailabilityWindow>? Windows, int? Revision);
 public record AddBlockedTimeRequest(DateTime StartLocal, DateTime EndLocal, string? Reason, bool ConfirmOverlaps = false, string? CalendarLabel = null);   // ALV-N021 A2 (M5): CalendarLabel required on the route   // ALV-N021 A2 (OD-17): confirm a block over booked appointments
 
@@ -40,20 +36,9 @@ public record AddBlockedTimeRequest(DateTime StartLocal, DateTime EndLocal, stri
 public class ConfigurationController(
     PracticeConfigurationService practice,
     StaffProviderService staffProviders,
-    SchedulingConfiguration scheduling,
-    StaffInactivationService staffInactivation,
-    Alveara.Api.Architecture.Permissions.IEffectivePermissions permissions) : ControllerBase
+    SchedulingConfiguration scheduling) : ControllerBase
 {
     private Guid Actor => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-
-    /// <summary>ALV-N020 (F-021, review decision 1): inactivating a staff profile disables a login and ends its sessions, and unlinking a login is account
-    /// administration, so both need ManageUsers as well as the configuration permission. Checked before anything changes, with the same refusal shapes the
-    /// permission filter uses (403 <c>permission_denied</c> naming ManageUsers, or the policy-unavailable answers).</summary>
-    private async Task<IActionResult?> RequireManageUsersAsync(CancellationToken ct)
-    {
-        if (!Enum.TryParse<Role>(User.FindFirstValue(ClaimTypes.Role), out var role)) return Unauthorized();
-        return Alveara.Api.Architecture.Permissions.PermissionResults.Refusal(await permissions.CheckAsync(role, Permission.ManageUsers, ct), nameof(Permission.ManageUsers));
-    }
 
     private async Task<IActionResult> Run(Func<Task<IActionResult>> action)
     {
@@ -194,60 +179,7 @@ public class ConfigurationController(
 
     // ---------- Staff ----------
 
-    private static object StaffDto(StaffProfile s) => new { s.Id, s.DisplayName, s.JobTitle, s.UserAccountId, s.IsActive, s.CredentialLabel, s.LicenseNumber, s.LicenseJurisdiction, s.Npi, rowVersion = Version(s.RowVersion) };
-
-    /// <summary>ALV-N026 S6 (PD-11): a staff member's optional prescriber details. Administrators only, by role.</summary>
-    [HttpPut("staff/{id:guid}/prescriber")]
-    [RequirePermission(Permission.ManagePracticeConfiguration)]
-    [Authorize(Roles = nameof(Role.Admin))]
-    [RequireCsrfToken]
-    public Task<IActionResult> SetPrescriberDetails(Guid id, [FromBody] SavePrescriberDetailsRequest request, CancellationToken ct) =>
-        Run(async () => Ok(StaffDto(await staffProviders.SetPrescriberDetailsAsync(id, request.CredentialLabel, request.LicenseNumber, request.LicenseJurisdiction, request.Npi, request.RowVersion, Actor, ct))));
-
-    [HttpGet("staff")]
-    [RequirePermission(Permission.ManagePracticeConfiguration)]
-    public Task<IActionResult> ListStaff([FromQuery] bool includeInactive, CancellationToken ct) =>
-        Run(async () => Ok((await staffProviders.ListStaffAsync(includeInactive, ct)).Select(StaffDto)));
-
-    [HttpGet("staff/{id:guid}")]
-    [RequirePermission(Permission.ManagePracticeConfiguration)]
-    public Task<IActionResult> GetStaff(Guid id, CancellationToken ct) => Run(async () => Ok(StaffDto(await staffProviders.GetStaffAsync(id, ct))));
-
-    // ALV-N030 (R01 CR-1): no profile-only create and no linkable-accounts list. New staff come from POST /api/config/staff-members (profile and login
-    // together, StaffMembersController); a legacy profile without a login gets one through .../legacy-login. An edit can never make or change a link.
-
-    [HttpPut("staff/{id:guid}")]
-    [RequirePermission(Permission.ManagePracticeConfiguration)]
-    [RequireCsrfToken]
-    public Task<IActionResult> UpdateStaff(Guid id, [FromBody] SaveStaffRequest request, CancellationToken ct) =>
-        Run(async () =>
-        {
-            if (request.UserAccountId is not null)
-                return BadRequest(new { error = "link_not_editable", message = "A staff member's login cannot be changed here." });
-            return Ok(StaffDto(await staffProviders.UpdateStaffDetailsAsync(id, request.DisplayName, request.JobTitle, request.RowVersion, Actor, ct)));
-        });
-
-    [HttpPut("staff/{id:guid}/active")]
-    [RequirePermission(Permission.ManagePracticeConfiguration)]
-    [RequireCsrfToken]
-    public Task<IActionResult> SetStaffActive(Guid id, [FromBody] SetActiveRequest request, CancellationToken ct) =>
-        Run(async () =>
-        {
-            if (request.IsActive) return Ok(StaffDto(await staffProviders.SetStaffActiveAsync(id, true, request.RowVersion, Actor, ct)));   // reactivation never re-enables the login
-            if (await RequireManageUsersAsync(ct) is { } refused) return refused;
-            return Ok(StaffDto(await staffInactivation.InactivateAsync(id, request.RowVersion, Actor, ct)));
-        });
-
-    /// <summary>ALV-N020 (F-021): an administrator removes the login link from an inactive staff profile, with a reason.</summary>
-    [HttpPut("staff/{id:guid}/unlink-account")]
-    [RequirePermission(Permission.ManagePracticeConfiguration)]
-    [RequireCsrfToken]
-    public Task<IActionResult> UnlinkStaffAccount(Guid id, [FromBody] UnlinkStaffAccountRequest request, CancellationToken ct) =>
-        Run(async () =>
-        {
-            if (await RequireManageUsersAsync(ct) is { } refused) return refused;
-            return Ok(StaffDto(await staffProviders.UnlinkAccountFromInactiveStaffAsync(id, request.Reason, request.RowVersion, Actor, ct)));
-        });
+    // ALV-N035: the staff routes (same paths and permissions) moved to StaffController.
 
     // ---------- Providers ----------
 

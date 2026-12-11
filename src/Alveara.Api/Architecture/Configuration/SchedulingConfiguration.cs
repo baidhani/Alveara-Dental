@@ -33,7 +33,7 @@ public class SchedulingConfiguration(AlveraDbContext db, IPracticeClock clock)
 
         var providers = await db.ProviderProfiles.AsNoTracking().Include(p => p.StaffProfile)
             .Where(p => p.IsActive && p.StaffProfile!.IsActive)
-            .OrderBy(p => p.StaffProfile!.DisplayName).ToListAsync(ct);
+            .OrderBy(p => p.StaffProfile!.DisplayName).ThenBy(p => p.Id).ToListAsync(ct);
         var availability = (await db.ProviderWeeklyAvailabilities.AsNoTracking().ToListAsync(ct))
             .ToLookup(a => a.ProviderProfileId);
 

@@ -157,7 +157,7 @@ public class MfaEnrollmentGateTests : IAsyncLifetime
         var rowsBefore = await RefusalRowsAsync();
         await AssertGatedAsync(await client.GetAsync("/api/auth/users"));
         await AssertGatedAsync(await client.GetAsync("/api/patients"));
-        await AssertGatedAsync(await PostAsync(client, "/api/config/staff-members", csrf, new AddStaffMemberRequest("Gated Try", null, "gated.try", "FrontDesk"), "gated-try"));
+        await AssertGatedAsync(await PostAsync(client, "/api/config/staff-members", csrf, TestStaffFields.Request("Gated Try", null, "gated.try", "FrontDesk"), "gated-try"));
         Assert.Equal(rowsBefore + 1, await RefusalRowsAsync());                                            // one row for this session, not one per request
         Assert.False(await WithDbAsync(db => db.UserAccounts.AnyAsync(u => u.Username == "gated.try")));
 
@@ -225,7 +225,7 @@ public class MfaEnrollmentGateTests : IAsyncLifetime
 
         // Now ungated and an Administrator: a staff account it adds never gets the flag (it gets the forced password change instead).
         var admin = await SignInWithCodeAsync("deploy.reset", secret);
-        var added = await PostAsync(admin, "/api/config/staff-members", await CsrfAsync(admin), new AddStaffMemberRequest("Pat Lee", "Front desk", "pat.lee", "FrontDesk"), "add-pat");
+        var added = await PostAsync(admin, "/api/config/staff-members", await CsrfAsync(admin), TestStaffFields.Request("Pat Lee", "Front desk", "pat.lee", "FrontDesk"), "add-pat");
         Assert.Equal(HttpStatusCode.Created, added.StatusCode);
         var staff = await WithDbAsync(db => db.UserAccounts.AsNoTracking().SingleAsync(u => u.Username == "pat.lee"));
         Assert.Equal((AccountKind.Staff, false, true), (staff.AccountKind, staff.MustEnrollMfa, staff.MustChangePassword));

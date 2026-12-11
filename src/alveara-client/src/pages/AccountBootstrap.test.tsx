@@ -188,7 +188,9 @@ describe("Add staff member on the Staff tab", () => {
     });
     fireEvent.click(await screen.findByRole("button", { name: "Add staff member" }));
     expect(screen.queryByLabelText(/Login account/)).toBeNull();                       // no link picker
-    fireEvent.change(screen.getByLabelText("Display name"), { target: { value: "Dr Owner" } });
+    fireEvent.change(screen.getByLabelText(/^First name/), { target: { value: "Dana" } });   // ALV-N035: separate names; the display name is derived
+    fireEvent.change(screen.getByLabelText(/^Last name/), { target: { value: "Owner" } });
+    fireEvent.change(screen.getByLabelText(/^Phone/), { target: { value: "555-010-3000" } });
     fireEvent.change(screen.getByLabelText(/^Username/), { target: { value: "dr.owner" } });
     fireEvent.change(screen.getByLabelText("Role"), { target: { value: "Admin" } });
     fireEvent.click(screen.getByLabelText("Make this person the Practice Owner"));
@@ -200,10 +202,10 @@ describe("Add staff member on the Staff tab", () => {
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
     expect(within(screen.getByRole("dialog", { name: "Temporary password" })).getByTestId("temporary-password")).toBeInTheDocument();
     expect(screen.queryByRole("form", { name: "Add staff member" })).toBeNull();
-    expect(await screen.findByText("Dr Owner is now the Practice Owner.")).toBeInTheDocument();
+    expect(await screen.findByText("Dana Owner is now the Practice Owner.")).toBeInTheDocument();
     const add = calls.find((c) => c.url.includes("/api/config/staff-members"))!;
     expect((add.init?.headers as Record<string, string>)["Idempotency-Key"]).toBe("staff-member:dr.owner");
-    expect(JSON.parse(String(add.init?.body))).toEqual({ displayName: "Dr Owner", jobTitle: "", username: "dr.owner", role: "Admin", practiceOwner: true });
+    expect(JSON.parse(String(add.init?.body))).toEqual({ firstName: "Dana", middleInitial: null, lastName: "Owner", jobTitle: "", username: "dr.owner", role: "Admin", phone: "555-010-3000", email: null, dateOfBirth: null, emergencyContact: null, practiceOwner: true });
     // ALV-N030-C01 (brief 18.4): the server designates in the same transaction - the client never makes a second, separate designation call
     expect(calls.some((c) => c.url.includes("/api/practice-owner/initial"))).toBe(false);
     expect(calls.some((c) => c.url.endsWith("/api/config/staff") && c.init?.method === "POST")).toBe(false);   // never the removed profile-only create
@@ -215,7 +217,9 @@ describe("Add staff member on the Staff tab", () => {
         return json({ error: "owner_already_designated", message: "A Practice Owner has already been designated." }, 409);
     });
     fireEvent.click(await screen.findByRole("button", { name: "Add staff member" }));
-    fireEvent.change(screen.getByLabelText("Display name"), { target: { value: "Dr Late" } });
+    fireEvent.change(screen.getByLabelText(/^First name/), { target: { value: "Lee" } });   // ALV-N035: separate names; the display name is derived
+    fireEvent.change(screen.getByLabelText(/^Last name/), { target: { value: "Late" } });
+    fireEvent.change(screen.getByLabelText(/^Phone/), { target: { value: "555-010-3000" } });
     fireEvent.change(screen.getByLabelText(/^Username/), { target: { value: "dr.late" } });
     fireEvent.change(screen.getByLabelText("Role"), { target: { value: "Admin" } });
     fireEvent.click(screen.getByLabelText("Make this person the Practice Owner"));

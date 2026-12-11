@@ -91,11 +91,7 @@ public static class PatientInput
         return new CleanPatient(first, middle, last, dob, sex, phone, string.IsNullOrEmpty(email) ? null : email, line1, line2, city, state, postal, country);
     }
 
-    public static string DigitsOf(string value) => new(value.Where(char.IsDigit).ToArray());
+    public static string DigitsOf(string value) => Contact.ContactRules.DigitsOf(value);
 
-    private static bool LooksLikeEmail(string value)
-    {
-        var at = value.IndexOf('@');
-        return at > 0 && at == value.LastIndexOf('@') && value.IndexOf('.', at) > at + 1 && !value.EndsWith('.') && !value.Contains(' ');
-    }
+    private static bool LooksLikeEmail(string value) => Contact.ContactRules.LooksLikeEmail(value);
 }

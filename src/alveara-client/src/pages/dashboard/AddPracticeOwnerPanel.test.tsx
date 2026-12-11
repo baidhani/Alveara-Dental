@@ -35,7 +35,9 @@ const renderNotice = () => render(<AuthProvider><MemoryRouter><PracticeOwnerNoti
 async function openAndFill() {
   fireEvent.click(await screen.findByRole("button", { name: "Add Practice Owner" }));
   const dialog = await screen.findByRole("dialog", { name: "Add Practice Owner" });
-  fireEvent.change(within(dialog).getByLabelText("Display name"), { target: { value: "Dr Maya Owner" } });
+  fireEvent.change(within(dialog).getByLabelText(/^First name/), { target: { value: "Maya" } });   // ALV-N035: separate names; the display name is derived
+  fireEvent.change(within(dialog).getByLabelText(/^Last name/), { target: { value: "Owner" } });
+  fireEvent.change(within(dialog).getByLabelText(/^Phone/), { target: { value: "555-010-2000" } });
   fireEvent.change(within(dialog).getByLabelText("Job title"), { target: { value: "Dentist" } });
   fireEvent.change(within(dialog).getByLabelText(/Username/), { target: { value: "mowner" } });
   return dialog;
@@ -78,7 +80,7 @@ describe("the Add Practice Owner panel", () => {
     expect(await screen.findByTestId("temporary-password")).toHaveTextContent("Silver-Harbor-427");
     const posts = calls.filter((c) => c.init?.method === "POST" && !c.url.includes("csrf"));
     expect(posts.map((c) => c.url)).toEqual(["/api/config/staff-members"]);
-    expect(JSON.parse(String(posts[0].init!.body))).toEqual({ displayName: "Dr Maya Owner", jobTitle: "Dentist", username: "mowner", role: "Admin", practiceOwner: true });
+    expect(JSON.parse(String(posts[0].init!.body))).toEqual({ firstName: "Maya", middleInitial: null, lastName: "Owner", jobTitle: "Dentist", username: "mowner", role: "Admin", phone: "555-010-2000", email: null, dateOfBirth: null, emergencyContact: null, practiceOwner: true });
     expect((posts[0].init!.headers as Record<string, string>)["Idempotency-Key"]).toBe("staff-member:mowner");
     expect(calls.some((c) => c.url.includes("/api/practice-owner"))).toBe(false); // no second ownership call
 
@@ -99,18 +101,19 @@ describe("the Add Practice Owner panel", () => {
     const dialog = await openAndFill();
     fireEvent.click(within(dialog).getByRole("button", { name: "Add Practice Owner" }));
     expect(await within(dialog).findByRole("alert")).toHaveTextContent(text);
-    expect(within(dialog).getByLabelText("Display name")).toHaveValue("Dr Maya Owner");
+    expect(within(dialog).getByLabelText(/^First name/)).toHaveValue("Maya");
     expect(within(dialog).getByLabelText(/Username/)).toHaveValue("mowner");
     expect(screen.queryByTestId("temporary-password")).toBeNull();
   });
 
-  it("refuses to send without a display name and username, and Escape or Cancel closes it", async () => {
+  it("refuses to send without the required names, phone and username, and Escape or Cancel closes it", async () => {
     const calls = stubFetch((url) => (url.includes("/api/auth/permissions") ? session() : undefined));
     renderNotice();
     fireEvent.click(await screen.findByRole("button", { name: "Add Practice Owner" }));
     const dialog = await screen.findByRole("dialog", { name: "Add Practice Owner" });
     fireEvent.submit(dialog.querySelector("form")!);   // A4 F1: the submit button sits in the panel footer (form attribute), outside the <form>
-    expect(await within(dialog).findByRole("alert")).toHaveTextContent("Enter the display name and the username.");
+    expect(await within(dialog).findByText("Some fields need attention. Enter the username too.")).toBeInTheDocument();   // ALV-N035: per-field errors plus one summary
+    expect(within(dialog).getAllByRole("alert").length).toBeGreaterThan(1);   // the first name, last name and phone errors are shown too
     expect(calls.some((c) => c.url.includes("/api/config/staff-members"))).toBe(false);
 
     fireEvent.keyDown(dialog, { key: "Escape" });   // A4 F1: focus is always inside the modal panel, which handles Escape

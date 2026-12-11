@@ -132,6 +132,7 @@ export function AppShell() {
               <div className="alv-shell__account-identity">
                 <span className="alv-shell__account-username">{state.username}</span>
                 <span className="alv-shell__account-role">{state.role}</span>
+                <Link to="/my-profile" className="alv-shell__account-profile">My profile</Link>
               </div>
               <button type="button" className="alv-shell__sign-out" onClick={handleSignOut}>
                 Sign out

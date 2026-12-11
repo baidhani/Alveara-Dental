@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { sqlServer } from "./support/sqlServer";
-import { createAccount } from "./support/testAccounts";
+import { createAccount, staffMemberNames } from "./support/testAccounts";
 
 // ALV-018-C02 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
 // Excluded from the default mocked run (playwright.config.ts) and run with playwright.bulk-import.config.ts through scripts/Invoke-RealBackendWalkthrough.ps1 (see docs/testing/REAL_BACKEND_E2E.md).
@@ -185,7 +185,7 @@ test("SETUP: the practice is configured and three patients are registered", asyn
   ids.op1 = (await post("/api/config/operatories", { name: "Op 1" })).body.id;
   ids.op2 = (await post("/api/config/operatories", { name: "Op 2" })).body.id;
   ids.exam = (await post("/api/config/appointment-types", { name: "Exam", defaultDurationMinutes: 60 })).body.id;
-  const staff = await api(admin, "post", "/api/config/staff-members", { displayName: "Dr. Rivera", jobTitle: "Dentist", username: `staff-${crypto.randomUUID()}`, role: "Dentist" }, { "Idempotency-Key": crypto.randomUUID() });   // ALV-N030: profile and login together
+  const staff = await api(admin, "post", "/api/config/staff-members", { ...staffMemberNames("Dr. Rivera"), jobTitle: "Dentist", username: `staff-${crypto.randomUUID()}`, role: "Dentist" }, { "Idempotency-Key": crypto.randomUUID() });   // ALV-N030: profile and login together
   ids.provider = (await post("/api/config/providers", { staffProfileId: staff.body.staffProfileId, specialty: "General dentistry" })).body.id;
   const current = (await api(admin, "get", `/api/config/providers/${ids.provider}/availability`)).body;
   const windows = [1, 2, 3, 4, 5].map((d) => ({ dayOfWeek: d, startLocal: "08:00", endLocal: "17:00" }));

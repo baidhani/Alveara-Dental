@@ -44,7 +44,7 @@ public class ProviderSpecialtyApiTests : IAsyncLifetime
 
     private static async Task<Guid> StaffAsync(HttpClient admin, string csrf, string role = "Dentist")
     {
-        var request = Req(HttpMethod.Post, "/api/config/staff-members", csrf, new AddStaffMemberRequest($"Staff {Guid.NewGuid():N}", null, $"staff-{Guid.NewGuid():N}", role));
+        var request = Req(HttpMethod.Post, "/api/config/staff-members", csrf, TestStaffFields.Request($"Staff {Guid.NewGuid():N}", null, $"staff-{Guid.NewGuid():N}", role));
         request.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString());
         var created = await admin.SendAsync(request);
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);

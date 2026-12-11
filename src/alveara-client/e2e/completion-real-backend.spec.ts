@@ -6,7 +6,7 @@ import { sqlServer } from "./support/sqlServer";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { seedLegacyCompletion } from "./support/legacyCompletion";
-import { createAccount } from "./support/testAccounts";
+import { createAccount, staffMemberNames } from "./support/testAccounts";
 import { openShellMenuIfFolded } from "./support/shellMenu";
 
 // ALV-008-C01 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
@@ -154,7 +154,7 @@ test("SETUP: two providers, a patient with an encounter, a catalog, findings on 
     // ALV-N030: a profile linked to the spec's login is a fixture (test-support route); a provider with no login is added through the real "Add staff member"
     const staff = userAccountId
       ? await api(admin, "post", "/api/test-support/staff-profiles", { displayName: name, userAccountId })
-      : await api(admin, "post", "/api/config/staff-members", { displayName: name, username: `staff-${crypto.randomUUID()}`, role: "Dentist" }, { "Idempotency-Key": crypto.randomUUID() });
+      : await api(admin, "post", "/api/config/staff-members", { ...staffMemberNames(name), username: `staff-${crypto.randomUUID()}`, role: "Dentist" }, { "Idempotency-Key": crypto.randomUUID() });
     expect(staff.status, `staff ${key}`).toBe(201);
     const staffId = (userAccountId ? staff.body.id : staff.body.staffProfileId) as string;
     const provider = await api(admin, "post", "/api/config/providers", { staffProfileId: staffId, specialty: "General dentistry" });

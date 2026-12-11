@@ -3,7 +3,7 @@ export interface ConfigField {
   name: string;
   label: string;
   /** ALV-N030: "checkbox" stores "true" when ticked and "" when not. */
-  type: "text" | "number" | "select" | "checkbox";
+  type: "text" | "number" | "select" | "checkbox" | "date" | "tel" | "email";   // ALV-N035: date, tel and email render as those input types
   required?: boolean;
   maxLength?: number;
   min?: number;
@@ -25,6 +25,8 @@ export interface ConfigField {
   minLength?: number;
   /** A select that cannot be used yet (e.g. while its options load); `placeholder` replaces "Select…". */
   disabled?: boolean;
+  /** ALV-N035: shown but never edited (e.g. a staff display name kept from before profiles had separate names); not validated. */
+  readOnly?: boolean;
   placeholder?: string;
 }
 
@@ -39,6 +41,7 @@ export function validateFields(fields: ConfigField[], values: FormValues, creati
   const errors: Record<string, string> = {};
   for (const field of visibleFields(fields, values, creating)) {
     const value = (values[field.name] ?? "").trim();
+    if (field.readOnly) continue;
     if (field.required && value === "") {
       errors[field.name] = `${field.label} is required.`;
       continue;

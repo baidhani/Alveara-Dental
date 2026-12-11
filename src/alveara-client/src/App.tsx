@@ -7,6 +7,7 @@ import { RequireAnyPermission, RequireAuth, RequirePermission } from "./app/Rout
 import { DashboardPage } from "./pages/DashboardPage";
 import { ShowcasePage } from "./pages/ShowcasePage";
 import { SystemStatusPage } from "./pages/SystemStatusPage";
+import { MyProfilePage } from "./pages/MyProfilePage";
 import { LoginPage } from "./pages/LoginPage";
 import { MfaChallengePage } from "./pages/MfaChallengePage";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage";
@@ -366,6 +367,7 @@ function createAppRouter() {
           <Route path="/messages/:id" element={<MessageDetailPage />} />
           <Route path="/admin/notifications" element={<RequirePermission permission="ViewNotificationAuditHistory"><AdminNotificationsPage /></RequirePermission>} />
           <Route path="/settings/mfa" element={<MfaSettingsPage />} />
+          <Route path="/my-profile" element={<MyProfilePage />} />{/* ALV-N035: the signed-in person's own staff profile, read-only */}
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>

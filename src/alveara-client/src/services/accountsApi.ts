@@ -57,9 +57,30 @@ async function postWithKey<T>(url: string, body: unknown, idempotencyKey: string
  * POST /api/config/staff-members: profile and login together. The key is derived from the username, so a retry of the same addition is a replay, not a second person.
  * ALV-N030-C01 (brief 18.4): with practiceOwner the same server transaction also designates the person the Practice Owner - both or neither.
  */
-export const addStaffMember = (displayName: string, jobTitle: string, username: string, role: string, practiceOwner = false, idempotencyKey?: string) =>
-  postWithKey<StaffMemberCreated>("/api/config/staff-members", { displayName, jobTitle, username, role, practiceOwner },
-    idempotencyKey ?? `staff-member:${username.trim().toLowerCase()}`);
+/** ALV-N035 (brief section 3.1): the staff profile fields of "Add staff member". The display name is derived by the server ("First M. Last"). */
+export interface NewStaffProfile {
+  firstName: string;
+  middleInitial: string;
+  lastName: string;
+  jobTitle: string;
+  phone: string;
+  email: string;
+  dateOfBirth: string;
+  emergencyContact: { name: string; relationship: string; phone: string } | null;
+}
+
+/** The display name the server derives from the names (for messages before the answer arrives). */
+export const derivedDisplayName = (p: Pick<NewStaffProfile, "firstName" | "middleInitial" | "lastName">) => {
+  const middle = p.middleInitial.trim().replace(/\.$/, "").toUpperCase();
+  return [p.firstName.trim(), middle ? `${middle}.` : "", p.lastName.trim()].filter(Boolean).join(" ");
+};
+
+export const addStaffMember = (profile: NewStaffProfile, username: string, role: string, practiceOwner = false, idempotencyKey?: string) =>
+  postWithKey<StaffMemberCreated>("/api/config/staff-members", {
+    firstName: profile.firstName.trim(), middleInitial: profile.middleInitial.trim() || null, lastName: profile.lastName.trim(), jobTitle: profile.jobTitle.trim(),
+    username, role, phone: profile.phone.trim(), email: profile.email.trim() || null, dateOfBirth: profile.dateOfBirth.trim() || null,
+    emergencyContact: profile.emergencyContact, practiceOwner,
+  }, idempotencyKey ?? `staff-member:${username.trim().toLowerCase()}`);
 
 /** POST /api/config/staff/{id}/legacy-login: a new login for an active staff record created before logins were required. */
 export const createLegacyLogin = (staffProfileId: string, username: string, role: string) =>

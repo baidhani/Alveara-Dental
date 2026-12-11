@@ -7,7 +7,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Alveara.Api.Controllers;
 
-public record AddStaffMemberRequest(string? DisplayName, string? JobTitle, string? Username, string? Role, bool? PracticeOwner = null);
+/// <summary>ALV-N035 (brief section 3.1): the staff profile fields; the display name is derived, so <c>displayName</c> is an unknown field (400).</summary>
+[System.Text.Json.Serialization.JsonUnmappedMemberHandling(System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow)]
+public record AddStaffMemberRequest(string? FirstName, string? MiddleInitial, string? LastName, string? JobTitle, string? Username, string? Role, string? Phone,
+    string? Email = null, string? DateOfBirth = null, EmergencyContactFields? EmergencyContact = null, bool? PracticeOwner = null);
 public record LegacyLoginRequest(string? Username, string? Role);
 
 /// <summary>
@@ -25,8 +28,10 @@ public class StaffMembersController(StaffMemberService staffMembers, IEffectiveP
     [HttpPost("staff-members")]
     [RequirePermission(Permission.ManagePracticeConfiguration)]
     [RequireCsrfToken]
+    [RefuseUnknownFields]
     public Task<IActionResult> Add([FromBody] AddStaffMemberRequest? request, [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey, CancellationToken ct) =>
-        RunAsync(() => staffMembers.CreateAsync(request?.DisplayName, request?.JobTitle, request?.Username, request?.Role, idempotencyKey, Actor, ct, request?.PracticeOwner ?? false), ct);
+        RunAsync(() => staffMembers.CreateAsync(request is null ? null : new StaffNameFields(request.FirstName, request.MiddleInitial, request.LastName),
+            request is null ? null : new StaffPrivateFields(request.Phone, request.Email, request.DateOfBirth, request.EmergencyContact), request?.JobTitle, request?.Username, request?.Role, idempotencyKey, Actor, ct, request?.PracticeOwner ?? false), ct);
 
     [HttpPost("staff/{id:guid}/legacy-login")]
     [RequirePermission(Permission.ManagePracticeConfiguration)]
@@ -48,7 +53,9 @@ public class StaffMembersController(StaffMemberService staffMembers, IEffectiveP
         }
         catch (ConfigurationException ex)
         {
-            return StatusCode(ex.StatusCode, new { error = ex.Code, message = ex.Message });
+            return ex.FieldErrors is null
+                ? StatusCode(ex.StatusCode, new { error = ex.Code, message = ex.Message })
+                : StatusCode(ex.StatusCode, new { error = ex.Code, message = ex.Message, fieldErrors = ex.FieldErrors });
         }
     }
 }

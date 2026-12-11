@@ -35,7 +35,7 @@ internal sealed class TestStaffProfilesController(AlveraDbContext db) : Controll
             if (!await db.UserAccounts.AnyAsync(u => u.Id == accountId, ct)) return NotFound(new { error = "account_not_found" });
             if (await db.StaffProfiles.AnyAsync(s => s.UserAccountId == accountId, ct)) return Conflict(new { error = "account_already_linked" });
         }
-        if (await db.StaffProfiles.AnyAsync(s => s.DisplayName == name, ct)) return Conflict(new { error = "staff_name_taken" });
+        // ALV-N035 (D-N35-2): display names are not unique, so no name check. The fixture has no separate names: it is a legacy-style profile.
 
         var staff = new StaffProfile
         {

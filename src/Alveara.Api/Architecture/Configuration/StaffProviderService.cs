@@ -20,7 +20,7 @@ public class StaffProviderService(AlveraDbContext db, IPracticeClock clock)
     // ---------- Staff ----------
 
     public Task<List<StaffProfile>> ListStaffAsync(bool includeInactive, CancellationToken ct) =>
-        db.StaffProfiles.AsNoTracking().Where(s => includeInactive || s.IsActive).OrderBy(s => s.DisplayName).ToListAsync(ct);
+        db.StaffProfiles.AsNoTracking().Where(s => includeInactive || s.IsActive).OrderBy(s => s.DisplayName).ThenBy(s => s.Id).ToListAsync(ct);
 
     public async Task<StaffProfile> GetStaffAsync(Guid id, CancellationToken ct) =>
         await db.StaffProfiles.AsNoTracking().SingleOrDefaultAsync(s => s.Id == id, ct) ?? throw PracticeConfigurationService.NotFound("Staff profile");
@@ -48,18 +48,28 @@ public class StaffProviderService(AlveraDbContext db, IPracticeClock clock)
         return staff;
     }
 
-    /// <summary>ALV-N030: the product edit - display name and job title only; the login link is never touched here.</summary>
-    public async Task<StaffProfile> UpdateStaffDetailsAsync(Guid id, string? displayName, string? jobTitle, string? rowVersion, Guid actor, CancellationToken ct)
+    /// <summary>
+    /// ALV-N030 / ALV-N035 (brief section 4): the profile-details edit. Names and job title always; the private group only when the caller sent it (the
+    /// controller has already checked ManageUsers). An absent group keeps every stored private value exactly. A legacy display name is never rewritten
+    /// (D-N35-3); a derived one follows the edited names. The login link is never touched here. The audit names the changed fields, never their values.
+    /// </summary>
+    public async Task<StaffProfile> UpdateStaffDetailsAsync(Guid id, StaffNameFields? names, StaffPrivateFields? privateFields, string? jobTitle, string? rowVersion,
+        Guid actor, CancellationToken ct)
     {
-        var name = ConfigurationWrite.RequireName(displayName, "Display name");
+        var (clean, priv) = StaffProfileInput.Validate(names, privateFields, privateRequired: false, DateOnly.FromDateTime(clock.ToPracticeLocal(clock.UtcNow).DateTime));
         var title = ConfigurationWrite.OptionalText(jobTitle, "Job title", 80);
         var staff = await db.StaffProfiles.SingleOrDefaultAsync(s => s.Id == id, ct) ?? throw PracticeConfigurationService.NotFound("Staff profile");
-        if (await db.StaffProfiles.AnyAsync(s => s.Id != id && s.DisplayName == name, ct))
-            throw new ConfigurationException("staff_name_taken", "A staff profile with that display name already exists.", 409);
         ConfigurationWrite.ApplyExpectedVersion(db, staff, rowVersion);
-        staff.DisplayName = name;
+        staff.FirstName = clean.FirstName;
+        staff.MiddleInitial = clean.MiddleInitial;
+        staff.LastName = clean.LastName;
+        if (!StaffProfileInput.HasLegacyName(staff)) staff.DisplayName = clean.DisplayName;
         staff.JobTitle = title;
-        ConfigurationWrite.Audit(db, ConfigurationAuditEvents.Updated, nameof(StaffProfile), id, actor, "Staff profile updated.");
+        if (priv is not null) StaffProfileInput.ApplyPrivate(staff, priv);
+        var changed = db.Entry(staff).Properties.Where(p => p.IsModified && p.Metadata.Name != nameof(StaffProfile.RowVersion))
+            .Where(p => !Equals(p.OriginalValue, p.CurrentValue)).Select(p => p.Metadata.Name).ToList();
+        ConfigurationWrite.Audit(db, ConfigurationAuditEvents.Updated, nameof(StaffProfile), id, actor,
+            changed.Count == 0 ? "Staff profile updated (no field changed)." : $"Staff profile updated: {string.Join(", ", changed)}.");
         await ConfigurationWrite.SaveAsync(db, nameof(StaffProfile), id, ct);
         return staff;
     }
@@ -104,7 +114,7 @@ public class StaffProviderService(AlveraDbContext db, IPracticeClock clock)
 
     public Task<List<ProviderProfile>> ListProvidersAsync(bool includeInactive, CancellationToken ct) =>
         db.ProviderProfiles.AsNoTracking().Include(p => p.StaffProfile).ThenInclude(s => s!.UserAccount)
-            .Where(p => includeInactive || p.IsActive).OrderBy(p => p.StaffProfile!.DisplayName).ToListAsync(ct);
+            .Where(p => includeInactive || p.IsActive).OrderBy(p => p.StaffProfile!.DisplayName).ThenBy(p => p.Id).ToListAsync(ct);
 
     /// <summary>Resolves a provider whether or not it is still active - historical references must keep working.</summary>
     public async Task<ProviderProfile> GetProviderAsync(Guid id, CancellationToken ct) =>
