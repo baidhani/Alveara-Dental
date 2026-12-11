@@ -1,0 +1,38 @@
+
+ RUN  v5.0.2 C:/Users/firas/AppData/Local/Temp/claude/dfe629a69afb811c/afb95fc1-46b3-41b8-895f-3a50adaec3d9/scratchpad/base-f9a0a2c/src/alveara-client
+
+ ❯ src/test/formPresentationGuard.test.ts (8 tests | 1 failed) 189ms
+   ❯ form presentation guard (ALV-N027 A4 R03 §3.1) (1)
+     × every form or field group is in a surface or classified, and the allowlist is a valid, current dependency map 184ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/test/formPresentationGuard.test.ts > form presentation guard (ALV-N027 A4 R03 §3.1) > every form or field group is in a surface or classified, and the allowlist is a valid, current dependency map
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "src/pages/configuration/ThemeScheduleFields.tsx: a form or field group that is neither in a surface nor in the allowlist",
++   "src/pages/MfaRecoveryVerifyPage.tsx: a form or field group that is neither in a surface nor in the allowlist",
++ ]
+
+ ❯ src/test/formPresentationGuard.test.ts:126:70
+    124|     expect(existsSync(ALLOWLIST)).toBe(true);
+    125|     const entries = (JSON.parse(readFileSync(ALLOWLIST, "utf8")) as { …
+    126|     expect(checkPresentation(readSources(), entries, validRowIds())).t…
+       |                                                                      ^
+    127|   });
+    128| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  19:25:01
+   Duration  1.51s (environment 64%, setup 18%, tests 14%, transform 4%, worker 1%)
+
+# baseline=f9a0a2c (clean detached worktree, node_modules junctioned to the main checkout) exit=1 duration_s=4

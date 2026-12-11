@@ -1,0 +1,109 @@
+Test run for C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\bin\Debug\net10.0\Alveara.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.40]   Discovering: Alveara.Api.Tests
+[xUnit.net 00:00:17.82]   Discovered:  Alveara.Api.Tests
+[xUnit.net 00:00:17.87]   Starting:    Alveara.Api.Tests
+[TestDatabaseTemplate] {"timestamp":"2026-12-10T21:47:19.847066+00:00","level":"warn","service":"backend-tests","role":"run","event":"template_leftover_reported","outcome":"success","context":{"count":2,"leftovers":["backup AlveraTemplate_c07fd9ca1dd643b1b16246bdc35a5ce7.bak (583.2 h old)","backup AlveraTemplate_c7784207f6c44316887b4e839070353d.bak (363.0 h old)"]}}
+[TestDatabaseTemplate] {"timestamp":"2026-12-10T21:47:37.5541169+00:00","level":"info","service":"backend-tests","role":"run","event":"template_built","outcome":"success","context":{"migrations":100,"migrate_ms":14228,"total_ms":17696,"backup_bytes":8577024}}
+2026-12-10T21:47:38.415Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:47:38.673Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:47:38.673Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:47:38.673Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:47:38.812Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:47:39.124Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:47:39.668Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.StaffProfileApiTests.Add_staff_member_stores_every_field_derives_the_name_and_refuses_bad_or_unknown_input_writing_nothing [1 s]
+2026-12-10T21:47:43.126Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:47:43.319Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:47:43.319Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:47:43.319Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:47:43.413Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:47:43.429Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:47:43.849Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.StaffProfileApiTests.Private_fields_are_absent_for_a_caller_without_manage_users_kept_by_their_edit_and_refused_when_they_send_them [779 ms]
+2026-12-10T21:47:47.253Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:47:47.376Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:47:47.376Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:47:47.376Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:47:47.438Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:47:47.549Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:47:47.845Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+[xUnit.net 00:00:50.13]     Alveara.Api.Tests.StaffProfileApiTests.Two_staff_members_may_share_a_name_while_usernames_and_replays_keep_their_meaning [FAIL]
+[xUnit.net 00:00:50.13]       Assert.Equal() Failure: Collections differ
+[xUnit.net 00:00:50.13]                  ↓ (pos 0)
+[xUnit.net 00:00:50.13]       Expected: [5327fc61-f689-8ef9-1aa2-d958e402e2f5, 73073293-8ed6-459f-b61b-d6ede74cc63a, d78ac4b1-54b3-ccf8-d4d1-7c3344fd542e]
+[xUnit.net 00:00:50.13]       Actual:   [d78ac4b1-54b3-ccf8-d4d1-7c3344fd542e, 73073293-8ed6-459f-b61b-d6ede74cc63a, 5327fc61-f689-8ef9-1aa2-d958e402e2f5]
+[xUnit.net 00:00:50.13]                  ↑ (pos 0)
+[xUnit.net 00:00:50.13]       Stack Trace:
+[xUnit.net 00:00:50.13]         C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\StaffProfileApiTests.cs(170,0): at Alveara.Api.Tests.StaffProfileApiTests.Two_staff_members_may_share_a_name_while_usernames_and_replays_keep_their_meaning()
+[xUnit.net 00:00:50.13]         --- End of stack trace from previous location ---
+  Failed Alveara.Api.Tests.StaffProfileApiTests.Two_staff_members_may_share_a_name_while_usernames_and_replays_keep_their_meaning [630 ms]
+  Error Message:
+   Assert.Equal() Failure: Collections differ
+           ↓ (pos 0)
+Expected: [5327fc61-f689-8ef9-1aa2-d958e402e2f5, 73073293-8ed6-459f-b61b-d6ede74cc63a, d78ac4b1-54b3-ccf8-d4d1-7c3344fd542e]
+Actual:   [d78ac4b1-54b3-ccf8-d4d1-7c3344fd542e, 73073293-8ed6-459f-b61b-d6ede74cc63a, 5327fc61-f689-8ef9-1aa2-d958e402e2f5]
+           ↑ (pos 0)
+  Stack Trace:
+     at Alveara.Api.Tests.StaffProfileApiTests.Two_staff_members_may_share_a_name_while_usernames_and_replays_keep_their_meaning() in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\StaffProfileApiTests.cs:line 170
+--- End of stack trace from previous location ---
+2026-12-10T21:47:51.248Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:47:51.351Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:47:51.351Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:47:51.351Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:47:51.408Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:47:51.505Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:47:51.880Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.StaffProfileApiTests.A_legacy_profile_works_through_the_unchanged_routes_and_completing_it_never_renames_it [668 ms]
+2026-12-10T21:47:55.429Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:47:55.526Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:47:55.526Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:47:55.526Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:47:55.572Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:47:55.694Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:47:55.879Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+[xUnit.net 00:00:58.14]   Finished:    Alveara.Api.Tests
+[TestDatabaseTemplate] {"timestamp":"2026-12-10T21:47:58.9524649+00:00","level":"info","service":"backend-tests","role":"run","event":"template_summary","outcome":"success","context":{"builds":1,"rebuilds":0,"clones":5,"fallbacks":0,"real_migration_fixtures":0,"build_ms":17696,"restore_ms_total":1537}}
+  Passed Alveara.Api.Tests.StaffProfileApiTests.Routes_that_show_staff_to_other_staff_return_no_new_field [503 ms]
+
+Test Run Failed.
+Total tests: 5
+     Passed: 4
+     Failed: 1
+ Total time: 59.4845 Seconds

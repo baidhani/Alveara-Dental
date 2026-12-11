@@ -1,0 +1,4105 @@
+
+ RUN  v5.0.2 C:/Users/firas/Documents/AI-Project-[Alveara-Dental]/src/alveara-client
+
+ ❯ src/pages/AccountBootstrap.test.tsx (24 tests | 2 failed) 774ms
+   ❯ Add staff member on the Staff tab (4)
+     × adds profile, login and the owner designation in ONE call with an Idempotency-Key, and shows the temporary password 23ms
+     × shows the server's refusal when an owner was designated meanwhile, and makes no second call 15ms
+ ❯ src/pages/setup/PracticeSetupWizardPage.test.tsx (14 tests | 3 failed) 2483ms
+   ❯ ALV-N034 wizard: a reused tab's lost response is reconciled before any retry (6)
+     × staff (step 2): a lost request is checked first, and the retry carries the SAME Idempotency-Key 115ms
+   ❯ ALV-N034 wizard: staff, same Practice Owner, same username (2)
+     × a fresh submission with different details gets a NEW key and is shown as a conflict; nothing is created 107ms
+     × manual Practice Configuration keeps the username-derived key 88ms
+ ❯ src/pages/dashboard/AddPracticeOwnerPanel.test.tsx (7 tests | 4 failed) 5314ms
+   ❯ the Add Practice Owner panel (4)
+     × posts once to the existing endpoint with role Admin and practiceOwner true, shows the password once, and the notice is gone after Done 83ms
+     × shows username_taken in the panel and keeps the input 35ms
+     × shows owner_already_designated in the panel and keeps the input 33ms
+     × refuses to send without a display name and username, and Escape or Cancel closes it 5042ms
+ ❯ src/pages/configuration/ProvidersTab.test.tsx (24 tests | 2 failed) 15948ms
+   ❯ Provider list: display strings and the "Needs review" badge (3)
+     × an active provider that needs review: badge and sentence, no Edit, Inactivate offered 5021ms
+     × an inactive provider that needs review: Reactivate is not offered (an eligible inactive one keeps it) 5019ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/pages/AccountBootstrap.test.tsx > Add staff member on the Staff tab > adds profile, login and the owner designation in ONE call with an Idempotency-Key, and shows the temporary password
+TestingLibraryElementError: Unable to find a label with the text of: Display name
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m"overflow: hidden;"[39m
+[36m>[39m
+  [36m<div[39m
+    [33minert[39m=[32m""[39m
+  [36m>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"staff members"[39m
+      [33mclass[39m=[32m"alv-config-panel"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-config-panel__toolbar"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"alv-config-panel__filters"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"alv-config-panel__search"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"alv-visually-hidden"[39m
+            [36m>[39m
+              [0mSearch [0m
+              [0mstaff members[0m
+            [36m</span>[39m
+            [36m<input[39m
+              [33mplaceholder[39m=[32m"Search staff members"[39m
+              [33mtype[39m=[32m"search"[39m
+              [33mvalue[39m=[32m""[39m
+            [36m/>[39m
+          [36m</label>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"alv-config-panel__toggle"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0mShow inactive[0m
+          [36m</label>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"alv-button alv-button--primary"[39m
+        [36m>[39m
+          [0mAdd [0m
+          [0mstaff member[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-state alv-state--empty"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-state__title"[39m
+        [36m>[39m
+          [0mNo staff members yet[0m
+        [36m</p>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-state__description"[39m
+        [36m>[39m
+          [0mAdd the first staff member. Inactive staff members are hidden - use "Show inactive" to see them.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+    [36m<div[39m
+      [33maria-live[39m=[32m"polite"[39m
+      [33mclass[39m=[32m"alv-notification-region"[39m
+      [33mrole[39m=[32m"status"[39m
+    [36m/>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mdata-surface-host[39m=[32m""[39m
+  [36m>[39m
+    [36m<div[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"alv-surface__backdrop"[39m
+    [36m/>[39m
+    [36m<div[39m
+      [33maria-labelledby[39m=[32m"_r_j_"[39m
+      [33maria-modal[39m=[32m"true"[39m
+      [33mclass[39m=[32m"alv-surface alv-surface--panel"[39m
+      [33mrole[39m=[32m"dialog"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"alv-surface__header"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mclass[39m=[32m"alv-surface__title"[39m
+          [33mid[39m=[32m"_r_j_"[39m
+          [33mtabindex[39m=[32m"-1"[39m
+        [36m>[39m
+          [0mAdd staff member[0m
+        [36m</h2>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-surface__body"[39m
+      [36m>[39m
+        [36m<form[39m
+          [33maria-label[39m=[32m"Add staff member"[39m
+          [33mclass[39m=[32m"alv-config-panel__form"[39m
+          [33mnovalidate[39m=[32m""[39m
+        [36m>[39m
+          [36m<fieldset[39m
+            [33mclass[39m=[32m"alv-config-panel__fields"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-form-field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"alv-form-field__label"[39m
+                [33mfor[39m=[32m"_r_m_"[39m
+              [36m>[39m
+                [0mFirst name[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33mclass[39m=[32m"alv-form-field__input"[39m
+                [33mid[39m=[32m"_r_m_"[39m
+                [33mtype[39m=[32m"text"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-form-field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"alv-form-field__label"[39m
+                [33mfor[39m=[32m"_r_n_"[39m
+              [36m>[39m
+                [0mMiddle initial[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33maria-describedby[39m=[32m"_r_n_-hint"[39m
+                [33mclass[39m=[32m"alv-form-field__input"[39m
+                [33mid[39m=[32m"_r_n_"[39m
+                [33mtype[39m=[32m"text"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"alv-form-field__hint"[39m
+                [33mid[39m=[32m"_r_n_-hint"[39m
+              [36m>[39m
+                [0mOptional. One letter.[0m
+              [36m</p>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-form-field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"alv-form-field__label"[39m
+                [33mfor[39m=[32m"_r_o_"[39m
+              [36m>[39m
+                [0mLast name[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33mclass[39m=[32m"alv-form-field__input"[39m
+                [33mid[39m=[32m"_r_o_"[39m
+                [33mtype[39m=[32m"text"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-form-field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"alv-form-field__label"[39m
+                [33mfor[39m=[32m"_r_p_"[39m
+              [36m>[39m
+                [0mJob title[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33mclass[39m=[32m"alv-form-field__input"[39m
+                [33mid[39m=[32m"_r_p_"[39m
+                [33mtype[39m=[32m"text"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-form-field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"alv-form-field__label"[39m
+                [33mfor[39m=[32m"_r_q_"[39m
+              [36m>[39m
+                [0mPhone[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33maria-describedby[39m=[32m"_r_q_-hint"[39m
+                [33mclass[39m=[32m"alv-form-field__input"[39m
+                [33mid[39m=[32m"_r_q_"[39m
+                [33mtype[39m=[32m"tel"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"alv-form-field__hint"[39m
+                [33mid[39m=[32m"_r_q_-hint"[39m
+              [36m>[39m
+                [0mAt least 7 digits.[0m
+              [36m</p>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-form-field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"alv-form-field__label"[39m
+                [33mfor[39m=[32m"_r_r_"[39m
+              [36m>[39m
+                [0mEmail[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33maria-describedby[39m=[32m"_r_r_-hint"[39m
+                [33mclass[39m=[32m"alv-form-field__input"[39m
+                [33mid[39m=[32m"_r_r_"[39m
+                [33mtype[39m=[32m"email"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"alv-form-field__hint"[39m
+                [33mid[39m=[32m"_r_r_-hint"[39m
+              [36m>[39m
+                [0mOptional.[0m
+              [36m</p>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-form-field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"alv-form-field__label"[39m
+                [33mfor[39m=[32m"_r_s_"[39m
+              [36m>[39m
+                [0mDate of birth[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33maria-describedby[39m=[32m"_r_s_-hint"[39m
+                [33mclass[39m=[32m"alv-form-field__input"[39m
+                [33mid[39m=[32m"_r_s_"[39m
+                [33mtype[39m=[32m"date"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"alv-form-field__hint"[39m
+                [33mid[39m=[32m"_r_s_-hint"[39m
+              [36m>[39m
+                [0mOptional.[0m
+              [36m</p>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-form-field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"alv-form-field__label"[39m
+                [33mfor[39m=[32m"_r_t_"[39m
+              [36m>[39m
+                [0mEmergency contact name[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33maria-describedby[39m=[32m"_r_t_-hint"[39m
+                [33mclass[39m=[32m"alv-form-field__input"[39m
+                [33mid[39m=[32m"_r_t_"[39m
+                [33mtype[39m=[32m"text"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"alv-form-field__hint"[39m
+                [33mid[39m=[32m"_r_t_-hint"[39m
+              [36m>[39m
+                [0mOptional. If you add an emergency contact, give a name and a phone.[0m
+              [36m</p>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-form-field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"alv-form-field__label"[39m
+                [33mfor[39m=[32m"_r_u_"[39m
+              [36m>[39m
+                [0mEmergency contact relationship[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33mclass[39m=[32m"alv-form-field__input"[39m
+                [33mid[39m=[32m"_r_u_"[39m
+                [33mtype[39m=[32m"text"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-form-field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"alv-form-field__label"[39m
+                [33mfor[39m=[32m"_r_v_"[39m
+              [36m>[39m
+                [0mEmergency contact phone[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33mclass[39m=[32m"alv-form-field__input"[39m
+                [33mid[39m=[32m"_r_v_"[39m
+                [33mtype[39m=[32m"tel"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-form-field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"alv-form-field__label"[39m
+                [33mfor[39m=[32m"_r_10_"[39m
+              [36m>[39m
+                [0mUsername[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33maria-describedby[39m=[32m"_r_10_-hint"[39m
+                [33mclass[39m=[32m"alv-form-field__input"[39m
+                [33mid[39m=[32m"_r_10_"[39m
+                [33mtype[39m=[32m"text"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"alv-form-field__hint"[39m
+                [33mid[39m=[32m"_r_10_-hint"[39m
+              [36m>[39m
+                [0mThe name this person signs in with.[0m
+              [36m</p>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-form-field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"alv-form-field__label"[39m
+                [33mfor[39m=[32m"cfg-role"[39m
+              [36m>[39m
+                [0mRole[0m
+              [36m</label>[39m
+              [36m<select[39m
+                [33mclass[39m=[32m"alv-form-field__input"[39m
+                [33mid[39m=[32m"cfg-role"[39m
+              [36m>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m>[39m
+                  [0mSelect…[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"Dentist"[39m
+                [36m>[39m
+                  [0mDentist[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"Hygienist"[39m
+                [36m>[39m
+                  [0mHygienist[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"Assistant"[39m
+                [36m>[39m
+                  [0mAssistant[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"FrontDesk"[39m
+                [36m>[39m
+                  [0mFront desk[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"Billing"[39m
+                [36m>[39m
+                  [0mBilling[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"OfficeManager"[39m
+                [36m>[39m
+                  [0mOffice manager[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"Admin"[39m
+                [36m>[39m
+                  [0mAdministrator[0m
+                [36m</option>[39m
+              [36m</select>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-form-field alv-form-field--checkbox"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"alv-form-field__label"[39m
+                [33mfor[39m=[32m"cfg-practiceOwner"[39m
+              [36m>[39m
+                [36m<input[39m
+                  [33maria-describedby[39m=[32m"cfg-practiceOwner-hint"[39m
+                  [33mid[39m=[32m"cfg-practiceOwner"[39m
+                  [33mtype[39m=[32m"checkbox"[39m
+                [36m/>[39m
+                [0m [0m
+                [0mMake this person the Practice Owner[0m
+              [36m</label>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"alv-form-field__hint"[39m
+                [33mid[39m=[32m"cfg-practiceOwner-hint"[39m
+              [36m>[39m
+                [0mNo Practice Owner has been designated yet. Only one person can be the Practice Owner.[0m
+              [36m</p>[39m
+            [36m</div>[39m
+          [36m</fieldset>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"alv-config-panel__form-actions"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"alv-button alv-button--primary"[39m
+              [33mtype[39m=[32m"submit"[39m
+            [36m>[39m
+              [0mAdd staff member[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mCancel[0m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</form>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ getAllByLabelText node_modules/@testing-library/dom/dist/queries/label-text.js:111:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/pages/AccountBootstrap.test.tsx:191:29
+    189|     fireEvent.click(await screen.findByRole("button", { name: "Add sta…
+    190|     expect(screen.queryByLabelText(/Login account/)).toBeNull();      …
+    191|     fireEvent.change(screen.getByLabelText("Display name"), { target: …
+       |                             ^
+    192|     fireEvent.change(screen.getByLabelText(/^Username/), { target: { v…
+    193|     fireEvent.change(screen.getByLabelText("Role"), { target: { value:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  src/pages/AccountBootstrap.test.tsx > Add staff member on the Staff tab > shows the server's refusal when an owner was designated meanwhile, and makes no second call
+TestingLibraryElementError: Unable to find a label with the text of: Display name
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m"overflow: hidden;"[39m
+[36m>[39m
+  [36m<div[39m
+    [33minert[39m=[32m""[39m
+  [36m>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"staff members"[39m
+      [33mclass[39m=[32m"alv-config-panel"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-config-panel__toolbar"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"alv-config-panel__filters"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"alv-config-panel__search"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"alv-visually-hidden"[39m
+            [36m>[39m
+              [0mSearch [0m
+              [0mstaff members[0m
+            [36m</span>[39m
+            [36m<input[39m
+              [33mplaceholder[39m=[32m"Search staff members"[39m
+              [33mtype[39m=[32m"search"[39m
+              [33mvalue[39m=[32m""[39m
+            [36m/>[39m
+          [36m</label>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"alv-config-panel__toggle"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0mShow inactive[0m
+          [36m</label>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"alv-button alv-button--primary"[39m
+        [36m>[39m
+          [0mAdd [0m
+          [0mstaff member[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-state alv-state--empty"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-state__title"[39m
+        [36m>[39m
+          [0mNo staff members yet[0m
+        [36m</p>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-state__description"[39m
+        [36m>[39m
+          [0mAdd the first staff member. Inactive staff members are hidden - use "Show inactive" to see them.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+    [36m<div[39m
+      [33maria-live[39m=[32m"polite"[39m
+      [33mclass[39m=[32m"alv-notification-region"[39m
+      [33mrole[39m=[32m"status"[39m
+    [36m/>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mdata-surface-host[39m=[32m""[39m
+  [36m>[39m
+    [36m<div[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"alv-surface__backdrop"[39m
+    [36m/>[39m
+    [36m<div[39m
+      [33maria-labelledby[39m=[32m"_r_12_"[39m
+      [33maria-modal[39m=[32m"true"[39m
+      [33mclass[39m=[32m"alv-surface alv-surface--panel"[39m
+      [33mrole[39m=[32m"dialog"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"alv-surface__header"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mclass[39m=[32m"alv-surface__title"[39m
+          [33mid[39m=[32m"_r_12_"[39m
+          [33mtabindex[39m=[32m"-1"[39m
+        [36m>[39m
+          [0mAdd staff member[0m
+        [36m</h2>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-surface__body"[39m
+      [36m>[39m
+        [36m<form[39m
+          [33maria-label[39m=[32m"Add staff member"[39m
+          [33mclass[39m=[32m"alv-config-panel__form"[39m
+          [33mnovalidate[39m=[32m""[39m
+        [36m>[39m
+          [36m<fieldset[39m
+            [33mclass[39m=[32m"alv-config-panel__fields"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-form-field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"alv-form-field__label"[39m
+                [33mfor[39m=[32m"_r_15_"[39m
+              [36m>[39m
+                [0mFirst name[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33mclass[39m=[32m"alv-form-field__input"[39m
+                [33mid[39m=[32m"_r_15_"[39m
+                [33mtype[39m=[32m"text"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-form-field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"alv-form-field__label"[39m
+                [33mfor[39m=[32m"_r_16_"[39m
+              [36m>[39m
+                [0mMiddle initial[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33maria-describedby[39m=[32m"_r_16_-hint"[39m
+                [33mclass[39m=[32m"alv-form-field__input"[39m
+                [33mid[39m=[32m"_r_16_"[39m
+                [33mtype[39m=[32m"text"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"alv-form-field__hint"[39m
+                [33mid[39m=[32m"_r_16_-hint"[39m
+              [36m>[39m
+                [0mOptional. One letter.[0m
+              [36m</p>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-form-field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"alv-form-field__label"[39m
+                [33mfor[39m=[32m"_r_17_"[39m
+              [36m>[39m
+                [0mLast name[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33mclass[39m=[32m"alv-form-field__input"[39m
+                [33mid[39m=[32m"_r_17_"[39m
+                [33mtype[39m=[32m"text"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-form-field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"alv-form-field__label"[39m
+                [33mfor[39m=[32m"_r_18_"[39m
+              [36m>[39m
+                [0mJob title[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33mclass[39m=[32m"alv-form-field__input"[39m
+                [33mid[39m=[32m"_r_18_"[39m
+                [33mtype[39m=[32m"text"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-form-field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"alv-form-field__label"[39m
+                [33mfor[39m=[32m"_r_19_"[39m
+              [36m>[39m
+                [0mPhone[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33maria-describedby[39m=[32m"_r_19_-hint"[39m
+                [33mclass[39m=[32m"alv-form-field__input"[39m
+                [33mid[39m=[32m"_r_19_"[39m
+                [33mtype[39m=[32m"tel"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"alv-form-field__hint"[39m
+                [33mid[39m=[32m"_r_19_-hint"[39m
+              [36m>[39m
+                [0mAt least 7 digits.[0m
+              [36m</p>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-form-field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"alv-form-field__label"[39m
+                [33mfor[39m=[32m"_r_1a_"[39m
+              [36m>[39m
+                [0mEmail[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33maria-describedby[39m=[32m"_r_1a_-hint"[39m
+                [33mclass[39m=[32m"alv-form-field__input"[39m
+                [33mid[39m=[32m"_r_1a_"[39m
+                [33mtype[39m=[32m"email"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"alv-form-field__hint"[39m
+                [33mid[39m=[32m"_r_1a_-hint"[39m
+              [36m>[39m
+                [0mOptional.[0m
+              [36m</p>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-form-field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"alv-form-field__label"[39m
+                [33mfor[39m=[32m"_r_1b_"[39m
+              [36m>[39m
+                [0mDate of birth[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33maria-describedby[39m=[32m"_r_1b_-hint"[39m
+                [33mclass[39m=[32m"alv-form-field__input"[39m
+                [33mid[39m=[32m"_r_1b_"[39m
+                [33mtype[39m=[32m"date"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"alv-form-field__hint"[39m
+                [33mid[39m=[32m"_r_1b_-hint"[39m
+              [36m>[39m
+                [0mOptional.[0m
+              [36m</p>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-form-field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"alv-form-field__label"[39m
+                [33mfor[39m=[32m"_r_1c_"[39m
+              [36m>[39m
+                [0mEmergency contact name[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33maria-describedby[39m=[32m"_r_1c_-hint"[39m
+                [33mclass[39m=[32m"alv-form-field__input"[39m
+                [33mid[39m=[32m"_r_1c_"[39m
+                [33mtype[39m=[32m"text"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"alv-form-field__hint"[39m
+                [33mid[39m=[32m"_r_1c_-hint"[39m
+              [36m>[39m
+                [0mOptional. If you add an emergency contact, give a name and a phone.[0m
+              [36m</p>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-form-field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"alv-form-field__label"[39m
+                [33mfor[39m=[32m"_r_1d_"[39m
+              [36m>[39m
+                [0mEmergency contact relationship[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33mclass[39m=[32m"alv-form-field__input"[39m
+                [33mid[39m=[32m"_r_1d_"[39m
+                [33mtype[39m=[32m"text"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-form-field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"alv-form-field__label"[39m
+                [33mfor[39m=[32m"_r_1e_"[39m
+              [36m>[39m
+                [0mEmergency contact phone[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33mclass[39m=[32m"alv-form-field__input"[39m
+                [33mid[39m=[32m"_r_1e_"[39m
+                [33mtype[39m=[32m"tel"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-form-field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"alv-form-field__label"[39m
+                [33mfor[39m=[32m"_r_1f_"[39m
+              [36m>[39m
+                [0mUsername[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33maria-describedby[39m=[32m"_r_1f_-hint"[39m
+                [33mclass[39m=[32m"alv-form-field__input"[39m
+                [33mid[39m=[32m"_r_1f_"[39m
+                [33mtype[39m=[32m"text"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"alv-form-field__hint"[39m
+                [33mid[39m=[32m"_r_1f_-hint"[39m
+              [36m>[39m
+                [0mThe name this person signs in with.[0m
+              [36m</p>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-form-field"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"alv-form-field__label"[39m
+                [33mfor[39m=[32m"cfg-role"[39m
+              [36m>[39m
+                [0mRole[0m
+              [36m</label>[39m
+              [36m<select[39m
+                [33mclass[39m=[32m"alv-form-field__input"[39m
+                [33mid[39m=[32m"cfg-role"[39m
+              [36m>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m>[39m
+                  [0mSelect…[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"Dentist"[39m
+                [36m>[39m
+                  [0mDentist[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"Hygienist"[39m
+                [36m>[39m
+                  [0mHygienist[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"Assistant"[39m
+                [36m>[39m
+                  [0mAssistant[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"FrontDesk"[39m
+                [36m>[39m
+                  [0mFront desk[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"Billing"[39m
+                [36m>[39m
+                  [0mBilling[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"OfficeManager"[39m
+                [36m>[39m
+                  [0mOffice manager[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"Admin"[39m
+                [36m>[39m
+                  [0mAdministrator[0m
+                [36m</option>[39m
+              [36m</select>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"alv-form-field alv-form-field--checkbox"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"alv-form-field__label"[39m
+                [33mfor[39m=[32m"cfg-practiceOwner"[39m
+              [36m>[39m
+                [36m<input[39m
+                  [33maria-describedby[39m=[32m"cfg-practiceOwner-hint"[39m
+                  [33mid[39m=[32m"cfg-practiceOwner"[39m
+                  [33mtype[39m=[32m"checkbox"[39m
+                [36m/>[39m
+                [0m [0m
+                [0mMake this person the Practice Owner[0m
+              [36m</label>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"alv-form-field__hint"[39m
+                [33mid[39m=[32m"cfg-practiceOwner-hint"[39m
+              [36m>[39m
+                [0mNo Practice Owner has been designated yet. Only one person can be the Practice Owner.[0m
+              [36m</p>[39m
+            [36m</div>[39m
+          [36m</fieldset>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"alv-config-panel__form-actions"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"alv-button alv-button--primary"[39m
+              [33mtype[39m=[32m"submit"[39m
+            [36m>[39m
+              [0mAdd staff member[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mCancel[0m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</form>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ getAllByLabelText node_modules/@testing-library/dom/dist/queries/label-text.js:111:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/pages/AccountBootstrap.test.tsx:218:29
+    216|     });
+    217|     fireEvent.click(await screen.findByRole("button", { name: "Add sta…
+    218|     fireEvent.change(screen.getByLabelText("Display name"), { target: …
+       |                             ^
+    219|     fireEvent.change(screen.getByLabelText(/^Username/), { target: { v…
+    220|     fireEvent.change(screen.getByLabelText("Role"), { target: { value:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  src/pages/configuration/ProvidersTab.test.tsx > Provider list: display strings and the "Needs review" badge > an active provider that needs review: badge and sentence, no Edit, Inactivate offered
+TestingLibraryElementError: Unable to find an element with the text: Dr. Test One. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"providers"[39m
+      [33mclass[39m=[32m"alv-config-panel"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-config-panel__toolbar"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"alv-config-panel__filters"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"alv-config-panel__search"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"alv-visually-hidden"[39m
+            [36m>[39m
+              [0mSearch [0m
+              [0mproviders[0m
+            [36m</span>[39m
+            [36m<input[39m
+              [33mplaceholder[39m=[32m"Search providers"[39m
+              [33mtype[39m=[32m"search"[39m
+              [33mvalue[39m=[32m""[39m
+            [36m/>[39m
+          [36m</label>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"alv-config-panel__toggle"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0mShow inactive[0m
+          [36m</label>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"alv-button alv-button--primary"[39m
+        [36m>[39m
+          [0mAdd [0m
+          [0mprovider[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"providers (table)"[39m
+        [33mclass[39m=[32m"alv-table-scroll"[39m
+        [33mrole[39m=[32m"region"[39m
+        [33mtabindex[39m=[32m"0"[39m
+      [36m>[39m
+        [36m<table[39m
+          [33mclass[39m=[32m"alv-config-panel__table"[39m
+        [36m>[39m
+          [36m<thead>[39m
+            [36m<tr>[39m
+              [36m<th>[39m
+                [0mProvider[0m
+              [36m</th>[39m
+              [36m<th>[39m
+                [0mSpecialty[0m
+              [36m</th>[39m
+              [36m<th>[39m
+                [0mStatus[0m
+              [36m</th>[39m
+              [36m<th>[39m
+                [0mActions[0m
+              [36m</th>[39m
+            [36m</tr>[39m
+          [36m</thead>[39m
+          [36m<tbody>[39m
+            [36m<tr[39m
+              [33mid[39m=[32m"alv-saved-row-p1"[39m
+            [36m>[39m
+              [36m<td>[39m
+                [0mDr. Test Two[0m
+                [0m [0m
+                [36m<span[39m
+                  [33mclass[39m=[32m"alv-status-badge alv-status-badge--review"[39m
+                [36m>[39m
+                  [0mNeeds review[0m
+                [36m</span>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"alv-form-field__hint"[39m
+                [36m>[39m
+                  [0mThis provider needs review: only a dentist or hygienist can be a provider. Change the staff member's account role to Dentist or Hygienist first.[0m
+                [36m</span>[39m
+              [36m</td>[39m
+              [36m<td>[39m
+                [0mGeneral Dentistry[0m
+              [36m</td>[39m
+              [36m<td>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"alv-status-badge alv-status-badge--enabled"[39m
+                [36m>[39m
+                  [0mActive[0m
+                [36m</span>[39m
+              [36m</td>[39m
+              [36m<td[39m
+                [33mclass[39m=[32m"alv-config-panel__actions-cell"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"alv-config-panel__actions"[39m
+                [36m>[39m
+                  [36m<button[39m
+                    [33maria-label[39m=[32m"Deactivate Dr. Test One"[39m
+                    [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+                  [36m>[39m
+                    [0mDeactivate[0m
+                  [36m</button>[39m
+                [36m</div>[39m
+              [36m</td>[39m
+            [36m</tr>[39m
+            [36m<tr[39m
+              [33mid[39m=[32m"alv-saved-row-p3"[39m
+            [36m>[39m
+              [36m<td>[39m
+                [0mDr. Test Two[0m
+              [36m</td>[39m
+              [36m<td>[39m
+                [0mGeneral Dentistry[0m
+              [36m</td>[39m
+              [36m<td>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"alv-status-badge alv-status-badge--enabled"[39m
+                [36m>[39m
+                  [0mActive[0m
+                [36m</span>[39m
+              [36m</td>[39m
+              [36m<td[39m
+                [33mclass[39m=[32m"alv-config-panel__actions-cell"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"alv-config-panel__actions"[39m
+                [36m>[39m
+                  [36m<button[39m
+                    [33maria-label[39m=[32m"Edit Dr. Test Two"[39m
+                    [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+                  [36m>[39m
+                    [0mEdit[0m
+                  [36m</button>[39m
+                  [36m<button[39m
+                    [33maria-label[39m=[32m"Deactivate Dr. Test Two"[39m
+                    [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+                  [36m>[39m
+                    [0mDeactivate[0m
+                  [36m</button>[39m
+                [36m</div>[39m
+              [36m</td>[39m
+            [36m</tr>[39m
+          [36m</tbody>[39m
+        [36m</table>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+    [36m<div[39m
+      [33maria-live[39m=[32m"polite"[39m
+      [33mclass[39m=[32m"alv-notification-region"[39m
+      [33mrole[39m=[32m"status"[39m
+    [36m/>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"providers"[39m
+      [33mclass[39m=[32m"alv-config-panel"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-config-panel__toolbar"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"alv-config-panel__filters"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"alv-config-panel__search"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"alv-visually-hidden"[39m
+            [36m>[39m
+              [0mSearch [0m
+              [0mproviders[0m
+            [36m</span>[39m
+            [36m<input[39m
+              [33mplaceholder[39m=[32m"Search providers"[39m
+              [33mtype[39m=[32m"search"[39m
+              [33mvalue[39m=[32m""[39m
+            [36m/>[39m
+          [36m</label>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"alv-config-panel__toggle"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0mShow inactive[0m
+          [36m</label>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"alv-button alv-button--primary"[39m
+        [36m>[39m
+          [0mAdd [0m
+          [0mprovider[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"providers (table)"[39m
+        [33mclass[39m=[32m"alv-table-scroll"[39m
+        [33mrole[39m=[32m"region"[39m
+        [33mtabindex[39m=[32m"0"[39m
+      [36m>[39m
+        [36m<table[39m
+          [33mclass[39m=[32m"alv-config-panel__table"[39m
+        [36m>[39m
+          [36m<thead>[39m
+            [36m<tr>[39m
+              [36m<th>[39m
+                [0mProvider[0m
+              [36m</th>[39m
+              [36m<th>[39m
+                [0mSpecialty[0m
+              [36m</th>[39m
+              [36m<th>[39m
+                [0mStatus[0m
+              [36m</th>[39m
+              [36m<th>[39m
+                [0mActions[0m
+              [36m</th>[39m
+            [36m</tr>[39m
+          [36m</thead>[39m
+          [36m<tbody>[39m
+            [36m<tr[39m
+              [33mid[39m=[32m"alv-saved-row-p1"[39m
+            [36m>[39m
+              [36m<td>[39m
+                [0mDr. Test Two[0m
+                [0m [0m
+                [36m<span[39m
+                  [33mclass[39m=[32m"alv-status-badge alv-status-badge--review"[39m
+                [36m>[39m
+                  [0mNeeds review[0m
+                [36m</span>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"alv-form-field__hint"[39m
+                [36m>[39m
+                  [0mThis provider needs review: only a dentist or hygienist can be a provider. Change the staff member's account role to Dentist or Hygienist first.[0m
+                [36m</span>[39m
+              [36m</td>[39m
+              [36m<td>[39m
+                [0mGeneral Dentistry[0m
+              [36m</td>[39m
+              [36m<td>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"alv-status-badge alv-status-badge--enabled"[39m
+                [36m>[39m
+                  [0mActive[0m
+                [36m</span>[39m
+              [36m</td>[39m
+              [36m<td[39m
+                [33mclass[39m=[32m"alv-config-panel__actions-cell"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"alv-config-panel__actions"[39m
+                [36m>[39m
+                  [36m<button[39m
+                    [33maria-label[39m=[32m"Deactivate Dr. Test One"[39m
+                    [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+                  [36m>[39m
+                    [0mDeactivate[0m
+                  [36m</button>[39m
+                [36m</div>[39m
+              [36m</td>[39m
+            [36m</tr>[39m
+            [36m<tr[39m
+              [33mid[39m=[32m"alv-saved-row-p3"[39m
+            [36m>[39m
+              [36m<td>[39m
+                [0mDr. Test Two[0m
+              [36m</td>[39m
+              [36m<td>[39m
+                [0mGeneral Dentistry[0m
+              [36m</td>[39m
+              [36m<td>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"alv-status-badge alv-status-badge--enabled"[39m
+                [36m>[39m
+                  [0mActive[0m
+                [36m</span>[39m
+              [36m</td>[39m
+              [36m<td[39m
+                [33mclass[39m=[32m"alv-config-panel__actions-cell"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"alv-config-panel__actions"[39m
+                [36m>[39m
+                  [36m<button[39m
+                    [33maria-label[39m=[32m"Edit Dr. Test Two"[39m
+                    [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+                  [36m>[39m
+                    [0mEdit[0m
+                  [36m</button>[39m
+                  [36m<button[39m
+                    [33maria-label[39m=[32m"Deactivate Dr. Test Two"[39m
+                    [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+                  [36m>[39m
+                    [0mDeactivate[0m
+                  [36m</button>[39m
+                [36m</div>[39m
+              [36m</td>[39m
+            [36m</tr>[39m
+          [36m</tbody>[39m
+        [36m</table>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+    [36m<div[39m
+      [33maria-live[39m=[32m"polite"[39m
+      [33mclass[39m=[32m"alv-notification-region"[39m
+      [33mrole[39m=[32m"status"[39m
+    [36m/>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/pages/configuration/ProvidersTab.test.tsx:334:31
+    332|     stub({ providers: [provider({ needsReview: true }), provider({ id:…
+    333|     renderTab();
+    334|     const row = (await screen.findByText("Dr. Test One")).closest("tr"…
+       |                               ^
+    335|     expect(within(row).getByText("Needs review")).toBeInTheDocument();
+    336|     expect(within(row).getByText(NEEDS_REVIEW)).toBeInTheDocument();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  src/pages/configuration/ProvidersTab.test.tsx > Provider list: display strings and the "Needs review" badge > an inactive provider that needs review: Reactivate is not offered (an eligible inactive one keeps it)
+TestingLibraryElementError: Unable to find an element with the text: Dr. Test One. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"providers"[39m
+      [33mclass[39m=[32m"alv-config-panel"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-config-panel__toolbar"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"alv-config-panel__filters"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"alv-config-panel__search"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"alv-visually-hidden"[39m
+            [36m>[39m
+              [0mSearch [0m
+              [0mproviders[0m
+            [36m</span>[39m
+            [36m<input[39m
+              [33mplaceholder[39m=[32m"Search providers"[39m
+              [33mtype[39m=[32m"search"[39m
+              [33mvalue[39m=[32m""[39m
+            [36m/>[39m
+          [36m</label>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"alv-config-panel__toggle"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0mShow inactive[0m
+          [36m</label>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"alv-button alv-button--primary"[39m
+        [36m>[39m
+          [0mAdd [0m
+          [0mprovider[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"providers (table)"[39m
+        [33mclass[39m=[32m"alv-table-scroll"[39m
+        [33mrole[39m=[32m"region"[39m
+        [33mtabindex[39m=[32m"0"[39m
+      [36m>[39m
+        [36m<table[39m
+          [33mclass[39m=[32m"alv-config-panel__table"[39m
+        [36m>[39m
+          [36m<thead>[39m
+            [36m<tr>[39m
+              [36m<th>[39m
+                [0mProvider[0m
+              [36m</th>[39m
+              [36m<th>[39m
+                [0mSpecialty[0m
+              [36m</th>[39m
+              [36m<th>[39m
+                [0mStatus[0m
+              [36m</th>[39m
+              [36m<th>[39m
+                [0mActions[0m
+              [36m</th>[39m
+            [36m</tr>[39m
+          [36m</thead>[39m
+          [36m<tbody>[39m
+            [36m<tr[39m
+              [33mclass[39m=[32m"alv-config-panel__row--inactive"[39m
+              [33mid[39m=[32m"alv-saved-row-p1"[39m
+            [36m>[39m
+              [36m<td>[39m
+                [0mDr. Test Two[0m
+                [0m [0m
+                [36m<span[39m
+                  [33mclass[39m=[32m"alv-status-badge alv-status-badge--review"[39m
+                [36m>[39m
+                  [0mNeeds review[0m
+                [36m</span>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"alv-form-field__hint"[39m
+                [36m>[39m
+                  [0mThis provider needs review: only a dentist or hygienist can be a provider. Change the staff member's account role to Dentist or Hygienist first.[0m
+                [36m</span>[39m
+              [36m</td>[39m
+              [36m<td>[39m
+                [0mGeneral Dentistry[0m
+              [36m</td>[39m
+              [36m<td>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"alv-status-badge alv-status-badge--disabled"[39m
+                [36m>[39m
+                  [0mInactive[0m
+                [36m</span>[39m
+              [36m</td>[39m
+              [36m<td[39m
+                [33mclass[39m=[32m"alv-config-panel__actions-cell"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"alv-config-panel__actions"[39m
+                [36m/>[39m
+              [36m</td>[39m
+            [36m</tr>[39m
+            [36m<tr[39m
+              [33mclass[39m=[32m"alv-config-panel__row--inactive"[39m
+              [33mid[39m=[32m"alv-saved-row-p3"[39m
+            [36m>[39m
+              [36m<td>[39m
+                [0mDr. Test Two[0m
+              [36m</td>[39m
+              [36m<td>[39m
+                [0mGeneral Dentistry[0m
+              [36m</td>[39m
+              [36m<td>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"alv-status-badge alv-status-badge--disabled"[39m
+                [36m>[39m
+                  [0mInactive[0m
+                [36m</span>[39m
+              [36m</td>[39m
+              [36m<td[39m
+                [33mclass[39m=[32m"alv-config-panel__actions-cell"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"alv-config-panel__actions"[39m
+                [36m>[39m
+                  [36m<button[39m
+                    [33maria-label[39m=[32m"Edit Dr. Test Two"[39m
+                    [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+                  [36m>[39m
+                    [0mEdit[0m
+                  [36m</button>[39m
+                  [36m<button[39m
+                    [33maria-label[39m=[32m"Reactivate Dr. Test Two"[39m
+                    [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+                  [36m>[39m
+                    [0mReactivate[0m
+                  [36m</button>[39m
+                [36m</div>[39m
+              [36m</td>[39m
+            [36m</tr>[39m
+          [36m</tbody>[39m
+        [36m</table>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+    [36m<div[39m
+      [33maria-live[39m=[32m"polite"[39m
+      [33mclass[39m=[32m"alv-notification-region"[39m
+      [33mrole[39m=[32m"status"[39m
+    [36m/>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"providers"[39m
+      [33mclass[39m=[32m"alv-config-panel"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-config-panel__toolbar"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"alv-config-panel__filters"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"alv-config-panel__search"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"alv-visually-hidden"[39m
+            [36m>[39m
+              [0mSearch [0m
+              [0mproviders[0m
+            [36m</span>[39m
+            [36m<input[39m
+              [33mplaceholder[39m=[32m"Search providers"[39m
+              [33mtype[39m=[32m"search"[39m
+              [33mvalue[39m=[32m""[39m
+            [36m/>[39m
+          [36m</label>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"alv-config-panel__toggle"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0mShow inactive[0m
+          [36m</label>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"alv-button alv-button--primary"[39m
+        [36m>[39m
+          [0mAdd [0m
+          [0mprovider[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"providers (table)"[39m
+        [33mclass[39m=[32m"alv-table-scroll"[39m
+        [33mrole[39m=[32m"region"[39m
+        [33mtabindex[39m=[32m"0"[39m
+      [36m>[39m
+        [36m<table[39m
+          [33mclass[39m=[32m"alv-config-panel__table"[39m
+        [36m>[39m
+          [36m<thead>[39m
+            [36m<tr>[39m
+              [36m<th>[39m
+                [0mProvider[0m
+              [36m</th>[39m
+              [36m<th>[39m
+                [0mSpecialty[0m
+              [36m</th>[39m
+              [36m<th>[39m
+                [0mStatus[0m
+              [36m</th>[39m
+              [36m<th>[39m
+                [0mActions[0m
+              [36m</th>[39m
+            [36m</tr>[39m
+          [36m</thead>[39m
+          [36m<tbody>[39m
+            [36m<tr[39m
+              [33mclass[39m=[32m"alv-config-panel__row--inactive"[39m
+              [33mid[39m=[32m"alv-saved-row-p1"[39m
+            [36m>[39m
+              [36m<td>[39m
+                [0mDr. Test Two[0m
+                [0m [0m
+                [36m<span[39m
+                  [33mclass[39m=[32m"alv-status-badge alv-status-badge--review"[39m
+                [36m>[39m
+                  [0mNeeds review[0m
+                [36m</span>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"alv-form-field__hint"[39m
+                [36m>[39m
+                  [0mThis provider needs review: only a dentist or hygienist can be a provider. Change the staff member's account role to Dentist or Hygienist first.[0m
+                [36m</span>[39m
+              [36m</td>[39m
+              [36m<td>[39m
+                [0mGeneral Dentistry[0m
+              [36m</td>[39m
+              [36m<td>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"alv-status-badge alv-status-badge--disabled"[39m
+                [36m>[39m
+                  [0mInactive[0m
+                [36m</span>[39m
+              [36m</td>[39m
+              [36m<td[39m
+                [33mclass[39m=[32m"alv-config-panel__actions-cell"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"alv-config-panel__actions"[39m
+                [36m/>[39m
+              [36m</td>[39m
+            [36m</tr>[39m
+            [36m<tr[39m
+              [33mclass[39m=[32m"alv-config-panel__row--inactive"[39m
+              [33mid[39m=[32m"alv-saved-row-p3"[39m
+            [36m>[39m
+              [36m<td>[39m
+                [0mDr. Test Two[0m
+              [36m</td>[39m
+              [36m<td>[39m
+                [0mGeneral Dentistry[0m
+              [36m</td>[39m
+              [36m<td>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"alv-status-badge alv-status-badge--disabled"[39m
+                [36m>[39m
+                  [0mInactive[0m
+                [36m</span>[39m
+              [36m</td>[39m
+              [36m<td[39m
+                [33mclass[39m=[32m"alv-config-panel__actions-cell"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"alv-config-panel__actions"[39m
+                [36m>[39m
+                  [36m<button[39m
+                    [33maria-label[39m=[32m"Edit Dr. Test Two"[39m
+                    [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+                  [36m>[39m
+                    [0mEdit[0m
+                  [36m</button>[39m
+                  [36m<button[39m
+                    [33maria-label[39m=[32m"Reactivate Dr. Test Two"[39m
+                    [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+                  [36m>[39m
+                    [0mReactivate[0m
+                  [36m</button>[39m
+                [36m</div>[39m
+              [36m</td>[39m
+            [36m</tr>[39m
+          [36m</tbody>[39m
+        [36m</table>[39m
+      [36m</div>[39m
+    [36m</section>[39m
+    [36m<div[39m
+      [33maria-live[39m=[32m"polite"[39m
+      [33mclass[39m=[32m"alv-notification-region"[39m
+      [33mrole[39m=[32m"status"[39m
+    [36m/>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/pages/configuration/ProvidersTab.test.tsx:347:31
+    345|     stub({ providers: [provider({ needsReview: true, isActive: false }…
+    346|     renderTab();
+    347|     const row = (await screen.findByText("Dr. Test One")).closest("tr"…
+       |                               ^
+    348|     expect(within(row).getByText("Needs review")).toBeInTheDocument();
+    349|     expect(within(row).queryByRole("button", { name: /^Reactivate/ }))…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  src/pages/dashboard/AddPracticeOwnerPanel.test.tsx > the Add Practice Owner panel > posts once to the existing endpoint with role Admin and practiceOwner true, shows the password once, and the notice is gone after Done
+TestingLibraryElementError: Unable to find a label with the text of: Display name
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"_r_1_"[39m
+  [33maria-modal[39m=[32m"true"[39m
+  [33mclass[39m=[32m"alv-surface alv-surface--panel"[39m
+  [33mrole[39m=[32m"dialog"[39m
+[36m>[39m
+  [36m<header[39m
+    [33mclass[39m=[32m"alv-surface__header"[39m
+  [36m>[39m
+    [36m<h2[39m
+      [33mclass[39m=[32m"alv-surface__title"[39m
+      [33mid[39m=[32m"_r_1_"[39m
+      [33mtabindex[39m=[32m"-1"[39m
+    [36m>[39m
+      [0mAdd Practice Owner[0m
+    [36m</h2>[39m
+  [36m</header>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"alv-surface__body"[39m
+  [36m>[39m
+    [36m<form[39m
+      [33mclass[39m=[32m"alv-config-panel__form"[39m
+      [33mid[39m=[32m"_r_0_"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_4_"[39m
+        [36m>[39m
+          [0mFirst name[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_4_"[39m
+          [33mmaxlength[39m=[32m"60"[39m
+          [33mrequired[39m=[32m""[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_5_"[39m
+        [36m>[39m
+          [0mMiddle initial[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_5_-hint"[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_5_"[39m
+          [33mmaxlength[39m=[32m"2"[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+          [33mid[39m=[32m"_r_5_-hint"[39m
+        [36m>[39m
+          [0mOptional. One letter.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_6_"[39m
+        [36m>[39m
+          [0mLast name[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_6_"[39m
+          [33mmaxlength[39m=[32m"60"[39m
+          [33mrequired[39m=[32m""[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_7_"[39m
+        [36m>[39m
+          [0mJob title[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_7_"[39m
+          [33mmaxlength[39m=[32m"80"[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_8_"[39m
+        [36m>[39m
+          [0mPhone[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_8_-hint"[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_8_"[39m
+          [33mmaxlength[39m=[32m"40"[39m
+          [33mrequired[39m=[32m""[39m
+          [33mtype[39m=[32m"tel"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+          [33mid[39m=[32m"_r_8_-hint"[39m
+        [36m>[39m
+          [0mAt least 7 digits.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_9_"[39m
+        [36m>[39m
+          [0mEmail[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_9_-hint"[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_9_"[39m
+          [33mmaxlength[39m=[32m"200"[39m
+          [33mtype[39m=[32m"email"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+          [33mid[39m=[32m"_r_9_-hint"[39m
+        [36m>[39m
+          [0mOptional.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_a_"[39m
+        [36m>[39m
+          [0mDate of birth[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_a_-hint"[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_a_"[39m
+          [33mtype[39m=[32m"date"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+          [33mid[39m=[32m"_r_a_-hint"[39m
+        [36m>[39m
+          [0mOptional.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_b_"[39m
+        [36m>[39m
+          [0mEmergency contact name[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_b_-hint"[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_b_"[39m
+          [33mmaxlength[39m=[32m"120"[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+          [33mid[39m=[32m"_r_b_-hint"[39m
+        [36m>[39m
+          [0mOptional. If you add an emergency contact, give a name and a phone.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_c_"[39m
+        [36m>[39m
+          [0mEmergency contact relationship[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_c_"[39m
+          [33mmaxlength[39m=[32m"60"[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_d_"[39m
+        [36m>[39m
+          [0mEmergency contact phone[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_d_"[39m
+          [33mmaxlength[39m=[32m"40"[39m
+          [33mtype[39m=[32m"tel"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [0mUsername[0m
+        [36m<input[39m
+          [33mautocomplete[39m=[32m"off"[39m
+          [33mmaxlength[39m=[32m"256"[39m
+          [33mrequired[39m=[32m""[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [36m>[39m
+          [0mThe name this person signs in with.[0m
+        [36m</span>[39m
+      [36m</label>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<span>[39m
+          [0mRole[0m
+        [36m</span>[39m
+        [36m<strong>[39m
+          [0mAdministrator[0m
+        [36m</strong>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [36m>[39m
+          [0mThe Practice Owner signs in with the Administrator role so they can configure and run the practice. Their job title and provider profile still describe their clinical work.[0m
+        [36m</span>[39m
+      [36m</div>[39m
+    [36m</form>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"alv-surface__footer"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mCancel[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"alv-button alv-button--primary"[39m
+      [33mform[39m=[32m"_r_0_"[39m
+      [33mtype[39m=[32m"submit"[39m
+    [36m>[39m
+      [0mAdd Practice Owner[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</div>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ getAllByLabelText node_modules/@testing-library/dom/dist/queries/label-text.js:111:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ openAndFill src/pages/dashboard/AddPracticeOwnerPanel.test.tsx:38:35
+     36|   fireEvent.click(await screen.findByRole("button", { name: "Add Pract…
+     37|   const dialog = await screen.findByRole("dialog", { name: "Add Practi…
+     38|   fireEvent.change(within(dialog).getByLabelText("Display name"), { ta…
+       |                                   ^
+     39|   fireEvent.change(within(dialog).getByLabelText("Job title"), { targe…
+     40|   fireEvent.change(within(dialog).getByLabelText(/Username/), { target…
+ ❯ src/pages/dashboard/AddPracticeOwnerPanel.test.tsx:72:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  src/pages/dashboard/AddPracticeOwnerPanel.test.tsx > the Add Practice Owner panel > shows username_taken in the panel and keeps the input
+TestingLibraryElementError: Unable to find a label with the text of: Display name
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"_r_f_"[39m
+  [33maria-modal[39m=[32m"true"[39m
+  [33mclass[39m=[32m"alv-surface alv-surface--panel"[39m
+  [33mrole[39m=[32m"dialog"[39m
+[36m>[39m
+  [36m<header[39m
+    [33mclass[39m=[32m"alv-surface__header"[39m
+  [36m>[39m
+    [36m<h2[39m
+      [33mclass[39m=[32m"alv-surface__title"[39m
+      [33mid[39m=[32m"_r_f_"[39m
+      [33mtabindex[39m=[32m"-1"[39m
+    [36m>[39m
+      [0mAdd Practice Owner[0m
+    [36m</h2>[39m
+  [36m</header>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"alv-surface__body"[39m
+  [36m>[39m
+    [36m<form[39m
+      [33mclass[39m=[32m"alv-config-panel__form"[39m
+      [33mid[39m=[32m"_r_e_"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_i_"[39m
+        [36m>[39m
+          [0mFirst name[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_i_"[39m
+          [33mmaxlength[39m=[32m"60"[39m
+          [33mrequired[39m=[32m""[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_j_"[39m
+        [36m>[39m
+          [0mMiddle initial[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_j_-hint"[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_j_"[39m
+          [33mmaxlength[39m=[32m"2"[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+          [33mid[39m=[32m"_r_j_-hint"[39m
+        [36m>[39m
+          [0mOptional. One letter.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_k_"[39m
+        [36m>[39m
+          [0mLast name[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_k_"[39m
+          [33mmaxlength[39m=[32m"60"[39m
+          [33mrequired[39m=[32m""[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_l_"[39m
+        [36m>[39m
+          [0mJob title[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_l_"[39m
+          [33mmaxlength[39m=[32m"80"[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_m_"[39m
+        [36m>[39m
+          [0mPhone[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_m_-hint"[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_m_"[39m
+          [33mmaxlength[39m=[32m"40"[39m
+          [33mrequired[39m=[32m""[39m
+          [33mtype[39m=[32m"tel"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+          [33mid[39m=[32m"_r_m_-hint"[39m
+        [36m>[39m
+          [0mAt least 7 digits.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_n_"[39m
+        [36m>[39m
+          [0mEmail[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_n_-hint"[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_n_"[39m
+          [33mmaxlength[39m=[32m"200"[39m
+          [33mtype[39m=[32m"email"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+          [33mid[39m=[32m"_r_n_-hint"[39m
+        [36m>[39m
+          [0mOptional.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_o_"[39m
+        [36m>[39m
+          [0mDate of birth[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_o_-hint"[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_o_"[39m
+          [33mtype[39m=[32m"date"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+          [33mid[39m=[32m"_r_o_-hint"[39m
+        [36m>[39m
+          [0mOptional.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_p_"[39m
+        [36m>[39m
+          [0mEmergency contact name[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_p_-hint"[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_p_"[39m
+          [33mmaxlength[39m=[32m"120"[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+          [33mid[39m=[32m"_r_p_-hint"[39m
+        [36m>[39m
+          [0mOptional. If you add an emergency contact, give a name and a phone.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_q_"[39m
+        [36m>[39m
+          [0mEmergency contact relationship[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_q_"[39m
+          [33mmaxlength[39m=[32m"60"[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_r_"[39m
+        [36m>[39m
+          [0mEmergency contact phone[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_r_"[39m
+          [33mmaxlength[39m=[32m"40"[39m
+          [33mtype[39m=[32m"tel"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [0mUsername[0m
+        [36m<input[39m
+          [33mautocomplete[39m=[32m"off"[39m
+          [33mmaxlength[39m=[32m"256"[39m
+          [33mrequired[39m=[32m""[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [36m>[39m
+          [0mThe name this person signs in with.[0m
+        [36m</span>[39m
+      [36m</label>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<span>[39m
+          [0mRole[0m
+        [36m</span>[39m
+        [36m<strong>[39m
+          [0mAdministrator[0m
+        [36m</strong>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [36m>[39m
+          [0mThe Practice Owner signs in with the Administrator role so they can configure and run the practice. Their job title and provider profile still describe their clinical work.[0m
+        [36m</span>[39m
+      [36m</div>[39m
+    [36m</form>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"alv-surface__footer"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mCancel[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"alv-button alv-button--primary"[39m
+      [33mform[39m=[32m"_r_e_"[39m
+      [33mtype[39m=[32m"submit"[39m
+    [36m>[39m
+      [0mAdd Practice Owner[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</div>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ getAllByLabelText node_modules/@testing-library/dom/dist/queries/label-text.js:111:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ openAndFill src/pages/dashboard/AddPracticeOwnerPanel.test.tsx:38:35
+     36|   fireEvent.click(await screen.findByRole("button", { name: "Add Pract…
+     37|   const dialog = await screen.findByRole("dialog", { name: "Add Practi…
+     38|   fireEvent.change(within(dialog).getByLabelText("Display name"), { ta…
+       |                                   ^
+     39|   fireEvent.change(within(dialog).getByLabelText("Job title"), { targe…
+     40|   fireEvent.change(within(dialog).getByLabelText(/Username/), { target…
+ ❯ src/pages/dashboard/AddPracticeOwnerPanel.test.tsx:99:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  src/pages/dashboard/AddPracticeOwnerPanel.test.tsx > the Add Practice Owner panel > shows owner_already_designated in the panel and keeps the input
+TestingLibraryElementError: Unable to find a label with the text of: Display name
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"_r_t_"[39m
+  [33maria-modal[39m=[32m"true"[39m
+  [33mclass[39m=[32m"alv-surface alv-surface--panel"[39m
+  [33mrole[39m=[32m"dialog"[39m
+[36m>[39m
+  [36m<header[39m
+    [33mclass[39m=[32m"alv-surface__header"[39m
+  [36m>[39m
+    [36m<h2[39m
+      [33mclass[39m=[32m"alv-surface__title"[39m
+      [33mid[39m=[32m"_r_t_"[39m
+      [33mtabindex[39m=[32m"-1"[39m
+    [36m>[39m
+      [0mAdd Practice Owner[0m
+    [36m</h2>[39m
+  [36m</header>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"alv-surface__body"[39m
+  [36m>[39m
+    [36m<form[39m
+      [33mclass[39m=[32m"alv-config-panel__form"[39m
+      [33mid[39m=[32m"_r_s_"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_10_"[39m
+        [36m>[39m
+          [0mFirst name[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_10_"[39m
+          [33mmaxlength[39m=[32m"60"[39m
+          [33mrequired[39m=[32m""[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_11_"[39m
+        [36m>[39m
+          [0mMiddle initial[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_11_-hint"[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_11_"[39m
+          [33mmaxlength[39m=[32m"2"[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+          [33mid[39m=[32m"_r_11_-hint"[39m
+        [36m>[39m
+          [0mOptional. One letter.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_12_"[39m
+        [36m>[39m
+          [0mLast name[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_12_"[39m
+          [33mmaxlength[39m=[32m"60"[39m
+          [33mrequired[39m=[32m""[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_13_"[39m
+        [36m>[39m
+          [0mJob title[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_13_"[39m
+          [33mmaxlength[39m=[32m"80"[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_14_"[39m
+        [36m>[39m
+          [0mPhone[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_14_-hint"[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_14_"[39m
+          [33mmaxlength[39m=[32m"40"[39m
+          [33mrequired[39m=[32m""[39m
+          [33mtype[39m=[32m"tel"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+          [33mid[39m=[32m"_r_14_-hint"[39m
+        [36m>[39m
+          [0mAt least 7 digits.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_15_"[39m
+        [36m>[39m
+          [0mEmail[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_15_-hint"[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_15_"[39m
+          [33mmaxlength[39m=[32m"200"[39m
+          [33mtype[39m=[32m"email"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+          [33mid[39m=[32m"_r_15_-hint"[39m
+        [36m>[39m
+          [0mOptional.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_16_"[39m
+        [36m>[39m
+          [0mDate of birth[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_16_-hint"[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_16_"[39m
+          [33mtype[39m=[32m"date"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+          [33mid[39m=[32m"_r_16_-hint"[39m
+        [36m>[39m
+          [0mOptional.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_17_"[39m
+        [36m>[39m
+          [0mEmergency contact name[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_17_-hint"[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_17_"[39m
+          [33mmaxlength[39m=[32m"120"[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+          [33mid[39m=[32m"_r_17_-hint"[39m
+        [36m>[39m
+          [0mOptional. If you add an emergency contact, give a name and a phone.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_18_"[39m
+        [36m>[39m
+          [0mEmergency contact relationship[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_18_"[39m
+          [33mmaxlength[39m=[32m"60"[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_19_"[39m
+        [36m>[39m
+          [0mEmergency contact phone[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_19_"[39m
+          [33mmaxlength[39m=[32m"40"[39m
+          [33mtype[39m=[32m"tel"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [0mUsername[0m
+        [36m<input[39m
+          [33mautocomplete[39m=[32m"off"[39m
+          [33mmaxlength[39m=[32m"256"[39m
+          [33mrequired[39m=[32m""[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [36m>[39m
+          [0mThe name this person signs in with.[0m
+        [36m</span>[39m
+      [36m</label>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<span>[39m
+          [0mRole[0m
+        [36m</span>[39m
+        [36m<strong>[39m
+          [0mAdministrator[0m
+        [36m</strong>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [36m>[39m
+          [0mThe Practice Owner signs in with the Administrator role so they can configure and run the practice. Their job title and provider profile still describe their clinical work.[0m
+        [36m</span>[39m
+      [36m</div>[39m
+    [36m</form>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"alv-surface__footer"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mCancel[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"alv-button alv-button--primary"[39m
+      [33mform[39m=[32m"_r_s_"[39m
+      [33mtype[39m=[32m"submit"[39m
+    [36m>[39m
+      [0mAdd Practice Owner[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</div>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ getAllByLabelText node_modules/@testing-library/dom/dist/queries/label-text.js:111:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ openAndFill src/pages/dashboard/AddPracticeOwnerPanel.test.tsx:38:35
+     36|   fireEvent.click(await screen.findByRole("button", { name: "Add Pract…
+     37|   const dialog = await screen.findByRole("dialog", { name: "Add Practi…
+     38|   fireEvent.change(within(dialog).getByLabelText("Display name"), { ta…
+       |                                   ^
+     39|   fireEvent.change(within(dialog).getByLabelText("Job title"), { targe…
+     40|   fireEvent.change(within(dialog).getByLabelText(/Username/), { target…
+ ❯ src/pages/dashboard/AddPracticeOwnerPanel.test.tsx:99:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  src/pages/dashboard/AddPracticeOwnerPanel.test.tsx > the Add Practice Owner panel > refuses to send without a display name and username, and Escape or Cancel closes it
+TestingLibraryElementError: Found multiple elements with the role "alert"
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+[36m<p[39m
+  [33mclass[39m=[32m"alv-form-field__error"[39m
+  [33mid[39m=[32m"_r_1e_-error"[39m
+  [33mrole[39m=[32m"alert"[39m
+[36m>[39m
+  [0mFirst name is required.[0m
+[36m</p>[39m
+
+Ignored nodes: comments, script, style
+[36m<p[39m
+  [33mclass[39m=[32m"alv-form-field__error"[39m
+  [33mid[39m=[32m"_r_1g_-error"[39m
+  [33mrole[39m=[32m"alert"[39m
+[36m>[39m
+  [0mLast name is required.[0m
+[36m</p>[39m
+
+Ignored nodes: comments, script, style
+[36m<p[39m
+  [33mclass[39m=[32m"alv-form-field__error"[39m
+  [33mid[39m=[32m"_r_1i_-error"[39m
+  [33mrole[39m=[32m"alert"[39m
+[36m>[39m
+  [0mPhone is required.[0m
+[36m</p>[39m
+
+Ignored nodes: comments, script, style
+[36m<p[39m
+  [33mrole[39m=[32m"alert"[39m
+[36m>[39m
+  [0mEnter the username.[0m
+[36m</p>[39m
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"_r_1b_"[39m
+  [33maria-modal[39m=[32m"true"[39m
+  [33mclass[39m=[32m"alv-surface alv-surface--panel"[39m
+  [33mrole[39m=[32m"dialog"[39m
+[36m>[39m
+  [36m<header[39m
+    [33mclass[39m=[32m"alv-surface__header"[39m
+  [36m>[39m
+    [36m<h2[39m
+      [33mclass[39m=[32m"alv-surface__title"[39m
+      [33mid[39m=[32m"_r_1b_"[39m
+      [33mtabindex[39m=[32m"-1"[39m
+    [36m>[39m
+      [0mAdd Practice Owner[0m
+    [36m</h2>[39m
+  [36m</header>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"alv-surface__body"[39m
+  [36m>[39m
+    [36m<form[39m
+      [33mclass[39m=[32m"alv-config-panel__form"[39m
+      [33mid[39m=[32m"_r_1a_"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_1e_"[39m
+        [36m>[39m
+          [0mFirst name[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_1e_-error"[39m
+          [33maria-invalid[39m=[32m"true"[39m
+          [33mclass[39m=[32m"alv-form-field__input alv-form-field__input--error"[39m
+          [33mid[39m=[32m"_r_1e_"[39m
+          [33mmaxlength[39m=[32m"60"[39m
+          [33mrequired[39m=[32m""[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__error"[39m
+          [33mid[39m=[32m"_r_1e_-error"[39m
+          [33mrole[39m=[32m"alert"[39m
+        [36m>[39m
+          [0mFirst name is required.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_1f_"[39m
+        [36m>[39m
+          [0mMiddle initial[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_1f_-hint"[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_1f_"[39m
+          [33mmaxlength[39m=[32m"2"[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+          [33mid[39m=[32m"_r_1f_-hint"[39m
+        [36m>[39m
+          [0mOptional. One letter.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_1g_"[39m
+        [36m>[39m
+          [0mLast name[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_1g_-error"[39m
+          [33maria-invalid[39m=[32m"true"[39m
+          [33mclass[39m=[32m"alv-form-field__input alv-form-field__input--error"[39m
+          [33mid[39m=[32m"_r_1g_"[39m
+          [33mmaxlength[39m=[32m"60"[39m
+          [33mrequired[39m=[32m""[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__error"[39m
+          [33mid[39m=[32m"_r_1g_-error"[39m
+          [33mrole[39m=[32m"alert"[39m
+        [36m>[39m
+          [0mLast name is required.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_1h_"[39m
+        [36m>[39m
+          [0mJob title[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_1h_"[39m
+          [33mmaxlength[39m=[32m"80"[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_1i_"[39m
+        [36m>[39m
+          [0mPhone[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_1i_-error"[39m
+          [33maria-invalid[39m=[32m"true"[39m
+          [33mclass[39m=[32m"alv-form-field__input alv-form-field__input--error"[39m
+          [33mid[39m=[32m"_r_1i_"[39m
+          [33mmaxlength[39m=[32m"40"[39m
+          [33mrequired[39m=[32m""[39m
+          [33mtype[39m=[32m"tel"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__error"[39m
+          [33mid[39m=[32m"_r_1i_-error"[39m
+          [33mrole[39m=[32m"alert"[39m
+        [36m>[39m
+          [0mPhone is required.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_1j_"[39m
+        [36m>[39m
+          [0mEmail[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_1j_-hint"[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_1j_"[39m
+          [33mmaxlength[39m=[32m"200"[39m
+          [33mtype[39m=[32m"email"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+          [33mid[39m=[32m"_r_1j_-hint"[39m
+        [36m>[39m
+          [0mOptional.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_1k_"[39m
+        [36m>[39m
+          [0mDate of birth[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_1k_-hint"[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_1k_"[39m
+          [33mtype[39m=[32m"date"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+          [33mid[39m=[32m"_r_1k_-hint"[39m
+        [36m>[39m
+          [0mOptional.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_1l_"[39m
+        [36m>[39m
+          [0mEmergency contact name[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_1l_-hint"[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_1l_"[39m
+          [33mmaxlength[39m=[32m"120"[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+          [33mid[39m=[32m"_r_1l_-hint"[39m
+        [36m>[39m
+          [0mOptional. If you add an emergency contact, give a name and a phone.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_1m_"[39m
+        [36m>[39m
+          [0mEmergency contact relationship[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_1m_"[39m
+          [33mmaxlength[39m=[32m"60"[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_1n_"[39m
+        [36m>[39m
+          [0mEmergency contact phone[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_1n_"[39m
+          [33mmaxlength[39m=[32m"40"[39m
+          [33mtype[39m=[32m"tel"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [0mUsername[0m
+        [36m<input[39m
+          [33mautocomplete[39m=[32m"off"[39m
+          [33mmaxlength[39m=[32m"256"[39m
+          [33mrequired[39m=[32m""[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [36m>[39m
+          [0mThe name this person signs in with.[0m
+        [36m</span>[39m
+      [36m</label>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<span>[39m
+          [0mRole[0m
+        [36m</span>[39m
+        [36m<strong>[39m
+          [0mAdministrator[0m
+        [36m</strong>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [36m>[39m
+          [0mThe Practice Owner signs in with the Administrator role so they can configure and run the practice. Their job title and provider profile still describe their clinical work.[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<p[39m
+        [33mrole[39m=[32m"alert"[39m
+      [36m>[39m
+        [0mEnter the username.[0m
+      [36m</p>[39m
+    [36m</form>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"alv-surface__footer"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mCancel[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"alv-button alv-button--primary"[39m
+      [33mform[39m=[32m"_r_1a_"[39m
+      [33mtype[39m=[32m"submit"[39m
+    [36m>[39m
+      [0mAdd Practice Owner[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</div>[39m
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-labelledby[39m=[32m"_r_1b_"[39m
+  [33maria-modal[39m=[32m"true"[39m
+  [33mclass[39m=[32m"alv-surface alv-surface--panel"[39m
+  [33mrole[39m=[32m"dialog"[39m
+[36m>[39m
+  [36m<header[39m
+    [33mclass[39m=[32m"alv-surface__header"[39m
+  [36m>[39m
+    [36m<h2[39m
+      [33mclass[39m=[32m"alv-surface__title"[39m
+      [33mid[39m=[32m"_r_1b_"[39m
+      [33mtabindex[39m=[32m"-1"[39m
+    [36m>[39m
+      [0mAdd Practice Owner[0m
+    [36m</h2>[39m
+  [36m</header>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"alv-surface__body"[39m
+  [36m>[39m
+    [36m<form[39m
+      [33mclass[39m=[32m"alv-config-panel__form"[39m
+      [33mid[39m=[32m"_r_1a_"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_1e_"[39m
+        [36m>[39m
+          [0mFirst name[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_1e_-error"[39m
+          [33maria-invalid[39m=[32m"true"[39m
+          [33mclass[39m=[32m"alv-form-field__input alv-form-field__input--error"[39m
+          [33mid[39m=[32m"_r_1e_"[39m
+          [33mmaxlength[39m=[32m"60"[39m
+          [33mrequired[39m=[32m""[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__error"[39m
+          [33mid[39m=[32m"_r_1e_-error"[39m
+          [33mrole[39m=[32m"alert"[39m
+        [36m>[39m
+          [0mFirst name is required.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_1f_"[39m
+        [36m>[39m
+          [0mMiddle initial[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_1f_-hint"[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_1f_"[39m
+          [33mmaxlength[39m=[32m"2"[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+          [33mid[39m=[32m"_r_1f_-hint"[39m
+        [36m>[39m
+          [0mOptional. One letter.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_1g_"[39m
+        [36m>[39m
+          [0mLast name[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_1g_-error"[39m
+          [33maria-invalid[39m=[32m"true"[39m
+          [33mclass[39m=[32m"alv-form-field__input alv-form-field__input--error"[39m
+          [33mid[39m=[32m"_r_1g_"[39m
+          [33mmaxlength[39m=[32m"60"[39m
+          [33mrequired[39m=[32m""[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__error"[39m
+          [33mid[39m=[32m"_r_1g_-error"[39m
+          [33mrole[39m=[32m"alert"[39m
+        [36m>[39m
+          [0mLast name is required.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_1h_"[39m
+        [36m>[39m
+          [0mJob title[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_1h_"[39m
+          [33mmaxlength[39m=[32m"80"[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_1i_"[39m
+        [36m>[39m
+          [0mPhone[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_1i_-error"[39m
+          [33maria-invalid[39m=[32m"true"[39m
+          [33mclass[39m=[32m"alv-form-field__input alv-form-field__input--error"[39m
+          [33mid[39m=[32m"_r_1i_"[39m
+          [33mmaxlength[39m=[32m"40"[39m
+          [33mrequired[39m=[32m""[39m
+          [33mtype[39m=[32m"tel"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__error"[39m
+          [33mid[39m=[32m"_r_1i_-error"[39m
+          [33mrole[39m=[32m"alert"[39m
+        [36m>[39m
+          [0mPhone is required.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_1j_"[39m
+        [36m>[39m
+          [0mEmail[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_1j_-hint"[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_1j_"[39m
+          [33mmaxlength[39m=[32m"200"[39m
+          [33mtype[39m=[32m"email"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+          [33mid[39m=[32m"_r_1j_-hint"[39m
+        [36m>[39m
+          [0mOptional.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_1k_"[39m
+        [36m>[39m
+          [0mDate of birth[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_1k_-hint"[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_1k_"[39m
+          [33mtype[39m=[32m"date"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+          [33mid[39m=[32m"_r_1k_-hint"[39m
+        [36m>[39m
+          [0mOptional.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_1l_"[39m
+        [36m>[39m
+          [0mEmergency contact name[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"_r_1l_-hint"[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_1l_"[39m
+          [33mmaxlength[39m=[32m"120"[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+          [33mid[39m=[32m"_r_1l_-hint"[39m
+        [36m>[39m
+          [0mOptional. If you add an emergency contact, give a name and a phone.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_1m_"[39m
+        [36m>[39m
+          [0mEmergency contact relationship[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_1m_"[39m
+          [33mmaxlength[39m=[32m"60"[39m
+          [33mtype[39m=[32m"text"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"alv-form-field__label"[39m
+          [33mfor[39m=[32m"_r_1n_"[39m
+        [36m>[39m
+          [0mEmergency contact phone[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33mclass[39m=[32m"alv-form-field__input"[39m
+          [33mid[39m=[32m"_r_1n_"[39m
+          [33mmaxlength[39m=[32m"40"[39m
+          [33mtype[39m=[32m"tel"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+      [36m</div>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [0mUsername[0m
+        [36m<input[39m
+          [33mautocomplete[39m=[32m"off"[39m
+          [33mmaxlength[39m=[32m"256"[39m
+          [33mrequired[39m=[32m""[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [36m>[39m
+          [0mThe name this person signs in with.[0m
+        [36m</span>[39m
+      [36m</label>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"alv-form-field"[39m
+      [36m>[39m
+        [36m<span>[39m
+          [0mRole[0m
+        [36m</span>[39m
+        [36m<strong>[39m
+          [0mAdministrator[0m
+        [36m</strong>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [36m>[39m
+          [0mThe Practice Owner signs in with the Administrator role so they can configure and run the practice. Their job title and provider profile still describe their clinical work.[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<p[39m
+        [33mrole[39m=[32m"alert"[39m
+      [36m>[39m
+        [0mEnter the username.[0m
+      [36m</p>[39m
+    [36m</form>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"alv-surface__footer"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mCancel[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"alv-button alv-button--primary"[39m
+      [33mform[39m=[32m"_r_1a_"[39m
+      [33mtype[39m=[32m"submit"[39m
+    [36m>[39m
+      [0mAdd Practice Owner[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</div>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/pages/dashboard/AddPracticeOwnerPanel.test.tsx:113:33
+    111|     const dialog = await screen.findByRole("dialog", { name: "Add Prac…
+    112|     fireEvent.submit(dialog.querySelector("form")!);   // A4 F1: the s…
+    113|     expect(await within(dialog).findByRole("alert")).toHaveTextContent…
+       |                                 ^
+    114|     expect(calls.some((c) => c.url.includes("/api/config/staff-members…
+    115|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  src/pages/setup/PracticeSetupWizardPage.test.tsx > ALV-N034 wizard: a reused tab's lost response is reconciled before any retry > staff (step 2): a lost request is checked first, and the retry carries the SAME Idempotency-Key
+TestingLibraryElementError: Unable to find a label with the text of: /Display name/
+
+Ignored nodes: comments, script, style
+[36m<form[39m
+  [33maria-label[39m=[32m"Add staff member"[39m
+  [33mclass[39m=[32m"alv-config-panel__form"[39m
+  [33mnovalidate[39m=[32m""[39m
+[36m>[39m
+  [36m<fieldset[39m
+    [33mclass[39m=[32m"alv-config-panel__fields"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_u_"[39m
+      [36m>[39m
+        [0mFirst name[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_u_"[39m
+        [33mtype[39m=[32m"text"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_v_"[39m
+      [36m>[39m
+        [0mMiddle initial[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33maria-describedby[39m=[32m"_r_v_-hint"[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_v_"[39m
+        [33mtype[39m=[32m"text"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [33mid[39m=[32m"_r_v_-hint"[39m
+      [36m>[39m
+        [0mOptional. One letter.[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_10_"[39m
+      [36m>[39m
+        [0mLast name[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_10_"[39m
+        [33mtype[39m=[32m"text"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_11_"[39m
+      [36m>[39m
+        [0mJob title[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_11_"[39m
+        [33mtype[39m=[32m"text"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_12_"[39m
+      [36m>[39m
+        [0mPhone[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33maria-describedby[39m=[32m"_r_12_-hint"[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_12_"[39m
+        [33mtype[39m=[32m"tel"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [33mid[39m=[32m"_r_12_-hint"[39m
+      [36m>[39m
+        [0mAt least 7 digits.[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_13_"[39m
+      [36m>[39m
+        [0mEmail[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33maria-describedby[39m=[32m"_r_13_-hint"[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_13_"[39m
+        [33mtype[39m=[32m"email"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [33mid[39m=[32m"_r_13_-hint"[39m
+      [36m>[39m
+        [0mOptional.[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_14_"[39m
+      [36m>[39m
+        [0mDate of birth[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33maria-describedby[39m=[32m"_r_14_-hint"[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_14_"[39m
+        [33mtype[39m=[32m"date"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [33mid[39m=[32m"_r_14_-hint"[39m
+      [36m>[39m
+        [0mOptional.[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_15_"[39m
+      [36m>[39m
+        [0mEmergency contact name[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33maria-describedby[39m=[32m"_r_15_-hint"[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_15_"[39m
+        [33mtype[39m=[32m"text"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [33mid[39m=[32m"_r_15_-hint"[39m
+      [36m>[39m
+        [0mOptional. If you add an emergency contact, give a name and a phone.[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_16_"[39m
+      [36m>[39m
+        [0mEmergency contact relationship[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_16_"[39m
+        [33mtype[39m=[32m"text"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_17_"[39m
+      [36m>[39m
+        [0mEmergency contact phone[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_17_"[39m
+        [33mtype[39m=[32m"tel"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_18_"[39m
+      [36m>[39m
+        [0mUsername[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33maria-describedby[39m=[32m"_r_18_-hint"[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_18_"[39m
+        [33mtype[39m=[32m"text"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [33mid[39m=[32m"_r_18_-hint"[39m
+      [36m>[39m
+        [0mThe name this person signs in with.[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"cfg-role"[39m
+      [36m>[39m
+        [0mRole[0m
+      [36m</label>[39m
+      [36m<select[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"cfg-role"[39m
+      [36m>[39m
+        [36m<option[39m
+          [33mvalue[39m=[32m""[39m
+        [36m>[39m
+          [0mSelect…[0m
+        [36m</option>[39m
+        [36m<option[39m
+          [33mvalue[39m=[32m"Dentist"[39m
+        [36m>[39m
+          [0mDentist[0m
+        [36m</option>[39m
+        [36m<option[39m
+          [33mvalue[39m=[32m"Hygienist"[39m
+        [36m>[39m
+          [0mHygienist[0m
+        [36m</option>[39m
+        [36m<option[39m
+          [33mvalue[39m=[32m"Assistant"[39m
+        [36m>[39m
+          [0mAssistant[0m
+        [36m</option>[39m
+        [36m<option[39m
+          [33mvalue[39m=[32m"FrontDesk"[39m
+        [36m>[39m
+          [0mFront desk[0m
+        [36m</option>[39m
+        [36m<option[39m
+          [33mvalue[39m=[32m"Billing"[39m
+        [36m>[39m
+          [0mBilling[0m
+        [36m</option>[39m
+        [36m<option[39m
+          [33mvalue[39m=[32m"OfficeManager"[39m
+        [36m>[39m
+          [0mOffice manager[0m
+        [36m</option>[39m
+        [36m<option[39m
+          [33mvalue[39m=[32m"Admin"[39m
+        [36m>[39m
+          [0mAdministrator[0m
+        [36m</option>[39m
+      [36m</select>[39m
+    [36m</div>[39m
+  [36m</fieldset>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"alv-config-panel__form-actions"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"alv-button alv-button--primary"[39m
+      [33mtype[39m=[32m"submit"[39m
+    [36m>[39m
+      [0mAdd staff member[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mCancel[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</form>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ getAllByLabelText node_modules/@testing-library/dom/dist/queries/label-text.js:111:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ addThrough src/pages/setup/PracticeSetupWizardPage.test.tsx:98:22
+     96|   const form = within(await screen.findByRole("form", { name: new RegE…
+     97|   for (const [label, value] of Object.entries(values)) {
+     98|     const box = form.getByLabelText(new RegExp(label));
+       |                      ^
+     99|     await user.clear(box);
+    100|     await user.type(box, value);
+ ❯ src/pages/setup/PracticeSetupWizardPage.test.tsx:177:28
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  src/pages/setup/PracticeSetupWizardPage.test.tsx > ALV-N034 wizard: staff, same Practice Owner, same username > a fresh submission with different details gets a NEW key and is shown as a conflict; nothing is created
+TestingLibraryElementError: Unable to find a label with the text of: /Display name/
+
+Ignored nodes: comments, script, style
+[36m<form[39m
+  [33maria-label[39m=[32m"Add staff member"[39m
+  [33mclass[39m=[32m"alv-config-panel__form"[39m
+  [33mnovalidate[39m=[32m""[39m
+[36m>[39m
+  [36m<fieldset[39m
+    [33mclass[39m=[32m"alv-config-panel__fields"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_1d_"[39m
+      [36m>[39m
+        [0mFirst name[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_1d_"[39m
+        [33mtype[39m=[32m"text"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_1e_"[39m
+      [36m>[39m
+        [0mMiddle initial[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33maria-describedby[39m=[32m"_r_1e_-hint"[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_1e_"[39m
+        [33mtype[39m=[32m"text"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [33mid[39m=[32m"_r_1e_-hint"[39m
+      [36m>[39m
+        [0mOptional. One letter.[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_1f_"[39m
+      [36m>[39m
+        [0mLast name[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_1f_"[39m
+        [33mtype[39m=[32m"text"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_1g_"[39m
+      [36m>[39m
+        [0mJob title[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_1g_"[39m
+        [33mtype[39m=[32m"text"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_1h_"[39m
+      [36m>[39m
+        [0mPhone[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33maria-describedby[39m=[32m"_r_1h_-hint"[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_1h_"[39m
+        [33mtype[39m=[32m"tel"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [33mid[39m=[32m"_r_1h_-hint"[39m
+      [36m>[39m
+        [0mAt least 7 digits.[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_1i_"[39m
+      [36m>[39m
+        [0mEmail[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33maria-describedby[39m=[32m"_r_1i_-hint"[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_1i_"[39m
+        [33mtype[39m=[32m"email"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [33mid[39m=[32m"_r_1i_-hint"[39m
+      [36m>[39m
+        [0mOptional.[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_1j_"[39m
+      [36m>[39m
+        [0mDate of birth[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33maria-describedby[39m=[32m"_r_1j_-hint"[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_1j_"[39m
+        [33mtype[39m=[32m"date"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [33mid[39m=[32m"_r_1j_-hint"[39m
+      [36m>[39m
+        [0mOptional.[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_1k_"[39m
+      [36m>[39m
+        [0mEmergency contact name[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33maria-describedby[39m=[32m"_r_1k_-hint"[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_1k_"[39m
+        [33mtype[39m=[32m"text"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [33mid[39m=[32m"_r_1k_-hint"[39m
+      [36m>[39m
+        [0mOptional. If you add an emergency contact, give a name and a phone.[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_1l_"[39m
+      [36m>[39m
+        [0mEmergency contact relationship[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_1l_"[39m
+        [33mtype[39m=[32m"text"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_1m_"[39m
+      [36m>[39m
+        [0mEmergency contact phone[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_1m_"[39m
+        [33mtype[39m=[32m"tel"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_1n_"[39m
+      [36m>[39m
+        [0mUsername[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33maria-describedby[39m=[32m"_r_1n_-hint"[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_1n_"[39m
+        [33mtype[39m=[32m"text"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [33mid[39m=[32m"_r_1n_-hint"[39m
+      [36m>[39m
+        [0mThe name this person signs in with.[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"cfg-role"[39m
+      [36m>[39m
+        [0mRole[0m
+      [36m</label>[39m
+      [36m<select[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"cfg-role"[39m
+      [36m>[39m
+        [36m<option[39m
+          [33mvalue[39m=[32m""[39m
+        [36m>[39m
+          [0mSelect…[0m
+        [36m</option>[39m
+        [36m<option[39m
+          [33mvalue[39m=[32m"Dentist"[39m
+        [36m>[39m
+          [0mDentist[0m
+        [36m</option>[39m
+        [36m<option[39m
+          [33mvalue[39m=[32m"Hygienist"[39m
+        [36m>[39m
+          [0mHygienist[0m
+        [36m</option>[39m
+        [36m<option[39m
+          [33mvalue[39m=[32m"Assistant"[39m
+        [36m>[39m
+          [0mAssistant[0m
+        [36m</option>[39m
+        [36m<option[39m
+          [33mvalue[39m=[32m"FrontDesk"[39m
+        [36m>[39m
+          [0mFront desk[0m
+        [36m</option>[39m
+        [36m<option[39m
+          [33mvalue[39m=[32m"Billing"[39m
+        [36m>[39m
+          [0mBilling[0m
+        [36m</option>[39m
+        [36m<option[39m
+          [33mvalue[39m=[32m"OfficeManager"[39m
+        [36m>[39m
+          [0mOffice manager[0m
+        [36m</option>[39m
+        [36m<option[39m
+          [33mvalue[39m=[32m"Admin"[39m
+        [36m>[39m
+          [0mAdministrator[0m
+        [36m</option>[39m
+      [36m</select>[39m
+    [36m</div>[39m
+  [36m</fieldset>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"alv-config-panel__form-actions"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"alv-button alv-button--primary"[39m
+      [33mtype[39m=[32m"submit"[39m
+    [36m>[39m
+      [0mAdd staff member[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mCancel[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</form>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ getAllByLabelText node_modules/@testing-library/dom/dist/queries/label-text.js:111:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ submit src/pages/setup/PracticeSetupWizardPage.test.tsx:201:28
+    199|       await user.click(await screen.findByRole("button", { name: "Add …
+    200|       const form = within(await screen.findByRole("form", { name: /sta…
+    201|       await user.type(form.getByLabelText(/Display name/), displayName…
+       |                            ^
+    202|       await user.type(form.getByLabelText(/Username/), "same.user");
+    203|       await user.selectOptions(form.getByLabelText(/^Role/), role);
+ ❯ src/pages/setup/PracticeSetupWizardPage.test.tsx:206:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  src/pages/setup/PracticeSetupWizardPage.test.tsx > ALV-N034 wizard: staff, same Practice Owner, same username > manual Practice Configuration keeps the username-derived key
+TestingLibraryElementError: Unable to find a label with the text of: /Display name/
+
+Ignored nodes: comments, script, style
+[36m<form[39m
+  [33maria-label[39m=[32m"Add staff member"[39m
+  [33mclass[39m=[32m"alv-config-panel__form"[39m
+  [33mnovalidate[39m=[32m""[39m
+[36m>[39m
+  [36m<fieldset[39m
+    [33mclass[39m=[32m"alv-config-panel__fields"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_1s_"[39m
+      [36m>[39m
+        [0mFirst name[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_1s_"[39m
+        [33mtype[39m=[32m"text"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_1t_"[39m
+      [36m>[39m
+        [0mMiddle initial[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33maria-describedby[39m=[32m"_r_1t_-hint"[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_1t_"[39m
+        [33mtype[39m=[32m"text"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [33mid[39m=[32m"_r_1t_-hint"[39m
+      [36m>[39m
+        [0mOptional. One letter.[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_1u_"[39m
+      [36m>[39m
+        [0mLast name[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_1u_"[39m
+        [33mtype[39m=[32m"text"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_1v_"[39m
+      [36m>[39m
+        [0mJob title[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_1v_"[39m
+        [33mtype[39m=[32m"text"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_20_"[39m
+      [36m>[39m
+        [0mPhone[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33maria-describedby[39m=[32m"_r_20_-hint"[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_20_"[39m
+        [33mtype[39m=[32m"tel"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [33mid[39m=[32m"_r_20_-hint"[39m
+      [36m>[39m
+        [0mAt least 7 digits.[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_21_"[39m
+      [36m>[39m
+        [0mEmail[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33maria-describedby[39m=[32m"_r_21_-hint"[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_21_"[39m
+        [33mtype[39m=[32m"email"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [33mid[39m=[32m"_r_21_-hint"[39m
+      [36m>[39m
+        [0mOptional.[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_22_"[39m
+      [36m>[39m
+        [0mDate of birth[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33maria-describedby[39m=[32m"_r_22_-hint"[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_22_"[39m
+        [33mtype[39m=[32m"date"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [33mid[39m=[32m"_r_22_-hint"[39m
+      [36m>[39m
+        [0mOptional.[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_23_"[39m
+      [36m>[39m
+        [0mEmergency contact name[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33maria-describedby[39m=[32m"_r_23_-hint"[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_23_"[39m
+        [33mtype[39m=[32m"text"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [33mid[39m=[32m"_r_23_-hint"[39m
+      [36m>[39m
+        [0mOptional. If you add an emergency contact, give a name and a phone.[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_24_"[39m
+      [36m>[39m
+        [0mEmergency contact relationship[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_24_"[39m
+        [33mtype[39m=[32m"text"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_25_"[39m
+      [36m>[39m
+        [0mEmergency contact phone[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_25_"[39m
+        [33mtype[39m=[32m"tel"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"_r_26_"[39m
+      [36m>[39m
+        [0mUsername[0m
+      [36m</label>[39m
+      [36m<input[39m
+        [33maria-describedby[39m=[32m"_r_26_-hint"[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"_r_26_"[39m
+        [33mtype[39m=[32m"text"[39m
+        [33mvalue[39m=[32m""[39m
+      [36m/>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"alv-form-field__hint"[39m
+        [33mid[39m=[32m"_r_26_-hint"[39m
+      [36m>[39m
+        [0mThe name this person signs in with.[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"alv-form-field"[39m
+    [36m>[39m
+      [36m<label[39m
+        [33mclass[39m=[32m"alv-form-field__label"[39m
+        [33mfor[39m=[32m"cfg-role"[39m
+      [36m>[39m
+        [0mRole[0m
+      [36m</label>[39m
+      [36m<select[39m
+        [33mclass[39m=[32m"alv-form-field__input"[39m
+        [33mid[39m=[32m"cfg-role"[39m
+      [36m>[39m
+        [36m<option[39m
+          [33mvalue[39m=[32m""[39m
+        [36m>[39m
+          [0mSelect…[0m
+        [36m</option>[39m
+        [36m<option[39m
+          [33mvalue[39m=[32m"Dentist"[39m
+        [36m>[39m
+          [0mDentist[0m
+        [36m</option>[39m
+        [36m<option[39m
+          [33mvalue[39m=[32m"Hygienist"[39m
+        [36m>[39m
+          [0mHygienist[0m
+        [36m</option>[39m
+        [36m<option[39m
+          [33mvalue[39m=[32m"Assistant"[39m
+        [36m>[39m
+          [0mAssistant[0m
+        [36m</option>[39m
+        [36m<option[39m
+          [33mvalue[39m=[32m"FrontDesk"[39m
+        [36m>[39m
+          [0mFront desk[0m
+        [36m</option>[39m
+        [36m<option[39m
+          [33mvalue[39m=[32m"Billing"[39m
+        [36m>[39m
+          [0mBilling[0m
+        [36m</option>[39m
+        [36m<option[39m
+          [33mvalue[39m=[32m"OfficeManager"[39m
+        [36m>[39m
+          [0mOffice manager[0m
+        [36m</option>[39m
+        [36m<option[39m
+          [33mvalue[39m=[32m"Admin"[39m
+        [36m>[39m
+          [0mAdministrator[0m
+        [36m</option>[39m
+      [36m</select>[39m
+    [36m</div>[39m
+  [36m</fieldset>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"alv-config-panel__form-actions"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"alv-button alv-button--primary"[39m
+      [33mtype[39m=[32m"submit"[39m
+    [36m>[39m
+      [0mAdd staff member[0m
+    [36m</button>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"alv-button alv-button--secondary"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mCancel[0m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</form>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ getAllByLabelText node_modules/@testing-library/dom/dist/queries/label-text.js:111:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/pages/setup/PracticeSetupWizardPage.test.tsx:222:26
+    220|     await user.click(await screen.findByRole("button", { name: "Add st…
+    221|     const form = within(await screen.findByRole("form", { name: /staff…
+    222|     await user.type(form.getByLabelText(/Display name/), "Manual Perso…
+       |                          ^
+    223|     await user.type(form.getByLabelText(/Username/), "manual.user");
+    224|     await user.selectOptions(form.getByLabelText(/^Role/), "Hygienist"…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+
+ Test Files  4 failed | 9 passed (13)
+      Tests  11 failed | 162 passed (173)
+   Start at  18:12:59
+   Duration  20.42s (tests 56%, environment 28%, setup 11%, transform 4%, import 2%)
+
+# exit=1 duration_s=23

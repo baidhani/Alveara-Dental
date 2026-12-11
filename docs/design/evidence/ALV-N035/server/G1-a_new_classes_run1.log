@@ -1,0 +1,151 @@
+Test run for C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\bin\Debug\net10.0\Alveara.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:01.14]   Discovering: Alveara.Api.Tests
+[xUnit.net 00:00:18.55]   Discovered:  Alveara.Api.Tests
+[xUnit.net 00:00:41.61]   Starting:    Alveara.Api.Tests
+  Passed Alveara.Api.Tests.StaffProfileInputTests.A_phone_needs_seven_digits(phone: "555-0100", refused: False) [134 ms]
+  Passed Alveara.Api.Tests.StaffProfileInputTests.A_phone_needs_seven_digits(phone: "555-010", refused: True) [1 ms]
+  Passed Alveara.Api.Tests.StaffProfileInputTests.Required_names_and_phone_are_all_reported_together [3 ms]
+  Passed Alveara.Api.Tests.StaffProfileInputTests.A_date_of_birth_is_a_real_past_date_from_1900(dob: "1900-01-01", message: null) [7 ms]
+  Passed Alveara.Api.Tests.StaffProfileInputTests.A_date_of_birth_is_a_real_past_date_from_1900(dob: "2026-12-11", message: "Date of birth cannot be in the future.") [< 1 ms]
+  Passed Alveara.Api.Tests.StaffProfileInputTests.A_date_of_birth_is_a_real_past_date_from_1900(dob: "2026-12-10", message: null) [< 1 ms]
+  Passed Alveara.Api.Tests.StaffProfileInputTests.A_date_of_birth_is_a_real_past_date_from_1900(dob: "1899-12-31", message: "Date of birth cannot be before 1900.") [< 1 ms]
+  Passed Alveara.Api.Tests.StaffProfileInputTests.A_date_of_birth_is_a_real_past_date_from_1900(dob: "10/12/1980", message: "Date of birth must be a real date in the form yyyy"···) [< 1 ms]
+  Passed Alveara.Api.Tests.StaffProfileInputTests.A_date_of_birth_is_a_real_past_date_from_1900(dob: "2026-02-30", message: "Date of birth must be a real date in the form yyyy"···) [< 1 ms]
+  Passed Alveara.Api.Tests.StaffProfileInputTests.An_email_must_look_like_one(email: "a@b@example.com") [< 1 ms]
+  Passed Alveara.Api.Tests.StaffProfileInputTests.An_email_must_look_like_one(email: "ann example.com") [< 1 ms]
+  Passed Alveara.Api.Tests.StaffProfileInputTests.An_email_must_look_like_one(email: "ann@example") [< 1 ms]
+  Passed Alveara.Api.Tests.StaffProfileInputTests.A_middle_initial_is_one_letter(middle: "ab") [< 1 ms]
+  Passed Alveara.Api.Tests.StaffProfileInputTests.A_middle_initial_is_one_letter(middle: "é") [< 1 ms]
+  Passed Alveara.Api.Tests.StaffProfileInputTests.A_middle_initial_is_one_letter(middle: "1") [< 1 ms]
+  Passed Alveara.Api.Tests.StaffProfileInputTests.An_emergency_contact_needs_a_name_and_a_phone_together_and_an_empty_one_is_none [3 ms]
+  Passed Alveara.Api.Tests.StaffProfileInputTests.Names_are_at_most_60_characters(length: 60, ok: True) [< 1 ms]
+  Passed Alveara.Api.Tests.StaffProfileInputTests.Names_are_at_most_60_characters(length: 61, ok: False) [< 1 ms]
+[TestDatabaseTemplate] {"timestamp":"2026-12-10T21:45:00.4704651+00:00","level":"warn","service":"backend-tests","role":"run","event":"template_leftover_reported","outcome":"success","context":{"count":2,"leftovers":["backup AlveraTemplate_c07fd9ca1dd643b1b16246bdc35a5ce7.bak (583.1 h old)","backup AlveraTemplate_c7784207f6c44316887b4e839070353d.bak (362.9 h old)"]}}
+  Passed Alveara.Api.Tests.StaffProfileInputTests.A_complete_profile_is_cleaned_and_the_display_name_is_derived [6 ms]
+  Passed Alveara.Api.Tests.StaffProfileInputTests.Missing_fields_name_fields_never_values_and_a_legacy_name_is_recognised_by_its_marker [6 ms]
+[TestDatabaseTemplate] {"timestamp":"2026-12-10T21:45:20.5501794+00:00","level":"info","service":"backend-tests","role":"run","event":"template_built","outcome":"success","context":{"migrations":100,"migrate_ms":16451,"total_ms":20064,"backup_bytes":8904704}}
+2026-12-10T21:45:21.572Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:45:21.863Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:45:21.863Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:45:21.863Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:45:22.328Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:45:22.948Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.StaffProfileApiTests.Add_staff_member_stores_every_field_derives_the_name_and_refuses_bad_or_unknown_input_writing_nothing [1 s]
+2026-12-10T21:45:26.698Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:45:26.851Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:45:26.852Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:45:26.852Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:45:26.972Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:45:27.000Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:45:27.402Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+[xUnit.net 00:01:13.17]     Alveara.Api.Tests.StaffProfileApiTests.Private_fields_are_absent_for_a_caller_without_manage_users_kept_by_their_edit_and_refused_when_they_send_them [FAIL]
+[xUnit.net 00:01:13.17]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:01:13.17]       Expected: Tuple ("Priya K. Shah-Rao", "555-777-1234", [0, 0, 0, 0, 0, ···])
+[xUnit.net 00:01:13.17]       Actual:   Tuple ("Priya K. Shah-Rao", "555-777-1234", [0, 0, 0, 0, 0, ···])
+[xUnit.net 00:01:13.17]       Stack Trace:
+[xUnit.net 00:01:13.17]         C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\StaffProfileApiTests.cs(215,0): at Alveara.Api.Tests.StaffProfileApiTests.Private_fields_are_absent_for_a_caller_without_manage_users_kept_by_their_edit_and_refused_when_they_send_them()
+[xUnit.net 00:01:13.17]         --- End of stack trace from previous location ---
+  Failed Alveara.Api.Tests.StaffProfileApiTests.Private_fields_are_absent_for_a_caller_without_manage_users_kept_by_their_edit_and_refused_when_they_send_them [755 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple ("Priya K. Shah-Rao", "555-777-1234", [0, 0, 0, 0, 0, ···])
+Actual:   Tuple ("Priya K. Shah-Rao", "555-777-1234", [0, 0, 0, 0, 0, ···])
+  Stack Trace:
+     at Alveara.Api.Tests.StaffProfileApiTests.Private_fields_are_absent_for_a_caller_without_manage_users_kept_by_their_edit_and_refused_when_they_send_them() in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\StaffProfileApiTests.cs:line 215
+--- End of stack trace from previous location ---
+2026-12-10T21:45:30.937Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:45:31.034Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:45:31.034Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:45:31.034Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:45:31.106Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:45:31.222Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:45:31.408Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+[xUnit.net 00:01:17.18]     Alveara.Api.Tests.StaffProfileApiTests.Two_staff_members_may_share_a_name_while_usernames_and_replays_keep_their_meaning [FAIL]
+[xUnit.net 00:01:17.18]       {"error":"provider_role_ineligible","message":"Only a dentist or hygienist can be a provider. Give this staff member a Dentist or Hygienist account first.","fieldErrors":{"staffProfileId":"Only a dentist or hygienist can be a provider. Give this staff member a Dentist or Hygienist account first."}}
+[xUnit.net 00:01:17.18]       Stack Trace:
+[xUnit.net 00:01:17.18]         C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\StaffProfileApiTests.cs(164,0): at Alveara.Api.Tests.StaffProfileApiTests.Two_staff_members_may_share_a_name_while_usernames_and_replays_keep_their_meaning()
+[xUnit.net 00:01:17.18]         --- End of stack trace from previous location ---
+  Failed Alveara.Api.Tests.StaffProfileApiTests.Two_staff_members_may_share_a_name_while_usernames_and_replays_keep_their_meaning [523 ms]
+  Error Message:
+   {"error":"provider_role_ineligible","message":"Only a dentist or hygienist can be a provider. Give this staff member a Dentist or Hygienist account first.","fieldErrors":{"staffProfileId":"Only a dentist or hygienist can be a provider. Give this staff member a Dentist or Hygienist account first."}}
+  Stack Trace:
+     at Alveara.Api.Tests.StaffProfileApiTests.Two_staff_members_may_share_a_name_while_usernames_and_replays_keep_their_meaning() in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\StaffProfileApiTests.cs:line 164
+--- End of stack trace from previous location ---
+2026-12-10T21:45:34.919Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:45:35.027Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:45:35.027Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:45:35.027Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:45:35.086Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:45:35.195Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:45:35.586Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.StaffProfileApiTests.A_legacy_profile_works_through_the_unchanged_routes_and_completing_it_never_renames_it [717 ms]
+2026-12-10T21:45:39.065Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:45:39.164Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:45:39.164Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:45:39.165Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:45:39.221Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:45:39.330Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:45:39.758Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.StaffProfileApiTests.Routes_that_show_staff_to_other_staff_return_no_new_field [730 ms]
+  Passed Alveara.Api.Tests.StaffProfileMigrationTests.Existing_profiles_keep_every_value_the_new_columns_are_empty_and_a_second_run_changes_nothing(rows: 0) [970 ms]
+  Passed Alveara.Api.Tests.StaffProfileMigrationTests.Existing_profiles_keep_every_value_the_new_columns_are_empty_and_a_second_run_changes_nothing(rows: 3) [462 ms]
+  Passed Alveara.Api.Tests.StaffProfileMigrationTests.Existing_profiles_keep_every_value_the_new_columns_are_empty_and_a_second_run_changes_nothing(rows: 1) [432 ms]
+  Passed Alveara.Api.Tests.StaffProfileMigrationTests.The_rollback_refuses_while_names_are_shared_changes_nothing_and_succeeds_once_they_are_not [553 ms]
+  Passed Alveara.Api.Tests.StaffPhotoTests.A_refused_file_writes_nothing_and_leaves_the_current_photo(code: "photo_unreadable", input: [], name: "a.png") [129 ms]
+  Passed Alveara.Api.Tests.StaffPhotoTests.A_refused_file_writes_nothing_and_leaves_the_current_photo(code: "photo_dimensions", input: [137, 80, 78, 71, 13, ···], name: "a.png") [35 ms]
+  Passed Alveara.Api.Tests.StaffPhotoTests.A_refused_file_writes_nothing_and_leaves_the_current_photo(code: "photo_dimensions", input: [137, 80, 78, 71, 13, ···], name: "a.png") [78 ms]
+  Passed Alveara.Api.Tests.StaffPhotoTests.A_refused_file_writes_nothing_and_leaves_the_current_photo(code: "photo_type_not_allowed", input: [137, 80, 78, 71, 13, ···], name: "a.jpg") [36 ms]
+  Passed Alveara.Api.Tests.StaffPhotoTests.A_refused_file_writes_nothing_and_leaves_the_current_photo(code: "photo_unreadable", input: [255, 216, 255, 224, 0, ···], name: "a.jpg") [52 ms]
+  Passed Alveara.Api.Tests.StaffPhotoTests.A_refused_file_writes_nothing_and_leaves_the_current_photo(code: "photo_type_not_allowed", input: [71, 73, 70, 56, 57, ···], name: "a.gif") [88 ms]
+  Passed Alveara.Api.Tests.StaffPhotoTests.A_refused_file_writes_nothing_and_leaves_the_current_photo(code: "photo_type_not_allowed", input: [137, 80, 78, 71, 13, ···], name: "a.png") [37 ms]
+  Passed Alveara.Api.Tests.StaffPhotoTests.A_refused_file_writes_nothing_and_leaves_the_current_photo(code: "photo_too_large", input: [0, 0, 0, 0, 0, ···], name: "big.png") [31 ms]
+  Passed Alveara.Api.Tests.StaffPhotoTests.An_uncertain_save_that_did_commit_is_recognised_and_the_new_photo_stays_current [53 ms]
+  Passed Alveara.Api.Tests.StaffPhotoTests.A_stale_row_version_is_a_definite_failure_the_new_blob_is_deleted_and_the_current_photo_stays [54 ms]
+  Passed Alveara.Api.Tests.StaffPhotoTests.A_photo_is_stored_as_a_small_clean_derivative_served_back_replaced_and_removed [165 ms]
+  Passed Alveara.Api.Tests.StaffPhotoTests.An_uncertain_save_that_did_not_commit_is_checked_by_re_reading_and_only_the_unreferenced_new_blob_is_deleted [48 ms]
+  Passed Alveara.Api.Tests.StaffPhotoTests.A_failed_old_blob_delete_after_commit_keeps_the_new_photo_and_the_old_file_is_listed_for_review [44 ms]
+[xUnit.net 00:02:23.56]   Finished:    Alveara.Api.Tests
+[TestDatabaseTemplate] {"timestamp":"2026-12-10T21:46:40.8784099+00:00","level":"info","service":"backend-tests","role":"run","event":"template_summary","outcome":"success","context":{"builds":1,"rebuilds":0,"clones":20,"fallbacks":0,"real_migration_fixtures":0,"build_ms":20064,"restore_ms_total":6753}}
+  Passed Alveara.Api.Tests.StaffPhotoTests.When_the_re_read_also_fails_no_file_is_deleted_and_the_current_photo_stays [56 ms]
+
+Test Run Failed.
+Total tests: 43
+     Passed: 41
+     Failed: 2
+ Total time: 2.4226 Minutes

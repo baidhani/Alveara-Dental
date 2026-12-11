@@ -1,0 +1,7 @@
+# ALV-N035 R01: open findings and deferred work
+
+- **U-110 (new, OPEN - ALV-N028 preflight):** `formPresentationGuard` flags `ThemeScheduleFields.tsx` (ALV-N029) and `MfaRecoveryVerifyPage.tsx` (ALV-N033); reproduced on clean `f9a0a2c`; resolve each form on its merits before the full client run. Allowlist unchanged in ALV-N035.
+- **U-077 (existing):** intermittent `AppShell.menuGroups` failure in the full run; isolated 10/10.
+- **Changed real-backend specs not run (ALV-N028, N35-4):** as listed in the brief - `auth`, `completion`, `patient-flow`, `visit-board`, `calendar`, `schedule`, `owner-transfer-recovery`, `mfa-admin-reset`; **plus six callers found during implementation** that also post to `staff-members` and were missing from the brief's list - `bulk-import`, `provider-specialty`, `reports`, `safety`, `slice2-matrix`, `work-queue`. All now send the names and phone through `staffMemberNames`/`fillStaffNames`; `owner-transfer-recovery` takes the staff id from the fixture answer; `mfa-admin-reset` already looks up by `userAccountId` first (its display-name fallback compares with a username; left as is). `mfa-admin-reset` itself has no textual change.
+- **Secret screenshots in two existing specs** (`practice-setup-wizard-real-backend` W4b, `account-bootstrap-real-backend` 02 and 04): mask or skip in ALV-N028.
+- **Runner:** a relative `-OutputDir` resolves against `src/alveara-client`; use an absolute path.

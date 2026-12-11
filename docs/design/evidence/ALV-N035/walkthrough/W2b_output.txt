@@ -1,0 +1,32 @@
+Database AlveraWalk_playwright_account_bootstrap_config_582171a0 created in C:\.alvera-data\Test-Data\Database
+Done.
+Database state: Fresh
+Chain host healthy on http://127.0.0.1:5072 (environment Test, test support on); running playwright.account-bootstrap.config.ts ...
+
+Running 5 tests using 1 worker
+
+  -  1 [chromium] › e2e\account-bootstrap-real-backend.spec.ts:74:1 › S14-a an administrator of an upgraded practice designates the Practice Owner through the transition notice
+The chain host asked to be restarted (exit code 75); starting it again (1).
+[WebServer] 7:34:28 PM [vite] http proxy error: /api/setup/status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:5072
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16)
+  ok 2 [chromium] › e2e\account-bootstrap-real-backend.spec.ts:103:1 › S14-b first-run setup: the installer's token on the setup page creates the Deployment Administrator, the server restarts, then sign-in (11.4s)
+  ok 3 [chromium] › e2e\account-bootstrap-real-backend.spec.ts:128:1 › S14-c the setup page refuses once setup is complete (501ms)
+  ok 4 [chromium] › e2e\account-bootstrap-real-backend.spec.ts:137:1 › S14-d the Deployment Administrator adds the Practice Owner as a staff member and gets a temporary password once (2.2s)
+  ok 5 [chromium] › e2e\account-bootstrap-real-backend.spec.ts:173:1 › S14-e the new staff member's first sign-in requires choosing a password, then the app opens (1.7s)
+
+  1 skipped
+  4 passed (18.2s)
+Chain host restarts on exit code 75: 1
+Database AlveraWalk_playwright_account_bootstrap_config_582171a0 dropped (its files went with it).
+Remove-Item : An object at the specified path 
+C:\Users\firas\Documents\AI-Project-`[Alveara-Dental`]\docs\design\evidence\ALV-N035\walkthrough\W2b_screens does not 
+exist.
+At C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\scripts\Invoke-RealBackendWalkthrough.ps1:222 char:9
++         Remove-Item -LiteralPath $OutputDir -Force -ErrorAction Silen ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidArgument: (:) [Remove-Item], PSArgumentException
+    + FullyQualifiedErrorId : Argument,Microsoft.PowerShell.Commands.RemoveItemCommand
+ 
+The run produced no output files.
+# exit=0 duration_s=44

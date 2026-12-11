@@ -1,0 +1,16 @@
+Test run for C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\bin\Debug\net10.0\Alveara.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:02:02.89]     Alveara.Api.Tests.RealMigrationInventoryTests.The_inventory_names_all_three_groups_with_the_real_path_kept_for_the_migration_pipeline_and_the_fixture [FAIL]
+  Failed Alveara.Api.Tests.RealMigrationInventoryTests.The_inventory_names_all_three_groups_with_the_real_path_kept_for_the_migration_pipeline_and_the_fixture [1 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 48
+Actual:   49
+  Stack Trace:
+     at Alveara.Api.Tests.RealMigrationInventoryTests.The_inventory_names_all_three_groups_with_the_real_path_kept_for_the_migration_pipeline_and_the_fixture() in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\RealMigrationInventoryTests.cs:line 136
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Failed!  - Failed:     1, Passed:    99, Skipped:     0, Total:   100, Duration: 4 m 18 s - Alveara.Api.Tests.dll (net10.0)
+# exit=1 duration_s=277 route=standing (owner order 2026-12-10, <=10 min)

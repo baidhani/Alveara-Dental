@@ -1,0 +1,57 @@
+Database AlveraWalk_playwright_staff_profile_config_f1e323a4 created in C:\.alvera-data\Test-Data\Database
+Done.
+Database state: SetUp
+Chain host healthy on http://127.0.0.1:5072 (environment Test, test support on); running playwright.staff-profile.config.ts ...
+
+Running 7 tests using 1 worker
+
+[WebServer] 7:32:15 PM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+[WebServer] 7:32:15 PM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+  ok 1 [chromium] › e2e\staff-profile-real-backend.spec.ts:90:1 › SP-1 add a staff member with every field; the display name is derived and the private values are stored (984ms)
+  ok 2 [chromium] › e2e\staff-profile-real-backend.spec.ts:118:1 › SP-2 an ordinary edit keeps every private value (640ms)
+  ok 3 [chromium] › e2e\staff-profile-real-backend.spec.ts:130:1 › SP-3 completing a legacy profile keeps its display name (716ms)
+[WebServer] 7:32:18 PM [vite] (client) [console.warn] A dashboard widget could not be loaded TypeError
+  x  4 [chromium] › e2e\staff-profile-real-backend.spec.ts:149:1 › SP-4 a ManagePracticeConfiguration-only user sees no private fields, saves ordinary details, and the private values stay (30.0s)
+  -  5 [chromium] › e2e\staff-profile-real-backend.spec.ts:184:1 › SP-5 photo: upload, replace, a refused replacement keeps the current photo, remove
+  -  6 [chromium] › e2e\staff-profile-real-backend.spec.ts:224:1 › SP-6 a second person with the same name is created; lists tell them apart; the provider is linked to the chosen id
+  -  7 [chromium] › e2e\staff-profile-real-backend.spec.ts:253:1 › SP-7 a front-desk user is refused the staff list; a sign-in without a profile is told so on My profile
+
+
+  1) [chromium] › e2e\staff-profile-real-backend.spec.ts:149:1 › SP-4 a ManagePracticeConfiguration-only user sees no private fields, saves ordinary details, and the private values stay 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test ended.
+    Call log:
+      - waiting for getByRole('button', { name: /^Edit .* pat-1796952734264$/ })
+
+
+      160 |
+      161 |   await openStaff(page);
+    > 162 |   await editButton(page, PERSON.username).click();
+          |                                           ^
+      163 |   const form = staffForm(page);
+      164 |   await expect(form.getByLabel(/^Phone/)).toHaveCount(0);
+      165 |   await expect(form.getByLabel(/^Email/)).toHaveCount(0);
+        at C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\alveara-client\e2e\staff-profile-real-backend.spec.ts:162:43
+
+    Error Context: test-results\staff-profile-real-backend-67e89-and-the-private-values-stay-chromium\error-context.md
+
+    Error Context: test-results\staff-profile-real-backend-67e89-and-the-private-values-stay-chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e\staff-profile-real-backend.spec.ts:149:1 › SP-4 a ManagePracticeConfiguration-only user sees no private fields, saves ordinary details, and the private values stay 
+  3 did not run
+  3 passed (35.6s)
+Database AlveraWalk_playwright_staff_profile_config_f1e323a4 dropped (its files went with it).
+Remove-Item : An object at the specified path 
+C:\Users\firas\Documents\AI-Project-`[Alveara-Dental`]\docs\design\evidence\ALV-N035\walkthrough\W2a_screens does not 
+exist.
+At C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\scripts\Invoke-RealBackendWalkthrough.ps1:222 char:9
++         Remove-Item -LiteralPath $OutputDir -Force -ErrorAction Silen ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidArgument: (:) [Remove-Item], PSArgumentException
+    + FullyQualifiedErrorId : Argument,Microsoft.PowerShell.Commands.RemoveItemCommand
+ 
+The run produced no output files.
+# exit=1 duration_s=62

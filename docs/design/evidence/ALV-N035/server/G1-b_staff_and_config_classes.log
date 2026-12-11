@@ -1,0 +1,979 @@
+Test run for C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api.Tests\bin\Debug\net10.0\Alveara.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)
+[xUnit.net 00:00:00.45]   Discovering: Alveara.Api.Tests
+[xUnit.net 00:00:18.50]   Discovered:  Alveara.Api.Tests
+[xUnit.net 00:00:18.61]   Starting:    Alveara.Api.Tests
+[TestDatabaseTemplate] {"timestamp":"2026-12-10T21:48:53.1180456+00:00","level":"warn","service":"backend-tests","role":"run","event":"template_leftover_reported","outcome":"success","context":{"count":2,"leftovers":["backup AlveraTemplate_c07fd9ca1dd643b1b16246bdc35a5ce7.bak (583.2 h old)","backup AlveraTemplate_c7784207f6c44316887b4e839070353d.bak (363.0 h old)"]}}
+[TestDatabaseTemplate] {"timestamp":"2026-12-10T21:49:12.0880746+00:00","level":"info","service":"backend-tests","role":"run","event":"template_built","outcome":"success","context":{"migrations":100,"migrate_ms":15576,"total_ms":18954,"backup_bytes":8642560}}
+2026-12-10T21:49:12.953Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:49:13.208Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:49:13.208Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:49:13.208Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:49:13.277Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:49:13.375Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:49:13.654Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G6_the_product_openapi_document_does_not_list_the_route [1 s]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G7_only_loopback_addresses_pass(address: "http://0.0.0.0:5072", expected: False) [135 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G7_only_loopback_addresses_pass(address: "https://LOCALHOST:5073", expected: True) [< 1 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G7_only_loopback_addresses_pass(address: "ftp://127.0.0.1:5072", expected: False) [< 1 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G7_only_loopback_addresses_pass(address: "http://127.0.0.1.example.com:5072", expected: False) [< 1 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G7_only_loopback_addresses_pass(address: "not a url", expected: False) [< 1 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G7_only_loopback_addresses_pass(address: "http://192.168.1.20:5072", expected: False) [< 1 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G7_only_loopback_addresses_pass(address: "http://dental-server:5072", expected: False) [< 1 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G7_only_loopback_addresses_pass(address: "http://[::]:5072", expected: False) [3 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G7_only_loopback_addresses_pass(address: "http://*:5072", expected: False) [< 1 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G7_only_loopback_addresses_pass(address: "http://localhost:5072", expected: True) [< 1 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G7_only_loopback_addresses_pass(address: "http://+:5072", expected: False) [< 1 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G7_only_loopback_addresses_pass(address: "http://127.0.0.1:5072", expected: True) [< 1 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G7_only_loopback_addresses_pass(address: "http://10.0.0.5:5072", expected: False) [< 1 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G7_only_loopback_addresses_pass(address: "http://[::1]:5072", expected: True) [< 1 ms]
+2026-12-10T21:50:04.740Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:50:04.934Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:50:04.934Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Test
+2026-12-10T21:50:04.934Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:50:04.956Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:50:05.083Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:50:05.289Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G4_the_chain_host_has_the_route_only_with_test_opt_in_and_loopback(environment: "Test", enabled: True, loopback: True) [620 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G4_the_chain_host_has_the_route_only_with_test_opt_in_and_loopback(environment: "Development", enabled: True, loopback: False) [< 1 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G4_the_chain_host_has_the_route_only_with_test_opt_in_and_loopback(environment: "Test", enabled: False, loopback: False) [< 1 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G4_the_chain_host_has_the_route_only_with_test_opt_in_and_loopback(environment: "Development", enabled: True, loopback: True) [< 1 ms]
+2026-12-10T21:50:18.707Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:50:18.791Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:50:18.791Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Test
+2026-12-10T21:50:18.791Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:50:18.798Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:50:18.844Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+2026-12-10T21:50:18.859Z fail: Microsoft.Extensions.Hosting.Internal.Host[9]
+      BackgroundService failed
+      Microsoft.Data.SqlClient.SqlException (0x80131904): A severe error occurred on the current command.  The results, if any, should be discarded.
+      Operation cancelled by user.
+         at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+         at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+      --- End of stack trace from previous location ---
+         at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+         at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+      --- End of stack trace from previous location ---
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+         at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+         at Alveara.Api.Architecture.ExternalCases.ExternalCaseTaskScheduler.EnqueueAsync(CancellationToken ct) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\ExternalCases\ExternalCaseTaskJobs.cs:line 34
+         at Alveara.Api.Architecture.Recall.FollowUpWorkHostedService.ExecuteAsync(CancellationToken stoppingToken) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Recall\FollowUpWorkHostedService.cs:line 25
+         at Alveara.Api.Architecture.Recall.FollowUpWorkHostedService.ExecuteAsync(CancellationToken stoppingToken) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Recall\FollowUpWorkHostedService.cs:line 28
+         at Microsoft.Extensions.Hosting.Internal.Host.TryExecuteBackgroundServiceAsync(BackgroundService backgroundService)
+      ClientConnectionId:f862d202-841c-43ee-b492-71a7b3db13a1
+2026-12-10T21:50:18.861Z crit: Microsoft.Extensions.Hosting.Internal.Host[10]
+      The HostOptions.BackgroundServiceExceptionBehavior is configured to StopHost. A BackgroundService has thrown an unhandled exception, and the IHost instance is stopping. To avoid this behavior, configure this to Ignore; however the BackgroundService will not be restarted.
+      Microsoft.Data.SqlClient.SqlException (0x80131904): A severe error occurred on the current command.  The results, if any, should be discarded.
+      Operation cancelled by user.
+         at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+         at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+      --- End of stack trace from previous location ---
+         at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+         at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+      --- End of stack trace from previous location ---
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+         at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+         at Alveara.Api.Architecture.ExternalCases.ExternalCaseTaskScheduler.EnqueueAsync(CancellationToken ct) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\ExternalCases\ExternalCaseTaskJobs.cs:line 34
+         at Alveara.Api.Architecture.Recall.FollowUpWorkHostedService.ExecuteAsync(CancellationToken stoppingToken) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Recall\FollowUpWorkHostedService.cs:line 25
+         at Alveara.Api.Architecture.Recall.FollowUpWorkHostedService.ExecuteAsync(CancellationToken stoppingToken) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Recall\FollowUpWorkHostedService.cs:line 28
+         at Microsoft.Extensions.Hosting.Internal.Host.TryExecuteBackgroundServiceAsync(BackgroundService backgroundService)
+      ClientConnectionId:f862d202-841c-43ee-b492-71a7b3db13a1
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G4_the_chain_host_has_the_route_only_with_test_opt_in_and_loopback(environment: "Test", enabled: False, loopback: True) [182 ms]
+2026-12-10T21:50:22.286Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:50:22.372Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:50:22.372Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:50:22.372Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:50:22.394Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:50:22.410Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+2026-12-10T21:50:22.413Z fail: Microsoft.Extensions.Hosting.Internal.Host[9]
+      BackgroundService failed
+      Microsoft.Data.SqlClient.SqlException (0x80131904): A severe error occurred on the current command.  The results, if any, should be discarded.
+      Operation cancelled by user.
+         at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+         at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+      --- End of stack trace from previous location ---
+         at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+         at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+      --- End of stack trace from previous location ---
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+         at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+         at Alveara.Api.Architecture.Backup.BackupService.RecoverInterruptedAsync(CancellationToken ct) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Backup\BackupService.cs:line 437
+         at Alveara.Api.Architecture.Backup.BackupSchedulerHostedService.ExecuteAsync(CancellationToken stoppingToken) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Backup\BackupScheduling.cs:line 68
+         at Alveara.Api.Architecture.Backup.BackupSchedulerHostedService.ExecuteAsync(CancellationToken stoppingToken) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Backup\BackupScheduling.cs:line 69
+         at Microsoft.Extensions.Hosting.Internal.Host.TryExecuteBackgroundServiceAsync(BackgroundService backgroundService)
+      ClientConnectionId:8e6cb0c7-5b60-4028-a622-c67a1a7c55a2
+2026-12-10T21:50:22.414Z crit: Microsoft.Extensions.Hosting.Internal.Host[10]
+      The HostOptions.BackgroundServiceExceptionBehavior is configured to StopHost. A BackgroundService has thrown an unhandled exception, and the IHost instance is stopping. To avoid this behavior, configure this to Ignore; however the BackgroundService will not be restarted.
+      Microsoft.Data.SqlClient.SqlException (0x80131904): A severe error occurred on the current command.  The results, if any, should be discarded.
+      Operation cancelled by user.
+         at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+         at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+      --- End of stack trace from previous location ---
+         at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+         at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+      --- End of stack trace from previous location ---
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+         at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+         at Alveara.Api.Architecture.Backup.BackupService.RecoverInterruptedAsync(CancellationToken ct) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Backup\BackupService.cs:line 437
+         at Alveara.Api.Architecture.Backup.BackupSchedulerHostedService.ExecuteAsync(CancellationToken stoppingToken) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Backup\BackupScheduling.cs:line 68
+         at Alveara.Api.Architecture.Backup.BackupSchedulerHostedService.ExecuteAsync(CancellationToken stoppingToken) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Backup\BackupScheduling.cs:line 69
+         at Microsoft.Extensions.Hosting.Internal.Host.TryExecuteBackgroundServiceAsync(BackgroundService backgroundService)
+      ClientConnectionId:8e6cb0c7-5b60-4028-a622-c67a1a7c55a2
+2026-12-10T21:50:22.416Z fail: Microsoft.Extensions.Hosting.Internal.Host[9]
+      BackgroundService failed
+      Microsoft.Data.SqlClient.SqlException (0x80131904): A severe error occurred on the current command.  The results, if any, should be discarded.
+      Operation cancelled by user.
+         at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+         at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+      --- End of stack trace from previous location ---
+         at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+         at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+      --- End of stack trace from previous location ---
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+         at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+         at Alveara.Api.Architecture.Recall.UnscheduledTreatmentScheduler.EnqueueAsync(CancellationToken ct) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Recall\UnscheduledTreatmentJobs.cs:line 107
+         at Alveara.Api.Architecture.Recall.FollowUpWorkHostedService.ExecuteAsync(CancellationToken stoppingToken) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Recall\FollowUpWorkHostedService.cs:line 24
+         at Alveara.Api.Architecture.Recall.FollowUpWorkHostedService.ExecuteAsync(CancellationToken stoppingToken) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Recall\FollowUpWorkHostedService.cs:line 28
+         at Microsoft.Extensions.Hosting.Internal.Host.TryExecuteBackgroundServiceAsync(BackgroundService backgroundService)
+      ClientConnectionId:af8bda90-faa9-4d53-a146-3c1cc0f5725e
+2026-12-10T21:50:22.417Z crit: Microsoft.Extensions.Hosting.Internal.Host[10]
+      The HostOptions.BackgroundServiceExceptionBehavior is configured to StopHost. A BackgroundService has thrown an unhandled exception, and the IHost instance is stopping. To avoid this behavior, configure this to Ignore; however the BackgroundService will not be restarted.
+      Microsoft.Data.SqlClient.SqlException (0x80131904): A severe error occurred on the current command.  The results, if any, should be discarded.
+      Operation cancelled by user.
+         at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+         at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+      --- End of stack trace from previous location ---
+         at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+         at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+      --- End of stack trace from previous location ---
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+         at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+         at Alveara.Api.Architecture.Recall.UnscheduledTreatmentScheduler.EnqueueAsync(CancellationToken ct) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Recall\UnscheduledTreatmentJobs.cs:line 107
+         at Alveara.Api.Architecture.Recall.FollowUpWorkHostedService.ExecuteAsync(CancellationToken stoppingToken) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Recall\FollowUpWorkHostedService.cs:line 24
+         at Alveara.Api.Architecture.Recall.FollowUpWorkHostedService.ExecuteAsync(CancellationToken stoppingToken) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Recall\FollowUpWorkHostedService.cs:line 28
+         at Microsoft.Extensions.Hosting.Internal.Host.TryExecuteBackgroundServiceAsync(BackgroundService backgroundService)
+      ClientConnectionId:af8bda90-faa9-4d53-a146-3c1cc0f5725e
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G4_the_chain_host_has_the_route_only_with_test_opt_in_and_loopback(environment: "Development", enabled: False, loopback: True) [168 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G4_the_chain_host_has_the_route_only_with_test_opt_in_and_loopback(environment: "Development", enabled: False, loopback: False) [< 1 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G4_the_chain_host_has_the_route_only_with_test_opt_in_and_loopback(environment: "Test", enabled: True, loopback: False) [< 1 ms]
+2026-12-10T21:50:32.573Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:50:32.662Z info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:5999
+2026-12-10T21:50:32.663Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:50:32.663Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Test
+2026-12-10T21:50:32.663Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:50:32.670Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:50:32.742Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+2026-12-10T21:50:32.744Z fail: Microsoft.Extensions.Hosting.Internal.Host[9]
+      BackgroundService failed
+      Microsoft.Data.SqlClient.SqlException (0x80131904): A severe error occurred on the current command.  The results, if any, should be discarded.
+      Operation cancelled by user.
+         at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+         at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+      --- End of stack trace from previous location ---
+         at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+         at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+      --- End of stack trace from previous location ---
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+         at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+         at Alveara.Api.Architecture.ExternalCases.ExternalCaseTaskScheduler.EnqueueAsync(CancellationToken ct) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\ExternalCases\ExternalCaseTaskJobs.cs:line 34
+         at Alveara.Api.Architecture.Recall.FollowUpWorkHostedService.ExecuteAsync(CancellationToken stoppingToken) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Recall\FollowUpWorkHostedService.cs:line 25
+         at Alveara.Api.Architecture.Recall.FollowUpWorkHostedService.ExecuteAsync(CancellationToken stoppingToken) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Recall\FollowUpWorkHostedService.cs:line 28
+         at Microsoft.Extensions.Hosting.Internal.Host.TryExecuteBackgroundServiceAsync(BackgroundService backgroundService)
+      ClientConnectionId:d9e09daa-0a1e-457b-b05c-5febbf748b47
+2026-12-10T21:50:32.745Z crit: Microsoft.Extensions.Hosting.Internal.Host[10]
+      The HostOptions.BackgroundServiceExceptionBehavior is configured to StopHost. A BackgroundService has thrown an unhandled exception, and the IHost instance is stopping. To avoid this behavior, configure this to Ignore; however the BackgroundService will not be restarted.
+      Microsoft.Data.SqlClient.SqlException (0x80131904): A severe error occurred on the current command.  The results, if any, should be discarded.
+      Operation cancelled by user.
+         at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+         at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+      --- End of stack trace from previous location ---
+         at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+         at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+      --- End of stack trace from previous location ---
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+         at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+         at Alveara.Api.Architecture.ExternalCases.ExternalCaseTaskScheduler.EnqueueAsync(CancellationToken ct) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\ExternalCases\ExternalCaseTaskJobs.cs:line 34
+         at Alveara.Api.Architecture.Recall.FollowUpWorkHostedService.ExecuteAsync(CancellationToken stoppingToken) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Recall\FollowUpWorkHostedService.cs:line 25
+         at Alveara.Api.Architecture.Recall.FollowUpWorkHostedService.ExecuteAsync(CancellationToken stoppingToken) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Recall\FollowUpWorkHostedService.cs:line 28
+         at Microsoft.Extensions.Hosting.Internal.Host.TryExecuteBackgroundServiceAsync(BackgroundService backgroundService)
+      ClientConnectionId:d9e09daa-0a1e-457b-b05c-5febbf748b47
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G1_the_product_never_maps_the_route_whatever_the_environment_or_settings(environment: "Test") [212 ms]
+2026-12-10T21:50:36.205Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:50:36.305Z info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:5999
+2026-12-10T21:50:36.305Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:50:36.305Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:50:36.305Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:50:36.311Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:50:36.432Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+2026-12-10T21:50:36.435Z fail: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_work_folder_not_deleted outcome=failure error_class=IOException
+2026-12-10T21:50:36.439Z fail: Microsoft.Extensions.Hosting.Internal.Host[9]
+      BackgroundService failed
+      Microsoft.Data.SqlClient.SqlException (0x80131904): A severe error occurred on the current command.  The results, if any, should be discarded.
+      Operation cancelled by user.
+         at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+         at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+      --- End of stack trace from previous location ---
+         at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+         at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+      --- End of stack trace from previous location ---
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+         at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+         at Alveara.Api.Architecture.ExternalCases.ExternalCaseTaskScheduler.EnqueueAsync(CancellationToken ct) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\ExternalCases\ExternalCaseTaskJobs.cs:line 34
+         at Alveara.Api.Architecture.Recall.FollowUpWorkHostedService.ExecuteAsync(CancellationToken stoppingToken) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Recall\FollowUpWorkHostedService.cs:line 25
+         at Alveara.Api.Architecture.Recall.FollowUpWorkHostedService.ExecuteAsync(CancellationToken stoppingToken) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Recall\FollowUpWorkHostedService.cs:line 28
+         at Microsoft.Extensions.Hosting.Internal.Host.TryExecuteBackgroundServiceAsync(BackgroundService backgroundService)
+      ClientConnectionId:b339d60a-68ab-49b5-ab80-2e768e14e1e2
+2026-12-10T21:50:36.440Z crit: Microsoft.Extensions.Hosting.Internal.Host[10]
+      The HostOptions.BackgroundServiceExceptionBehavior is configured to StopHost. A BackgroundService has thrown an unhandled exception, and the IHost instance is stopping. To avoid this behavior, configure this to Ignore; however the BackgroundService will not be restarted.
+      Microsoft.Data.SqlClient.SqlException (0x80131904): A severe error occurred on the current command.  The results, if any, should be discarded.
+      Operation cancelled by user.
+         at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+         at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+      --- End of stack trace from previous location ---
+         at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+         at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+      --- End of stack trace from previous location ---
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+         at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+         at Alveara.Api.Architecture.ExternalCases.ExternalCaseTaskScheduler.EnqueueAsync(CancellationToken ct) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\ExternalCases\ExternalCaseTaskJobs.cs:line 34
+         at Alveara.Api.Architecture.Recall.FollowUpWorkHostedService.ExecuteAsync(CancellationToken stoppingToken) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Recall\FollowUpWorkHostedService.cs:line 25
+         at Alveara.Api.Architecture.Recall.FollowUpWorkHostedService.ExecuteAsync(CancellationToken stoppingToken) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Recall\FollowUpWorkHostedService.cs:line 28
+         at Microsoft.Extensions.Hosting.Internal.Host.TryExecuteBackgroundServiceAsync(BackgroundService backgroundService)
+      ClientConnectionId:b339d60a-68ab-49b5-ab80-2e768e14e1e2
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G1_the_product_never_maps_the_route_whatever_the_environment_or_settings(environment: "Development") [275 ms]
+2026-12-10T21:50:39.845Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:50:39.915Z info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:5999
+2026-12-10T21:50:39.915Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:50:39.915Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+2026-12-10T21:50:39.915Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:50:39.950Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:50:40.000Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+2026-12-10T21:50:40.001Z fail: Microsoft.Extensions.Hosting.Internal.Host[9]
+      BackgroundService failed
+      Microsoft.Data.SqlClient.SqlException (0x80131904): A severe error occurred on the current command.  The results, if any, should be discarded.
+      Operation cancelled by user.
+         at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+         at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+      --- End of stack trace from previous location ---
+         at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+         at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+      --- End of stack trace from previous location ---
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+         at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+         at Alveara.Api.Architecture.ExternalCases.ExternalCaseTaskScheduler.EnqueueAsync(CancellationToken ct) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\ExternalCases\ExternalCaseTaskJobs.cs:line 34
+         at Alveara.Api.Architecture.Recall.FollowUpWorkHostedService.ExecuteAsync(CancellationToken stoppingToken) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Recall\FollowUpWorkHostedService.cs:line 25
+         at Alveara.Api.Architecture.Recall.FollowUpWorkHostedService.ExecuteAsync(CancellationToken stoppingToken) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Recall\FollowUpWorkHostedService.cs:line 28
+         at Microsoft.Extensions.Hosting.Internal.Host.TryExecuteBackgroundServiceAsync(BackgroundService backgroundService)
+      ClientConnectionId:50a8ab80-a7ca-4ef0-b24c-5d191cf0619c
+2026-12-10T21:50:40.002Z crit: Microsoft.Extensions.Hosting.Internal.Host[10]
+      The HostOptions.BackgroundServiceExceptionBehavior is configured to StopHost. A BackgroundService has thrown an unhandled exception, and the IHost instance is stopping. To avoid this behavior, configure this to Ignore; however the BackgroundService will not be restarted.
+      Microsoft.Data.SqlClient.SqlException (0x80131904): A severe error occurred on the current command.  The results, if any, should be discarded.
+      Operation cancelled by user.
+         at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+         at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+      --- End of stack trace from previous location ---
+         at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+         at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+      --- End of stack trace from previous location ---
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+         at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+         at Alveara.Api.Architecture.ExternalCases.ExternalCaseTaskScheduler.EnqueueAsync(CancellationToken ct) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\ExternalCases\ExternalCaseTaskJobs.cs:line 34
+         at Alveara.Api.Architecture.Recall.FollowUpWorkHostedService.ExecuteAsync(CancellationToken stoppingToken) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Recall\FollowUpWorkHostedService.cs:line 25
+         at Alveara.Api.Architecture.Recall.FollowUpWorkHostedService.ExecuteAsync(CancellationToken stoppingToken) in C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api\Architecture\Recall\FollowUpWorkHostedService.cs:line 28
+         at Microsoft.Extensions.Hosting.Internal.Host.TryExecuteBackgroundServiceAsync(BackgroundService backgroundService)
+      ClientConnectionId:50a8ab80-a7ca-4ef0-b24c-5d191cf0619c
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G1_the_product_never_maps_the_route_whatever_the_environment_or_settings(environment: "Production") [200 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G8_the_vite_proxy_targets_the_loopback_address_the_runners_use [15 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G7_every_configured_address_is_checked_and_the_default_chain_url_is_loopback [1 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G7_a_real_chain_host_process_refuses_to_start(chainUrl: "http://127.0.0.1:5099", aspnetcoreUrls: "http://0.0.0.0:5098", clockMode: "real", args: []) [94 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G7_a_real_chain_host_process_refuses_to_start(chainUrl: "http://127.0.0.1:5099", aspnetcoreUrls: null, clockMode: null, args: []) [112 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G7_a_real_chain_host_process_refuses_to_start(chainUrl: "http://0.0.0.0:5099", aspnetcoreUrls: null, clockMode: "real", args: []) [117 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G7_a_real_chain_host_process_refuses_to_start(chainUrl: "http://127.0.0.1:5099", aspnetcoreUrls: null, clockMode: "real", args: ["--urls", "http://0.0.0.0:5097"]) [150 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G8_each_runner_starts_the_chain_host_under_test_with_test_support_an_explicit_clock_mode_and_a_loopback_address(runner: "Invoke-AccumulatedChain.ps1") [4 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G8_each_runner_starts_the_chain_host_under_test_with_test_support_an_explicit_clock_mode_and_a_loopback_address(runner: "Invoke-RealBackendWalkthrough.ps1") [4 ms]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G3_a_publish_of_the_product_ships_no_test_assembly [1 s]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G5_no_dev_deployment_or_product_configuration_file_names_the_test_support_setting_or_the_chain_host [1 s]
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G2_only_the_chain_host_and_the_tests_reference_test_support_and_the_product_references_no_test_project [279 ms]
+2026-12-10T21:51:23.861Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:51:23.932Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:51:23.932Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Test
+2026-12-10T21:51:23.932Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:51:23.939Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:51:24.131Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:51:24.148Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G4_the_staff_profile_fixture_links_only_an_existing_unlinked_account_and_makes_an_unlinked_profile_only_when_asked [342 ms]
+2026-12-10T21:51:27.642Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:51:27.734Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:51:27.734Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Test
+2026-12-10T21:51:27.734Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:51:27.740Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:51:27.895Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:51:28.332Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.TestSupportGuardTests.G4_the_route_creates_exactly_what_is_asked_and_signs_in_over_http_under_test [733 ms]
+2026-12-10T21:51:31.801Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:51:31.908Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:51:31.908Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:51:31.908Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:51:31.970Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:51:32.065Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:51:32.321Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.StaffProfileApiTests.Add_staff_member_stores_every_field_derives_the_name_and_refuses_bad_or_unknown_input_writing_nothing [567 ms]
+2026-12-10T21:51:35.746Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:51:35.817Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:51:35.817Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:51:35.817Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:51:35.976Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:51:35.979Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:51:36.454Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.StaffProfileApiTests.Private_fields_are_absent_for_a_caller_without_manage_users_kept_by_their_edit_and_refused_when_they_send_them [753 ms]
+2026-12-10T21:51:39.987Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:51:40.062Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:51:40.062Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:51:40.062Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:51:40.175Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:51:40.246Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:51:40.748Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.StaffProfileApiTests.Two_staff_members_may_share_a_name_while_usernames_and_replays_keep_their_meaning [810 ms]
+2026-12-10T21:51:44.290Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:51:44.363Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:51:44.363Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:51:44.363Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:51:44.483Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:51:44.528Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:51:45.009Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.StaffProfileApiTests.A_legacy_profile_works_through_the_unchanged_routes_and_completing_it_never_renames_it [764 ms]
+2026-12-10T21:51:48.483Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:51:48.553Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:51:48.553Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:51:48.553Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:51:48.628Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:51:48.743Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:51:48.988Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.StaffProfileApiTests.Routes_that_show_staff_to_other_staff_return_no_new_field [546 ms]
+2026-12-10T21:51:52.417Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:51:52.489Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:51:52.489Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:51:52.489Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:51:52.613Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:51:52.664Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:51:52.820Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.ConfigurationApiTests.A_stale_edit_returns_the_shared_409_concurrency_conflict_and_changes_nothing [440 ms]
+2026-12-10T21:51:56.254Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:51:56.325Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:51:56.325Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:51:56.325Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:51:56.415Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:51:56.482Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:51:56.790Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.ConfigurationApiTests.The_scheduling_read_model_needs_only_ViewSchedule_so_front_desk_can_consume_but_not_change_configuration [569 ms]
+2026-12-10T21:52:00.223Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:52:00.287Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:52:00.287Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:52:00.287Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:52:00.364Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:52:00.445Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:52:00.500Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.ConfigurationApiTests.There_is_no_destructive_delete_route_for_configuration_that_history_may_reference [311 ms]
+2026-12-10T21:52:03.977Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:52:04.210Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:52:04.210Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:52:04.210Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:52:04.281Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:52:04.394Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:52:04.807Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.ConfigurationApiTests.The_visit_workflow_settings_are_read_with_the_practice_and_changed_only_with_ManagePracticeConfiguration_and_a_csrf_token [878 ms]
+2026-12-10T21:52:08.265Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:52:08.329Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:52:08.329Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:52:08.329Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:52:08.424Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:52:08.481Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:52:09.110Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.ConfigurationApiTests.End_to_end_configuration_is_audited_and_consumed_by_the_scheduling_read_model [912 ms]
+2026-12-10T21:52:12.561Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:52:12.627Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:52:12.627Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:52:12.627Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:52:12.632Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:52:12.783Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:52:13.249Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.ConfigurationApiTests.Configuration_endpoints_require_authentication_and_the_ManagePracticeConfiguration_permission [725 ms]
+2026-12-10T21:52:16.705Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:52:16.770Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:52:16.770Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:52:16.770Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:52:16.866Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:52:16.928Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:52:17.064Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.ConfigurationApiTests.Validation_and_conflict_failures_return_stable_error_codes [396 ms]
+2026-12-10T21:52:20.532Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:52:20.605Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:52:20.605Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:52:20.605Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:52:20.668Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:52:20.758Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:52:20.814Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.ConfigurationApiTests.State_changing_configuration_calls_require_a_csrf_token [354 ms]
+2026-12-10T21:52:24.265Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:52:24.366Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:52:24.366Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:52:24.366Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:52:24.438Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:52:24.517Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:52:24.739Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.ConfigurationApiTests.The_availability_schedule_carries_a_revision_and_a_stale_or_missing_one_is_rejected [512 ms]
+2026-12-10T21:52:28.164Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:52:28.247Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:52:28.247Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:52:28.247Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:52:28.348Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:52:28.405Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:52:28.784Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.ConfigurationApiTests.Inactivating_staff_and_unlinking_its_login_need_ManageUsers_and_unlinking_needs_a_reason [656 ms]
+  Passed Alveara.Api.Tests.TemporaryPasswordLifecycleTests.A_non_administrator_cannot_reissue_for_an_account_outside_the_target_rules [526 ms]
+  Passed Alveara.Api.Tests.TemporaryPasswordLifecycleTests.Issuing_or_failing_to_use_a_reset_token_changes_nothing_and_completing_it_clears_the_onboarding_state [504 ms]
+  Passed Alveara.Api.Tests.TemporaryPasswordLifecycleTests.An_eligible_reissue_replaces_the_password_resets_expiry_and_invalidates_sessions_tokens_and_lockout [671 ms]
+  Passed Alveara.Api.Tests.TemporaryPasswordLifecycleTests.The_temporary_password_works_until_one_second_before_240_hours_and_is_refused_from_240_hours [299 ms]
+  Passed Alveara.Api.Tests.TemporaryPasswordLifecycleTests.Repeated_expired_attempts_lock_the_account_like_any_failed_sign_in [635 ms]
+  Passed Alveara.Api.Tests.TemporaryPasswordLifecycleTests.Both_creation_paths_set_expiry_to_now_plus_240_hours_and_require_a_change [168 ms]
+  Passed Alveara.Api.Tests.TemporaryPasswordLifecycleTests.Concurrent_reissues_serialize_and_only_one_password_remains_valid [324 ms]
+  Passed Alveara.Api.Tests.TemporaryPasswordLifecycleTests.The_first_use_change_clears_the_expiry_and_the_forced_change [287 ms]
+  Passed Alveara.Api.Tests.TemporaryPasswordLifecycleTests.An_established_disabled_or_Deployment_Administrator_account_is_refused_with_its_code_and_nothing_changes [416 ms]
+2026-12-10T21:53:06.631Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:53:06.702Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:53:06.702Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:53:06.702Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:53:06.786Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:53:06.868Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:53:07.015Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.ProviderSpecialtyApiTests.A_refusal_has_the_first_error_at_the_top_and_every_field_message_and_an_existing_error_has_no_fieldErrors_key [421 ms]
+2026-12-10T21:53:10.392Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:53:10.470Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:53:10.470Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:53:10.470Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:53:10.573Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:53:10.628Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:53:10.837Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.ProviderSpecialtyApiTests.The_catalogue_endpoint_lists_the_15_selectable_entries_in_order_and_needs_ManagePracticeConfiguration [497 ms]
+2026-12-10T21:53:14.232Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:53:14.354Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:53:14.354Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:53:14.354Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:53:14.414Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:53:14.487Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:53:14.610Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.ProviderSpecialtyApiTests.An_ineligible_staff_member_is_refused_with_400_on_staffProfileId [414 ms]
+2026-12-10T21:53:18.001Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:53:18.064Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:53:18.064Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:53:18.064Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:53:18.175Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:53:18.239Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:53:18.496Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.ProviderSpecialtyApiTests.Coded_custom_and_legacy_requests_return_the_display_string_and_the_additive_fields [535 ms]
+2026-12-10T21:53:21.886Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:53:21.953Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:53:21.953Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:53:21.953Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:53:22.000Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:53:22.115Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:53:22.357Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PracticeOwnerCreationTests.S23_one_call_creates_the_profile_the_administrator_login_and_the_designation_together [506 ms]
+2026-12-10T21:53:25.734Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:53:25.800Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:53:25.800Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:53:25.800Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:53:25.866Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:53:25.957Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:53:26.070Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PracticeOwnerCreationTests.S23_any_role_other_than_administrator_is_refused_with_400_and_nothing_is_written(role: "FrontDesk") [367 ms]
+2026-12-10T21:53:29.513Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:53:29.580Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:53:29.580Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:53:29.580Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:53:29.623Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:53:29.734Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:53:29.838Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PracticeOwnerCreationTests.S23_any_role_other_than_administrator_is_refused_with_400_and_nothing_is_written(role: "OfficeManager") [393 ms]
+2026-12-10T21:53:33.212Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:53:33.312Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:53:33.312Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:53:33.312Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:53:33.363Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:53:33.470Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:53:33.644Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PracticeOwnerCreationTests.S23_any_role_other_than_administrator_is_refused_with_400_and_nothing_is_written(role: "Dentist") [462 ms]
+2026-12-10T21:53:36.995Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:53:37.075Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:53:37.075Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:53:37.075Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:53:37.241Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:53:37.247Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PracticeOwnerCreationTests.S25_two_different_keys_at_once_make_exactly_one_owner_and_the_loser_creates_nothing(round: 3) [284 ms]
+2026-12-10T21:53:40.613Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:53:40.692Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:53:40.692Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:53:40.692Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:53:40.846Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+2026-12-10T21:53:40.853Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+  Passed Alveara.Api.Tests.PracticeOwnerCreationTests.S25_two_different_keys_at_once_make_exactly_one_owner_and_the_loser_creates_nothing(round: 2) [265 ms]
+2026-12-10T21:53:44.273Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:53:44.374Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:53:44.374Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:53:44.374Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:53:44.549Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:53:44.553Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PracticeOwnerCreationTests.S25_two_different_keys_at_once_make_exactly_one_owner_and_the_loser_creates_nothing(round: 1) [322 ms]
+2026-12-10T21:53:47.919Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:53:47.985Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:53:47.986Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:53:47.986Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:53:48.142Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:53:48.155Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:53:48.280Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PracticeOwnerCreationTests.S24_when_an_owner_already_exists_the_call_is_refused_and_creates_nobody [395 ms]
+2026-12-10T21:53:52.006Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:53:52.077Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:53:52.077Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:53:52.077Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:53:52.174Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:53:52.267Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:53:52.498Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PracticeOwnerCreationTests.S25_the_same_key_twice_is_one_person_one_designation_and_no_second_password [582 ms]
+2026-12-10T21:53:55.888Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:53:55.985Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:53:55.985Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:53:55.985Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:53:56.147Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:53:56.167Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.PracticeOwnerCreationTests.S24_a_fault_after_the_account_insert_rolls_back_the_profile_the_login_and_the_designation [311 ms]
+  Passed Alveara.Api.Tests.StaffProviderServiceTests.Invalid_availability_ranges_and_times_are_rejected(start: "17:00", end: "09:00", expectedCode: "invalid_range") [106 ms]
+  Passed Alveara.Api.Tests.StaffProviderServiceTests.Invalid_availability_ranges_and_times_are_rejected(start: "09:00", end: "09:00", expectedCode: "invalid_range") [39 ms]
+  Passed Alveara.Api.Tests.StaffProviderServiceTests.Invalid_availability_ranges_and_times_are_rejected(start: "9am", end: "17:00", expectedCode: "invalid_time") [52 ms]
+  Passed Alveara.Api.Tests.StaffProviderServiceTests.Invalid_availability_ranges_and_times_are_rejected(start: "09:00", end: "25:00", expectedCode: "invalid_time") [57 ms]
+  Passed Alveara.Api.Tests.StaffProviderServiceTests.Blocked_time_is_entered_in_practice_local_time_and_stored_as_the_correct_utc_instant(start: "2026-07-15T09:00", end: "2026-07-15T17:00", expectedUtcStartHour: 14) [79 ms]
+  Passed Alveara.Api.Tests.StaffProviderServiceTests.Blocked_time_is_entered_in_practice_local_time_and_stored_as_the_correct_utc_instant(start: "2026-01-15T09:00", end: "2026-01-15T17:00", expectedUtcStartHour: 15) [57 ms]
+  Passed Alveara.Api.Tests.StaffProviderServiceTests.Blocked_time_must_end_after_it_starts_and_can_be_removed_with_an_audit_trail [96 ms]
+  Passed Alveara.Api.Tests.StaffProviderServiceTests.Staff_with_an_active_provider_profile_cannot_be_inactivated_until_the_provider_is [139 ms]
+  Passed Alveara.Api.Tests.StaffProviderServiceTests.Weekly_availability_is_persisted_as_practice_local_wall_clock_times [112 ms]
+  Passed Alveara.Api.Tests.StaffProviderServiceTests.A_provider_needs_an_active_staff_profile_and_each_staff_member_has_at_most_one [53 ms]
+  Passed Alveara.Api.Tests.StaffProviderServiceTests.The_same_weekly_window_means_the_same_wall_clock_hours_in_winter_and_summer [77 ms]
+  Passed Alveara.Api.Tests.StaffProviderServiceTests.Availability_cannot_be_changed_for_an_inactive_provider [63 ms]
+  Passed Alveara.Api.Tests.StaffProviderServiceTests.An_inactivated_provider_still_resolves_historically_with_its_staff_name_and_availability [93 ms]
+  Passed Alveara.Api.Tests.StaffProviderServiceTests.A_link_to_an_account_that_is_later_disabled_keeps_resolving_and_is_not_silently_severed [158 ms]
+  Passed Alveara.Api.Tests.StaffProviderServiceTests.Blocked_time_in_a_DST_gap_or_overlap_is_rejected_not_guessed [45 ms]
+  Passed Alveara.Api.Tests.StaffProviderServiceTests.A_provider_with_availability_cannot_be_hard_deleted [117 ms]
+  Passed Alveara.Api.Tests.StaffProviderServiceTests.Account_staff_and_provider_are_distinct_records_that_link_explicitly_and_optionally [164 ms]
+  Passed Alveara.Api.Tests.StaffProviderServiceTests.Overlapping_windows_are_rejected_and_a_rejected_replacement_leaves_the_existing_schedule_untouched [157 ms]
+2026-12-10T21:55:02.884Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:55:02.952Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:55:02.952Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:55:02.952Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:55:03.020Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:55:03.115Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:55:08.268Z warn: Alveara.Api.Architecture.Identity.MfaEnrollmentGateMiddleware[0]
+      mfa_enrollment_gate_audit_failed LockTimeoutException
+2026-12-10T21:55:08.285Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.MfaEnrollmentGateTests.R02_01_when_the_audit_lock_cannot_be_had_the_request_is_still_refused_and_the_failure_is_logged [5 s]
+2026-12-10T21:55:11.896Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:55:11.968Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:55:11.968Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:55:11.968Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:55:11.987Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:55:12.143Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:55:13.143Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.MfaEnrollmentGateTests.S39_S49_a_Deployment_Administrator_created_by_first_run_setup_is_gated_until_it_enrols [1 s]
+2026-12-10T21:55:16.613Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:55:16.685Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:55:16.685Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:55:16.685Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:55:16.768Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:55:16.853Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:55:17.745Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.MfaEnrollmentGateTests.S39_S49_a_Deployment_Administrator_reset_by_recovery_is_gated_until_it_enrols_and_a_new_staff_account_never_is [1 s]
+2026-12-10T21:55:21.151Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:55:21.218Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:55:21.218Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:55:21.218Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:55:21.285Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:55:21.381Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:55:21.923Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+  Passed Alveara.Api.Tests.MfaEnrollmentGateTests.S50_a_wrong_code_keeps_the_flag_and_the_gate_and_two_concurrent_confirmations_clear_it_once [805 ms]
+  Passed Alveara.Api.Tests.MfaEnrollmentGateTests.S49_the_allowed_set_is_exactly_the_five_frozen_actions [3 ms]
+2026-12-10T21:55:28.844Z info: Alveara.Api[0]
+      startup_mode Normal 0
+2026-12-10T21:55:28.918Z info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+2026-12-10T21:55:28.918Z info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+2026-12-10T21:55:28.918Z info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\firas\Documents\AI-Project-[Alveara-Dental]\src\Alveara.Api
+2026-12-10T21:55:28.971Z warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]
+      Failed to determine the https port for redirect.
+2026-12-10T21:55:29.084Z info: Alveara.Api.Architecture.Pdf.PdfEngine[0]
+      event=pdf_engine_ready outcome=success bundle=typst-0.15.1+noto-sans-2.015+vcrt-14.51.36247.0
+2026-12-10T21:55:29.636Z info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+The active test run was aborted. Reason: Test host process crashed : [TestDatabaseTemplate] {"timestamp":"2026-12-10T21:48:53.1180456+00:00","level":"warn","service":"backend-tests","role":"run","event":"template_leftover_reported","outcome":"success","context":{"count":2,"leftovers":["backup AlveraTemplate_c07fd9ca1dd643b1b16246bdc35a5ce7.bak (583.2 h old)","backup AlveraTemplate_c7784207f6c44316887b4e839070353d.bak (363.0 h old)"]}}
+[TestDatabaseTemplate] {"timestamp":"2026-12-10T21:49:12.0880746+00:00","level":"info","service":"backend-tests","role":"run","event":"template_built","outcome":"success","context":{"migrations":100,"migrate_ms":15576,"total_ms":18954,"backup_bytes":8642560}}
+
+
+Test Run Aborted.
+Total tests: Unknown
+     Passed: 100
+ Total time: 6.9963 Minutes
+exit=124 secs=420
+
+# NOTE (agent, 2026-12-10): run stopped by its own 420 s timeout (exit 124). Expected under 5 min; actual 7 min - estimate exceeded, so no further
+# runs were started. 100 tests passed, 0 failed ("Failed to determine the https port" lines are host log messages, not test failures).
+# Not completed in this run: PrescriptionWorkflowApiTests, StaffMemberAndOwnerTests, TemporaryPasswordGeneratorTests, StaffInactivationServiceTests.

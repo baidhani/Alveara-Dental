@@ -1,0 +1,15 @@
+# ALV-N035 W1+W2, bash-driven, sequential, stop at first failure; permission standing (owner order 2026-12-10, <=10 min, est ~7 min)
+W1a exit=1 duration_s=1
+STOPPED at W1a
+# total_s=1
+# retry 2 (powershell -Command with Set-Location -LiteralPath; relative -OutputDir), 2026-12-11T01:30:02Z
+W1a exit=0 duration_s=58
+W1b exit=0 duration_s=46
+W2a exit=1 duration_s=62
+STOPPED at W2a
+# total_s=166
+# W2a attempt 1 failed at SP-4 (test locator assumed usernames for an OfficeManager; product correct). Spec fixed; resuming W2a..W2c, 2026-12-11T01:33:16Z
+W2a exit=0 duration_s=38
+W2b exit=0 duration_s=44
+W2c exit=0 duration_s=29
+# total_s=111
