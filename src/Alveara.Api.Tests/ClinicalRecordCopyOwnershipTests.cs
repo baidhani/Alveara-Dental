@@ -16,7 +16,14 @@ namespace Alveara.Api.Tests;
 /// </summary>
 public class ClinicalRecordCopyOwnershipTests : TreatmentPlanTestBase
 {
-    private ClinicalRecordCopyService Copies(Alveara.Api.Data.AlveraDbContext db) => new(db, new ReadableRecordLoader(db, Clock), Clock, NullLogger<ClinicalRecordCopyService>.Instance);
+    private ClinicalRecordCopyService Copies(Alveara.Api.Data.AlveraDbContext db) => new(db, new ReadableRecordLoader(db, Clock), Clock, NullLogger<ClinicalRecordCopyService>.Instance, new FullAccess());
+
+    /// <summary>OD-10's full-access check is proven with the real authorization in CompleteRecordAccessTests; these tests are about ownership only.</summary>
+    private sealed class FullAccess : IExportAuthorization
+    {
+        public Task EnsureStillAllowedAsync(Guid actor, Alveara.Api.Architecture.Identity.Permission permission, CancellationToken ct) => Task.CompletedTask;
+        public Task EnsureFullAccessAsync(Guid actor, IReadOnlyCollection<Alveara.Api.Architecture.Identity.Permission> required, CancellationToken ct) => Task.CompletedTask;
+    }
 
     private async Task<Guid> IssuedAsync(Guid patient, string key = "copy-1") => (await WithDb(db => Copies(db).IssueAsync(patient, key, null, S.Actor, default))).Issue.Id;
 

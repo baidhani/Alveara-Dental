@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Alveara.Api.Architecture.Logging;
@@ -144,6 +144,16 @@ public class RetiredRecordGuardTests : TreatmentPlanTestBase
         Assert.Equal(51235, (await Refusal(() => AddAsync(Plan(gone)))).Number);
     }
 
+    private async Task<Guid> AppointmentAtOldSchemaAsync(Guid patient)
+    {
+        var id = Guid.NewGuid();
+        var at = new DateTimeOffset(2030, 2, 4, 15, 0, 0, TimeSpan.Zero);
+        await using var db = Fixture.CreateContext();
+        await db.Database.ExecuteSqlInterpolatedAsync($@"INSERT INTO [Appointments] ([Id],[PatientId],[ProviderProfileId],[OperatoryId],[AppointmentTypeId],[StartUtc],[EndUtc],[DurationMinutes],[Status],[FlowState],[CreatedAtUtc])
+VALUES ({id}, {patient}, {S.ProviderA}, {S.Op1}, {S.Short30}, {at}, {at.AddMinutes(30)}, 30, {Architecture.Scheduling.AppointmentStatuses.Scheduled}, {Architecture.Scheduling.PatientFlowStates.Scheduled}, SYSDATETIMEOFFSET())");
+        return id;
+    }
+
     // ALV-N025 (U-015): ALV-N021 A2's M6 re-created TR_Appointments_MergeScope without the guard; 20261119222212_RestoreAppointmentRetiredRecordGuard puts it back.
     private const string BeforeAppointmentGuardRestore = "20261119034014_AddReceiptReplacementAndPayerEligibility";
 
@@ -164,7 +174,11 @@ public class RetiredRecordGuardTests : TreatmentPlanTestBase
         var kept = await S.PatientAsync("Cy", "Kim"); var gone = await S.PatientAsync("Dee", "Kim");
         await MergeAsync(gone, kept);
         await using (var db = Fixture.CreateContext()) await db.GetInfrastructure().GetRequiredService<IMigrator>().MigrateAsync(BeforeAppointmentGuardRestore);
-        await AppointmentAsync(gone);                                                                                      // the M6 state: the regression, reproduced
+        // ALV-N028 Stage 1 (stale-test correction): while rolled back, the appointment is written with SQL naming only the columns that schema has (today's model also writes
+        // columns added later by AddAppointmentReplacement); the values are the ones AppointmentAsync writes.
+        var reproduced = await AppointmentAtOldSchemaAsync(gone);                                                          // the M6 state: the regression, reproduced
+        await using (var db = Fixture.CreateContext())
+            Assert.Equal(1, await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM [Appointments] WHERE [Id] = {reproduced} AND [PatientId] = {gone}").SingleAsync());
         await using (var db = Fixture.CreateContext())
             Assert.True(await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM sys.sql_modules WHERE definition LIKE N'%retired-record-guard%'").SingleAsync() >= 50);   // only Appointments lost it
         await using (var db = Fixture.CreateContext()) await db.Database.MigrateAsync();

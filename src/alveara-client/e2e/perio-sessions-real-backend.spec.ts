@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./support/realBackendTest";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -349,7 +349,7 @@ test("COMPARISON AND LINKS: a chart is compared with the one before it in words,
   const linkDialog = page.getByRole("dialog", { name: /^Link the chart of / });
   await expect(linkDialog).toHaveAttribute("aria-modal", "true");
   const form = linkDialog.getByRole("form", { name: "Link this chart" });
-  await form.getByLabel("Link to").selectOption("Diagnosis");
+  await form.getByLabel("Link this chart to").selectOption("Diagnosis");
   await expect(form.getByLabel("Reference")).toHaveCount(0);
   await form.getByLabel("Diagnosis", { exact: true }).selectOption(dxId);
   await form.getByRole("button", { name: "Add link" }).click();

@@ -1,0 +1,18 @@
+{
+  "stepId": "C-2",
+  "component": "S2-C",
+  "verdict": "PASS",
+  "exitCode": 0,
+  "parts": {
+    "log": {
+      "ok": true,
+      "summary": "exit 0",
+      "problems": []
+    },
+    "log-content": {
+      "ok": true,
+      "summary": "as required",
+      "problems": []
+    }
+  }
+}

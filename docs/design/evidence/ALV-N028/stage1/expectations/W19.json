@@ -1,0 +1,93 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W19",
+ "config": "playwright.documents-library.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "documents-library-real-backend.spec.ts",
+   "title": "SETUP: a patient with one encounter and an empty library",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "documents-library-real-backend.spec.ts",
+   "title": "IMPORT: documents are tied to an encounter, a tooth and an oral region through the screen, and the server holds exactly that",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "documents-library-real-backend.spec.ts",
+   "title": "FILTERS: by tooth, region, encounter and a search word, with a bad range explained beside its box and Clear bringing everything back",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "documents-library-real-backend.spec.ts",
+   "title": "THUMBNAILS: a picture is drawn small, anything else is named in words, and fetching a thumbnail leaves no trace in the log",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "documents-library-real-backend.spec.ts",
+   "title": "PREVIEW: Preview shows the picture on the screen",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "documents-library-real-backend.spec.ts",
+   "title": "INACTIVATE: a reason is required; the document leaves the library but is kept, listed under Inactive with the reason, and reactivated",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "documents-library-real-backend.spec.ts",
+   "title": "THE DENTIST reads but cannot make a document inactive, and the API refuses with 403",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "documents-library-real-backend.spec.ts",
+   "title": "STORAGE: the office manager checks every stored file and all are intact",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "documents-library-real-backend.spec.ts",
+   "title": "MISSING FILE: a file taken from disk is reported missing, the library says so, opening it is refused, and putting it back makes it intact",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "documents-library-real-backend.spec.ts",
+   "title": "MISSING OR DAMAGED, AS STAFF SEE IT (ALV-N026 R02): opening an unchecked file that is gone explains it in the app; a file found missing or damaged offers no Open, Preview or Download and says why; nothing names where files are stored",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "documents-library-real-backend.spec.ts",
+   "title": "UNREFERENCED FILES: a stray file is listed once it is old, a fresh one is never listed, removal needs a selection and a confirmation, and is logged",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "documents-library-real-backend.spec.ts",
+   "title": "REMOVAL DIALOG: removing unreferenced files asks in a modal dialog; Cancel keeps the selection; one removal; focus follows",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "documents-library-real-backend.spec.ts",
+   "title": "THE LOG: every action is recorded with who and when, and none of it names a file, a reason or the patient",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "documents-library-real-backend.spec.ts",
+   "title": "ACCESS: the front desk and the dentist cannot reach the storage page or its API",
+   "status": "passed"
+  }
+ ]
+}

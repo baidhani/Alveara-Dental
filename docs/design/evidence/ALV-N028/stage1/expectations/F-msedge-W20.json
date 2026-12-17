@@ -1,0 +1,93 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "F-msedge-W20",
+ "config": "playwright.documents.config.ts",
+ "browser": "msedge",
+ "tests": [
+  {
+   "project": "msedge",
+   "file": "documents-real-backend.spec.ts",
+   "title": "SETUP: a patient exists and has no documents",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "documents-real-backend.spec.ts",
+   "title": "THE SCREEN: the office manager sees an empty library, the size limit and the import form",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "documents-real-backend.spec.ts",
+   "title": "IMPORT: a PNG, a PDF and a text file are imported through the screen, each with the right category, date, size and importer",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "documents-real-backend.spec.ts",
+   "title": "IMPORT (checked against the server): what is stored is what was sent, linked to the right patient and category",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "documents-real-backend.spec.ts",
+   "title": "SERVING: every file is a download except PDF and PNG, which are shown under a restrictive policy; nothing names where a file is stored",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "documents-real-backend.spec.ts",
+   "title": "DUPLICATE: the same file is warned about naming the existing document; Cancel imports nothing; Add anyway records a duplicate in the list, the history and the log",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "documents-real-backend.spec.ts",
+   "title": "REFUSALS: a program, a blocked type, a mislabelled file and an empty file are each refused beside the file box and nothing is stored",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "documents-real-backend.spec.ts",
+   "title": "EDIT: recategorizing and editing the description is saved with a history row and a log entry; a stale edit is explained and nothing is overwritten",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "documents-real-backend.spec.ts",
+   "title": "SIGNED FORM: a signed form appears in the library read-only and is unchanged when its template is edited afterwards",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "documents-real-backend.spec.ts",
+   "title": "PERMISSIONS (ALV-N026 PD-24): the dentist reads clinical documents and may import but not manage them; the front desk reads no clinical document and cannot import; only the administrator reaches the settings",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "documents-real-backend.spec.ts",
+   "title": "SETTINGS: the administrator adds and renames categories, sets the size limit and blocks and unblocks a type; built-in types are locked",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "documents-real-backend.spec.ts",
+   "title": "FAILURE: when the log cannot be written nothing is imported and the screen says so; once it is back the same click works",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "documents-real-backend.spec.ts",
+   "title": "TRUST: every document action is in the log with the user and a time, none names a file, a description or a patient, and the history numbers have no gap",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "documents-real-backend.spec.ts",
+   "title": "IMMUTABILITY: the database itself refuses to change or delete an imported file or its history",
+   "status": "passed"
+  }
+ ]
+}

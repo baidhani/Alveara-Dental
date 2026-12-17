@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import type { Page, Route } from "@playwright/test";
+import type { Page, Route } from "@playwright/test";
+import { isDesktopProject } from "./support/desktopProject";
 
 // ALV-N020-C01 R02 (review item C01-1), mocked API, real browser. The briefing's two accessibility modes, proven in a real Chromium:
 // - 200% zoom. A browser zoomed to 200% on a 1280x800 (or 1920x1080) window lays the page out in a 640x400 (or 960x540) CSS-pixel viewport; that is the
@@ -51,7 +52,7 @@ async function notObscured(page: Page, locator: ReturnType<Page["locator"]>) {
   expect(hit, "nothing covers the element").toBe(true);
 }
 
-test.beforeEach(({ browserName }, testInfo) => test.skip(browserName !== "chromium" || testInfo.project.name !== "desktop", "sets its own viewports; forced-colours emulation is Chromium"));
+test.beforeEach(({}, testInfo) => test.skip(!isDesktopProject(testInfo), "sets its own viewports"));   // ALV-N028 G10: zoom and keyboard checks run in Firefox too; forced colours skip per test
 
 for (const vp of ZOOM_VIEWPORTS) {
   for (const theme of ["light", "dark"] as const) {
@@ -88,7 +89,8 @@ for (const vp of ZOOM_VIEWPORTS) {
 }
 
 for (const vp of [{ width: 1280, height: 800 }, { width: 375, height: 812 }]) {
-  test(`forced colours (${vp.width}px): the background is suppressed and the panel, labels, fields, buttons, notice, error message and focus stay readable`, async ({ page }, testInfo) => {
+  test(`forced colours (${vp.width}px): the background is suppressed and the panel, labels, fields, buttons, notice, error message and focus stay readable`, async ({ page, browserName }, testInfo) => {
+    test.skip(browserName !== "chromium", "forced-colours emulation (emulateMedia forcedColors) is Chromium-only in Playwright");   // ALV-N028 G10: the only Chromium-specific check in this file
     const out = process.env.A11Y_OUT ?? testInfo.outputDir;
     fs.mkdirSync(out, { recursive: true });
     await signedOut(page);

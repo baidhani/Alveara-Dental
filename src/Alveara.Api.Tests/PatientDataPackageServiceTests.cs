@@ -43,8 +43,10 @@ public class PatientDataPackageServiceTests : MergeChartTestBase
     // The chart's document has no file on disk, so these tests ask for the manifest only; the document files themselves are tested in PatientDataPackageDocumentTests.
     private Task<DataPackageFile> ExportAsync(Guid patient)
     {
-        var services = new ServiceCollection().AddScoped(_ => Fixture.CreateContext()).BuildServiceProvider();
+        // OD-10: a complete package needs an exporter who may see all of it - the actor's role (or a new administrator account) is granted every permission
+        var services = new ServiceCollection().AddScoped(_ => Fixture.CreateContext()).AddSingleton(PolicyTestSupport.GrantingEverything()).BuildServiceProvider();
         var db = Fixture.CreateContext();
+        if (!db.UserAccounts.Any(u => u.Id == S.Actor)) { db.UserAccounts.Add(new UserAccount { Id = S.Actor, Username = $"admin-{S.Actor:N}", Role = Role.Admin, CreatedAtUtc = DateTimeOffset.UtcNow }); db.SaveChanges(); }
         var options = Options.Create(new DataExportOptions { TempDirectory = _temp });
         var documents = new PackageDocumentWriter(db, new LocalDiskBlobStorage(Path.Combine(_temp, "blobs")), options, NullLogger<PackageDocumentWriter>.Instance);
         var builder = new PatientDataPackageBuilder(db, Clock, options, new ReadableRecordLoader(db, Clock), documents, NullLogger<PatientDataPackageBuilder>.Instance);

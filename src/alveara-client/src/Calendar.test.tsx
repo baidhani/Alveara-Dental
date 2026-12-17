@@ -146,7 +146,8 @@ describe("the week view", () => {
 
     const monday = document.querySelector(`.cal__body[data-day="${DAY}"]`) as HTMLElement;
     expect(monday).toHaveClass("cal__body--off");
-    expect(monday.querySelectorAll(".cal__working")).toHaveLength(2);                       // both providers' 08:00-17:00
+    // both providers work 08:00-17:00: one band, drawn once (U-069, ALV-N028 preflight G5; earlier this pinned two identical overlapping bands, the duplicate-key defect)
+    expect([...monday.querySelectorAll(".cal__working")].map((e) => e.getAttribute("data-working"))).toEqual(["08:00-17:00"]);
     const sunday = document.querySelector('.cal__body[data-day="2030-01-20"]') as HTMLElement;
     expect(sunday.querySelectorAll(".cal__working")).toHaveLength(0);
     expect(within(sunday).getByText("No working hours")).toBeInTheDocument();

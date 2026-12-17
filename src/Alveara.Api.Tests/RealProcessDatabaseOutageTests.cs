@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Net;
+using System.Text.Json;
 using System.Net.Http.Json;
 using Microsoft.Data.SqlClient;
 using Xunit;
@@ -96,18 +98,28 @@ public class RealProcessDatabaseOutageTests : IAsyncLifetime
         // crash the whole host here).
         Assert.False(_process!.HasExited, "The API process crashed during startup with a missing database — this is the exact N002-R01-03 defect.");
 
-        var first = await _client.GetFromJsonAsync<StatusBody>("/api/systemstatus");
-        Assert.NotNull(first);
-        Assert.False(first.database.reachable);
+        // ALV-N028 U-141 (the U-118 contract, owner order 2026-12-12): since ALV-N030 a server that cannot reach its database starts in a non-Normal
+        // startup mode, and StartupModeMiddleware answers /api/systemstatus with 503 and only { error } - never a 500, never "healthy" - while
+        // /api/health (liveness, no database access) answers 200. The real process must give that answer, and keep giving it.
+        await AssertStartupModeContractAsync();
 
         // Sustained degraded service, not a one-off: wait past at least one more poll interval
         // and confirm the process is still alive and still reports the same truthful state.
         await Task.Delay(TimeSpan.FromSeconds(11));
         Assert.False(_process.HasExited, "The API process crashed after the initial failed poll.");
+        await AssertStartupModeContractAsync();
+    }
 
-        var second = await _client.GetFromJsonAsync<StatusBody>("/api/systemstatus");
-        Assert.NotNull(second);
-        Assert.False(second.database.reachable);
+    private async Task AssertStartupModeContractAsync()
+    {
+        var status = await _client.GetAsync("/api/systemstatus");
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, status.StatusCode);
+        var body = await status.Content.ReadAsStringAsync();
+        Assert.Equal("installation_incomplete", JsonDocument.Parse(body).RootElement.GetProperty("error").GetString());
+        Assert.DoesNotContain("reachable", body);                                                  // no status body that could read as healthy
+
+        var health = await _client.GetAsync("/api/health");
+        Assert.Equal(HttpStatusCode.OK, health.StatusCode);
     }
 
     private static string FindApiDll()
@@ -122,6 +134,4 @@ public class RealProcessDatabaseOutageTests : IAsyncLifetime
         throw new FileNotFoundException("Could not locate the built Alveara.Api.dll from the test output path.");
     }
 
-    private sealed record StatusBody(bool localServerReachable, DatabaseStatus database);
-    private sealed record DatabaseStatus(bool reachable);
 }

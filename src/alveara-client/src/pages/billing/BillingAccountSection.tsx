@@ -35,6 +35,10 @@ interface Props {
   onConflict: () => void;
   /** Clears an older status line when a new action starts (ALV-N024 F-207). */
   onStart: () => void;
+  /** ALV-N028 U-139: the state of the reversal dialog's Reload, how to run it again, and that the dialog closed. */
+  dialogReload: "idle" | "loading" | "failed";
+  onDialogReload: () => void;
+  onDialogClosed: () => void;
   /** A payment's receipt is shown on the Statements & receipts sub-tab. */
   onReceipt: (paymentEntryNumber: number) => void;
 }
@@ -103,10 +107,11 @@ export function BillingAccountSection(props: Props) {
           onCorrect={canWrite ? (e) => { onStart(); setReversing(null); setApplying(null); setCorrecting({ kind: "correct", entry: e.entryNumber }); } : undefined}
           onReceipt={(e) => props.onReceipt(e.entryNumber)} />}
 
-      <ModalDialog open={canWrite && !!reversingEntry} title={reversingEntry ? reverseTitle(reversingEntry) : "Reverse an entry"} busy={reverseSaving} onClose={() => setReversing(null)} returnFocusTo="alv-bill-history-title">
+      <ModalDialog open={canWrite && !!reversingEntry} title={reversingEntry ? reverseTitle(reversingEntry) : "Reverse an entry"} busy={reverseSaving} onClose={() => { setReversing(null); props.onDialogClosed(); }} returnFocusTo="alv-bill-history-title">
         <FocusFirstError>
           {canWrite && reversingEntry && <BillingReverseForm account={account} entry={reversingEntry} onDone={changed}
-            onConflict={() => { if (dialogs.inDialog()) dialogs.setDialogConflict(true); else onConflict(); }} onCancel={ask(() => setReversing(null))} onBusyChange={setReverseSaving} />}
+            onConflict={() => { if (dialogs.inDialog()) dialogs.setDialogConflict(true); else onConflict(); }} onCancel={ask(() => { setReversing(null); props.onDialogClosed(); })} onBusyChange={setReverseSaving}
+            reload={props.dialogReload} onRetryReload={props.onDialogReload} />}
         </FocusFirstError>
       </ModalDialog>
       <SidePanel open={canWrite && !!correctingEntry && correcting?.kind === "refund"} title={`Refund payment ${correcting?.entry ?? ""}`} busy={saving} onClose={closeRow} returnFocusTo="alv-bill-history-title">

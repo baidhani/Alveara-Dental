@@ -25,7 +25,7 @@ export const settings = (over: Partial<BackupSettings> = {}): BackupSettings => 
 export const BACKUP_ID = "0b0b0b0b-0000-4000-8000-0000000000b1";
 
 export const record = (over: Partial<BackupRecord> = {}): BackupRecord => ({
-  id: BACKUP_ID, kind: "Manual", status: "Succeeded", startedAtUtc: "2026-09-30T08:00:00Z", completedAtUtc: "2026-09-30T08:01:00Z", fileName: "alveara-backup-1.abk",
+  id: BACKUP_ID, kind: "Manual", status: "Succeeded", startedAtUtc: "2026-09-30T08:00:00Z", completedAtUtc: "2026-09-30T08:01:00Z", fileName: "dentalkeep-backup-1.abk",
   sizeBytes: 5_242_880, sha256: "ff", includedAssetClasses: ["database", "documents", "dataProtectionKeys"], schemaMigration: "2026", appVersion: "1",
   failureCode: null, failureMessage: null, verificationStatus: "HashVerified", verifiedAtUtc: "2026-09-30T08:01:00Z", verificationFailureCode: null, restoreProven: false, archiveDefectCode: null, ...over,
 });

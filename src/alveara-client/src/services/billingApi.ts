@@ -11,11 +11,17 @@
 import { ApiError, request, requestWithCsrf } from "./authApi";
 
 /** The four kinds of payment the ledger reports on. The practice's own methods each map to one of these. */
+/** ALV-N032: an entry kind in words. The server's codes are kept everywhere else; only the no-show fee's code is not a word. */
+export const entryKindLabel = (kind: string): string => (kind === "NoShowFee" ? "No-show fee" : kind);
+
+/** ALV-N032 (D-5): the kinds that are paid like a charge and stay open until paid. */
+export const isChargeable = (kind: string): boolean => kind === "Charge" || kind === "NoShowFee";
+
 export const PAYMENT_METHODS = ["Cash", "Check", "Card", "Other"] as const;
 
 export interface BillingEntry {
   entryNumber: number;
-  kind: "Charge" | "Payment" | "Adjustment" | "Reversal" | "Refund";
+  kind: "Charge" | "Payment" | "Adjustment" | "Reversal" | "Refund" | "NoShowFee";
   amount: number;
   balanceAfter: number;
   planItemId: string | null;
@@ -35,6 +41,8 @@ export interface BillingEntry {
   refundsEntryNumber?: number | null;
   /** A payment or adjustment made as the replacement of a corrected entry: the number of the entry it replaces. */
   replacesEntryNumber?: number | null;
+  /** ALV-N032: a no-show fee only - the start of the appointment it was charged for. */
+  appointmentStartUtc?: string | null;
 }
 
 /** What an entry stands for now. Parallel to the entries. */

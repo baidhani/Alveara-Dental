@@ -4030,6 +4030,16 @@ Owner decision 2026-12-10: these approved requests get story ids now; their rele
 | ALV-N044 | Document filters behind a Filters button, behaviour unchanged (U-056) |
 | ALV-N045 | Confirmations for four immediate actions, one decision each: outside-party activation, account enable/disable, issuing a password reset, revoking sessions (U-057) |
 
+Added 2026-12-11 (ALV-N028 owner decisions OD-6 and OD-7, `docs/design/ALV-N028_OWNER_DECISION_RECORD.md`; release placement pending, each needs its own approved brief):
+
+| Story | Scope |
+|---|---|
+| ALV-N046 | Clinical-record links: validated pickers for plan, encounter and history links, and clickable linked records (U-004, U-005) |
+| ALV-N047 | Condition-type catalogue managed on a practice-level configuration page (U-006 question b; the editing permission stays grantable) |
+| ALV-N048 | Medication reference checking (F-105/PD-12); explicitly unresolved at the release gate (ALV-N008), no clinical sign-off implied |
+| ALV-N049 | Clinical meaning of a missing tooth (F-091/PD-09d; the display stays in ALV-N043); explicitly unresolved at the release gate |
+| ALV-N050 | Hygienist edits to allergies and medications (PD-06/OD-37); explicitly unresolved at the release gate |
+
 # 66 — ALV-N013 — Windows Installation, Upgrade, Schema Migration, and Rollback
 
 **Type:** New Production

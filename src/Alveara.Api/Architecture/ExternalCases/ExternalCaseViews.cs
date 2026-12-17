@@ -42,4 +42,5 @@ public sealed record CaseDocumentView(Guid DocumentId, string FileName, string C
 
 public sealed record DocumentLinkResult(Guid DocumentId, bool Linked, bool Replayed);
 
-public sealed record CaseEventView(Guid Id, string Kind, string? FromStatus, string? ToStatus, Guid? DocumentId, Guid ActorUserId, string? ActorName, DateTimeOffset OccurredAtUtc, string? Note);
+/// <param name="SameInstantOrderUnknown">U-123: true when this entry shares its time with another one and their recorded order is not known (written before the order was stored).</param>
+public sealed record CaseEventView(Guid Id, string Kind, string? FromStatus, string? ToStatus, Guid? DocumentId, Guid ActorUserId, string? ActorName, DateTimeOffset OccurredAtUtc, string? Note, bool SameInstantOrderUnknown = false);

@@ -18,6 +18,27 @@ export function defaultRegisterPath() {
   return path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "docs", "stabilization", "TRACKED_EXCEPTIONS.json");
 }
 
+export function defaultDispositionPath() {
+  return path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "docs", "stabilization", "DISPOSITION_REGISTER.json");
+}
+
+/** ALV-N028 preflight G7 (register agreement): every finding id the disposition register knows. Throws on an unreadable file. */
+export function dispositionFindingIds(file = defaultDispositionPath()) {
+  let register;
+  try { register = JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, "")); } catch (e) { throw new Error(`cannot read the disposition register '${file}': ${e.message}`); }
+  if (!Array.isArray(register?.rows)) throw new Error(`the disposition register '${file}' has no rows array`);
+  return new Set(register.rows.map((r) => r.canonicalKey).filter((k) => typeof k === "string"));
+}
+
+/**
+ * ALV-N028 preflight G7 (register agreement): the finding ids that chain steps name but that are neither a register entry nor listed in the register's
+ * `noExceptionFindingIds` (a finding a step proves that has no tracked exception). Each is one { stepId, findingId }; a non-empty list refuses the run.
+ */
+export function unregisteredStepFindings(records, register) {
+  const known = new Set([...register.entries.map((e) => e.findingId), ...(register.noExceptionFindingIds ?? [])]);
+  return records.flatMap((r) => findingIdsIn(r.title).filter((id) => !known.has(id)).map((findingId) => ({ stepId: r.stepId, findingId })));
+}
+
 /**
  * Problems in the register (one line each; empty = sound). A missing owner or exit condition is a hard failure, as is a finding id that
  * the disposition register does not know (pass its rows as knownFindingIds to check that).
@@ -38,6 +59,14 @@ export function validateTrackedExceptions(register, knownFindingIds = null) {
     if (typeof e.blocking !== "boolean") problems.push(`${where}: blocking must be true or false`);
     if (e.status !== "OPEN" && e.status !== "CLOSED") problems.push(`${where}: status must be OPEN or CLOSED`);
     if (e.status === "CLOSED" && !(typeof e.closedEvidence === "string" && e.closedEvidence.trim() !== "")) problems.push(`${where}: a CLOSED entry must say what evidence closed it (closedEvidence)`);
+  }
+  if (register.noExceptionFindingIds !== undefined) {
+    if (!Array.isArray(register.noExceptionFindingIds)) problems.push("noExceptionFindingIds must be a list of finding ids");
+    else for (const id of register.noExceptionFindingIds) {
+      if (typeof id !== "string" || !FINDING_ID.test(id)) problems.push(`noExceptionFindingIds: '${id}' is not a finding id like F-021`);
+      else if (seen.has(id)) problems.push(`noExceptionFindingIds: ${id} has a register entry, so it cannot also be listed as having no exception`);
+      else if (knownFindingIds && !knownFindingIds.has(id)) problems.push(`noExceptionFindingIds: ${id} is not in the disposition register`);
+    }
   }
   return problems;
 }

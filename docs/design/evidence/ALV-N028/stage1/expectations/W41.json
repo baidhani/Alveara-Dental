@@ -1,0 +1,69 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W41",
+ "config": "playwright.perio.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "perio-real-backend.spec.ts",
+   "title": "SETUP: two patients",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "perio-real-backend.spec.ts",
+   "title": "NOTHING INVENTED: an empty chart has 192 empty boxes, says no chart is on record (never healthy), and the patient-safety strip stays in view",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "perio-real-backend.spec.ts",
+   "title": "ACCEPTANCE 1: charting records probing depth, recession and bleeding, the tooth is stored as its FDI key whatever number is shown, and attachment loss is derived",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "perio-real-backend.spec.ts",
+   "title": "ACCEPTANCE 2: incorrect data is refused with every problem named, the boxes are marked, and nothing is saved",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "perio-real-backend.spec.ts",
+   "title": "RETRIES: the same key and chart returns the chart already saved; a different chart under a used key is refused; the history lists each chart once",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "perio-real-backend.spec.ts",
+   "title": "FAILURE: a dropped connection says so and keeps what was typed; the retry makes exactly one chart; a save the server cannot make says nothing was recorded",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "perio-real-backend.spec.ts",
+   "title": "CORRECTIONS: a saved chart is never edited; starting from it makes a new chart and the old one stays as it was",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "perio-real-backend.spec.ts",
+   "title": "TRUST: every chart is in the audit log with the user and a time, and nothing clinical is in it",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "perio-real-backend.spec.ts",
+   "title": "ROLES: the dentist and hygienist can chart; the assistant can only read; front desk and billing cannot see it; nothing is saved without sign-in or a token",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "perio-real-backend.spec.ts",
+   "title": "ACCESSIBILITY AND TABLET: axe finds no critical or serious issue on the grid, with problems shown and with charts listed, in both themes; at 768 px the page does not scroll sideways",
+   "status": "passed"
+  }
+ ]
+}

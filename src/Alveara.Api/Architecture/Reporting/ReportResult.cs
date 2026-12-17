@@ -85,9 +85,20 @@ public sealed class ReportReadSession : IAsyncDisposable
 public static class ReportSupport
 {
     /// <summary>The appointments whose start falls in the range, for the chosen booked providers and, when asked, the location of the booked operatory.</summary>
-    public static IQueryable<Appointment> Appointments(AlveraDbContext db, ReportFilter filter)
+    /// ALV-N036 (brief rev3 section 6): a replaced original is not a lost visit (the patient has the replacement), so it is never counted - see <see cref="NotReplaced"/>.
+    public static IQueryable<Appointment> Appointments(AlveraDbContext db, ReportFilter filter) => Scoped(NotReplaced(db.Appointments.AsNoTracking()), db, filter);
+
+    /// <summary>ALV-N036: the replaced originals in the report's scope, shown on their own line and never as cancellations.</summary>
+    public static IQueryable<Appointment> ReplacedOriginals(AlveraDbContext db, ReportFilter filter) =>
+        Scoped(db.Appointments.AsNoTracking().Where(a => a.CancelCategory == AppointmentCancelCategories.Replaced), db, filter);
+
+    /// <summary>ALV-N036: every appointment except an original cancelled as replaced (its replacement is counted as the normal appointment it is).</summary>
+    public static IQueryable<Appointment> NotReplaced(IQueryable<Appointment> query) =>
+        query.Where(a => a.CancelCategory == null || a.CancelCategory != AppointmentCancelCategories.Replaced);
+
+    private static IQueryable<Appointment> Scoped(IQueryable<Appointment> source, AlveraDbContext db, ReportFilter filter)
     {
-        var query = db.Appointments.AsNoTracking().Where(a => a.StartUtc >= filter.StartUtc && a.StartUtc < filter.EndUtc);
+        var query = source.Where(a => a.StartUtc >= filter.StartUtc && a.StartUtc < filter.EndUtc);
         var providers = filter.ProviderIds.ToArray();
         if (providers.Length > 0) query = query.Where(a => providers.Contains(a.ProviderProfileId));
         if (filter.LocationId is { } location) query = query.Where(a => db.Operatories.Any(o => o.Id == a.OperatoryId && o.LocationId == location));

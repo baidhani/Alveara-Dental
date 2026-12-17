@@ -1,4 +1,4 @@
-using System.Runtime.CompilerServices;
+﻿using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -52,6 +52,29 @@ public class IndexRecallPlanAuditMigrationTests : SafetyTestBase
         $"FROM sys.indexes i JOIN sys.index_columns ic ON ic.[object_id] = i.[object_id] AND ic.[index_id] = i.[index_id] JOIN sys.columns c ON c.[object_id] = ic.[object_id] AND c.[column_id] = ic.[column_id] " +
         $"WHERE i.[object_id] = OBJECT_ID(N'[AuditLogEntries]') AND i.[name] = N'{IndexName}' ORDER BY ic.[is_included_column], ic.[key_ordinal], c.[name]");
 
+    /// <summary>
+    /// ALV-N028 Stage 1 (stale-test correction): every upgrade from below this migration also re-runs the later CodeProviderSpecialties, whose count report appends exactly one
+    /// audit row per run while provider rows exist (CodeProviderSpecialties.CountReport, proven in CodeProviderSpecialtiesMigrationTests). So: every earlier row must be unchanged,
+    /// byte for byte, and the only other rows are exactly <paramref name="upgrades"/> such reports (one per upgrade run), each with its fixed shape.
+    /// </summary>
+    private async Task AssertKeptPlusCountReportsAsync(List<string> kept, int upgrades)
+    {
+        var now = await ContentsAsync();
+        Assert.Equal(kept, now.Where(kept.Contains).ToList());
+        Assert.Equal(kept.Count, now.Count(kept.Contains));
+        var added = now.Where(r => !kept.Contains(r)).ToList();
+        var providers = (await RowsAsync("SELECT CONVERT(nvarchar(10), COUNT(*)) AS [Value] FROM [ProviderProfiles]")).Single();
+        Assert.Equal(providers == "0" ? 0 : upgrades, added.Count);
+        foreach (var row in added)
+        {
+            var id = row.Split('|')[0];
+            Assert.Equal("ProviderSpecialtiesCoded|ProviderProfile|00000000-0000-0000-0000-000000000000|-|-", (await RowsAsync(
+                "SELECT [EventType] + N'|' + [EntityType] + N'|' + CONVERT(nvarchar(36), [TargetUserAccountId]) + N'|' + ISNULL(CONVERT(nvarchar(36), [PerformedByUserAccountId]), N'-') + N'|' + ISNULL([Reason], N'-') AS [Value] " +
+                $"FROM [AuditLogEntries] WHERE [Id] = '{id}'")).Single());
+            Assert.Matches(@"\|Upgrade \(ALV-N027 slice 6\): provider specialties coded with catalogue version 1\. GEN=\d+, HYG=\d+, .*\. Providers needing review: \d+\. Actor: system \(upgrade\)\.\|-$", row);
+        }
+    }
+
     /// <summary>Every audit row, every column, the two type columns as their stored bytes.</summary>
     private Task<List<string>> ContentsAsync() => RowsAsync(
         "SELECT CONVERT(nvarchar(36), [Id]) + N'|' + ISNULL(CONVERT(nvarchar(max), CAST([EntityType] AS varbinary(max)), 1), N'NULL') + N'|' + CONVERT(nvarchar(max), CAST([EventType] AS varbinary(max)), 1) + N'|' + " +
@@ -77,7 +100,7 @@ public class IndexRecallPlanAuditMigrationTests : SafetyTestBase
         await MigrateUpAsync();
         var up = await ColumnsAsync();
         Assert.Equal(before.Select(c => c.Replace("|-1|", "|200|")), up);                                        // same type, 100 code units, same nullability and collation
-        Assert.Equal(contents, await ContentsAsync());                                                              // every stored byte unchanged
+        await AssertKeptPlusCountReportsAsync(contents, 1);                                                          // every stored byte unchanged
         Assert.Equal(new[]
         {
             "0|NONCLUSTERED|1|0|0|EntityType", "0|NONCLUSTERED|2|0|0|TargetUserAccountId", "0|NONCLUSTERED|3|0|0|EventType", "0|NONCLUSTERED|4|0|1|TimestampUtc",
@@ -87,11 +110,11 @@ public class IndexRecallPlanAuditMigrationTests : SafetyTestBase
         await MigrateToAsync(await MigrationBeforeThisAsync());
         Assert.Equal(before, await ColumnsAsync());                                                                  // back to max, same collation
         Assert.Empty(await IndexAsync());
-        Assert.Equal(contents, await ContentsAsync());
+        await AssertKeptPlusCountReportsAsync(contents, 1);
 
         await MigrateUpAsync();
         Assert.Equal(up, await ColumnsAsync());
-        Assert.Equal(contents, await ContentsAsync());
+        await AssertKeptPlusCountReportsAsync(contents, 2);
         Assert.Equal(5, (await IndexAsync()).Count);
     }
 
@@ -103,7 +126,7 @@ public class IndexRecallPlanAuditMigrationTests : SafetyTestBase
         await SeedAsync(hundred, hundred);
         var contents = await ContentsAsync();
         await MigrateUpAsync();
-        Assert.Equal(contents, await ContentsAsync());
+        await AssertKeptPlusCountReportsAsync(contents, 1);
 
         await MigrateToAsync(await MigrationBeforeThisAsync());
         await SeedAsync(new string('y', 101), "Fine");

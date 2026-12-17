@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./support/realBackendTest";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -396,7 +396,10 @@ test("PATIENT SWITCH: another patient's forms never appear under this patient, a
     headers: { "X-CSRF-Token": token, "Idempotency-Key": `forms-e2e-b-${stamp}` },
     data: { firstName: "Ben", lastName: "Other", dateOfBirth: "1990-01-01", sex: "Male", phone: "555-020-0200", addressLine1: "2 Oak St", city: "Austin", state: "TX", postalCode: "78701" },
   });
-  ids.other = (await reg.json()).id;
+  // ALV-N028 R13: the registration is asserted before the id is used (Window 1 R12 showed "Could not load the patient" here and the id could not be traced)
+  expect(reg.status(), "registration of the second patient").toBe(201);
+  ids.other = ((await reg.json()) as { id?: unknown }).id as string;
+  expect(ids.other, "registered patient id").toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
   await desk.goto(`/patients/${ids.other}/forms`);
   await expect(desk.getByText("No forms yet")).toBeVisible();
   await desk.goto(`/patients/${ids.other}/forms/${ids.form}`);
@@ -414,7 +417,6 @@ test("TEMPLATE PAGE: the editor is its own page; create and publish are stored o
   const outcome: Record<string, unknown> = {};
   const key = `f6-page-${stamp}`;
   const listOf = async () => (await api(manager, "get", "/api/forms/templates")).body as unknown as Array<{ id: string; key: string; current?: { versionNumber: number } }>;
-  const focusedText = () => manager.evaluate(() => (document.activeElement as HTMLElement | null)?.textContent?.trim() ?? "");
 
   // 1. New template: Cancel creates nothing and returns to the opener
   await manager.goto("/admin/form-templates");
@@ -457,7 +459,8 @@ test("TEMPLATE PAGE: the editor is its own page; create and publish are stored o
   ids.pageTemplate = made[0].id;
   outcome.createReturns = new URL(manager.url()).pathname === "/admin/form-templates";
   expect.soft(outcome.createReturns, "Create returns to the list").toBe(true);
-  outcome.createFocus = (await focusedText()).startsWith("Page-made consent");
+  // the list focuses the saved row once it has loaded (after the notice shows): wait with the same bounded toBeFocused() as the Cancel check
+  outcome.createFocus = await expect(manager.getByRole("button", { name: /^Page-made consent/ })).toBeFocused().then(() => true, () => false);
   expect.soft(outcome.createFocus, "Create focuses the saved template's row").toBe(true);
 
   // 3. Existing template: its own URL; refresh and a deep link reload it
@@ -487,7 +490,8 @@ test("TEMPLATE PAGE: the editor is its own page; create and publish are stored o
     await manager.getByRole("button", { name: "Publish new version" }).click();
     await expect(manager.getByText("Version 2 published.")).toBeVisible();
     expect((await listOf()).find((t) => t.id === ids.pageTemplate)!.current!.versionNumber, "one new version").toBe(2);
-    outcome.publishFocus = new URL(manager.url()).pathname === "/admin/form-templates" && (await focusedText()).startsWith("Page-made consent");
+    outcome.publishFocus = new URL(manager.url()).pathname === "/admin/form-templates"
+      && await expect(manager.getByRole("button", { name: /^Page-made consent/ })).toBeFocused().then(() => true, () => false);
     expect.soft(outcome.publishFocus, "Publish returns to the list with focus on the row").toBe(true);
 
     // 6. Cancel from an existing template: nothing published, focus on its row

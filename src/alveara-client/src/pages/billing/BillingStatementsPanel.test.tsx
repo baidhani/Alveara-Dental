@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
+import { setRenderDateFormat } from "../../time/dateFormat";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import type { PatientDetail } from "../../services/patientsApi";
@@ -84,7 +85,7 @@ const chargeSource = (over: Partial<ChargeSource> = {}): ChargeSource => ({
 });
 const agingView = (): AgingView => ({ asOfUtc: "2030-02-01T10:00:00Z", currency: "USD", buckets: aging, openCharges: statement().openCharges });
 const timelineOf = (): TimelineEvent[] => [
-  { atUtc: "2030-01-01T10:00:00Z", type: "Charge", number: 1, summary: "Charge for PERIO-1 Periodontal maintenance", amount: 100, source: "Completed procedure performed 2030-01-01", actorName: "Beth Billing", planItemId: "i1", completedProcedureId: "cp1" },
+  { atUtc: "2030-01-01T10:00:00Z", type: "Charge", number: 1, summary: "Charge for PERIO-1 Periodontal maintenance", amount: 100, source: "Completed procedure performed 2030-01-03", actorName: "Beth Billing", planItemId: "i1", completedProcedureId: "cp1", sourcePerformedOn: "2030-01-03" },
   { atUtc: "2030-01-02T10:00:00Z", type: "Payment", number: 3, summary: "Payment by Cash", amount: -90, source: null, actorName: "Beth Billing" },
 ];
 
@@ -325,9 +326,36 @@ describe("the timeline and aging", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Show the timeline" }));
     const list = await screen.findByRole("list", { name: "Account timeline" });
     expect(within(list).getByText(/Charge for PERIO-1 Periodontal maintenance/)).toBeInTheDocument();
-    expect(within(list).getByText(/Completed procedure performed 2030-01-01/)).toBeInTheDocument();
+    expect(within(list).getByText(/Completed procedure performed 01\/03\/2030/)).toBeInTheDocument();                // ALV-N028 G5 (U-094): the practice format (MDY default), from sourcePerformedOn
     expect(within(list).getAllByRole("listitem")).toHaveLength(2);
     expect(within(list).queryByRole("link", { name: "Clinical history" })).not.toBeInTheDocument();      // billing permission alone offers no link to the clinical record
+  });
+
+  // ALV-N028 preflight (U-119): a no-show fee's appointment date and time come from their own field, in the practice format; the server sentence is only the fallback
+  it("shows a no-show fee's appointment in the practice date and time format, falling back to the server text", async () => {
+    const fee = (start: string | null): TimelineEvent => ({ atUtc: "2030-01-15T10:00:00Z", type: "NoShowFee", number: 4, summary: "No-show fee - appointment 14 Jan 2030 09:00", amount: 25, source: null, actorName: "System", appointmentStartUtc: start });
+    stubApi({ timeline: () => json([fee("2030-01-14T09:00:00Z"), { ...fee(null), number: 5 }]) });
+    await openPanel(false);
+    await openBillingSection(userEvent.setup(), "Timeline");
+    await userEvent.click(await screen.findByRole("button", { name: "Show the timeline" }));
+    const items = within(await screen.findByRole("list", { name: "Account timeline" })).getAllByRole("listitem");
+    expect(items[0]).toHaveTextContent(/No-show fee - appointment 01\/14\/2030 \d{1,2}:00 [AP]M/);   // the hour follows the render zone (machine zone in tests)
+    expect(items[0]).not.toHaveTextContent("14 Jan 2030");
+    expect(items[1]).toHaveTextContent("No-show fee - appointment 14 Jan 2030 09:00");
+  });
+
+  // ALV-N028 G5 (U-094): the performed date comes from its own field and follows the practice date format; the server's ISO sentence is not shown
+  it("shows the charge's performed date in the practice date format", async () => {
+    act(() => setRenderDateFormat("DMY"));
+    try {
+      stubApi();
+      await openPanel(false);
+      await openBillingSection(userEvent.setup(), "Timeline");
+      await userEvent.click(await screen.findByRole("button", { name: "Show the timeline" }));
+      const list = await screen.findByRole("list", { name: "Account timeline" });
+      expect(within(list).getByText(/Completed procedure performed 03\/01\/2030/)).toBeInTheDocument();
+      expect(within(list).queryByText(/2030-01-03/)).not.toBeInTheDocument();
+    } finally { act(() => setRenderDateFormat("MDY")); }
   });
 
   it("says the timeline could not be loaded rather than showing an empty history, and leaves aging out when it cannot be read", async () => {

@@ -48,7 +48,7 @@ public class ProviderActivityDrillService(AlveraDbContext db, IOptions<ReportOpt
             }
             else
             {
-                query = db.Appointments.AsNoTracking().Where(a => a.StartUtc >= filter.StartUtc && a.StartUtc < filter.EndUtc);
+                query = ReportSupport.NotReplaced(db.Appointments.AsNoTracking()).Where(a => a.StartUtc >= filter.StartUtc && a.StartUtc < filter.EndUtc);   // ALV-N036
                 if (chosen.Length > 0) query = query.Where(a => chosen.Contains(a.ProviderProfileId));
                 if (criteria.ProviderId is { } booked) query = query.Where(a => a.ProviderProfileId == booked);
                 if (criteria.Measure != ActivityMeasures.Booked) query = query.Where(a => a.Status == criteria.Measure);

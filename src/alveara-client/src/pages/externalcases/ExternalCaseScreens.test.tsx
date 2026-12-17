@@ -415,6 +415,16 @@ describe("ALV-009-C02 outside parties", () => {
     expect((await axe(view.container)).violations).toEqual([]);
   });
 
+  // ALV-N028 G5 (U-058): the table sits in a labelled, keyboard-reachable region that scrolls on its own, so a phone never scrolls the page sideways
+  it("puts the table in a labelled scrolling region the keyboard can reach", async () => {
+    page();
+    await screen.findByText("Dr. Rivera Endodontics");
+    const region = screen.getByRole("region", { name: "Outside parties (table)" });
+    expect(region).toHaveClass("alv-table-scroll");
+    expect(region).toHaveAttribute("tabindex", "0");
+    expect(region.querySelector("table")).not.toBeNull();
+  });
+
   // ALV-N027 S3-11 (A4 F1, rows 62a/62b): Add and Edit open a side panel first; the checks, payloads and messages are unchanged.
   const openAdd = async () => userEvent.click(await screen.findByRole("button", { name: "Add outside party" }));
 

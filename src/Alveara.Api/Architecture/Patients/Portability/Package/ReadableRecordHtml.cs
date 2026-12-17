@@ -16,7 +16,8 @@ public static class ReadableRecordHtml
         html.Append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n");
         html.Append("<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">\n");
         html.Append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
-        html.Append("<title>").Append(E($"Patient record: {record.PatientName}")).Append("</title>\n<style>").Append(Style).Append("</style>\n</head>\n<body>\n");
+        html.Append("<title>").Append(E(record.IsFiltered ? $"Patient record (permission-filtered, not complete): {record.PatientName}" : $"Patient record: {record.PatientName}"))
+            .Append("</title>\n<style>").Append(Style).Append("</style>\n</head>\n<body>\n");
         html.Append("<header>\n<h1>").Append(E(record.PatientName)).Append("</h1>\n");
         html.Append("<p class=\"meta\">Patient record copy. Made ").Append(E(context.GeneratedAt)).Append(", export ").Append(E(context.ExportId.ToString())).Append(". All times are in the practice time zone (").Append(E(context.TimeZoneId)).Append(").</p>\n");
         html.Append("<p class=\"notice\">This page holds personal health information. Keep it where only people allowed to see it can reach it, and delete it when it is no longer needed. ");
@@ -25,7 +26,14 @@ public static class ReadableRecordHtml
             : context.DocumentFilesIncluded
                 ? "Document files (scans, images, letters) are listed here and are in the package's <em>documents</em> folder, in this patient's own folder. manifest.json says whether each one could be included."
                 : "This package was made without the document files. Documents are listed here and in manifest.json only.");
-        html.Append("</p>\n</header>\n<main>\n");
+        html.Append("</p>\n");
+        if (record.IsFiltered)
+        {
+            // ALV-N028 preflight G5 (U-116): a permission-filtered record can never be mistaken for the complete one; it names the parts left out, never anything inside them
+            html.Append("<p class=\"filtered\" role=\"note\"><strong>Permission-filtered record: this is NOT the complete patient record.</strong> It holds only the parts of the record the person who made it may see. ");
+            html.Append("Left out: ").Append(E(string.Join(", ", record.LeftOut!))).Append(".</p>\n");
+        }
+        html.Append("</header>\n<main>\n");
 
         html.Append("<section aria-labelledby=\"s-summary\">\n<h2 id=\"s-summary\">Patient</h2>\n<dl>\n");
         foreach (var fact in record.Summary) html.Append("<dt>").Append(E(fact.Label)).Append("</dt><dd>").Append(Cell(fact.Value)).Append("</dd>\n");
@@ -69,7 +77,7 @@ public static class ReadableRecordHtml
     private const string Style = """
         body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1b1f23;background:#fff;margin:0;padding:24px;max-width:1100px;margin-inline:auto}
         h1{font-size:1.7rem;margin:0 0 4px}h2{font-size:1.15rem;margin:28px 0 8px;border-bottom:2px solid #1f4e79;padding-bottom:4px;color:#1f4e79}
-        .meta{color:#4a5560;margin:0 0 8px}.notice{background:#fff7e0;border:1px solid #d9b44a;padding:10px 12px;border-radius:4px}
+        .meta{color:#4a5560;margin:0 0 8px}.filtered{background:#fde8e8;border:2px solid #b42318;padding:10px 12px;border-radius:4px;margin-top:8px}.notice{background:#fff7e0;border:1px solid #d9b44a;padding:10px 12px;border-radius:4px}
         .note{color:#4a5560;margin:4px 0}.none{color:#4a5560;font-style:italic}
         dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px}dt{font-weight:600}dd{margin:0}
         nav ul{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;padding:0;margin:20px 0}a{color:#1f4e79}

@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./support/realBackendTest";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { execFileSync } from "node:child_process";
@@ -147,7 +147,7 @@ async function commitValidRows(page: Page, count: number) {
 
 const ledger = async (patientId: string) => (await api(admin, "get", `/api/patients/${patientId}/billing`)).body as any;
 const verification = async (patientId: string) => (await api(admin, "get", `/api/patients/${patientId}/billing/verification`)).body as any;
-const findPatients = async (query: string) => (await api(admin, "get", `/api/patients?q=${encodeURIComponent(query)}&includeInactive=false&take=25`)).body as any[];
+const findPatients = async (query: string) => (await api(admin, "post", "/api/patients/search", { q: query, includeInactive: false, take: 25 })).body   // U-124: the term in the body as any[];
 const batch = async (id: string) => (await api(admin, "get", `/api/import-batches/${id}`)).body as any;
 
 const PATIENT_HEADER = "First Name,Last Name,DOB,Phone,Email,Address,City,State,Zip";

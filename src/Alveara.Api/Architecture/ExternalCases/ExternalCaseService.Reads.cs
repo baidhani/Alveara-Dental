@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Alveara.Api.Architecture.History;
 
 namespace Alveara.Api.Architecture.ExternalCases;
 
@@ -12,7 +13,8 @@ public sealed record ExternalCaseCounts(int Open, int Overdue, int Closed);
 public sealed record ExternalCasePage(IReadOnlyList<ExternalCaseListItem> Items, int Total, int Page, int PageSize, ExternalCaseCounts Counts);
 
 /// <summary>One entry of a patient's referral and lab history across all their cases, newest first.</summary>
-public sealed record PatientCaseTimelineEntry(string CaseKind, Guid CaseId, string CaseSummary, string CaseStatus, string EventKind, string? FromStatus, string? ToStatus, Guid? DocumentId, Guid ActorUserId, string? ActorName, DateTimeOffset OccurredAtUtc, string? Note);
+/// <param name="SameInstantOrderUnknown">U-123: true when this entry shares its time with another listed one and their recorded order is not known.</param>
+public sealed record PatientCaseTimelineEntry(string CaseKind, Guid CaseId, string CaseSummary, string CaseStatus, string EventKind, string? FromStatus, string? ToStatus, Guid? DocumentId, Guid ActorUserId, string? ActorName, DateTimeOffset OccurredAtUtc, string? Note, bool SameInstantOrderUnknown = false);
 
 public partial class ExternalCaseService
 {
@@ -97,11 +99,12 @@ public partial class ExternalCaseService
                             where (e.ReferralCaseId != null && referralIds.Contains(e.ReferralCaseId.Value)) || (e.LabCaseId != null && labIds.Contains(e.LabCaseId.Value))
                             join u in db.UserAccounts.AsNoTracking() on e.ActorUserId equals u.Id into users
                             from u in users.DefaultIfEmpty()
-                            orderby e.OccurredAtUtc descending, e.Id
-                            select new { e.ReferralCaseId, e.LabCaseId, e.Kind, e.FromStatus, e.ToStatus, e.DocumentId, e.ActorUserId, ActorName = u == null ? null : u.Username, e.OccurredAtUtc, e.Note })
+                            orderby e.OccurredAtUtc descending, e.RecordedSequence descending, e.Id   // U-123: newest first, in recorded order within an instant
+                            select new { e.ReferralCaseId, e.LabCaseId, e.Kind, e.FromStatus, e.ToStatus, e.DocumentId, e.ActorUserId, ActorName = u == null ? null : u.Username, e.OccurredAtUtc, e.Note, e.RecordedSequence })
             .Take(MaxTimelineEntries).ToListAsync(ct);
-        return events.Select(e => e.ReferralCaseId is { } r
-            ? new PatientCaseTimelineEntry(ExternalCaseKinds.Referral, r, referrals.First(x => x.Id == r).Summary, referrals.First(x => x.Id == r).Status, e.Kind, e.FromStatus, e.ToStatus, e.DocumentId, e.ActorUserId, e.ActorName, e.OccurredAtUtc, e.Note)
-            : new PatientCaseTimelineEntry(ExternalCaseKinds.Lab, e.LabCaseId!.Value, labs.First(x => x.Id == e.LabCaseId).Summary, labs.First(x => x.Id == e.LabCaseId).Status, e.Kind, e.FromStatus, e.ToStatus, e.DocumentId, e.ActorUserId, e.ActorName, e.OccurredAtUtc, e.Note)).ToList();
+        var unknownOrder = HistoryOrder.SameInstantOrderUnknown(events, e => e.OccurredAtUtc, e => e.RecordedSequence);
+        return events.Select((e, i) => e.ReferralCaseId is { } r
+            ? new PatientCaseTimelineEntry(ExternalCaseKinds.Referral, r, referrals.First(x => x.Id == r).Summary, referrals.First(x => x.Id == r).Status, e.Kind, e.FromStatus, e.ToStatus, e.DocumentId, e.ActorUserId, e.ActorName, e.OccurredAtUtc, e.Note, unknownOrder[i])
+            : new PatientCaseTimelineEntry(ExternalCaseKinds.Lab, e.LabCaseId!.Value, labs.First(x => x.Id == e.LabCaseId).Summary, labs.First(x => x.Id == e.LabCaseId).Status, e.Kind, e.FromStatus, e.ToStatus, e.DocumentId, e.ActorUserId, e.ActorName, e.OccurredAtUtc, e.Note, unknownOrder[i])).ToList();
     }
 }

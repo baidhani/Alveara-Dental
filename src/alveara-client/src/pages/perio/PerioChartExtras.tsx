@@ -112,7 +112,7 @@ function PerioLinkDialog({ chart, title, onClose, onLinked }: { chart: PerioChar
       <FocusFirstError>
         <form className="alv-perio__linkform" aria-label="Link this chart" onSubmit={(e) => { e.preventDefault(); void add(); }}>
           {failure && <p className="alv-perio__fielderror" role="alert">{failure}</p>}
-          <label>Link to
+          <label>Link this chart to
             <select value={type} onChange={(e) => setType(e.target.value)} disabled={busy}>{PERIO_LINK_TYPES.map((t) => <option key={t} value={t}>{PERIO_LINK_LABELS[t]}</option>)}</select>
           </label>
           {isDiagnosis ? (

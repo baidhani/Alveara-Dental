@@ -33,6 +33,8 @@ export interface ItemReadiness {
   chargeExists: boolean;
   /** ALV-008-C02: completed the old, state-only way and not yet adopted: it has no provider, encounter, performed time, chart effect or charge of its own. */
   legacyCompleted: boolean;
+  /** ALV-N028 U-135: when the acceptance a performed-time rule compares with was recorded (to the millisecond), or null/absent when none applies. */
+  acceptedAtUtc?: string | null;
 }
 
 export interface ProviderChoice {
@@ -53,6 +55,8 @@ export interface CompletionReadiness {
   items: ItemReadiness[];
   providers: ProviderChoice[];
   encounters: EncounterChoice[];
+  /** ALV-N028 U-135: the server's time when the readiness was read; the performed-time default starts from it, not from the workstation clock. */
+  serverTimeUtc?: string | null;
 }
 
 export interface ChargeEffectView {

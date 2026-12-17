@@ -1,0 +1,2082 @@
+{
+ "Alveara.Api.Tests.AccountBootstrapMigrationTests": {
+  "seconds": 44.5,
+  "source": "estimate: 7 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AccountSafetyTests": {
+  "seconds": 171.7,
+  "source": "estimate: 27 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AccountServiceAuditTests": {
+  "seconds": 9.8,
+  "source": "estimate: 4 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AccountServiceLoginTests": {
+  "seconds": 29.4,
+  "source": "estimate: 12 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AccountServiceMfaTests": {
+  "seconds": 80.9,
+  "source": "estimate: 33 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AccountServicePasswordResetTests": {
+  "seconds": 9.8,
+  "source": "estimate: 4 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AccountServiceRoleChangeTests": {
+  "seconds": 7.4,
+  "source": "estimate: 3 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AllPatientsPackageTests": {
+  "seconds": 31.9,
+  "source": "estimate: 13 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AllergyCheckTests": {
+  "seconds": 0.3,
+  "source": "estimate: 27 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AlternateCollationAuditMigrationTests": {
+  "seconds": 6.4,
+  "source": "estimate: 1 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ApiFallbackBoundaryTests": {
+  "seconds": 2.9,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.ApiHarnessStorageCleanupTests": {
+  "seconds": 1.2,
+  "source": "estimate: 3 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AppointmentImportFieldsTests": {
+  "seconds": 0,
+  "source": "estimate: 4 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AppointmentLifecycleApiTests": {
+  "seconds": 9,
+  "source": "estimate: 23 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AppointmentLifecycleTests": {
+  "seconds": 61.3,
+  "source": "estimate: 25 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AppointmentMergeScopeMigrationTests": {
+  "seconds": 19.1,
+  "source": "estimate: 3 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AppointmentMoveDestinationMigrationTests": {
+  "seconds": 95.4,
+  "source": "estimate: 15 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AppointmentMoveHistoryTests": {
+  "seconds": 22.1,
+  "source": "estimate: 9 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AppointmentReplacementApiTests": {
+  "seconds": 1.6,
+  "source": "estimate: 4 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AppointmentReplacementMigrationTests": {
+  "seconds": 44.5,
+  "source": "estimate: 7 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AppointmentReplacementPlanLinkTests": {
+  "seconds": 9.8,
+  "source": "estimate: 4 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AppointmentReplacementPlanRaceTests": {
+  "seconds": 24.5,
+  "source": "estimate: 10 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AppointmentReplacementRaceTests": {
+  "seconds": 14.7,
+  "source": "estimate: 6 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AppointmentReplacementRefusalTests": {
+  "seconds": 19.6,
+  "source": "estimate: 8 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AppointmentReplacementTests": {
+  "seconds": 56.4,
+  "source": "estimate: 23 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AppointmentSchedulerTests": {
+  "seconds": 100.5,
+  "source": "estimate: 41 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AppointmentsApiTests": {
+  "seconds": 11.7,
+  "source": "estimate: 30 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AuditLogApiTests": {
+  "seconds": 1.6,
+  "source": "estimate: 4 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AuditLogImmutabilityTests": {
+  "seconds": 14.7,
+  "source": "estimate: 6 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AuditSessionLifecycleTests": {
+  "seconds": 3.1,
+  "source": "estimate: 8 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AuthControllerMfaConfirmSessionTests": {
+  "seconds": 0.8,
+  "source": "estimate: 2 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AuthControllerPermissionMatrixTests": {
+  "seconds": 3.1,
+  "source": "estimate: 8 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AuthControllerRbacTests": {
+  "seconds": 3.9,
+  "source": "estimate: 10 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AuthControllerTests": {
+  "seconds": 2,
+  "source": "estimate: 5 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AuthCookieAttributesTests": {
+  "seconds": 0.4,
+  "source": "estimate: 1 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AuthRateLimitTests": {
+  "seconds": 1.6,
+  "source": "estimate: 4 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AuthorizationArchitectureTests": {
+  "seconds": 0.1,
+  "source": "estimate: 5 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AuthorizationOverheadComparison": {
+  "seconds": 0.4,
+  "source": "estimate: 1 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.AvailabilityConcurrencyTests": {
+  "seconds": 12.3,
+  "source": "estimate: 5 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BackgroundJobPhiSafeLoggingTests": {
+  "seconds": 2.5,
+  "source": "estimate: 1 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BackgroundJobTests": {
+  "seconds": 27,
+  "source": "estimate: 11 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BackupAlertApiTests": {
+  "seconds": 3.1,
+  "source": "estimate: 8 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BackupAlertTests": {
+  "seconds": 19.6,
+  "source": "estimate: 8 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BackupApiTests": {
+  "seconds": 5.9,
+  "source": "estimate: 15 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BackupCryptoTests": {
+  "seconds": 30,
+  "source": "heavy-class pilot wall time 2026-12-16"
+ },
+ "Alveara.Api.Tests.BackupRecoveryHardeningTests": {
+  "seconds": 12.5,
+  "source": "estimate: 32 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BackupRestoreTests": {
+  "seconds": 7.8,
+  "source": "estimate: 20 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BackupSchedulerTests": {
+  "seconds": 22.1,
+  "source": "estimate: 9 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BackupServiceTests": {
+  "seconds": 49,
+  "source": "estimate: 20 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BackupSnapshotTests": {
+  "seconds": 2.5,
+  "source": "estimate: 1 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BalancesReportTests": {
+  "seconds": 19.6,
+  "source": "estimate: 8 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BaselineNameKeyMigrationTests": {
+  "seconds": 124.5,
+  "source": "estimate: 7 cases x 17.78 s (process rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingApiTests": {
+  "seconds": 9,
+  "source": "estimate: 23 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingChargeSourceApiTests": {
+  "seconds": 4.3,
+  "source": "estimate: 11 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingDocumentBuilderTests": {
+  "seconds": 0.2,
+  "source": "estimate: 15 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingDocumentReplacementMigrationTests": {
+  "seconds": 50.9,
+  "source": "estimate: 8 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingDocumentReplacementTests": {
+  "seconds": 7.4,
+  "source": "estimate: 3 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingDocumentServiceTests": {
+  "seconds": 46.6,
+  "source": "estimate: 19 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingDocumentTemplateVersionServiceTests": {
+  "seconds": 19.6,
+  "source": "estimate: 8 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingLedgerApiTests": {
+  "seconds": 10.1,
+  "source": "estimate: 26 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingLedgerMathTests": {
+  "seconds": 0.2,
+  "source": "estimate: 17 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingLedgerReadConsistencyTests": {
+  "seconds": 12.3,
+  "source": "estimate: 5 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingLedgerSchemaTests": {
+  "seconds": 80.9,
+  "source": "estimate: 33 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingLedgerServiceTests": {
+  "seconds": 56.4,
+  "source": "estimate: 23 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingPayerEligibilityTests": {
+  "seconds": 9.8,
+  "source": "estimate: 4 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingProcedureChargeContractTests": {
+  "seconds": 24.5,
+  "source": "estimate: 10 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingReceiptConcurrencyTests": {
+  "seconds": 9.8,
+  "source": "estimate: 4 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingReconciliationTests": {
+  "seconds": 2.5,
+  "source": "estimate: 1 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingRefundConcurrencyTests": {
+  "seconds": 12.3,
+  "source": "estimate: 5 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingRefundMathTests": {
+  "seconds": 0.1,
+  "source": "estimate: 10 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingRefundMigrationTests": {
+  "seconds": 6.4,
+  "source": "estimate: 1 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingRefundSchemaTests": {
+  "seconds": 147,
+  "source": "estimate: 60 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingRefundServiceTests": {
+  "seconds": 61.3,
+  "source": "estimate: 25 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingResponsibilityAndMethodAnswersTests": {
+  "seconds": 9.8,
+  "source": "estimate: 4 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingResponsibilityServiceTests": {
+  "seconds": 53.9,
+  "source": "estimate: 22 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingSchemaTests": {
+  "seconds": 56.4,
+  "source": "estimate: 23 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingServiceTests": {
+  "seconds": 71.1,
+  "source": "estimate: 29 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingStatementsApiTests": {
+  "seconds": 11.7,
+  "source": "estimate: 30 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BillingTimelineAgingTests": {
+  "seconds": 12.3,
+  "source": "estimate: 5 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BlobStorageTests": {
+  "seconds": 0,
+  "source": "estimate: 4 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BlockedTimeCalendarLabelMigrationTests": {
+  "seconds": 70,
+  "source": "estimate: 11 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BlockedTimeOverlapTests": {
+  "seconds": 39.2,
+  "source": "estimate: 16 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BulkImportPermissionTests": {
+  "seconds": 0,
+  "source": "estimate: 4 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.BusinessCalendarTests": {
+  "seconds": 0,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.CalendarBlockedTimeApiTests": {
+  "seconds": 9,
+  "source": "estimate: 23 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.CancelCategoryClientParityTests": {
+  "seconds": 0,
+  "source": "estimate: 2 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.CancellationCategoryTests": {
+  "seconds": 27,
+  "source": "estimate: 11 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.CancellationReportTests": {
+  "seconds": 14.7,
+  "source": "estimate: 6 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ChainClockAdvanceTests": {
+  "seconds": 2,
+  "source": "estimate: 5 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ChainClockSeamTests": {
+  "seconds": 2.3,
+  "source": "estimate: 6 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ChainHostClockParseTests": {
+  "seconds": 0.1,
+  "source": "estimate: 9 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ChainRequestDiagnosticsTests": {
+  "seconds": 0.1,
+  "source": "estimate: 11 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.CheckInDstDayRuleTests": {
+  "seconds": 4.9,
+  "source": "estimate: 2 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.CheckInReadinessTests": {
+  "seconds": 36.8,
+  "source": "estimate: 15 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.CheckoutTests": {
+  "seconds": 53.9,
+  "source": "estimate: 22 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ClearanceServiceTests": {
+  "seconds": 152.6,
+  "source": "estimate: 24 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ClinicalEncounterSchemaTests": {
+  "seconds": 83.3,
+  "source": "estimate: 34 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ClinicalNamesTests": {
+  "seconds": 0,
+  "source": "estimate: 2 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ClinicalPermissionTests": {
+  "seconds": 0.4,
+  "source": "estimate: 37 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ClinicalRecordApiTests": {
+  "seconds": 11.7,
+  "source": "estimate: 30 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ClinicalRecordCopyApiTests": {
+  "seconds": 6.2,
+  "source": "estimate: 16 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ClinicalRecordCopyOwnershipTests": {
+  "seconds": 12.3,
+  "source": "estimate: 5 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ClinicalRecordSchemaTests": {
+  "seconds": 58.8,
+  "source": "estimate: 24 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ClinicalRecordServiceTests": {
+  "seconds": 85.8,
+  "source": "estimate: 35 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ClinicalReportsApiTests": {
+  "seconds": 2,
+  "source": "estimate: 5 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ClinicalReportsTests": {
+  "seconds": 24.5,
+  "source": "estimate: 10 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.CodeProviderSpecialtiesMigrationTests": {
+  "seconds": 159,
+  "source": "estimate: 25 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.CollectPaymentsApiTests": {
+  "seconds": 3.9,
+  "source": "estimate: 10 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.CompleteRecordAccessTests": {
+  "seconds": 17.2,
+  "source": "estimate: 7 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.CompletedProcedureAdoptionHardeningTests": {
+  "seconds": 19.6,
+  "source": "estimate: 8 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.CompletedProcedureAdoptionServiceTests": {
+  "seconds": 66.2,
+  "source": "estimate: 27 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.CompletedProcedureAmendmentTests": {
+  "seconds": 34.3,
+  "source": "estimate: 14 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.CompletedProcedureEffectsTests": {
+  "seconds": 44.1,
+  "source": "estimate: 18 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.CompletedProcedureHistoryTests": {
+  "seconds": 12.3,
+  "source": "estimate: 5 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.CompletedProcedureMigrationTests": {
+  "seconds": 6.4,
+  "source": "estimate: 1 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.CompletedProcedureSchemaTests": {
+  "seconds": 127.4,
+  "source": "estimate: 52 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.CompletedProcedureServiceTests": {
+  "seconds": 51.5,
+  "source": "estimate: 21 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.CompletionAdoptionApiTests": {
+  "seconds": 8.2,
+  "source": "estimate: 21 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.CompletionAdoptionRulesTests": {
+  "seconds": 0.2,
+  "source": "estimate: 19 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.CompletionAdoptionSchemaTests": {
+  "seconds": 70,
+  "source": "estimate: 11 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.CompletionApiTests": {
+  "seconds": 12.1,
+  "source": "estimate: 31 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.CompletionChartEvidenceTests": {
+  "seconds": 139.9,
+  "source": "estimate: 22 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.CompletionDeadlockTests": {
+  "seconds": 24.5,
+  "source": "estimate: 10 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.CompletionReconciliationTests": {
+  "seconds": 27,
+  "source": "estimate: 11 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.CompletionRulesTests": {
+  "seconds": 0.2,
+  "source": "estimate: 23 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ConcurrencyGuardTests": {
+  "seconds": 7.4,
+  "source": "estimate: 3 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ConditionTypeServiceTests": {
+  "seconds": 241.7,
+  "source": "estimate: 38 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ConfigurationApiTests": {
+  "seconds": 3.9,
+  "source": "estimate: 10 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ConfirmationReminderDisplayTests": {
+  "seconds": 1.5,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.ConfirmationReminderJobTests": {
+  "seconds": 5.6,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.ConfirmationReminderSchemaTests": {
+  "seconds": 3.6,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.ConfirmationReminderSettingsTests": {
+  "seconds": 0.6,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.CsvParserTests": {
+  "seconds": 0.1,
+  "source": "estimate: 13 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.CultureEquivalenceTests": {
+  "seconds": 0,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.DataExportHistorySchemaTests": {
+  "seconds": 12.3,
+  "source": "estimate: 5 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DefaultMenuPermissionsFixtureTests": {
+  "seconds": 0,
+  "source": "estimate: 1 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DefaultTabPermissionsFixtureTests": {
+  "seconds": 0,
+  "source": "estimate: 1 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DemographicsMigrationTests": {
+  "seconds": 12.7,
+  "source": "estimate: 2 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DemographicsValidationTests": {
+  "seconds": 7.4,
+  "source": "estimate: 19 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DeploymentRecoveryTests": {
+  "seconds": 3.2,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.DeploymentSetupApiTests": {
+  "seconds": 0.8,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.DeploymentSetupServiceTests": {
+  "seconds": 0.7,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.DiagnosisApiTests": {
+  "seconds": 10.9,
+  "source": "estimate: 28 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DiagnosisFinalizedEncounterGuardTests": {
+  "seconds": 19.1,
+  "source": "estimate: 3 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DiagnosisFinalizedGuardMigrationTests": {
+  "seconds": 12.7,
+  "source": "estimate: 2 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DiagnosisMigrationTests": {
+  "seconds": 6.4,
+  "source": "estimate: 1 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DiagnosisReconciliationTests": {
+  "seconds": 24.5,
+  "source": "estimate: 10 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DiagnosisRulesTests": {
+  "seconds": 0.5,
+  "source": "estimate: 51 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DiagnosisSchemaTests": {
+  "seconds": 178.1,
+  "source": "estimate: 28 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DiagnosisServiceTests": {
+  "seconds": 248,
+  "source": "estimate: 39 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DiagnosisStructureApiTests": {
+  "seconds": 5.9,
+  "source": "estimate: 15 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DiagnosisStructureMigrationTests": {
+  "seconds": 6.4,
+  "source": "estimate: 1 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DiagnosisStructureRulesTests": {
+  "seconds": 0.5,
+  "source": "estimate: 46 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DiagnosisStructureSchemaTests": {
+  "seconds": 120.8,
+  "source": "estimate: 19 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DiagnosisStructureServiceTests": {
+  "seconds": 127.2,
+  "source": "estimate: 20 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DocumentApiTests": {
+  "seconds": 14.8,
+  "source": "estimate: 38 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DocumentBackupRestoreTests": {
+  "seconds": 2,
+  "source": "estimate: 5 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DocumentClassificationAccessApiTests": {
+  "seconds": 5.1,
+  "source": "estimate: 13 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DocumentContextServiceTests": {
+  "seconds": 68.6,
+  "source": "estimate: 28 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DocumentFileRulesTests": {
+  "seconds": 1.3,
+  "source": "estimate: 132 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DocumentImportServiceTests": {
+  "seconds": 107.8,
+  "source": "estimate: 44 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DocumentIntegrityServiceTests": {
+  "seconds": 39.2,
+  "source": "estimate: 16 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DocumentLibraryApiTests": {
+  "seconds": 11.3,
+  "source": "estimate: 29 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DocumentLibraryFilterTests": {
+  "seconds": 58.8,
+  "source": "estimate: 24 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DocumentLibrarySchemaTests": {
+  "seconds": 292.6,
+  "source": "estimate: 46 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DocumentLibraryServiceTests": {
+  "seconds": 51.5,
+  "source": "estimate: 21 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DocumentOrphanServiceTests": {
+  "seconds": 36.8,
+  "source": "estimate: 15 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DocumentPathSafetyTests": {
+  "seconds": 149.5,
+  "source": "estimate: 61 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DocumentPermissionTests": {
+  "seconds": 0.2,
+  "source": "estimate: 18 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DocumentSchemaTests": {
+  "seconds": 337.1,
+  "source": "estimate: 53 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DocumentSettingsServiceTests": {
+  "seconds": 98,
+  "source": "estimate: 40 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DocumentStorageApiTests": {
+  "seconds": 9,
+  "source": "estimate: 23 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.DocumentTestStorageCleanupTests": {
+  "seconds": 7.4,
+  "source": "estimate: 3 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.EffectivePermissionServiceTests": {
+  "seconds": 0.1,
+  "source": "estimate: 12 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.EncounterChartApiTests": {
+  "seconds": 3.9,
+  "source": "estimate: 10 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.EncounterChartRoutingTests": {
+  "seconds": 49,
+  "source": "estimate: 20 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.EncounterNotesServiceTests": {
+  "seconds": 151.9,
+  "source": "estimate: 62 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.EncounterServiceTests": {
+  "seconds": 93.1,
+  "source": "estimate: 38 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.EncountersApiTests": {
+  "seconds": 9.8,
+  "source": "estimate: 25 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ExportDomainCatalogTests": {
+  "seconds": 0.1,
+  "source": "estimate: 9 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ExportHistoryServiceTests": {
+  "seconds": 14.7,
+  "source": "estimate: 6 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ExportPackagePermissionTests": {
+  "seconds": 0,
+  "source": "estimate: 4 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ExportTableFiltersTests": {
+  "seconds": 0.1,
+  "source": "estimate: 6 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ExternalCaseApiTests": {
+  "seconds": 5.5,
+  "source": "estimate: 14 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ExternalCaseBackupRestoreTests": {
+  "seconds": 6.4,
+  "source": "estimate: 1 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ExternalCaseChangedFieldsTests": {
+  "seconds": 19.6,
+  "source": "estimate: 8 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ExternalCaseControllerPermissionTests": {
+  "seconds": 4.9,
+  "source": "estimate: 2 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ExternalCasePermissionTests": {
+  "seconds": 0.1,
+  "source": "estimate: 10 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ExternalCaseRulesTests": {
+  "seconds": 0.4,
+  "source": "estimate: 39 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ExternalCaseSchemaTests": {
+  "seconds": 95.4,
+  "source": "estimate: 15 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ExternalCaseServiceTests": {
+  "seconds": 61.3,
+  "source": "estimate: 25 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ExternalCaseTaskJobTests": {
+  "seconds": 34.3,
+  "source": "estimate: 14 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.FinancialDocumentTemplateVersionTests": {
+  "seconds": 0.3,
+  "source": "estimate: 26 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.FinancialDocumentV1BaselineCapture": {
+  "seconds": 0,
+  "source": "estimate: 1 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.FinancialReportsApiTests": {
+  "seconds": 2,
+  "source": "estimate: 5 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.FinancialReportsTests": {
+  "seconds": 29.4,
+  "source": "estimate: 12 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.FixtureForcedPruningTests": {
+  "seconds": 31.3,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.FixtureOwnerCleanupTests": {
+  "seconds": 16.9,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.FixtureOwnerConvertedClassesTests": {
+  "seconds": 81.6,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.FixtureOwnerGuardTests": {
+  "seconds": 0.1,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.FollowUpApiTests": {
+  "seconds": 10.5,
+  "source": "estimate: 27 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.FollowUpBackupRestoreTests": {
+  "seconds": 6.4,
+  "source": "estimate: 1 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.FollowUpCompletionNoticeTests": {
+  "seconds": 22.1,
+  "source": "estimate: 9 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.FollowUpHistoryOrderTests": {
+  "seconds": 14.7,
+  "source": "estimate: 6 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.FollowUpPermissionTests": {
+  "seconds": 0.1,
+  "source": "estimate: 11 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.FollowUpReminderApiTests": {
+  "seconds": 6.4,
+  "source": "estimate: 1 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.FollowUpReminderJobTests": {
+  "seconds": 95.4,
+  "source": "estimate: 15 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.FollowUpReminderTests": {
+  "seconds": 101.8,
+  "source": "estimate: 16 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.FollowUpReportTests": {
+  "seconds": 17.2,
+  "source": "estimate: 7 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.FollowUpSchemaTests": {
+  "seconds": 241.7,
+  "source": "estimate: 38 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.FollowUpValidationTests": {
+  "seconds": 0.1,
+  "source": "estimate: 12 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.FormLifecycleTests": {
+  "seconds": 41.7,
+  "source": "estimate: 17 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.FormSigningTests": {
+  "seconds": 63.7,
+  "source": "estimate: 26 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.FormTemplateVersionTests": {
+  "seconds": 51.5,
+  "source": "estimate: 21 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.FormsApiTests": {
+  "seconds": 10.5,
+  "source": "estimate: 27 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.FrameworkLoggingPhiSafetyTests": {
+  "seconds": 0.4,
+  "source": "estimate: 1 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.GateCHistoryIntegrityTests": {
+  "seconds": 9.8,
+  "source": "estimate: 4 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.GateDHistoryIntegrityTests": {
+  "seconds": 4.9,
+  "source": "estimate: 2 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.HealthEndpointTests": {
+  "seconds": 0.4,
+  "source": "estimate: 1 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.HistoryRecordOrderTests": {
+  "seconds": 19.6,
+  "source": "estimate: 8 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.HistoryRecordSequenceMigrationTests": {
+  "seconds": 6.4,
+  "source": "estimate: 1 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.HouseholdDissolveTests": {
+  "seconds": 4.9,
+  "source": "estimate: 2 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.IdempotencyGuardTests": {
+  "seconds": 12.3,
+  "source": "estimate: 5 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ImportAppointmentApiTests": {
+  "seconds": 0.8,
+  "source": "estimate: 2 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ImportAppointmentCommitTests": {
+  "seconds": 22.1,
+  "source": "estimate: 9 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ImportAppointmentDryRunTests": {
+  "seconds": 24.5,
+  "source": "estimate: 10 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ImportAppointmentReconciliationTests": {
+  "seconds": 0.4,
+  "source": "estimate: 1 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ImportBalanceCommitApiTests": {
+  "seconds": 0.4,
+  "source": "estimate: 1 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ImportBalanceCommitTests": {
+  "seconds": 2.3,
+  "source": "estimate: 6 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ImportBalanceDryRunTests": {
+  "seconds": 19.6,
+  "source": "estimate: 8 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ImportBatchRowSchemaTests": {
+  "seconds": 17.2,
+  "source": "estimate: 7 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ImportBatchSchemaTests": {
+  "seconds": 19.6,
+  "source": "estimate: 8 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ImportBatchesApiTests": {
+  "seconds": 2.7,
+  "source": "estimate: 7 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ImportCommitApiTests": {
+  "seconds": 1.6,
+  "source": "estimate: 4 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ImportCommitSchemaTests": {
+  "seconds": 9.8,
+  "source": "estimate: 4 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ImportCommitTests": {
+  "seconds": 39.2,
+  "source": "estimate: 16 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ImportIntakeServiceTests": {
+  "seconds": 24.5,
+  "source": "estimate: 10 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ImportMappingApiTests": {
+  "seconds": 1,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.ImportPatientDryRunTests": {
+  "seconds": 31.9,
+  "source": "estimate: 13 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ImportReportsRetryAndSweepTests": {
+  "seconds": 3.1,
+  "source": "estimate: 8 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ImportSlice6ApiTests": {
+  "seconds": 0.8,
+  "source": "estimate: 2 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.InactivateIdentifierPinTests": {
+  "seconds": 0,
+  "source": "estimate: 4 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.IndexRecallPlanAuditMigrationTests": {
+  "seconds": 31.8,
+  "source": "estimate: 5 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.InstallPdfEngineScriptTests": {
+  "seconds": 53.3,
+  "source": "estimate: 3 cases x 17.78 s (process rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.LateNoShowFeeJobTests": {
+  "seconds": 5.8,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.LateNoShowFeeLedgerTests": {
+  "seconds": 3.3,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.LateNoShowFeeReversalApiTests": {
+  "seconds": 0.9,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.LateNoShowJobCoverageTests": {
+  "seconds": 5.6,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.LateNoShowJobTests": {
+  "seconds": 7.6,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.LateNoShowSchemaTests": {
+  "seconds": 4.7,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.LateNoShowSettingsTests": {
+  "seconds": 1,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.LateNoShowViewsTests": {
+  "seconds": 2.9,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.LateNoticeBoardLinkApiTests": {
+  "seconds": 1.3,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.LeastPrivilegeAccessTests": {
+  "seconds": 4.9,
+  "source": "estimate: 2 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.LeastPrivilegeLoginCleanupTests": {
+  "seconds": 12.3,
+  "source": "estimate: 5 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.LoginBackgroundBackupRestoreTests": {
+  "seconds": 19.1,
+  "source": "estimate: 3 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.LoginBackgroundCatalogConcurrencyTests": {
+  "seconds": 19.1,
+  "source": "estimate: 3 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.LoginBackgroundCatalogTests": {
+  "seconds": 0,
+  "source": "estimate: 3 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.LoginBackgroundPipelineTests": {
+  "seconds": 0.2,
+  "source": "estimate: 23 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.LoginNoticeRulesTests": {
+  "seconds": 0.1,
+  "source": "estimate: 11 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.LoginPresentationApiTests": {
+  "seconds": 3.7,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.LoginPresentationSchemaTests": {
+  "seconds": 15.1,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.LoginThemeHostZoneTests": {
+  "seconds": 0,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.LoginThemeRotationApiTests": {
+  "seconds": 1.6,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.LoginThemeRotationFixedSwitchTests": {
+  "seconds": 0.8,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.LoginThemeRotationGraceApiTests": {
+  "seconds": 9,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.LoginThemeRotationMigrationTests": {
+  "seconds": 6.8,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.LoginThemeRotationRaceTests": {
+  "seconds": 3.6,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.LoginThemeScheduleTests": {
+  "seconds": 0.3,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.MeasurementApiTests": {
+  "seconds": 2.7,
+  "source": "estimate: 7 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.MeasurementBaselineTests": {
+  "seconds": 34.3,
+  "source": "estimate: 14 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.MeasurementEventTests": {
+  "seconds": 39.2,
+  "source": "estimate: 16 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.MergeTriggerIntegrityTests": {
+  "seconds": 38.2,
+  "source": "estimate: 6 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.MessageContentExportTests": {
+  "seconds": 9.8,
+  "source": "estimate: 4 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.MessageReadContractTests": {
+  "seconds": 3.1,
+  "source": "estimate: 8 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.MessageUnreadFilterTests": {
+  "seconds": 2.3,
+  "source": "estimate: 6 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.MetricsTests": {
+  "seconds": 14.7,
+  "source": "estimate: 6 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.MfaEnrollmentGateTests": {
+  "seconds": 9.5,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.MfaEnrollmentQrApiTests": {
+  "seconds": 1.2,
+  "source": "estimate: 3 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.MfaProvisioningTests": {
+  "seconds": 0.2,
+  "source": "estimate: 23 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.MfaRecoveryAuthorizationTests": {
+  "seconds": 7.3,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.MfaRecoveryConcurrencyTests": {
+  "seconds": 3.3,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.MfaRecoveryFlowTests": {
+  "seconds": 7.2,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.MfaRecoveryLockingTests": {
+  "seconds": 2.8,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.MfaRecoveryMigrationTests": {
+  "seconds": 13.9,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.MigrationFailureTests": {
+  "seconds": 6.4,
+  "source": "estimate: 1 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.MigrationTests": {
+  "seconds": 19.1,
+  "source": "estimate: 3 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.MigrationUpgradeTests": {
+  "seconds": 12.7,
+  "source": "estimate: 2 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.MoneyTests": {
+  "seconds": 0.1,
+  "source": "estimate: 8 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.MrnMigrationTests": {
+  "seconds": 31.8,
+  "source": "estimate: 5 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.MrnTests": {
+  "seconds": 63.6,
+  "source": "estimate: 10 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.MustEnrollMfaMigrationTests": {
+  "seconds": 6.4,
+  "source": "estimate: 1 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.N026MigrationRollbackGuardTests": {
+  "seconds": 57.2,
+  "source": "estimate: 9 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.NoPublicInternetDependencyTests": {
+  "seconds": 0,
+  "source": "estimate: 1 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.NotificationApiTests": {
+  "seconds": 9.4,
+  "source": "estimate: 24 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.NotificationPermissionTests": {
+  "seconds": 0.1,
+  "source": "estimate: 6 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.NotificationSchemaTests": {
+  "seconds": 356.2,
+  "source": "estimate: 56 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.NotificationVisibilityTests": {
+  "seconds": 3.1,
+  "source": "estimate: 8 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ObservabilityClassificationTests": {
+  "seconds": 0.1,
+  "source": "estimate: 11 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.OdontogramApiTests": {
+  "seconds": 8.6,
+  "source": "estimate: 22 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.OdontogramCatalogueApiTests": {
+  "seconds": 10.1,
+  "source": "estimate: 26 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.OdontogramCatalogueMigrationTests": {
+  "seconds": 6.4,
+  "source": "estimate: 1 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.OdontogramCatalogueSchemaTests": {
+  "seconds": 222.6,
+  "source": "estimate: 35 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.OdontogramHistoryAndLinksTests": {
+  "seconds": 209.9,
+  "source": "estimate: 33 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.OdontogramSchemaTests": {
+  "seconds": 117.6,
+  "source": "estimate: 48 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.OdontogramServiceTests": {
+  "seconds": 77,
+  "source": "heavy-class pilot wall time 2026-12-16"
+ },
+ "Alveara.Api.Tests.OperationalReportsApiTests": {
+  "seconds": 1.6,
+  "source": "estimate: 4 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.OperationalReportsTests": {
+  "seconds": 34.3,
+  "source": "estimate: 14 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.OwnerInvariantAuditTests": {
+  "seconds": 0.7,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.PackagePathsTests": {
+  "seconds": 0.3,
+  "source": "estimate: 26 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PasswordChangeGateTests": {
+  "seconds": 3.1,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.PatientAccessTrailTests": {
+  "seconds": 38.2,
+  "source": "estimate: 6 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientAppointmentsApiTests": {
+  "seconds": 1.2,
+  "source": "estimate: 3 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientDataPackageDocumentTests": {
+  "seconds": 22.1,
+  "source": "estimate: 9 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientDataPackageServiceTests": {
+  "seconds": 29.4,
+  "source": "estimate: 12 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientDirectoryTests": {
+  "seconds": 17.2,
+  "source": "estimate: 7 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientDuplicateReviewTests": {
+  "seconds": 57.2,
+  "source": "estimate: 9 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientDuplicateScannerTests": {
+  "seconds": 51.5,
+  "source": "estimate: 21 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientDuplicateWarningTests": {
+  "seconds": 46.6,
+  "source": "estimate: 19 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientEditTests": {
+  "seconds": 34.3,
+  "source": "estimate: 14 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientExportApiTests": {
+  "seconds": 2.3,
+  "source": "estimate: 6 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientExportServiceTests": {
+  "seconds": 14.7,
+  "source": "estimate: 6 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientExportsApiTests": {
+  "seconds": 8.2,
+  "source": "estimate: 21 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientFlowApiTests": {
+  "seconds": 5.1,
+  "source": "estimate: 13 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientFlowLifecycleTests": {
+  "seconds": 3.3,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.PatientFlowRulesTests": {
+  "seconds": 0.2,
+  "source": "estimate: 20 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientIdExceptionTests": {
+  "seconds": 0,
+  "source": "estimate: 4 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientIdentityApiTests": {
+  "seconds": 5.9,
+  "source": "estimate: 15 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientImportApiTests": {
+  "seconds": 2.7,
+  "source": "estimate: 7 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientImportFieldsTests": {
+  "seconds": 0,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.PatientImportServiceTests": {
+  "seconds": 22.1,
+  "source": "estimate: 9 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientImportValidatorTests": {
+  "seconds": 0.4,
+  "source": "estimate: 37 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientMergeApiTests": {
+  "seconds": 4.3,
+  "source": "estimate: 11 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientMergeBackupRestoreTests": {
+  "seconds": 4.9,
+  "source": "estimate: 2 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientMergeChartPreservationTests": {
+  "seconds": 2.5,
+  "source": "estimate: 1 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientMergeGuardRepairTests": {
+  "seconds": 4.9,
+  "source": "estimate: 2 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientMergeHostileInputTests": {
+  "seconds": 164.2,
+  "source": "estimate: 67 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientMergeRecoveryTests": {
+  "seconds": 14.7,
+  "source": "estimate: 6 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientMergeSchemaTests": {
+  "seconds": 76.3,
+  "source": "estimate: 12 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientMergeServiceTests": {
+  "seconds": 49,
+  "source": "estimate: 20 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientMergeSqlBoundaryTests": {
+  "seconds": 0.1,
+  "source": "estimate: 6 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientModelTests": {
+  "seconds": 34.3,
+  "source": "estimate: 14 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientOwnedDataTests": {
+  "seconds": 0.1,
+  "source": "estimate: 6 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientReadableRecordServiceTests": {
+  "seconds": 12.3,
+  "source": "estimate: 5 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientRegistrationServiceTests": {
+  "seconds": 39.2,
+  "source": "estimate: 16 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientRelationshipTests": {
+  "seconds": 29.4,
+  "source": "estimate: 12 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientRequirementsTests": {
+  "seconds": 4.7,
+  "source": "estimate: 12 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientSearchPrivacyTests": {
+  "seconds": 1.6,
+  "source": "estimate: 4 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientUnmergeSchemaTests": {
+  "seconds": 38.2,
+  "source": "estimate: 6 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientUnmergeServiceTests": {
+  "seconds": 31.9,
+  "source": "estimate: 13 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PatientsApiTests": {
+  "seconds": 2.7,
+  "source": "estimate: 7 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.Pbkdf2PasswordHasherTests": {
+  "seconds": 0.1,
+  "source": "estimate: 8 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PdfEngineTests": {
+  "seconds": 0.1,
+  "source": "estimate: 13 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PerioApiTests": {
+  "seconds": 9.4,
+  "source": "estimate: 24 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PerioChartValidatorTests": {
+  "seconds": 0.3,
+  "source": "estimate: 25 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PerioComparisonServiceTests": {
+  "seconds": 38.2,
+  "source": "estimate: 6 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PerioComparisonTests": {
+  "seconds": 0.3,
+  "source": "estimate: 32 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PerioMigrationTests": {
+  "seconds": 6.4,
+  "source": "estimate: 1 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PerioRulesTests": {
+  "seconds": 0.3,
+  "source": "estimate: 27 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PerioSchemaTests": {
+  "seconds": 49,
+  "source": "estimate: 20 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PerioServiceTests": {
+  "seconds": 120.8,
+  "source": "estimate: 19 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PerioSessionApiTests": {
+  "seconds": 10.9,
+  "source": "estimate: 28 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PerioSessionSchemaTests": {
+  "seconds": 68.6,
+  "source": "estimate: 28 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PerioSessionServiceTests": {
+  "seconds": 241.7,
+  "source": "estimate: 38 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PerioSiteModelTests": {
+  "seconds": 0.4,
+  "source": "estimate: 38 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PermissionMatrixTests": {
+  "seconds": 0.1,
+  "source": "estimate: 8 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PermissionPolicyBackupRestoreTests": {
+  "seconds": 19.1,
+  "source": "estimate: 3 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PermissionPolicyHealthTests": {
+  "seconds": 4.7,
+  "source": "estimate: 12 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PermissionPolicyPerformanceTests": {
+  "seconds": 2.3,
+  "source": "estimate: 6 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PermissionPolicyPipelineTests": {
+  "seconds": 11.3,
+  "source": "estimate: 29 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PermissionPolicySchemaTests": {
+  "seconds": 82.7,
+  "source": "estimate: 13 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PermissionPolicyStoreTests": {
+  "seconds": 0.1,
+  "source": "estimate: 11 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PermissionPolicyTwoHostTests": {
+  "seconds": 2,
+  "source": "estimate: 5 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PermissionPolicyWriteTests": {
+  "seconds": 25.7,
+  "source": "estimate: 66 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PermissionRegistryTests": {
+  "seconds": 0.1,
+  "source": "estimate: 8 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PhiSafeLogTests": {
+  "seconds": 0,
+  "source": "estimate: 2 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PolicySnapshotBuilderTests": {
+  "seconds": 0.4,
+  "source": "estimate: 35 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PracticeCalendarTests": {
+  "seconds": 24.5,
+  "source": "estimate: 10 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PracticeClockTests": {
+  "seconds": 0.1,
+  "source": "estimate: 7 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PracticeConfigurationServiceTests": {
+  "seconds": 51.5,
+  "source": "estimate: 21 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PracticeDateFormatMigrationTests": {
+  "seconds": 12.7,
+  "source": "estimate: 2 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PracticeDateFormatTests": {
+  "seconds": 5.9,
+  "source": "estimate: 15 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PracticeDayBoundaryTests": {
+  "seconds": 0.1,
+  "source": "estimate: 7 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PracticeLocalInputApiTests": {
+  "seconds": 3.5,
+  "source": "estimate: 9 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PracticeLocalInputTests": {
+  "seconds": 0.3,
+  "source": "estimate: 28 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PracticeOwnerCreationTests": {
+  "seconds": 3.4,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.PracticeOwnerInvariantTests": {
+  "seconds": 5.8,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.PracticeOwnerTransferTests": {
+  "seconds": 8.6,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.PracticeSetupRulesTests": {
+  "seconds": 0.2,
+  "source": "estimate: 20 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PracticeSetupWizardApiTests": {
+  "seconds": 5.4,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.PracticeTimeTextTests": {
+  "seconds": 0,
+  "source": "estimate: 4 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PracticeTimeZoneSessionTests": {
+  "seconds": 2.3,
+  "source": "estimate: 6 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PrescriptionApiTests": {
+  "seconds": 9.4,
+  "source": "estimate: 24 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PrescriptionIssueOwnershipTests": {
+  "seconds": 7.4,
+  "source": "estimate: 3 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PrescriptionPdfTextTests": {
+  "seconds": 0.1,
+  "source": "estimate: 9 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PrescriptionPermissionTests": {
+  "seconds": 0.1,
+  "source": "estimate: 9 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PrescriptionRulesTests": {
+  "seconds": 0.6,
+  "source": "estimate: 57 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PrescriptionSchemaTests": {
+  "seconds": 273.5,
+  "source": "estimate: 43 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PrescriptionServiceTests": {
+  "seconds": 165.4,
+  "source": "estimate: 26 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PrescriptionWorkflowApiTests": {
+  "seconds": 16.8,
+  "source": "estimate: 43 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PrescriptionWorkflowRulesTests": {
+  "seconds": 0.5,
+  "source": "estimate: 46 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PrescriptionWorkflowSchemaTests": {
+  "seconds": 109,
+  "source": "heavy-class pilot wall time 2026-12-16"
+ },
+ "Alveara.Api.Tests.PrescriptionWorkflowServiceTests": {
+  "seconds": 184.4,
+  "source": "estimate: 29 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PrintDatesTests": {
+  "seconds": 0.2,
+  "source": "estimate: 22 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.PrintIssueVersionsMigrationTests": {
+  "seconds": 31.8,
+  "source": "estimate: 5 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ProcedureCatalogApiTests": {
+  "seconds": 9.4,
+  "source": "estimate: 24 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ProcedureCatalogFailurePathTests": {
+  "seconds": 4.9,
+  "source": "estimate: 2 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ProcedureCatalogLifecycleTests": {
+  "seconds": 44.1,
+  "source": "estimate: 18 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ProcedureCatalogRulesTests": {
+  "seconds": 85.8,
+  "source": "estimate: 35 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ProcedureCatalogSchemaTests": {
+  "seconds": 80.9,
+  "source": "estimate: 33 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ProviderActivityTests": {
+  "seconds": 17.2,
+  "source": "estimate: 7 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ProviderEligibilityTests": {
+  "seconds": 50.9,
+  "source": "estimate: 8 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ProviderReassignmentTests": {
+  "seconds": 80.9,
+  "source": "estimate: 33 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ProviderSpecialtyApiTests": {
+  "seconds": 1.6,
+  "source": "estimate: 4 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ReadableRecordAccessTests": {
+  "seconds": 29.4,
+  "source": "estimate: 12 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ReadableRecordHtmlTests": {
+  "seconds": 0.1,
+  "source": "estimate: 7 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ReadableRecordLoaderTests": {
+  "seconds": 22.1,
+  "source": "estimate: 9 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.RealMigrationInventoryTests": {
+  "seconds": 31.8,
+  "source": "estimate: 5 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.RealProcessDatabaseOutageTests": {
+  "seconds": 11,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.RecallAuditTextTests": {
+  "seconds": 0.2,
+  "source": "estimate: 19 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.RecallCalculatorTests": {
+  "seconds": 0.2,
+  "source": "estimate: 22 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.RecallJobTests": {
+  "seconds": 82.7,
+  "source": "estimate: 13 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.RecallPermissionTests": {
+  "seconds": 0.1,
+  "source": "estimate: 10 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.RecallReasonAndClosedListTests": {
+  "seconds": 19.1,
+  "source": "estimate: 3 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.RecallTimelineTests": {
+  "seconds": 2.3,
+  "source": "estimate: 6 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.RecordLifecycleGuardTests": {
+  "seconds": 0,
+  "source": "estimate: 3 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.RepairMergeGuardDriftMigrationTests": {
+  "seconds": 6.4,
+  "source": "estimate: 1 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ReplaceFingerprintTests": {
+  "seconds": 0.1,
+  "source": "estimate: 5 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ReplacementReportTests": {
+  "seconds": 19.1,
+  "source": "estimate: 3 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ReportCsvTests": {
+  "seconds": 22.1,
+  "source": "estimate: 9 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ReportExportApiTests": {
+  "seconds": 5.9,
+  "source": "estimate: 15 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ReportProvidersApiTests": {
+  "seconds": 0.8,
+  "source": "estimate: 2 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ReportReconciliationTests": {
+  "seconds": 2.5,
+  "source": "estimate: 1 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ReportScaleTests": {
+  "seconds": 2,
+  "source": "estimate: 5 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.RestartLoopScriptTests": {
+  "seconds": 71.1,
+  "source": "estimate: 4 cases x 17.78 s (process rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.RetiredCompletionCallerSearchTests": {
+  "seconds": 0,
+  "source": "estimate: 3 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.RetiredRecordGuardTests": {
+  "seconds": 50.9,
+  "source": "estimate: 8 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ReversibleNotificationVisibilityMigrationTests": {
+  "seconds": 19.1,
+  "source": "estimate: 3 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.RoleSubsetInvariantTests": {
+  "seconds": 0,
+  "source": "estimate: 2 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.SafetyAlertServiceTests": {
+  "seconds": 222.6,
+  "source": "estimate: 35 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.SafetyApiTests": {
+  "seconds": 12.9,
+  "source": "estimate: 33 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.SafetyContextServiceTests": {
+  "seconds": 89,
+  "source": "estimate: 14 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.SafetySchemaTests": {
+  "seconds": 63.7,
+  "source": "estimate: 26 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.SchedulingConfigurationTests": {
+  "seconds": 17.2,
+  "source": "estimate: 7 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.SignedFormSnapshotTests": {
+  "seconds": 29.4,
+  "source": "estimate: 12 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.SpecialtyCatalogueV1Tests": {
+  "seconds": 1.7,
+  "source": "estimate: 174 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.StaffInactivationAlertTests": {
+  "seconds": 9.8,
+  "source": "estimate: 4 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.StaffInactivationNotificationSchemaTests": {
+  "seconds": 50.9,
+  "source": "estimate: 8 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.StaffInactivationServiceTests": {
+  "seconds": 22.1,
+  "source": "estimate: 9 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.StaffMemberAndOwnerTests": {
+  "seconds": 7.3,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.StaffPhotoTests": {
+  "seconds": 34.3,
+  "source": "estimate: 14 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.StaffProfileApiTests": {
+  "seconds": 3.1,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.StaffProfileInputTests": {
+  "seconds": 0.2,
+  "source": "estimate: 20 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.StaffProfileMigrationTests": {
+  "seconds": 25.4,
+  "source": "estimate: 4 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.StaffProviderServiceTests": {
+  "seconds": 44.1,
+  "source": "estimate: 18 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.StartupModeTests": {
+  "seconds": 166.8,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.StorageIsolationTests": {
+  "seconds": 0.8,
+  "source": "estimate: 2 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.SystemStatusAdminAccessTests": {
+  "seconds": 3.9,
+  "source": "estimate: 10 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.SystemStatusTests": {
+  "seconds": 0.8,
+  "source": "estimate: 2 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TemporaryPasswordExpiryMigrationTests": {
+  "seconds": 6.4,
+  "source": "estimate: 1 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TemporaryPasswordGeneratorTests": {
+  "seconds": 0.1,
+  "source": "estimate: 8 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TemporaryPasswordLifecycleTests": {
+  "seconds": 22.1,
+  "source": "estimate: 9 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TemporaryPasswordReissueApiTests": {
+  "seconds": 2.7,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.TestDatabaseInUseTests": {
+  "seconds": 234.4,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.TestDatabaseInitFailureCleanupTests": {
+  "seconds": 106.5,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.TestDatabaseLocationTests": {
+  "seconds": 19,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.TestDatabaseTeardownTests": {
+  "seconds": 137,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.TestDatabaseTemplateTests": {
+  "seconds": 234.9,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.TestDatabaseTransientRetryTests": {
+  "seconds": 25.9,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.TestSupportGuardTests": {
+  "seconds": 113,
+  "source": "heavy-class pilot wall time 2026-12-16"
+ },
+ "Alveara.Api.Tests.TimeCultureGuardTests": {
+  "seconds": 0.3,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.ToothNumberingTests": {
+  "seconds": 0.7,
+  "source": "estimate: 74 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ToothPresenceApiTests": {
+  "seconds": 1.6,
+  "source": "estimate: 4 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.ToothPresenceInvariantTests": {
+  "seconds": 133.6,
+  "source": "estimate: 21 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TransactionRollbackTests": {
+  "seconds": 4.9,
+  "source": "estimate: 2 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TreatmentPlanApiTests": {
+  "seconds": 9.4,
+  "source": "estimate: 24 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TreatmentPlanAppointmentLinkMigrationTests": {
+  "seconds": 25.4,
+  "source": "estimate: 4 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TreatmentPlanAppointmentLinkTests": {
+  "seconds": 31.9,
+  "source": "estimate: 13 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TreatmentPlanAuditTests": {
+  "seconds": 2.5,
+  "source": "estimate: 1 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TreatmentPlanBookingApiTests": {
+  "seconds": 2.3,
+  "source": "estimate: 6 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests": {
+  "seconds": 3.9,
+  "source": "estimate: 10 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TreatmentPlanCompleteAcceptedTests": {
+  "seconds": 14.7,
+  "source": "estimate: 6 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TreatmentPlanCompletionApiTests": {
+  "seconds": 8.2,
+  "source": "estimate: 21 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TreatmentPlanCopyApiTests": {
+  "seconds": 6.6,
+  "source": "estimate: 17 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TreatmentPlanCopyDiagnosisLabelTests": {
+  "seconds": 7.4,
+  "source": "estimate: 3 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TreatmentPlanCopyIssueOwnershipTests": {
+  "seconds": 7.4,
+  "source": "estimate: 3 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TreatmentPlanEditVersionTests": {
+  "seconds": 12.3,
+  "source": "estimate: 5 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TreatmentPlanItemAppointmentLinkMergeTests": {
+  "seconds": 12.3,
+  "source": "estimate: 5 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TreatmentPlanLifecycleTests": {
+  "seconds": 39.2,
+  "source": "estimate: 16 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TreatmentPlanProcedureUsageApiTests": {
+  "seconds": 1.6,
+  "source": "estimate: 4 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TreatmentPlanProcedureUsageTests": {
+  "seconds": 12.3,
+  "source": "estimate: 5 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TreatmentPlanRevisionMigrationTests": {
+  "seconds": 6.4,
+  "source": "estimate: 1 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TreatmentPlanRevisionSchemaTests": {
+  "seconds": 139.7,
+  "source": "estimate: 57 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TreatmentPlanRevisionServiceTests": {
+  "seconds": 22.1,
+  "source": "estimate: 9 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TreatmentPlanSchemaTests": {
+  "seconds": 139.7,
+  "source": "estimate: 57 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TreatmentPlanServiceTests": {
+  "seconds": 78.4,
+  "source": "estimate: 32 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TreatmentPlanStateServiceTests": {
+  "seconds": 34.3,
+  "source": "estimate: 14 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TreatmentPlanStateTests": {
+  "seconds": 24.5,
+  "source": "estimate: 10 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.TypedLinkGuardMigrationTests": {
+  "seconds": 25.4,
+  "source": "estimate: 4 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.UndoCheckInTests": {
+  "seconds": 44.1,
+  "source": "estimate: 18 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.UnscheduledTreatmentJobTests": {
+  "seconds": 68.6,
+  "source": "estimate: 28 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.UserPreferencesApiTests": {
+  "seconds": 19.1,
+  "source": "estimate: 3 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.VisitActionsTests": {
+  "seconds": 63.7,
+  "source": "estimate: 26 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.VisitBoardTests": {
+  "seconds": 27,
+  "source": "estimate: 11 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.VisitCheckoutMigrationTests": {
+  "seconds": 254.4,
+  "source": "estimate: 40 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.VisitDayClockTests": {
+  "seconds": 0,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.VisitFlowMeasurementTests": {
+  "seconds": 12.3,
+  "source": "estimate: 5 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.VisitMovePolicyTests": {
+  "seconds": 46.6,
+  "source": "estimate: 19 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.VisitOccupancyTests": {
+  "seconds": 14.7,
+  "source": "estimate: 6 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.VisitPathTableTests": {
+  "seconds": 0.1,
+  "source": "estimate: 11 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.VisitPermissionTests": {
+  "seconds": 0.1,
+  "source": "estimate: 12 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.VisitStateMachineTests": {
+  "seconds": 0.5,
+  "source": "estimate: 54 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.VisitWorkflowPermissionTests": {
+  "seconds": 0.2,
+  "source": "estimate: 22 cases x 0.01 s (nodb rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.VisitWorkflowSchemaTests": {
+  "seconds": 31.9,
+  "source": "estimate: 13 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.VisitWorkflowSettingsTests": {
+  "seconds": 0.7,
+  "source": "measured trx 2026-12-16"
+ },
+ "Alveara.Api.Tests.VisitWorkflowTests": {
+  "seconds": 63.7,
+  "source": "estimate: 26 cases x 2.45 s (db rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.VisitsApiTests": {
+  "seconds": 24.2,
+  "source": "estimate: 62 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.WorkQueueApiTests": {
+  "seconds": 17.2,
+  "source": "estimate: 44 cases x 0.39 s (host rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.WorkQueueBackupRestoreTests": {
+  "seconds": 6.4,
+  "source": "estimate: 1 cases x 6.36 s (migration rate measured 2026-12-16)"
+ },
+ "Alveara.Api.Tests.WorkQueueSchemaTests": {
+  "seconds": 292.6,
+  "source": "estimate: 46 cases x 6.36 s (migration rate measured 2026-12-16)"
+ }
+}

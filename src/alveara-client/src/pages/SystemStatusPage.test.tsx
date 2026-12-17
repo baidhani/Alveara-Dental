@@ -59,6 +59,29 @@ describe("SystemStatusPage", () => {
     vi.unstubAllGlobals();
   });
 
+  // ALV-N028 G5 (U-055): the open check sends a mismatch's values only to a signed-in administrator; without them the page names the setting and says how to see them
+  const mismatchStatus = (recorded: string | null, current: string | null) => vi.fn().mockImplementation(async () => jsonResponse({
+    appVersion: "1.0.0.0", localServerReachable: true, database: { reachable: true }, backgroundRunner: { status: "healthy", lastPollUtc: new Date().toISOString() },
+    deployment: { state: "mismatch", mismatches: [{ setting: "PracticeTimeZone", recorded, current }] },
+  }));
+
+  it("shows a mismatch's recorded and current values when the server sends them", async () => {
+    vi.stubGlobal("fetch", mismatchStatus("Asia/Tokyo", "America/Chicago"));
+    render(asAdmin(<SystemStatusPage />));
+    const item = (await screen.findByText("Asia/Tokyo")).closest("li")!;
+    expect(item).toHaveTextContent("Set PracticeTimeZone to Asia/Tokyo (currently America/Chicago), then restart.");
+    vi.unstubAllGlobals();
+  });
+
+  it("names the differing setting without values when the server withholds them", async () => {
+    vi.stubGlobal("fetch", mismatchStatus(null, null));
+    render(asAdmin(<SystemStatusPage />));
+    const item = (await screen.findByText("PracticeTimeZone")).closest("li")!;
+    expect(item).toHaveTextContent("PracticeTimeZone differs from the value this data was created under. Sign in as an administrator to see the values.");
+    expect(item).not.toHaveTextContent("null");
+    vi.unstubAllGlobals();
+  });
+
   it("distinguishes 'local server unavailable' from a public-internet problem when the fetch itself fails", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("network error")));
 

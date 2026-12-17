@@ -16,6 +16,7 @@ public partial class TreatmentPlanService
     /// <summary>Accepts or declines one procedure. Declining needs a reason. Deciding what is already decided changes nothing; a completed procedure cannot be re-decided.</summary>
     public async Task<PlanView> DecideItemAsync(Guid planId, Guid itemId, string? decision, string? reason, string? decidedBy, string? rowVersion, Guid actor, CancellationToken ct)
     {
+        await using var transaction = await HoldPlanRowAsync(planId, ct);   // ALV-N036 F-1/F-2: the plan row first, until commit
         var plan = await db.TreatmentPlans.AsNoTracking().SingleOrDefaultAsync(p => p.Id == planId, ct) ?? throw PlanNotFound();
         var item = await db.TreatmentPlanItems.AsNoTracking().SingleOrDefaultAsync(i => i.Id == itemId && i.PlanId == planId, ct) ?? throw ItemNotFound();
         RequireProposed(plan);
@@ -37,6 +38,7 @@ public partial class TreatmentPlanService
         AuditService.Record(db, choice == ItemAcceptance.Accepted ? "TreatmentPlanItemAccepted" : "TreatmentPlanItemDeclined", nameof(TreatmentPlan), planId, actor,
             $"{await ItemLabelAsync(plan, item, ct)} {choice.ToLowerInvariant()}{AnswerSource(by)}.", why);
         await SaveAsync(planId, ct);
+        await transaction.CommitAsync(ct);
         return await GetAsync(planId, ct);
     }
 
@@ -46,6 +48,7 @@ public partial class TreatmentPlanService
     /// </summary>
     public async Task<PlanView> DecidePlanAsync(Guid planId, string? decision, string? reason, string? decidedBy, string? rowVersion, Guid actor, CancellationToken ct)
     {
+        await using var transaction = await HoldPlanRowAsync(planId, ct);   // ALV-N036 F-1/F-2: the plan row first, until commit
         var plan = await db.TreatmentPlans.AsNoTracking().SingleOrDefaultAsync(p => p.Id == planId, ct) ?? throw PlanNotFound();
         RequireProposed(plan);
         await RequireUnfinishedAsync(plan, ct);
@@ -65,6 +68,7 @@ public partial class TreatmentPlanService
         AuditService.Record(db, choice == ItemAcceptance.Accepted ? "TreatmentPlanAccepted" : "TreatmentPlanDeclined", nameof(TreatmentPlan), planId, actor,
             $"{pending.Count} unanswered procedure{(pending.Count == 1 ? "" : "s")} ({string.Join(", ", pending.Select(i => $"item {i.ItemNumber} {codes[i.ProcedureId]}"))}) {choice.ToLowerInvariant()} in the treatment plan {PlanRef(plan)}{AnswerSource(by)}.", why);
         await SaveAsync(planId, ct);
+        await transaction.CommitAsync(ct);
         return await GetAsync(planId, ct) with { ChangedCount = pending.Count };
     }
 

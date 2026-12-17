@@ -255,7 +255,7 @@ public class PermissionPolicyPipelineTests : IAsyncLifetime
         var demote = await admin.SendAsync(HttpMethod.Put, $"/api/auth/{admin.UserId}/role", new { role = "Dentist" });
         Assert.Equal((HttpStatusCode.Conflict, "last_admin"), (demote.Status, demote.Body.GetProperty("error").GetString()));
         var disable = await admin.SendAsync(HttpMethod.Put, $"/api/auth/{admin.UserId}/enabled", new { enabled = false });
-        Assert.Equal((HttpStatusCode.Conflict, "last_admin"), (disable.Status, disable.Body.GetProperty("error").GetString()));
+        Assert.Equal((HttpStatusCode.Forbidden, "self_disable"), (disable.Status, disable.Body.GetProperty("rule").GetString()));   // U-053: no account may disable itself, any role (checked before the last-admin rule)
         Assert.Equal(HttpStatusCode.OK, (await GetAsync(admin, "/api/auth/users")).Status);                             // still signed in and still an administrator
     }
 
@@ -265,8 +265,8 @@ public class PermissionPolicyPipelineTests : IAsyncLifetime
         var admin = await _api.SessionAsync("Admin");
         var manager = await _api.SessionAsync("OfficeManager");
         var target = await _api.SessionAsync("FrontDesk");
-        foreach (var p in Enum.GetValues<Permission>().Where(PermissionProtection.IsGrantable).Where(p => !PermissionMatrix.RoleHas(Role.OfficeManager, p)))
-            await SetOverrideAsync(Role.OfficeManager, p, OverrideEffects.Grant);                                          // every grantable permission an office manager lacks
+        foreach (var p in Enum.GetValues<Permission>().Where(p => PermissionProtection.IsGrantableTo(p, Role.OfficeManager)).Where(p => !PermissionMatrix.RoleHas(Role.OfficeManager, p)))
+            await SetOverrideAsync(Role.OfficeManager, p, OverrideEffects.Grant);                                          // every permission an office manager may be granted and lacks (role-limited ones excluded, ALV-N021 A2)
 
         Assert.Equal(HttpStatusCode.Forbidden, (await manager.SendAsync(HttpMethod.Put, $"/api/auth/{target.UserId}/role", new { role = "Admin" })).Status);          // ManageRoles
         Assert.Equal(HttpStatusCode.Forbidden, (await manager.SendAsync(HttpMethod.Post, $"/api/auth/{target.UserId}/reset-password")).Status);                       // IssuePasswordResets

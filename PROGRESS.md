@@ -1,4 +1,4 @@
-﻿# PROGRESS
+# PROGRESS
 
 - [x] STORY-011: Track patient flow states from scheduled to completed
   - Date: 2026-10-02
@@ -4569,7 +4569,7 @@
   - Session: CC-20261123-q4vn
   - What changed: no repository content; two backups of the 128 unpushed commits.
   - Verification:
-    - OneDrive bundle at C:\Users\firas\OneDrive\Alveara-backup\20261130-f8337ca\
+    - OneDrive bundle at C:\Users\<user>\OneDrive\Alveara-backup\20261130-f8337ca\
       - alveara-main-f8337ca-20261130.bundle, SHA-256 85884dee4198ad9793477895a606d5d7b0b6217d0be8dd2bd52b5e9a3ee40df5; head refs/heads/main = f8337cabfcffaafc9d2d0d464c7de94257951582.
       - git bundle verify: exit 0, "The bundle records a complete history." (verify.txt).
       - dist/: the 204 handoff ZIPs from .alveara/dist (304 MB), hashes in dist-src.sha256; copies re-checked with sha256sum -c, all OK.
@@ -4684,7 +4684,7 @@
     - U-072 (new, pre-existing flaky notification-delivery test) diagnosed and disclosed, not repaired.
     - New unit tests: OrphanRemovalDialog.test.tsx (5), RecoveryKeyDialog.test.tsx (7), RestoreTargetDialog.test.tsx (9). Related groups 188/188 in 10 files (220 s); tsc clean.
     - After-runs: documents-library 14/14 (56 s). Auth 11/14 (130 s, kept as evidence): every A4 check passed, but the existing second-copy removal (archive drill) still used the old "Remove target…" name and timed out. Repaired test-only on approval (row found by its displayed target database from the API, action by name pattern, password in the dialog); auth rerun 14/14 (64 s).
-    - Leftover cleanup (owner-authorized): the failed run left AlveraRestore_58cf34daa2b642bba36c25afe5655b0d (created 2026-11-30 14:40:54.907, ONLINE) on the local Feercy-Legion7i\SQLEXPRESS; not AlveraDev, a walkthrough or production database; 0 sessions. Dropped with DROP DATABASE [AlveraRestore_58cf34daa2b642bba36c25afe5655b0d]; sys.databases then showed it absent and no AlveraRestore_ or AlveraWalk_ database left (also after the rerun).
+    - Leftover cleanup (owner-authorized): the failed run left AlveraRestore_58cf34daa2b642bba36c25afe5655b0d (created 2026-11-30 14:40:54.907, ONLINE) on the local <machine>\SQLEXPRESS; not AlveraDev, a walkthrough or production database; 0 sessions. Dropped with DROP DATABASE [AlveraRestore_58cf34daa2b642bba36c25afe5655b0d]; sys.databases then showed it absent and no AlveraRestore_ or AlveraWalk_ database left (also after the rerun).
     - Secrets: the key and passphrase were checked by pattern only, never printed; no screenshot while shown; the logs and the one failure artifact contain no key or passphrase (only the committed fixture password in quoted spec source).
     - Full client unit run 2555/2556 (226 s). Not a green suite: the 1 failure is the known U-054 MFA test (MfaEnrollmentRequired, post-confirm Continue step). U-072 did not fail in this run.
     - Mocked Playwright 171 passed, 33 skipped (26 s); vite build ok.
@@ -5998,3 +5998,1230 @@
   - What changed: .alveara/reviews/ALV-N035/R02.md (APPROVED 9/9, verbatim); EXECUTION_STATUS ALV-N035 COMPLETE (approved R02, implementation 5d37c1c, evidence df2954b, package 04A8C616...27A39E); ledger approval line; BUILD_STATE line; U-048 marked FIXED by ALV-N035.
   - Verification: independent review R02 APPROVED (reviewer verified FU 2/2 exit 0, ZIP hash and 48 entries, R01 handoff unchanged); JSON parses.
   - Notes: closure only, no test run. Carried forward: U-110 (ALV-N028 preflight), 14 deferred specs (N35-4), client full Vitest 2,915 passed / 3 failed. Local only; push on hold.
+- [x] ALV-N036 brief rev1 and review request R01 (documents only)
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N036_PRE_IMPLEMENTATION_BRIEF.md (Replace appointment, OD-33: data model, request, check order with original-slot reuse via excludeAppointmentId, one-transaction write, refusal/retry/race table, plan-link carry, reports, client, acceptance 1-8, focused proof, reviewer points Q-1..Q-7) and .alveara/reviews/ALV-N036-BRIEF/REVIEW-REQUEST-R01.md; drafted from 71107bd.
+  - Verification: documents only; code survey at 71107bd (Appointment, AppointmentScheduler, AppointmentManager, SchedulingGuards, VisitStateMachine, VisitMovePolicy, BookingTreatmentLinks, reports, PermissionMatrix); no test run.
+  - Notes: no code before approval. Local only; not pushed. ALV-N030 published screenshots stay a separate owner decision.
+- [x] ALV-N030 screenshots removed from the current tree (owner decision, option 2)
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: deleted the four ALV-N030 walkthrough screenshots showing a setup token or temporary password (6-walkthrough-evidence/s14-account-bootstrap and 7-walkthrough-evidence/s14-fresh, 02-setup-page and 04-temporary-password); README note; published history not rewritten.
+  - Verification: git show --stat (4 deletions, 1 README line); values were from throwaway walkthrough databases (README).
+  - Notes: local only; push held.
+- [x] ALV-N036 brief rev2 and review request R02 (documents only)
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: review R01 (CHANGES_REQUIRED, verbatim as relayed) recorded; brief rev2: request fingerprint and replay under the locks, availability rechecked under the locks, plan rows held UPDLOCK/HOLDLOCK through commit, race and replay tests, Q-7 flagged for the owner, section 14 extraction of the appointment mappings (787 -> about 722) with a model-unchanged proof and one-time exception E-1 for the owner; request R02.
+  - Verification: documents only; code survey at 71107bd (DbContext lines 455-520, plan Touch/row version, BlockedTimeGuard provider lock, IdempotencyReceipt); no test run.
+  - Notes: rev1 and request R01 unchanged; implementation and push held; owner decisions Q-7 and E-1 pending.
+- [x] ALV-N036 brief rev3 and review request R03 (documents only)
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: review R02 (CHANGES_REQUIRED; recommends approving Q-7 and E-1) recorded verbatim; brief rev3: fingerprint over submitted fields with omitted markers and defaults stored on first save; replacement Touches affected plans so waiting plan edits fail their row-version check; manual LinkAppointmentAsync takes the patient scheduling lock and re-reads the appointment; new race and replay tests; request R03.
+  - Verification: documents only; survey of TreatmentPlanService.Links (no lock, no version check) and Touch at 91eade6; no test run.
+  - Notes: implementation and push held; owner decisions Q-7 and E-1 pending.
+- [x] ALV-N036 brief R03 approval and owner decisions Q-7, E-1 recorded (documents only)
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/reviews/ALV-N036-BRIEF/R03.md (APPROVED_FOR_IMPLEMENTATION as relayed by the owner; reviewer text not supplied) with the owner's Q-7 and E-1 approvals verbatim; EXECUTION_STATUS ALV-N036 PLANNED -> IN_PROGRESS with the briefing block.
+  - Verification: JSON parses; brief rev3 hash 9a734020...ffbe731 at 948f350 unchanged.
+  - Notes: implementation starts with step S0 (mapping extraction with the model-unchanged proof). Push on hold.
+- [x] ALV-N036 step S0: appointment mappings moved to Data/AppointmentModel.cs (owner exception E-1)
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: the Appointment mapping block moved verbatim from AlveraDbContext.cs into new internal static AppointmentModel.Configure, called once from OnModelCreating; AlveraDbContext.cs 787 -> 722 lines (+1/-66); no schema change.
+  - Verification: model debug string and idempotent create script identical before/after (hashes in docs/design/evidence/ALV-N036/s0/s0_hashes.txt); no pending model changes; appointment test classes 101/101 passed (6 m 48 s, S0-5_appointment_classes.log).
+  - Notes: commit made before any replacement schema change. Push on hold.
+- [x] ALV-N036 step S1: replacement migration, service, route and manual-link lock
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: migration AddAppointmentReplacement (ReplacesAppointmentId self FK + unique filtered index, ReplaceRequestSha256, not-self and fingerprint checks, cancel category 'replaced' via new Stored list, Replaced/Replaces events may carry a destination, Down refused 51321); mappings in AppointmentModel.cs only (AlveraDbContext.cs still 722); AppointmentReplacementService (brief steps 0-12, Q-7), ReplaceFingerprint, ReplacementPlanLinks, SchedulingGuards.AcquireLockSetAsync/PatientLock; POST /api/appointments/{id}/replace; 'replace' in available actions; AppointmentView carries both link ids; LinkAppointmentAsync takes the patient scheduling lock and re-reads under it.
+  - Verification: new classes 30/30 (run2), migration + inventory + VisitActions 38/38 (run4), earlier group incl. TreatmentPlanAppointmentLinkTests and AppointmentMoveDestinationMigrationTests passed in run3, appointment regression 86/86 (run5, 5 m 42 s); logs in docs/design/evidence/ALV-N036/s1/.
+  - Notes: VisitActionsTests table gains 'replace' for office manager and admin (intended); inventory count 49 -> 50. Fingerprint uses length-prefixed parts instead of a separator (unambiguous; unit-tested). Reports, client and real-backend spec still to do. Push on hold.
+- [x] ALV-N036 step S2: reports exclude replaced originals
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: ReportSupport.Appointments excludes CancelCategory 'replaced' (schedule, patient-flow, report drill, cancellation report and drill); new ReportSupport.NotReplaced/ReplacedOriginals; metrics, provider activity and its drill use NotReplaced; cancellation report gains Replaced count (own line) and drill measure Replaced; 'replaced' is not a drill category.
+  - Verification: ReplacementReportTests + CancellationReportTests + MetricsTests + ProviderActivityTests + CancellationCategoryTests 33/33 (s2/run1, 2 m 53 s); OperationalReportsTests + ReportsApiTests 28/28 (s2/run2, 2 m 23 s).
+  - Notes: client display of the Replaced line follows in the client step. Push on hold.
+- [x] ALV-N036 step S3: client replace step, link display and Replaced wording
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: ReplaceStep (drawer step like Reschedule: type, length, provider, room, date/time prefilled; empty when start passed per Q-7; reason required; summary line; one Idempotency-Key per opened step); ReplacementLink (Replaced by / Replaces, opens the other); 'replace' action wired in AppointmentPanel; statusWord says Replaced; history labels Replaced/Replaces; replaceAppointment API; cancellations report shows the Replaced line.
+  - Verification: tsc -p tsconfig.app.json clean; vitest ReplaceStep + AppointmentHistory 12/12; calendar, reports, flow, scheduling folders 132/132 (s3 logs).
+  - Notes: brief section 7 named a ReplaceAppointmentDialog (ModalDialog); built as a drawer step instead, following the drawer's one-step-at-a-time rule (A4 R03 D-5) that Reschedule and Cancel already use. Push on hold.
+- [x] ALV-N036 step S4: real-backend walkthrough, API tests and two service tests
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: e2e/replace-appointment-real-backend.spec.ts (SETUP, FRONT DESK no action, REFUSED conflict, REPLACE with link both ways, REPORT Replaced line) + playwright.replace-appointment.config.ts + REAL_BACKEND_SPECS entry; AppointmentReplacementApiTests (route: refusal audited 403, CSRF/key/start validation, system category refused on cancel, actions offer replace to manager only); AppointmentReplacementTests gains default-changed replay and save-failure rollback.
+  - Verification: Playwright --list mocked 252 tests / 0 replace (s4/list_mocked.txt), new config 5 (s4/list_config.txt); walkthrough W1 fresh DB 5/5 rc=0 54 s (s4/W1_run.log); service + API run1 26/27 (s4/run1_api_and_service.log), run2 API 4/4 after test fix (s4/run2_api_after_csrf_fix.log); 5 screenshots reviewed, no password or token.
+  - Notes: run1 failure was the test, not the route: it expected 403 for a missing CSRF token, but antiforgery returns 400 across the API (AppointmentLifecycleApiTests, BillingApiTests); assertion corrected. Observation: in screenshot 02 the earlier conflict banner stays visible after the fields are changed (cleared on next submit). Push on hold.
+- [x] ALV-N036 step S5: race tests, plan-edit version tests, negative controls; findings F-1/F-2 fixed in the shared plan edits
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: TreatmentPlanService gains HoldPlanRowAsync (plan row UPDLOCK/HOLDLOCK from the start until commit) used by AddItem, WithdrawItem, DecideItem, DecidePlan and Withdraw; new tests AppointmentReplacementRaceTests (block, booking, check-in, cancel, reschedule committed while the replacement waits; booking vs replacement unordered), AppointmentReplacementPlanRaceTests (plan edit first; replacement first: decline, withdrawals, unlink, manual link), TreatmentPlanEditVersionTests (one per edit path), ReplacementRaceSupport (held-lock ordering, gate after the eligibility re-read).
+  - Verification: before fix 14/21 (s5/run1_races_before_fix.log: F-1 decisions saved without waiting, F-2 deadlock, 3 test faults); after fix 21/21 (run3) and 3 repeats 21/21 (run4_*); plan-edit regression R1 121/121, R2 87/89, R3 127/127, R4 110/110, R5 44/44 (s5/regression_summary.txt; R2's 2 failures reproduced on baseline be49ccd = U-111, pre-existing); negative controls NC-1..NC-7 all CAUGHT, files restored byte-identical (s5/nc/); Playwright listings s5/mocked_discovery.txt (mocked 252, 0 replace; dedicated 5).
+  - Notes: F-1: DecideItem/DecidePlan checked the plan version against an untracked read and never wrote the plan row, so a decline could commit between a replacement's eligibility check and its commit (brief 5.4 requires fixing such a path in this story). F-2: WithdrawItem/Withdraw wrote child rows before the plan row and deadlocked with a replacement's link save. Shared component (ALV-N023), 25 lines. Push on hold.
+- [x] ALV-N036 step S5b: remaining refusal tests with the original's plan link checked
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: AppointmentReplacementRefusalTests (on a plan-linked original): operatory_conflict, patient_double_booked, provider_unavailable for provider_inactive, outside_working_hours and crosses_dst_transition, appointment_type_not_found, invalid_duration, a NoShow original not replaceable; each leaves the original and its plan-item link unchanged and creates nothing; replay after the replacement was rescheduled keeps the move.
+  - Verification: 8/8 in 56 s (docs/design/evidence/ALV-N036/s5/run5_refusals.log).
+  - Notes: closes the brief section 11 "one test per guard code, availability reason, state" items not covered by S1. Test-only. Push on hold.
+- [x] ALV-N036 R01 handoff recorded (AWAITING_REVIEW)
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/handoffs/ALV-N036/R01.md and R01-evidence (8 files); EXECUTION_STATUS ALV-N036 AWAITING_REVIEW R01 (9/10 proposed, AC-4 flagged; evidenceCommit null until closure); BUILD_STATE line; PROGRAM_REGRESSION_LEDGER rows N36-1..N36-5 and the R01 bullet; UNASSIGNED_FINDINGS U-111.
+  - Verification: every result and log SHA-256 in TEST_RESULTS.md read from the committed evidence files; EXECUTION_STATUS parses as JSON; screenshots and logs scanned for secrets (none).
+  - Notes: implementation c8698d4. Disclosed: stale conflict message (UI limitation), fingerprint separator and drawer-step deviations, AlveraDbContext.cs 722. Push on hold.
+- [x] ALV-N036 review R01 APPROVED recorded; ALV-N036 closed locally
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/reviews/ALV-N036/R01.md (decision verbatim); EXECUTION_STATUS ALV-N036 COMPLETE (10/10, evidenceCommit 2dfbffd, review block, completedAt); BUILD_STATE closure line; ledger approval bullet.
+  - Verification: reviewer decision relayed by the owner 2026-12-11 (ZIP SHA-256 3494ce25...840ac and 84 entries verified by the reviewer); EXECUTION_STATUS parses as JSON.
+  - Notes: 489/491 kept as recorded; U-111 and N36-1..N36-5 carried to ALV-N028; fullRegression DEFERRED_TO_ALV-N028, releaseCertified false. No test run, no R02. Push on hold.
+- [x] ALV-N031 pre-implementation brief rev1 drafted for independent review
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N031_PRE_IMPLEMENTATION_BRIEF.md (rev1) and .alveara/reviews/ALV-N031-BRIEF/REVIEW-REQUEST-R01.md; no code.
+  - Verification: documents only; brief SHA-256 recorded in the review request.
+  - Notes: open owner decision D-7 (per-user pop-up style does not exist). Push on hold.
+- [x] ALV-N031 brief rev2 for review R02 (R01 CHANGES_REQUIRED addressed)
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: brief rev2 (summary date-range link, reminder state precedence, versioned calendar confirmation, D-7 decided: existing banner); .alveara/reviews/ALV-N031-BRIEF/R01.md (verbatim) and REVIEW-REQUEST-R02.md; no code.
+  - Verification: documents only; brief SHA-256 recorded in the R02 request.
+  - Notes: push on hold.
+- [x] ALV-N031 brief review R02 APPROVED_FOR_IMPLEMENTATION recorded
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/reviews/ALV-N031-BRIEF/R02.md (decision verbatim plus implementation obligation IO-1: calendar GET reads version, days and closures from one snapshot).
+  - Verification: reviewer decision relayed by the owner 2026-12-11 (rev2 SHA-256 31f77733...ae4216 verified by the reviewer).
+  - Notes: implementation waits for the owner's Go. Push on hold.
+- [x] ALV-N031 S1: practice calendar, confirmation reminder settings, schema migration
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: migration AddConfirmationReminders (settings columns + CHECKs, PracticeOpeningDays seeded Mon-Fri 08:00, PracticeClosureDates, calendar version/confirmation, Notifications RelatedAppointmentId + summary range + 2 kinds + shapes + link checks, guard trigger re-created); PracticeCalendarService (versioned edits, D-9 confirm, IO-1 consistent read), ConfirmationReminderSettingsService, PracticeCalendarController; PracticeSettings model moved to Data/PracticeSettingsModel.cs (AlveraDbContext 722 -> 711); tests PracticeCalendarTests, ConfirmationReminderSettingsTests, ConfirmationReminderSchemaTests; two existing migration tests adapted to a later Notifications migration.
+  - Verification: focused groups final A 75/75 (6m05s) and final B 101/101 (6m59s); evidence docs/design/evidence/ALV-N031/s1/.
+  - Notes: first group ran 12m22s (over the 10-minute limit, estimate was 5-8; disclosed). SNAPSHOT isolation not used (not enabled on test DBs); IO-1 uses the settings row lock. Calendar edits also require the calendar version (assumption). No job or display yet (S2, S3). Push on hold.
+- [x] ALV-N031 S2: confirmation reminder job (business calendar, pass, hosted service)
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: Architecture/ConfirmationReminders/ BusinessCalendar (pure business-day math, target windows, DST-safe opening), ConfirmationReminderService (one pass for today: safeguard, next-business-day start, FrontDesk recipients, reminders and summary with stored range, idempotent inserts under UPDLOCK/HOLDLOCK + unique index, session app lock to skip overlap), ConfirmationReminderHostedService (ConfirmationReminders:PollSeconds, default 120, capped back-off); Program registration; tests ConfirmationReminderJobTests, BusinessCalendarTests; owner decisions OD-N031-1..4 recorded (.alveara/reviews/ALV-N031-BRIEF/OWNER-DECISIONS.md, incl. the one-time AlveraDbContext exception).
+  - Verification: S2 focused 14/14 (1m19s); host-start group 56/56 (4m22s); evidence docs/design/evidence/ALV-N031/s2/.
+  - Notes: first S2 run 11/14 (three test-data faults, fixed, recorded). Push on hold.
+- [x] ALV-N031 S3: reminder display state, Important count and banner, confirmation link and list
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: ConfirmationReminderState (one precedence rule + Open query, now also used by the job); NotificationService summary counts a no-longer-Open reminder as Normal, list adds DisplayPriority/ReminderState/HasConfirmationLink and sorts handled reminders below the rest of their practice day; ConfirmationListService + ConfirmationListController (GET notifications/{id}/confirmation-link, GET schedule/confirmations, ViewSchedule); tests ConfirmationReminderDisplayTests.
+  - Verification: final focused group 66/66 (4m55s); evidence docs/design/evidence/ALV-N031/s3/.
+  - Notes: two product defects found by the first runs and fixed (EF translation of the day ordering; AT TIME ZONE needs a Windows zone id). Push on hold.
+
+- [x] ALV-N031 S4: client screens, runner clock control, real-backend walkthrough
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: client calendar-and-reminders configuration tab (paused message, versioned calendar edits/confirm, not-configured state), notification badges/display priority/"Open confirmations", ConfirmationListPage at /schedule/confirmations; opt-in -ClockControl and -ConfirmationReminderPollSeconds in Invoke-RealBackendWalkthrough.ps1 (off by default, per-run token, default path probed for 404); walkthrough confirmation-reminders-real-backend.spec.ts.
+  - Verification: walkthrough r4 5/5 (all four owner checks); default-path notifications walkthrough 13/13 with clock control disabled; vitest 10/10 + 72/72 neighbours; tsc clean; evidence docs/design/evidence/ALV-N031/s4/S4_RESULTS.md.
+  - Notes: r1-r3 failures kept (two fixture faults; one product gap fixed: tab on an unconfigured practice). r3's CHECK 1 pass not counted (helper read only read notices). Push on hold.
+
+- [x] ALV-N031 S5: negative controls, T-5b duplicate-key fallback test, mocked-run exclusion
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: negative_controls_n031.py (NC-1..NC-7); test-only hook SkipExistenceCheckForTests + DuplicateKeysTreatedAsSent in ConfirmationReminderService; T5b test; confirmation-reminders spec added to REAL_BACKEND_SPECS.
+  - Verification: baseline 10/10; NC-1..NC-4, NC-6, NC-7 caught; NC-5 first NOT CAUGHT (kept, explained), after option A caught by T-5b; T-5 + T-5b 2/2; focused group 83/83; listings 252/19 without the spec, dedicated 5; docs/design/evidence/ALV-N031/s5/S5_RESULTS.md.
+  - Notes: push on hold.
+
+- [x] ALV-N031 R01 engineering handoff
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/handoffs/ALV-N031/R01.md and R01-evidence (8 files); EXECUTION_STATUS ALV-N031 AWAITING_REVIEW R01 (6/7 proposed, AC-6 flagged); BUILD_STATE entries; regression ledger N31-1..N31-5.
+  - Verification: handoff ZIP built from committed blobs and validated (see the ZIP's GIT_STATE.md and MANIFEST.json).
+  - Notes: fullRegression DEFERRED_TO_ALV-N028. Push on hold.
+
+- [x] ALV-N031 R02: T-19 privacy test and Confirm stays disabled once confirmed (review R01)
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: T19 test in ConfirmationReminderJobTests; PracticeCalendarPanel disables Confirm whenever the calendar is confirmed, with a vitest; review R01 recorded.
+  - Verification: T-19 1/1 and its control caught; job class 12/12; tsc clean, vitest 11/11 and its control caught; docs/design/evidence/ALV-N031/r02/R02_RESULTS.md.
+  - Notes: push on hold.
+
+- [x] ALV-N031 R02 engineering handoff
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/handoffs/ALV-N031/R02.md and R02-evidence (5 files; screenshot count corrected to eight) in 2768052; EXECUTION_STATUS ALV-N031 attempt R02, 7/7 proposed, prior attempt R01 recorded, and BUILD_STATE entry in the follow-up commit (the first commit ran after a failed status script). R01 files unchanged.
+  - Verification: R02 handoff ZIP built from committed blobs and validated (GIT_STATE.md, MANIFEST.json).
+  - Notes: push on hold.
+
+- [x] ALV-N031 closure: record review R02 approval
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/reviews/ALV-N031/R02.md (APPROVED 7/7); EXECUTION_STATUS ALV-N031 COMPLETE with evidence 1dd52f7 and package SHA; BUILD_STATE and regression ledger entries.
+  - Verification: owner-relayed reviewer decision R02 APPROVED; EXECUTION_STATUS parses as JSON.
+  - Notes: N31-1..N31-5 owed to ALV-N028; fullRegression DEFERRED_TO_ALV-N028; releaseCertified false; push on hold.
+
+- [x] ALV-N032 pre-implementation brief rev1 for review
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N032_PRE_IMPLEMENTATION_BRIEF.md (rev1, base c646ccd) and .alveara/reviews/ALV-N032-BRIEF/REVIEW-REQUEST-R01.md; no code.
+  - Verification: brief SHA-256 b5fc674e...ee1f9 recorded in the review request; code facts surveyed at c646ccd.
+  - Notes: awaiting independent review; push on hold.
+
+- [x] ALV-N032 brief rev2 for review R02
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: brief rev2 (D-1 owner decision opt-in off on upgrade; late notice bound to its start; fee posting under account concurrency, same-patient check, re-read before retry); review R01 recorded; request R02.
+  - Verification: brief SHA-256 d6ce1071...0b4d4 in the request; no code.
+  - Notes: push on hold.
+
+- [x] ALV-N032 brief review R02 recorded (APPROVED_FOR_IMPLEMENTATION)
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/reviews/ALV-N032-BRIEF/R02.md; EXECUTION_STATUS ALV-N032 briefing (rev2 ceacf95, sha d6ce1071...0b4d4); status stays PLANNED.
+  - Verification: owner-relayed reviewer decision R02; EXECUTION_STATUS parses as JSON.
+  - Notes: condition - switch and cutoff re-read on every attempt and retry, disable-wins test; implementation on owner Go; push on hold.
+
+- [x] ALV-N032 S1: schema and settings
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: migration AddLateArrivalAndNoShow (late/no-show settings, automatic no-show and fee off on upgrade, cutoff columns; appointment.late notice kind and start column; AppointmentEvents.Automatic; NoShowFee ledger kind, AppointmentId, one fee per appointment, same-patient trigger, nullable system recorder/creator, two triggers accept NoShowFee); LateNoShowSettingsService and GET/PUT /api/config/practice/late-and-no-show; tests LateNoShowSchemaTests, LateNoShowSettingsTests; ReversibleNotificationVisibilityMigrationTests pins the new head guard; U-112 logged.
+  - Verification: final 25/25; neighbour groups 319 passed, 3 pre-existing failures reproduced on c646ccd (U-112); docs/design/evidence/ALV-N032/s1/S1_RESULTS.md.
+  - Notes: one group stopped after exceeding its estimate (disclosed); job and fee posting are S2/S3; push on hold.
+
+- [x] ALV-N032 S2: late-arrival and automatic no-show job
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: LateArrival rules, LateNoShowService (late notices, automatic no-show re-reading switch and cutoff each attempt, row-version race handling, capped retries, overlap lock), LateNoShowHostedService (LateNoShow:PollSeconds), audit AppointmentNoShowAutomatic, Program.cs registration; tests LateNoShowJobTests (25).
+  - Verification: LateNoShowJobTests 25/25; neighbours 47/47 and 48/48; docs/design/evidence/ALV-N032/s2/S2_RESULTS.md.
+  - Notes: two earlier job-test runs failed on test defects (disclosed, logs kept); fee posting and the fee-enabled disable-wins repeat are S3; late-notice display state (T-12) later slice; U-112 carried to ALV-N028 preflight; push on hold.
+
+- [x] ALV-N032 chat handoff continued under the same session ID
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: a new chat resumed from the 2026-12-11 programme handoff; owner decisions: keep session ID CC-20261123-q4vn (owner order; overrides CLAUDE.md's new-ID rule for this programme), close the S2 gaps in an S2b step before S3, extract the shared no-show write, use conflicts_skipped only for real concurrency skips.
+  - Verification: user confirmed (owner Go 2026-12-11); state verified read-only (main f855b89, 32 ahead of origin/main, ALV-N032 PLANNED).
+  - Notes: placement of LateNoticeState / Late flag / history label (decision 2) and U-111/U-112 preflight marking (decision 5) still await the owner; push on hold.
+
+- [x] ALV-N032 S2b: S2 completion step
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: NoShowWriter shared by manual and automatic no-show (state, event, audit only); LateNoShowPassResult skips split into ConflictsSkipped / NotEligibleSkipped / SwitchedOffSkipped and hosted-service log conflicts_skipped etc.; provider_no_account and no_recipients logs; new LateNoShowJobCoverageTests (12: T-2 DST both days, T-6 check-in held both orders, T-7 brief timing + AC-3 minutes late, T-8 job wins, T-11 remaining recipients + logs, T-13 replaced, T-16 three days, T-19 name scan, skip counts); S2_RESULTS.md dated correction appended (original kept).
+  - Verification: LateNoShowJob* 37/37; AppointmentLifecycleTests 25/25; PatientFlowLifecycleTests 13/13; docs/design/evidence/ALV-N032/s2b/S2B_RESULTS.md.
+  - Notes: first run 35/37 on a test-fixture defect (provider without account is refused by StaffProviderService; fixture now disables the account), log kept; DST bookings written directly to the table (disclosed); fee parts, Late flag and IsLate signature remain for S3/S4; push on hold.
+
+- [x] ALV-N032 S3: no-show fee and ledger consumers
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: fee staged in the automatic no-show's own transaction (BillingService.NoShowFee.cs; account row version + existing numbering; system recorder/creator; posted and account-opened audits; skip when a fee exists); FeesPosted + fees_posted / fee_conflict_retry_exhausted logs; NoShowFee chargeable in open items, verification (+2 fee findings), allocation, reverse-while-paid, corrections, account standing; timeline label and "System (automatic no-show)"; report lines NoShowFees / NoShowFeeReversals; BillingReversalRefused audit on the reversal route (D-8); tests LateNoShowFeeJobTests (9), LateNoShowFeeLedgerTests (5), LateNoShowFeeReversalApiTests (1); 3 report tests updated to 12 lines; U-111/U-112 assigned to the ALV-N028 preflight.
+  - Verification: LateNoShow* 74/74; ledger 76/76; billing service+refunds 64/64; statements+documents 49/49; builder+templates+checkout 63/63; billing API+reports rerun 52/52; docs/design/evidence/ALV-N032/s3/S3_RESULTS.md.
+  - Notes: first fee run 14/15 exposed S3-D1 (a fee adds the OD-25 financial checkout item; kept, owner decision pending); first d2 run 44/47 on the old 10-line report contract; both logs kept. Fee lines not drillable (deviation); T-F9 none by design; client labels S4; S3b next; push on hold.
+
+- [x] ALV-N032 S3b: server-side Late flag, late-notice state, automatic history label, fee-line drill-down
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: one Late rule LateArrival.IsLate (job + AppointmentView.Late on calendar/board); LateNoticeState Open/Rescheduled/Resolved used by the bell count, banner, list order and states; history "System" + "No-show (automatic)"; FinancialDrillService drills NoShowFees/NoShowFeeReversals from either report (provider/method refused); tests LateNoShowViewsTests (5) + one drill test in LateNoShowFeeLedgerTests.
+  - Verification: LateNoShowViews rerun 5/5; views+fee ledger 10/11 then fixed; notifications 42/42; board/lifecycle/calendar 82/82; financial reports 17/17; docs/design/evidence/ALV-N032/s3b/S3B_RESULTS.md.
+  - Notes: S3-D1 = option (a) recorded (unpaid fee raises the OD-25 financial item; checkout completes without collecting it); definitionVersion not raised (additive lines, no figure's meaning changed); first runs 78/80 and 10/11 were test-setup defects, logs kept; T-12b unit-level only (past start refused); undone check-in may show Late while the job skips it (S4 review); UI in S4; push on hold.
+
+- [x] ALV-N032 S4: client labels, Late badge, notice states, settings panel, real-backend walkthrough
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: ledger/statement/receipt/report/drill labels for the no-show fee (account entry gains appointmentStartUtc; documents name the fee; PDF print-only labels); LateBadge on calendar and board; history label; late notice states in the notification centre; LateNoShowSettingsPanel on the Calendar and reminders tab; reverse dialog wording; runner -LateNoShowPollSeconds; walkthrough e2e/late-no-show-real-backend.spec.ts; undone check-in keeps Late while the job skips it (owner decision, server test); U-113 recorded.
+  - Verification: walkthrough-r5 5/5; client full 2951/2953 (only U-110/U-113 guard items); client focused 586/586; tsc clean; vite build; server views 6/6, fee ledger+views 14/14, statements/documents 49/49, builder/templates/pdf 58/58, billing API/service 52/52; docs/design/evidence/ALV-N032/s4/S4_RESULTS.md.
+  - Notes: failed runs kept with corrections (views 5/6 test setup; full client g 2950/2953 - fixed my 4 date-format items; walkthrough r1 guard-refused UPDATE -> INSERT arrangement, r2/r3 spec timing); walkthrough adds one desk session row on the injected day (sign-in uses the real clock); allowlist untouched (U-113 to N028 preflight, owner to confirm); push on hold.
+
+- [x] ALV-N032 S5: negative controls, NC7 fee-on race test, panel classification, mocked-run exclusion, U-114 check
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: LateNoShowSettingsPanel classified INL "settings" (inventory row 47c, allowlist; U-113 assigned to the N028 preflight); internal BeforeSaveForTests hook in LateNoShowService + new LateNoShowFeeJobTests race test (check-in committed between the job's read and save, fees on: stale row version refused, retry skips, no no-show, no fee); late-no-show spec added to REAL_BACKEND_SPECS (mocked run 262 -> 252); walkthrough check 4 waits for the settled aging panel and saves check4-b-aging-settled.png; U-114 recorded then closed as not a defect.
+  - Verification: 12 negative controls all caught (NC7 by nc07d client-wins: existing + new race tests fail; NC8 by nc08b both sites; NC10 by nc10b); new test run3 1/1; focused groups 47/47 and 36/36; direct reversal-reason test 1/1; walkthrough r8 5/5; evidence scan clean; docs/design/evidence/ALV-N032/s5/S5_RESULTS.md.
+  - Notes: failed or invalid runs kept with reasons (nc07 and nc10 model edits, nc07b/nc07c placement, nc08 single site, NC7 test runs 1-2, walkthrough r6 relative OutputDir, r7 assertion type); my first NC7 account to the owner was wrong (an interceptor-based test already covered the fee-off race) - corrected in S5_RESULTS 2.2; full-client result of record stays 2,951/2; push on hold.
+
+- [x] ALV-N032: record engineering handoff (R01)
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: handoff .alveara/handoffs/ALV-N032/R01.md + R01-evidence (acceptance, changed files, demo, next-story impact, open findings, package exclusions, parent regression, test results); EXECUTION_STATUS ALV-N032 AWAITING_REVIEW R01 (10/10 proposed, evidenceCommit null); BUILD_STATE line; regression ledger rows N32-1..N32-6.
+  - Verification: implementation 03349ff evidence (S5 final groups 47/47, 36/36; walkthrough r8 5/5; 12/12 negative controls; full client 2,951/2 of record); EXECUTION_STATUS parses as JSON; ZIP validated after build (members hashed, secret scan).
+  - Notes: fullRegression DEFERRED_TO_ALV-N028; not release-certified; not pushed (owner hold). NC7 first account corrected in the handoff.
+
+- [x] ALV-N032: record R01 review (CHANGES_REQUIRED)
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: review stored unchanged as .alveara/reviews/ALV-N032/R01.md; EXECUTION_STATUS CHANGES_REQUIRED (9/10, AC-4 outstanding, blocking issue); BUILD_STATE line.
+  - Verification: review file byte-identical to the reviewer's file (cmp); EXECUTION_STATUS parses as JSON.
+  - Notes: R01 missed brief 5.1 (notice time and Board link) and my R01 acceptance map did not check it; targeted R02 next.
+
+- [x] ALV-N032 R02: late notice shows its stored start time and opens that day's visit board
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: notification list item gains appointmentTime (stored start, practice time, HH:mm) and hasBoardLink for late notices; NotificationService.BoardLinkAsync + GET api/notifications/{id}/board-link (ViewSchedule, own late notice only, 404 otherwise; returns path and date only); client label "An appointment at {time} is running late" and "Open visit board" (403 -> schedule refusal); FlowBoardPage opens on a valid ?date= (boardDay.ts); walkthrough CHECK 2 extended.
+  - Verification: server LateNoShowViews + LateNoticeBoardLinkApi + NotificationApi 32/32, ConfirmationReminderDisplay 4/4; tsc clean; vite build; focused vitest 77/77; walkthrough r9 5/5 (81 s); .alveara/handoffs/ALV-N032/R02-evidence/TEST_RESULTS.md.
+  - Notes: implementation 299ea15; first server run failed on a test-setup slot clash (fixed in the test); targeted per review R01, no broad regression; push on hold.
+
+- [x] ALV-N032: record engineering handoff (R02)
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/handoffs/ALV-N032/R02.md + R02-evidence (R01 evidence carried forward for unchanged paths; size disclosure corrected: 523 lines within the 600-line rule; R01's missed 5.1 disclosed); EXECUTION_STATUS AWAITING_REVIEW R02; BUILD_STATE; ledger row N32-7 and R02 line.
+  - Verification: EXECUTION_STATUS parses as JSON; R01 files unchanged (git diff empty); ZIP validated after build.
+  - Notes: not pushed (owner hold).
+
+- [x] ALV-N032: record R02 review (APPROVED) and close
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/reviews/ALV-N032/R02.md stored verbatim (APPROVED 10/10); EXECUTION_STATUS ALV-N032 COMPLETE, approved attempt R02, evidence 272cedd, package sha and members, R01 kept as prior attempt; BUILD_STATE and regression ledger entries.
+  - Verification: review byte-identical to the reviewer's file (cmp); EXECUTION_STATUS parses as JSON.
+  - Notes: focused approval only - fullRegression DEFERRED_TO_ALV-N028 (N32-1..N32-7), not release-certified; both handoffs and ZIPs preserved; push on hold; next ALV-N028 preflight.
+
+- [x] ALV-N028: preflight proposal (revision 1) for independent review
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N028_PREFLIGHT_PROPOSAL.md - every ledger row mapped (121, Appendix A, generated from the ledger) plus 11 section-text obligations (Appendix B); the 9 plan-item-65 preflight items; findings assigned to ALV-N028; owner decision packet OD-1..OD-8 with per-finding recommendations; the 22 blocking exceptions; records reconciliation; failing/flaky/stale/deferred tests; groups G0-G8 with order, acceptance and durations; Stage 2 planning estimate.
+  - Verification: documents only; no code, test or record changed; no test run; matrix 121/121 rows mapped, 0 unmapped.
+  - Notes: U-108 (after the reconciliation) and U-113's date-format part classified as product defects; G3 reliability series (~12 min) flagged for approval; no fix, regression or push started.
+
+- [x] ALV-N028: preflight proposal revision 2 (answers review PREFLIGHT-R01)
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: review stored verbatim as .alveara/reviews/ALV-N028/PREFLIGHT-R01.md; proposal rev2 - blocking-register sequence (map, build/tag, diagnostic proof, close before freeze, frozen 0-OPEN register, strict re-proof) with four strict-mode cases and a runner-forwarding check; every retained product request has a fix in G5 or a proposed story id (ALV-N046..N050); G8 made a hard exit gate; G3 split into separate runs; new G9 chain completion.
+  - Verification: documents only; no code or test change, no test run; review file cmp-identical; Appendix A still 121/121 rows.
+  - Notes: found while answering - the chain has only stages 0, 1, 3, 4 (plan needs 0-14) and 19 of the 22 blocking exceptions have no tagged step; G9 estimate 6-10 working days + 2-4.5 h of approved diagnostic chain runs. Owner decision packet still unanswered.
+
+- [x] ALV-N028: owner decisions OD-1..OD-8 recorded; proposal rev2 updated for Firefox
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N028_OWNER_DECISION_RECORD.md (OD-1..OD-8 accepted with the reviewer's conditions; OD-1 = Chrome, Edge and Firefox; story ids ALV-N046..N050 approved through OD-6/OD-7); proposal rev2: OD-1 decided, new group G10 Firefox support, Stage 2 component S2-F, estimates updated.
+  - Verification: documents only; no test run; Appendix A still 121/121.
+  - Notes: Playwright Firefox browser is not installed (only chromium) - installing it needs the owner's Go; plan/status/ledger entries for N046..N050 come in G0.
+
+- [x] ALV-N028: preflight proposal R02 review recorded (APPROVED_FOR_PREFLIGHT_IMPLEMENTATION)
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: independent review stored verbatim as .alveara/reviews/ALV-N028/PREFLIGHT-R02.md; preflight execution authorised under its conditions (G9 brief before G9 code, G10 before G9 diagnostics, G8 last, single G0-G10 handoff).
+  - Verification: review file cmp-identical to the supplied file; documents only, no test run.
+  - Notes: push still on hold; next step G1 per section 9 order.
+
+- [x] ALV-N028 preflight G0: records reconciliation
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: findings list statuses (68 rows: 18 ALV-N027 rows DONE on R02, U-103 Staff part done with the five tables open, 8 unclosed assignments closed with commit and tests, 9 later-story placements, wording drift, OD-1..OD-8 assignments); ledger L028/OD-1, duplicate line, A2 annotation, new G0 section; ALV-N046..N050 in plan and status; reconciliation revision 5 note.
+  - Verification: records only, no test run; EXECUTION_STATUS.json parses; before/after table docs/design/evidence/ALV-N028/g0/G0_RECORDS_EVIDENCE.md.
+  - Notes: proposal section 7's "empty heading" claim was wrong (table sits under it), recorded as a correction; U-011 has no follow-up-specific test, disclosed in its row.
+
+- [x] ALV-N028 preflight G2: backend test-only repairs (U-111, U-112)
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: five test files: Revise anyway and the CR-3 withdrawal refusal in the two treatment-plan tests; migration tests migrate to their own migration, read rolled-back schema by plain SQL, and start the upgrade from the oldest reachable migration (before AddPatientMrn).
+  - Verification: TreatmentPlanCompleteAccepted* 16/16 (104 s); three migration classes 48/48 (254 s); logs and hashes in docs/design/evidence/ALV-N028/g2/G2_TEST_RESULTS.md.
+  - Notes: no product change; U-112 origin corrected (unreachable since ALV-N025's retained archive table, by design); temporary diagnostic probe deleted, not committed.
+
+- [x] ALV-N028 preflight G3: client test reliability
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: test-only repairs in BackupRecoveryPage (status-line query, U-065/U-072), AuthContext (revalidate waits for the real check, U-070) and AppShell.menuGroups (wait for the effect's warning, U-077); U-018/U-059 and U-054 verified already repaired (8ae51d0, c919363); U-003 reproduced as a product race for G5.
+  - Verification: each file 20/20 alone; AuthContext and AppShell 60/60 under 4x15 synthetic load; backup negative control red; probes confirm each mechanism; docs/design/evidence/ALV-N028/g3/G3_TEST_RESULTS.md.
+  - Notes: no product change; probe edits restored from git, not committed.
+
+- [x] ALV-N028 preflight G4: client guards (U-110, U-113, U-080, N32-5)
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: useDateFormat() in PracticeCalendarPanel, ReplaceStep, ReplacementLink (product, U-113) with re-render tests; form guard hardened (piece must be inside the consumer's surface; per-consumer inlineUses with rows, U-080); five forms classified on their merits (rows 7b, 47d, 47e added; ReplaceStep row 25; ThemeScheduleFields row 54 inline; ComposeMessage reply row 42 inline).
+  - Verification: both guards 19/19 (N32-5); affected tests 67/67; tsc clean; negative controls red for the date fix and the U-080 hardening; docs/design/evidence/ALV-N028/g4/G4_TEST_RESULTS.md.
+  - Notes: the hardened guard found ComposeMessage's approved inline reply (row 42), now recorded explicitly.
+
+- [x] ALV-N028 preflight G6: configuration and walkthrough (C01-4/U-109, U-041)
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: playwright.config.ts derives REAL_BACKEND_SPECS from e2e/*-real-backend.spec.ts (server-states-real-backend.spec.ts was missing from the hand-kept list); U-041 identified as U-063 (fixed d5d2478).
+  - Verification: mocked listing 252 tests/19 files -> 248/18 with no real-backend spec; billing walkthrough 12/12 (73 s); docs/design/evidence/ALV-N028/g6/G6_TEST_RESULTS.md.
+
+- [x] ALV-N028 preflight G7 (harness part): strict exit run and register agreement
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: Invoke-AccumulatedChain.ps1 -RequireNoBlocking forwarded to Build-ChainEvidence (--require-no-blocking); register-agreement checks (entries known to the disposition register; step-named findings must be entries or noExceptionFindingIds); TRACKED_EXCEPTIONS.json noExceptionFindingIds F-007/F-049/F-151; map of the 22 OPEN blocking entries (docs/design/ALV-N028_BLOCKING_EXCEPTION_MAP.md).
+  - Verification: chain-strict-register 7/7 (cases a-d, runner forwarding, committed agreement); two negative controls red; harness group 51/52 with 1 pre-existing env skip; docs/design/evidence/ALV-N028/g7/G7_TEST_RESULTS.md.
+  - Notes: no entry closed; closure is after G9's diagnostic runs.
+
+- [x] ALV-N028 preflight G5 (U-108): staff-member create refuses a reused key with different details
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: StaffMemberService.CreateAsync compares a replayed create with the stored member; different details -> 409 idempotency_key_reused, identical retry still already_created; new API test
+  - Verification: StaffMemberAndOwnerTests 12/12; negative control red (Expected Conflict, Actual OK); docs/design/evidence/ALV-N028/g5/G5_U108_EVIDENCE.md
+  - Notes: disclosed: a retry racing a legitimate edit now gets 409.
+
+- [x] ALV-N028 preflight G5 (U-086): a SQL command cancelled with the request is a client abort
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: SafeExceptionHandlingMiddleware.IsClientAbort accepts SqlException number 0 (class <= 11) while the request is aborted; new test with real SqlClient exceptions
+  - Verification: ObservabilityClassificationTests + FrameworkLoggingPhiSafetyTests 12/12; negative control red; docs/design/evidence/ALV-N028/g5/G5_U086_EVIDENCE.md
+
+- [x] ALV-N028 preflight G5 (U-108 reopened): idempotency key bound to the original create request
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: StaffProfiles.CreateRequestHash (migration 20261212040610_AddStaffCreateRequestHash), set once from the normalized request; BoundReplay on both the pre-check and the duplicate-key recovery path; current-profile comparison removed; legacy null-hash rows keep the replay answer; test hook TestHook_AfterChecks
+  - Verification: StaffMemberAndOwnerTests 17/17; parallel test 5/5 repeats; three negative controls red; MigrationTests/MigrationUpgradeTests/StaffProfile*/StaffInactivationNotificationSchemaTests 42/42
+  - Notes: owner found two gaps in 787b0d3 (concurrent recovery path unbound; comparison with the mutable profile); 787b0d3 evidence kept, reopened section appended.
+
+- [x] ALV-N028 preflight G5 (U-108 second check): unverifiable legacy replay is a conflict; migration upgrade/rollback coverage
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: a null stored fingerprint answers 409 idempotency_key_unverifiable (both replay paths); new populated Up/Down/Up test for AddStaffCreateRequestHash in MigrationUpgradeTests
+  - Verification: StaffMemberAndOwnerTests + MigrationUpgradeTests 19/19; NC4 and NC5 red; MigrationUpgradeTests 2/2 after restore
+  - Notes: supersedes the legacy-replay disclosure of 35d8051; earlier evidence kept.
+
+- [x] ALV-N028 preflight G5 (U-069): one working-hour band per distinct window in the week view
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: CalendarGrid.shownWindows de-duplicates identical windows (no duplicate React keys); new CalendarGrid.weekBands.test.tsx; Calendar.test.tsx assertion that pinned the duplicate made exact
+  - Verification: calendar vitest group 85/85; tsc clean; negative control red; calendar walkthrough 13/13 with 0 duplicate-key lines; docs/design/evidence/ALV-N028/g5/G5_U069_EVIDENCE.md
+  - Notes: U-115 logged (pre-existing dashboard widget warning, unassigned).
+
+- [x] ALV-N028 preflight G5 (U-115): dashboard widget requests cancelled by leaving the page are not failures
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: useWidgetLoad ignores rejections while the document is unloading (pagehide/pageshow flag); real failures still warned and shown; new useWidgetLoad.test.tsx; U-115 added to the preflight investigation list in the ledger
+  - Verification: diagnostic walkthrough showed TypeError Failed to fetch with leaving=true; dashboard vitest 29/29; tsc clean; negative control red; calendar walkthrough 13/13 with 0 warnings; docs/design/evidence/ALV-N028/g5/G5_U115_EVIDENCE.md
+
+- [x] ALV-N028 preflight G5 (U-115 owner check): an interrupted dashboard widget reloads when the page is restored from the back/forward cache
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: useWidgetLoad marks a load cut off by unloading as interrupted and sends one new request on pageshow; new e2e/dashboard-loading.spec.ts (G10 browser coverage); ledger names it under G10
+  - Verification: reproduced first (restore test red); dashboard vitest 31/31; tsc clean; negative control red; dashboard-loading spec 4/4 in Chromium (annotation: not restored, fresh load)
+
+- [x] ALV-N028 preflight G5 (U-003): note editor never writes the saved text over the clinician's edit
+  - Date: 2026-12-11
+  - Session: CC-20261123-q4vn
+  - What changed: NoteEditor sync uses the live box value and a touched flag (reset on an accepted save); box read-only until its note is in place (OD-4); new NoteEditor.test.tsx incl. a deterministic race test; ClinicalNotes stale-tab test waits for the loaded, editable box
+  - Verification: race test reproduces 'Original' on the old editor; negative control red; clinical 46/46; 17 clinical-rendering files 325/325; tsc clean; clinical-companion walkthrough 9/9; docs/design/evidence/ALV-N028/g5/G5_U003_EVIDENCE.md
+  - Notes: a warm repeat stress did not reproduce on the old code either and was discarded (disclosed).
+
+- [x] ALV-N028 preflight G5 (U-019): readable export lists only the documents the exporter may read (PD-24)
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: ReadableRecordLoader takes an optional DocumentReadScope; PatientReadableRecordService requires it; PatientExportsController passes the caller's scope; two API tests; U-116 logged
+  - Verification: export group 42/42; negative control red; docs/design/evidence/ALV-N028/g5/G5_U019_EVIDENCE.md
+  - Notes: U-116 (clinical sections, forms, cases in the export not gated by the exporter's permissions) awaits an owner decision.
+
+- [x] ALV-N028 preflight G5 (U-116, OD-9 option 2): readable export filtered section by section by the exporter's effective permissions
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: ReadableRecordAccess (section gates, fail closed) + ReadableRecordAccessResolver; loader filters on the server; banner, title and -filtered file name; audit says filtered; 403 without ViewPatientRecords; OD-9 recorded in the owner decision record
+  - Verification: ReadableRecordAccessTests 12/12; export/loader groups 35/35; four negative controls red; docs/design/evidence/ALV-N028/g5/G5_U116_EVIDENCE.md
+  - Notes: clinical-record copy and complete package not changed; two policy decisions reported. One command ran ~14 min (five test runs, each within 10 min), disclosed.
+
+- [x] ALV-N028 preflight G5 (OD-10): complete outputs need full access; refused, never cut down; rechecked before delivery
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: CompleteRecordAccess (19 domains mapped, fail closed) + ExportAuthorization.EnsureFullAccessAsync; packages checked before recording and before delivery (Failed row + DataExportFailed on late refusal); copy checked in the service and before the PDF is returned (ClinicalRecordCopyWithheld audit); OD-10 recorded as Addendum 2
+  - Verification: CompleteRecordAccessTests 7/7; ClinicalRecordCopy* 21/21; package/export/policy groups 88/88; PatientExportsApiTests 21/21; five negative controls red; docs/design/evidence/ALV-N028/g5/G5_OD10_EVIDENCE.md
+  - Notes: two PatientExportsApiTests updated to the new rule (Dentist with the export permission alone is now refused); package content tests use a grant-everything policy. Domain-to-permission mapping to be confirmed by the reviewer.
+
+- [x] ALV-N028 preflight G5: data packages leave out message subjects and bodies (break-glass policy D12), listed in the manifest; U-117 catalog gap fixed
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: ExportDomainCatalog.ExcludedColumns (Messages Subject, Body, RequestHash, IdempotencyKey) skipped by ExportRowWriter; manifest excludedColumns; README and PATIENT_PORTABILITY.md updated; PracticeOpeningDays and PracticeClosureDates placed in practice_configuration (U-117)
+  - Verification: MessageContentExportTests 4/4 (red 2/4 with the fix off = conflict verified on synthetic data; manifest NC red); package groups 53/54 then catalog 10/10 after U-117; affected set 37/37; docs/design/evidence/ALV-N028/g5/G5_MESSAGE_CONTENT_EVIDENCE.md
+  - Notes: two owner questions recorded (portability wording vs D12; ViewMessageAuditContent still required for the messages domain).
+
+- [x] ALV-N028 preflight G5 (U-001, U-007, OD-6): "Link this chart to"; condition types say Deactivate / Inactive
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: perio link field label; condition-type button, chip, dialog, prompt, status, summary and history wording plus the server reason message; stored event names unchanged
+  - Verification: vitest 56/56; tsc clean; walkthroughs perio-sessions 13/13, a3-display 3/3, odontogram-longitudinal 11/11; backend 64/64; docs/design/evidence/ALV-N028/g5/G5_U001_U007_EVIDENCE.md
+
+- [x] ALV-N028 preflight G5: Export screen lists the excluded message content; ALV-N014 intake for patient-access and legal-hold questions
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: overview API returns excludedColumns from ExportDomainCatalog.ExcludedColumns; ExportOverviewPanel lists them; docs/design/ALV-N014_REVIEW_INTAKE.md (N014-I1)
+  - Verification: vitest exports 55/55 (client NC red); tsc clean; backend ExportHistory/MessageContentExport/ExportDomainCatalog/PatientExportsApi 40/40
+  - Notes: owner kept OD-10 permissions unchanged; break-glass and retention policies unchanged.
+
+- [x] ALV-N028 preflight G5 (U-002, OD-6): the odontogram save line no longer covers the tooth chart when scrolled
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: Odontogram.css makes .alv-odonto > .alv-clinical__status static; new OdontogramStatusLine.test.ts; SCROLLED CHART walkthrough test
+  - Verification: vitest odontogram 78/78; walkthrough odontogram-longitudinal 12/12; NC (sticky restored) red; docs/design/evidence/ALV-N028/g5/G5_U002_EVIDENCE.md
+
+- [x] ALV-N028 preflight G5 (U-058, OD-5): Outside parties no longer scrolls sideways at 375 px
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: ExternalPartiesPage table wrapped in the alv-table-scroll region; vitest and 375 px Playwright tests
+  - Verification: vitest externalcases 36/36; tsc; Playwright F1 4/4 (NC red at 121 px); walkthrough external-cases 10/10; docs/design/evidence/ALV-N028/g5/G5_U058_EVIDENCE.md
+  - Notes: other wide tables not surveyed (outside OD-5).
+
+- [x] ALV-N028 preflight G5 (U-094, U-095, OD-6): server-built dates sent as their own fields and shown in the practice date format
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: TimelineEvent.SourcePerformedOn, ClearanceView.DocumentFileName/DocumentDate, DiagnosisLinkView.ChartDate (additive); three screens format them; server text kept as fallback
+  - Verification: backend 49/49 + 96/96; vitest 196/196 (client NC red 5); tsc; walkthroughs safety 11/11, billing-statements 9/9; docs/design/evidence/ALV-N028/g5/G5_U094_U095_EVIDENCE.md
+
+- [x] ALV-N028 preflight G5 (U-055, OD-5): the open status check gives deployment-mismatch values only to a signed-in administrator; U-118 logged
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: SystemStatusController returns recorded/current as null unless the caller is Admin; SystemStatusPage words the withheld case; field review recorded
+  - Verification: new SystemStatusAdminAccessTests test passes (NC red); SystemStatus groups 11/12 (1 = pre-existing U-118); vitest 20/20; tsc; docs/design/evidence/ALV-N028/g5/G5_U055_EVIDENCE.md
+  - Notes: U-118 (stale SystemStatusTests database-down test since ALV-N030) logged, not loosened.
+
+- [x] ALV-N028 preflight G5 (U-004, OD-6): integrity check of free-text perio link references; none found, stays in ALV-N046
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: documentation only (check record, finding row note)
+  - Verification: code read recorded in docs/design/evidence/ALV-N028/g5/G5_U004_CHECK.md
+
+- [x] ALV-N028 preflight G5 (U-118): the database-down status test checks the startup-mode contract; U-119 logged
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: SystemStatusTests database-unreachable test retargeted (systemstatus 503, health 200, setup/status installation_incomplete); StartupModeMiddleware unchanged; U-119 tracked finding for the no-show fee date
+  - Verification: SystemStatusTests 2/2; NC (systemstatus allowed through) red; docs/design/evidence/ALV-N028/g5/G5_U055_EVIDENCE.md
+
+- [x] ALV-N028 preflight G10: Firefox and branded Edge coverage; two browser defects and one racing test fixed
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: playwright.browsers.ts (ALV_E2E_BROWSER), mocked config and ten walkthrough configs use it; desktopProject helper for self-sizing specs; useWidgetLoad holds a failure after beforeunload (Firefox) and reloads a request left pending in the back/forward cache (Edge); mfa-admin-reset waits for the owner's setup-wizard landing; U-120 logged
+  - Verification: Firefox 155 and Edge 159: mocked suite green except pre-existing U-120; ten walkthroughs green in both; dashboard-loading 3/3 in each browser (red before fixes); vitest dashboard 37/37; docs/design/evidence/ALV-N028/g10/G10_BROWSER_EVIDENCE.md
+
+- [x] ALV-N028 preflight G10 (U-120): story catalog completed for ALV-N031 to ALV-N050
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/story_catalog.json gains 20 entries (execution-plan titles, owner-approved subsystems); .colaberry untouched
+  - Verification: e2e architecture-map.spec.ts 19 passed, 1 skipped (desktop)
+
+- [x] ALV-N028 preflight G10 completion: branded Chrome, Firefox skip review, OD-10 refusal messages in the browser
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: ALV_E2E_BROWSER=chrome; login/MFA specs run in Firefox (forced colours Chromium-only per test); 1/60 px layout-unit tolerance; accessibility setTheme waits for transitions; Export screen maps complete_record_access_required to the OD-10 wording; OD-10 REFUSALS walkthrough step
+  - Verification: Chrome 158 mocked 125 passed + 4 walkthroughs green; Firefox mocked 122 passed / 5 justified skips; dark axe 8/8 x4 browsers; patient-export-package 11/11 (NC red); vitest 55/55; docs/design/evidence/ALV-N028/g10/G10_BROWSER_EVIDENCE.md
+- [x] ALV-N028 preflight U-119: no-show fee appointment date on the billing timeline follows the practice format
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: additive TimelineEvent.AppointmentStartUtc; timeline uses the existing noShowFeeLabel, server sentence as fallback
+  - Verification: vitest billing + LateNoShow 157/157 (NC red); backend LateNoShowFeeJobTests + BillingTimelineAging 15/15; tsc passes
+- [x] ALV-N028 preflight G9 brief drafted for owner review (no chain code)
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N028_G9_CHAIN_COMPLETION_BRIEF.md (stages 2, 5-14, tag plan for 20 findings, run plan, decisions)
+  - Verification: document only; awaiting owner review before any chain code
+- [x] ALV-N028 preflight G9 brief R02 (answers review R01; no chain code)
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: brief R02 + expected-step manifest (356 R05 rows, 184 steps, 22 blocking findings tagged) with deterministic generator and overrides in docs/design/evidence/ALV-N028/g9/; corrected F-103 (OD-06 amended), PD-24, F-221 (PD-15), F-014, F-111, F-114 criteria; runner enforcement + certification rule designed
+  - Verification: generator completeness checks pass; byte-identical output on repeat builds (sha256 345c401b...); awaiting owner recheck
+- [x] ALV-N028 preflight G9 step 1: reviews recorded, harness and manifest corrections (review G9-BRIEF-R02)
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: G9 R01/R02 reviews verbatim; pinned R02 snapshot; zero-padded chain specs with [stepId] titles; ChainManifest.mjs (manifest/spec/run checks, execution order, tag states, canonical hash); runner pins the manifest and refuses strict partial runs; Build-ChainEvidence enforces the manifest; F-103 adoption; U-121 logged
+  - Verification: chain-manifest.test.mjs 10/10 (order-check mutation red); chain-strict-register 7/7; --check-specs clean; playwright --list 40 tests in order; docs/design/evidence/ALV-N028/g9/G9_HARNESS_EVIDENCE.md
+- [x] ALV-N028 preflight G9 step 2: stage 1 completed (F-014, D1-D6, E1-E9) and stage-4 blocking findings proven (F-053, F-059, F-061, F-063, F-065, F-071)
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: stage-01 S01.0130/S01.0150; new stage-01b (S01.016010-016090) with r05Accounts/r05Catalog; stage-04 ADD/VERIFY checks plus new S04.0080 (F-063 via the permission-policy API: refused ungranted, granted still gated by checkout, completes, reverted, both history entries attached); stage-03 conditional location and 3.13 waits; manifest edits logged; register noExceptionFindingIds F-019/020/025-028; U-122 logged
+  - Verification: development run 12 (PARTIAL 0,1,3,4 - not qualifying) 02459b49: PASS 58, FAIL 0, exit 0; ChainManifest --check-specs clean; chain-manifest 10/10, chain-strict-register 7/7, chain-evidence 10/10; tsc --strict on the chain specs; docs/design/evidence/ALV-N028/g9/G9_STAGE1_STAGE4_EVIDENCE.md
+  - Notes: no product change; all 11 failing development runs were test-side (table in the evidence); push on hold
+- [x] ALV-N028 preflight G9 step 3: stage 2 built (registration, import, patient file and data package, merge, Part G 2-3); stages 0-4 proven in numeric order (partial)
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: new chain specs stage-02 (S02.0010-0110) and stage-02b (S02.0120-0230), helper zipEntries.ts; manifest stage 2 BUILT (edit logged); register noExceptionFindingIds + F-036/F-041/F-147/F-148; U-122 assigned to ALV-N014 audit review
+  - Verification: development run 14 c2da35d9 (-OnlyStage 0,1,2,3,4; PARTIAL, not qualifying): PASS 81, FAIL 0, exit 0, every step S00.0010-S04.0080 in manifest order; ChainManifest --check-specs clean; chain-manifest 10/10, chain-strict-register 7/7, chain-evidence 10/10; docs/design/evidence/ALV-N028/g9/G9_STAGE2_EVIDENCE.md
+  - Notes: no product change; R05 11.03/11.06/11.10 follow later approved decisions (listed in the evidence); blocking exceptions stay OPEN until the full qualifying run; push on hold
+- [x] ALV-N028 preflight G9 step 4: stage 5 built (clinical record, notes, templates, alerts, clearances, steps 113-115 and 136-138, L334/L343/L612); stages 0-5 proven in numeric order (partial)
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: new chain spec stage-05 (S05.0010-0140); stage-02b S02.0210 exact merged-page sentence; manifest stage 5 BUILT, F-078/F-084/F-085/F-086/F-111 IN_PLACE (edits logged)
+  - Verification: development runs 18 c2337b1f and 19 1bec326a (stages 0-5; PARTIAL, not qualifying): PASS 95, FAIL 0, exit 0; ChainManifest --check-specs clean; chain-manifest 10/10, chain-strict-register 7/7, chain-evidence 10/10; docs/design/evidence/ALV-N028/g9/G9_STAGE5_EVIDENCE.md
+  - Notes: no product change; failing dev runs 15-17 were test-side (table in the evidence); blocking exceptions stay OPEN until the full qualifying run; push on hold
+- [x] ALV-N028 preflight G9 step 5: stage 6 built (tooth chart, periodontal sessions and comparison, diagnoses, hygienist matrix, F-103 for diagnoses); stages 0-6 proven in numeric order (partial)
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: new chain spec stage-06 (S06.0010-0090); manifest stage 6 BUILT, F-103 (S06.0090) IN_PLACE (edits logged)
+  - Verification: development runs 24 b30da3f1 and 25 07613b84 (stages 0-6; PARTIAL, not qualifying): PASS 104, FAIL 0, run 25 exit 0; ChainManifest --check-specs clean; chain-manifest 10/10, chain-strict-register 7/7, chain-evidence 10/10; docs/design/evidence/ALV-N028/g9/G9_STAGE6_EVIDENCE.md
+  - Notes: no product change; failing dev runs 20-23 were test-side except one transient S01.0150 sign-in "server cannot be reached" (recorded, watch); R05 "re-link" difference documented; blocking exceptions stay OPEN; push on hold
+- [x] ALV-N028 preflight G9 step 6: stage 7 built (treatment plans, fee change, completion/adoption/amendment on a finalized encounter, revisions, target dates, booking and follow-up); stages 0-7 proven in numeric order (partial)
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: new chain spec stage-07 (S07.0010-0180); manifest stage 7 BUILT, F-103 (completion), F-188, F-221, F-185 IN_PLACE (edits logged)
+  - Verification: development runs 26 2b72581d and 27 153bafd2 (stages 0-7; PARTIAL, not qualifying): PASS 122, FAIL 0, exit 0; ChainManifest --check-specs clean; chain-manifest/strict-register/evidence tests 0 failures; docs/design/evidence/ALV-N028/g9/G9_STAGE7_EVIDENCE.md
+  - Notes: no product change; legacy completion seeded test-only (as the adoption walkthrough); follow-up pass left at its 300 s default; R05 "clearing needs a reason" difference documented; blocking exceptions stay OPEN; push on hold
+- [x] ALV-N028 preflight G9 step 7: stage 8 built (prescriptions: allergy match and review, lifecycle with who/when, refusals, permission matrix, printed PDF date of birth); stages 0-8 proven in numeric order (partial)
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: new chain spec stage-08 (S08.0010-0050); scripts/Invoke-AccumulatedChain.ps1 passes the Test-Data PDF engine to the API (harness, as the walkthrough runner); manifest stage 8 BUILT, F-107 IN_PLACE (edits logged)
+  - Verification: development runs 29 ee79f760 and 30 0c44efd4 (stages 0-8; PARTIAL, not qualifying): PASS 127, FAIL 0, exit 0; ChainManifest --check-specs clean; chain-manifest/strict-register/evidence tests 0 failures; docs/design/evidence/ALV-N028/g9/G9_STAGE8_EVIDENCE.md
+  - Notes: no product change; run 28 failed only on the missing PDF engine setting (harness gap, fixed); blocking exceptions stay OPEN; push on hold
+- [x] ALV-N028 preflight G9 step 8: stage 9 built (billing: payments, refusal of overpayment, reversal, adjustment, no edit/delete, concurrent payments, statements and receipt replacement, guarantor and PD-18 payers, catalog add/revise/inactivate/duplicate, responsibility, late-evening performed date); stages 0-9 proven in numeric order (partial)
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: new chain spec stage-09 (S09.0010-0170); manifest stage 9 BUILT, F-114 and F-118 IN_PLACE (edits logged)
+  - Verification: development runs 36 2e6f7db1 and 37 ec8346dc (stages 0-9; PARTIAL, not qualifying): PASS 144, FAIL 0, exit 0; ChainManifest --check-specs clean; chain-manifest/strict-register/evidence tests 27/27; docs/design/evidence/ALV-N028/g9/G9_STAGE9_EVIDENCE.md
+  - Notes: no product change; runs 31-35 failed on test-side assumptions only (listed in the evidence); R05 balance/overpayment/reversal differences documented; S09.0160 advances the chain clock to 22:40 practice time, so stages 10-14 run late on 2026-01-15; blocking exceptions stay OPEN; push on hold
+- [x] ALV-N028 preflight G9 step 9: stage 10 built (documents and storage: imports, duplicate, refusals, size limit, edit/inactivate, filters, blocked types, storage check, missing file across an API restart, signed form, delegation, PD-24 visibility); stages 0-10 proven in numeric order (partial)
+  - Date: 2026-12-12
+  - Session: CC-20261123-q4vn
+  - What changed: new chain spec stage-10 (S10.0010-0140); scripts/Invoke-AccumulatedChain.ps1 start requests may carry clockUtc (passed as CHAIN_CLOCK_UTC, owner order 2026-12-12) and empty start requests are refused; stage-01/stage-10 write control requests atomically; U-123 logged; manifest stage 10 BUILT (edits logged)
+  - Verification: development runs 43 0fa70354 and 44 92f81bf9 (stages 0-10; PARTIAL, not qualifying): PASS 160, FAIL 0, exit 0; restart acknowledgements clockUtc 2026-01-16T04:40Z with the host's time checked before continuing; ChainManifest --check-specs clean; docs/design/evidence/ALV-N028/g9/G9_STAGE10_EVIDENCE.md
+  - Notes: no product change; synthetic sample files; Q-5cl(B) 404 document_not_found per the approved ALV-N026 design (supersedes R05's 403); U-123 (status-change order on equal instants) logged, not fixed; blocking exceptions stay OPEN; push on hold
+- [x] ALV-N028 preflight G9 step 10: stage 11 built (recall interval, follow-ups and work queue, outside parties, referral and lab case with linked document and status moves, exactly one due notification, mark read, message privacy, notification history without patient content, resolved alerts and opening messages); stages 0-11 proven in numeric order (partial)
+  - Date: 2026-12-13
+  - Session: CC-20261123-q4vn
+  - What changed: new chain spec stage-11 (S11.0010-0120); manifest stage 11 BUILT (edits logged); U-123 assigned to the ALV-N028 preflight exit review (owner 2026-12-12) and extended with the external-case history (same cause)
+  - Verification: development runs 51 ff99e141 and 52 d9642f89 (stages 0-11; PARTIAL, not qualifying): PASS 172, FAIL 0, exit 0; ChainManifest --check-specs clean; chain-manifest/strict-register/evidence tests 27/27; docs/design/evidence/ALV-N028/g9/G9_STAGE11_EVIDENCE.md
+  - Notes: no product change; runs 45-50 failed on test-side assumptions only (listed in the evidence); dentist1 runs outside cases (PD-24); history order not asserted (U-123); blocking exceptions stay OPEN; push on hold
+- [x] ALV-N028 preflight G9 step 11: stages 12 and 13 built (reports and measurement; permissions and audit: menus, denied pages, full attribute-guarded matrix probe for seven roles, tabs, break-glass, audit log, delegation, plan answers and audit rows, PD-24); stages 0-13 proven in numeric order (partial)
+  - Date: 2026-12-13
+  - Session: CC-20261123-q4vn
+  - What changed: new chain specs stage-12 (S12.0010-0040) and stage-13 (S13.0010-0190); manifest stages 12-13 BUILT (edits logged); U-096 extended with three recurrences (runs 55, 58, 59: browser-to-Vite-dev-server connection timeouts)
+  - Verification: development runs 60 04f6a6ac and 61 d2d0afcb (stages 0-13; PARTIAL, not qualifying): PASS 195, FAIL 0, exit 0; ChainManifest --check-specs clean; chain-manifest/strict-register/evidence tests 27/27; docs/design/evidence/ALV-N028/g9/G9_STAGE12_STAGE13_EVIDENCE.md
+  - Notes: no product change; DR-4 supersedes R05 step 129 (bulk decline answers unanswered only); 11 service-checked permissions listed rather than probed; U-096 recurs (owner decision pending on investigating the harness); blocking exceptions stay OPEN; push on hold
+- [x] ALV-N028 preflight G9 step 12: stage 14 built (backup status, recovery key, manual backup, backup failure to every administrator's inbox and banner, harness restore of a stage 9 checkpoint with identity checks and content comparison, orphan-file report); stages 0-14 proven in numeric order (partial)
+  - Date: 2026-12-13
+  - Session: CC-20261123-q4vn
+  - What changed: new chain spec stage-14 (S14.0010-0040) and S09.0180 (CP-14 harness checkpoint) with chain/checkpointSupport.ts; scripts/chain/ChainCheckpoint.ps1 and CheckpointRestore.mjs (checkpoint.request/restore.request in the runner's control channel, owner decision 2026-12-13 Option A with safeguards); E10 invariant accepts exactly the one requested restore; manifest stage 14 BUILT + S09.0180 (edits logged)
+  - Verification: development runs 62 4ea00efc and 63 7504146b (stages 0-14; PARTIAL, not qualifying): PASS 204, FAIL 0, exit 0; restore 151 tables equal to the checkpoint; evidence scanned, no key material or tokens; checkpoint-restore + e10 unit tests 20/20; chain-manifest/strict-register/evidence tests 27/27; ChainManifest --check-specs clean; throw-away-database smoke test of checkpoint/restore/refusals; docs/design/evidence/ALV-N028/g9/G9_STAGE14_EVIDENCE.md
+  - Notes: no product change; harness restore is not the product's restore drill, production restore stays in ALV-N013; stored-file write times aligned to the injected clock before the restore (originals recorded, one control file left); Q-5cx answered (2 files in imports/ are not stored document files); blocking exceptions stay OPEN; push on hold
+- [x] ALV-N028 preflight G9 step 13: E10 race fixed, online COPY_ONLY proof on the stage 9 checkpoint, U-096 mitigated (chain browser and dev server on IPv4 loopback)
+  - Date: 2026-12-13
+  - Session: CC-20261123-q4vn
+  - What changed: scripts/Invoke-AccumulatedChain.ps1 stops its own API before E10; scripts/chain/ChainCheckpoint.ps1 records the online proof (API and client serving at start and end, msdb COPY_ONLY, differential base unchanged) and S09.0180 asserts it; playwright.chain.config.ts uses http://127.0.0.1:5173 and starts Vite with --host 127.0.0.1; stage-14 reads the cookies of the page's origin; U-096 investigation and mitigation recorded
+  - Verification: development runs 65 b8dc5d32, 66 87d54b8a, 67 4150aa4b (stages 0-14; PARTIAL, not qualifying): PASS 204 each; runs 66-67 network logs 9,245 and 9,214 connects to 127.0.0.1:5173, no connect error; diagnostic run 64 7df2cf18 captured the U-096 mechanism; checkpoint smoke test on a throw-away database; docs/design/evidence/ALV-N028/g9/G9_STAGE14_EVIDENCE.md
+  - Notes: no product change; no assertion, timeout or retry changed; U-096 is a harness mitigation verified by testing, root cause not established; temporary network-log switch removed, raw logs deleted; blocking exceptions stay OPEN; qualifying run and push on hold
+- [x] ALV-N028 preflight G9 R01 corrections: runner-evidence steps, S03.0140, manifest summary, hidden TO_BUILD refusal, R05 14.e/14.f harness, U-121, U-123 (history sequence), U-124 (patient search in the request body)
+  - Date: 2026-12-13
+  - Session: CC-20261123-q4vn
+  - What changed: manifest RUNNER steps + summary + checks (scripts/chain/ChainManifest.mjs, Build-ChainEvidence.mjs, Invoke-AccumulatedChain.ps1); scripts/chain/ChainScan.mjs + chain/harness.ts imported by every stage; S03.0140; migration AddHistoryRecordSequence and ordered readers; POST /api/patients/search with GET ?q= refused, client, chain and e2e callers moved
+  - Verification: node stabilization tests 118 pass 0 fail; backend focused groups pass (HistoryRecord* 10/10, PatientSearchPrivacy 4/4, ExternalCase* 139/139, FollowUp* 138/138); vitest 189/189; tsc clean; chain dev run 70 3ce700fc PASS 197 FAIL 3 (all from U-127)
+  - Notes: chain not clean until the owner rules on U-127 (raw codes on the audit log page; not exempted); U-125 (2 pre-existing merge-schema failures) and U-126 logged unassigned; evidence docs/design/evidence/ALV-N028/g9/G9_R01_CORRECTIONS_EVIDENCE.md
+- [x] ALV-N028 preflight G9 R01 second corrections: U-127 plain-word reason codes on the audit log, U-125 merge guard repair migration, S03.0140 ordering proof, U-126 assigned
+  - Date: 2026-12-13
+  - Session: CC-20261123-q4vn
+  - What changed: src/alveara-client/src/pages/auditCodeWords.ts + AuditLogPage; migration RepairMergeGuardDrift (notifications stand-aside, 7 merge-scope columns); PatientMergeSchemaTests lists every gap; new PatientMergeGuardRepairTests, RepairMergeGuardDriftMigrationTests, PatientAppointmentsApiTests ordering test; S03.0140 cites it
+  - Verification: vitest audit page 23/23; merge and trigger group 113/113; PatientAppointmentsApiTests 3/3; chain dev run 72 272b3a2e PASS 209 FAIL 0 exit 0 (PARTIAL, not qualifying)
+  - Notes: run 71 S13.0190 failed once, cause not established (U-128, watch); U-126 assigned to ALV-N014
+- [x] ALV-N028 preflight G9 readiness R02: SCRIPTS step verdict on real test counts; every unread response body classified, unexplained ones fail 14.e
+  - Date: 2026-12-13
+  - Session: CC-20261123-q4vn
+  - What changed: scripts/Invoke-AccumulatedChain.ps1 SCRIPTS step (relative paths from the repository root) + scripts/chain/ScriptsVerdict.mjs; scripts/chain/ChainScan.mjs classifyUnread + counts in step records and SCAN-14E summary; chain/harness.ts classifies unread and unfinished reads once, size probe capped; R01 and R02 reviews recorded verbatim
+  - Verification: chain-scripts-verdict 4/4; chain-scan 9/9; browser self-test 4/4; SCRIPTS block alone 9 of 9; stabilization 124 pass 0 fail 1 skipped; manifest check clean; chain specs type-check
+  - Notes: no product change; no development chain rerun (owner R02: not required); qualifying run next on the owner's conditional Go
+- [x] ALV-N028 preflight G9 qualifying diagnostic run 1: executed once from aa68836 (clean), FAILED on a U-096 recurrence; diagnosed, not retried
+  - Date: 2026-12-13
+  - Session: CC-20261123-q4vn
+  - What changed: evidence only - docs/design/evidence/ALV-N028/g9/G9_QUALIFYING_RUN_1_RESULT.md; U-096 and U-128 rows updated
+  - Verification: run 2c6da8e7 PASS 161 FAIL 7 SKIPPED_BLOCKED 37 exit 1; SCRIPTS 9/9; 0 unexplained unread bodies; S09.0140 trace shows net::ERR_CONNECTION_TIMED_OUT on a Vite module at 127.0.0.1:5173
+  - Notes: harness/dev-server fault, not a product defect; awaiting owner decision before any change or new qualifying run
+- [x] ALV-N028 preflight G9 U-096 Option A: the chain is served a production build of the client; verified by development run 73
+  - Date: 2026-12-13
+  - Session: CC-20261123-q4vn
+  - What changed: scripts/Invoke-AccumulatedChain.ps1 builds the client into the run folder and records its identity (scripts/chain/ClientBuildIdentity.mjs); playwright.chain.config.ts serves it with vite preview (same address and /api proxy); stage 13 menu expectation follows the served client (Showcase only on the dev server)
+  - Verification: run 73 09f6ac74 PASS 201 FAIL 3 SKIPPED 2: the U-096 failure path is gone; the one root failure is a new product finding U-129 (raw backup failure code in the backup alert history)
+  - Notes: U-129 awaits the owner's ruling; the second qualifying run is not started
+
+- [x] ALV-N028 preflight G9 U-129: backup alert codes in plain words; 14.e seeded from the server error-code catalogue (d51a5d0)
+  - Date: 2026-12-13
+  - Session: CC-20261123-q4vn
+  - What changed: backupAlertInWords on the backup page (stored alerts unchanged); harness seeds 14.e codes from serverErrorCodes (ChainScan.mjs) so a raw code is caught without a prior API refusal
+  - Verification: vitest backup folder 70/70; harness self-tests 5/5 incl. catalogue negative control; stabilization 125 pass 0 fail; development run 74 e945ac27 U-129 passed (its one root failure is U-127 below)
+- [x] ALV-N028 preflight G9 U-127 completion: every system-generated audit code shown in words
+  - Date: 2026-12-13
+  - Session: CC-20261123-q4vn
+  - What changed: scripts/AuditCodeCatalogue.mjs + generated auditCodeCatalogue.generated.ts (828 codes); written words for all scheduling, account-action and break-glass refusal codes; backup codes reuse backup wording; other catalogue codes fall back to their parts as words; scanner unchanged
+  - Verification: vitest audit log + backup + coverage 99/99 (coverage negative control fails when entries are removed); stabilization 128 pass 0 fail 1 skipped incl. catalogue drift test; tsc app clean; manifest check clean
+  - Notes: development run 75 f916a090 PASS 209 FAIL 0 SKIPPED 0 (25.3 min); second qualifying run not started, awaits owner approval
+- [x] ALV-N028 preflight G9 qualifying run 2 executed and recorded (result submitted for independent review)
+  - Date: 2026-12-13
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/g9/G9_QUALIFYING_RUN_2_RESULT.md (launch-failure evidence + run 273329a3 result)
+  - Verification: run 273329a3 FRESH PASS 209 FAIL 0 TRACKED 0 SKIPPED 0, SCRIPTS 9/9, 14.e/14.f PASS, manifest FULL sha 79963a7b problems none, register 22 OPEN unchanged
+  - Notes: no exception closed; push on hold
+- [x] ALV-N028 preflight G7 closure: 22 blocking tracked exceptions CLOSED with both halves of each exit condition
+  - Date: 2026-12-13
+  - Session: CC-20261123-q4vn
+  - What changed: G9 qualifying run 2 independent review recorded verbatim; TRACKED_EXCEPTIONS.json entries CLOSED with closedEvidence (owning story approved review + exact acceptance rows; run 273329a3, tagged step ids, manifest sha, implementation sha); pre-closure register kept (g7/TRACKED_EXCEPTIONS_PRE_CLOSURE.json, sha 6a11609e); blocking-exception map updated to final tag coverage and amended OD-06 for F-103; evidence inventory with raw-evidence hashes and a sanitized step-outcome copy; two register tests updated from the pre-closure assumption (all OPEN) to the closed state, stricter
+  - Verification: stabilization 128 pass 0 fail 1 skipped; manifest check clean, manifest sha 79963a7b unchanged; register 0 OPEN 22 CLOSED, validator clean
+  - Notes: F-086 flagged for the reviewer (ALV-N022 evidence names decisions, not finding ids; most indirect link); push on hold; Stage 2 not started
+- [x] ALV-N028 preflight G8 exit checks
+  - Date: 2026-12-13
+  - Session: CC-20261123-q4vn
+  - What changed: G8 evidence G8_EXIT_CHECKS.md and logs; repository-check fixes: backupFixtures file name to dentalkeep-backup-1.abk; six stale practice-time-guard allowlist entries removed (expressions gone since 016ee81)
+  - Verification: tsc -b, tsc app, vite build, lint (0 errors) PASS; repository checks 58/58 after fixes; stabilization 128/0/1; full vitest 232 files 3006 tests PASS
+  - Notes: part 2: focused backend groups 1-4 (84/129/175/146; group 1 found 3 failures from G9 + two older unlisted classes, fixed: migration inventory + repaired-guard expectation, rerun 8/8); U-103 five tables contained (.alv-table-scroll), e2e/u103-narrow-tables.spec.ts 4/4 light+dark with a failing negative control; groups 2-4 ran ~10 m 46 s each, over the 10-minute estimate (disclosed)
+  - Final tree: tsc -b, build, lint 0 errors, repo 58/58; full vitest 3006/3006 after fixing a pre-existing MfaRecoveryVerifyPage test race (7/20 -> 20/20 alone)
+- [x] ALV-N028 consolidated preflight handoff PREFLIGHT-R01 prepared for independent review
+  - Date: 2026-12-13
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/handoffs/ALV-N028/PREFLIGHT-R01.md + PREFLIGHT-R01-evidence (TEST_RESULTS, ACCEPTANCE_EVIDENCE, PARENT_REGRESSION, DEMO_EVIDENCE, CHANGED_FILES, NEXT_STORY_IMPACT); EXECUTION_STATUS controlNotes and BUILD_STATE line (status stays PLANNED)
+  - Verification: implementation 9e580f1 G8 results of record (TEST_RESULTS.md); package built after this evidence commit
+  - Notes: push on hold; Stage 2 not started
+- [x] ALV-N028 preflight PREFLIGHT-R02 corrections (review PREFLIGHT-R01 CHANGES_REQUIRED)
+  - Date: 2026-12-13
+  - Session: CC-20261123-q4vn
+  - What changed: review recorded verbatim (.alveara/reviews/ALV-N028/PREFLIGHT-HANDOFF-R01.md); G8 backend groups 2-4 rerun serially (R01 runs reclassified as ABORTED); repository and U-103 checks rerun and saved; g8/G8R02_EXIT_CHECKS.md, logs, trx and leftover inventories; PREFLIGHT-R02 handoff and evidence; EXECUTION_STATUS controlNotes and BUILD_STATE line (status stays PLANNED)
+  - Verification: G2 134 / G3 283 / G3b 16 / G4 157 passed, each exit 0 with no abort (trx); repository checks 58/58 exit 0; U-103 4/4 exit 0; leftover inventory unchanged at 42 items across the reruns
+  - Notes: the G3 filter named a non-existent class (TreatmentPlanCompleteAccepted), so the two real classes ran as G3b; removed only the 6 leftovers made by the R01 kills; R01 files and ZIP unchanged; package built from committed blobs after this commit; push on hold; Stage 2 not started
+- [x] ALV-N028 preflight closed: PREFLIGHT-R02 approval recorded
+  - Date: 2026-12-13
+  - Session: CC-20261123-q4vn
+  - What changed: review recorded verbatim (.alveara/reviews/ALV-N028/PREFLIGHT-HANDOFF-R02.md); preflight APPROVED and COMPLETE recorded in EXECUTION_STATUS controlNotes, BUILD_STATE and the regression ledger (status stays PLANNED; 42 retained test-owned items are the Stage 2 leak-accounting starting inventory)
+  - Verification: independent review PREFLIGHT-HANDOFF-R02 APPROVED (590/590 backend reruns, 58/58, 4/4, 155/155 committed-byte members, 22 CLOSED 0 OPEN)
+  - Notes: next is the Stage 1 integrated frozen regression contract; Stage 2 and push not authorized
+- [x] ALV-N028 Stage 1 integrated frozen regression contract R01 drafted for independent review
+  - Date: 2026-12-13
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N028_STAGE1_CONTRACT.md; generated coverage map docs/design/ALV-N028_STAGE1_COVERAGE.md + generator and coverage.json (docs/design/evidence/ALV-N028/stage1/); calibration evidence (mocked suite in Chromium, Firefox, branded Edge, branded Chrome; listings; dashboard-loading diagnosis); EXECUTION_STATUS controlNotes, BUILD_STATE (status stays PLANNED)
+  - Verification: coverage generator --check "coverage map current" (all named artifacts present); repository checks 58/58; calibration logs and JSON committed
+  - Notes: calibration found dashboard-loading timing out in branded Edge/Chrome (back/forward-cache restore fires no load; fix F-1 awaits owner Go, proven in a reverted experiment); S2-G harness absent (F-2, owner decision D3); no Stage 2 run; push on hold
+- [x] ALV-N028 Stage 1 pre-freeze F-1: dashboard-loading Back navigation (owner decision D2)
+  - Date: 2026-12-13
+  - Session: CC-20261123-q4vn
+  - What changed: e2e/dashboard-loading.spec.ts goBack waits for commit (a back/forward-cache restore fires no load event); assertions unchanged (commit 7c8ca07); R01 review and owner Go recorded verbatim (232dda2)
+  - Verification: mocked suite recalibrated after the fix: Chromium 219 passed + 43 skipped, Firefox 126 + 5, branded Edge 129 + 2, branded Chrome 129 + 2, skip sets equal to the calibration by name
+  - Notes: catch-up entry (the F-1 commit carried none)
+- [x] ALV-N028 Stage 1 pre-freeze F-2 and F-3: populated migration rehearsal (S2-G) and the Stage 2 driver, evaluator, leak and environment tooling
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: scripts/stage2/ (Invoke-Stage2Window.ps1 driver, Evaluate-Stage2.mjs + stage2Checks.mjs evaluator, LeakInventory.ps1, CheckEnvironment.mjs, RecordBuildIdentity.mjs, SecretScan.mjs, BuildStage2Plan.mjs, BuildStage2Expectations.mjs, ListWalkthroughExpectations.mjs, Invoke-MigrationRehearsal.ps1 + rehearsalChecks.mjs + rehearsal/*.sql, selftest/); frozen expectations and the generated stage2-plan.json (133 steps, 3 windows); walkthrough runner -JsonReport and run-flags line; chain runner evidence-switch line; tests stage2-evaluator.test.mjs and migration-rehearsal.test.mjs; F2_REHEARSAL_DERIVATION.md and sanitised acceptance evidence f2/run-2
+  - Verification: rehearsal acceptance run-2 REHEARSAL PASS (Full) 91 s exit 0 (36+8+3 postconditions, schema = fresh head, refusal 51276 at AddLoginPresentation, cleanup complete, secret scan 0 hits); harness negative controls (wrong guard number, no later use) both FAIL as expected; node --test stage2-evaluator + migration-rehearsal 20/20; R-2 run 149 tests (148 passed, 1 accepted environment-gated skip) frozen as R-2.json; plan --check current; environment check 29/30 before this commit (only the dirty tree)
+  - Notes: no product behaviour changed (product paths identical to 9e580f1); the 45-minute rehearsal allowance was not needed; contract R02 and coverage update follow; Stage 2 not started; push on hold
+- [x] ALV-N028 Stage 1 contract R02 prepared for independent approval
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N028_STAGE1_CONTRACT.md revision 2 (decisions, candidate and deferred-evidence rule, freeze-record identity, driver/plan/evaluator rules, identity checks, build-first and pinned identities, serving mode and run flags, leak by identity at every window boundary, real rehearsal, recalibrated windows, sanitisation); coverage map regenerated (P24/P25/P29/P32/P34 artifacts, new P35); rehearsal gains the L042 legacy treatment-plan fixture (3 postconditions, 8 snapshot groups); walkthrough steps require their run-flags line; serving-mode test; R-2 expectation re-frozen (150); acceptance evidence f2/run-3 replaces run-2; EXECUTION_STATUS controlNotes, BUILD_STATE (status stays PLANNED)
+  - Verification: rehearsal acceptance run-3 REHEARSAL PASS (Full) 92 s exit 0 (39+8+3 postconditions, 28 groups/49 rows unchanged, refusal 51276); R-2 150 tests 149 passed + 1 accepted skip exit 0; plan --check PASS 133 steps; coverage --check current; representative driver window PASS (301 s) on 877917a
+  - Notes: no product change; freeze record, Stage 2 and the push not authorized; R01 contract and package preserved (b4601e9, ZIP sha 47414aca...)
+- [x] ALV-N028 Stage 1 pre-freeze corrections C1-C3 (review STAGE1-CONTRACT-R02, APPROVED FOR FREEZE subject to them) and stale migration-test corrections
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: C1 case-exact backend trx check (stage2Checks checkCases/parseListCases, expectations/B.json 7,623 cases / 4,731 methods); C3 driver -PreviousWindowFolder chaining with plan-sha checks, non-empty test-assembly identity, Evaluate-Stage2 `stage2` integrated check; C2 coverage map section C (s2g_proof.json, generator validation), contract 3.0/3.11/3.12/4/5/7 exact wording; new N026MigrationRollbackGuardTests (51304/51306/51308/51310, L054 classification and merge-link-after-upgrade; inventory 53); 10 stale migration tests corrected (history prefix, schema-appropriate SQL, audit count reports, exact trigger names); review recorded verbatim (.alveara/reviews/ALV-N028/STAGE1-CONTRACT-R02.md); record docs/design/evidence/ALV-N028/stage1/R02_CORRECTIONS.md
+  - Verification: every migration test class has a clean exit-0 run after the corrections (sequential batches, each under 10 min; logs in Test-Data/Temp/alv-n028-f3-proof/c2-batches); N026MigrationRollbackGuardTests 9/9; --list-tests 7,623; R-2 155 (154 + 1 named skip) exit 0, re-frozen; R-1 58/58; R-3, R-4 clean; coverage --check current (negative control exits 1); plan --check PASS 133 steps; evaluator 19/19 and driver chaining 1/1 self-tests
+  - Notes: no product code changed; stale tests were test defects only; residuals flagged (AlveraDev dev-database part of 7 rows; L079 production-sized timing carried to ALV-N013); three run-owned leftover test databases dropped after verification (cleanup.log); aborted and failed runs preserved; freeze record next; Stage 2 not started; push on hold
+- [x] ALV-N028 Stage 1 freeze record (the commit adding it is the Stage 2 candidate)
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/FREEZE_RECORD.md (parent fc7a379: product paths byte-equal to 9e580f1, 217 test/tooling/record paths listed; pinned inputs re-measured; register 22 CLOSED / 0 OPEN; plan sha 549f5bbb..., every expectation sha; build identity procedure; leak baseline 33 databases / 9 files / 15 folders / 211 run folders / 0 logins)
+  - Verification: CheckEnvironment PASS 30/30 on fc7a379; coverage --check current; plan --check PASS 133 steps; leak inventory sha 08f59fb9...
+  - Notes: no window started; each window needs the owner's Go; nothing committed until window 3 ends; ALV-N028 stays PLANNED; push on hold
+
+- [x] ALV-N028 Stage 2: owner-authorized react-router security exception (Option A after Window 1 stopped at P-2)
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: react-router and react-router-dom 7.18.4 -> 7.18.7 (db87782; fixes GHSA-2rq8-3rm6-2w8f and GHSA-qhgm-jj2j-75wj). The environment check excludes only these two files from 9e580f1 equality and pins their committed sha256 (environment.json authorizedProductExceptions). Contract 1.1 updated. Record: docs/design/evidence/ALV-N028/stage1/RR_UPGRADE_RECORD.md
+  - Verification: npm audit --omit=dev 0 vulnerabilities; tsc -b exit 0; vitest 3006/3006; vite build exit 0; oxlint 0 errors; routing tests 9 files and 42 tests passed; env-check negative controls (original pins fail, new pins pass, altered hash fails); stage2 tooling tests 20/20; plan --check PASS (sha 549f5bbb unchanged); coverage --check current
+  - Notes: the failed Window 1 evidence and FREEZE_RECORD.md are unchanged. C-4 finding needs an owner decision: oxlint 1.85 leaves out its summary line when it detects AI-agent environment variables (record section 6). 5 dev-only audit findings are recorded and not fixed. Nothing pushed.
+
+- [x] ALV-N028 Stage 1 freeze record revision 2: new Stage 2 candidate after the react-router exception
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/FREEZE_RECORD_R2.md (parent 9dc14df). FREEZE_RECORD.md and candidate ebbaef5 are kept unchanged. Only environment.json and contract section 1.1 differ from the R1 freeze. New leak baseline leak-freeze-r2.json (sha 8a075163...).
+  - Verification: CheckEnvironment PASS 32/32 on 9dc14df; plan --check PASS 133 (sha 549f5bbb unchanged); coverage --check current
+  - Notes: no window started; Window 1 needs the owner's renewed Go after an expedited review; the C-4 agent-environment decision is open; nothing pushed
+
+- [x] ALV-N028 Stage 2 C-4: owner Options (c) and (c2) - oxlint --format default, with the abort check narrowed for C-4 only
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: BuildStage2Plan C-4 command and C4_ABORT_FORBID; plan regenerated (only C-4 differs; sha 635aacae...); contract C-4 row updated; RR_UPGRADE_RECORD section 7; new test tests/stabilization/stage2-c4-abort-scope.test.mjs
+  - Verification: real lint log PASS in the evaluator; negative controls (abort, nonzero exit, lint errors, truncated) FAIL; stage2 tooling tests 24/24; plan --check PASS 133; coverage --check current
+  - Notes: no expectation changed; nothing pushed
+
+- [x] ALV-N028 Stage 1 freeze record revision 3: candidate for Window 1 after the C-4 options (c) and (c2)
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/FREEZE_RECORD_R3.md (parent 52ac77a); R1 and R2 records kept unchanged
+  - Verification: CheckEnvironment PASS 32/32 on 52ac77a; plan --check PASS 133; coverage --check current; tooling tests 24/24
+  - Notes: Window 1 runs under the owner's existing Go; nothing pushed
+
+- [x] ALV-N028 Stage 2 R-2 expectation re-frozen 155 -> 159 (the 4 identities in stage2-c4-abort-scope.test.mjs) after Window 1 run 20261214-120209-w1-45f2cd60 stopped at R-2
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: expectations/R-2.json regenerated by BuildStage2Expectations from that run's R-2.xml; the diff is exactly +4 identities and 0 removed; contract R-2 line updated
+  - Verification: fresh R-2 run 159 tests (158 passed, 1 accepted skip, 0 failed), evaluator PASS; removing the 4 testcases makes the evaluator FAIL (4 missing); plan --check PASS 133; coverage current; 20 of 20 test files in R-2.json
+  - Notes: the R3 run evidence is kept (browsers unchanged, no leaks); nothing pushed
+
+- [x] ALV-N028 Stage 1 freeze record revision 4: Window 1 candidate after the R-2 re-freeze
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/FREEZE_RECORD_R4.md (parent eb86230); R1-R3 records kept unchanged
+  - Verification: CheckEnvironment PASS 32/32; fresh R-2 PASS 159; negative control FAIL; plan and coverage checks current
+  - Notes: Window 1 restarts from E1 under the owner's Go; nothing pushed
+
+- [x] ALV-N028 Stage 2: forms walkthrough Create and Publish focus checks now wait with the bounded toBeFocused() pattern (Window 1 run 20261214-121438-w1-817cdf83 stopped at F-chrome-W26)
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: e2e/forms-real-backend.spec.ts lines 460 and 490. Same destination (the "Page-made consent" row) and the same Publish URL assertion; default expect timeout; one-shot activeElement read removed; product unchanged
+  - Verification: forms walkthrough 12/12 in Chrome x4 (one after a rebuild), Edge and Firefox; a driver-style Chrome capture gives an evaluator PASS for F-chrome-W26; negative control (product focus disabled in the working tree, never committed) fails Create, Publish and both Cancel checks; source restored and equal to the candidate; tsc 0; oxlint 115 warnings and 0 errors; plan and coverage checks current
+  - Notes: diagnosis - the list shows the notice from navigation state immediately and moves focus only after the list loads, so a one-shot read raced the list fetch. Expectations unchanged. Nothing pushed
+
+- [x] ALV-N028 Stage 1 freeze record revision 5: Window 1 candidate after the forms focus-check correction
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/FREEZE_RECORD_R5.md (parent 1428fe4); R1-R4 records kept unchanged
+  - Verification: CheckEnvironment PASS 32/32 on the parent; plan and coverage current; walkthrough and negative-control evidence in alv-n028-f3-proof\r5
+  - Notes: Window 1 restarts from E1 under the owner's Go; nothing pushed
+
+- [x] ALV-N028 Stage 2: U-096 mitigation extended to the real-backend walkthroughs (owner Option 2), after Window 1 run 20261214-130622-w1-1d4abe4a stopped at F-firefox-W32 with connect ETIMEDOUT ::1:5173
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: 62 playwright.*.config.ts - baseURL and readiness url http://127.0.0.1:5173, dev server started with --host 127.0.0.1 (serving mode unchanged); runner doc line (API already on 127.0.0.1:5072, Vite proxy already 127.0.0.1); stage2-evaluator self-test pins the new IPv4 form and forbids localhost; environment.json allows src/alveara-client/playwright. (harness configs); contract 1.1; U-096 recorded as a recurring harness issue with the root cause unresolved
+  - Verification: notifications walkthrough Firefox x3, Chrome and Edge, 13/13 each and an evaluator PASS each; ~414k socket samples show only 127.0.0.1 and no IPv6; R-1 PASS 58; R-2 PASS 159 (158 + 1 skip); localhost negative control fails the guard; plan --check PASS 133; coverage current
+  - Notes: no product, assertion, timeout or retry change. If it recurs on IPv4: stop and investigate with a production-built walkthrough client (owner order). Nothing pushed
+
+- [x] ALV-N028 Stage 1 freeze record revision 6: Window 1 candidate after the U-096 walkthrough mitigation
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/FREEZE_RECORD_R6.md (parent e13ae8c); R1-R5 records kept unchanged
+  - Verification: CheckEnvironment PASS 32/32 on the parent; plan and coverage current; W32 x5 and IPv4 socket proof in alv-n028-f3-proof\r6
+  - Notes: Window 1 restarts from E1 under the owner's Go; nothing pushed
+
+- [x] ALV-N028 Stage 2 S-8 secret scan: the verified mustChangePassword===!0 bundle comparison is the only exception; R-2 re-frozen 159 -> 163
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: SecretScan.mjs scanFile blanks only the exact `mustChangePassword===!0` in .js files before running every pattern; new tests/stabilization/stage2-secret-scan-exception.test.mjs (4 controls); expectations/R-2.json regenerated (+4 identities, 0 removed); contract S-8 and R-2 lines
+  - Verification: 4/4 controls; negative controls (exception removed -> 2 fail; whole file blanked -> 3 fail); scan of a full copy of R6 folder 20261214-143110-w1-000b07c4 PASS 665 files 0 hits, and with a planted Password= in the same bundle FAIL 1 hit; fresh R-2 163 (162 passed, 1 skip, 0 failed) evaluator PASS; 4 testcases removed -> FAIL; plan --check PASS 133; coverage current
+  - Notes: owner ruling 2026-12-14; R6 evidence kept unchanged; nothing pushed
+
+- [x] ALV-N028 Stage 2 Chrome pin 158.0.8127.108 -> 159.0.8154.59 (browser updated itself 2026-12-14 16:08; owner Option 1)
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: expectations/environment.json chrome pin only; contract browser row records old and new version
+  - Verification: branded Chrome 159 W26 12/12 and W32 13/13, evaluator PASS each, driver-style capture in alv-n028-f3-proof\r7\chrome; plan --check PASS 133; coverage current
+  - Notes: earlier freeze records kept; R7 window reruns every browser step; nothing pushed
+
+- [x] ALV-N028 Stage 1 freeze record revision 7: Window 1 candidate after the S-8 bundle exception and the Chrome 159 pin
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/FREEZE_RECORD_R7.md (parent d55c850); R1-R6 records kept unchanged
+  - Verification: CheckEnvironment PASS 32/32 on the parent; plan and coverage current; R-2 163 PASS; Chrome 159 W26/W32 PASS in alv-n028-f3-proof\r7
+  - Notes: Window 1 restarts from E1 under the owner's Go; nothing pushed
+
+- [x] ALV-N028 Stage 2: auth walkthrough checks the admin's users-table cell instead of an unscoped username text (Window 1 R7 strict-mode race)
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: src/alveara-client/e2e/auth-real-backend.spec.ts (test only): getByText(adminUsername) -> getByRole("cell", { name: /^<escaped username>(\s|$)/ }); default timeout and all other assertions unchanged
+  - Verification: W04 evaluator PASS 16/16 on Edge x3, Chrome 159, Firefox; controls (uncommitted): original check after the table loads -> strict-mode violation (2 elements); users API without the admin row while the header shows the username -> new check fails; evidence alv-n028-f3-proof\r8
+  - Notes: R7 run 20261214-172234-w1-8c832f5e kept (41 steps passed, stopped at F-msedge-W04); no product change; nothing pushed
+
+- [x] ALV-N028 Stage 1 freeze record revision 8: Window 1 candidate after the auth walkthrough username-check fix
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/FREEZE_RECORD_R8.md (parent 3f2572a); R1-R7 records kept unchanged
+  - Verification: CheckEnvironment PASS 32/32 on the parent; plan and coverage current; W04 x5 PASS and controls in alv-n028-f3-proof\r8
+  - Notes: Window 1 restarts from E1 under the owner's Go; nothing pushed
+
+- [x] ALV-N028 Stage 2: auth walkthrough waits for settled dev-mode loads before editing (F1 practice save, F2 unsaved edit) and reads the session timeout back from the server (F3); U-130 logged
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: src/alveara-client/e2e/auth-real-backend.spec.ts (test only): helper afterLoadsSettle (counts GET requests of a path during navigation; refuses unless >=1 started and all finished, then two frames); tests 9 and 10 use it before typing; test 9 asserts the typed value and enabled Save before the click; test 6 checks 45 via GET /api/auth/users and a fresh visit to the detail URL. docs/stabilization/UNASSIGNED_FINDINGS.md U-130 (DelegationAdminPanel, development-mode scope, not fixed)
+  - Verification: cause measured: dev client 2 practice loads, production build (vite preview) 1 load and W04 16/16; W04 evaluator PASS 16/16 Chrome 159 x3, Edge, Firefox; controls: R8 race reproduced on the old test 9 (Save not enabled) and test 10 (no leave dialog), input loss fails tests 9 and 10, timeout changed to 30 fails at the API read-back (45 vs 30), a reload in place of the fresh visit fails (no load started); R-2 PASS 163; evidence alv-n028-f3-proof\r9
+  - Notes: no product change, no retries, no timeout change; R8 run 20261214-180957-w1-e53b5a5e and all R9 attempts (incl. failed final/final2 runs from the first F3 draft) kept; nothing pushed
+
+- [x] ALV-N028 Stage 1 freeze record revision 9: Window 1 candidate after the auth walkthrough load-settle fixes
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/FREEZE_RECORD_R9.md (parent c42461a); R1-R8 records kept unchanged
+  - Verification: CheckEnvironment PASS 32/32 on the parent; plan and coverage current; R-2 163 PASS; W04 x5 + built client + 6 controls in alv-n028-f3-proof\r9
+  - Notes: Window 1 restarts from E1 under the owner's Go; nothing pushed
+
+- [x] ALV-N028 Stage 2: secret-scan exception control test renamed so its title no longer carries the exempted literal; R-2 re-frozen (163, one identity renamed)
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: tests/stabilization/stage2-secret-scan-exception.test.mjs title only ("...mustChangePassword comparison..."; body and SecretScan.mjs unchanged); expectations/R-2.json regenerated (+1/-1 renamed identity)
+  - Verification: fresh R-2 163 (162 passed, 1 skip) evaluator PASS; R9's R-2.xml (old title) evaluator FAIL (missing new, unexpected old); secret scan of fresh R-2 log and xml 0 hits; copy of R9 window folder with fresh R-2 outputs substituted: 664 files 0 hits; evidence alv-n028-f3-proof\r10
+  - Notes: Window 1 run 20261214-193226-w1-7c9aa1a0 (55/56, S1 hit on that title in R-2.log/R-2.xml) kept; nothing pushed
+
+- [x] ALV-N028 Stage 1 freeze record revision 10: Window 1 candidate after the secret-scan control test rename
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/FREEZE_RECORD_R10.md (parent 4ab01fa); R1-R9 records kept unchanged
+  - Verification: CheckEnvironment PASS 32/32 on the parent; plan and coverage current; R-2 163 PASS; R9-copy scan 0 hits in alv-n028-f3-proof\r10
+  - Notes: Window 1 restarts from E1 under the owner's Go; nothing pushed
+
+- [x] ALV-N028 Stage 2: walkthrough runner's clock-advance check reads the host's startup mode (404 in Normal; exact 503 {"error":"<mode code>"} outside it; re-checked as Normal + 404 after every setup restart)
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: scripts/Invoke-RealBackendWalkthrough.ps1 (harness only): Assert-ClockAdvanceRoute reads GET /api/setup/status, requires the mode the -DatabaseState asks for, keeps 404 (403 with -ClockControl) in Normal, requires exactly 503 {"error":"setup_required|upgrade_required|installation_incomplete"} outside it (clock control refused there), and runs again after each exit-75 restart requiring Normal + 404 (a failure fails the run)
+  - Verification: W03, W44, W45, W55, W56 run singly as the driver does, evaluator PASS each (W03/W44/W45 restarted into Normal and answered 404); controls (temporary, uncommitted) each stopped the run: wrong body, wrong status, SetUp expecting non-404, wrong mode after restart, wrong start-up mode; leak inventory unchanged after controls; R-1 58 PASS, R-2 163 PASS; evidence alv-n028-f3-proof\r11
+  - Notes: Window 2 run 20261214-205604-w2-abd3194a (stopped at W03: 503 from StartupModeMiddleware where the old check required 404) and Window 1 R10 evidence kept; no product, spec or assertion change; nothing pushed
+
+- [x] ALV-N028 Stage 1 freeze record revision 11: candidate after the walkthrough runner clock-advance check fix
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/FREEZE_RECORD_R11.md (parent b241b0a); R1-R10 records kept unchanged
+  - Verification: CheckEnvironment PASS 32/32 on the parent; plan and coverage current; R-1 58 and R-2 163 PASS; W03/W44/W45/W55/W56 PASS and 5 controls in alv-n028-f3-proof\r11
+  - Notes: Window 1 reruns, then Window 2, under the owner's Go; nothing pushed
+
+- [x] ALV-N028 Stage 2: three Window 2 walkthroughs updated to approved ALV-N027 product changes (W05 template v5; W27 MRN-only registration panel and read-only Details; W38 read-only Details)
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: tests only. billing-integrity-real-backend.spec.ts expects statement template version 5 (465b05e, Amendment 01 A4: content as v4, PDF date format). identity-audit-integrity-real-backend.spec.ts reads the patient id from the "Open patient workspace" link (RFC 4122 v4 GUID) and confirms it by MRN search (names, birth date; not an audited open) (0c9c868, U-024); test 5 opens "Edit details" before changing the city and reads the stored city back by MRN search (37d06ae, F6 row 12). patient-portability-real-backend.spec.ts reads the imported First/Last name from the read-only Details facts exactly and asserts no editable First name field (37d06ae)
+  - Verification: standalone sweep of all 59 Window 2 walkthroughs W05-W63 (57 PASS; W27, W38 failed; evidence alv-n028-f3-proof\r12-sweep); W05 7/7, W38 7/7, W27 6/6 evaluator PASS (r12-verify, r12-verify2); negative controls fail: malformed link id, wrong patient id, wrong imported name, no Edit details click, wrong stored city; R-1 58 and R-2 163 PASS; leak inventory unchanged
+  - Notes: no product change; Window 2 run 20261214-215154-w2-d38c7564 (stopped at W05) and all sweep and verification runs kept; nothing pushed
+
+- [x] ALV-N028 Stage 1 freeze record revision 12: candidate after the W05/W27/W38 walkthrough updates
+  - Date: 2026-12-14
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/FREEZE_RECORD_R12.md (parent 5da1ab8); R1-R11 records kept unchanged
+  - Verification: CheckEnvironment PASS 32/32 on the parent; plan and coverage current; R-1 58, R-2 163 PASS; sweep and verification evidence in alv-n028-f3-proof\r12-*
+  - Notes: Window 1 reruns, then Window 2, under the owner's Go; nothing pushed
+
+- [x] ALV-N028 Stage 2 R13: W26 registration assertion, failure-only diagnostics, U-131 recorded
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: tests only. forms-real-backend.spec.ts test 11 asserts the second patient's registration returns 201 and an RFC 4122 v4 GUID before navigating; new e2e/support/failureDiagnostics.ts records front-desk API method + route pattern (ids as {id}, no query), status or network error, content type and redacted page errors, written to the step output and log only when a test fails; docs/stabilization/UNASSIGNED_FINDINGS.md U-131 records the R12 F-chrome-W26 failure as unexplained, cross-referenced to U-104 and U-128 (not merged)
+  - Verification: five diagnostic Chrome runs PASS 12/12 (r13-diag); W26 on Chrome, Edge, Firefox evaluator PASS with no diagnostics file written (r13-verify); deliberate-failure control on Chrome evaluator FAIL with a redacted diagnostics file (no GUIDs, query strings, bodies) (r13-control, control edit not committed); SecretScan 0 hits on all; plan and coverage current; R-1 58, R-2 163 (162+1 skip) PASS; client tsc PASS; leak inventory unchanged
+  - Notes: no product change, no retries; owner Option 1 approval 2026-12-15; nothing pushed
+
+- [x] ALV-N028 Stage 1 freeze record revision 13: candidate after the W26 registration assertion and diagnostics
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/FREEZE_RECORD_R13.md (parent 56e553d); R1-R12 records kept unchanged
+  - Verification: CheckEnvironment PASS 32/32 on the parent; plan and coverage current; R-1 58, R-2 163 PASS; evidence alv-n028-f3-proof\r13-*
+  - Notes: Window 1 reruns, then Window 2, under the owner's Go; nothing pushed
+
+- [x] ALV-N028 Stage 2: U-132 recorded (follow-up history order, diagnosis only)
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: docs/stabilization/UNASSIGNED_FINDINGS.md U-132: W25 history-order failure traced to EF Core ordering same-table inserts by random event id, so HistoryRecordSequence follows id order rather than add order; linked to U-123; documents and external cases not affected
+  - Verification: temporary backend diagnostic (not committed), two runs of 40 recurring completions: 15/40 stored out of order, sequence order matched id order 40/40, SQL captured (alv-n028-f3-proof\u132-diag); SecretScan 0 hits; leak inventory unchanged
+  - Notes: no product or test change; owner Option 1 2026-12-15; fix awaits approval; nothing pushed
+
+- [x] ALV-N028 Stage 2: U-132 fix, follow-up history events of one write recorded in order
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: FollowUpService.SaveAsync writes several history events of one write one save per event, in logical order, inside one transaction (completion: caller's; multi-field edit: own), so HistoryRecordSequence follows the real order; internal NewEventId test seam; new FollowUpHistoryOrderTests (6); B.json re-frozen 7629 cases / 4737 methods (+6, none removed), contract counts and the stage2-evaluator C1 test updated, R-2 identity renamed; U-132 marked FIXED
+  - Verification: negative control (old single-save persistence, temporary) fails 4 of 6 with the order exactly reversed; fixed build: FollowUpHistoryOrder + HistoryRecord 15/15, other FollowUp tests 88/88 and 50/50 (153 total); W25 standalone 3 x PASS 10/10 with its original assertion; R-1 58, R-2 163 (162+1 skip) PASS, R-2.json matches the run's 163 identities; plan and coverage current; leak inventory unchanged; SecretScan 0 hits (alv-n028-f3-proof\u132-fix)
+  - Notes: no schema, sequence, trigger, timestamp or existing-row change; one focused run (603 s) used a stale negative-control binary (restored file kept an old timestamp) and is kept, renamed, as invalid evidence; nothing pushed
+
+- [x] ALV-N028 Stage 2: authorize the U-132 FollowUpService.cs change in the environment pins
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/expectations/environment.json authorizedProductExceptions adds src/Alveara.Api/Architecture/FollowUps/FollowUpService.cs pinned to its committed blob sha256 6d4a281f... (commit 6476784)
+  - Verification: CheckEnvironment on the pin commit (see FREEZE_RECORD_R14.md); before the pin it failed 30/32 on exactly this file
+  - Notes: owner approval 2026-12-15, no further review required for the pin; nothing pushed
+
+- [x] ALV-N028 Stage 1 freeze record revision 14: candidate after the U-132 fix
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/FREEZE_RECORD_R14.md (parent a51eaf7); R1-R13 records kept unchanged
+  - Verification: CheckEnvironment PASS 33/33 on the parent; plan and coverage current; R-1 58, R-2 163 PASS; leak inventory unchanged; evidence alv-n028-f3-proof\u132-fix and r14-checks
+  - Notes: Window 1 then Window 2 rerun under the owner's Go; Window 3 needs separate approval; nothing pushed
+
+- [x] ALV-N028 Stage 2: afterLoadsSettle tracks individual requests (R14 Window 1 F-msedge-W04)
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: tests only. The walkthrough readiness helper moved to src/alveara-client/e2e/support/loadsSettle.ts and tracks each GET it saw start in a set, removing only those when they finish or fail; a request that began before the listeners were installed is ignored; readiness requirement, bounded poll, two-frame wait, listener removal in finally and all callers' assertions unchanged; auth-real-backend.spec.ts imports it
+  - Verification: temporary control spec (not committed; alv-n028-f3-proof\r15-control) on Chromium, Edge, Firefox: new helper ignores an earlier load, waits for a pending relevant load, fails on a never-ending load and on no load; old helper reproduces "2 of 1 finished" and releases readiness while the relevant load is pending; W04 3 x 3 browsers PASS 16/16 (r15-w04); client tsc PASS
+  - Notes: no product change, no timeout change, no retries; R14 failure evidence kept (r14-w1-w04-failure and the window folder); nothing pushed
+
+- [x] ALV-N028 Stage 1 freeze record revision 15: candidate after the readiness-helper fix
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/FREEZE_RECORD_R15.md (parent 38aabd8); R1-R14 records kept unchanged
+  - Verification: CheckEnvironment PASS 33/33 on the parent; plan and coverage current; R-1 58, R-2 163 PASS; W04 3 x 3 browsers PASS; leak inventory unchanged
+  - Notes: Window 1 from E1, then Window 2, under the owner's Go; nothing pushed
+
+- [x] ALV-N028 Stage 2: shared failure-only diagnostics for every real-backend walkthrough; U-133 recorded
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: tests only. New src/alveara-client/e2e/support/realBackendTest.ts (Playwright test wrapper: attaches support/failureDiagnostics.ts to every browser context, tagged ctxN, prints and attaches the redacted lines only for a failed test); all 62 *real-backend*.spec.ts import test/expect from it; W26's own copy removed; failureDiagnostics.ts gains context tags and failureText; docs/stabilization/UNASSIGNED_FINDINGS.md U-133 (R15 W11 calendar load failure, cross-ref U-104/U-128/U-131)
+  - Verification: W11, W26, W04 on Chrome PASS with no diagnostics emitted; deliberate W11 failure (temporary, not committed) prints 295 lines from 4 contexts incl. the dentist's, no GUIDs/query strings/names; SecretScan 0 hits; client tsc PASS; plan and coverage current; R-1 58, R-2 163 PASS; leak inventory unchanged (alv-n028-f3-proof\shared-diag)
+  - Notes: no product change, no retry, timeout or assertion change; no R16 and no window restart (owner order); hosting proposal pending review; nothing pushed
+
+- [x] ALV-N028 Stage 2: walkthrough hosting proposal and diagnostic findings for consolidated review
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/ALV-N028_STAGE2_HOSTING_PROPOSAL.md (common request path of U-104/U-128/U-131/U-133, same-origin hosting feasibility via ClientBuildPath, controlled comparison design, runner/config/test/security/evidence implications, verification plan, contract amendment A-H1 and estimates)
+  - Verification: read-only probe W11 13/13 and W26 12/12 PASS with the client served by the chain host (alv-n028-f3-proof\hosting-probe, temporary configs not committed); SecretScan 0 hits
+  - Notes: proposal only; no R16, no window restart; awaits owner review; nothing pushed
+
+- [x] ALV-N028 Amendment A-H1: walkthroughs served the verified production build by the application host; failure-only browser and server diagnostics
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: test tooling only. playwright.browsers.ts walkthroughServing/BaseURL/WebServer (host default, dev opt-in, unknown refused) used by all 62 walkthrough configs (chain, mocked and scan-selftest configs unchanged); scripts/Invoke-RealBackendWalkthrough.ps1 -Serving host|dev and -ClientIdentity (ClientBuildPath, refusals, ClientServingCheck at start-up and after every setup restart, serving in the Run flags line, run-local CHAIN_REQUEST_LOG kept and summarised only for a failed run); new scripts/stage2/ClientServingCheck.mjs; BuildStage2Plan adds -Serving host -ClientIdentity {S}\reports\build-identity.json to the 88 runner steps (plan regenerated, still 133 steps; the C-3 build is reused, no extra step); e2e/support/failureDiagnostics.ts + realBackendTest.ts (X-Alv-Diag marker, headers vs body vs failure before/after headers, pending at failure, alerts and console resource errors as caught client state, uncaught page errors, API request contexts, fail-closed routes and text); new src/Alveara.Api.ChainHost/RequestDiagnostics.cs (route template, status, duration, abort, exception class) registered in ChainHostFactory only with CHAIN_REQUEST_LOG; controls e2e/controls/diagnostics.ctl.ts + checkDiagnosticsControl.mjs, tests/stabilization/client-serving-check.test.mjs, src/Alveara.Api.Tests/ChainRequestDiagnosticsTests.cs; contract sections 3.0/3.3/3.9/3.12 amended; expectations B.json (+11 cases/+8 methods), R-2.json (+9, C1 renamed), environment.json (allowed prefix src/Alveara.Api.ChainHost/); production-composition guard pins the two diagnostics registrations
+  - Verification: client-serving controls 9/9; runner refusals (inherited dev override, tampered identity, port 5173 busy, missing build, identity with dev) all refused before any test; W11 host mode 13/13 with PASS client serving 11 of 11 files; ChainRequestDiagnosticsTests 11/11; diagnostics control PASS on chromium, firefox, msedge, chrome; checker negative controls fail as designed; deliberate W11 failure (temporary, restored) shows correlated browser and server lines, no planted values; R-1 58, R-2 172 (171 + 1 skip) PASS; plan current (133); coverage current; mocked list 262/131/131/131 unchanged; chain manifest clean
+  - Notes: no product source change; A/B comparison, 91-step host sweep and consolidated record follow; no R16, no window restart; nothing pushed
+- [x] ALV-N028 A-H1 corrections: W03 asserts the setup wizard; W47 audit privacy check reads content fields only (test only)
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: account-bootstrap spec asserts /setup-wizard + "Practice setup" heading after the forced password change (restriction checks kept); prescription spec checks audit content via new e2e/support/auditPrivacy.mjs (GUID ids and timestamp excluded; dose as whole value 500); tests/stabilization/audit-privacy-check.test.mjs (5 proofs); R-2 177; U-134 (W47 test finding, fixed), U-135 (W23 unexplained), U-136 (owner-transfer-recovery same assumption, not edited)
+  - Verification: audit-privacy proofs 5/5 (500… id passes, planted bare 500 / 500 mg / medication fails); R-2 177 (176 + 1 skip) PASS; W03/W47 host-mode evaluator runs follow in the consolidated record
+  - Notes: W23 one traced host-mode attempt passed; refusal left unexplained per owner; no product change; nothing pushed
+- [x] ALV-N028 A-H1 consolidated verification record
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage2/A-H1_VERIFICATION_RECORD.md (controls, A/B 30/30, sweep 88/91 with diagnoses, W03/W47 corrections verified, W23 diagnosis, deltas, disclosures)
+  - Verification: W03 PASS and W47 PASS under the evaluator on 0f7b0ea (ah1-w03-w47-2); CheckEnvironment 33/33; plan and coverage current; SecretScan 0 hits in 5 evidence folders; leaks and browsers unchanged
+  - Notes: no R16, no window, nothing pushed; a scratch-script case clash ran 10 extra (passing) steps, stopped and disclosed
+- [x] ALV-N028 A-H1 addendum: U-136 landing per account, U-134 issue check, U-135 boundary tests (test only)
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: owner-transfer-recovery signIn takes the expected landing (new Practice Owner -> setup wizard, former owner as Administrator -> Dashboard); prescription PrescriptionIssued check uses auditContent + wholeNumber(250); +2 U-134 proofs; backend U-135 boundary test in CompletedProcedureServiceTests; client completionReviewRules.test.ts (default cut to the second); expectations B 7,641/4,746, C-5 3,008/233, R-2 179 (C1 renamed); contract counts; U-134 fixed, U-135 assigned to ALV-N028 (boundary reproduced), U-136 fixed
+  - Verification: CompletedProcedureServiceTests 20/20; vitest full 3,008 passed (233 files); audit-privacy 7/7; R-2 179 (178 + 1 skip) PASS; expectation deltas exactly the new tests (C1 rename only otherwise); W35/W47 evaluator runs follow in the addendum
+  - Notes: no product change; U-135 product-fix proposal returned to the owner; nothing pushed
+- [x] ALV-N028 A-H1 addendum: U-135 client proofs moved out of the frozen client source tree
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: completionReviewRules.test.ts (under src/alveara-client/src, a frozen product path) removed; the same 2 proofs now in tests/stabilization/completion-form-default.test.mjs, which bundles the real client module with the client's rolldown; C-5 expectation back to 3,006/232; R-2 181; contract and U-135 row updated
+  - Verification: CheckEnvironment on dc6d19e FAILED (product paths changed: the test file) and caught it; completion-form-default 2/2; R-2 181 (180 + 1 skip) PASS, delta exactly the 2 moved proofs
+  - Notes: no product change; nothing pushed
+- [x] ALV-N028 A-H1 verification addendum (U-134, U-135, U-136)
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage2/A-H1_VERIFICATION_ADDENDUM.md (targeted results, U-135 boundary reproduced + product-fix options A/B/C, deltas, disclosures)
+  - Verification: on 64321a6 W35 PASS 4/4 and W47 PASS 15/15 under the evaluator; CheckEnvironment 33/33; plan/coverage current; leaks and browsers unchanged; SecretScan 0 hits
+  - Notes: R16 and windows on hold pending the owner's U-135 decision; nothing pushed
+- [x] ALV-N028 U-135 Option A (owner approval 2026-12-15): completion performed-time default from the server
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: PRODUCT. Completion readiness returns serverTimeUtc and per-item acceptedAtUtc (the acceptance the completion or adoption rule compares with); the review screen defaults the performed time to max(server time, latest selected acceptance) rounded up to a whole second, offered only if it round-trips through the practice-local form (else asks for the time); an entered time is kept through selection changes and reloads, and a conflict with the selection is explained under the field; server validation unchanged. New performedDefault.ts (+ tests), TreatmentPlanReviewComplete.performedTime.test.tsx, backend readiness test
+  - Verification: vitest 3023/3023 (234 files); tsc pass; focused backend group 130/131 then the 1 failing new test corrected (fixture: old default also before plan creation) and CompletedProcedureServiceTests 21/21; negative control: the 7 new component tests all fail against the old component
+  - Notes: adoption form keeps its browser-clock default (acceptance always precedes the legacy completion); walkthroughs and pins follow
+- [x] ALV-N028 U-135 Option A: frozen inventories and product-exception pins
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: environment.json authorizedProductExceptions +8 files pinned at e881bc7; B 7,642/4,747; C-5 3,023/234; R-2 181 (C1 renamed); contract counts and the authorized-exception sentence; U-135 row FIXED
+  - Verification: each expectation delta is exactly the new tests (C1 rename only for R-2); R-2 181 (180 + 1 skip) PASS; walkthroughs and CheckEnvironment follow in the fix record
+  - Notes: nothing pushed
+- [x] ALV-N028 U-135 Option A fix record
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage2/A-H1_U135_FIX_RECORD.md (product files with pins, behaviour, proof, consumers, inventories)
+  - Verification: on 1b548ff W14 8/8, W15 11/11, W23 1/1, W60 12/12 PASS under the evaluator (host mode, rebuilt client contains the fix); CheckEnvironment 41/41; plan/coverage current; leaks and browsers unchanged; SecretScan 0 hits
+  - Notes: R16 and windows on hold; nothing pushed
+- [x] ALV-N028 Chrome re-pin to 159.0.8154.107 (owner Option A, 2026-12-15)
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: environment.json versions.chrome and contract browser row: 159.0.8154.59 -> 159.0.8154.107 (Chrome updated itself 2026-12-15 17:13; updater settings left unchanged by owner order)
+  - Verification: five branded-Chrome steps and CheckEnvironment follow in FREEZE_RECORD_R16.md
+  - Notes: nothing pushed
+- [x] ALV-N028 Stage 1 freeze record R16 (this commit is the Stage 2 candidate)
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/FREEZE_RECORD_R16.md (A-H1, U-134/U-135/U-136, Chrome 159.0.8154.107, 11 product pins = 3 earlier + 5 production + 3 test)
+  - Verification: five branded-Chrome steps PASS with the evaluator on d6bce0b; Chrome unchanged after; CheckEnvironment 41/41; plan/coverage current; R-1 58, R-2 181; leaks equal the R2 baseline
+  - Notes: windows await the owner's Go; nothing pushed
+- [x] ALV-N028: walkthrough fixture callback renamed use -> provide (R16 Window 1 C-4 fix; test only)
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: src/alveara-client/e2e/support/realBackendTest.ts, the four Playwright fixture callbacks' parameter `use` renamed `provide` (oxlint react-hooks/rules-of-hooks read Playwright's `use` as a React hook: 2 errors stopped R16 Window 1 at C-4)
+  - Verification: frozen C-4 command through the evaluator PASS (exit 0, "Found 119 warnings and 0 errors"); R-2 PASS 181 with log; tsc -b exit 0; diagnostics control PASS on chromium and chrome; W11 host mode and R17 freeze follow
+  - Notes: R16 Window 1 evidence kept; nothing pushed
+- [x] ALV-N028 Stage 1 freeze record R17 (this commit is the Stage 2 candidate)
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/FREEZE_RECORD_R17.md (R16 Window 1 stopped at C-4; fixture callback renamed; verification)
+  - Verification: C-4 evaluator PASS (0 errors); R-2 181 PASS; diagnostics control PASS chromium/chrome; W11 host 13/13; environment check on the candidate follows before Window 1
+  - Notes: R16 failure evidence kept; nothing pushed
+- [x] ALV-N028 R17 Window 2 X failure: U-137 diagnosis recorded (chain scanner drain deadline races background polling)
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: docs/stabilization/UNASSIGNED_FINDINGS.md gains U-137 (sanitized trace facts and the unresolved points); scanner unchanged
+  - Verification: private trace read of chain run fa4630a9 S06.0070 (fixture 985,652.5 to 995,834.4 ms; flagged request 995,635.6 + 28 ms)
+  - Notes: focused control and fix proposed to the owner; no rerun; Window 2 not retried
+- [x] ALV-N028 U-137 focused control built and run against the current scanner
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: new src/alveara-client/chain/selftest/drain-deadline.selftest.ts (real ChainScanner, local server holding bodies); U-137 row updated with the result
+  - Verification: playwright.scan-selftest.config.ts run, 2 passed in 22.5 s: case 1 reproduces unexplained (straddle + 4 polls), case 2 fails 14.e on the never-finished body
+  - Notes: scanner unchanged; uncommitted (new file in the frozen client tree); chain and Window 3 on hold
+- [x] ALV-N028 U-137 closed-snapshot fix in the chain scanner (awaiting review)
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: src/alveara-client/chain/harness.ts (end() closes the step's reads before draining; responses and timings attributed to the step they arrived in; close() drains reads after the last step); drain-deadline.selftest.ts rewritten as 3 after-fix controls
+  - Verification: scan self-test config 8/8 (38.7 s); strict tsc 0 errors; oxlint 0; counts reconcile 70 served = 70 recorded
+  - Notes: uncommitted; before/after evidence in Test-Data/Temp/alv-n028-f3-proof/u137; chain, freeze and windows on hold
+- [x] ALV-N028 U-137 R2: teardown cutoff and per-step drain in the chain scanner (awaiting review)
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: chain/harness.ts pending keyed by step; close() cutoff keeps requests underway (headers during the final drain) in the final record; 2 controls added to drain-deadline.selftest.ts
+  - Verification: scan self-test config 10/10 (51.7 s); both new controls fail against R1 (negative check); strict tsc 0; oxlint 0
+  - Notes: uncommitted; evidence Test-Data/Temp/alv-n028-f3-proof/u137 (R1 and R2 diffs, before/after results); chain, freeze and windows on hold
+- [x] ALV-N028 U-137 R3: teardown drains every request underway at the cutoff, whichever step sent it (awaiting review)
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: chain/harness.ts close() snapshots all requests underway at the cutoff and drains them into the final record; control CTRL.0008 added
+  - Verification: scan self-test config 11/11 (53.3 s); CTRL.0008 fails against R2 (negative check); strict tsc 0; oxlint 0
+  - Notes: uncommitted; R2 harness and R1/R2/R3 diffs kept in Test-Data/Temp/alv-n028-f3-proof/u137; freeze and chain on hold
+- [x] ALV-N028 Stage 1 freeze record R18 (this commit is the Stage 2 candidate; U-137 scanner fix)
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/FREEZE_RECORD_R18.md (R17 Window 2 stopped at X on U-137; fix 9e2a36a; verification)
+  - Verification: standalone strict chain 7ae3495a on 9e2a36a PASS 209 (SCAN-14E, TIMING-14F pass; 0 unexplained); scanner self-tests 11/11; environment check on the candidate follows before Window 1
+  - Notes: R17 failure evidence kept; nothing pushed
+- [x] ALV-N028 U-137 files pinned as authorized exceptions; R18 marked superseded
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: environment.json authorizedProductExceptions + chain/harness.ts (01c3f2c2...) and chain/selftest/drain-deadline.selftest.ts (c58d94e4...), committed blobs of 9e2a36a; FREEZE_RECORD_R18.md gains a superseded note (env check 40/41)
+  - Verification: environment check on this clean parent follows before the R19 record
+  - Notes: owner order 2026-12-15; nothing pushed
+- [x] ALV-N028 Stage 1 freeze record R19 (this commit is the Stage 2 candidate; supersedes R18)
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/FREEZE_RECORD_R19.md (U-137 pins, starting inventory with the two retained chain folders)
+  - Verification: environment check on the clean parent 426c134 PASS 43/43; standalone chain 7ae3495a PASS 209; check on the candidate follows
+  - Notes: nothing pushed
+- [x] ALV-N028 R-5 expectation regenerated for the U-137 controls; R19 marked superseded
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: expectations/R-5.json regenerated (BuildStage2Expectations playwright) from R19 Window 1 R-5 report: 5 existing tests preserved, 6 U-137 controls added as passed (11); FREEZE_RECORD_R19.md superseded note
+  - Verification: identity diff old 5 subset of new 11; Evaluate-Stage2 step R-5 on the saved log/report PASS (expected 11); failed R19 verdict files unchanged
+  - Notes: owner approval 2026-12-15; previous expectation kept in Test-Data/Temp/alv-n028-f3-proof/u137/R-5.expectation.before.json
+- [x] ALV-N028 Stage 1 freeze record R20 (this commit is the Stage 2 candidate; supersedes R19)
+  - Date: 2026-12-15
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/FREEZE_RECORD_R20.md (R-5 expectation now 11)
+  - Verification: environment check on the clean parent f500b74 PASS 43/43; R-5 evaluator PASS on the saved report; check on the candidate follows
+  - Notes: nothing pushed
+- [x] ALV-N028 U-138: W48 audit privacy check uses auditContent + wholeNumber(400) (test only)
+  - Date: 2026-12-16
+  - Session: CC-20261123-q4vn
+  - What changed: src/alveara-client/e2e/prescriptions-real-backend.spec.ts line-182 check now scans content fields only, medication/allergy regex kept, dose as wholeNumber(400); U-138 recorded
+  - Verification: proof script (alv-n028-f3-proof/u138/proof.txt) 6/6: failing entry shape passes, bare 400 / 400 mg / 400mg / medication / allergy caught; W48 full run through the evaluator follows
+  - Notes: no new pin (e2e/ prefix); no stabilization control added, R-2 unchanged at 181
+- [x] ALV-N028 Stage 1 freeze record R21 (this commit is the Stage 2 candidate; U-138)
+  - Date: 2026-12-16
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/FREEZE_RECORD_R21.md (R20 W1 PASS, W2 stopped at W48; U-138 fix 7809538)
+  - Verification: W48 full run PASS 10/10 through the evaluator; proof 6/6; environment check on the clean parent PASS 43/43; check on the candidate follows
+  - Notes: R20 evidence kept; nothing pushed
+- [x] ALV-N028 U-139 Option A: the reversal dialog blocks the reversal while Reload re-reads the account (product)
+  - Date: 2026-12-16
+  - Session: CC-20261123-q4vn
+  - What changed: BillingPanel.tsx (dialog Reload state, Reload again), BillingAccountSection.tsx (passes it), BillingReverseForm.tsx (button + submit guard, "Reloading…", failure + Reload again); new BillingReverseReload.test.tsx (2 tests); U-139 recorded
+  - Verification: new tests pass and both fail on the old code (negative control); vitest 3025/3025 in 235 files; tsc -b 0; oxlint 0 errors
+  - Notes: owner approval 2026-12-16; pins and C-5 follow in the next commit
+- [x] ALV-N028 U-139 pins and C-5 inventory
+  - Date: 2026-12-16
+  - Session: CC-20261123-q4vn
+  - What changed: environment.json + 4 authorized exceptions (committed blobs of acdcb1e); C-5.json + 1 file / 2 tests (3025 in 235, old order kept, new identities appended); contract C-5 counts (2414 declarations) and exception sentence (U-137, U-139)
+  - Verification: Evaluate-Stage2 C-5 on the saved full vitest run PASS (3025 in 235); old 3023 identities preserved; environment check on this parent follows
+  - Notes: R-2 unchanged (no stabilization control added)
+- [x] ALV-N028 Stage 1 freeze record R22 (this commit is the Stage 2 candidate; U-139)
+  - Date: 2026-12-16
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/FREEZE_RECORD_R22.md (R21 W1 PASS, W2 stopped at W06; U-139 fix acdcb1e; pins/C-5 4e56d02)
+  - Verification: W06 full run PASS 11/11 through the evaluator; vitest 3025/3025; environment check on the clean parent PASS 47/47; check on the candidate follows
+  - Notes: R21 evidence kept; nothing pushed
+- [x] ALV-N028 Stage 2 Windows 1 and 2 on R22 (5506f55): both PASS
+  - Date: 2026-12-16
+  - Session: CC-20261123-q4vn
+  - What changed: no code; Window 1 20261216-063036-w1-6af11708 PASS 56/56; Window 2 20261216-070348-w2-53042d47 PASS 70/70 (X chain 81e1af73 PASS 209, SCAN-14E and TIMING-14F PASS, 1286.9 s)
+  - Verification: window verdicts PASS; post-window leak equal to the Window 1 start except X's own chain-output folder; browsers on pins; ports free
+  - Notes: Window 3 not started (needs separate approval); nothing pushed
+- [x] ALV-N028 R22 Window 3 B failure diagnosis and backend test fixes (U-140..U-144; U-145 awaits owner)
+  - Date: 2026-12-16
+  - Session: CC-20261123-q4vn
+  - What changed: per-test visit-day clock (U-140); stale route/import/outage expectations (U-141); 16 owner setups wrapped + deliberate-failure proof (U-142); pruning baseline comparison (U-143); fixture setup mark via EF pool (U-144); cleanup of the stopped run's database and backup
+  - Verification: Visits+PatientFlow 75/75 (normal and scale 25); stale group 31/31; owner proof 31/31; converted files 112/112 + 95/95; fixture group 105/105; after-cleanup inventory equals the Window 3 start
+  - Notes: test code only; Window 3 B INCOMPLETE at its cap; official rerun and push on hold
+- [x] ALV-N028 U-145 invariant culture at eight product sites (owner approval 2026-12-16)
+  - Date: 2026-12-16
+  - Session: CC-20261123-q4vn
+  - What changed: f29a4e0 BusinessCalendar.cs, ConfirmationReminderService.cs, StaffMemberService.cs, LateArrival.cs, LoginThemeRotationWriter.cs (formats unchanged); CultureEquivalenceTests; ALV_TEST_CULTURE switch; 4 test date formats invariant; pins 1a7d56a
+  - Verification: th-TH runs 58/58 (negative control with fix removed: 6 red); normal culture 75/75 + 156/156; environment check 51/52 (only clean-tree, uncommitted files)
+  - Notes: compatibility with persisted keys/hashes recorded in U-145
+- [x] ALV-N028 backend batches: partition tool, evaluator checks, controls, pilot and review R01 (PROPOSAL)
+  - Date: 2026-12-16
+  - Session: CC-20261123-q4vn
+  - What changed: scripts/stage2/backendBatches.mjs, BuildBackendBatches.mjs, Evaluate-Stage2 trx-batch/trx-union; tests/stabilization/stage2-backend-batches.test.mjs; docs/design/evidence/ALV-N028/stage1/backend-batches/ (inventory 7663, provisional partition, pilot, review)
+  - Verification: controls 9/9; stabilization 189 pass 0 fail; pilot-2 P01-P03 + union PASS; real-path tampering 6/6 rejected
+  - Notes: freeze, measurement pass and official run held for owner review; nothing pushed
+
+- [x] ALV-N028 Stage 2 two-window order with backend class batches, and freeze-readiness record
+  - Date: 2026-12-16
+  - Session: CC-20261123-q4vn
+  - What changed: Invoke-BackendBatch.mjs (candidate/build checks per batch); list-tests, batch-identity and batch-plan checks; partition B01-B07 at 90 min caps; plan now 2 windows (34/101 steps); B.json 7,663 cases, R-2 194; contract 1.1/3.12/5 updated (4fd2265); FREEZE_READINESS_BACKEND_BATCHES.md
+  - Verification: stabilization 194 tests, 193 pass, 0 fail; plan --check current; coverage map current; list-tests on 4fd2265 = 7,663 (+21/-0); CheckEnvironment 52/52 on clean tree; secret scan of new evidence clean
+  - Notes: freeze, windows and push held for owner; the full measurement pass was skipped by owner direction
+- [x] ALV-N028 Stage 2 freeze record R23 (two-window order, backend batches B01-B07)
+  - Date: 2026-12-16
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/FREEZE_RECORD_R23.md (parent 549dd73; quotes the owner order of 2026-12-16; plan 135 steps, partition B01-B07 at 90 min caps, inventory 7,663; committed-blob hashes)
+  - Verification: committed-blob hashes recomputed from 549dd73; candidate checks follow on this commit (outputs outside git)
+  - Notes: this commit is the candidate; progress is kept outside git until both windows finish; nothing pushed
+- [x] ALV-N028 R23 Window 1 run (FAIL at B01) and diagnosis
+  - Date: 2026-12-16
+  - Session: CC-20261123-q4vn
+  - What changed: no code; candidate 1bfa1ac checks passed (environment 52/52, plan 135, coverage, partition sound, list-tests 7,663); Window 1 20261216-191713-w1-26d72c13 stopped at B01 (23 steps PASS; B01 1,163 results, 1 failed: AuthorizationArchitectureTests seam guard on AuditReversalRefusalAttribute.cs)
+  - Verification: window-verdict.json FAIL at B01; B01.trx kept; focused rerun 1/5 fail (deterministic)
+  - Notes: R23 spent; Window 2 not started; evidence kept outside git (alv-n028-f3-proof\stage2-progress-r23.md, r23-w1-b01-failure\)
+- [x] ALV-N028 U-146 reversal-refusal audit reads the role from the account row; U-147 DST resolution through the practice clock
+  - Date: 2026-12-16
+  - Session: CC-20261123-q4vn
+  - What changed: AuditReversalRefusalAttribute.cs (role from UserAccounts after the 403; SqlException also handled); PracticeClock.cs (PracticeDayBoundary.ResolveUtc, PracticeLocalTimes.Classify); BusinessCalendar.cs, PracticeLocalInput.cs use them; LateNoShowFeeReversalApiTests role asserts; new AuditReversalRefusalFilterTests (2); inventory 7,665 (+2/-0), B.json, partition (only B01 gains the new class), contract 3.12 and C1 test counts; U-146, U-147
+  - Verification: U-146 targeted 8/8 (controls red: disposed-context catch narrowed, SqlException unhandled); time tests 55/55 incl. both DST boundaries; ConfirmationReminderJobTests 12/12; 18-class guard sweep 330/330; stabilization 194 (193 pass, 1 skip); plan --check 135; coverage current; partition sound
+  - Notes: architecture guards unchanged; pins for the four product files follow in the next commit; nothing pushed
+- [x] ALV-N028 pins for U-146 and U-147 (four product files)
+  - Date: 2026-12-16
+  - Session: CC-20261123-q4vn
+  - What changed: environment.json authorizedProductExceptions: AuditReversalRefusalAttribute.cs, PracticeClock.cs, PracticeLocalInput.cs added; BusinessCalendar.cs pin replaced (supersedes U-145); committed blobs of 0e5e0c0; 25 exceptions
+  - Verification: sha256 of the committed blobs at 0e5e0c0; CheckEnvironment on this commit follows
+  - Notes: nothing pushed
+- [x] ALV-N028 Stage 2 freeze record R24 (U-146, U-147; inventory 7,665)
+  - Date: 2026-12-16
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/FREEZE_RECORD_R24.md (parent e07fe61; quotes the owner order; partition B01-B07 at 90 min caps, 7,665 cases; committed-blob hashes; R23 evidence kept)
+  - Verification: hashes recomputed from e07fe61; environment 55/55 on e07fe61; candidate checks follow on this commit (outputs outside git)
+  - Notes: this commit is the candidate; progress kept outside git until both windows finish; nothing pushed
+- [x] ALV-N028 R24 Window 1 run (FAIL at R-2) and R-2 expectation regenerated
+  - Date: 2026-12-16
+  - Session: CC-20261123-q4vn
+  - What changed: candidate 45beb49 checks passed (environment 55/55, plan 135, coverage, partition sound, list-tests 7,665); Window 1 20261216-211838-w1-608bf52c stopped at R-2 (194/194 passed, but the C1 test title renamed in 0e5e0c0 was still named in expectations/R-2.json). expectations/R-2.json regenerated from the frozen R-2 command's JUnit (owner order 2026-12-16)
+  - Verification: expectation diff exactly one renamed identity (C1 7,663 -> 7,665), 194 entries, 193 passed + 1 approved skip unchanged; Evaluate-Stage2 step R-2 FAIL on the old file (same message as the window), PASS on the new; R-1, R-3, R-4 frozen commands evaluated PASS
+  - Notes: agent error (R-2.json not regenerated, R-2 not evaluated before the R24 freeze); R24 verdict and folder kept; nothing pushed
+- [x] ALV-N028 Stage 2 freeze record R25 (R-2 expectation for the renamed C1 title)
+  - Date: 2026-12-16
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/FREEZE_RECORD_R25.md (parent 0322d1d; quotes the owner order; R-2 expectation diff; affected-expectation table; committed-blob hashes; R24 and R23 failures kept)
+  - Verification: R-2 evaluator PASS on the frozen command's run (old file FAIL as control); R-1/R-3/R-4 PASS; candidate checks follow on this commit
+  - Notes: this commit is the candidate; progress kept outside git until both windows finish; nothing pushed
+- [x] ALV-N028 U-148: three stale backend tests updated to approved behaviour (R25 Window 1 B05 failure)
+  - Date: 2026-12-17
+  - Session: CC-20261123-q4vn
+  - What changed: PermissionPolicyPipelineTests (self-disable 403 self_disable, demotion 409 kept; grants via IsGrantableTo OfficeManager), PatientRelationshipTests (two-member household dissolves, both memberships clear, both patients remain); U-148 row; test-only, names unchanged
+  - Verification: PermissionPolicyPipelineTests + PatientRelationshipTests 41/41 (50 s); same 3 failed on 3cb60df and 549dd73 before
+  - Notes: R25 Window 1 (20261216-220304-w1-95620a46) failed at B05, verdict and folder kept; B06/B07 diagnostic runs follow; nothing pushed
+- [x] ALV-N028 Stage 2 freeze record R26 (U-148 test-only fix; candidate 72161ec)
+  - Date: 2026-12-17
+  - Session: CC-20261123-q4vn
+  - What changed: docs/design/evidence/ALV-N028/stage1/FREEZE_RECORD_R26.md (parent 6b96c1f; owner order quoted; diagnostic B06/B07 PASS; expectations unchanged, hashes equal R25)
+  - Verification: candidate checks on 72161ec: environment 55/55, plan 135, coverage current, partition sound, build 0 errors, list-tests 7,665
+  - Notes: entry deferred by owner order (progress kept outside git until both windows finished); R25/R24/R23 evidence kept
+- [x] ALV-N028 Stage 2 Window 1 on R26: PASS 34/34
+  - Date: 2026-12-17
+  - Session: CC-20261123-q4vn
+  - What changed: evidence only (docs/design/evidence/ALV-N028/stage2/window-1/, sanitised; run 20261217-071815-w1-fd2d7036)
+  - Verification: window-verdict PASS 34/34; backend 7,665 frozen cases and 7,719 execution results in B01-B07, reconciled by the evaluator (B-union PASS); build identity unchanged start to end; leak 33 db/9 files before and after; S1 secret scan 205 files, 0 hits
+  - Notes: deferred entry; raw reports private outside git, hash-listed in private-sha256.txt
+- [x] ALV-N028 Stage 2 Window 2 on R26: PASS 101/101; aggregate Stage 2 PASS 135/135
+  - Date: 2026-12-17
+  - Session: CC-20261123-q4vn
+  - What changed: evidence only (docs/design/evidence/ALV-N028/stage2/window-2/ and STAGE2_R26_EVIDENCE.md; run 20261217-095655-w2-42186a50)
+  - Verification: window-verdict PASS 101/101; Evaluate-Stage2 stage2 PASS 135 of 135 on 72161ec; strict chain FRESH FULL 209 PASS 0 FAIL; browser 93 steps, 1,486 tests (1,427 passed, 59 expected skips, 0 failed); leak window + baseline 33/9 unchanged; S2 secret scan 1,438 files 0 hits (2 export ZIPs unscanned, kept private); sanitised copies rescanned 52 + 111 files, 0 hits
+  - Notes: deferred entry; ALV-N028 stays open pending the final independent handoff review; nothing pushed
+- [x] ALV-N028 Stage 2 handoff STAGE2-R01 recorded (ee50ed4)
+  - Date: 2026-12-17
+  - Session: CC-20261123-q4vn
+  - What changed: .alveara/handoffs/ALV-N028/STAGE2-R01.md (result, R23-R26 path, disclosures, reviewer questions); first ZIP built from committed blobs (sha256 1dc7304b...fb26b)
+  - Verification: ZIP 283 members, 281 byte-checked against blobs; its unpacked secret scan found 2 explanatory-text matches and the local path in 2 members, reported to the owner
+  - Notes: entry reconciled at closure; superseded ZIP kept privately (<f3-proof>\superseded-zips\)
+- [x] ALV-N028 STAGE2-R01 package hygiene (afd4b92)
+  - Date: 2026-12-17
+  - Session: CC-20261123-q4vn
+  - What changed: local repo path replaced by <repo> in the contract (2 lines) and the B-list.txt header; contract S-8 and U-050 passages reworded so the unchanged secret scanner passes (both matches were explanatory text)
+  - Verification: B-list blob 72161ec vs afd4b92 differs in line 1 only; parsed multisets identical (7,665 cases, 4,755 methods); partition sound, plan 135 current, coverage current
+  - Notes: entry reconciled at closure; R26 freeze record and evidence hashes unchanged
+- [x] ALV-N028 STAGE2-R01 handoff addendum (d15b28a) and replacement ZIP
+  - Date: 2026-12-17
+  - Session: CC-20261123-q4vn
+  - What changed: handoff addendum with before/after hashes of the three changed files, the reason for the rewording and the B-list proof; replacement ZIP built from d15b28a
+  - Verification: ZIP sha256 4d1230fcd445be075d793fe4cd597b63402bbb0e52168e0b8246a2fd8ac7e251, 283 members, 281 byte-checked; unpacked secret scan 283 files 0 hits; local path, user and machine names absent
+  - Notes: entry reconciled at closure
+- [x] ALV-N028 closure: final independent review STAGE2-R01 APPROVED; ALV-N028 COMPLETE, fullRegression PASSED
+  - Date: 2026-12-17
+  - Session: CC-20261123-q4vn
+  - What changed: review recorded verbatim (.alveara/reviews/ALV-N028/STAGE2-R01.md); EXECUTION_STATUS ALV-N028 record COMPLETE (STAGE2-R01, candidate 72161ec, evidence 5f309fc, package 4d1230fc...e251); BUILD_STATE paragraph; PROGRAM_REGRESSION_LEDGER closure section (ALV-N013 carries L021/L057/L062, watch U-096/U-104/U-128, stable_409 title follow-up)
+  - Verification: reviewer reran the integrated evaluator (PASS 135/135 on 72161ec) and verified the ZIP; review file byte-identical to the delivered copy (sha256 471a6bc9...0171); EXECUTION_STATUS parses, only the ALV-N028 record changed
+  - Notes: closure-only commit, no regression rerun; not release-certified; release certification, final manual E2E, deployment and push remain separate decisions; push on hold
+- [x] ALV-N028 closure records correction: full carried-obligations list and the 4/4 acceptance mapping
+  - Date: 2026-12-17
+  - Session: CC-20261123-q4vn
+  - What changed: ledger closure section maps acceptance 4/4 to the plan item 65 / R05 PKG-16 requirements and reproduces the contract section 7 carried list (seven ALV-N013 items incl. runtimes/ inventory, guarded-migration upgrade path, MFA-recovery rollback, L079 production-sized duration/lock time; ALV-N014, N046, N047, N048-N050, N037-N045); EXECUTION_STATUS carriedObligations and acceptance note and the BUILD_STATE paragraph point to it
+  - Verification: owner verification of b70c48f and the mapping; EXECUTION_STATUS parses; ALV-N028 stays COMPLETE, fullRegression PASSED
+  - Notes: records only; no test rerun; push on hold

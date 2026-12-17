@@ -49,6 +49,7 @@ public class AllPatientsPackageTests : MergeChartTestBase
         private int _calls;
         public int Calls => _calls;
         public Task EnsureStillAllowedAsync(Guid actor, Permission permission, CancellationToken ct) => onCall(Interlocked.Increment(ref _calls), ct);
+        public Task EnsureFullAccessAsync(Guid actor, IReadOnlyCollection<Permission> required, CancellationToken ct) => Task.CompletedTask;   // OD-10's check is tested with the real authorization
     }
 
     private static PatientException Revoked() => new("permission_revoked", "The export was stopped because the permission to run it is no longer held. Nothing was delivered.", 403);

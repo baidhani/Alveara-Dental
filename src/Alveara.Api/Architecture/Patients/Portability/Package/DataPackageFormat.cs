@@ -75,6 +75,9 @@ public sealed record ManifestDomain(string Key, string Title, string Status, str
 
 public sealed record ManifestExcluded(string Key, string Reason, IReadOnlyList<string> Tables);
 
+/// <summary>ALV-N028 G5: columns left out of every row of an included table, with the reason (message content).</summary>
+public sealed record ManifestExcludedColumns(string Key, string Reason, string Table, IReadOnlyList<string> Columns);
+
 public sealed record ManifestFile(string Path, long Bytes, string Sha256);
 
 /// <summary>Something the package could not do: a stable <see cref="Code"/>, the part it concerns and a plain message. Never a value from a record.</summary>
@@ -105,4 +108,5 @@ public sealed record DataPackageManifest(
     IReadOnlyList<ManifestPatientFolder> PatientFolders,
     IReadOnlyList<ManifestDocument> Documents,
     string ReadConsistency,
-    IReadOnlyList<ManifestReadableRecord> ReadableRecords);
+    IReadOnlyList<ManifestReadableRecord> ReadableRecords,
+    IReadOnlyList<ManifestExcludedColumns> ExcludedColumns);

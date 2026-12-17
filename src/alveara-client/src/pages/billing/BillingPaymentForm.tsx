@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { useDateFormat } from "../../time/dateFormat";
 import { MONEY_FORMAT_MESSAGE, parseMoney } from "./moneyInput";
 import { newKey } from "../../services/clinicalApi";
 import { PAYMENT_METHODS, formatMoney, recordPayment } from "../../services/billingApi";
@@ -34,6 +35,7 @@ interface Props {
  * A refusal is shown beside its field with what was typed kept.
  */
 export function BillingPaymentForm({ account, methods, payers = [], defaultPayer, onDone, onConflict, onBusyChange, onCancel }: Props) {
+  useDateFormat();   // ALV-N032: the open charges can include a no-show fee labelled with its appointment's date
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState("");
   const [note, setNote] = useState("");

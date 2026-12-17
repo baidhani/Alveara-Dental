@@ -1,0 +1,28 @@
+{
+  "stepId": "X",
+  "component": "S2-X",
+  "verdict": "PASS",
+  "exitCode": 0,
+  "parts": {
+    "log": {
+      "ok": true,
+      "summary": "exit 0",
+      "problems": []
+    },
+    "chain": {
+      "ok": true,
+      "summary": "chain FRESH {\"PASS\":209,\"FAIL\":0,\"TRACKED_EXCEPTION\":0,\"SKIPPED_BLOCKED\":0} mode FULL",
+      "problems": []
+    },
+    "log-content": {
+      "ok": true,
+      "summary": "as required",
+      "problems": []
+    },
+    "client-identity": {
+      "ok": true,
+      "summary": "chain client build = window 1 dist",
+      "problems": []
+    }
+  }
+}

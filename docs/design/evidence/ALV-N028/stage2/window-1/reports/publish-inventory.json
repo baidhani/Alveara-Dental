@@ -1,0 +1,387 @@
+{
+ "schema": "alv-n028-publish-inventory/1",
+ "folder": "<S>\\out\\publish",
+ "files": 76,
+ "entries": [
+  {
+   "path": "Alveara.Api.deps.json",
+   "length": 28574,
+   "sha256": "069725ea0d4b8471e197cbeff2c69f15bc6b26e6e5be6ec8e8ccdd9a97daeecf"
+  },
+  {
+   "path": "Alveara.Api.dll",
+   "length": 18487296,
+   "sha256": "a492806477f064837d6b723c346222af65cf63df9f7f1c4778ed7cf57efff88d"
+  },
+  {
+   "path": "Alveara.Api.exe",
+   "length": 162304,
+   "sha256": "af7fd366f2a20b28878232437b821925b9534169291dd1b6c9f51935d6b618bb"
+  },
+  {
+   "path": "Alveara.Api.pdb",
+   "length": 2724428,
+   "sha256": "b860f8873ab06980c3736fc254014c76f260053b99a9a2bcb81144cf995abf75"
+  },
+  {
+   "path": "Alveara.Api.runtimeconfig.json",
+   "length": 560,
+   "sha256": "94b92d437d5be753ff0ba94af9064dbd50f8bf1a7459debbedf6cb5699910d50"
+  },
+  {
+   "path": "Alveara.Api.staticwebassets.endpoints.json",
+   "length": 53,
+   "sha256": "c1686417e8d5c31bba969f12b6f3d2b35e6609adb5ca42f212261a3a02771aac"
+  },
+  {
+   "path": "Architecture/Identity/PermissionRegistry.json",
+   "length": 4908,
+   "sha256": "35e203a480fa77c6dbd7fd33f0cfad0fa59b0fe51936c14a23e35fb14d71afd6"
+  },
+  {
+   "path": "BouncyCastle.Cryptography.dll",
+   "length": 5155728,
+   "sha256": "ef92fc661e8d7ba8ec4d39a7cdfcdba41f14cb327f0d24fe79d0b5bb428899b5"
+  },
+  {
+   "path": "Microsoft.AspNetCore.OpenApi.dll",
+   "length": 193320,
+   "sha256": "bc4e4ddf1607b64202437b1f11aff533eac124c155de617b8ab7600e0306ca3c"
+  },
+  {
+   "path": "Microsoft.Bcl.Cryptography.dll",
+   "length": 16168,
+   "sha256": "deb31442bbf2091efa5ebe919b7598d56708593df04143d8aefc27f5ecd622d6"
+  },
+  {
+   "path": "Microsoft.Data.SqlClient.Extensions.Abstractions.dll",
+   "length": 23448,
+   "sha256": "64e54d5356356ec2b96dd8af7859e97de25e6f7a4a171644c3c38b8c6bbd541f"
+  },
+  {
+   "path": "Microsoft.Data.SqlClient.Internal.Logging.dll",
+   "length": 53656,
+   "sha256": "54c5b31a45e9b469eaf1155028b36d5970e9f0848e66464d1b585c81c12e507e"
+  },
+  {
+   "path": "Microsoft.Data.SqlClient.dll",
+   "length": 93120,
+   "sha256": "c14136e24007faca2b3f64bb516a68ae498ba223866909c4e9c6a4a1306074ad"
+  },
+  {
+   "path": "Microsoft.EntityFrameworkCore.Abstractions.dll",
+   "length": 34616,
+   "sha256": "74bc17c936d66ea090b6a5b4cc4307d2154c9692e57edd4c55d68dd4a99c11b6"
+  },
+  {
+   "path": "Microsoft.EntityFrameworkCore.Relational.dll",
+   "length": 2194744,
+   "sha256": "a1e4f36208650b15b75a4b01a5821d61d5be417ac2e86ec3c65e2560a87e0d7d"
+  },
+  {
+   "path": "Microsoft.EntityFrameworkCore.SqlServer.dll",
+   "length": 642400,
+   "sha256": "ed9f7738bcd41d986b542ada36b8cb9df074c07d54be7d3dacc189d3969f948f"
+  },
+  {
+   "path": "Microsoft.EntityFrameworkCore.dll",
+   "length": 2829152,
+   "sha256": "f5b1703d608e241314952b2ede8dcdd1b8d8adda8c91a13cb7e6b1007414cef4"
+  },
+  {
+   "path": "Microsoft.IdentityModel.Abstractions.dll",
+   "length": 19528,
+   "sha256": "613fd94ff39ce6ff90666e062e93d5d5ea7fdeae93aaab2bf2cb6f5c87cea39d"
+  },
+  {
+   "path": "Microsoft.IdentityModel.JsonWebTokens.dll",
+   "length": 173088,
+   "sha256": "d1af130b42eaa6e8b5b45b0a48d286e7a282f2b67f5809aeb828aaa909d94891"
+  },
+  {
+   "path": "Microsoft.IdentityModel.Logging.dll",
+   "length": 38432,
+   "sha256": "b2b89896da6f307fe4c7fba033f4f629ce43b92cc6d28c7daa024a4e5cd68dbd"
+  },
+  {
+   "path": "Microsoft.IdentityModel.Protocols.OpenIdConnect.dll",
+   "length": 137248,
+   "sha256": "f19f659e8533ad2b0d4650779231efd0e25247df72c127b57cfdbf186be8d256"
+  },
+  {
+   "path": "Microsoft.IdentityModel.Protocols.dll",
+   "length": 53280,
+   "sha256": "647f131d0fd0a66802a80adc9cc38fe02aa2caf78d6f58796e758829541b16de"
+  },
+  {
+   "path": "Microsoft.IdentityModel.Tokens.dll",
+   "length": 391200,
+   "sha256": "21c943ec715d8771c3a711ad78fc109adceac0e002f67a76f3bca33d195d0f5f"
+  },
+  {
+   "path": "Microsoft.OpenApi.dll",
+   "length": 566584,
+   "sha256": "b3d74ea12d9215319aa9138fb1450ed8cf96b07719c1b3d68db3aaa16917891e"
+  },
+  {
+   "path": "Microsoft.SqlServer.Server.dll",
+   "length": 23976,
+   "sha256": "a9dca1b42bc875f966b78b2c0880e62b838f0ed6567166d7f1f07ae4b76ec4bf"
+  },
+  {
+   "path": "Microsoft.Win32.SystemEvents.dll",
+   "length": 26224,
+   "sha256": "ca495bf6c86b7f092d624928101985a941532d149dcd8acfea170f8a53be8850"
+  },
+  {
+   "path": "Otp.NET.dll",
+   "length": 17920,
+   "sha256": "5c211b2d746267e7830445d2243e7a71c29fd47f9eb3591cf53a5ecb63aa3745"
+  },
+  {
+   "path": "Pdf/Templates/templates.manifest.json",
+   "length": 1632,
+   "sha256": "5a52511fe91449a9b616dbc92f82295c83ded964c3233123df4a1266d8c1973c"
+  },
+  {
+   "path": "QRCoder.dll",
+   "length": 211456,
+   "sha256": "6024f681c1068746e4103c898a17e5a22bf540fb2b64e9770a6cd7393b233e41"
+  },
+  {
+   "path": "SkiaSharp.dll",
+   "length": 560952,
+   "sha256": "b25527130f8f27fd0a3c9c7732bf2432a4732c148be774125c66e1d8a5e88ae3"
+  },
+  {
+   "path": "System.Configuration.ConfigurationManager.dll",
+   "length": 442664,
+   "sha256": "bdaebf0af97a5d49ea1f4b3e21a1f09a16c44322ac1f0ad2f9160990f237ce3c"
+  },
+  {
+   "path": "System.Drawing.Common.dll",
+   "length": 175216,
+   "sha256": "98d07e6b1e7d3641a8608a360b3dc273fe8a0f78926b6e1e5f679a7a074d491f"
+  },
+  {
+   "path": "System.IdentityModel.Tokens.Jwt.dll",
+   "length": 92232,
+   "sha256": "d6026966eb5304c2e3bdb3bc091a94d204dcb27696a61cdc89d1abf5259e24ca"
+  },
+  {
+   "path": "System.Security.Cryptography.ProtectedData.dll",
+   "length": 38184,
+   "sha256": "2a5552fd7b26739c5bf8c1d4aa94987c4977700b24d3176f95da9d2ad0ce2f50"
+  },
+  {
+   "path": "appsettings.Development.json",
+   "length": 346,
+   "sha256": "217b6b33adffd0e4c38aa528632f7df5cb5103a71eb8a02ce07234fa0a6e51d7"
+  },
+  {
+   "path": "appsettings.json",
+   "length": 1230,
+   "sha256": "7227262339d969bb40655b03103f73f224bfbd5ceacd0e0fed6a7b490e0a144d"
+  },
+  {
+   "path": "cs/Microsoft.Data.SqlClient.resources.dll",
+   "length": 139672,
+   "sha256": "1d4197f0bb87f97ed05303f7c7dd9fa0a394f6411309f2aaf94845cef9c1c9d8"
+  },
+  {
+   "path": "de/Microsoft.Data.SqlClient.resources.dll",
+   "length": 144792,
+   "sha256": "2932fd22c3f4b83e5efec261b1473d4b39b436f258cc21a2c5c5747b12aa1fc7"
+  },
+  {
+   "path": "es/Microsoft.Data.SqlClient.resources.dll",
+   "length": 141720,
+   "sha256": "11651f34da8ce507d992bf9de5666d906b800983412448aab4bce39c7398eb20"
+  },
+  {
+   "path": "fr/Microsoft.Data.SqlClient.resources.dll",
+   "length": 147352,
+   "sha256": "acb04633a09d4f34e1e56851d7e32a82fc704310c136a56ae0363faf11fba08f"
+  },
+  {
+   "path": "it/Microsoft.Data.SqlClient.resources.dll",
+   "length": 142272,
+   "sha256": "e6c9a21df46259108dda87a9218673bd4b71674110ab8b5d240f70b935f56457"
+  },
+  {
+   "path": "ja/Microsoft.Data.SqlClient.resources.dll",
+   "length": 156568,
+   "sha256": "a1b037142de7f95b8338c95dce79273ed7eb391bf0809e65962126e1d7281816"
+  },
+  {
+   "path": "ko/Microsoft.Data.SqlClient.resources.dll",
+   "length": 144280,
+   "sha256": "724f4018e6e408d01f4323b2418bb11c1e25c6247142f75b59e3f1393d78d08e"
+  },
+  {
+   "path": "pl/Microsoft.Data.SqlClient.resources.dll",
+   "length": 144792,
+   "sha256": "55fc1a2a705c3a3ff5b196fac07b31bd6a23686d63312e9f3d4dc9fe660560d0"
+  },
+  {
+   "path": "pt-BR/Microsoft.Data.SqlClient.resources.dll",
+   "length": 138688,
+   "sha256": "557678e33958610db8fd169a7f4bc30ac82d00ba32a3a4ef3cfce23eb7de4bab"
+  },
+  {
+   "path": "ru/Microsoft.Data.SqlClient.resources.dll",
+   "length": 186776,
+   "sha256": "c8f38d910a26b19fb2e79cec5f33ac92d29f99799019cf052815dcbe10a44743"
+  },
+  {
+   "path": "runtimes/osx/native/libSkiaSharp.dylib",
+   "length": 16005968,
+   "sha256": "bdfa3ddd0c6655cb8d4a047e855b1105e6f8966e2f10e7c42e9c76d6a543e875"
+  },
+  {
+   "path": "runtimes/unix/lib/net6.0/System.Drawing.Common.dll",
+   "length": 427112,
+   "sha256": "89ea595ccb1fd1384480c1e30bd487c92af5d06d3b06f295323eff601acd9019"
+  },
+  {
+   "path": "runtimes/unix/lib/net9.0/Microsoft.Data.SqlClient.dll",
+   "length": 1670040,
+   "sha256": "1eecdc7cdd2d158132653ede296c2cedb3552d5281c10940f94ff649ca9157a9"
+  },
+  {
+   "path": "runtimes/win-arm64/native/Microsoft.Data.SqlClient.SNI.dll",
+   "length": 537496,
+   "sha256": "1e2f4c85f28a788328d26e3d435518ab3e0f8cc75abac91ecae2661af60630fc"
+  },
+  {
+   "path": "runtimes/win-arm64/native/libSkiaSharp.dll",
+   "length": 11239736,
+   "sha256": "6d6d7a2bb76663d861e8549abb3f8f6508a8f31e103ea934f2d7fe6944aaa12e"
+  },
+  {
+   "path": "runtimes/win-arm64/native/libSkiaSharp.pdb",
+   "length": 95469568,
+   "sha256": "871fa9a9566a2f6649453e56214c935716b374b1402315aa6b1e70a17fad7dc3"
+  },
+  {
+   "path": "runtimes/win-x64/native/Microsoft.Data.SqlClient.SNI.dll",
+   "length": 555416,
+   "sha256": "e61ee1f20bb345147f85820b0d03c2b154bf9cd6b4971708114bb4782fd35b26"
+  },
+  {
+   "path": "runtimes/win-x64/native/libSkiaSharp.dll",
+   "length": 13138232,
+   "sha256": "591421fa5322466196321a5fd216716c74ca02d7af64c0a62cb45edb0147c0d7"
+  },
+  {
+   "path": "runtimes/win-x64/native/libSkiaSharp.pdb",
+   "length": 99303424,
+   "sha256": "9fe548c0ce2731d5fe5b9827792b6102f12a61ea80e634bf9f4e293d087e4ab6"
+  },
+  {
+   "path": "runtimes/win-x86/native/Microsoft.Data.SqlClient.SNI.dll",
+   "length": 468880,
+   "sha256": "072bdfc67e18cf3349581551e1853658be9c1c2dcb5694ebcc3f539e9dab38d5"
+  },
+  {
+   "path": "runtimes/win-x86/native/libSkiaSharp.dll",
+   "length": 11344696,
+   "sha256": "aee9e3bd0ee3be54d8f5d4a13402a5261c332daf577ecf7792af35a0dc638f0d"
+  },
+  {
+   "path": "runtimes/win-x86/native/libSkiaSharp.pdb",
+   "length": 101863424,
+   "sha256": "df6486030963d0a6d414396b53f729a9a94a5c79fca4a55f43c9ae5f4ea35ca5"
+  },
+  {
+   "path": "runtimes/win/lib/net6.0/Microsoft.Win32.SystemEvents.dll",
+   "length": 53352,
+   "sha256": "142cce4ed8ac9da22d69c38a6f22738abfb22090dc9313e8b58e6f91978e89af"
+  },
+  {
+   "path": "runtimes/win/lib/net6.0/System.Drawing.Common.dll",
+   "length": 454248,
+   "sha256": "4d3001697df50cca54f32ed2dbbd1f3f415b48d5d756b1bf9500a43ae9b68da0"
+  },
+  {
+   "path": "runtimes/win/lib/net9.0/Microsoft.Data.SqlClient.dll",
+   "length": 1670040,
+   "sha256": "1eecdc7cdd2d158132653ede296c2cedb3552d5281c10940f94ff649ca9157a9"
+  },
+  {
+   "path": "tr/Microsoft.Data.SqlClient.resources.dll",
+   "length": 135576,
+   "sha256": "d27b42d59366eb8371060946482d11b1a7ce5701eb0a21294296ea21ca86b23c"
+  },
+  {
+   "path": "web.config",
+   "length": 497,
+   "sha256": "921c5859a81dcf3acda84b2a5d2610d46749232f67086f3a87f688bdf7b7859b"
+  },
+  {
+   "path": "wwwroot/assets/dentalkeep-logo-DnEABs3P.svg",
+   "length": 5213,
+   "sha256": "9cecf4a6c72a91fc7c8cf225805ca7dfd756f61760ee6fe2434f1c2e76ed82c0"
+  },
+  {
+   "path": "wwwroot/assets/index-CLy2xUy8.css",
+   "length": 106160,
+   "sha256": "79ab17e84f2178f8d6904450562ff7924b222aa534bebfa4da4c8f7551189c70"
+  },
+  {
+   "path": "wwwroot/assets/index-ml4beL7M.js",
+   "length": 1564919,
+   "sha256": "2b09b835d0fc80ab12524504a2a0e543d8f29a29f74f9c5bd7fdd61e6e86e539"
+  },
+  {
+   "path": "wwwroot/assets/tile-blue-doodle-CyTpkTTL.jpg",
+   "length": 173375,
+   "sha256": "80c90d694e3a666f673cd4685d6268705459e204ca5f4f2df8f2ada92e04e00c"
+  },
+  {
+   "path": "wwwroot/assets/tile-blue-operatory-D-uiB-R3.jpg",
+   "length": 100544,
+   "sha256": "333b900a8bf31ae69b650faf3f236a39b2dbdcdeb7b149d7a4ba666f1f163388"
+  },
+  {
+   "path": "wwwroot/assets/tile-neon-doodle-D9J29Zwq.jpg",
+   "length": 137875,
+   "sha256": "e1b3d843f1235df60113abd35a936f9f326e22ca7269a484550f21b1878d39c7"
+  },
+  {
+   "path": "wwwroot/assets/tile-teal-doodle-UoQMjMRQ.jpg",
+   "length": 117873,
+   "sha256": "278c1f5de30153fd3eb5fda1a2a6d8857b9c7edbeec261568d4061fa644eebda"
+  },
+  {
+   "path": "wwwroot/assets/tile-violet-operatory-CVme0Zod.jpg",
+   "length": 89949,
+   "sha256": "e86617a4d210192090640823cbc6dbf192ba56fcf2e51aa3859045e1d3d426d8"
+  },
+  {
+   "path": "wwwroot/favicon.svg",
+   "length": 9522,
+   "sha256": "61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66"
+  },
+  {
+   "path": "wwwroot/icons.svg",
+   "length": 5031,
+   "sha256": "b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a"
+  },
+  {
+   "path": "wwwroot/index.html",
+   "length": 460,
+   "sha256": "e78ce597461b11010c1e73147a386e1fd9bfca87186ed4f1b8dfeca3add969be"
+  },
+  {
+   "path": "zh-Hans/Microsoft.Data.SqlClient.resources.dll",
+   "length": 122264,
+   "sha256": "385cc208f6f799258d76467de5a2be0c0ba5d2e3c950a693c8ab2f6e1fe83f2b"
+  },
+  {
+   "path": "zh-Hant/Microsoft.Data.SqlClient.resources.dll",
+   "length": 123840,
+   "sha256": "81ee598e6c616115c97a84b3cb5c03cbc151b004951a9222b84a89fe01bd5f12"
+  }
+ ]
+}

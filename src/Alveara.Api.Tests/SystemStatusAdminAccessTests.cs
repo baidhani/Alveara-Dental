@@ -1,6 +1,8 @@
 using System.Net;
 using System.Text.Json;
+using Alveara.Api.Architecture.Backup;
 using Alveara.Api.Architecture.Identity;
+using Microsoft.Extensions.DependencyInjection;
 using Alveara.Api.Architecture.Permissions;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
@@ -87,4 +89,37 @@ public class SystemStatusAdminAccessTests : IAsyncLifetime
         foreach (var body in bodies)
             Assert.All(body.EnumerateObject(), p => Assert.Contains(p.Name, allowed));
     }
+    // ALV-N028 G5 (U-055): the open check says which deployment setting differs, but the recorded and current values go only to a signed-in administrator
+    [Fact]
+    public async Task A_deployment_mismatch_names_the_setting_to_everyone_but_its_values_only_to_the_administrator()
+    {
+        var frontDesk = (await _api.SessionAsync("FrontDesk")).Client;
+        var admin = (await _api.SessionAsync("Admin")).Client;
+        var anonymous = _api.Factory.CreateClient();
+        var status = _api.Factory.Services.GetRequiredService<DeploymentInvariantStatus>();
+        var before = status.Snapshot;
+        try
+        {
+            async Task<JsonElement> MismatchFor(HttpClient client)
+            {
+                status.Set(DeploymentInvariantState.Mismatch, [new DeploymentMismatch("PracticeTimeZone", "Asia/Tokyo", "America/Chicago")]);
+                var body = JsonDocument.Parse(await (await client.GetAsync("/api/systemstatus")).Content.ReadAsStringAsync()).RootElement.GetProperty("deployment");
+                Assert.Equal("mismatch", body.GetProperty("state").GetString());
+                return body.GetProperty("mismatches").EnumerateArray().Single();
+            }
+            foreach (var caller in new[] { anonymous, frontDesk })
+            {
+                var m = await MismatchFor(caller);
+                Assert.Equal("PracticeTimeZone", m.GetProperty("setting").GetString());
+                Assert.Equal(JsonValueKind.Null, m.GetProperty("recorded").ValueKind);
+                Assert.Equal(JsonValueKind.Null, m.GetProperty("current").ValueKind);
+                Assert.DoesNotContain("Asia/Tokyo", m.GetRawText());
+                Assert.DoesNotContain("America/Chicago", m.GetRawText());
+            }
+            var seen = await MismatchFor(admin);
+            Assert.Equal(("Asia/Tokyo", "America/Chicago"), (seen.GetProperty("recorded").GetString(), seen.GetProperty("current").GetString()));
+        }
+        finally { status.Set(before.State, before.Mismatches); }
+    }
 }
+

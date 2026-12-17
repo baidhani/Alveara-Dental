@@ -37,6 +37,9 @@ public static class PackageReadme
         WHAT IS NOT IN IT
           The manifest lists every part of the system that is deliberately left out (sign-in accounts,
           security settings, the audit log, practice settings, technical bookkeeping) and the reason.
+          Message subjects and bodies are never included (they are readable only by the people in the
+          conversation, or through the audited break-glass review); each message's sender, recipients,
+          times and read state are. The manifest lists these columns under excludedColumns.
 
         HOW THE DATA WAS READ
           {howRead}

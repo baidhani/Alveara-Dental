@@ -33,8 +33,14 @@ public sealed class SchedulingTestSupport(TestDatabaseFixture fixture)
     /// <summary>
     /// ALV-N021 A2: visit moves run on the test day (Monday 2030-01-14, from 07:30 practice time, before every appointment), so the check-in day rule holds for that day's appointments. The clock
     /// RUNS from 07:30 (real elapsed time is added), so successive moves get successive times and a visit's history keeps its order, as with a real clock.
+    /// ALV-N028 U-140: the clock belongs to this support object (one per test), so it reads 07:30 when the test starts. It was one static clock for the
+    /// whole test process, so in the full suite it had run hours past 09:00 before these tests ran, and every 09:00 booking was refused as start_in_past.
     /// </summary>
-    public static readonly IPracticeClock VisitDayClock = new RunningClock(new DateTimeOffset(2030, 1, 14, 7, 30, 0, TimeSpan.FromHours(-6)));
+    public IPracticeClock VisitDayClock { get; } = NewVisitDayClock();
+
+    /// <summary>ALV-N028 U-140: a visit-day clock starting at 07:30 on the test day; <paramref name="elapsed"/> replaces the time source in a clock test.</summary>
+    public static RunningClock NewVisitDayClock(Func<TimeSpan>? elapsed = null) => new(VisitDayStart, elapsed);
+    public static readonly DateTimeOffset VisitDayStart = new(2030, 1, 14, 7, 30, 0, TimeSpan.FromHours(-6));
     public Guid Long60, Short30;
 
     public static DateTime At(int hour, int minute = 0, int dayOffset = 0) => Monday.AddDays(dayOffset).AddHours(hour).AddMinutes(minute);
@@ -219,14 +225,26 @@ public sealed class SchedulingTestSupport(TestDatabaseFixture fixture)
     }
 }
 
-/// <summary>ALV-N021 A2: the real practice clock, with "now" starting at a chosen instant and moving forward with real time.</summary>
-public sealed class RunningClock(DateTimeOffset start) : IPracticeClock
+/// <summary>
+/// ALV-N021 A2: the real practice clock, with "now" starting at a chosen instant (when the clock is made) and moving forward with elapsed time.
+/// ALV-N028 U-140: the time source can be replaced (a clock test) and defaults to <see cref="TestElapsed"/>.
+/// </summary>
+public sealed class RunningClock : IPracticeClock
 {
-    private static readonly System.Diagnostics.Stopwatch Elapsed = System.Diagnostics.Stopwatch.StartNew();
-    private readonly TimeSpan _offset = Elapsed.Elapsed;
+    private readonly DateTimeOffset _start;
+    private readonly Func<TimeSpan> _elapsed;
+    private readonly TimeSpan _offset;
     private readonly IPracticeClock _real = SchedulingTestSupport.Clock;
+
+    public RunningClock(DateTimeOffset start, Func<TimeSpan>? elapsed = null)
+    {
+        _start = start;
+        _elapsed = elapsed ?? (() => TestElapsed.Now);
+        _offset = _elapsed();
+    }
+
     public TimeZoneInfo PracticeTimeZone => _real.PracticeTimeZone;
-    public DateTimeOffset UtcNow => start.ToUniversalTime() + (Elapsed.Elapsed - _offset);
+    public DateTimeOffset UtcNow => _start.ToUniversalTime() + (_elapsed() - _offset);
     public DateTimeOffset ToPracticeLocal(DateTimeOffset utcInstant) => _real.ToPracticeLocal(utcInstant);
     public DateTimeOffset FromPracticeLocal(DateTime localTime, LocalTimeAmbiguityPolicy ambiguityPolicy = LocalTimeAmbiguityPolicy.Reject) => _real.FromPracticeLocal(localTime, ambiguityPolicy);
 }
@@ -239,4 +257,16 @@ public sealed class TestClock(DateTimeOffset now) : IPracticeClock
     public DateTimeOffset UtcNow => now;
     public DateTimeOffset ToPracticeLocal(DateTimeOffset utcInstant) => _real.ToPracticeLocal(utcInstant);
     public DateTimeOffset FromPracticeLocal(DateTime localTime, LocalTimeAmbiguityPolicy ambiguityPolicy = LocalTimeAmbiguityPolicy.Reject) => _real.FromPracticeLocal(localTime, ambiguityPolicy);
+}
+
+/// <summary>
+/// ALV-N028 U-140: the elapsed time behind <see cref="RunningClock"/>. ALV_TEST_CLOCK_SCALE (a number of at least 1, diagnostic runs only) makes it run that
+/// many times faster than real time, so a focused run can show what hours of a full suite do to a running clock without waiting for them. Unset means real time.
+/// </summary>
+public static class TestElapsed
+{
+    private static readonly System.Diagnostics.Stopwatch Watch = System.Diagnostics.Stopwatch.StartNew();
+    public static readonly double Scale =
+        double.TryParse(Environment.GetEnvironmentVariable("ALV_TEST_CLOCK_SCALE"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var scale) && scale >= 1 ? scale : 1;
+    public static TimeSpan Now => Watch.Elapsed * Scale;
 }

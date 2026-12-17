@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { walkthroughBaseURL, walkthroughWebServer } from "./playwright.browsers";
 
 /**
  * ALV-N018: config for permission-policy-admin-real-backend.spec.ts ONLY. Same shape as playwright.auth.config.ts: the real Vite dev server proxying /api to a real dotnet API the caller already started
@@ -10,12 +11,7 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: [["list"]],
-  use: { baseURL: "http://localhost:5173" },
+  use: { baseURL: walkthroughBaseURL() },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: {
-    command: "npm run dev -- --port 5173",
-    url: "http://localhost:5173",
-    reuseExistingServer: true,
-    timeout: 30_000,
-  },
+  webServer: walkthroughWebServer(),   // ALV-N028 A-H1: none in host mode (the official regression); the Vite dev server only with ALV_WALKTHROUGH_SERVING=dev
 });

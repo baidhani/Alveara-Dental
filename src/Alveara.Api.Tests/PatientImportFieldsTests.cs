@@ -27,7 +27,8 @@ public class PatientImportFieldsTests
 
         Assert.Contains("email", PatientImportFields.For(new PatientRequirements(RequireEmail: true)).Where(f => f.Required).Select(f => f.Key));
         Assert.Contains("sex", PatientImportFields.For(new PatientRequirements(RequireSex: true)).Where(f => f.Required).Select(f => f.Key));
-        Assert.Equal(12, PatientImportFields.For(PatientRequirements.None).Count);
+        Assert.Equal(13, PatientImportFields.For(PatientRequirements.None).Count);   // ALV-N028 U-141: ALV-N025 (dd57ee3, DEM-4) added Country
+        Assert.False(Assert.Single(PatientImportFields.For(PatientRequirements.None), f => f.Key == "country").Required);   // optional: blank = the practice default
     }
 
     [Fact]

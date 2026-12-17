@@ -33,14 +33,18 @@ public class MfaEnrollmentGateTests : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        await _fixture.InitializeAsync();
-        // Created now, started lazily by the first request or service lookup: a test that runs first-run setup does so on the database before the host starts.
-        _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
+        // ALV-N028 U-142: setup after the fixture runs inside the owner wrapper, so a failing setup removes the clone.
+        await _fixture.InitializeOwnerAsync(() =>
         {
-            b.UseSetting("ConnectionStrings:Alveara", _fixture.ConnectionString);
-            b.UseSetting("AuthAttemptRateLimit:PermitLimit", "500");
-            b.UseSetting("SetupAttemptRateLimit:PermitLimit", "500");
-            b.ConfigureLogging(l => l.AddProvider(_logs));
+            // Created now, started lazily by the first request or service lookup: a test that runs first-run setup does so on the database before the host starts.
+            _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
+            {
+                b.UseSetting("ConnectionStrings:Alveara", _fixture.ConnectionString);
+                b.UseSetting("AuthAttemptRateLimit:PermitLimit", "500");
+                b.UseSetting("SetupAttemptRateLimit:PermitLimit", "500");
+                b.ConfigureLogging(l => l.AddProvider(_logs));
+            });
+            return Task.CompletedTask;
         });
     }
 

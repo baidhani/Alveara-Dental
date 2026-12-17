@@ -5,7 +5,9 @@ import { Button, ButtonLink } from "../../components/Button";
 import { LoadingState, EmptyState, ErrorState } from "../../components/StatePatterns";
 import { ApiError } from "../../services/authApi";
 import { ConfirmDialog } from "../../components/surface/ConfirmDialog";
-import { clearHistory, hideNotification, listNotifications, markAllRead, markRead, notificationPatientLink, unhideNotification } from "../../services/notificationsApi";
+import { confirmationLink } from "../../services/confirmationRemindersApi";
+import { stateLabel } from "./noticeState";
+import { clearHistory, hideNotification, listNotifications, markAllRead, markRead, notificationBoardLink, notificationPatientLink, unhideNotification } from "../../services/notificationsApi";
 import type { NotificationStatus, NotificationView, Paged } from "../../services/notificationsApi";
 import { signalNotificationsChanged } from "../../services/notificationSignals";
 import { showInstant } from "../../time/practiceTime";
@@ -19,8 +21,15 @@ type State = { kind: "loading" } | { kind: "error" } | { kind: "loaded"; data: P
 const KIND_LABEL: Record<string, string> = { "document.duplicate_added": "A duplicate document was added", "message.received": "New message", "followup.due": "A follow-up is due",
   // ALV-N020 (F-021): sent Urgent to administrators and office managers; it carries no patient link, so it shows as text only
   "staff.inactivation_failed": "Deactivating a staff member failed; the login was not disabled",
-  "backup.alert": "A backup or restore check result for administrators; see System Status" };
+  "backup.alert": "A backup or restore check result for administrators; see System Status",
+  // ALV-N031: confirmation reminders for front-desk staff; the badge says whether the appointment still needs confirming
+  "appointment.confirm_reminder": "An appointment needs confirming", "appointment.confirm_summary": "Appointments to confirm",
+  // ALV-N032: a patient has not arrived past the late threshold; the badge says whether it still needs attention (Open) or was resolved or rescheduled
+  "appointment.late": "A patient is late for an appointment" };
 const when = (iso: string) => showInstant(iso);
+/** ALV-N032 R02 (brief 5.1): a late notice names its appointment's stored start time; no patient detail. */
+const label = (n: NotificationView) =>
+  n.kind === "appointment.late" && n.appointmentTime ? `An appointment at ${n.appointmentTime} is running late` : KIND_LABEL[n.kind] ?? "Notification";
 
 /**
  * ALV-N015: the caller's own notifications. Unread ones can be marked read; only read ones can be hidden (a hidden entry is kept, never deleted).
@@ -53,12 +62,12 @@ export function NotificationsPage() {
   async function open(n: NotificationView) {
     setMessage(null);
     try {
-      const target = n.messageId ? undefined : await notificationPatientLink(n.id);
-      await markRead(n.id);
+      const target = n.messageId ? undefined : n.hasConfirmationLink ? await confirmationLink(n.id) : n.hasBoardLink ? await notificationBoardLink(n.id) : await notificationPatientLink(n.id);
+      if (!n.readAtUtc) await markRead(n.id);
       signalNotificationsChanged();
       navigate(n.messageId ? `/messages/${n.messageId}` : target!.path);
     } catch (err) {
-      setMessage(err instanceof ApiError && err.status === 403 ? "You cannot open that patient's record from here." : "Could not open it. Try again.");
+      setMessage(err instanceof ApiError && err.status === 403 ? (n.hasConfirmationLink || n.hasBoardLink ? "You cannot open the schedule from here." : "You cannot open that patient's record from here.") : "Could not open it. Try again.");
     }
   }
 
@@ -88,10 +97,11 @@ export function NotificationsPage() {
           <ul>
             {state.data.items.map((n) => (
               <li key={n.id}>
-                <strong>{n.priority !== "Normal" ? `${n.priority}: ` : ""}{KIND_LABEL[n.kind] ?? "Notification"}</strong>
+                <strong>{(n.displayPriority ?? n.priority) !== "Normal" ? `${n.displayPriority ?? n.priority}: ` : ""}{label(n)}</strong>
+                {n.reminderState && <>{" "}<span className={`alv-status-badge alv-status-badge--${n.reminderState === "Open" ? "review" : "neutral"}`}>{stateLabel(n)}</span></>}
                 {n.senderName && <> from {n.senderName}</>} <small>{when(n.createdAtUtc)}</small>{" "}
                 {view === "hidden" && n.hiddenAtUtc && <><small>hidden {when(n.hiddenAtUtc)}</small>{" "}</>}
-                {(n.messageId || n.hasPatientLink) && <Button onClick={() => open(n)}>{n.messageId ? "Open message" : "Open patient"}</Button>}
+                {(n.messageId || n.hasPatientLink || n.hasConfirmationLink || n.hasBoardLink) && <Button onClick={() => open(n)}>{n.messageId ? "Open message" : n.hasConfirmationLink ? "Open confirmations" : n.hasBoardLink ? "Open visit board" : "Open patient"}</Button>}
                 {!n.readAtUtc && <Button onClick={() => act(() => markRead(n.id))}>Mark read</Button>}
                 {n.readAtUtc && view === "history" && <Button onClick={() => act(() => hideNotification(n.id))}>Hide</Button>}
                 {view === "hidden" && <Button onClick={() => act(() => unhideNotification(n.id), "Shown again in History.")}>Show again</Button>}

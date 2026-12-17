@@ -139,6 +139,10 @@ public class ExportHistoryServiceTests : MergeChartTestBase
         Assert.Equal(ExportDomainCatalog.Domains.Select(d => d.Key), overview.Domains.Select(d => d.Key));
         Assert.Equal(ExportDomainCatalog.Excluded.Select(g => g.Key), overview.Excluded.Select(g => g.Key));
         Assert.All(overview.Excluded, g => Assert.False(string.IsNullOrWhiteSpace(g.Reason)));
+        // ALV-N028 G5: the screen lists the same column exclusions the manifest does (message content, D12)
+        Assert.Equal(ExportDomainCatalog.ExcludedColumns.Select(g => (g.Key, g.Reason, g.Table, string.Join(",", g.Columns))),
+            overview.ExcludedColumns.Select(g => (g.Key, g.Reason, g.Table, string.Join(",", g.Columns))));
+        Assert.Contains(overview.ExcludedColumns, g => g.Key == "message_content" && g.Columns.Contains("Subject") && g.Columns.Contains("Body"));
         Assert.Equal((5000, 2L * 1024 * 1024 * 1024, "IdOnly"), (overview.MaxPatients, overview.MaxPackageBytes, overview.DefaultFolderNaming));
         Assert.Equal((patients, bytes), (overview.PatientCount, overview.DocumentBytes));
         Assert.Equal("TableByTable", overview.AllPatientsReadMode);                                                    // snapshot isolation is off in a fresh database

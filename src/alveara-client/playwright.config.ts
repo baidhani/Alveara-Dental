@@ -1,4 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
+import { readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { browserUse, e2eBrowser } from "./playwright.browsers";
 
 // Declared viewports for ALV-N001's "usable at agreed desktop and tablet
 // widths" acceptance item (N001-R01-02). These are the two widths every
@@ -9,9 +12,12 @@ export const TABLET_VIEWPORT = { width: 768, height: 1024 };
 // ALV-N021 A2 (F-064): the Component Showcase exists only in a development build, so the two specs that drive it run against the
 // development server; every other spec stays on the production build (which e2e/production-build.spec.ts checks has no showcase).
 // The real-backend specs need a real API + database (their own configs); a project-level testIgnore REPLACES this list, so each project repeats it.
-const REAL_BACKEND_SPECS = ["auth-real-backend.spec.ts", "patient-registration-real-backend.spec.ts", "patient-workspace-real-backend.spec.ts", "forms-real-backend.spec.ts", "schedule-real-backend.spec.ts", "calendar-real-backend.spec.ts", "patient-flow-real-backend.spec.ts", "visit-board-real-backend.spec.ts", "clinical-real-backend.spec.ts", "clinical-companion-real-backend.spec.ts", "safety-real-backend.spec.ts", "odontogram-real-backend.spec.ts", "odontogram-longitudinal-real-backend.spec.ts", "perio-real-backend.spec.ts", "perio-sessions-real-backend.spec.ts", "diagnoses-real-backend.spec.ts", "diagnoses-structure-real-backend.spec.ts", "procedures-real-backend.spec.ts", "treatment-plans-real-backend.spec.ts", "treatment-plans-complete-real-backend.spec.ts", "billing-real-backend.spec.ts", "billing-ledger-real-backend.spec.ts", "completion-adoption-real-backend.spec.ts", "prescriptions-real-backend.spec.ts", "prescription-workflow-real-backend.spec.ts", "completion-real-backend.spec.ts", "billing-statements-real-backend.spec.ts", "documents-real-backend.spec.ts", "documents-library-real-backend.spec.ts", "notifications-real-backend.spec.ts", "permission-policy-real-backend.spec.ts", "permission-policy-admin-real-backend.spec.ts", "follow-ups-real-backend.spec.ts", "work-queue-real-backend.spec.ts", "external-cases-real-backend.spec.ts", "patient-merge-real-backend.spec.ts", "patient-portability-real-backend.spec.ts", "patient-export-package-real-backend.spec.ts", "bulk-import-real-backend.spec.ts", "reports-real-backend.spec.ts", "practice-time-zones-real-backend.spec.ts", "encounter-chart-real-backend.spec.ts", "finalized-encounter-real-backend.spec.ts", "a3-display-real-backend.spec.ts", "treatment-plan-integrity-real-backend.spec.ts", "billing-integrity-real-backend.spec.ts", "identity-audit-integrity-real-backend.spec.ts", "owner-transfer-recovery-real-backend.spec.ts", "mfa-qr-enrolment-real-backend.spec.ts", "mfa-admin-reset-real-backend.spec.ts", "slice2-matrix-real-backend.spec.ts", "account-bootstrap-real-backend.spec.ts", "provider-specialty-real-backend.spec.ts", "login-theme-rotation-real-backend.spec.ts", "practice-setup-wizard-real-backend.spec.ts", "practice-setup-wizard-resume-real-backend.spec.ts", "staff-profile-real-backend.spec.ts", "staff-profile-followup-real-backend.spec.ts"];
+// ALV-N028 preflight G6 (C01-4, U-109): derived from the files, so a new real-backend spec can never run in the mocked suite by being left off a hand-kept list
+// (server-states-real-backend.spec.ts was). Every e2e file named *-real-backend.spec.ts needs a real API and database and has its own config.
+const REAL_BACKEND_SPECS = readdirSync(fileURLToPath(new URL("./e2e/", import.meta.url))).filter((f) => f.endsWith("-real-backend.spec.ts")).sort();
 const DEV_ONLY_SPECS = ["shell.spec.ts", "notification-contrast.spec.ts"];
 const DEV_URL = "http://localhost:4174";
+const BROWSER = e2eBrowser();
 
 export default defineConfig({
   testDir: "./e2e",
@@ -22,7 +28,11 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:4173",
   },
-  projects: [
+  // ALV-N028 G10 (OD-1): ALV_E2E_BROWSER=firefox or msedge runs the same suite at the desktop width in that browser instead; unset, the projects below are unchanged
+  projects: BROWSER !== "chromium" ? [
+    { name: `${BROWSER}-desktop`, testIgnore: [...REAL_BACKEND_SPECS, ...DEV_ONLY_SPECS], use: { ...browserUse(BROWSER), viewport: DESKTOP_VIEWPORT } },
+    { name: `${BROWSER}-desktop-dev`, testMatch: DEV_ONLY_SPECS, use: { ...browserUse(BROWSER), viewport: DESKTOP_VIEWPORT, baseURL: DEV_URL } },
+  ] : [
     {
       name: "desktop",
       testIgnore: [...REAL_BACKEND_SPECS, ...DEV_ONLY_SPECS],

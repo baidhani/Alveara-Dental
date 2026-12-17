@@ -1,4 +1,4 @@
-using Microsoft.Data.SqlClient;
+﻿using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
@@ -67,7 +67,13 @@ VALUES ({Guid.NewGuid()}, {account}, {new string('a', 64)}, SYSDATETIMEOFFSET(),
         Assert.Equal(Refusal, refusal.Message);
         Assert.True(await SchemaPresentAsync());
         Assert.Equal(state, await StateAsync());
+        // ALV-N028 Stage 1 (stale-test correction): a rollback first undoes every LATER migration, each in its own transaction, then this one refuses. So the history must end exactly at
+        // this migration (the prefix of the history before the attempt), and the upgrade to head must restore the full history; the whole-history equality held only while this was the newest migration.
+        Assert.Equal(history.Where(m => string.CompareOrdinal(m, history.Single(h => h.EndsWith(ThisMigration, StringComparison.Ordinal))) <= 0).ToList(), await HistoryAsync());
+        await MigrateUpAsync();
         Assert.Equal(history, await HistoryAsync());
+        Assert.True(await SchemaPresentAsync());
+        Assert.Equal(state, await StateAsync());
     }
 
     [Fact]

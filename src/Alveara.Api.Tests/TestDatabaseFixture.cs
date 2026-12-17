@@ -181,22 +181,20 @@ public partial class TestDatabaseFixture : IAsyncLifetime
     /// <summary>The setup-completed mark every test database gets (see InitializeAsync). Does nothing when the table does not exist (a database migrated to an early version).</summary>
     internal async Task MarkSetupCompletedAsync()
     {
-        await using var connection = new SqlConnection(ConnectionString);
-        await connection.OpenAsync();
-        await using var command = connection.CreateCommand();
-        command.CommandText = "IF OBJECT_ID(N'[BootstrapStates]') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM [BootstrapStates]) " +
-            "INSERT INTO [BootstrapStates] ([Id], [ConsumedAtUtc], [ConsumedForUsername]) VALUES ('00000000-0000-0000-0000-00000000b007', SYSDATETIMEOFFSET(), N'test-fixture');";
-        await command.ExecuteNonQueryAsync();
+        // ALV-N028 U-144: through the fixture's own EF connection, so the pool ReleasePooledConnections clears holds it; a direct SqlConnection is in a pool
+        // that release never reaches, and left a sleeping session on every test database (TestDatabaseTeardownTests T1-T3).
+        await using var context = CreateContext();
+        await context.Database.ExecuteSqlRawAsync("IF OBJECT_ID(N'[BootstrapStates]') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM [BootstrapStates]) " +
+            "INSERT INTO [BootstrapStates] ([Id], [ConsumedAtUtc], [ConsumedForUsername]) VALUES ('00000000-0000-0000-0000-00000000b007', SYSDATETIMEOFFSET(), N'test-fixture');");
     }
 
     /// <summary>ALV-N030: for a test about first-run setup - removes the setup-completed mark so a host started afterwards comes up in Setup mode.</summary>
     public async Task ClearSetupCompletedAsync()
     {
-        await using var connection = new SqlConnection(ConnectionString);
-        await connection.OpenAsync();
-        await using var command = connection.CreateCommand();
-        command.CommandText = "IF OBJECT_ID(N'[BootstrapStates]') IS NOT NULL DELETE FROM [BootstrapStates];";
-        await command.ExecuteNonQueryAsync();
+        // ALV-N028 U-144: through the fixture's own EF connection, so the pool ReleasePooledConnections clears holds it; a direct SqlConnection is in a pool
+        // that release never reaches, and left a sleeping session on every test database (TestDatabaseTeardownTests T1-T3).
+        await using var context = CreateContext();
+        await context.Database.ExecuteSqlRawAsync("IF OBJECT_ID(N'[BootstrapStates]') IS NOT NULL DELETE FROM [BootstrapStates];");
     }
 
     public async Task DisposeAsync()
@@ -312,12 +310,19 @@ public partial class TestDatabaseFixture : IAsyncLifetime
     /// InitializeAsync throws, so a failure of that setup would leak this fixture's database and its two files. Here the owner's setup runs after the fixture initialisation; on ANY exception the fixture
     /// removes ONLY its own clone (best effort) and the ORIGINAL exception is rethrown unchanged (same object). A cleanup failure is logged on its own line (class only) and never replaces the original.
     /// </summary>
+    /// <summary>
+    /// ALV-N028 U-142, tests only: when set, the owner wrapper throws this after the owner's own setup has run, as if that setup had failed, so a test can
+    /// prove that a real owner class removes its clone. It is an AsyncLocal: it reaches only owners initialised in the setting test's own async flow.
+    /// </summary>
+    internal static readonly AsyncLocal<Exception?> FailOwnerSetupForTest = new();
+
     public async Task InitializeOwnerAsync(Func<Task> setupAfterFixture)
     {
         await InitializeAsync();
         try
         {
             await setupAfterFixture();
+            if (FailOwnerSetupForTest.Value is { } failure) throw failure;   // ALV-N028 U-142: a proving test's deliberate setup failure
         }
         catch
         {

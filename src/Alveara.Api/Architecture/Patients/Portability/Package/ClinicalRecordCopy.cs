@@ -36,7 +36,7 @@ public sealed record IssuedRecordCopy(ClinicalRecordCopyIssue Issue, ReadableRec
 /// ALV-N026 S8: issues a clinical record copy from the readable-record content (<see cref="ReadableRecordLoader"/>, brief assumption A3). Every request with a new key is a new issue "generated as of" now;
 /// there is no route that rebuilds an earlier copy. A retry with the same key returns the same issue (its "generated as of" time is kept; the content is read again, which on a retry seconds later is the same).
 /// </summary>
-public class ClinicalRecordCopyService(AlveraDbContext db, ReadableRecordLoader loader, IPracticeClock clock, ILogger<ClinicalRecordCopyService> logger)
+public class ClinicalRecordCopyService(AlveraDbContext db, ReadableRecordLoader loader, IPracticeClock clock, ILogger<ClinicalRecordCopyService> logger, IExportAuthorization authorization)
 {
     public const string TemplateVersion = "v2";   // ALV-N027 slice 8 step 4b: new copies print dates as "14 Jan 2030"; a v1 copy's replay keeps ISO
 
@@ -45,6 +45,7 @@ public class ClinicalRecordCopyService(AlveraDbContext db, ReadableRecordLoader 
         var key = idempotencyKey?.Trim();
         if (string.IsNullOrEmpty(key) || key.Length > 100)
             throw new PatientException("validation_failed", "An idempotency key of 1 to 100 characters is required.", 400);
+        await authorization.EnsureFullAccessAsync(actor, CompleteRecordAccess.ForRecordCopy, ct);      // OD-10: a complete copy, or none (also for a replay of an earlier key)
         await PatientExportSubject.RequireAsync(db, patientId, ct);                                  // 404 for an unknown record, 409 patient_merged for a merged-away one
         var mrn = await db.Patients.AsNoTracking().Where(p => p.Id == patientId).Select(p => p.Mrn).SingleAsync(ct);
 

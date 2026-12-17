@@ -10,7 +10,9 @@ public static class CancellationMeasures
     public const string Booked = "Booked";
     public const string Cancelled = "Cancelled";
     public const string NoShow = "NoShow";
-    public static readonly IReadOnlyList<string> All = [Booked, Cancelled, NoShow];
+    /// <summary>ALV-N036: the replaced originals (the report's separate line); never part of Cancelled.</summary>
+    public const string Replaced = "Replaced";
+    public static readonly IReadOnlyList<string> All = [Booked, Cancelled, NoShow, Replaced];
 }
 
 /// <summary>Which appointments: a measure (required), optionally one booked provider, one appointment type and, for cancelled ones, one lead-time bucket (see <see cref="LeadTimeBuckets"/>), and the page.</summary>
@@ -32,6 +34,7 @@ public class CancellationDrillService(AlveraDbContext db, IOptions<ReportOptions
         // ALV-N021 A2: one category (or "uncategorised") of the cancelled appointments, the report's category cut
         if (criteria.Category is not null && !AppointmentCancelCategories.All.Append(AppointmentCancelCategories.Uncategorised).Contains(criteria.Category, StringComparer.Ordinal))
             throw new ReportException("invalid_category", $"The category must be one of {string.Join(", ", AppointmentCancelCategories.All)}, {AppointmentCancelCategories.Uncategorised}.", 400);
+        if (criteria.LeadTime is not null && criteria.Measure == CancellationMeasures.Replaced) throw new ReportException("invalid_lead_time", "A lead time applies to cancelled appointments only.", 400);
         if (criteria.Category is not null && criteria.Measure != CancellationMeasures.Cancelled) throw new ReportException("invalid_category", "A category applies to cancelled appointments only.", 400);
         var limit = criteria.Limit ?? opts.DefaultDrillRows;
         if (limit < 1 || limit > opts.MaxDrillRows) throw new ReportException("invalid_limit", $"The page size must be between 1 and {opts.MaxDrillRows}.", 400);
@@ -41,8 +44,8 @@ public class CancellationDrillService(AlveraDbContext db, IOptions<ReportOptions
         List<ReportAppointmentRow> rows;
         await using (await ReportReadSession.OpenAsync(db, log, ct))
         {
-            var query = ReportSupport.Appointments(db, filter);
-            if (criteria.Measure != CancellationMeasures.Booked) query = query.Where(a => a.Status == criteria.Measure);
+            var query = criteria.Measure == CancellationMeasures.Replaced ? ReportSupport.ReplacedOriginals(db, filter) : ReportSupport.Appointments(db, filter);
+            if (criteria.Measure is CancellationMeasures.Cancelled or CancellationMeasures.NoShow) query = query.Where(a => a.Status == criteria.Measure);
             if (criteria.ProviderId is { } provider) query = query.Where(a => a.ProviderProfileId == provider);
             if (criteria.AppointmentTypeId is { } type) query = query.Where(a => a.AppointmentTypeId == type);
             query = criteria.LeadTime switch

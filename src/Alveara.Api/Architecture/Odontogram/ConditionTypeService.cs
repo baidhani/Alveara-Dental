@@ -62,7 +62,7 @@ public class ConditionTypeService(AlveraDbContext db, IPracticeClock clock)
     /// <summary>Retires a condition: no new finding can use it; every existing finding keeps it. A reason is required; retiring a retired one changes nothing.</summary>
     public async Task<IReadOnlyList<ConditionTypeView>> RetireAsync(Guid id, string? reason, string? rowVersion, Guid actor, CancellationToken ct)
     {
-        var why = OdontogramRules.RequireReason(reason, "Say why this condition is being retired.");
+        var why = OdontogramRules.RequireReason(reason, "Say why this condition is being deactivated.");
         var type = await LoadAsync(id, rowVersion, ct);
         if (!type.IsActive) return await ListAsync(ct);
         var now = clock.UtcNow;

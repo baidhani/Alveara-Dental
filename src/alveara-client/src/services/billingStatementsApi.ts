@@ -20,6 +20,10 @@ export interface TimelineEvent {
   /** A charge: the plan procedure it bills and, when it was completed in the product, the completed-procedure record behind it (the link back to the source). */
   planItemId?: string | null;
   completedProcedureId?: string | null;
+  /** ALV-N028 G5 (U-094): the practice-local date in `source` ("yyyy-MM-dd"), sent on its own so the screen shows it in the practice date format. */
+  sourcePerformedOn?: string | null;
+  /** ALV-N028 preflight (U-119): a no-show fee's appointment start (UTC), so the screen shows it in the practice date and time format; `summary` is the fallback. */
+  appointmentStartUtc?: string | null;
 }
 
 export interface OpenCharge { number: number; procedureCode: string | null; procedureDescription: string | null; amount: string; paid: string; open: string; serviceDateUtc: string; ageDays: number; bucket: string }

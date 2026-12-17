@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { walkthroughBaseURL, walkthroughWebServer } from "./playwright.browsers";
 
 /**
  * ALV-N030 S21: config for server-states-real-backend.spec.ts only (the not-installed and upgrade-required screens; run with -DatabaseState NotInstalled
@@ -12,13 +13,8 @@ export default defineConfig({
   workers: 1,
   reporter: [["list"]],
   use: {
-    baseURL: "http://localhost:5173",
+    baseURL: walkthroughBaseURL(),
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: {
-    command: "npm run dev -- --port 5173",
-    url: "http://localhost:5173",
-    reuseExistingServer: true,
-    timeout: 30_000,
-  },
+  webServer: walkthroughWebServer(),   // ALV-N028 A-H1: none in host mode (the official regression); the Vite dev server only with ALV_WALKTHROUGH_SERVING=dev
 });

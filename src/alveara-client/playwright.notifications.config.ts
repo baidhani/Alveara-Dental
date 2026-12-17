@@ -1,4 +1,5 @@
-import { defineConfig, devices } from "@playwright/test";
+import { defineConfig } from "@playwright/test";
+import { realBackendProjects, walkthroughBaseURL, walkthroughWebServer } from "./playwright.browsers";
 
 /**
  * ALV-N015: config for notifications-real-backend.spec.ts ONLY. Same shape as playwright.auth.config.ts: the real Vite dev server proxying /api to a real dotnet API the caller already started
@@ -10,12 +11,7 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: [["list"]],
-  use: { baseURL: "http://localhost:5173" },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: {
-    command: "npm run dev -- --port 5173",
-    url: "http://localhost:5173",
-    reuseExistingServer: true,
-    timeout: 30_000,
-  },
+  use: { baseURL: walkthroughBaseURL() },
+  projects: realBackendProjects(),   // ALV-N028 G10: chromium unless ALV_E2E_BROWSER says firefox or msedge
+  webServer: walkthroughWebServer(),   // ALV-N028 A-H1: none in host mode (the official regression); the Vite dev server only with ALV_WALKTHROUGH_SERVING=dev
 });

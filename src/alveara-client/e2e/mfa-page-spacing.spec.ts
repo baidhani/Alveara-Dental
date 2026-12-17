@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { test, expect } from "@playwright/test";
 import type { Page, Route } from "@playwright/test";
-import { signedInSession } from "./support/signedInSession";
+import { signedInSession } from "./support/signedInSession";
+import { isDesktopProject } from "./support/desktopProject";
 
 // ALV-N027 (U-052), mocked API, real Chromium, desktop project only (it sets its own viewports). On the standalone /enroll-mfa page, measures the three
 // rendered gaps the U-052 rules create, at 1280 and 390 px in both themes:
@@ -39,7 +40,7 @@ const token = (page: Page, name: string) => page.evaluate((n) => {
   return px;
 }, name);
 
-test.beforeEach(({ browserName }, testInfo) => test.skip(browserName !== "chromium" || testInfo.project.name !== "desktop", "sets its own viewports"));
+test.beforeEach(({}, testInfo) => test.skip(!isDesktopProject(testInfo), "sets its own viewports"));   // ALV-N028 G10: runs in Firefox too (was Chromium only)
 
 for (const width of [1280, 390]) {
   for (const theme of ["light", "dark"] as const) {

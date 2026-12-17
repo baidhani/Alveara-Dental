@@ -6,6 +6,9 @@ using Alveara.Api.Data;
 namespace Alveara.Api.Architecture.Patients;
 
 /// ALV-N025 (PD-21): <c>Mrn</c> is last, so positional callers are unchanged apart from it.
+/// <summary>U-124: the body of <c>POST /api/patients/search</c>. <paramref name="Take"/> defaults to 25 and is clamped as before.</summary>
+public sealed record PatientSearchRequest(string? Q, bool IncludeInactive = false, int? Take = null);
+
 public record PatientSummary(Guid Id, string FirstName, string? MiddleName, string LastName, string DateOfBirth, int Age, string? Sex, string Phone, string City, string State, bool IsActive, long Mrn);
 public record PatientLink(Guid Id, string DisplayName, bool IsActive);
 public record HouseholdMember(Guid Id, string DisplayName, string? Relationship, bool IsActive);

@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { walkthroughBaseURL, walkthroughWebServer } from "./playwright.browsers";
 
 /**
  * ALV-N027 slice 2: config for slice2-matrix-real-backend.spec.ts ONLY - the fixed 10-page visual matrix (docs/design/ALV-N027_SLICE2_VISUAL_MATRIX.md),
@@ -12,12 +13,7 @@ export default defineConfig({
   workers: 1,
   timeout: 180_000,
   reporter: [["list"]],
-  use: { baseURL: "http://localhost:5173" },
+  use: { baseURL: walkthroughBaseURL() },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: {
-    command: "npm run dev -- --port 5173",
-    url: "http://localhost:5173",
-    reuseExistingServer: true,
-    timeout: 30_000,
-  },
+  webServer: walkthroughWebServer(),   // ALV-N028 A-H1: none in host mode (the official regression); the Vite dev server only with ALV_WALKTHROUGH_SERVING=dev
 });

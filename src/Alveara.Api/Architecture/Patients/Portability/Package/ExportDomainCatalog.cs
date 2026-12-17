@@ -14,6 +14,12 @@ public sealed record ExportDomain(string Key, string Title, IReadOnlyList<string
 public sealed record ExcludedGroup(string Key, string Reason, IReadOnlyList<string> Tables);
 
 /// <summary>
+/// ALV-N028 preflight G5 (owner order after OD-10): columns of an INCLUDED table that a package never carries, with the reason the manifest states. The rows stay (their metadata is part of the record); only
+/// these columns are left out of every row.
+/// </summary>
+public sealed record ExcludedColumnGroup(string Key, string Reason, string Table, IReadOnlyList<string> Columns);
+
+/// <summary>
 /// ALV-018-C01: THE answer to "what is in a patient export package, and what is deliberately not". Every table of the database model is named here exactly once, either in a domain the package carries or in an excluded
 /// group with a reason, so an export can never be silently incomplete: <c>ExportDomainCatalogTests</c> compares this catalog with the model and FAILS when a table is added, renamed or removed (or a table that holds a
 /// patient id is excluded) until this file says what the export does about it. It is the same idea as <see cref="Merge.PatientOwnedData"/>, which lists the columns that hold a patient id; this catalog adds the child
@@ -57,11 +63,28 @@ public static class ExportDomainCatalog
             ["AuditLogEntries", "DataExportHistory", "AuditSessions", "PatientRecordOpens"]),
         new("practice_configuration",
             "Practice-wide settings and schedules that belong to the practice and not to a patient.",
-            ["PracticeSettings", "PracticeSetupProgress", "PatientRegistrationSettings", "RecallSettings", "DocumentSettings", "BlockedFileExtensions", "ProviderWeeklyAvailabilities", "ProviderBlockedTimes", "ConditionTypeEvents", "ProcedureEvents", "LoginBackgroundImages", "LoginPresentationSettings", "LoginThemeRotationEntries", "LoginThemeRotationEpochs"]),
+            ["PracticeSettings", "PracticeSetupProgress", "PatientRegistrationSettings", "RecallSettings", "DocumentSettings", "BlockedFileExtensions", "ProviderWeeklyAvailabilities", "ProviderBlockedTimes", "ConditionTypeEvents", "ProcedureEvents", "LoginBackgroundImages", "LoginPresentationSettings", "LoginThemeRotationEntries", "LoginThemeRotationEpochs",
+             "PracticeOpeningDays", "PracticeClosureDates"]),                                         // U-117: ALV-N031 practice calendar, never placed until G5
         new("system_operations",
             "Technical bookkeeping of the running system (job queue, replay protection, backups, measurements, counters, per-user cursors) with no clinical or administrative content about a patient.",
             ["ImportBatches", "ImportBatchRows", "ReportBaselines", "ReportBaselineMetrics", "BackgroundJobs", "BackgroundJobEffectReceipts", "MeasurementEvents", "IdempotencyReceipts", "BackupSettings", "BackupRecords", "RestoreDrills", "BackupNotifications", "BackupAlertAcknowledgements", "DeploymentInvariants", "DocumentEventCounter", "NotificationCursors", "SetupTokens", "UserPreferences"]),
     ];
+
+    /// <summary>
+    /// ALV-N028 preflight G5: message content is readable only by the message's participants and, for one message or thread at a time, through the audited break-glass action (messaging decision D12:
+    /// "no bulk access ... no content export"). A package therefore carries who sent what to whom, when, with which priority, thread and patient link, and who read it - never the subject or body, nor the
+    /// hash computed from them, nor the sender's replay key.
+    /// </summary>
+    public static readonly IReadOnlyList<ExcludedColumnGroup> ExcludedColumns =
+    [
+        new("message_content",
+            "Message subjects and bodies are readable only by the people the message was sent between and, one message at a time, through the audited break-glass review; they are never exported. The package keeps each message's sender, recipients, priority, thread, patient link, times and read state. The hash of the content and the sender's replay key are left out with it.",
+            "Messages", ["Subject", "Body", "RequestHash", "IdempotencyKey"]),
+    ];
+
+    /// <summary>The columns of <paramref name="table"/> a package never writes (empty for most tables).</summary>
+    public static IReadOnlySet<string> OmittedColumns(string table) =>
+        ExcludedColumns.Where(g => g.Table == table).SelectMany(g => g.Columns).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
     public static IEnumerable<string> IncludedTables => Domains.SelectMany(d => d.Tables);
 

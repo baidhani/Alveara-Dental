@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { boardDayFrom } from "./boardDay";
 import { Button } from "../../components/Button";
 import { ConcurrencyConflictBanner } from "../../components/ConcurrencyConflictBanner";
 import { PageHeader } from "../../components/PageHeader";
@@ -48,7 +50,9 @@ export function FlowBoardPage({ pollMs = POLL_MS }: { pollMs?: number }) {
   useDateFormat();
   const { hasPermission } = useAuth();
   const [load, setLoad] = useState<Load>({ kind: "loading" });
-  const [day, setDay] = useState("");
+  const [params] = useSearchParams();
+  // ALV-N032 R02 (brief 5.1): a late notice opens the board on its own day via ?date=YYYY-MM-DD; anything else falls back to the session day
+  const [day, setDay] = useState(() => boardDayFrom(params));
   const [board, setBoard] = useState<VisitBoard | null>(null);
   const [fetchedAt, setFetchedAt] = useState(0);
   const [outOfDate, setOutOfDate] = useState(false);

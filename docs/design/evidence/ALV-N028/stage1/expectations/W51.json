@@ -1,0 +1,39 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W51",
+ "config": "playwright.replace-appointment.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "replace-appointment-real-backend.spec.ts",
+   "title": "SETUP: two providers, two rooms, an exam and a crown prep type, two patients; Ann's 09:00 exam confirmed, Bo booked in Op 2 at 11:00",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "replace-appointment-real-backend.spec.ts",
+   "title": "FRONT DESK: no Replace action is offered and the route refuses 403 replace_not_permitted, leaving the original as it was",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "replace-appointment-real-backend.spec.ts",
+   "title": "REFUSED: a crown prep for Dr. Patel running into Bo's 11:00 in Op 2 is refused inside the step and the original stays Confirmed",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "replace-appointment-real-backend.spec.ts",
+   "title": "REPLACE: the Office Manager replaces the Confirmed exam with a 90-minute crown prep for Dr. Patel in the same slot and room; both show the link and the history",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "replace-appointment-real-backend.spec.ts",
+   "title": "REPORT: the cancellations report counts no cancellation and shows the replaced line",
+   "status": "passed"
+  }
+ ]
+}

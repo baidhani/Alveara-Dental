@@ -26,7 +26,13 @@ public static class NotificationKinds
     public const string AppointmentProviderReassigned = "appointment.provider_reassigned";
     // ALV-N026 (PD-25): a backup failure or restore result for the administrators; only a source key (the durable alert record), no text, patient or document
     public const string BackupAlert = "backup.alert";
-    public static readonly IReadOnlyList<string> All = [DocumentDuplicateAdded, MessageReceived, FollowUpDue, StaffInactivationFailed, AppointmentProviderReassigned, BackupAlert];
+    // ALV-N031 (OD-34): front-desk confirmation reminders. PHI-free: a source key plus the appointment (reminder) or the date range (summary); no message, patient or document.
+    public const string AppointmentConfirmReminder = "appointment.confirm_reminder";
+    public const string AppointmentConfirmSummary = "appointment.confirm_summary";
+    /// <summary>ALV-N032 (OD-35): an appointment is running late (Important); PHI-free, names its appointment and the start that triggered it.</summary>
+    public const string AppointmentLate = "appointment.late";
+    public static readonly IReadOnlyList<string> All = [DocumentDuplicateAdded, MessageReceived, FollowUpDue, StaffInactivationFailed, AppointmentProviderReassigned, BackupAlert,
+        AppointmentConfirmReminder, AppointmentConfirmSummary, AppointmentLate];
 }
 
 /// <summary>The producers whose immutable, ordered event history the consumer reads. One cursor row per source.</summary>
@@ -88,6 +94,16 @@ public class Notification
     public Guid? RelatedOtherDocumentId { get; set; }
     /// <summary>For a system notification, a stable key of the source event (for example <c>DocumentEvents:42</c>). Unique per recipient, so processing an event twice creates one notification.</summary>
     public string? SourceKey { get; set; }
+    /// <summary>ALV-N031 (brief rev2 D-2): the appointment an individual confirmation reminder is about; set only on <see cref="NotificationKinds.AppointmentConfirmReminder"/>, never changed.
+    /// Its display state is derived from the appointment at read time; the row itself never changes.</summary>
+    public Guid? RelatedAppointmentId { get; set; }
+    /// <summary>ALV-N031 (brief rev2 D-8): the practice-local date range (inclusive) a confirmation summary covered; set only on <see cref="NotificationKinds.AppointmentConfirmSummary"/>.
+    /// Stored as sent, so a later calendar edit never moves it.</summary>
+    public DateOnly? RelatedRangeFromDate { get; set; }
+    public DateOnly? RelatedRangeToDate { get; set; }
+    /// <summary>ALV-N032 (brief rev2 5.1, review R01 item 2): the appointment start a late notice was raised for; set only on <see cref="NotificationKinds.AppointmentLate"/>, never changed.
+    /// A notice whose start no longer matches the appointment's is resolved, so it can never count again after a reschedule.</summary>
+    public DateTimeOffset? RelatedAppointmentStartUtc { get; set; }
     public DateTimeOffset CreatedAtUtc { get; set; }
     public DateTimeOffset? ReadAtUtc { get; set; }
     public DateTimeOffset? DeletedAtUtc { get; set; }

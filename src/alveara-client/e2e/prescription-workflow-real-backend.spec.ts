@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./support/realBackendTest";
 import type { Browser, BrowserContext, Locator, Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { execFileSync } from "node:child_process";
@@ -6,6 +6,7 @@ import { sqlServer } from "./support/sqlServer";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createAccount } from "./support/testAccounts";
+import { auditContent, wholeNumber } from "./support/auditPrivacy.mjs";
 
 // ALV-016-C01 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
 // Excluded from the default mocked run (playwright.config.ts) and run with playwright.prescription-workflow.config.ts against an API the caller started (see docs/testing/REAL_BACKEND_E2E.md).
@@ -318,7 +319,11 @@ test("FINALIZING: a complete entry goes through a confirmation, is logged with t
   expect(audit).toHaveLength(before + 1);
   expect(audit[0].performedByUserAccountId).toBe(ids.dentistUser);
   expect(new Date(audit[0].timestampUtc).getTime()).toBeGreaterThan(Date.now() - 10 * 60_000);
-  expect(JSON.stringify(audit[0])).not.toMatch(/Amoxicillin|500|Penicillin|Latex|food/);                  // who and when, never the contents
+  // who and when, never the contents. ALV-N028 A-H1 (owner decision 2026-12-15): checked over the content fields only, so a random audit id such as
+  // 5004dc78-... is not read as a dose; the dose is matched as a whole value, so a leaked "500" or "500 mg" still fails (support/auditPrivacy.mjs).
+  const content = auditContent(audit[0]);
+  expect(content).not.toMatch(/Amoxicillin|Penicillin|Latex|food/);
+  expect(content).not.toMatch(wholeNumber(500));
   ids.amoxicillin = rows[0].id;
   evidence.finalized = { recorded: 1, loggedWithUser: true, containsNoClinicalContent: true };
 });
@@ -432,7 +437,12 @@ test("PRINTING: Print (PDF) issues the prescription on the server and opens the 
   const issued = await auditOf("PrescriptionIssued");
   expect(issued.length).toBeGreaterThanOrEqual(issuedBefore + 2);
   expect(issued.every((e) => e.performedByUserAccountId === ids.dentistUser && !Number.isNaN(Date.parse(e.timestampUtc)))).toBe(true);
-  expect(JSON.stringify(issued)).not.toMatch(/Amoxicillin|Ann|250/);
+  // ALV-N028 A-H1 (owner decision 2026-12-15, U-134): content fields only (random ids can begin 250...), the dose as a whole value, bare or formatted
+  for (const entry of issued) {
+    const content = auditContent(entry);
+    expect(content).not.toMatch(/Amoxicillin|Ann/);
+    expect(content).not.toMatch(wholeNumber(250));
+  }
   evidence.print = { flow: "server PDF", arrivals: { first: first.arrivals, again: again.arrivals, recordCopy: evidence.recordCopyArrivals },
     intercepted: { first: first.intercepted, again: again.intercepted, recordCopy: evidence.recordCopyIntercepted }, followUpBytes: { first: first.bytes.length, again: again.bytes.length },
     windowPrintCalls: first.printed + again.printed, issues: issued.length };

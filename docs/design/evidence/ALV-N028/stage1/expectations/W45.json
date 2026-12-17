@@ -1,0 +1,69 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W45",
+ "config": "playwright.practice-setup-wizard.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "practice-setup-wizard-real-backend.spec.ts",
+   "title": "W0 fresh practice: setup, the Deployment Administrator adds the Practice Owner, whose first sign-in opens the wizard",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "practice-setup-wizard-real-backend.spec.ts",
+   "title": "W1 step 1: practice information and the location survive lost answers (confirmed saves, one record)",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "practice-setup-wizard-real-backend.spec.ts",
+   "title": "W2 step 1 stale saves: a lost visit-workflow answer is a confirmed save; a change made elsewhere is a conflict and nothing is overwritten",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "practice-setup-wizard-real-backend.spec.ts",
+   "title": "W3 step 1 location edit: lost answer is a confirmed save; a rename elsewhere is a conflict, then reload-inspect-edit works",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "practice-setup-wizard-real-backend.spec.ts",
+   "title": "W4 step 2 staff: a lost answer is confirmed by the reload with NO second POST, and the owner can reissue the password",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "practice-setup-wizard-real-backend.spec.ts",
+   "title": "W5 step 2 staff: a request that never arrived is not saved; the retry carries the SAME Idempotency-Key; the same owner re-using the username with other details is a conflict",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "practice-setup-wizard-real-backend.spec.ts",
+   "title": "W6 step 3 providers: lost answer is a confirmed save; provider_exists with another specialty is a conflict",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "practice-setup-wizard-real-backend.spec.ts",
+   "title": "W7 steps 4 and 5: operatory and appointment type lost answers are confirmed saves; same names with other details are conflicts",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "practice-setup-wizard-real-backend.spec.ts",
+   "title": "W8 step 6 availability: lost answer is a confirmed save; a schedule replaced elsewhere is a conflict and is kept",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "practice-setup-wizard-real-backend.spec.ts",
+   "title": "W9 review and Finish: the summary links back, Finish completes once, the dashboard card is gone",
+   "status": "passed"
+  }
+ ]
+}

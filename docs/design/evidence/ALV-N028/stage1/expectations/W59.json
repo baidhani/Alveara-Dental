@@ -1,0 +1,63 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W59",
+ "config": "playwright.treatment-plan-integrity.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "treatment-plan-integrity-real-backend.spec.ts",
+   "title": "SETUP: the practice (name, address, phone, one operatory, one type, the dentist's hours), a patient with an encounter and a diagnosis, and a two-procedure plan",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "treatment-plan-integrity-real-backend.spec.ts",
+   "title": "ACCEPT: the dentist records the patient's acceptance; the procedure is accepted and says it is not booked",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "treatment-plan-integrity-real-backend.spec.ts",
+   "title": "BOOK (OQ-1, DR-1): the front desk books an appointment for the accepted procedure in one save; the plan says Booked",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "treatment-plan-integrity-real-backend.spec.ts",
+   "title": "LINK AND UNLINK (DR-1): from the plan the appointment is unlinked with a reason and linked again, and the plan shows each state",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "treatment-plan-integrity-real-backend.spec.ts",
+   "title": "APPOINTMENT-SIDE UNLINK (row 118b): a drawer step; an empty reason or a discard unlinks nothing; one unlink, the appointment stays booked",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "treatment-plan-integrity-real-backend.spec.ts",
+   "title": "CANCEL (DR-1): cancelling the appointment leaves the procedure not booked, and the plan says why",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "treatment-plan-integrity-real-backend.spec.ts",
+   "title": "TARGET DATE (PD-15): a past target date is saved only after confirming, shows Overdue, and books nothing",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "treatment-plan-integrity-real-backend.spec.ts",
+   "title": "FINISHED (PD-14, CR-3, addendum 01): with POL-1 declined and CROWN-1 completed the plan is Closed with completed care, so it is locked; only Revise anyway is offered and the API refuses a change",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "treatment-plan-integrity-real-backend.spec.ts",
+   "title": "PATIENT COPY (F-183): the copy carries the practice's name, address and phone",
+   "status": "passed"
+  }
+ ]
+}

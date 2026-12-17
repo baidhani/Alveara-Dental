@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
+using Alveara.Api.Architecture.Identity;
 using Alveara.Api.Architecture.Permissions;
 
 namespace Alveara.Api.Tests;
@@ -43,6 +44,15 @@ public static class PolicyTestSupport
 
     /// <summary>An effective-permission service over the code defaults (no stored rows), for tests that only need the seam.</summary>
     public static IEffectivePermissions Defaults() => new EffectivePermissionService(Store(new ControlledPolicySource()));
+
+    /// <summary>ALV-N028 OD-10: every role granted every permission it may legally hold, for tests about what a complete export holds rather than who may make it.</summary>
+    public static IEffectivePermissions GrantingEverything()
+    {
+        var source = new ControlledPolicySource { Version = 1 };
+        foreach (var role in Enum.GetValues<Role>().Where(r => r is not Role.Admin and not Role.Unassigned))
+            foreach (var permission in Enum.GetValues<Permission>().Where(p => PermissionProtection.IsGrantable(p) && PermissionProtection.IsGrantableTo(p, role))) source.Overrides.Add(Override(role.ToString(), permission.ToString(), OverrideEffects.Grant));
+        return new EffectivePermissionService(Store(source));
+    }
 
     public static RolePermissionOverride Override(string role, string permission, string effect = "Revoke") =>
         new() { Id = Guid.NewGuid(), Role = role, Permission = permission, Effect = effect, Reason = "controlled", ChangedByUserId = Guid.NewGuid(), ChangedAtUtc = DateTimeOffset.UtcNow };

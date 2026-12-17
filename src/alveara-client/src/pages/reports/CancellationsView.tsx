@@ -56,6 +56,7 @@ export function CancellationsView({ query }: { query: ReportQuery }) {
             <p className={d.reconciled ? "alv-rep__hint" : "alv-rep__problem"} role={d.reconciled ? undefined : "alert"}>
               {d.reconciled ? "The providers, the types and the lead times add up to the totals." : "The cuts do not add up to the totals. Do not rely on these numbers; tell your administrator."}
             </p>
+            <p className="alv-rep__hint" data-testid="replaced-line">Replaced (not counted as cancellations): {(d.replaced ?? 0).toLocaleString()}</p>
 
             <h2>How early cancellations were made</h2>
             <table className="alv-rep__table">

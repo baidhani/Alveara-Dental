@@ -56,10 +56,13 @@ public sealed class AmbiguousChartFindingException(IReadOnlyList<ChartAmbiguity>
 /// <summary>What completing one procedure would do now, as the server will do it: whether it can be completed (and why not), what happens to the chart, and whether it will be charged.</summary>
 public sealed record ItemReadiness(
     Guid ItemId, int ItemNumber, string ProcedureCode, string ProcedureDescription, string? ToothKey, string? Surface, bool Ready, string? NotReadyReason,
-    string ChartEffect, int ChartMatches, bool Billable, decimal Fee, bool ChargeExists, bool LegacyCompleted = false);
+    string ChartEffect, int ChartMatches, bool Billable, decimal Fee, bool ChargeExists, bool LegacyCompleted = false, DateTimeOffset? AcceptedAtUtc = null);
+// ALV-N028 U-135 (owner Option A, 2026-12-15): AcceptedAtUtc is the acceptance the completion's performed-time rule compares with (null when no such
+// rule applies, e.g. a procedure that is not open), to the millisecond, so the review screen can propose a performed time that the rule accepts.
 
 /// <summary>Readiness of a selection (or of every open procedure), read from the same rules the completion applies, with the plan's version the answer is about.</summary>
-public sealed record CompletionReadiness(Guid PlanId, string RowVersion, IReadOnlyList<ItemReadiness> Items, IReadOnlyList<ProviderChoice> Providers, IReadOnlyList<EncounterChoice> Encounters);
+/// ALV-N028 U-135: ServerTimeUtc is the practice clock when the readiness was read, so the screen's default does not depend on the workstation clock.
+public sealed record CompletionReadiness(Guid PlanId, string RowVersion, IReadOnlyList<ItemReadiness> Items, IReadOnlyList<ProviderChoice> Providers, IReadOnlyList<EncounterChoice> Encounters, DateTimeOffset? ServerTimeUtc = null);
 
 /// <summary>An active provider the review screen may offer.</summary>
 public sealed record ProviderChoice(Guid Id, string Name, string Specialty);

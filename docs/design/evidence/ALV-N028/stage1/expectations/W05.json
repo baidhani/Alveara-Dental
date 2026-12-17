@@ -1,0 +1,51 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W05",
+ "config": "playwright.billing-integrity.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "billing-integrity-real-backend.spec.ts",
+   "title": "SETUP: Ann, a guarantor (Gia) and a household member (Hal), and two procedures completed and ready to bill",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "billing-integrity-real-backend.spec.ts",
+   "title": "RESPONSIBILITY: offered before anything is billed; naming the patient, who is already responsible, records nothing",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "billing-integrity-real-backend.spec.ts",
+   "title": "PAYER: the guarantor and the household are offered with how they are related, the responsible party first, and nobody else is accepted",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "billing-integrity-real-backend.spec.ts",
+   "title": "RECEIPT: issued once; asking again opens it, and the API refuses a second one",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "billing-integrity-real-backend.spec.ts",
+   "title": "REPLACE: a replacement needs a reason, gets the next number and supersedes the first",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "billing-integrity-real-backend.spec.ts",
+   "title": "REVERSE: once the payment is reversed the list says so beside its receipt",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "billing-integrity-real-backend.spec.ts",
+   "title": "STATEMENT: version 3 marks the reversed line and explains the adjustments, and the CSV starts with its identity block",
+   "status": "passed"
+  }
+ ]
+}

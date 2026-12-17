@@ -18,8 +18,12 @@ public sealed partial class ReadableRecordLoader(AlveraDbContext db, IPracticeCl
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     /// <summary>One patient's record. <paramref name="providers"/> is the display names of the providers (<see cref="ProviderNamesAsync"/>); a caller making many records reads them once and passes them in.
-    /// <paramref name="style"/> (ALV-N027 slice 8 step 4b): ISO, as before, for the data-export package, the stand-alone readable record and clinical-record copy v1; the print form for copy v2.</summary>
-    public async Task<ReadableRecord> LoadAsync(Guid patientId, CancellationToken ct, Dictionary<Guid, string>? providers = null, PrintDateStyle style = PrintDateStyle.Iso)
+    /// <paramref name="style"/> (ALV-N027 slice 8 step 4b): ISO, as before, for the data-export package, the stand-alone readable record and clinical-record copy v1; the print form for copy v2.
+    /// <paramref name="access"/> (ALV-N028 preflight G5: U-019 OD-2, U-116 option 2): what the reader may see. Sections they may not see are left out entirely and named in
+    /// <see cref="ReadableRecord.LeftOut"/>; documents follow the PD-24 scope (a document in a category it may not read is left out as if absent). Null is the complete record, as the complete export
+    /// package and the issued clinical-record copy did before and still do.</summary>
+    public async Task<ReadableRecord> LoadAsync(Guid patientId, CancellationToken ct, Dictionary<Guid, string>? providers = null, PrintDateStyle style = PrintDateStyle.Iso,
+        ReadableRecordAccess? access = null)
     {
         var patient = await db.Patients.AsNoTracking().SingleOrDefaultAsync(p => p.Id == patientId, ct)
             ?? throw new PatientException("patient_not_found", "That patient was not found.", 404);
@@ -44,8 +48,15 @@ public sealed partial class ReadableRecordLoader(AlveraDbContext db, IPracticeCl
         var sections = new List<ReadableSection>();
         sections.AddRange(await ClinicalSectionsAsync(patientId, style, ct));
         sections.AddRange(await PlanAndWorkSectionsAsync(patientId, providers, style, ct));
-        sections.AddRange(await AdministrativeSectionsAsync(patientId, providers, style, ct));
-        return new ReadableRecord(patientId, name, summary, sections);
+        var documents = access is null || access.IsFull ? null : access.Documents;
+        sections.AddRange(await AdministrativeSectionsAsync(patientId, providers, style, documents, ct));
+        if (access is null || access.IsFull) return new ReadableRecord(patientId, name, summary, sections);
+
+        // U-116: filtered on the server, section by section; nothing of a left-out section reaches the page (no rows, no count, no note)
+        var shown = sections.Where(s => access.Shows(s.Key)).ToList();
+        var leftOut = sections.Where(s => !access.Shows(s.Key)).Select(s => s.Title).ToList();
+        if (documents is { Clinical: false, NonClinical: true }) leftOut.Add("Clinical documents");
+        return new ReadableRecord(patientId, name, summary, shown, leftOut);
     }
 
     public async Task<Dictionary<Guid, string>> ProviderNamesAsync(CancellationToken ct) =>

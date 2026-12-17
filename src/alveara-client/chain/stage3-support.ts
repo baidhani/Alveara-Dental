@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
+import { searchPatients } from "./patientSearch";
 
 // ALV-N021 A2: what stages 3 (scheduling) and 4 (visit flow) of the accumulated chain share. Not a test file (playwright.chain.config.ts runs only stage-*.spec.ts).
 // The chain host's injected clock starts at 2026-01-15T15:00:00Z = Thursday 09:00 Chicago (ChainHostMain default); "today" in these stages is that Thursday. Stages are separate files, so stage 4
@@ -63,8 +64,8 @@ export async function lookUpPractice(admin: Page): Promise<Practice> {
   };
   const patients: Record<string, string> = {};
   for (const [key, q, full] of [["alice", "Alice", "Alice Anderson"], ["brian", "Brian", "Brian Baker"], ["cara", "Cara", "Cara Carter"], ["dev", "Dev", "Dev Dalton"]] as const) {
-    const found = await get<{ id: string; firstName: string; lastName: string }[] | { items: { id: string; firstName: string; lastName: string }[] }>(`/api/patients?q=${q}`);
-    const list = Array.isArray(found) ? found : found.items;
+    const found = await searchPatients<{ id: string; firstName: string; lastName: string }>(admin, q);
+    const list = found;
     const hit = list.find((p) => `${p.firstName} ${p.lastName}` === full);
     expect(hit, `${full} is registered`).toBeTruthy();
     patients[key] = hit!.id;

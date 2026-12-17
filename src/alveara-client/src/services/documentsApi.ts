@@ -65,7 +65,7 @@ export interface LibraryEntry {
 
 export interface DocumentLibrary { patientId: string; entries: LibraryEntry[]; maxUploadBytes: number }
 export interface HistoryEntry { eventNumber: number; kind: string; atUtc: string; byName: string; fromCategoryName: string | null; toCategoryName: string | null; relatedDocumentId: string | null }
-export interface StatusChange { toStatus: "Active" | "Inactive"; reason: string | null; byName: string; atUtc: string }
+export interface StatusChange { toStatus: "Active" | "Inactive"; reason: string | null; byName: string; atUtc: string; /** U-123: true when this entry shares its time with another and their recorded order is not known (written before the order was stored). */ sameInstantOrderUnknown?: boolean }
 export interface DocumentDetail { document: DocumentView; history: HistoryEntry[]; statusChanges: StatusChange[] | null }
 export interface DocumentProblem { field: string; code: string; message: string }
 export interface DuplicateSummary { documentId: string; categoryName: string; documentDate: string; importedByName: string; importedAtUtc: string }

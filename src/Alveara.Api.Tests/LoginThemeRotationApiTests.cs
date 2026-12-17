@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -80,14 +81,14 @@ public class LoginThemeRotationApiTests : LoginThemeRotationTestBase
         await MoveToAsync(StartOf(today.AddDays(3)).AddHours(10));                                         // the start date has passed
         await SaveOkAsync(new Dictionary<string, object?>(Schedule("Daily", "Sequential", null, Three)) { ["showFooterNotice"] = false });
         await SaveOkAsync(Schedule("Daily", "Sequential", today, Three));                                  // the same passed date, sent again: unchanged, kept
-        Assert.Equal(today.ToString("yyyy-MM-dd"), (await ConfigAsync()).GetProperty("schedule").GetProperty("startDate").GetString());
+        Assert.Equal(today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), (await ConfigAsync()).GetProperty("schedule").GetProperty("startDate").GetString());
 
         var weekday = today.DayOfWeek == DayOfWeek.Monday ? "Tuesday" : "Monday";
         var refused = await SaveAsync(Schedule("Weekly", "Sequential", null, Three, weekday));             // to Weekly: the stored date is not that weekday
         Assert.Equal("start_date_not_week_start", await ErrorCode(refused));
         Assert.Equal("Daily", (await ConfigAsync()).GetProperty("schedule").GetProperty("period").GetString());
         await SaveOkAsync(Schedule("Weekly", "Sequential", null, Three, today.DayOfWeek.ToString()));      // the stored date is that weekday: kept, never rounded
-        Assert.Equal(today.ToString("yyyy-MM-dd"), (await ConfigAsync()).GetProperty("schedule").GetProperty("startDate").GetString());
+        Assert.Equal(today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), (await ConfigAsync()).GetProperty("schedule").GetProperty("startDate").GetString());
     }
 
     [Fact]
@@ -217,7 +218,7 @@ public class LoginThemeRotationApiTests : LoginThemeRotationTestBase
         await SaveOkAsync(Schedule("Daily", "Random", Today, Three));
         await SaveOkAsync(Schedule("Daily", "Random", null, Three, shuffle: true));
         var renewal = (await AuditAsync(LoginPresentationAuditEvents.ThemeRotationChanged)).Last();
-        Assert.Contains($"random order renewed: yes, effective {Today.AddDays(1):yyyy-MM-dd}", renewal);
+        Assert.Contains("random order renewed: yes, effective " + Today.AddDays(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), renewal);   // ALV-N028 U-145: the Gregorian date whatever the culture
 
         var auditCount = (await AuditAsync(LoginPresentationAuditEvents.ThemeRotationChanged)).Count + (await AuditAsync(LoginPresentationAuditEvents.ThemeModeChanged)).Count;
         await SaveOkAsync(Schedule("Daily", "Random", null, Three));                                       // nothing changes

@@ -1,0 +1,23 @@
+{
+  "stepId": "F-firefox-W30",
+  "component": "S2-F",
+  "verdict": "PASS",
+  "exitCode": 0,
+  "parts": {
+    "log": {
+      "ok": true,
+      "summary": "exit 0",
+      "problems": []
+    },
+    "playwright": {
+      "ok": true,
+      "summary": "8 tests {\"passed\":8} (expected 8)",
+      "problems": []
+    },
+    "log-content": {
+      "ok": true,
+      "summary": "as required",
+      "problems": []
+    }
+  }
+}

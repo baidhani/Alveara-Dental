@@ -54,7 +54,18 @@ public class SystemStatusController(AlveraDbContext db, BackgroundJobRunnerHeart
             database = new { reachable = databaseReachable },
             backgroundRunner = new { status = runnerStatus, lastPollUtc = lastPoll },
             // ALV-N004 R02: does this server's configuration match the settings its data was created under?
-            deployment = new { state = deployment.Snapshot.State.ToString().ToLowerInvariant(), mismatches = deployment.Snapshot.Mismatches },
+            // ALV-N028 G5 (U-055): this check is open to anyone, so it says WHICH setting differs but gives the recorded and current values only to a signed-in
+            // administrator (sign-in stays open during a mismatch, so the person who must fix it can still read them here).
+            deployment = new
+            {
+                state = deployment.Snapshot.State.ToString().ToLowerInvariant(),
+                mismatches = deployment.Snapshot.Mismatches.Select(m => new
+                {
+                    setting = m.Setting,
+                    recorded = User.IsInRole(nameof(Role.Admin)) ? m.Recorded : null,
+                    current = User.IsInRole(nameof(Role.Admin)) ? m.Current : null,
+                }),
+            },
         });
     }
     /// <summary>

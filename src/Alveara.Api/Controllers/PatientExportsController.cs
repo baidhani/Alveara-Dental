@@ -23,7 +23,8 @@ public sealed record PackageRequest(bool? IncludeDocumentFiles, string? FolderNa
 [Route("api/patient-exports")]
 [Authorize]
 public class PatientExportsController(
-    PatientDataPackageService packages, PatientReadableRecordService readableRecords, ExportHistoryService history, IEffectivePermissions permissions, ILogger<PatientExportsController> log) : ControllerBase
+    PatientDataPackageService packages, PatientReadableRecordService readableRecords, ExportHistoryService history, IEffectivePermissions permissions, ILogger<PatientExportsController> log,
+    ReadableRecordAccessResolver recordAccess) : ControllerBase
 {
     private Guid Actor => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
@@ -46,7 +47,9 @@ public class PatientExportsController(
     {
         try
         {
-            var file = await readableRecords.ExportAsync(patientId, Actor, ct);
+            // U-019 (OD-2) and U-116 (option 2): every section follows the exporter's effective permissions, documents their PD-24 scope; decided before anything is recorded
+            if (!Enum.TryParse<Role>(User.FindFirstValue(ClaimTypes.Role), out var role)) return StatusCode(403, new { error = "patient_record_access_required", message = "You need access to patient records to make a readable record." });
+            var file = await readableRecords.ExportAsync(patientId, Actor, await recordAccess.ForAsync(role, ct), ct);
             AddDownloadHeaders(file.ExportId, DataExportResult.Complete);
             Response.Headers.ContentSecurityPolicy = "default-src 'none'; style-src 'unsafe-inline'; sandbox";          // a downloaded page is never given the application's origin or scripts
             return File(file.Content, "text/html; charset=utf-8", file.FileName);

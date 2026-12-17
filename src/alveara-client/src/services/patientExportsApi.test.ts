@@ -160,6 +160,10 @@ describe("the words for every refusal", () => {
   it("falls back on the status for an unknown code and never shows an unknown error as a crash", () => {
     expect(exportErrorMessage(new ApiError(401, "x", "m"))).toMatch(/Sign in again/);
     expect(exportErrorMessage(new ApiError(403, "permission_denied", "m"))).toMatch(/do not have permission/);
+    // ALV-N028 G10 (OD-10): the complete-copy refusal says why and what is available instead, not the generic sentence
+    const od10 = exportErrorMessage(new ApiError(403, "complete_record_access_required", "server words"));
+    expect(od10).toBe("This makes a complete copy of the record, and you may not see all of it, so nothing was made. A permission-filtered readable record may be available to you instead.");
+    expect(od10).not.toMatch(/do not have permission to do that/);
     expect(exportErrorMessage(new ApiError(500, "mystery", "m"))).toMatch(/tell an administrator/);
     expect(exportErrorMessage(new Error("boom"))).toMatch(/tell an administrator/);
   });

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Alveara.Api.Architecture.Auditing;
 using Alveara.Api.Architecture.Documents;
 using Alveara.Api.Architecture.Identity;
+using Alveara.Api.Architecture.History;
 
 namespace Alveara.Api.Architecture.ExternalCases;
 
@@ -93,8 +94,10 @@ public partial class ExternalCaseService
         await LoadAsync(kind, caseId, false, ct);
         var events = db.ExternalCaseEvents.AsNoTracking().Where(e => kind == ExternalCaseKinds.Referral ? e.ReferralCaseId == caseId : e.LabCaseId == caseId);
         var rows = await (from e in events join u in db.UserAccounts.AsNoTracking() on e.ActorUserId equals u.Id into users from u in users.DefaultIfEmpty()
-                          orderby e.OccurredAtUtc, e.Id select new CaseEventView(e.Id, e.Kind, e.FromStatus, e.ToStatus, e.DocumentId, e.ActorUserId, u == null ? null : u.Username, e.OccurredAtUtc, e.Note)).ToListAsync(ct);
-        return rows;
+                          orderby e.OccurredAtUtc, e.RecordedSequence, e.Id   // U-123: recorded order within an instant; the id only makes unrecorded ties deterministic
+                          select new { View = new CaseEventView(e.Id, e.Kind, e.FromStatus, e.ToStatus, e.DocumentId, e.ActorUserId, u == null ? null : u.Username, e.OccurredAtUtc, e.Note, false), e.RecordedSequence }).ToListAsync(ct);
+        var unknownOrder = HistoryOrder.SameInstantOrderUnknown(rows, r => r.View.OccurredAtUtc, r => r.RecordedSequence);
+        return rows.Select((r, i) => r.View with { SameInstantOrderUnknown = unknownOrder[i] }).ToList();
     }
 
     private Task<bool> LinkExistsAsync(string kind, Guid caseId, Guid documentId, CancellationToken ct) =>

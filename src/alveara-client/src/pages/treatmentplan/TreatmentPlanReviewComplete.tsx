@@ -8,7 +8,9 @@ import type { TreatmentPlan } from "../../services/treatmentPlansApi";
 import type { ChangeProps } from "./TreatmentPlanActions";
 import { CompletionResultPanel } from "./CompletionResultPanel";
 import { CompletionReviewTable } from "./CompletionReviewTable";
-import { formGaps, localInputValue, performedLocalText, requestSignature, summarize, summaryWords, withPerformedErrors } from "./completionReviewRules";
+import { formGaps, performedLocalText, requestSignature, summarize, summaryWords, withPerformedErrors } from "./completionReviewRules";
+import { performedConflict, proposePerformed } from "./performedDefault";
+import { getRenderZone } from "../../time/practiceTime";
 import { when } from "./treatmentPlanRules";
 import { useDateFormat } from "../../time/dateFormat";
 
@@ -40,7 +42,11 @@ export function TreatmentPlanReviewComplete({ plan, onChanged, onConflict, onClo
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [providerId, setProviderId] = useState("");
   const [encounterId, setEncounterId] = useState("");
-  const [performed, setPerformed] = useState(() => localInputValue(new Date()));
+  // ALV-N028 U-135 (owner Option A): the default comes from the readiness (server time and the selected procedures' acceptances), never from the
+  // workstation clock; a time the person entered is kept as entered, and a conflict with the selection is explained under the field.
+  const [performed, setPerformed] = useState("");
+  const [performedEdited, setPerformedEdited] = useState(false);
+  const [performedHint, setPerformedHint] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [itemNotes, setItemNotes] = useState<Record<number, string>>({});
@@ -86,6 +92,13 @@ export function TreatmentPlanReviewComplete({ plan, onChanged, onConflict, onClo
     return () => controller.abort();
   }, [plan.id, reloads]);
 
+  useEffect(() => {
+    if (readiness === null || performedEdited) return;
+    const proposal = proposePerformed(readiness, selected, getRenderZone());
+    setPerformed(proposal.value);
+    setPerformedHint(proposal.problem);
+  }, [readiness, selected, performedEdited]);
+
   if (result) return <CompletionResultPanel result={result} patientId={plan.patientId} onDone={onClose} />;
   if (loadFailed && readiness === null) {
     return (
@@ -101,6 +114,8 @@ export function TreatmentPlanReviewComplete({ plan, onChanged, onConflict, onClo
   if (readiness === null) return <p className="alv-clinical__meta">Loading what each procedure would do…</p>;
 
   const summary = summarize(readiness.items, selected);
+  const conflict = performedEdited ? performedConflict(performed, readiness, selected, getRenderZone()) : null;
+  const performedNote = conflict ?? (performedEdited ? null : performedHint);
   const toggle = (id: string) => setSelected((was) => { const next = new Set(was); if (next.has(id)) next.delete(id); else next.add(id); return next; });
 
   async function submit() {
@@ -157,8 +172,10 @@ export function TreatmentPlanReviewComplete({ plan, onChanged, onConflict, onClo
       </select>
       {fieldError("encounterId")}
       <label htmlFor={`${uid}-performed`}>Performed on</label>
-      <input id={`${uid}-performed`} type="datetime-local" step="1" value={performed} onChange={(e) => setPerformed(e.target.value)} aria-describedby={errors.performedAtUtc ? `${uid}-performedAtUtc` : undefined} />
+      <input id={`${uid}-performed`} type="datetime-local" step="1" value={performed} onChange={(e) => { setPerformed(e.target.value); setPerformedEdited(true); }}
+        aria-describedby={[errors.performedAtUtc ? `${uid}-performedAtUtc` : "", performedNote ? `${uid}-performedNote` : ""].filter(Boolean).join(" ") || undefined} />
       {fieldError("performedAtUtc")}
+      {performedNote && <span id={`${uid}-performedNote`} className="alv-tp__error" role="status">{performedNote}</span>}
       <p className="alv-clinical__meta" aria-live="polite">{summaryWords(summary)}</p>
       <div className="alv-clinical__row-actions">
         <button type="submit" className="btn btn-primary" disabled={busy || reloading || stale || summary.count === 0}>Confirm completion of {summary.count} procedure{summary.count === 1 ? "" : "s"}</button>

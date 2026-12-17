@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./support/realBackendTest";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -72,7 +72,7 @@ async function scanBothThemes(page: Page, label: string) {
 }
 
 const auditEntries = async (types: string[]) => ((await api(admin, "get", "/api/auth/audit-log?take=500")).body as any[]).filter((e) => types.includes(e.eventType));
-const patientsNamed = async (lastName: string) => (await api(admin, "get", `/api/patients?q=${encodeURIComponent(lastName)}&includeInactive=true&take=50`)).body as any[];
+const patientsNamed = async (lastName: string) => (await api(admin, "post", "/api/patients/search", { q: lastName, includeInactive: true, take: 50 })).body   // U-124: the term in the body as any[];
 const chooseFile = (page: Page, name: string, content: object | string) =>
   page.getByLabel(/Patient file/).setInputFiles({ name, mimeType: "application/json", buffer: Buffer.from(typeof content === "string" ? content : JSON.stringify(content)) });
 
@@ -190,8 +190,12 @@ test("CORRECTED FILE: the same file, correct and as another person, imports and 
   await shot(manager, "03-imported.png");
   const countAfter = (await patientsNamed(`Moss${stamp}`)).length;
   await manager.getByRole("link", { name: "Open the patient" }).click();
-  await expect(manager.getByLabel("First name *")).toHaveValue("Dee");
-  await expect(manager.getByLabel("Last name *")).toHaveValue(`Moss${stamp}`);
+  // ALV-N027 A4 F6 row 12 (37d06ae): the workspace Details view is read-only (the form moved to /details/edit), so the imported names are read
+  // from its First name and Last name facts (dt/dd), exactly; no editable First name field is on the page.
+  const fact = (label: string) => manager.locator("dt", { hasText: new RegExp(`^${label}$`) }).locator("xpath=following-sibling::dd[1]");
+  await expect(fact("First name")).toHaveText("Dee");
+  await expect(fact("Last name")).toHaveText(`Moss${stamp}`);
+  await expect(manager.getByRole("textbox", { name: "First name *" })).toHaveCount(0);
   await shot(manager, "04-new-patient.png");
 
   await manager.goto("/admin/patient-import");

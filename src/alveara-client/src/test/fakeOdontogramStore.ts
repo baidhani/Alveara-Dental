@@ -218,7 +218,7 @@ export class FakeOdontogramStore {
       if (method === "GET" && parts[5] === "history") return json(200, t.events);
       if (method === "POST" && (parts[5] === "retire" || parts[5] === "reactivate")) {
         const reason = typeof body?.reason === "string" ? body.reason.trim() : "";
-        if (parts[5] === "retire" && !reason) return this.refuse(400, "reason_required", "Say why this condition is being retired.", { reason: "Say why this condition is being retired." });
+        if (parts[5] === "retire" && !reason) return this.refuse(400, "reason_required", "Say why this condition is being deactivated.", { reason: "Say why this condition is being deactivated." });
         const stale = this.stale("ConditionType", t.id, t.v, "ctv", body);
         if (stale) return stale;
         const wantActive = parts[5] === "reactivate";

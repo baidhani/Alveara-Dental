@@ -105,10 +105,35 @@ public class PatientsController(
 
     // ---------- Reading ----------
 
+    /// <summary>
+    /// The patient list without a search term (active patients, or all with <c>includeInactive</c>). U-124 (ALV-N028 preflight, owner ruling 2026-12-13): a search
+    /// term is never accepted in the URL, where proxies, access logs and browser network logs would keep the patient's name; <c>q</c> here is refused with 400
+    /// <c>search_term_in_url</c> before anything is read. Search with <see cref="SearchByBody"/>.
+    /// </summary>
     [HttpGet]
     [RequirePermission(Permission.ViewPatientRecords)]
-    public Task<IActionResult> Search([FromQuery] string? q, [FromQuery] bool includeInactive, [FromQuery] int take = 25, CancellationToken ct = default) =>
-        Run(async () => Ok(await directory.SearchAsync(q, includeInactive, take, ct)));
+    public Task<IActionResult> Search([FromQuery] bool includeInactive, [FromQuery] int take = 25, CancellationToken ct = default)
+    {
+        if (Request.Query.ContainsKey("q"))
+            return Task.FromResult<IActionResult>(BadRequest(new { error = "search_term_in_url", message = "Send the search term in the body of POST /api/patients/search, never in the address." }));
+        return Run(async () => Ok(await directory.SearchAsync(null, includeInactive, take, ct)));
+    }
+
+    /// <summary>
+    /// U-124: <c>POST /api/patients/search</c> with <c>{ q, includeInactive, take }</c> - the same search, permission (<see cref="Permission.ViewPatientRecords"/>),
+    /// filters and limit as before, with the term in the request body. A read: it changes nothing, writes no audit or access record, needs no CSRF token
+    /// (the API's CSRF rule covers state-changing actions) and accepts JSON only, so a plain cross-site form cannot reach it. The term is never logged:
+    /// request bodies are not logged and the response is <c>no-store</c>.
+    /// </summary>
+    [HttpPost("search")]
+    [Consumes("application/json")]
+    [RequirePermission(Permission.ViewPatientRecords)]
+    public Task<IActionResult> SearchByBody([FromBody] PatientSearchRequest? request, CancellationToken ct = default)
+    {
+        if (request is null) return Task.FromResult<IActionResult>(BadRequest(new { error = "search_body_required", message = "Send { q, includeInactive, take } as JSON." }));
+        Response.Headers.CacheControl = "no-store";
+        return Run(async () => Ok(await directory.SearchAsync(request.Q, request.IncludeInactive, request.Take ?? 25, ct)));
+    }
 
     [HttpGet("{id:guid}")]
     [RequirePermission(Permission.ViewPatientRecords)]

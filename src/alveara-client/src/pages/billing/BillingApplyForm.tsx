@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { useDateFormat } from "../../time/dateFormat";
 import { newKey } from "../../services/clinicalApi";
 import { applyPayment, formatMoney } from "../../services/billingApi";
 import type { BillingAccount } from "../../services/billingApi";
@@ -22,6 +23,7 @@ interface Props {
  * A save carries a key that is kept while the entry is unchanged, so a double click or a retry cannot apply it twice.
  */
 export function BillingApplyForm({ account, paymentEntryNumber, onDone, onConflict, onCancel, onBusyChange }: Props) {
+  useDateFormat();   // ALV-N032: the open charges can include a no-show fee labelled with its appointment's date
   const [choose, setChoose] = useState(false);
   const [typed, setTyped] = useState<Record<number, string>>({});
   const [chargeErrors, setChargeErrors] = useState<Record<number, string>>({});

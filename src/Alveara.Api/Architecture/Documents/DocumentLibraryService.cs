@@ -6,6 +6,7 @@ using Alveara.Api.Architecture.Forms;
 using Alveara.Api.Architecture.Storage;
 using Alveara.Api.Architecture.Time;
 using Alveara.Api.Data;
+using Alveara.Api.Architecture.History;
 
 namespace Alveara.Api.Architecture.Documents;
 
@@ -109,11 +110,12 @@ public class DocumentLibraryService(AlveraDbContext db, PatientFormReader forms,
         var categories = await db.DocumentCategories.AsNoTracking().Where(c => categoryIds.Contains(c.Id)).ToDictionaryAsync(c => c.Id, c => c.Name, ct);
         string? CategoryName(Guid? id) => id is null ? null : categories.GetValueOrDefault(id.Value);
 
-        var changes = await db.DocumentStatusChanges.AsNoTracking().Where(c => c.DocumentId == documentId).OrderBy(c => c.AtUtc).ThenBy(c => c.Id).ToListAsync(ct);
+        var changes = await db.DocumentStatusChanges.AsNoTracking().Where(c => c.DocumentId == documentId).OrderBy(c => c.AtUtc).ThenBy(c => c.RecordedSequence).ThenBy(c => c.Id).ToListAsync(ct);   // U-123: recorded order within an instant
+        var unknownOrder = HistoryOrder.SameInstantOrderUnknown(changes, c => c.AtUtc, c => c.RecordedSequence);
         var changeNames = await ClinicalNames.ResolveAsync(db, changes.Select(c => (Guid?)c.ByUserId), ct);
         return new DocumentDetail(await DocumentMapper.ViewAsync(db, row, ct), events.Select(e =>
             new DocumentHistoryEntry(e.EventNumber, e.Kind, e.AtUtc, ClinicalNames.Name(names, e.ByUserId)!, CategoryName(e.FromCategoryId), CategoryName(e.ToCategoryId), e.RelatedDocumentId)).ToList(),
-            changes.Select(c => new StatusChangeEntry(c.ToStatus, c.Reason, ClinicalNames.Name(changeNames, c.ByUserId)!, c.AtUtc)).ToList());
+            changes.Select((c, i) => new StatusChangeEntry(c.ToStatus, c.Reason, ClinicalNames.Name(changeNames, c.ByUserId)!, c.AtUtc, unknownOrder[i])).ToList());
     }
 
     /// <remarks>ALV-N025 (DOC-1): when the file goes out as a download - <paramref name="download"/>, or a type that is never shown inline - the patient-level

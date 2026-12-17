@@ -133,13 +133,19 @@ public class ClearanceService(AlveraDbContext db, IPracticeClock clock)
     }
 
     /// <summary>ALV-N022 A3: how a typed document is named on screen (its description or file name, and its date).</summary>
-    internal static async Task<IReadOnlyDictionary<Guid, string>> DocumentNamesAsync(Alveara.Api.Data.AlveraDbContext db, IEnumerable<Guid?> ids, CancellationToken ct)
+    internal static async Task<IReadOnlyDictionary<Guid, string>> DocumentNamesAsync(Alveara.Api.Data.AlveraDbContext db, IEnumerable<Guid?> ids, CancellationToken ct) =>
+        (await DocumentRefsAsync(db, ids, ct)).ToDictionary(kv => kv.Key, kv => DocumentName(kv.Value));
+
+    /// <summary>ALV-N028 G5 (U-095): a typed document's file name and date as separate values; <see cref="DocumentName"/> joins them into the server-built name.</summary>
+    internal static async Task<IReadOnlyDictionary<Guid, (string FileName, DateOnly Date)>> DocumentRefsAsync(Alveara.Api.Data.AlveraDbContext db, IEnumerable<Guid?> ids, CancellationToken ct)
     {
         var wanted = ids.Where(i => i is not null).Select(i => i!.Value).Distinct().ToList();
-        if (wanted.Count == 0) return new Dictionary<Guid, string>();
+        if (wanted.Count == 0) return new Dictionary<Guid, (string, DateOnly)>();
         return await db.Documents.AsNoTracking().Where(d => wanted.Contains(d.Id))
-            .ToDictionaryAsync(d => d.Id, d => $"{d.OriginalFileName} ({d.DocumentDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)})", ct);   // the same name the document library and the picker show (not the optional description)
+            .ToDictionaryAsync(d => d.Id, d => (d.OriginalFileName, d.DocumentDate), ct);   // the same name the document library and the picker show (not the optional description)
     }
+
+    internal static string DocumentName((string FileName, DateOnly Date) r) => $"{r.FileName} ({r.Date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)})";
 
     // ---------- shared ----------
 

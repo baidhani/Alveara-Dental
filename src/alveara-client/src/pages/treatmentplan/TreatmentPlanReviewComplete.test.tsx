@@ -24,6 +24,7 @@ const readinessOf = (items: ItemReadiness[]): CompletionReadiness => ({
   planId: "pl1", rowVersion: "R1", items,
   providers: [{ id: "pv1", name: "Dr. Okafor", specialty: "General dentistry" }, { id: "pv2", name: "Dr. Li", specialty: "Periodontics" }],
   encounters: [{ id: "en1", atUtc: "2030-01-01T10:00:00Z", status: "Draft" }],
+  serverTimeUtc: "2030-01-14T15:30:00.250Z",   // ALV-N028 U-135: the readiness carries the server's time; the default starts from it
 });
 const resultOf = (replayed = false): CompletionResult => ({
   plan: acceptedPlan(), setId: "s1", correlationId: "c1", replayed,

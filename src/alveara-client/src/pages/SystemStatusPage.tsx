@@ -50,7 +50,9 @@ function StatusGrid({ status, internetSignal }: { status: SystemStatus; internet
             <ul>
               {status.deployment.mismatches.map((m) => (
                 <li key={m.setting}>
-                  Set <code>{m.setting}</code> to <code>{m.recorded}</code> (currently <code>{m.current}</code>), then restart.
+                  {m.recorded !== null && m.current !== null
+                    ? <>Set <code>{m.setting}</code> to <code>{m.recorded}</code> (currently <code>{m.current}</code>), then restart.</>
+                    : <><code>{m.setting}</code> differs from the value this data was created under. Sign in as an administrator to see the values.</>}
                 </li>
               ))}
             </ul>

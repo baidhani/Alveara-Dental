@@ -54,6 +54,36 @@ public class ObservabilityClassificationTests
         Assert.False(SafeExceptionHandlingMiddleware.IsClientAbort(new TaskCanceledException(), new DefaultHttpContext()));   // a timeout inside the server is still a fault
     }
 
+    private static async Task<Exception> SqlFailureAsync(string sql, int cancelAfterMs)
+    {
+        await using var connection = new Microsoft.Data.SqlClient.SqlConnection(AlveraTestEnvironment.MasterConnectionString);
+        await connection.OpenAsync();
+        await using var command = new Microsoft.Data.SqlClient.SqlCommand(sql, connection) { CommandTimeout = 30 };
+        using var cts = new CancellationTokenSource(cancelAfterMs);
+        try { await command.ExecuteNonQueryAsync(cts.Token); }
+        catch (Exception ex) { return ex; }
+        throw new Xunit.Sdk.XunitException("the statement did not fail");
+    }
+
+    [Fact]
+    public async Task A_sql_command_cancelled_with_the_request_is_a_client_abort_and_a_real_sql_fault_is_not()
+    {
+        // ALV-N028 preflight G5 (U-086, OD-8): real SqlClient exceptions, not hand-made ones
+        var cancelled = await SqlFailureAsync("WAITFOR DELAY '00:00:20'", 300);
+        var fault = await SqlFailureAsync("SELECT 1/0", 20_000);
+        Assert.Equal(0, SafeExceptionHandlingMiddleware.SqlNumber(cancelled));
+        Assert.Equal(8134, SafeExceptionHandlingMiddleware.SqlNumber(fault));
+
+        var aborted = new DefaultHttpContext();
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+        aborted.RequestAborted = cts.Token;
+        Assert.True(SafeExceptionHandlingMiddleware.IsClientAbort(cancelled, aborted));
+        Assert.True(SafeExceptionHandlingMiddleware.IsClientAbort(new InvalidOperationException("wrapped", cancelled), aborted));
+        Assert.False(SafeExceptionHandlingMiddleware.IsClientAbort(fault, aborted));                  // a genuine SQL fault stays a fault
+        Assert.False(SafeExceptionHandlingMiddleware.IsClientAbort(cancelled, new DefaultHttpContext())); // no abort: still a fault
+    }
+
     [Fact]
     public void No_sql_number_is_reported_for_an_exception_without_one()
     {

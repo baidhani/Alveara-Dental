@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./support/realBackendTest";
 import type { Browser, Locator, Page } from "@playwright/test";
 import { createAccount } from "./support/testAccounts";
 import { sqlServer } from "./support/sqlServer";
@@ -171,7 +171,10 @@ test("W0 fixture: accounts, Practice Owner, the administrator and both staff mem
   for (const name of ["otherAdmin", "owner"] as const) {
     const page = await newPage();
     await passwordSignIn(page, ACCOUNTS[name].username);
-    await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+    // ALV-N028 G10: the Practice Owner of a practice whose setup has not started is taken from the dashboard to the setup wizard (ALV-N034 D-1), so the
+    // dashboard heading shows only for a moment; waiting for it raced the redirect (failed 2 of 4 runs in Firefox). Wait for where each person really lands.
+    if (name === "owner") await expect(page).toHaveURL(/\/setup-wizard$/);
+    else await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
     await enrol(page);
     await page.context().close();
   }

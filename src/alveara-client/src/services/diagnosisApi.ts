@@ -48,7 +48,11 @@ export interface Diagnosis {
 }
 
 /** A link to a finding or periodontal chart of the same patient: what it points at in words, who linked it and when. */
-export interface DiagnosisLink { linkType: "Finding" | "PerioExam"; targetId: string; summary: string; linkedByName: string | null; linkedAtUtc: string }
+export interface DiagnosisLink {
+  linkType: "Finding" | "PerioExam"; targetId: string; summary: string; linkedByName: string | null; linkedAtUtc: string;
+  /** ALV-N028 G5 (U-095): a periodontal chart link's practice-local date ("yyyy-MM-dd"), the one in `summary`, for the practice date format. */
+  chartDate?: string | null;
+}
 
 export interface DiagnosisVersion {
   versionNumber: number;

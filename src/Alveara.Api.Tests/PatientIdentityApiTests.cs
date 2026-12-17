@@ -88,7 +88,7 @@ public class PatientIdentityApiTests : IAsyncLifetime
         var mom = await RegisterAsync(desk, csrf, Person("Mia", "Lee", "1980-01-01", "555-010-0001"), "k-mom");
         var kid = await RegisterAsync(desk, csrf, Person("Cal", "Lee", "2015-01-01", "555-010-0002"), "k-kid");
 
-        var found = await (await desk.GetAsync("/api/patients?q=cal")).Content.ReadFromJsonAsync<JsonElement>();
+        var found = await (await desk.PostAsJsonAsync("/api/patients/search", new { q = "cal" })).Content.ReadFromJsonAsync<JsonElement>();   // U-124: the term in the body
         Assert.Equal(kid.GetProperty("id").GetGuid(), Assert.Single(found.EnumerateArray()).GetProperty("id").GetGuid());
 
         var edited = await desk.SendAsync(Req(HttpMethod.Put, $"/api/patients/{kid.GetProperty("id").GetGuid()}", csrf, Edit(kid, city: "Dallas")));
@@ -138,7 +138,7 @@ public class PatientIdentityApiTests : IAsyncLifetime
         {
             var client = await UserAsync(factory, admin, adminCsrf, role);
             var csrf = await CsrfAsync(client);
-            Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/patients?q=ann")).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync("/api/patients/search", new { q = "ann" })).StatusCode);
             Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/api/patients/{id}")).StatusCode);
             Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/api/patients/{id}/history")).StatusCode);
             Assert.Equal(HttpStatusCode.Forbidden, (await client.SendAsync(Req(HttpMethod.Put, $"/api/patients/{id}", csrf, Edit(patient, "X")))).StatusCode);
@@ -150,7 +150,7 @@ public class PatientIdentityApiTests : IAsyncLifetime
         }
 
         var anonymous = factory.CreateClient();
-        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync("/api/patients?q=ann")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.PostAsJsonAsync("/api/patients/search", new { q = "ann" })).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync($"/api/patients/{id}")).StatusCode);
 
         await using var db = _fixture.CreateContext();

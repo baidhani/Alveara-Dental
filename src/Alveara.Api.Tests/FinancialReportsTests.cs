@@ -89,7 +89,7 @@ public class FinancialReportsTests : CompletionTestBase
 
         var ledger = result.Data.Ledger;
         Assert.Equal(FinancialLines.All, ledger.Lines.Select(l => l.Line));
-        Assert.Equal(new[] { 300m, -100m, -190m, 40m, 20m, 0m, 10m, 0m, 75m, 0m }, ledger.Lines.Select(l => l.Amount));
+        Assert.Equal(new[] { 300m, -100m, -190m, 40m, 20m, 0m, 10m, 0m, 75m, 0m, 0m, 0m }   /* ALV-N032: NoShowFees, NoShowFeeReversals before Unclassified */, ledger.Lines.Select(l => l.Amount));
         Assert.Equal((155m, 155m, true, "WholeLedger"), (ledger.LinesTotal, ledger.LedgerTotal, ledger.Reconciled, ledger.Scope));
         Assert.Equal((10, 10), (ledger.LinesEntries, ledger.LedgerEntries));         // Ann's nine entries and Bo's opening balance: the counts agree
         Assert.Equal(await db.BillingEntries.CountAsync(), ledger.LedgerEntries);
@@ -200,7 +200,7 @@ public class FinancialReportsTests : CompletionTestBase
 
         Assert.True(production.NoData);
         Assert.Equal((0m, 0m, true), (production.Data.GrossCharges, production.Data.Ledger.LedgerTotal, production.Data.Ledger.Reconciled));
-        Assert.Equal(10, production.Data.Ledger.Lines.Count);        // every line is still a row
+        Assert.Equal(12, production.Data.Ledger.Lines.Count);        // every line is still a row (ALV-N032 added the two no-show fee lines)
         Assert.True(collections.NoData);
         var yesterday = DateOnly.FromDateTime(Clock.ToPracticeLocal(DateTimeOffset.UtcNow).DateTime).AddDays(-1).ToString("yyyy-MM-dd");
         Assert.True((await Production(db).RunAsync(await Resolver(db).ResolveAsync(new ReportFilterInput(yesterday, yesterday, null, null), default), S.Actor, default)).NoData);        // everything was recorded today

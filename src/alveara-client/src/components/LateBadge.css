@@ -1,0 +1,18 @@
+.alv-late {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-warning);
+  border-radius: var(--radius-sm, 4px);
+  background: var(--color-warning-bg);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.alv-late__icon {
+  flex: none;
+}

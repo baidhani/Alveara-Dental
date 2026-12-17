@@ -28,7 +28,7 @@ public class VisitsApiTests : IAsyncLifetime
     public Task InitializeAsync() => _fixture.InitializeOwnerAsync(async () =>
     {
         _s = new SchedulingTestSupport(_fixture);
-        _api = new SchedulingApiHarness(_fixture) { ConfigureServices = services => services.AddSingleton<IPracticeClock>(VisitDayClock) };
+        _api = new SchedulingApiHarness(_fixture) { ConfigureServices = services => services.AddSingleton<IPracticeClock>(_s.VisitDayClock) };
         await _s.ArrangeAsync();
         _ann = await _s.PatientAsync();
         _bo = await _s.PatientAsync("Bo", "Kim");
@@ -138,7 +138,7 @@ public class VisitsApiTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, r.Status);
         Assert.Equal("2030-01-14", r.Body.GetProperty("date").GetString());
         Assert.True(DateTimeOffset.TryParse(r.Body.GetProperty("serverNowUtc").GetString(), out var now));
-        Assert.InRange(now, VisitDayClock.UtcNow.AddMinutes(-5), VisitDayClock.UtcNow);   // the server's own clock (the test day's, running)
+        Assert.InRange(now, _s.VisitDayClock.UtcNow.AddMinutes(-5), _s.VisitDayClock.UtcNow);   // the server's own clock (the test day's, running)
         Assert.Equal(VisitStates.InOrder, r.Body.GetProperty("states").EnumerateArray().Select(s => s.GetString()));
         var visits = r.Body.GetProperty("visits").EnumerateArray().ToList();
         Assert.Equal([Id(early), Id(late)], visits.Select(v => Id(v.GetProperty("appointment"))));

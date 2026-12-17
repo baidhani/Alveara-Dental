@@ -32,6 +32,24 @@ public class PatientAppointmentsApiTests : IAsyncLifetime
 
     private static async Task<JsonElement> JsonAsync(HttpResponseMessage r) => JsonDocument.Parse(await r.Content.ReadAsStringAsync()).RootElement;
 
+    /// <summary>
+    /// ALV-N028 G9 R01 (owner, 2026-12-13): the full order the tab promises - upcoming soonest first, THEN past most recent first - with appointments on both sides of
+    /// "now" (the chain's S03.0140 has one appointment for Alice and cannot show it). Mixed input order, and "now" between them, from the reader's own clock.
+    /// </summary>
+    [Fact]
+    public async Task Upcoming_appointments_come_soonest_first_then_past_ones_most_recent_first()
+    {
+        var d1 = (await BookAsync(_ann, 1, 9)).Appointment;
+        var d3 = (await BookAsync(_ann, 3, 9)).Appointment;
+        var d0 = (await BookAsync(_ann, 0, 9)).Appointment;
+        var d2 = (await BookAsync(_ann, 2, 9)).Appointment;
+        var now = new TestClock(new DateTimeOffset(SchedulingTestSupport.Monday.AddDays(2), TimeSpan.Zero));    // after day 1 09:00 Chicago, before day 2 09:00 Chicago
+        Assert.True(d1.StartUtc < now.UtcNow && now.UtcNow < d2.StartUtc);
+        await using var db = _fixture.CreateContext();
+        var page = await new PatientAppointmentsReader(db, now).ReadAsync(_ann, 1, 25, default);
+        Assert.Equal(new[] { d2.Id, d3.Id, d1.Id, d0.Id }, page!.Items.Select(i => i.Id));
+    }
+
     [Fact]
     public async Task Lists_only_this_patients_appointments_soonest_first_paged_with_the_schedule_list_fields()
     {

@@ -54,7 +54,7 @@ public class PatientAccessTrailTests : IAsyncLifetime
     {
         Assert.Equal(HttpStatusCode.OK, (await _admin.SendAsync(HttpMethod.Get, $"/api/patients/{_patient}")).Status);
         Assert.Equal(HttpStatusCode.OK, (await _admin.SendAsync(HttpMethod.Get, $"/api/patients/{_patient}")).Status);
-        await _admin.SendAsync(HttpMethod.Get, "/api/patients?query=Access");
+        Assert.Equal(HttpStatusCode.OK, (await _admin.SendAsync(HttpMethod.Post, "/api/patients/search", new { q = "Access" })).Status);   // U-124: a real search, the term in the body
         await _admin.SendAsync(HttpMethod.Get, $"/api/patients/{_patient}/history");
         Assert.Equal((1, 1), (await EventsAsync(PatientAccessEvents.RecordOpened), await OpenRowsAsync()));
 

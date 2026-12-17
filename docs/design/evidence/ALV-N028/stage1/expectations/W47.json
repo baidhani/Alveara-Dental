@@ -1,0 +1,99 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W47",
+ "config": "playwright.prescription-workflow.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "prescription-workflow-real-backend.spec.ts",
+   "title": "SETUP: Ann has her allergies reviewed (penicillin and latex); Bo's allergies were never reviewed",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescription-workflow-real-backend.spec.ts",
+   "title": "THE SCREEN: a prescriber gets the composer beside the safety panel and a banner that says no drug-knowledge source is configured",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescription-workflow-real-backend.spec.ts",
+   "title": "A DRAFT is saved incomplete, kept across a reload, and an incomplete one is not finalized (every missing part is named)",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescription-workflow-real-backend.spec.ts",
+   "title": "FINALIZING: a complete entry goes through a confirmation, is logged with the user and the time, and appears with its instructions, quantity and refills",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescription-workflow-real-backend.spec.ts",
+   "title": "ALLERGY MATCH: penicillin waits for the dentist's own words, then finalizes with them kept",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescription-workflow-real-backend.spec.ts",
+   "title": "UNREVIEWED ALLERGIES: Bo's list is never treated as clear: finalizing waits for the dentist's own words",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescription-workflow-real-backend.spec.ts",
+   "title": "AMENDING replaces a prescription without editing it: the original stays as it was and shows Superseded",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescription-workflow-real-backend.spec.ts",
+   "title": "CANCELLING needs a reason: without one nothing is recorded, with one the prescription is cancelled and says so when printed",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescription-workflow-real-backend.spec.ts",
+   "title": "PRINTING: Print (PDF) issues the prescription on the server and opens the server's PDF; the application page is never printed and each issue is logged with who and when",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescription-workflow-real-backend.spec.ts",
+   "title": "FAILURE PATH: when the log is unavailable nothing is finalized, no internals are shown, and the same finalization works once it is back",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescription-workflow-real-backend.spec.ts",
+   "title": "A PRESCRIPTION SAVED BEFORE THE WORKFLOW says so, cannot be printed, and is amended by filling in the rest",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescription-workflow-real-backend.spec.ts",
+   "title": "READ-ONLY: a hygienist reads and prints but cannot change anything and is refused by the server; front desk has no tab and is refused",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescription-workflow-real-backend.spec.ts",
+   "title": "NOTHING CAN BE EDITED OR DELETED: no route does it and the database refuses it too",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescription-workflow-real-backend.spec.ts",
+   "title": "AN ALLERGY ADDED AFTER THE DRAFT WAS STARTED is shown and must be acknowledged before the prescription can be finalized",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescription-workflow-real-backend.spec.ts",
+   "title": "TRUST: every finalized prescription is in the audit log with the dentist's id and a time, and none of it names a medication, a dose or an allergy",
+   "status": "passed"
+  }
+ ]
+}

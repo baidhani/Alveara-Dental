@@ -35,6 +35,9 @@ async function setTheme(page: Page, theme: "light" | "dark") {
     await page.getByRole("button", { name: /Light|Dark/ }).click();
   }
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+  // ALV-N028 G10: buttons fade their colours over 0.12 s (Button.css). Branded Chrome and Edge let axe read a colour half way through the fade
+  // (#7c838a behind a Retry button, 3 of 8 runs in Chrome); measure the finished theme, not the transition.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
 }
 
 const pages: Array<{ label: string; path: string }> = [

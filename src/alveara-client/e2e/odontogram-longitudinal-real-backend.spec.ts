@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./support/realBackendTest";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -282,7 +282,7 @@ test("EXTENSIBLE CONDITIONS: a dentist adds a condition, a hygienist records it 
   await gotoChart(hygienist, "ann");                                                     // the hygienist sees it and can record with it
   await hygienist.getByText(/^Condition types \(/).click();
   await expect(conditionRow(hygienist, "Tooth fracture")).toContainText("Code ToothFracture · recorded on one surface · for permanent and primary teeth");
-  await expect(hygienist.getByRole("button", { name: /Add a condition type|Retire|Reactivate/ })).toHaveCount(0);   // but not change it
+  await expect(hygienist.getByRole("button", { name: /Add a condition type|Deactivate|Reactivate/ })).toHaveCount(0);   // but not change it
   await tooth(hygienist, "3").click();
   await recordUi(hygienist, "ToothFracture", "Diagnosed", "B");
   await expect(statusLine(hygienist)).toContainText("Tooth fracture (Buccal surface) recorded on tooth 3 as Diagnosed.");
@@ -290,14 +290,14 @@ test("EXTENSIBLE CONDITIONS: a dentist adds a condition, a hygienist records it 
 
   await dentist.reload();
   await dentist.getByText(/^Condition types \(/).click();
-  await conditionRow(dentist, "Tooth fracture").getByRole("button", { name: "Retire the Tooth fracture condition" }).click();
-  const retire = dentist.getByRole("form", { name: "Retire condition: Tooth fracture" });
-  await retire.getByRole("button", { name: "Retire condition" }).click();
+  await conditionRow(dentist, "Tooth fracture").getByRole("button", { name: "Deactivate the Tooth fracture condition" }).click();
+  const retire = dentist.getByRole("form", { name: "Deactivate condition: Tooth fracture" });
+  await retire.getByRole("button", { name: "Deactivate condition" }).click();
   await expect(retire.getByText("Say why.")).toBeVisible();
   await retire.getByLabel(/Why is/).fill("Replaced by a more specific condition");
-  await retire.getByRole("button", { name: "Retire condition" }).click();
-  await expect(statusLine(dentist)).toHaveText("Tooth fracture retired.");
-  await expect(catalogue(dentist).locator(":scope > summary")).toContainText("Condition types (6 active, 1 retired)");
+  await retire.getByRole("button", { name: "Deactivate condition" }).click();
+  await expect(statusLine(dentist)).toHaveText("Tooth fracture deactivated.");
+  await expect(catalogue(dentist).locator(":scope > summary")).toContainText("Condition types (6 active, 1 inactive)");
 
   const blocked = await api(hygienist, "post", `/api/patients/${ids.ann}/odontogram/findings`, { toothKey: "26", surface: "O", condition: "ToothFracture", state: "Diagnosed" });
   expect([blocked.status, blocked.body.error]).toEqual([409, "condition_inactive"]);
@@ -390,20 +390,20 @@ test("A STALE CATALOGUE CHANGE: the conflict banner names a condition type, the 
   await dentist.getByText(/^Condition types \(/).click();
   await gotoChart(second, "ann");
   await second.getByText(/^Condition types \(/).click();
-  await conditionRow(second, "Root canal").getByRole("button", { name: "Retire the Root canal condition" }).click();
-  await second.getByRole("form", { name: "Retire condition: Root canal" }).getByLabel(/Why is/).fill("Not done here");
-  await second.getByRole("form", { name: "Retire condition: Root canal" }).getByRole("button", { name: "Retire condition" }).click();
-  await expect(statusLine(second)).toHaveText("Root canal retired.");
+  await conditionRow(second, "Root canal").getByRole("button", { name: "Deactivate the Root canal condition" }).click();
+  await second.getByRole("form", { name: "Deactivate condition: Root canal" }).getByLabel(/Why is/).fill("Not done here");
+  await second.getByRole("form", { name: "Deactivate condition: Root canal" }).getByRole("button", { name: "Deactivate condition" }).click();
+  await expect(statusLine(second)).toHaveText("Root canal deactivated.");
   await conditionRow(second, "Root canal").getByRole("button", { name: "Reactivate the Root canal condition" }).click();   // and reactivated: active again, but on a newer version than the first screen holds
   await second.getByRole("button", { name: "Reactivate condition" }).click();
   await expect(statusLine(second)).toHaveText("Root canal reactivated.");
 
-  await conditionRow(dentist, "Root canal").getByRole("button", { name: "Retire the Root canal condition" }).click();   // still holding the old version
-  await dentist.getByRole("form", { name: "Retire condition: Root canal" }).getByLabel(/Why is/).fill("Also not done here");
-  await dentist.getByRole("form", { name: "Retire condition: Root canal" }).getByRole("button", { name: "Retire condition" }).click();
+  await conditionRow(dentist, "Root canal").getByRole("button", { name: "Deactivate the Root canal condition" }).click();   // still holding the old version
+  await dentist.getByRole("form", { name: "Deactivate condition: Root canal" }).getByLabel(/Why is/).fill("Also not done here");
+  await dentist.getByRole("form", { name: "Deactivate condition: Root canal" }).getByRole("button", { name: "Deactivate condition" }).click();
   // ALV-N027 S3-11 (A4 F5, row 99; owner rule 2026-11-29): the failure is said once, inside the open dialog, with focus on the reason field and the reason kept;
   // the page shows no copy until the dialog has closed, then its conflict banner (with Reload)
-  const retire = dentist.getByRole("dialog", { name: "Retire condition: Root canal" });
+  const retire = dentist.getByRole("dialog", { name: "Deactivate condition: Root canal" });
   await expect(retire.getByRole("alert")).toHaveText("Not saved: someone else changed this.");
   await expect(retire.getByLabel(/Why is/)).toBeFocused();
   await expect(retire.getByLabel(/Why is/)).toHaveValue("Also not done here");
@@ -441,6 +441,25 @@ test("KEYBOARD: arrow keys move around the mixed chart without selecting, and En
   evidence.keyboard = { arrowsAcrossFourArches: true, enterSelects: true };
 });
 
+// ALV-N028 G5 (U-002): once the page is scrolled, the save line no longer floats over the tooth chart
+test("SCROLLED CHART: the save line stays above the chart in the page flow and covers no tooth after scrolling", async () => {
+  const page = sessions.Dentist.page;
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.width, height: 420 });                         // a short window, so the chart can be scrolled up to the top edge
+  await gotoChart(page, "cy");
+  const status = page.locator(".alv-odonto > .alv-clinical__status");
+  expect(await status.evaluate((el) => getComputedStyle(el).position)).toBe("static");
+  // scroll so the top row of teeth sits 10 px below the top of the window, exactly where a sticky line would sit
+  await page.evaluate(() => { const top = Math.min(...[...document.querySelectorAll("button.alv-odonto__tooth")].map((e) => e.getBoundingClientRect().top)); window.scrollBy(0, top - 10); });
+  expect(await page.evaluate(() => Math.round(Math.min(...[...document.querySelectorAll("button.alv-odonto__tooth")].map((e) => e.getBoundingClientRect().top))))).toBe(10);
+  const teeth = await page.locator("button.alv-odonto__tooth").evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ top: r.top, bottom: r.bottom, left: r.left, right: r.right })));
+  const s = await status.evaluate((el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; });
+  const overlaps = teeth.filter((t) => t.bottom > s.top && t.top < s.bottom && t.right > s.left && t.left < s.right);
+  expect(overlaps).toEqual([]);
+  await page.setViewportSize(size);
+  evidence.scrolledChart = { statusPosition: "static", teethCovered: 0 };
+});
+
 test("ACCESS: the catalogue is read by the clinical team, changed only by a dentist or administrator, and not seen by front desk or the practice manager", async () => {
   const dentist = sessions.Dentist.page;
   const probes: Record<string, number[]> = {};
@@ -459,7 +478,7 @@ test("ACCESS: the catalogue is read by the clinical team, changed only by a dent
   const assistant = sessions.Assistant.page;
   await gotoChart(assistant, "ann");
   await assistant.getByText(/^Condition types \(/).click();
-  await expect(assistant.getByRole("button", { name: /Add a condition type|Retire|Reactivate/ })).toHaveCount(0);
+  await expect(assistant.getByRole("button", { name: /Add a condition type|Deactivate|Reactivate/ })).toHaveCount(0);
   const fd = sessions.FrontDesk.page;
   await fd.goto(`/patients/${ids.ann}`);
   await expect(fd.getByRole("heading", { name: "Patient workspace" })).toBeVisible();

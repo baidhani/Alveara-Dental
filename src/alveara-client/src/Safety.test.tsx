@@ -302,7 +302,7 @@ describe("clearances", () => {
     expect(Array.from((picker as HTMLSelectElement).options).map((o) => o.textContent)).toEqual(["Choose a document", `cardiac-letter.pdf (${formatDateOnly("2026-09-03")})`]);   // the inactive one is not offered
     await user.selectOptions(picker, "doc-letter");
     await user.click(screen.getByRole("button", { name: "Attach document" }));
-    expect(await screen.findByText("Supporting document: cardiac-letter.pdf (2026-09-03)")).toBeInTheDocument();
+    expect(await screen.findByText(`Supporting document: cardiac-letter.pdf (${formatDateOnly("2026-09-03")})`)).toBeInTheDocument();   // ALV-N028 G5 (U-095): the practice date format, from documentDate
     expect(screen.queryByText(/Supporting document not yet attached/)).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: `Resolve: ${label}` }));

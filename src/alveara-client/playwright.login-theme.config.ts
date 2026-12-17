@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { walkthroughBaseURL, walkthroughWebServer } from "./playwright.browsers";
 
 /**
  * ALV-N029 (brief AC-9): config for login-theme-rotation-real-backend.spec.ts only (scheduled sign-in theme rotation against the real application).
@@ -14,16 +15,11 @@ export default defineConfig({
   reporter: [["list"]],
   timeout: 120_000,
   use: {
-    baseURL: "http://localhost:5173",
+    baseURL: walkthroughBaseURL(),
     trace: "off",
     video: "off",
     screenshot: "off",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: {
-    command: "npm run dev -- --port 5173",
-    url: "http://localhost:5173",
-    reuseExistingServer: true,
-    timeout: 30_000,
-  },
+  webServer: walkthroughWebServer(),   // ALV-N028 A-H1: none in host mode (the official regression); the Vite dev server only with ALV_WALKTHROUGH_SERVING=dev
 });

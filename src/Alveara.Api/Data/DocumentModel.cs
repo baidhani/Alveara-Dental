@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Alveara.Api.Architecture.History;
 using Alveara.Api.Architecture.Clinical;
 using Alveara.Api.Architecture.Documents;
 using Alveara.Api.Architecture.Identity;
@@ -113,6 +114,7 @@ internal static class DocumentModel
         modelBuilder.Entity<DocumentStatusChange>(e =>
         {
             e.ToTable("DocumentStatusChanges");
+            e.Property(x => x.RecordedSequence).HasDefaultValueSql(HistoryOrder.ColumnDefaultSql).ValueGeneratedOnAdd();   // U-123: issued by the database on insert
             e.Property(x => x.ToStatus).HasMaxLength(10);
             e.Property(x => x.Reason).HasMaxLength(500);
             e.HasOne<PatientDocument>().WithMany().HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Restrict);
@@ -121,6 +123,7 @@ internal static class DocumentModel
             e.ToTable(t =>
             {
                 t.HasTrigger("TR_DocumentStatusChanges_Immutable");
+                t.HasTrigger("TR_DocumentStatusChanges_RecordedSequence");   // U-123: a new row always carries its recorded sequence
                 t.HasCheckConstraint("CK_DocumentStatusChanges_Status", $"[ToStatus] COLLATE Latin1_General_CS_AS IN ({PrescriptionModel.In(DocumentStatuses.All)})");
                 t.HasCheckConstraint("CK_DocumentStatusChanges_Reason",
                     $"([ToStatus] = '{DocumentStatuses.Inactive}' AND [Reason] IS NOT NULL AND LEN(LTRIM(RTRIM([Reason]))) > 0 AND {PrescriptionModel.NoControl("Reason")}) OR ([ToStatus] = '{DocumentStatuses.Active}' AND [Reason] IS NULL)");

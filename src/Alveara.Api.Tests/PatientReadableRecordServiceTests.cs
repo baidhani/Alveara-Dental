@@ -25,7 +25,7 @@ public class PatientReadableRecordServiceTests : MergeChartTestBase
         var services = new ServiceCollection().AddScoped(_ => Fixture.CreateContext()).BuildServiceProvider();
         var db = Fixture.CreateContext();
         var recorder = new ExportFailureRecorder(services.GetRequiredService<IServiceScopeFactory>(), Clock, NullLogger<ExportFailureRecorder>.Instance);
-        return new PatientReadableRecordService(db, new ReadableRecordLoader(db, Clock), Clock, recorder).ExportAsync(patient, S.Actor, default);
+        return new PatientReadableRecordService(db, new ReadableRecordLoader(db, Clock), Clock, recorder).ExportAsync(patient, S.Actor, ReadableRecordAccess.Full, default);
     }
 
     [Fact]

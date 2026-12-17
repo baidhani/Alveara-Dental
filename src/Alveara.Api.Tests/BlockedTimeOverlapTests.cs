@@ -36,7 +36,7 @@ public class BlockedTimeOverlapTests : IAsyncLifetime
     private async Task<ProviderBlockedTime> BlockAsync(int from, int to, bool confirm = false, string? reason = Why, Guid? provider = null)
     {
         await using var db = _fixture.CreateContext();
-        return await new BlockedTimeGuard(db, VisitDayClock).AddAsync(provider ?? _s.ProviderA, At(from), At(to), reason, confirm, _s.Actor, default, BlockedTimeLabels.Unavailable);
+        return await new BlockedTimeGuard(db, _s.VisitDayClock).AddAsync(provider ?? _s.ProviderA, At(from), At(to), reason, confirm, _s.Actor, default, BlockedTimeLabels.Unavailable);
     }
 
     private static async Task<BlockedTimeRefusedException> RefusedBlockAsync(Func<Task> action) => await Assert.ThrowsAsync<BlockedTimeRefusedException>(action);
@@ -96,7 +96,7 @@ public class BlockedTimeOverlapTests : IAsyncLifetime
         Assert.DoesNotContain("Ann", audit.Details);
         Assert.DoesNotContain("course", audit.Details);
         // the flag shows on the board card as well (Calendar and the provider's day use the same view)
-        var card = (await new VisitBoardService(db, VisitDayClock, new CheckInReadinessService(db)).BoardAsync(DateOnly.FromDateTime(Monday), false, default)).Visits.Single(v => v.Appointment.Id == nine.Id);
+        var card = (await new VisitBoardService(db, _s.VisitDayClock, new CheckInReadinessService(db)).BoardAsync(DateOnly.FromDateTime(Monday), false, default)).Visits.Single(v => v.Appointment.Id == nine.Id);
         Assert.True(card.Appointment.BlockFlagged);
     }
 
@@ -233,7 +233,7 @@ public class BlockedTimeOverlapTests : IAsyncLifetime
             var block = Task.Run(async () =>
             {
                 await using var db = _s.SlowSaveContext(TimeSpan.FromMilliseconds(200));
-                try { await new BlockedTimeGuard(db, VisitDayClock).AddAsync(_s.ProviderA, At(9 + 2 * round), At(10 + 2 * round), Why, true, _s.Actor, default, BlockedTimeLabels.Unavailable); return "block"; }
+                try { await new BlockedTimeGuard(db, _s.VisitDayClock).AddAsync(_s.ProviderA, At(9 + 2 * round), At(10 + 2 * round), Why, true, _s.Actor, default, BlockedTimeLabels.Unavailable); return "block"; }
                 catch (BlockedTimeRefusedException ex) { return ex.Code; }
             });
             var checkIn = Task.Run(async () =>

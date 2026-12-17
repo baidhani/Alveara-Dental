@@ -1,0 +1,130 @@
+{
+  "axe": {
+    "replace-step-light": {
+      "blocking": 0,
+      "passes": 25
+    },
+    "replace-step-dark": {
+      "blocking": 0,
+      "passes": 25
+    },
+    "replacement-drawer-light": {
+      "blocking": 0,
+      "passes": 29
+    },
+    "replacement-drawer-dark": {
+      "blocking": 0,
+      "passes": 29
+    }
+  },
+  "stamp": 1796965705524,
+  "frontDesk": {
+    "offered": false,
+    "status": 403
+  },
+  "refused": {
+    "originalUnchanged": true
+  },
+  "replaced": {
+    "original": "72fff473-5556-49ce-bb06-3e14ac1c37ae",
+    "replacement": "6db3a76f-43da-4a88-838a-ee2f54888669"
+  },
+  "report": {
+    "totals": {
+      "booked": 2,
+      "cancelled": 0,
+      "noShow": 0,
+      "cancellationRate": 0,
+      "noShowRate": 0
+    },
+    "leadTimes": [
+      {
+        "bucket": "LessThan24h",
+        "cancelled": 0
+      },
+      {
+        "bucket": "Within7Days",
+        "cancelled": 0
+      },
+      {
+        "bucket": "MoreThan7Days",
+        "cancelled": 0
+      },
+      {
+        "bucket": "Unknown",
+        "cancelled": 0
+      }
+    ],
+    "providers": [
+      {
+        "providerProfileId": "19ee8010-e17d-462b-9653-6b7d3e63dd41",
+        "providerName": "Dr. Patel",
+        "counts": {
+          "booked": 2,
+          "cancelled": 0,
+          "noShow": 0,
+          "cancellationRate": 0,
+          "noShowRate": 0
+        }
+      }
+    ],
+    "types": [
+      {
+        "appointmentTypeId": "9ce33e85-7409-4c5a-a6ea-9a38e6f667c4",
+        "typeName": "Crown prep",
+        "counts": {
+          "booked": 1,
+          "cancelled": 0,
+          "noShow": 0,
+          "cancellationRate": 0,
+          "noShowRate": 0
+        }
+      },
+      {
+        "appointmentTypeId": "ae4bf746-9d71-40d8-979e-c6925307703c",
+        "typeName": "Exam",
+        "counts": {
+          "booked": 1,
+          "cancelled": 0,
+          "noShow": 0,
+          "cancellationRate": 0,
+          "noShowRate": 0
+        }
+      }
+    ],
+    "reconciled": true,
+    "categories": [
+      {
+        "category": "patient",
+        "cancelled": 0,
+        "shortNotice": 0
+      },
+      {
+        "category": "office",
+        "cancelled": 0,
+        "shortNotice": 0
+      },
+      {
+        "category": "provider",
+        "cancelled": 0,
+        "shortNotice": 0
+      },
+      {
+        "category": "weather",
+        "cancelled": 0,
+        "shortNotice": 0
+      },
+      {
+        "category": "other",
+        "cancelled": 0,
+        "shortNotice": 0
+      },
+      {
+        "category": "uncategorised",
+        "cancelled": 0,
+        "shortNotice": 0
+      }
+    ],
+    "replaced": 1
+  }
+}

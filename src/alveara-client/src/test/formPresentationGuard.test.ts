@@ -26,7 +26,8 @@ const TAG = "(?:form|input|select|textarea|FormField|FormFieldInputs|SelectField
 const FIELD = new RegExp(`<${TAG}(?=[\\s/>])`);
 const SURFACE = /<(?:SidePanel|ModalDialog|ConfirmDialog)(?=[\s/>])/;
 
-interface Entry { file: string; disposition: string; rows: string[]; consumers?: string[]; note?: string }
+/** `inlineUses` (U-080, ALV-N028 preflight G4): a declared consumer approved to render this piece inline (not in a surface), with the inventory row that approved it. */
+interface Entry { file: string; disposition: string; rows: string[]; consumers?: string[]; inlineUses?: Array<{ consumer: string; row: string }>; note?: string }
 export interface SourceFile { path: string; text: string; code: string }
 
 /** Repository-relative, forward slashes ("src/pages/X.tsx"). */
@@ -61,6 +62,40 @@ function actualConsumers(target: SourceFile, sources: SourceFile[]): string[] {
   return sources.filter((s) => s.path !== target.path && imports.test(s.text) && names.some((n) => new RegExp(`<${n}(?=[\\s/>])`).test(s.code))).map((s) => s.path).sort();
 }
 
+/** Where an opening JSX tag that starts at `start` ends (the index of its ">"), skipping braces and quoted strings; and whether it closes itself ("/>"). */
+function openingTagEnd(code: string, start: number): { end: number; selfClosing: boolean } {
+  let depth = 0;
+  let quote: string | null = null;
+  for (let i = start + 1; i < code.length; i++) {
+    const ch = code[i];
+    if (quote) { if (ch === quote && code[i - 1] !== "\\") quote = null; continue; }
+    if (ch === '"' || ch === "'" || ch === "`") quote = ch;
+    else if (ch === "{") depth++;
+    else if (ch === "}") depth--;
+    else if (ch === ">" && depth === 0) return { end: i, selfClosing: code[i - 1] === "/" };
+  }
+  return { end: code.length, selfClosing: true };
+}
+
+/** U-080 (ALV-N028 preflight G4): the [start, end) ranges of every SidePanel, ModalDialog or ConfirmDialog element with children in a file. */
+export function surfaceSpans(code: string): Array<[number, number]> {
+  const spans: Array<[number, number]> = [];
+  const open: number[] = [];
+  for (const m of code.matchAll(/<(\/?)(SidePanel|ModalDialog|ConfirmDialog)(?=[\s/>])/g)) {
+    if (m[1] === "/") { const s = open.pop(); if (s !== undefined) spans.push([s, m.index!]); continue; }
+    if (!openingTagEnd(code, m.index!).selfClosing) open.push(m.index!);
+  }
+  return spans;
+}
+
+/** U-080: true when every place `consumer` renders one of `piece`'s exported components lies inside a surface element of `consumer` (not merely somewhere in the same file). */
+function rendersInsideSurface(consumer: SourceFile, piece: SourceFile): boolean {
+  const names = [...piece.text.matchAll(/export (?:function|const) (\w+)/g)].map((m) => m[1]);
+  const uses = names.flatMap((n) => [...consumer.code.matchAll(new RegExp(`<${n}(?=[\\s/>])`, "g"))].map((m) => m.index!));
+  const spans = surfaceSpans(consumer.code);
+  return uses.length > 0 && uses.every((i) => spans.some(([s, e]) => i > s && i < e));
+}
+
 /** Every problem with the sources and the allowlist; an empty list means the guard passes. */
 export function checkPresentation(sources: SourceFile[], entries: Entry[], rowIds: Set<string>): string[] {
   const problems: string[] = [];
@@ -86,22 +121,35 @@ export function checkPresentation(sources: SourceFile[], entries: Entry[], rowId
       for (const r of e.rows ?? []) if (!rowIds.has(r)) problems.push(`${file}: row ${r} does not exist in the inventory`);
     }
     if (e.disposition !== "FIELD_PIECE" && e.consumers) problems.push(`${file}: only a FIELD_PIECE lists consumers`);
+    if (e.disposition !== "FIELD_PIECE" && e.inlineUses) problems.push(`${file}: only a FIELD_PIECE lists inline uses`);
+    for (const u of e.inlineUses ?? []) {
+      if (!(e.consumers ?? []).includes(u.consumer)) problems.push(`${file}: inline use by ${u.consumer} is not a declared consumer`);
+      if (!rowIds.has(u.row)) problems.push(`${file}: inline use row ${u.row} does not exist in the inventory`);
+    }
   }
 
   for (const h of hits) if (!inSurface.has(h.path) && !classified.has(h.path)) problems.push(`${h.path}: a form or field group that is neither in a surface nor in the allowlist`);
 
-  // FIELD_PIECE: the declared consumers are exactly the actual ones, and every chain ends at a surface or an own page
-  const terminates = (file: string, trail: string[]): string | null => {
-    if (trail.includes(file)) return `cycle ${[...trail, file].join(" -> ")}`;
-    const s = byPath.get(file);
-    if (!s) return `${file} does not exist`;
-    if (SURFACE.test(s.code)) return null;
-    const e = classified.get(file);
+  // FIELD_PIECE: the declared consumers are exactly the actual ones, and every chain ends at a surface or an own page.
+  // U-080 (ALV-N028 preflight G4): a consumer ends the chain only where it renders the piece INSIDE one of its surface elements; a surface elsewhere in the file does not count.
+  const reaches = (piece: string, consumer: string, trail: string[]): string | null => {
+    if (trail.includes(consumer)) return `cycle ${[...trail, consumer].join(" -> ")}`;
+    const c = byPath.get(consumer);
+    if (!c) return `${consumer} does not exist`;
+    if (rendersInsideSurface(c, byPath.get(piece)!)) return null;
+    if ((classified.get(piece)?.inlineUses ?? []).some((u) => u.consumer === consumer)) return null;   // an approved inline use (its row is checked above)
+    const e = classified.get(consumer);
     if (e?.disposition === "PAGE") return null;
-    if (e?.disposition !== "FIELD_PIECE") return `${file} neither renders a surface nor is a classified own page or field piece`;
+    if (e?.disposition !== "FIELD_PIECE") return `${consumer} renders ${piece} outside a surface and is neither a classified own page nor a field piece`;
     const users = e.consumers ?? [];
+    if (users.length === 0) return `${consumer} has no consumer`;
+    for (const u of users) { const r = reaches(consumer, u, [...trail, consumer]); if (r) return r; }
+    return null;
+  };
+  const terminates = (file: string, trail: string[]): string | null => {
+    const users = classified.get(file)?.consumers ?? [];
     if (users.length === 0) return `${file} has no consumer`;
-    for (const u of users) { const r = terminates(u, [...trail, file]); if (r) return r; }
+    for (const u of users) { const r = reaches(file, u, [...trail, file]); if (r) return r; }
     return null;
   };
   for (const [file, e] of classified) {
@@ -161,6 +209,19 @@ describe("form presentation guard: each allowlist rule rejects what it must", ()
     const stopped = src("src/pages/P.tsx", "export function P() { return <form />; }");
     expect(run([stopped, piece], [ok, pageEntry])).toMatch(/no longer imports and renders it/);
     expect(run([page, piece], [ok])).toMatch(/unresolved chain/);
+  });
+  it("U-080: a consumer ends the chain only where the piece is rendered inside its surface, not beside an unrelated one", () => {
+    const inside = src("src/pages/P.tsx", 'import { Piece } from "./Piece";\nexport function P() { return <SidePanel open title="T" onClose={() => {}}><Piece a={1} /></SidePanel>; }');
+    const beside = src("src/pages/P.tsx", 'import { Piece } from "./Piece";\nexport function P() { return <div><SidePanel open title="Other" onClose={() => {}}><p>x</p></SidePanel><Piece a={1} /></div>; }');
+    const selfClosing = src("src/pages/P.tsx", 'import { Piece } from "./Piece";\nexport function P() { return <div><ConfirmDialog open={a > b} /><Piece a={1} /></div>; }');
+    const both = src("src/pages/P.tsx", 'import { Piece } from "./Piece";\nexport function P() { return <div><ModalDialog open><Piece a={1} /></ModalDialog><Piece a={2} /></div>; }');
+    expect(run([inside, piece], [ok])).toBe("");
+    expect(run([beside, piece], [ok])).toMatch(/unresolved chain - src\/pages\/P.tsx renders src\/pages\/Piece.tsx outside a surface/);
+    expect(run([selfClosing, piece], [ok])).toMatch(/unresolved chain/);
+    expect(run([both, piece], [ok])).toMatch(/unresolved chain/);   // one use outside the surface is enough to fail
+    expect(run([beside, piece], [{ ...ok, inlineUses: [{ consumer: "src/pages/P.tsx", row: "2" }] }])).toBe("");        // an approved inline use, with its row
+    expect(run([beside, piece], [{ ...ok, inlineUses: [{ consumer: "src/pages/P.tsx", row: "999" }] }])).toMatch(/inline use row 999 does not exist/);
+    expect(run([beside, piece], [{ ...ok, inlineUses: [{ consumer: "src/pages/Q.tsx", row: "2" }] }])).toMatch(/inline use by src\/pages\/Q.tsx is not a declared consumer/);
   });
   it("rejects a cycle between field pieces", () => {
     const a = src("src/pages/A.tsx", 'import { B } from "./B";\nexport function A() { return <B x={1} />; } export const F = () => <input />;');

@@ -27,20 +27,20 @@ public class PracticeDateFormatTests : IAsyncLifetime
         _s = new SchedulingTestSupport(_fixture);
         await _s.ArrangeAsync();
         await using var db = _fixture.CreateContext();
-        await new PracticeConfigurationService(db, VisitDayClock).SavePracticeAsync("Alveara Dental", null, null, null, _s.Actor, default);
+        await new PracticeConfigurationService(db, _s.VisitDayClock).SavePracticeAsync("Alveara Dental", null, null, null, _s.Actor, default);
     });
     public Task DisposeAsync() => _fixture.DisposeAsync();
 
     private async Task<PracticeSettingsView> SaveAsync(string? format, string? rowVersion)
     {
         await using var db = _fixture.CreateContext();
-        return await new PracticeConfigurationService(db, VisitDayClock).SaveDateFormatAsync(format, rowVersion, _s.Actor, default);
+        return await new PracticeConfigurationService(db, _s.VisitDayClock).SaveDateFormatAsync(format, rowVersion, _s.Actor, default);
     }
 
     private async Task<PracticeSettingsView> ReadAsync()
     {
         await using var db = _fixture.CreateContext();
-        return await new PracticeConfigurationService(db, VisitDayClock).GetPracticeAsync(default);
+        return await new PracticeConfigurationService(db, _s.VisitDayClock).GetPracticeAsync(default);
     }
 
     private async Task<List<(string EventType, string? Details, Guid? By)>> DateFormatAuditsAsync()

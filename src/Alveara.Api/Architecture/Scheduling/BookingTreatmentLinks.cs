@@ -40,7 +40,8 @@ internal static class BookingTreatmentLinks
     }
 
     /// <summary>Stages the link rows, one plan history event per item and a PHI-free audit row per item, in the caller's save.</summary>
-    public static async Task StageAsync(AlveraDbContext db, IPracticeClock clock, Appointment appointment, IReadOnlyList<Checked> items, Guid actor, CancellationToken ct)
+    public static async Task StageAsync(AlveraDbContext db, IPracticeClock clock, Appointment appointment, IReadOnlyList<Checked> items, Guid actor, CancellationToken ct,
+        string how = "while booking")   // ALV-N036: a replacement carries links with its own wording
     {
         if (items.Count == 0) return;
         var planIds = items.Select(c => c.Plan.Id).Distinct().ToList();
@@ -62,7 +63,7 @@ internal static class BookingTreatmentLinks
                 RevisionNumber = c.Plan.CurrentRevision >= 1 ? c.Plan.CurrentRevision : null, ActorUserId = actor, OccurredAtUtc = appointment.CreatedAtUtc,
             });
             AuditService.Record(db, "TreatmentPlanItemAppointmentLinked", nameof(TreatmentPlan), c.Plan.Id, actor,
-                $"Procedure {c.Code} (item {c.Item.ItemNumber}) of the treatment plan {(c.Plan.ReferenceCode is null ? "without a reference code" : $"with reference {c.Plan.ReferenceCode}")} booked by an appointment on {day} (while booking).");
+                $"Procedure {c.Code} (item {c.Item.ItemNumber}) of the treatment plan {(c.Plan.ReferenceCode is null ? "without a reference code" : $"with reference {c.Plan.ReferenceCode}")} booked by an appointment on {day} ({how}).");
         }
     }
 }

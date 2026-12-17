@@ -3,6 +3,7 @@ using Alveara.Api.Architecture.Documents;
 using Alveara.Api.Architecture.Identity;
 using Alveara.Api.Architecture.Notifications;
 using Alveara.Api.Architecture.Patients;
+using Alveara.Api.Architecture.Scheduling;
 
 namespace Alveara.Api.Data;
 
@@ -15,6 +16,9 @@ namespace Alveara.Api.Data;
 internal static class NotificationModel
 {
     private const string Utc = "'2000-01-01'";
+    internal const string AppointmentLinkCheck = "CK_Notifications_AppointmentLink";   // ALV-N031
+    internal const string RangeCheck = "CK_Notifications_Range";                       // ALV-N031
+    internal const string AppointmentStartCheck = "CK_Notifications_AppointmentStart";   // ALV-N032
 
     /// <summary>Not blank once spaces, tabs and line breaks are removed (LTRIM and RTRIM only remove spaces).</summary>
     internal static string NotBlank(string column) => $"LEN(REPLACE(REPLACE(REPLACE(REPLACE([{column}], N' ', N''), NCHAR(9), N''), NCHAR(10), N''), NCHAR(13), N'')) > 0";
@@ -86,12 +90,14 @@ internal static class NotificationModel
             e.HasOne<Patient>().WithMany().HasForeignKey(x => x.RelatedPatientId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<PatientDocument>().WithMany().HasForeignKey(x => x.RelatedDocumentId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<PatientDocument>().WithMany().HasForeignKey(x => x.RelatedOtherDocumentId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Appointment>().WithMany().HasForeignKey(x => x.RelatedAppointmentId).OnDelete(DeleteBehavior.Restrict);   // ALV-N031
             // one system notification per source event per person, however many times the event is processed; one notification per message per recipient
             e.HasIndex(x => new { x.RecipientUserId, x.SourceKey }).IsUnique().HasFilter("[SourceKey] IS NOT NULL");
             e.HasIndex(x => new { x.MessageId, x.RecipientUserId }).IsUnique().HasFilter("[MessageId] IS NOT NULL");
             // the bell reads this index, not the list
             e.HasIndex(x => new { x.RecipientUserId, x.DeletedAtUtc, x.ReadAtUtc }).IncludeProperties(x => new { x.Priority, x.CreatedAtUtc });
             e.HasIndex(x => x.RelatedPatientId);
+            e.HasIndex(x => x.RelatedAppointmentId);   // ALV-N031: the read-time reminder state joins on it
             e.ToTable(t =>
             {
                 t.HasTrigger("TR_Notifications_Guard");
@@ -111,7 +117,21 @@ internal static class NotificationModel
                     // ALV-N021 A2 (OD-15): a provider-reassignment alert names only its source key (appointment and event): PHI-free, no message, patient or document
                     $"OR ([Kind] = '{NotificationKinds.AppointmentProviderReassigned}' AND [MessageId] IS NULL AND [SourceKey] IS NOT NULL AND [RelatedPatientId] IS NULL AND [RelatedDocumentId] IS NULL AND [RelatedOtherDocumentId] IS NULL) " +
                     // ALV-N026 (PD-25): a backup alert names only its source key (the durable alert record): no message, patient or document
-                    $"OR ([Kind] = '{NotificationKinds.BackupAlert}' AND [MessageId] IS NULL AND [SourceKey] IS NOT NULL AND [RelatedPatientId] IS NULL AND [RelatedDocumentId] IS NULL AND [RelatedOtherDocumentId] IS NULL)");
+                    $"OR ([Kind] = '{NotificationKinds.BackupAlert}' AND [MessageId] IS NULL AND [SourceKey] IS NOT NULL AND [RelatedPatientId] IS NULL AND [RelatedDocumentId] IS NULL AND [RelatedOtherDocumentId] IS NULL) " +
+                    // ALV-N031 (OD-34): the confirmation reminder and summary are PHI-free: a source key only (their appointment or date range is held by the two checks below)
+                    $"OR ([Kind] = '{NotificationKinds.AppointmentConfirmReminder}' AND [MessageId] IS NULL AND [SourceKey] IS NOT NULL AND [RelatedPatientId] IS NULL AND [RelatedDocumentId] IS NULL AND [RelatedOtherDocumentId] IS NULL) " +
+                    $"OR ([Kind] = '{NotificationKinds.AppointmentConfirmSummary}' AND [MessageId] IS NULL AND [SourceKey] IS NOT NULL AND [RelatedPatientId] IS NULL AND [RelatedDocumentId] IS NULL AND [RelatedOtherDocumentId] IS NULL) " +
+                    // ALV-N032 (OD-35): the late notice is PHI-free too: a source key only (its appointment and start are held by the checks below)
+                    $"OR ([Kind] = '{NotificationKinds.AppointmentLate}' AND [MessageId] IS NULL AND [SourceKey] IS NOT NULL AND [RelatedPatientId] IS NULL AND [RelatedDocumentId] IS NULL AND [RelatedOtherDocumentId] IS NULL)");
+                // ALV-N031 (D-2, D-8): an individual reminder, and only it, names its appointment; a summary, and only it, names its inclusive date range
+                // ALV-N032: the late notice names its appointment too, and only it names the start that triggered it
+                t.HasCheckConstraint(AppointmentLinkCheck, $"([Kind] COLLATE Latin1_General_CS_AS IN ('{NotificationKinds.AppointmentConfirmReminder}', '{NotificationKinds.AppointmentLate}') AND [RelatedAppointmentId] IS NOT NULL) " +
+                    $"OR ([Kind] COLLATE Latin1_General_CS_AS NOT IN ('{NotificationKinds.AppointmentConfirmReminder}', '{NotificationKinds.AppointmentLate}') AND [RelatedAppointmentId] IS NULL)");
+                t.HasCheckConstraint(AppointmentStartCheck, $"([Kind] COLLATE Latin1_General_CS_AS = '{NotificationKinds.AppointmentLate}' AND [RelatedAppointmentStartUtc] IS NOT NULL) " +
+                    $"OR ([Kind] COLLATE Latin1_General_CS_AS <> '{NotificationKinds.AppointmentLate}' AND [RelatedAppointmentStartUtc] IS NULL)");
+                t.HasCheckConstraint(RangeCheck, $"([Kind] COLLATE Latin1_General_CS_AS = '{NotificationKinds.AppointmentConfirmSummary}' AND [RelatedRangeFromDate] IS NOT NULL AND [RelatedRangeToDate] IS NOT NULL " +
+                    "AND [RelatedRangeFromDate] <= [RelatedRangeToDate]) " +
+                    $"OR ([Kind] COLLATE Latin1_General_CS_AS <> '{NotificationKinds.AppointmentConfirmSummary}' AND [RelatedRangeFromDate] IS NULL AND [RelatedRangeToDate] IS NULL)");
                 t.HasCheckConstraint("CK_Notifications_SourceKey", "[SourceKey] IS NULL OR (LEN([SourceKey]) > 0 AND [SourceKey] COLLATE Latin1_General_BIN2 NOT LIKE '%[^A-Za-z0-9:._-]%')");
                 // an entry is read before it is deleted; both times are real times
                 t.HasCheckConstraint("CK_Notifications_Times",

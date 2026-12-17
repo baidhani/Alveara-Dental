@@ -147,7 +147,7 @@ public static class LoginThemeRotationWriter
                 var boundary = LoginThemeSchedule.NextBoundary(after, today);
                 var shownNow = LoginThemeSchedule.Resolve(after, zone, now, usable).Theme;                 // the predecessor of the new order (brief 3.4.1 step 2)
                 after = after with { Epochs = [.. after.Epochs.Where(e => e.StartDate != boundary), new(boundary, NewSeed(), shownNow)] };
-                renewal = $"random order renewed: yes, effective {boundary:yyyy-MM-dd}";
+                renewal = string.Create(CultureInfo.InvariantCulture, $"random order renewed: yes, effective {boundary:yyyy-MM-dd}");
             }
             else if (dropped) renewal = "scheduled order dropped";
             after = after with { Epochs = LoginThemeSchedule.Prune(after, today) };
@@ -189,7 +189,7 @@ public static class LoginThemeRotationWriter
 
     private static async Task ReplaceEpochsAsync(AlveraDbContext db, IReadOnlyList<LoginRotationEpochState> before, IReadOnlyList<LoginRotationEpochState> after, CancellationToken ct)
     {
-        static string Key(LoginRotationEpochState e) => $"{e.StartDate:yyyy-MM-dd}|{Convert.ToHexString(e.Seed)}|{e.Preceding}";
+        static string Key(LoginRotationEpochState e) => string.Create(CultureInfo.InvariantCulture, $"{e.StartDate:yyyy-MM-dd}|{Convert.ToHexString(e.Seed)}|{e.Preceding}");
         if (before.Select(Key).SequenceEqual(after.OrderBy(e => e.StartDate).Select(Key))) return;
         await db.LoginThemeRotationEpochs.ExecuteDeleteAsync(ct);
         db.LoginThemeRotationEpochs.AddRange(after.Select(e => new LoginThemeRotationEpoch
@@ -202,7 +202,7 @@ public static class LoginThemeRotationWriter
     private static byte[] NewSeed() => RandomNumberGenerator.GetBytes(LoginThemeRotationEpoch.SeedLength);
 
     private static string Describe(string? period, string? order, string? weekStart, DateOnly? start, IReadOnlyList<LoginTheme> entries) =>
-        $"period {period ?? "none"}, order {order ?? "none"}, week start {weekStart ?? "none"}, start date {start?.ToString("yyyy-MM-dd") ?? "none"}, " +
+        $"period {period ?? "none"}, order {order ?? "none"}, week start {weekStart ?? "none"}, start date {start?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "none"}, " +
         $"{entries.Count} background(s): {(entries.Count == 0 ? "none" : string.Join("; ", entries))}";
 
     private static LoginPresentationException Bad(string code, string message) => new(code, message, 400);

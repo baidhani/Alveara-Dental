@@ -53,6 +53,7 @@ public class ClearanceServiceTests : SafetyTestBase
         var got = ClearanceOf(c);
         Assert.Equal((ClearanceStatuses.Received, "Hana Hygienist", "Letter faxed back", (Guid?)letter, false), (got.Status, got.ReceivedByName, got.ReceivedNote, got.DocumentId, got.DocumentPending));
         Assert.Equal(("cardiac-clearance-2030-01-10.pdf (2030-01-10)", (string?)null), (got.DocumentName, got.DocumentReference));
+        Assert.Equal(("cardiac-clearance-2030-01-10.pdf", (DateOnly?)new DateOnly(2030, 1, 10)), (got.DocumentFileName, got.DocumentDate));   // ALV-N028 G5 (U-095): the parts as their own fields
         Assert.NotNull(got.ReceivedAtUtc);
         Assert.Equal(1, c.Summary.OpenClearanceCount);                    // received is NOT resolved: still open until someone resolves it
 

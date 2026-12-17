@@ -321,6 +321,74 @@ public class CompletedProcedureServiceTests : CompletionTestBase
         Assert.Single(atAcceptance.Procedures);
     }
 
+    /// <summary>
+    /// ALV-N028 U-135 (owner order 2026-12-15): the W23 boundary, with synthetic data. The acceptance is recorded at a fractional second (hh:mm:ss.400). The
+    /// completion form's default is the moment it opens, to the second (the browser truncates, never rounds): a form opened later in that SAME second offers
+    /// hh:mm:ss.000, which is earlier than the acceptance and is refused on the performed time; the next whole second is accepted.
+    /// </summary>
+    [Fact]
+    public async Task A_second_precision_performed_time_from_the_same_second_as_a_fractional_acceptance_is_refused_and_the_next_second_is_accepted()
+    {
+        var diagnosis = await DiagnosisAsync();
+        var procedure = await ProcedureAsync("LOCAL-U135", fee: 100m, description: "Procedure U-135");
+        var plan = await CreateAsync([Item(diagnosis, procedure.Summary.Id)]);
+        var second = new DateTimeOffset(plan.CreatedAtUtc.UtcDateTime.Ticks - plan.CreatedAtUtc.UtcDateTime.Ticks % TimeSpan.TicksPerSecond, TimeSpan.Zero).AddSeconds(2);
+        var acceptedClock = new TestClock(second.AddMilliseconds(400));
+        plan = await WithDb(db => new TreatmentPlanService(db, acceptedClock, CatalogFor(db)).DecideItemAsync(plan.Id, plan.Items[0].Id, "Accepted", null, null, plan.RowVersion, S.Actor, default));
+        Assert.Equal(second.AddMilliseconds(400), await AcceptedAtAsync(plan.Items[0].Id));              // stored to the millisecond
+
+        var formOpenedLaterThatSecond = second.AddMilliseconds(900);
+        var formDefault = new DateTimeOffset(formOpenedLaterThatSecond.Ticks - formOpenedLaterThatSecond.Ticks % TimeSpan.TicksPerSecond, TimeSpan.Zero);
+        Assert.Equal(second, formDefault);
+
+        var refused = await RefusedAsync(() => CompleteAsync(plan, [0], "u135-same-second", performed: formDefault));
+        Assert.Equal(["performedAtUtc"], refused.FieldErrors.Keys.ToArray());
+        Assert.Contains("recorded as accepted", refused.FieldErrors["performedAtUtc"]);
+        Assert.Equal(0, (await SnapshotAsync(plan.Id)).Sets);
+
+        var nextSecond = await CompleteAsync(plan, [0], "u135-next-second", performed: second.AddSeconds(1));
+        Assert.Equal(second.AddSeconds(1), nextSecond.Procedures.Single().PerformedAtUtc);
+    }
+
+    /// <summary>
+    /// ALV-N028 U-135 Option A (owner 2026-12-15): the readiness gives the server's time and, per procedure, the acceptance the performed-time rule compares with
+    /// (to the millisecond; for a legacy completion the adoption's rule; none for a pending or completed procedure), so the screen's default
+    /// max(server time, latest selected acceptance) rounded UP to a whole second is accepted, while the old default (the same second cut down) is refused.
+    /// </summary>
+    [Fact]
+    public async Task Readiness_gives_the_server_time_and_the_applicable_acceptances_and_the_default_built_from_them_is_accepted()
+    {
+        var plan = await AcceptedPlanAsync(2);                                                              // items 0 and 1 accepted, item 2 pending
+        var serverNow = CompletionRules.NormalizeTime(DateTimeOffset.UtcNow).AddMilliseconds(123);
+        var readiness = await Completion(s => s.ReadinessAsync(plan.Id, null, default), new TestClock(serverNow));
+        Assert.Equal(CompletionRules.NormalizeTime(serverNow), readiness.ServerTimeUtc);
+        var accepted0 = await AcceptedAtAsync(plan.Items[0].Id);
+        var accepted1 = await AcceptedAtAsync(plan.Items[1].Id);
+        Assert.Equal(new DateTimeOffset?[] { accepted0, accepted1, null }, readiness.Items.Select(i => i.AcceptedAtUtc).ToArray());
+
+        static DateTimeOffset CeilSecond(DateTimeOffset t) { var r = t.UtcTicks % TimeSpan.TicksPerSecond; return r == 0 ? t : t.AddTicks(TimeSpan.TicksPerSecond - r); }
+        var latest = new[] { accepted0, accepted1 }.Max();
+        var proposed = CeilSecond(new[] { readiness.ServerTimeUtc!.Value, latest }.Max());
+        var oldDefault = new DateTimeOffset(latest.UtcTicks - latest.UtcTicks % TimeSpan.TicksPerSecond, TimeSpan.Zero);
+        if (oldDefault < latest)                                                                             // the old default fails whenever the acceptance has a fraction
+        {
+            // refused on the performed time; here the plan was created in that same second too, so the server may name the plan-creation bound first
+            var old = await RefusedAsync(() => CompleteAsync(plan, [0, 1], "u135-old", performed: oldDefault));
+            Assert.Equal(["performedAtUtc"], old.FieldErrors.Keys.ToArray());
+            Assert.Matches("recorded as accepted|before this plan was created", old.FieldErrors["performedAtUtc"]);
+        }
+        var done = await CompleteAsync(plan, [0, 1], "u135-proposed", performed: proposed);
+        Assert.All(done.Procedures, p => Assert.Equal(proposed, p.PerformedAtUtc));
+
+        var after = await Completion(s => s.ReadinessAsync(plan.Id, null, default));
+        Assert.All(after.Items.Take(2), i => Assert.Null(i.AcceptedAtUtc));                                 // completed: no performed-time rule applies any more
+
+        var (legacyPlan, legacyItem) = await CompletedToothPlanAsync();
+        var legacy = (await Completion(s => s.ReadinessAsync(legacyPlan.Id, null, default))).Items.Single(i => i.ItemId == legacyItem.Id);
+        Assert.True(legacy.LegacyCompleted);
+        Assert.Equal(await AcceptedAtAsync(legacyItem.Id), legacy.AcceptedAtUtc);                           // adoption compares with it
+    }
+
     [Fact]
     public async Task Scheduling_a_procedure_does_not_move_the_time_it_must_not_be_performed_before()
     {

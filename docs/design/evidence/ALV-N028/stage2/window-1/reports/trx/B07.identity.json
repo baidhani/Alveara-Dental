@@ -1,0 +1,28 @@
+{
+ "schema": "alv-n028-backend-batch-identity/1",
+ "batch": "B07",
+ "candidate": "72161ecd93098a9dab7180203066e2957b3a9b36",
+ "headBefore": "72161ecd93098a9dab7180203066e2957b3a9b36",
+ "recordedTestAssembly": {
+  "Alveara.Api.ChainHost.dll": "e30b3b3563a79526c89f893117b5939b78d9f2d75a56c811476a8a51222f1385",
+  "Alveara.Api.TestSupport.dll": "1fb5b90587c805a4891df1169b73f3cbfd49a6b6e5813716b87160a5cce1a058",
+  "Alveara.Api.Tests.dll": "f411c7f5006adec83700d6503fd240c2877131251e27cc7fdc7db65634ee452b",
+  "Alveara.Api.dll": "b34feed3593d02dde94dc3987a66f8dc96528cd13fb64405441d4bfe9afc772a"
+ },
+ "before": {
+  "Alveara.Api.ChainHost.dll": "e30b3b3563a79526c89f893117b5939b78d9f2d75a56c811476a8a51222f1385",
+  "Alveara.Api.TestSupport.dll": "1fb5b90587c805a4891df1169b73f3cbfd49a6b6e5813716b87160a5cce1a058",
+  "Alveara.Api.Tests.dll": "f411c7f5006adec83700d6503fd240c2877131251e27cc7fdc7db65634ee452b",
+  "Alveara.Api.dll": "b34feed3593d02dde94dc3987a66f8dc96528cd13fb64405441d4bfe9afc772a"
+ },
+ "startedUtc": "2026-12-17T15:36:19.625Z",
+ "after": {
+  "Alveara.Api.ChainHost.dll": "e30b3b3563a79526c89f893117b5939b78d9f2d75a56c811476a8a51222f1385",
+  "Alveara.Api.TestSupport.dll": "1fb5b90587c805a4891df1169b73f3cbfd49a6b6e5813716b87160a5cce1a058",
+  "Alveara.Api.Tests.dll": "f411c7f5006adec83700d6503fd240c2877131251e27cc7fdc7db65634ee452b",
+  "Alveara.Api.dll": "b34feed3593d02dde94dc3987a66f8dc96528cd13fb64405441d4bfe9afc772a"
+ },
+ "headAfter": "72161ecd93098a9dab7180203066e2957b3a9b36",
+ "endedUtc": "2026-12-17T15:56:43.336Z",
+ "dotnetExit": 0
+}

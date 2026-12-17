@@ -1,0 +1,51 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W50",
+ "config": "playwright.provider-specialty.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "provider-specialty-real-backend.spec.ts",
+   "title": "P1 add a provider with a standard specialty",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "provider-specialty-real-backend.spec.ts",
+   "title": "P2 add a provider with a custom specialty: the field errors first, then saved",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "provider-specialty-real-backend.spec.ts",
+   "title": "P6 the scheduling preview shows the display strings",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "provider-specialty-real-backend.spec.ts",
+   "title": "P3 an ineligible staff member is refused (UI beside the field, and the API strictly) and no provider is created",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "provider-specialty-real-backend.spec.ts",
+   "title": "P4 a role change makes a provider need review: badge and sentence, no Edit, Inactivate works, no Reactivate; restoring the role restores both",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "provider-specialty-real-backend.spec.ts",
+   "title": "P5 edit the custom provider to a standard specialty",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "provider-specialty-real-backend.spec.ts",
+   "title": "M the visual matrix: list with the badge, form with a field error, catalogue failure (3 viewports x 2 themes)",
+   "status": "passed"
+  }
+ ]
+}

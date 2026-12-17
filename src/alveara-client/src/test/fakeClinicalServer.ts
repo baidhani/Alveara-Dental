@@ -58,6 +58,7 @@ export class FakeClinicalServer extends FakePatientServer {
       const c = this.perio.charts.find((x) => x.id === id && x.patientId === patientId);
       return c ? `Periodontal chart of ${c.recordedAtUtc.slice(0, 10)}` : undefined;
     };
+    this.diagnoses.linkDateOf = (type, id) => (type === "PerioExam" ? this.perio.charts.find((x) => x.id === id)?.recordedAtUtc.slice(0, 10) ?? null : null);   // UTC date stands in for the practice date (fakes run in UTC)
     this.diagnoses.encounterOf = (id) => { const e = this.encounters.get(id); return e ? { patientId: e.patientId, at: e.at } : undefined; };
   }
 

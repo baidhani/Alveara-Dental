@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./support/realBackendTest";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { createHash } from "node:crypto";
@@ -288,6 +288,37 @@ test("PERMISSIONS: granting the dentist only the readable-record permission give
   expect(own).toHaveLength(1);
   expect(own[0].requestedBy).toBeTruthy();
   evidence.permissions = { dentistAllPatients: 403, dentistPackage: 403, dentistOwnHistoryRows: own.length };
+});
+
+// ALV-N028 G10 (OD-10 in the browser): a complete output is refused, never cut down, when the person may not see every part of the record - and the screen says so
+test("OD-10 REFUSALS: a dentist granted the package permission but not every part of the record is refused a package and a clinical record copy, with the reason on screen", async () => {
+  const version = (await api(admin, "get", "/api/permissions/effective")).body.version as number;
+  const grant = await api(admin, "put", "/api/permissions/overrides", { role: "Dentist", permission: "ExportPatientData", effect: "Grant", reason: "Walkthrough OD-10", expectedVersion: version, confirmed: true }, { "Idempotency-Key": `ex-grant-od10-${stamp}` });
+  expect(grant.status).toBe(200);
+  const od10 = "This makes a complete copy of the record, and you may not see all of it, so nothing was made. A permission-filtered readable record may be available to you instead.";
+  const before = ((await api(admin, "get", "/api/patient-exports/history")).body as any[]).length;
+  let downloads = 0;
+  dentist.on("download", () => { downloads += 1; });
+
+  await dentist.goto("/admin/exports");
+  await chooseScreenPatient(dentist, `Rivera${stamp}`);
+  await dentist.getByRole("button", { name: "Create package", exact: true }).click();
+  await expect(dentist.getByText(od10)).toBeVisible();
+  await expect(dentist.getByText("You do not have permission to do that.")).toHaveCount(0);
+  await shot(dentist, "07b-od10-package-refused.png");
+
+  // a dentist does hold every permission a clinical record copy needs (OD-10 lets them make it); take one part of the record away - outside cases - so the copy
+  // is no longer complete for them. The Clinical tab itself stays open to them.
+  const v2 = (await api(admin, "get", "/api/permissions/effective")).body.version as number;
+  expect((await api(admin, "put", "/api/permissions/overrides", { role: "Dentist", permission: "ViewExternalCases", effect: "Revoke", reason: "Walkthrough OD-10 copy", expectedVersion: v2, confirmed: true }, { "Idempotency-Key": `ex-revoke-od10-${stamp}` })).status).toBe(200);
+  await dentist.goto(`/patients/${ids.ann}/clinical`);                                                // the copy sits with the clinical notes (U-034)
+  await dentist.getByRole("button", { name: "Clinical record copy (PDF)" }).click();
+  await expect(dentist.getByText(`Nothing was printed. ${od10}`)).toBeVisible();
+  await shot(dentist, "07c-od10-copy-refused.png");
+
+  expect(downloads).toBe(0);                                                                            // nothing was handed over
+  expect(((await api(admin, "get", "/api/patient-exports/history")).body as any[]).length).toBe(before);   // and nothing was recorded as an export
+  evidence.od10Refusals = { packageMessageShown: true, copyMessageShown: true, downloads, historyUnchanged: true };
 });
 
 test("HISTORY AND AUDIT: every export names who and when and no patient, and the audit log holds the three kinds of event", async () => {

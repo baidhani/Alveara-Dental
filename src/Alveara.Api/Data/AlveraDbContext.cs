@@ -44,6 +44,8 @@ public partial class AlveraDbContext(DbContextOptions<AlveraDbContext> options) 
 
     // ALV-N003: practice/scheduling configuration.
     public DbSet<PracticeSettings> PracticeSettings => Set<PracticeSettings>();
+    public DbSet<PracticeOpeningDay> PracticeOpeningDays => Set<PracticeOpeningDay>();     // ALV-N031
+    public DbSet<PracticeClosureDate> PracticeClosureDates => Set<PracticeClosureDate>();   // ALV-N031
     public DbSet<PracticeSetupProgress> PracticeSetupProgress => Set<PracticeSetupProgress>();   // ALV-N034
     public DbSet<PracticeLocation> PracticeLocations => Set<PracticeLocation>();
     public DbSet<Operatory> Operatories => Set<Operatory>();
@@ -262,20 +264,7 @@ public partial class AlveraDbContext(DbContextOptions<AlveraDbContext> options) 
             e.Property(p => p.Id).ValueGeneratedNever();
             e.Property(p => p.State).HasMaxLength(16);
         });
-        modelBuilder.Entity<PracticeSettings>(e =>
-        {
-            e.Property(s => s.Name).HasMaxLength(120);
-            e.Property(s => s.Phone).HasMaxLength(40);
-            e.Property(s => s.AddressLine).HasMaxLength(200);
-            e.Property(s => s.DefaultCountry).HasMaxLength(2).IsFixedLength().IsUnicode(false);   // ALV-N025
-            e.Property(s => s.RowVersion).IsRowVersion();
-            // ALV-N021 A2 (M1): both visit settings default to required, for the existing row too
-            e.Property(s => s.ConfirmationRequired).HasDefaultValue(true);
-            e.Property(s => s.MarkReadyRequired).HasDefaultValue(true);
-            // ALV-N027 slice 8 (PD-37): the screen date format, MDY for the existing row too, held to the three codes by a CHECK on any collation
-            e.Property(s => s.DateFormat).HasMaxLength(8).HasDefaultValue(PracticeDateFormats.Mdy);
-            e.ToTable(t => t.HasCheckConstraint(PracticeDateFormats.CheckName, PracticeDateFormats.CheckSql));
-        });
+        PracticeSettingsModel.Configure(modelBuilder);   // ALV-N031: practice settings and the practice calendar, moved to Data/PracticeSettingsModel.cs
 
         modelBuilder.Entity<PracticeLocation>(e =>
         {
@@ -452,72 +441,7 @@ public partial class AlveraDbContext(DbContextOptions<AlveraDbContext> options) 
             e.HasIndex(h => new { h.PatientId, h.ChangedAtUtc });
         });
 
-        // STORY-004: appointments. Every relationship is Restrict (a provider, operatory, type or patient with appointments can
-        // never be deleted out from under them). The period indexes serve the overlap checks; the unique ScheduleKey makes a
-        // retried request unable to book twice; the check constraint is a last line of defence against an inverted period.
-        modelBuilder.Entity<Appointment>(e =>
-        {
-            e.Property(a => a.Status).HasMaxLength(20);
-            e.Property(a => a.ScheduleKey).HasMaxLength(100);
-            e.Property(a => a.RowVersion).IsRowVersion();
-            e.HasOne<Patient>().WithMany().HasForeignKey(a => a.PatientId).OnDelete(DeleteBehavior.Restrict);
-            e.HasOne<ProviderProfile>().WithMany().HasForeignKey(a => a.ProviderProfileId).OnDelete(DeleteBehavior.Restrict);
-            e.HasOne<Operatory>().WithMany().HasForeignKey(a => a.OperatoryId).OnDelete(DeleteBehavior.Restrict);
-            e.HasOne<AppointmentType>().WithMany().HasForeignKey(a => a.AppointmentTypeId).OnDelete(DeleteBehavior.Restrict);
-            e.HasIndex(a => new { a.ProviderProfileId, a.StartUtc });
-            e.HasIndex(a => new { a.OperatoryId, a.StartUtc });
-            e.HasIndex(a => new { a.PatientId, a.StartUtc });
-            e.HasIndex(a => a.ScheduleKey).IsUnique().HasFilter("[ScheduleKey] IS NOT NULL");
-            e.ToTable(t => t.HasCheckConstraint("CK_Appointments_Period", "[EndUtc] > [StartUtc]"));
-            // ALV-004-C01
-            e.Property(a => a.Notes).HasMaxLength(1000);
-            e.Property(a => a.CancelReason).HasMaxLength(400);
-            e.HasIndex(a => new { a.Status, a.StartUtc });
-            // STORY-011: patient flow. The database refuses an unknown flow state, and refuses any flow beyond Scheduled on an appointment
-            // that is Cancelled or NoShow (last line of defence behind the service's rule).
-            e.Property(a => a.FlowState).HasMaxLength(20).HasDefaultValue(PatientFlowStates.Scheduled);
-            e.ToTable(t =>
-            {
-                // ALV-011-C01 widened this from STORY-011's four states to the full visit chain (the original four keep their values)
-                // Case-sensitive on purpose: the database's default collation ignores case, which would let 'completed' in - a value the application treats as unknown.
-                t.HasCheckConstraint("CK_Appointments_FlowState",
-                    "[FlowState] COLLATE Latin1_General_CS_AS IN ('Scheduled','Confirmed','CheckedIn','Ready','Seated','InTreatment','CheckedOut','Completed')");
-                t.HasCheckConstraint("CK_Appointments_FlowNeedsScheduled", "[FlowState] = 'Scheduled' OR [Status] = 'Scheduled'");
-            });
-            // ALV-011-C01: the visit-time provider and operatory (Restrict like every relationship), and the index the live board and the occupancy check read.
-            e.HasOne<ProviderProfile>().WithMany().HasForeignKey(a => a.VisitProviderProfileId).OnDelete(DeleteBehavior.Restrict);
-            e.HasOne<Operatory>().WithMany().HasForeignKey(a => a.VisitOperatoryId).OnDelete(DeleteBehavior.Restrict);
-            e.HasIndex(a => new { a.FlowState, a.StartUtc });
-            // ALV-N021 A2 (M1, OD-19): the cancel category is one of the controlled list (case-sensitive), and only a cancelled appointment may carry one
-            e.Property(a => a.CancelCategory).HasMaxLength(20);
-            e.ToTable(t => t.HasCheckConstraint("CK_Appointments_CancelCategory",
-                $"[CancelCategory] IS NULL OR ([Status] = '{AppointmentStatuses.Cancelled}' AND [CancelCategory] COLLATE Latin1_General_CS_AS IN ({PrescriptionModel.In(AppointmentCancelCategories.All)}))"));
-        });
-
-        // ALV-004-C01: an appointment's history. Append-only; Restrict like every other relationship.
-        modelBuilder.Entity<AppointmentEvent>(e =>
-        {
-            e.Property(v => v.EventType).HasMaxLength(20);
-            e.Property(v => v.Detail).HasMaxLength(400);
-            // ALV-N021 A2 (M1): the reason and category of a move (reason never blank when given)
-            e.Property(v => v.Reason).HasMaxLength(500);
-            e.Property(v => v.Category).HasMaxLength(20);
-            // ALV-N021 A2 (M4): a move's destination - an id always with its non-blank name, and only on the three move events
-            e.Property(v => v.NewProviderName).HasMaxLength(MoveDestination.NameMaxLength);
-            e.Property(v => v.NewOperatoryName).HasMaxLength(MoveDestination.NameMaxLength);
-            e.ToTable(t =>
-            {
-                t.HasCheckConstraint("CK_AppointmentEvents_Reason", "[Reason] IS NULL OR LEN(LTRIM(RTRIM([Reason]))) > 0");
-                t.HasCheckConstraint("CK_AppointmentEvents_NewProvider",
-                    "([NewProviderProfileId] IS NULL AND [NewProviderName] IS NULL) OR ([NewProviderProfileId] IS NOT NULL AND [NewProviderName] IS NOT NULL AND LEN(LTRIM(RTRIM([NewProviderName]))) > 0)");
-                t.HasCheckConstraint("CK_AppointmentEvents_NewOperatory",
-                    "([NewOperatoryId] IS NULL AND [NewOperatoryName] IS NULL) OR ([NewOperatoryId] IS NOT NULL AND [NewOperatoryName] IS NOT NULL AND LEN(LTRIM(RTRIM([NewOperatoryName]))) > 0)");
-                t.HasCheckConstraint("CK_AppointmentEvents_Destination",
-                    "([NewStartUtc] IS NULL AND [NewProviderProfileId] IS NULL AND [NewOperatoryId] IS NULL) OR [EventType] IN ('Rescheduled','ProviderReassigned','RoomChanged')");
-            });
-            e.HasOne<Appointment>().WithMany().HasForeignKey(v => v.AppointmentId).OnDelete(DeleteBehavior.Restrict);
-            e.HasIndex(v => new { v.AppointmentId, v.OccurredAtUtc });
-        });
+        AppointmentModel.Configure(modelBuilder);   // ALV-N036 (owner exception E-1): moved to Data/AppointmentModel.cs
 
         // ALV-N010: versioned forms. Versions and signed snapshots are never updated or deleted (see the SaveChanges guard and the
         // database triggers in the AddVersionedForms migration); every relationship is Restrict. The unique indexes are the
@@ -674,6 +598,7 @@ public partial class AlveraDbContext(DbContextOptions<AlveraDbContext> options) 
         NotificationModel.Configure(modelBuilder);
         PermissionPolicyModel.Configure(modelBuilder);
         LoginPresentationModel.Configure(modelBuilder);
+        modelBuilder.HasSequence<long>(Architecture.History.HistoryOrder.SequenceName).StartsAt(1).IncrementsBy(1);   // U-123: one sequence for the three recorded-order histories
         FollowUpModel.Configure(modelBuilder);
         RecallModel.Configure(modelBuilder);
         ExternalCaseModel.Configure(modelBuilder);

@@ -7,13 +7,16 @@ namespace Alveara.Api.Architecture.Patients.Portability.Package;
 public sealed partial class ReadableRecordLoader
 {
     /// <summary>Appointments, billing, documents and the smaller parts of the record (periodontal sessions, forms, follow-ups, referrals and lab cases, recall).</summary>
-    private async Task<List<ReadableSection>> AdministrativeSectionsAsync(Guid patientId, Dictionary<Guid, string> providers, PrintDateStyle style, CancellationToken ct)
+    private async Task<List<ReadableSection>> AdministrativeSectionsAsync(Guid patientId, Dictionary<Guid, string> providers, PrintDateStyle style, Documents.DocumentReadScope? documentScope, CancellationToken ct)
     {
         var appointments = await db.Appointments.AsNoTracking().Where(a => a.PatientId == patientId).OrderBy(a => a.StartUtc).ToListAsync(ct);
         var types = await db.AppointmentTypes.AsNoTracking().ToDictionaryAsync(t => t.Id, t => t.Name, ct);
         var operatories = await db.Operatories.AsNoTracking().ToDictionaryAsync(o => o.Id, o => o.Name, ct);
         var entries = await db.BillingEntries.AsNoTracking().Where(e => e.PatientId == patientId).OrderBy(e => e.EntryNumber).ToListAsync(ct);
-        var documents = await db.Documents.AsNoTracking().Where(d => d.PatientId == patientId).OrderBy(d => d.DocumentDate).ThenBy(d => d.ImportedAtUtc).ToListAsync(ct);
+        // U-019 (OD-2): with a read scope, only documents in categories it reads are listed, the others left out as if absent (PD-24, as in the document library)
+        var readable = documentScope is null ? null : await documentScope.ReadableCategoryIdsAsync(db, ct);
+        var documents = await db.Documents.AsNoTracking().Where(d => d.PatientId == patientId && (readable == null || readable.Contains(d.CategoryId)))
+            .OrderBy(d => d.DocumentDate).ThenBy(d => d.ImportedAtUtc).ToListAsync(ct);
         var categories = await db.DocumentCategories.AsNoTracking().ToDictionaryAsync(c => c.Id, c => c.Name, ct);
         var perio = await db.PerioSessions.AsNoTracking().Where(s => s.PatientId == patientId).OrderBy(s => s.StartedAtUtc).ToListAsync(ct);
         var forms = await db.PatientForms.AsNoTracking().Where(f => f.PatientId == patientId).OrderBy(f => f.StartedAtUtc).ToListAsync(ct);
@@ -36,7 +39,8 @@ public sealed partial class ReadableRecordLoader
                 entries.Select(e => Row(e.EntryNumber.ToString(Inv), Day(e.RecordedAtUtc, style), e.Kind, Money(e.Amount), Parts(e.ProcedureCode, e.ProcedureDescription), e.PaymentMethod, e.Reason)).ToList(), billingNote),
             new("documents", "Documents", ["Date", "Document", "Category", "Type", "Size (bytes)", "Status", "SHA-256"],
                 documents.Select(d => Row(Day(d.DocumentDate, style), Parts(d.Description, d.OriginalFileName), categories.GetValueOrDefault(d.CategoryId, ""), d.DetectedType, d.SizeBytes.ToString(Inv), d.Status, d.Sha256)).ToList(),
-                "Documents are listed here. The files themselves are only in the complete export package."),
+                documentScope is null ? "Documents are listed here. The files themselves are only in the complete export package."
+                    : "Documents you may read are listed here. The files themselves are only in the complete export package."),
             new("periodontal", "Periodontal charting sessions", ["Started", "Status", "Closed"],
                 perio.Select(s => Row(Moment(s.StartedAtUtc, style), s.Status, Day(s.ClosedAtUtc, style))).ToList()),
             new("forms", "Patient forms", ["Started", "Form", "Status"],

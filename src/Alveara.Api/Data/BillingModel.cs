@@ -16,6 +16,15 @@ namespace Alveara.Api.Data;
 internal static class BillingModel
 {
     private static string In(IEnumerable<string> values) => TreatmentPlanModel.In(values);
+
+    // ALV-N032: the one-fee index and the same-patient trigger (51327), created by migration AddLateArrivalAndNoShow
+    public const string NoShowFeeIndex = "UX_BillingEntries_NoShowFee_Appointment";
+    public const string NoShowFeeTrigger = "TR_BillingEntries_NoShowFee";
+    public const string NoShowFeeTriggerSql = @"CREATE TRIGGER [TR_BillingEntries_NoShowFee] ON [BillingEntries] AFTER INSERT AS
+BEGIN
+    IF EXISTS (SELECT 1 FROM inserted i LEFT JOIN [Appointments] a ON a.Id = i.AppointmentId WHERE i.Kind = 'NoShowFee' AND (a.Id IS NULL OR a.PatientId <> i.PatientId))
+        THROW 51327, 'A no-show fee is for an appointment of the same patient.', 1;
+END";
     private static string NoControl(string column) => TreatmentPlanModel.NoControl(column);
 
     public static void Configure(ModelBuilder modelBuilder)
@@ -48,6 +57,9 @@ internal static class BillingModel
             e.HasOne<BillingPaymentMethod>().WithMany().HasForeignKey(x => x.PaymentMethodId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<BillingEntry>().WithMany().HasForeignKey(x => x.RefundsEntryId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<BillingEntry>().WithMany().HasForeignKey(x => x.ReplacesEntryId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Architecture.Scheduling.Appointment>().WithMany().HasForeignKey(x => x.AppointmentId).OnDelete(DeleteBehavior.Restrict);   // ALV-N032
+            // ALV-N032 (D-7): one no-show fee per appointment, ever - a reversed fee is never posted again
+            e.HasIndex(x => x.AppointmentId).IsUnique().HasFilter("[AppointmentId] IS NOT NULL").HasDatabaseName(NoShowFeeIndex);
             e.HasIndex(x => new { x.AccountId, x.EntryNumber }).IsUnique();
             e.HasIndex(x => new { x.AccountId, x.IdempotencyKey }).IsUnique();
             // at most one charge per plan procedure (only charges carry a plan procedure), and an entry is reversed at most once (only reversals carry the entry they undo)
@@ -63,12 +75,17 @@ internal static class BillingModel
                 t.HasTrigger("TR_BillingEntries_Links");
                 t.HasTrigger("TR_BillingEntries_Reversals");
                 t.HasTrigger("TR_BillingEntries_Refunds");
+                t.HasTrigger(NoShowFeeTrigger);   // ALV-N032
+                // ALV-N032: a no-show fee names its appointment and nothing a charge, payment or correction names; only it may name an appointment or have no recorder
+                t.HasCheckConstraint("CK_BillingEntries_NoShowFee",
+                    "([Kind] = 'NoShowFee' AND [AppointmentId] IS NOT NULL AND [ReversesEntryId] IS NULL AND [RefundsEntryId] IS NULL AND [ReplacesEntryId] IS NULL AND [PaidByPatientId] IS NULL) " +
+                    "OR ([Kind] <> 'NoShowFee' AND [AppointmentId] IS NULL AND [RecordedByUserId] IS NOT NULL)");
                 t.HasCheckConstraint("CK_BillingEntries_Number", "[EntryNumber] >= 1");
                 t.HasCheckConstraint("CK_BillingEntries_Key", $"LEN(LTRIM(RTRIM([IdempotencyKey]))) > 0 AND {NoControl("IdempotencyKey")}");
                 t.HasCheckConstraint("CK_BillingEntries_Kind", $"[Kind] COLLATE Latin1_General_CS_AS IN ({In(BillingKinds.All)})");
                 t.HasCheckConstraint("CK_BillingEntries_Max", $"ABS([Amount]) <= {BillingLimits.AmountMax:F2}");
                 t.HasCheckConstraint("CK_BillingEntries_Sign",
-                    "([Kind] IN ('Charge', 'Refund') AND [Amount] > 0) OR ([Kind] = 'Payment' AND [Amount] < 0) OR ([Kind] IN ('Adjustment', 'Reversal') AND [Amount] <> 0)");
+                    "([Kind] IN ('Charge', 'Refund', 'NoShowFee') AND [Amount] > 0) OR ([Kind] = 'Payment' AND [Amount] < 0) OR ([Kind] IN ('Adjustment', 'Reversal') AND [Amount] <> 0)");
                 // only a charge names a plan procedure and carries its code and description
                 t.HasCheckConstraint("CK_BillingEntries_ChargeSource",
                     "([Kind] = 'Charge' AND [PlanItemId] IS NOT NULL AND [ProcedureCode] IS NOT NULL AND LEN(LTRIM(RTRIM([ProcedureCode]))) > 0 AND [ProcedureDescription] IS NOT NULL AND LEN(LTRIM(RTRIM([ProcedureDescription]))) > 0) " +
@@ -78,7 +95,7 @@ internal static class BillingModel
                 // an adjustment and a reversal always say why; a charge carries no note; a payment's note is optional but never blank
                 t.HasCheckConstraint("CK_BillingEntries_Reason",
                     "([Kind] IN ('Adjustment', 'Reversal', 'Refund') AND [Reason] IS NOT NULL AND LEN(LTRIM(RTRIM([Reason]))) > 0) " +
-                    "OR ([Kind] = 'Payment' AND ([Reason] IS NULL OR LEN(LTRIM(RTRIM([Reason]))) > 0)) OR ([Kind] = 'Charge' AND [Reason] IS NULL)");
+                    "OR ([Kind] = 'Payment' AND ([Reason] IS NULL OR LEN(LTRIM(RTRIM([Reason]))) > 0)) OR ([Kind] IN ('Charge', 'NoShowFee') AND [Reason] IS NULL)");
                 // ALV-007-C01: a reversal names the entry it undoes and nothing else does; who paid and which configured method are about payments only
                 t.HasCheckConstraint("CK_BillingEntries_Reverses", "([Kind] = 'Reversal' AND [ReversesEntryId] IS NOT NULL) OR ([Kind] <> 'Reversal' AND [ReversesEntryId] IS NULL)");
                 // ALV-007-C02: who paid is about payments only (a refund goes back to the recorded payer, derived from the payment, never chosen); the configured method is about a payment or a refund (a refund always names one)

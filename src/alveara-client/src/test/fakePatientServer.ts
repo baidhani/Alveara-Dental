@@ -32,6 +32,8 @@ export function makePatient(over: Partial<Stored> & { id: string }): Stored {
 }
 
 export class FakePatientServer {
+  /** U-124: every patient search the client made, to prove the term travels in the body and never in the URL. */
+  searchRequests: { method: string; url: string; body: Record<string, unknown> | null }[] = [];
   patients = new Map<string, Stored>();
   permissions: string[] = ["ViewPatientRecords", "RegisterPatients", "EditPatients"];
   /** ALV-N021 A3-R02: the practice zone the fake session reports (null = none); the scheduling snapshot's zone is separate. */
@@ -141,9 +143,12 @@ export class FakePatientServer {
     const id = path.split("/")[3];
     const sub = path.split("/")[4];
 
-    if (method === "GET" && path === "/api/patients") {
-      const q = (u.searchParams.get("q") ?? "").toLowerCase();
-      const includeInactive = u.searchParams.get("includeInactive") === "true";
+    // U-124: as the server - a search term in the address is refused; the search itself is POST /api/patients/search with the term in the body
+    if (method === "GET" && path === "/api/patients" && u.searchParams.has("q")) return json(400, { error: "search_term_in_url", message: "Send the search term in the body." });
+    if ((method === "GET" && path === "/api/patients") || (method === "POST" && path === "/api/patients/search")) {
+      this.searchRequests.push({ method, url: String(url), body });
+      const q = String((method === "POST" ? body?.q : "") ?? "").toLowerCase();
+      const includeInactive = method === "POST" ? body?.includeInactive === true : u.searchParams.get("includeInactive") === "true";
       const rows = [...this.patients.values()]
         .filter((p) => (includeInactive || p.isActive) && (q === "" || `${p.firstName} ${p.lastName}`.toLowerCase().includes(q)))
         .map((p) => ({ id: p.id, firstName: p.firstName, middleName: null, lastName: p.lastName, dateOfBirth: p.dateOfBirth, age: 40, sex: p.sex, phone: p.phone, city: p.city, state: p.state, isActive: p.isActive, mrn: p.mrn }));

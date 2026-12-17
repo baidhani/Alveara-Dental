@@ -28,20 +28,20 @@ public class VisitWorkflowSettingsTests : IAsyncLifetime
         await _s.ArrangeAsync();
         _ann = await _s.PatientAsync();
         await using var db = _fixture.CreateContext();
-        await new PracticeConfigurationService(db, VisitDayClock).SavePracticeAsync("Alveara Dental", null, null, null, _s.Actor, default);
+        await new PracticeConfigurationService(db, _s.VisitDayClock).SavePracticeAsync("Alveara Dental", null, null, null, _s.Actor, default);
     });
     public Task DisposeAsync() => _fixture.DisposeAsync();
 
     private async Task<PracticeSettingsView> SaveAsync(bool? confirmation, bool? ready, string? rowVersion)
     {
         await using var db = _fixture.CreateContext();
-        return await new PracticeConfigurationService(db, VisitDayClock).SaveVisitWorkflowAsync(confirmation, ready, rowVersion, _s.Actor, default);
+        return await new PracticeConfigurationService(db, _s.VisitDayClock).SaveVisitWorkflowAsync(confirmation, ready, rowVersion, _s.Actor, default);
     }
 
     private async Task<PracticeSettingsView> ReadAsync()
     {
         await using var db = _fixture.CreateContext();
-        return await new PracticeConfigurationService(db, VisitDayClock).GetPracticeAsync(default);
+        return await new PracticeConfigurationService(db, _s.VisitDayClock).GetPracticeAsync(default);
     }
 
     private async Task<int> AuditCountAsync()
@@ -53,7 +53,7 @@ public class VisitWorkflowSettingsTests : IAsyncLifetime
     private async Task<AppointmentView> BookAsync(int hour) => (await _s.ScheduleAsync(_s.Request(_ann, At(hour, 0)))).Appointment;
 
     private Task<AppointmentView> CheckInAsync(AppointmentView a) =>
-        _s.FlowAsync(f => f.TransitionAsync(a.Id, VisitStates.CheckedIn, a.RowVersion, _s.Desk, default), VisitDayClock);
+        _s.FlowAsync(f => f.TransitionAsync(a.Id, VisitStates.CheckedIn, a.RowVersion, _s.Desk, default), _s.VisitDayClock);
 
     // ---------- OD-03 / OD-04 ----------
 
@@ -131,7 +131,7 @@ public class VisitWorkflowSettingsTests : IAsyncLifetime
         var legacy = await _s.ReloadAsync(a.Id);
 
         var e = await Assert.ThrowsAsync<SchedulingException>(() =>
-            _s.FlowAsync(f => f.TransitionAsync(a.Id, VisitStates.Completed, legacy.RowVersion, _s.Desk, default), VisitDayClock));
+            _s.FlowAsync(f => f.TransitionAsync(a.Id, VisitStates.Completed, legacy.RowVersion, _s.Desk, default), _s.VisitDayClock));
         Assert.Equal((409, "checkout_incomplete"), (e.StatusCode, e.Code));
         Assert.Contains("departure", e.Reason);
         Assert.Contains("follow_up", e.Reason);
@@ -148,10 +148,19 @@ public class VisitWorkflowSettingsTests : IAsyncLifetime
         var routes = typeof(Program).Assembly.GetTypes()
             .Where(t => typeof(ControllerBase).IsAssignableFrom(t) && !t.IsAbstract)
             .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
-                .SelectMany(m => m.GetCustomAttributes<HttpMethodAttribute>().Select(h => $"{t.Name}.{m.Name} {h.Template}")))
+                .SelectMany(m => m.GetCustomAttributes<HttpMethodAttribute>().Select(h => (
+                    Name: $"{t.Name}.{m.Name} {h.Template}",
+                    Path: $"{t.GetCustomAttribute<RouteAttribute>()?.Template}/{h.Template}".TrimEnd('/'),
+                    Verbs: string.Join(",", h.HttpMethods)))))
             .ToList();
         Assert.True(routes.Count > 100, "the route scan found the controllers");
-        var noShow = routes.Where(r => r.Contains("no-show", StringComparison.OrdinalIgnoreCase) || r.Contains("noshow", StringComparison.OrdinalIgnoreCase)).ToList();
-        Assert.Equal("AppointmentsController.NoShow {id:guid}/no-show", Assert.Single(noShow));
+        static bool NamesNoShow(string text) => text.Contains("no-show", StringComparison.OrdinalIgnoreCase) || text.Contains("noshow", StringComparison.OrdinalIgnoreCase);
+        var noShow = routes.Where(r => NamesNoShow(r.Name) || NamesNoShow(r.Path)).ToList();
+        // ALV-N028 U-141: ALV-N032 S1 (aed3fd1) added the practice's late and no-show fee settings (read and save, ALV-N032 brief). They configure
+        // the practice and touch no visit; every other no-show route acts on a visit, and the only one of those marks a no-show.
+        var settings = noShow.Where(r => r.Path.StartsWith("api/config/", StringComparison.Ordinal)).Select(r => $"{r.Name} {r.Verbs} {r.Path}").Order().ToList();
+        Assert.Equal(["LateNoShowSettingsController.Get  GET api/config/practice/late-and-no-show", "LateNoShowSettingsController.Save  PUT api/config/practice/late-and-no-show"], settings);
+        var visitRoutes = noShow.Where(r => !r.Path.StartsWith("api/config/", StringComparison.Ordinal)).Select(r => r.Name).ToList();
+        Assert.Equal("AppointmentsController.NoShow {id:guid}/no-show", Assert.Single(visitRoutes));
     }
 }

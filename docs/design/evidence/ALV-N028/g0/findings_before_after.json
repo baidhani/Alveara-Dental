@@ -1,0 +1,342 @@
+[
+ {
+  "id": "U-001",
+  "before": "UNASSIGNED",
+  "after": "ASSIGNED -> ALV-N028 preflight G5 (OD-6, 2026-12-11) (G0 2026-12-11). Earlier text: UNASSIGNED"
+ },
+ {
+  "id": "U-002",
+  "before": "UNASSIGNED",
+  "after": "ASSIGNED -> ALV-N028 preflight G5 if narrowly scoped (OD-6, 2026-12-11) (G0 2026-12-11). Earlier text: UNASSIGNED"
+ },
+ {
+  "id": "U-003",
+  "before": "UNASSIGNED",
+  "after": "ASSIGNED -> ALV-N028 preflight (OD-4, 2026-12-11): G3 test, G5 fix if it reproduces (G0 2026-12-11). Earlier text: UNASSIGNED"
+ },
+ {
+  "id": "U-004",
+  "before": "UNASSIGNED",
+  "after": "ASSIGNED -> ALV-N046 (OD-6, 2026-12-11; placement pending); a verified integrity defect found in G5 is fixed before the freeze (G0 2026-12-11). Earlier text: UNASSIGNED"
+ },
+ {
+  "id": "U-005",
+  "before": "UNASSIGNED",
+  "after": "ASSIGNED -> ALV-N046 (OD-6, 2026-12-11; placement pending) (G0 2026-12-11). Earlier text: UNASSIGNED"
+ },
+ {
+  "id": "U-006",
+  "before": "UNASSIGNED",
+  "after": "DECIDED (OD-6, 2026-12-11): (a) keep the current grantable editing permission; (b) ASSIGNED -> ALV-N047 (practice-level catalogue page; placement pending) (G0 2026-12-11). Earlier text: UNASSIGNED"
+ },
+ {
+  "id": "U-007",
+  "before": "UNASSIGNED",
+  "after": "ASSIGNED -> ALV-N028 preflight G5 (OD-6, 2026-12-11) (G0 2026-12-11). Earlier text: UNASSIGNED"
+ },
+ {
+  "id": "U-008",
+  "before": "ASSIGNED -> ALV-N026 (owner, 2026-11-20: Dentist only gets ImportDocuments by default)",
+  "after": "DONE -> ALV-N026 (R06 approved, recorded e07e137): fix 56fe7c9 (Dentist holds ImportDocuments by default); tests DocumentClassificationAccessApiTests, DocumentPermissionTests (G0 2026-12-11). Earlier text: ASSIGNED -> ALV-N026 (owner, 2026-11-20: Dentist only gets ImportDocuments by default)"
+ },
+ {
+  "id": "U-009",
+  "before": "UNASSIGNED",
+  "after": "ASSIGNED -> ALV-N037 (later story, placement pending; owner 2026-12-10) (G0 2026-12-11). Earlier text: UNASSIGNED"
+ },
+ {
+  "id": "U-011",
+  "before": "ASSIGNED -> ALV-N025 (owner, 2026-11-19; the shared actor-name rule)",
+  "after": "DONE -> ALV-N025 (R01 approved, recorded 318bf3c): fix 3e80832 (FollowUpService uses the shared actor-name rule, ClinicalNames); test AuditLogApiTests (actor-name rule); no follow-up-specific name test found (G0 2026-12-11). Earlier text: ASSIGNED -> ALV-N025 (owner, 2026-11-19; the shared actor-name rule)"
+ },
+ {
+  "id": "U-012",
+  "before": "UNASSIGNED",
+  "after": "ASSIGNED -> ALV-N038 (later story, placement pending; owner 2026-12-10) (G0 2026-12-11). Earlier text: UNASSIGNED"
+ },
+ {
+  "id": "U-013",
+  "before": "UNASSIGNED; FIXED in ALV-N027 (code, not yet story-approved): 9fa5279 (alv-dx__field defined)",
+  "after": "DONE -> ALV-N027 (G0 2026-12-11): ALV-N027 R02 approved (`.alveara/reviews/ALV-N027/R02.md`, recorded bc5935d). Earlier text: UNASSIGNED; FIXED in ALV-N027: 9fa5279 (alv-dx__field defined)"
+ },
+ {
+  "id": "U-014",
+  "before": "UNASSIGNED; FIXED in ALV-N027 (code, not yet story-approved): 9fa5279 (money boxes bounded, refused on save - owner decision)",
+  "after": "DONE -> ALV-N027 (G0 2026-12-11): ALV-N027 R02 approved (`.alveara/reviews/ALV-N027/R02.md`, recorded bc5935d). Earlier text: UNASSIGNED; FIXED in ALV-N027: 9fa5279 (money boxes bounded, refused on save - owner decision)"
+ },
+ {
+  "id": "U-015",
+  "before": "ASSIGNED -> ALV-N025 (owner, 2026-11-19)",
+  "after": "DONE -> ALV-N025 (R01 approved, recorded 318bf3c): fix 3e80832 (appointment merge guard restored); test RetiredRecordGuardTests (G0 2026-12-11). Earlier text: ASSIGNED -> ALV-N025 (owner, 2026-11-19)"
+ },
+ {
+  "id": "U-016",
+  "before": "ASSIGNED -> ALV-N025 (owner, 2026-11-19; merge-integrity addendum, review before code)",
+  "after": "DONE -> ALV-N025 (R01 approved, recorded 318bf3c): fix 57f30d8 (migration AddMergeTriggerIntegrityRepairs); tests MergeTriggerIntegrityTests, PatientMergeSchemaTests (G0 2026-12-11). Earlier text: ASSIGNED -> ALV-N025 (owner, 2026-11-19; merge-integrity addendum, review before code)"
+ },
+ {
+  "id": "U-017",
+  "before": "ASSIGNED -> ALV-N025 (owner, 2026-11-19; merge-integrity addendum, review before code)",
+  "after": "DONE -> ALV-N025 (R01 approved, recorded 318bf3c): fix 57f30d8 (clearance-document stand-aside); tests MergeTriggerIntegrityTests, PatientMergeSchemaTests (G0 2026-12-11). Earlier text: ASSIGNED -> ALV-N025 (owner, 2026-11-19; merge-integrity addendum, review before code)"
+ },
+ {
+  "id": "U-023",
+  "before": "OPEN; FIXED in ALV-N027 (code, not yet story-approved): 02250d9 (one client content path)",
+  "after": "DONE -> ALV-N027 (G0 2026-12-11): ALV-N027 R02 approved (`.alveara/reviews/ALV-N027/R02.md`, recorded bc5935d). Earlier text: OPEN; FIXED in ALV-N027: 02250d9 (one client content path)"
+ },
+ {
+  "id": "U-024",
+  "before": "OPEN; FIXED in ALV-N027 (code, not yet story-approved): 0c9c868 (MRN only)",
+  "after": "DONE -> ALV-N027 (G0 2026-12-11): ALV-N027 R02 approved (`.alveara/reviews/ALV-N027/R02.md`, recorded bc5935d). Earlier text: OPEN; FIXED in ALV-N027: 0c9c868 (MRN only)"
+ },
+ {
+  "id": "U-028",
+  "before": "OPEN; FIXED in ALV-N027 (code, not yet story-approved): 3463033 (themed file input)",
+  "after": "DONE -> ALV-N027 (G0 2026-12-11): ALV-N027 R02 approved (`.alveara/reviews/ALV-N027/R02.md`, recorded bc5935d). Earlier text: OPEN; FIXED in ALV-N027: 3463033 (themed file input)"
+ },
+ {
+  "id": "U-029",
+  "before": "OPEN; FIXED in ALV-N027 (code, not yet story-approved): fea5862 (staff-profile rows named; billing-account rows keep the id - ALV-N025 rule, owner may override)",
+  "after": "DONE -> ALV-N027 (G0 2026-12-11): ALV-N027 R02 approved (`.alveara/reviews/ALV-N027/R02.md`, recorded bc5935d). Earlier text: OPEN; FIXED in ALV-N027: fea5862 (staff-profile rows named; billing-account rows keep the id - ALV-N025 rule, owner may override)"
+ },
+ {
+  "id": "U-030",
+  "before": "DECIDED (owner, 2026-11-23): the manager sees only the \"Who may import documents\" section; FIXED in ALV-N027 (code, not yet story-approved): ccf3f57 (delegate sees only their card)",
+  "after": "DONE -> ALV-N027 (G0 2026-12-11): ALV-N027 R02 approved (`.alveara/reviews/ALV-N027/R02.md`, recorded bc5935d). Earlier text: DECIDED (owner, 2026-11-23): the manager sees only the \"Who may import documents\" section; FIXED in ALV-N027: ccf3f57 (delegate sees only their card)"
+ },
+ {
+  "id": "U-031",
+  "before": "OPEN; FIXED in ALV-N027 (code, not yet story-approved): 4982219 (badge names and links each case)",
+  "after": "DONE -> ALV-N027 (G0 2026-12-11): ALV-N027 R02 approved (`.alveara/reviews/ALV-N027/R02.md`, recorded bc5935d). Earlier text: OPEN; FIXED in ALV-N027: 4982219 (badge names and links each case)"
+ },
+ {
+  "id": "U-032",
+  "before": "PROPOSAL",
+  "after": "ASSIGNED -> ALV-N040 (later story, placement pending; owner 2026-12-10) (G0 2026-12-11). Earlier text: PROPOSAL"
+ },
+ {
+  "id": "U-033",
+  "before": "NOT APPROVED for ALV-N027 (owner, 2026-11-23): needs its own security design; any future picker is limited to explicitly approved backup roots with server-side validation and no general filesystem browsing",
+  "after": "ASSIGNED -> ALV-N041 (later story, placement pending; owner 2026-12-10) (G0 2026-12-11). Earlier text: NOT APPROVED for ALV-N027 (owner, 2026-11-23): needs its own security design; any future picker is limited to explicitly approved backup roots with server-side validation and no general filesystem browsing"
+ },
+ {
+  "id": "U-034",
+  "before": "OPEN; FIXED in ALV-N027 (code, not yet story-approved): ada1c91 (exports in Details, clinical copy in Clinical notes)",
+  "after": "DONE -> ALV-N027 (G0 2026-12-11): ALV-N027 R02 approved (`.alveara/reviews/ALV-N027/R02.md`, recorded bc5935d). Earlier text: OPEN; FIXED in ALV-N027: ada1c91 (exports in Details, clinical copy in Clinical notes)"
+ },
+ {
+  "id": "U-035",
+  "before": "OPEN; FIXED in ALV-N027 (code, not yet story-approved): cce1298 (status lines, no empty boxes)",
+  "after": "DONE -> ALV-N027 (G0 2026-12-11): ALV-N027 R02 approved (`.alveara/reviews/ALV-N027/R02.md`, recorded bc5935d). Earlier text: OPEN; FIXED in ALV-N027: cce1298 (status lines, no empty boxes)"
+ },
+ {
+  "id": "U-043",
+  "before": "ASSIGNED -> ALV-N027 slice 1 (owner, 2026-11-26): fix at the source; test setup-mode behaviour; FIXED in ALV-N027 (code, not yet story-approved): 82e07c1 (health answers in every startup mode)",
+  "after": "DONE -> ALV-N027 (G0 2026-12-11): ALV-N027 R02 approved (`.alveara/reviews/ALV-N027/R02.md`, recorded bc5935d). Earlier text: ASSIGNED -> ALV-N027 slice 1 (owner, 2026-11-26): fix at the source; test setup-mode behaviour; FIXED in ALV-N027: 82e07c1 (health answers in every startup mode)"
+ },
+ {
+  "id": "U-044",
+  "before": "ASSIGNED -> ALV-N027 slice 2 (owner, 2026-11-26): shared dark-theme/accessibility work; FIXED in ALV-N027 (code, not yet story-approved): 3463033 (link token, contrast measured)",
+  "after": "DONE -> ALV-N027 (G0 2026-12-11): ALV-N027 R02 approved (`.alveara/reviews/ALV-N027/R02.md`, recorded bc5935d). Earlier text: ASSIGNED -> ALV-N027 slice 2 (owner, 2026-11-26): shared dark-theme/accessibility work; FIXED in ALV-N027: 3463033 (link token, contrast measured)"
+ },
+ {
+  "id": "U-045",
+  "before": "ASSIGNED -> ALV-N027 slice 3 (owner, 2026-11-26): resolved by the real dashboard (N27-9)",
+  "after": "DONE -> ALV-N027 (R02 approved, recorded bc5935d): fix e425a6d (the real dashboard replaces the placeholder); test DashboardPage.test.tsx (G0 2026-12-11). Earlier text: ASSIGNED -> ALV-N027 slice 3 (owner, 2026-11-26): resolved by the real dashboard (N27-9)"
+ },
+ {
+  "id": "U-046",
+  "before": "ASSIGNED -> ALV-N027 slice 3 (owner, 2026-11-26): \"Add Practice Owner\" action on the approved owner-creation workflow; no second ownership mechanism",
+  "after": "DONE -> ALV-N027 (R02 approved, recorded bc5935d): fix 1543c71 (Add Practice Owner panel on the existing owner-creation endpoint); test AddPracticeOwnerPanel.test.tsx (G0 2026-12-11). Earlier text: ASSIGNED -> ALV-N027 slice 3 (owner, 2026-11-26): \"Add Practice Owner\" action on the approved owner-creation workflow; no second ownership mechanism"
+ },
+ {
+  "id": "U-047",
+  "before": "ASSIGNED -> ALV-N027 slice 1 (owner, 2026-11-26): cryptographically generated XXXX-XXXX-XXXX-XXXX from a 32-character ambiguity-free alphabet (80 bits); existing temporary-password rules kept; FIXED in ALV-N027 (code, not yet story-approved): 727cac0 and d34e394 (Adjective-Noun-NNN per Amendment A1 R02, 240 h expiry, reissue per Amendment A2)",
+  "after": "DONE -> ALV-N027 (G0 2026-12-11): ALV-N027 R02 approved (`.alveara/reviews/ALV-N027/R02.md`, recorded bc5935d). Earlier text: ASSIGNED -> ALV-N027 slice 1 (owner, 2026-11-26): cryptographically generated XXXX-XXXX-XXXX-XXXX from a 32-character ambiguity-free alphabet (80 bits); existing temporary-password rules kept; FIXED in ALV-N027: 727cac0 and d34e394 (Adjective-Noun-NNN per Amendment A1 R02, 240 h expiry, reissue per Amendment A2)"
+ },
+ {
+  "id": "U-050",
+  "before": "ASSIGNED -> ALV-N030-C02 Stage 1 (owner, 2026-11-25); C02 Stage 2 then enforces MFA for newly created or recovered Deployment Administrators; C02 completes before ALV-N027",
+  "after": "DONE -> ALV-N030-C02 (R03 approved, recorded acff0e7): fix 173391c (server QR provisioning) and d7b8170 (MFA page QR, grouped key, Copy); tests MfaEnrollmentQrApiTests, MfaProvisioningTests, MfaSettingsPage.test.tsx, e2e mfa-qr-enrolment-real-backend (G0 2026-12-11). Earlier text: ASSIGNED -> ALV-N030-C02 Stage 1 (owner, 2026-11-25); C02 Stage 2 then enforces MFA for newly created or recovered Deployment Administrators; C02 completes before ALV-N027"
+ },
+ {
+  "id": "U-052",
+  "before": "ASSIGNED -> ALV-N027 slice 1 (owner, 2026-11-26): MFA-page spacing only; no MFA behaviour change; FIXED in ALV-N027 (code, not yet story-approved): b4bba77 (MFA page spacing)",
+  "after": "DONE -> ALV-N027 (G0 2026-12-11): ALV-N027 R02 approved (`.alveara/reviews/ALV-N027/R02.md`, recorded bc5935d). Earlier text: ASSIGNED -> ALV-N027 slice 1 (owner, 2026-11-26): MFA-page spacing only; no MFA behaviour change; FIXED in ALV-N027: b4bba77 (MFA page spacing)"
+ },
+ {
+  "id": "U-053",
+  "before": "ASSIGNED -> ALV-N027 slice 1 (owner, 2026-11-26): BLOCK self-disable for every role (server rule, disabled control with explanation, audited refusal); FIXED in ALV-N027 (code, not yet story-approved): 091770c (no account may disable itself)",
+  "after": "DONE -> ALV-N027 (G0 2026-12-11): ALV-N027 R02 approved (`.alveara/reviews/ALV-N027/R02.md`, recorded bc5935d). Earlier text: ASSIGNED -> ALV-N027 slice 1 (owner, 2026-11-26): BLOCK self-disable for every role (server rule, disabled control with explanation, audited refusal); FIXED in ALV-N027: 091770c (no account may disable itself)"
+ },
+ {
+  "id": "U-054",
+  "before": "UNASSIGNED",
+  "after": "ASSIGNED -> ALV-N028 preflight G3 (OD-5, 2026-12-11) (G0 2026-12-11). Earlier text: UNASSIGNED"
+ },
+ {
+  "id": "U-055",
+  "before": "UNASSIGNED",
+  "after": "ASSIGNED -> ALV-N028 preflight G5 review (OD-5, 2026-12-11); full security readiness stays in ALV-N014 (G0 2026-12-11). Earlier text: UNASSIGNED"
+ },
+ {
+  "id": "U-056",
+  "before": "UNASSIGNED (owner 2026-11-28: wanted, in another story)",
+  "after": "ASSIGNED -> ALV-N044 (later story, placement pending; owner 2026-12-10) (G0 2026-12-11). Earlier text: UNASSIGNED (owner 2026-11-28: wanted, in another story)"
+ },
+ {
+  "id": "U-057",
+  "before": "UNASSIGNED (owner 2026-11-28: another story or session)",
+  "after": "ASSIGNED -> ALV-N045 (later story, placement pending; owner 2026-12-10) (G0 2026-12-11). Earlier text: UNASSIGNED (owner 2026-11-28: another story or session)"
+ },
+ {
+  "id": "U-058",
+  "before": "UNASSIGNED",
+  "after": "ASSIGNED -> ALV-N028 preflight G5 (OD-5, 2026-12-11) (G0 2026-12-11). Earlier text: UNASSIGNED"
+ },
+ {
+  "id": "U-059",
+  "before": "UNASSIGNED",
+  "after": "ASSIGNED -> ALV-N028 preflight G3 (OD-5, 2026-12-11); same root cause as U-018 (G0 2026-12-11). Earlier text: UNASSIGNED"
+ },
+ {
+  "id": "U-060",
+  "before": "UNASSIGNED",
+  "after": "ASSIGNED -> ALV-N028 Stage 2 watch S2-W (OD-5, 2026-12-11) (G0 2026-12-11). Earlier text: UNASSIGNED"
+ },
+ {
+  "id": "U-061",
+  "before": "UNASSIGNED",
+  "after": "ASSIGNED -> ALV-N028 Stage 2 watch S2-W (OD-5, 2026-12-11) (G0 2026-12-11). Earlier text: UNASSIGNED"
+ },
+ {
+  "id": "U-064",
+  "before": "UNASSIGNED",
+  "after": "ASSIGNED -> ALV-N028 Stage 2 watch S2-W (OD-5, 2026-12-11) (G0 2026-12-11). Earlier text: UNASSIGNED"
+ },
+ {
+  "id": "U-065",
+  "before": "UNASSIGNED. 2026-11-29 (F5 part 5 full run): a second test in the same file, \"keeps an edit in progress when the permission set arrives after the first load\", failed once in the full run and passed in 2 of 2 runs of the file alone.",
+  "after": "ASSIGNED -> ALV-N028 preflight G3 (OD-5, 2026-12-11); same root cause as U-072 (G0 2026-12-11). Earlier text: UNASSIGNED. 2026-11-29 (F5 part 5 full run): a second test in the same file, \"keeps an edit in progress when the permission set arrives after the first load\", failed once in the full run and passed in 2 of 2 runs of the file alone."
+ },
+ {
+  "id": "U-069",
+  "before": "UNASSIGNED",
+  "after": "ASSIGNED -> ALV-N028 preflight G5 (OD-5, 2026-12-11) (G0 2026-12-11). Earlier text: UNASSIGNED"
+ },
+ {
+  "id": "U-070",
+  "before": "UNASSIGNED",
+  "after": "ASSIGNED -> ALV-N028 preflight G3 (OD-5, 2026-12-11) (G0 2026-12-11). Earlier text: UNASSIGNED"
+ },
+ {
+  "id": "U-072",
+  "before": "UNASSIGNED",
+  "after": "ASSIGNED -> ALV-N028 preflight G3 (OD-5, 2026-12-11) (G0 2026-12-11). Earlier text: UNASSIGNED"
+ },
+ {
+  "id": "U-073",
+  "before": "UNASSIGNED",
+  "after": "ASSIGNED -> ALV-N028 Stage 2 watch S2-W (OD-5, 2026-12-11) (G0 2026-12-11). Earlier text: UNASSIGNED"
+ },
+ {
+  "id": "U-074",
+  "before": "UNASSIGNED",
+  "after": "ASSIGNED -> ALV-N028 Stage 2 watch S2-W (OD-5, 2026-12-11) (G0 2026-12-11). Earlier text: UNASSIGNED"
+ },
+ {
+  "id": "U-077",
+  "before": "UNASSIGNED",
+  "after": "ASSIGNED -> ALV-N028 preflight G3 (OD-5, 2026-12-11) (G0 2026-12-11). Earlier text: UNASSIGNED"
+ },
+ {
+  "id": "U-080",
+  "before": "UNASSIGNED",
+  "after": "ASSIGNED -> ALV-N028 preflight G4 (OD-5, 2026-12-11) (G0 2026-12-11). Earlier text: UNASSIGNED"
+ },
+ {
+  "id": "U-086",
+  "before": "UNASSIGNED",
+  "after": "ASSIGNED -> ALV-N028 preflight G5 (OD-8, 2026-12-11) (G0 2026-12-11). Earlier text: UNASSIGNED"
+ },
+ {
+  "id": "U-094",
+  "before": "OPEN (scope question)",
+  "after": "ASSIGNED -> ALV-N028 preflight G5 (OD-6, 2026-12-11) (G0 2026-12-11). Earlier text: OPEN (scope question)"
+ },
+ {
+  "id": "U-095",
+  "before": "OPEN",
+  "after": "ASSIGNED -> ALV-N028 preflight G5 (OD-6, 2026-12-11) (G0 2026-12-11). Earlier text: OPEN"
+ },
+ {
+  "id": "U-096",
+  "before": "OPEN",
+  "after": "ASSIGNED -> ALV-N028 Stage 2 watch S2-W (OD-5, 2026-12-11) (G0 2026-12-11). Earlier text: OPEN"
+ },
+ {
+  "id": "U-097",
+  "before": "UNASSIGNED; FIXED in ALV-N027 (code, not yet story-approved): 35f475b (select fields excluded from the read-only look; FormField test; matrix test 5 checks an editable select keeps the editable look in all six V4 R11 viewport/theme cells); owner recheck PASSED 2026-12-08 (R134)",
+  "after": "DONE -> ALV-N027 (G0 2026-12-11): ALV-N027 R02 approved (`.alveara/reviews/ALV-N027/R02.md`, recorded bc5935d). Earlier text: UNASSIGNED; FIXED in ALV-N027: 35f475b (select fields excluded from the read-only look; FormField test; matrix test 5 checks an editable select keeps the editable look in all six V4 R11 viewport/theme cells); owner recheck PASSED 2026-12-08 (R134)"
+ },
+ {
+  "id": "U-098",
+  "before": "UNASSIGNED; FIXED in ALV-N027 (code, not yet story-approved): 35f475b (no default status text; the live status region stays and an empty status line is not drawn; BillingSettingsPage tests); owner recheck PASSED 2026-12-08 (R134). Owner note in the same recheck: the four built-in payment methods cannot be edited; by design (docs/BILLING_LEDGER.md:25: built-ins always active, method names preserved for historical payments), no new finding",
+  "after": "DONE -> ALV-N027 (G0 2026-12-11): ALV-N027 R02 approved (`.alveara/reviews/ALV-N027/R02.md`, recorded bc5935d). Earlier text: UNASSIGNED; FIXED in ALV-N027: 35f475b (no default status text; the live status region stays and an empty status line is not drawn; BillingSettingsPage tests); owner recheck PASSED 2026-12-08 (R134). Owner note in the same recheck: the four built-in payment methods cannot be edited; by design (docs/BILLING_LEDGER.md:25: built-ins always active, method names preserved for historical payments), no new finding"
+ },
+ {
+  "id": "U-099",
+  "before": "UNASSIGNED; FIXED in ALV-N027 (code, not yet story-approved): 35f475b (row actions in a div inside an ordinary table cell; Staff row-cell bottom spread 0 px in all six V4 R11 viewport/theme cells; BackupRecoveryPage test); owner recheck PASSED 2026-12-08 (R134)",
+  "after": "DONE -> ALV-N027 (G0 2026-12-11): ALV-N027 R02 approved (`.alveara/reviews/ALV-N027/R02.md`, recorded bc5935d). Earlier text: UNASSIGNED; FIXED in ALV-N027: 35f475b (row actions in a div inside an ordinary table cell; Staff row-cell bottom spread 0 px in all six V4 R11 viewport/theme cells; BackupRecoveryPage test); owner recheck PASSED 2026-12-08 (R134)"
+ },
+ {
+  "id": "U-100",
+  "before": "OPEN",
+  "after": "ASSIGNED -> ALV-N039 (later story, placement pending; owner 2026-12-10) (G0 2026-12-11). Earlier text: OPEN"
+ },
+ {
+  "id": "U-101",
+  "before": "OPEN",
+  "after": "ASSIGNED -> ALV-N039 (later story, placement pending; owner 2026-12-10) (G0 2026-12-11). Earlier text: OPEN"
+ },
+ {
+  "id": "U-102",
+  "before": "OPEN",
+  "after": "ASSIGNED -> ALV-N039 (later story, placement pending; owner 2026-12-10) (G0 2026-12-11). Earlier text: OPEN"
+ },
+ {
+  "id": "U-103",
+  "before": "UNASSIGNED; FIXED in ALV-N027 for Staff (code, not yet story-approved): 35f475b (list table contained in the labelled, focusable .alv-table-scroll region; Staff page overflow 0 px in all six V4 R11 viewport/theme cells; the five related bare tables remain unverified); owner recheck PASSED 2026-12-08 for Staff only (R134); STAYS OPEN for the five unverified related tables; review R02 (2026-12-08): the five related tables are outside ALV-N027's frozen corrective scope and STAY OPEN for 390 px verification in ALV-N028's visual run",
+  "after": "ASSIGNED -> ALV-N028 preflight (G0 2026-12-11): the five related tables, G8 early 390 px check; the Staff part is DONE, ALV-N027 R02 approved (`.alveara/reviews/ALV-N027/R02.md`, recorded bc5935d). Earlier text: UNASSIGNED; FIXED in ALV-N027 for Staff: 35f475b (list table contained in the labelled, focusable .alv-table-scroll region; Staff page overflow 0 px in all six V4 R11 viewport/theme cells; the five related bare tables remain unverified); owner recheck PASSED 2026-12-08 for Staff only (R134); STAYS OPEN for the five unverified related tables; review R02 (2026-12-08): the five related tables are outside ALV-N027's frozen corrective scope and STAY OPEN for 390 px verification in ALV-N028's visual run"
+ },
+ {
+  "id": "U-104",
+  "before": "OPEN",
+  "after": "ASSIGNED -> ALV-N028 Stage 2 watch S2-V (OD-5, 2026-12-11) (G0 2026-12-11). Earlier text: OPEN"
+ },
+ {
+  "id": "U-108",
+  "before": "UNASSIGNED",
+  "after": "ASSIGNED -> ALV-N028 preflight G5 (OD-3, 2026-12-11) (G0 2026-12-11). Earlier text: UNASSIGNED"
+ },
+ {
+  "id": "U-109",
+  "before": "COVERED by ALV-N028 preflight obligation C01-4 (`.alveara/PROGRAM_REGRESSION_LEDGER.md`, which already names this spec); review ALV-N034 R03, 2026-12-10",
+  "after": "ASSIGNED -> ALV-N028 preflight (G0 2026-12-11). Earlier text: COVERED by ALV-N028 preflight obligation C01-4 (`.alveara/PROGRAM_REGRESSION_LEDGER.md`, which already names this spec); review ALV-N034 R03, 2026-12-10"
+ },
+ {
+  "id": "U-110",
+  "before": "OPEN - ALV-N028 preflight",
+  "after": "ASSIGNED -> ALV-N028 preflight (G0 2026-12-11). Earlier text: OPEN - ALV-N028 preflight"
+ },
+ {
+  "id": "U-111",
+  "before": "ASSIGNED -> ALV-N028 preflight (owner, 2026-12-11)",
+  "after": "ASSIGNED -> ALV-N028 preflight (G0 2026-12-11). Earlier text: ASSIGNED -> ALV-N028 preflight (owner, 2026-12-11)"
+ },
+ {
+  "id": "U-112",
+  "before": "ASSIGNED -> ALV-N028 preflight (owner, 2026-12-11)",
+  "after": "ASSIGNED -> ALV-N028 preflight (G0 2026-12-11). Earlier text: ASSIGNED -> ALV-N028 preflight (owner, 2026-12-11)"
+ }
+]

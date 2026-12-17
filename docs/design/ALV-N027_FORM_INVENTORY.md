@@ -52,6 +52,7 @@
 | 5 | First-run setup | `/setup` | `SetupPage.tsx` | 4 | PAGE | **OWN PAGE (keep)** | |
 | 6 | Deployment Administrator recovery | `/recovery` | `RecoveryPage.tsx` | 4 | PAGE | **OWN PAGE (keep)** | |
 | 7 | MFA set-up: enter the code (2 forms) | `/settings/mfa`, `/enroll-mfa` | `MfaSettingsPage.tsx` | 1 + 1 | PAGE | **OWN PAGE (keep)** | step flow |
+| 7b | MFA recovery: enter the recovery code | `/verify-mfa-recovery` | `MfaRecoveryVerifyPage.tsx` | 1 | PAGE | **OWN PAGE (keep)** | ALV-N028 preflight G4 (U-110/U-113; owner decision 2026-12-10: classify in the preflight): ALV-N033's gated screen, an own page like rows 2 and 7; the session can open no other route until the code is verified. |
 
 ### B. Dashboard
 | # | Form | Screen | Code | Fields | Today | Proposed | Notes |
@@ -113,6 +114,9 @@
 | 46 | Practice information | Practice configuration → Practice | `PracticeTab.tsx` | 6 | ALWAYS (settings) | **INLINE settings (keep)**, with Save at the end | the page's purpose |
 | 47 | Visit workflow | Practice configuration → Practice | `VisitWorkflowPanel.tsx` | 2 | ALWAYS (settings) | **INLINE settings (keep)** | |
 | 47b | Date format | Practice configuration → Practice | `DateFormatPanel.tsx` | 3 | ALWAYS (settings) | **INLINE settings (keep)** | ALV-N027 slice 8 step 2 (PD-37; form guard review R03): added with the practice date-format setting; inline like row 47, its own save. |
+| 47c | Late arrivals and no-shows | Practice configuration → Calendar and reminders | `LateNoShowSettingsPanel.tsx` | 5 | ALWAYS (settings) | **INLINE settings (keep)** | ALV-N032 S4/S5 (owner 2026-12-11: classify under the existing rule before packaging): practice settings like rows 47 and 47b; inline on its tab, its own save, conflict banner. |
+| 47d | Confirmation reminders | Practice configuration → Calendar and reminders | `ReminderSettingsPanel.tsx` | 3 | ALWAYS (settings) | **INLINE settings (keep)** | ALV-N028 preflight G4 (U-110/U-113; owner decision 2026-12-10: classify in the preflight): ALV-N031 practice settings like rows 47, 47b and 47c; inline on its tab, its own save, conflict banner. |
+| 47e | Practice calendar: opening days and closures | Practice configuration → Calendar and reminders | `PracticeCalendarPanel.tsx` | ~5 | ALWAYS (settings) | **INLINE settings (keep)** | ALV-N028 preflight G4 (U-110/U-113; owner decision 2026-12-10: classify in the preflight): ALV-N031 practice settings on the same tab as rows 47c and 47d; its own saves and confirmation. |
 | 48 | Add or edit: location, operatory, appointment type, staff member, provider (5 tabs, one shared component) | Practice configuration | `ConfigEntityPanel.tsx` | 2-5 | BTN-INLINE, ROW-INLINE (form below the list; it scrolls to the form since slice 2, F-020) | **SIDE PANEL** (one change covers all 5 tabs) | Slice 6: Part B (a70d04d): the provider form's Specialty is a catalogue select with custom text; same side panel, no new form. |
 | 49 | Inactivate or reactivate a configuration record | Practice configuration | `ConfigEntityPanel.tsx` | 0 | ROW-INLINE confirm | **DIALOG** | Slice 6: Part F (5dd675f): user-facing wording is "Deactivate". |
 | 50 | Staff: confirm inactivation (the login is disabled too), unlink a login | Practice configuration → Staff | `StaffLoginDialogs.tsx` | 0-1 | ROW-INLINE | **DIALOG** | Slice 6: Part F (5dd675f): user-facing wording is "Deactivate". |

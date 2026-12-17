@@ -248,7 +248,9 @@ public class DiagnosisStructureServiceTests : SafetyTestBase
         var d = await RecordAsync();
         var chart = await ChartAsync(Ann, new DateTimeOffset(2030, 2, 4, 2, 0, 0, TimeSpan.Zero));
         await LinkAsync(d, "PerioExam", chart);
-        Assert.Equal("Periodontal chart of 2030-02-03", (await GetAsync(d.Id)).Links!.Single().Summary);
+        var only = (await GetAsync(d.Id)).Links!.Single();
+        Assert.Equal("Periodontal chart of 2030-02-03", only.Summary);
+        Assert.Equal(new DateOnly(2030, 2, 3), only.ChartDate);                                                // ALV-N028 G5 (U-095): the practice day as its own field, not the UTC day
     }
 
 
@@ -266,6 +268,7 @@ public class DiagnosisStructureServiceTests : SafetyTestBase
         Assert.Equal(new[] { finding, chart }, read.Links!.Select(l => l.TargetId));
         Assert.Contains("Crown on tooth", read.Links![0].Summary);
         Assert.Equal("Periodontal chart of 2030-02-03", read.Links![1].Summary);
+        Assert.Null(read.Links![0].ChartDate);                                                                 // a finding link carries no chart date
         Assert.All(read.Links!, l => Assert.Equal("Dr. Okafor", l.LinkedByName));
         Assert.Equal((1, 1, 3, 2), await CountsAsync());                                                      // record + two links; the repeat wrote nothing
         Assert.Equal(new[] { "DiagnosisRecorded", "DiagnosisLinked", "DiagnosisLinked" }, (await AuditAsync(nameof(Diagnosis))).Select(a => a.Type));

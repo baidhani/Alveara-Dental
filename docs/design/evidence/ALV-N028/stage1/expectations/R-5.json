@@ -1,0 +1,74 @@
+{
+ "generator": "scripts/stage2/BuildStage2Expectations.mjs",
+ "kind": "playwright",
+ "sourceFile": "R-5.json",
+ "note": "recalibration 2026-12-15 from R19 Window 1 run 20261215-222433-w1-d0d12caa (U-137 controls added; owner approval)",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "drain-deadline.selftest.ts",
+   "title": "late responses during the drain belong to the next step: scanned once, 14.e and 14.f still caught, counts reconcile",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "drain-deadline.selftest.ts",
+   "title": "a body in the closed set that never finishes is unexplained and fails 14.e",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "drain-deadline.selftest.ts",
+   "title": "a response after the last step is still checked by close()",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "drain-deadline.selftest.ts",
+   "title": "teardown cutoff: a request sent before close() whose headers arrive during the final drain is checked, and the run summary fails",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "drain-deadline.selftest.ts",
+   "title": "an unresolved read from an earlier step does not use up the next step's drain",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "drain-deadline.selftest.ts",
+   "title": "teardown cutoff: a request sent before the last step's end(), headers during the final drain, is checked exactly once and the run fails",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "scan.selftest.ts",
+   "title": "injected violations are each caught by the real listeners: stack trace, patient name in a URL, raw code shown, over 3 s",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "scan.selftest.ts",
+   "title": "the expected refusal alone (code returned, not shown) is not a violation",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "scan.selftest.ts",
+   "title": "a clean step through the harness fixture (Playwright's own page fixture is watched) passes and is recorded",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "scan.selftest.ts",
+   "title": "a body dropped by a navigation or a closed page is classified as explained, counted, and does not fail the step",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "scan.selftest.ts",
+   "title": "a raw server error code shown on a page is caught even when no API refusal carried it (catalogue from the server source)",
+   "status": "passed"
+  }
+ ]
+}

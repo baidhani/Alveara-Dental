@@ -23,6 +23,8 @@ export class FakeDiagnosisStore {
   encounterOf: (id: string) => { patientId: string; at: string } | undefined = () => undefined;
   /** Set by the fake clinical server: what a finding or periodontal chart of this patient is called, or undefined when there is none (or it is another patient's). */
   linkTargetOf: (type: string, id: string, patientId: string) => string | undefined = () => undefined;
+  /** ALV-N028 G5 (U-095): a periodontal chart link's date as its own field, as the real server sends it. */
+  linkDateOf: (type: string, id: string) => string | null = () => null;
   private seq = 0;
   private clock = 0;
   private now() { return new Date(Date.UTC(2026, 9, 5, 9, 0, this.clock++)).toISOString(); }
@@ -212,7 +214,7 @@ export class FakeDiagnosisStore {
     if (d.status === "Withdrawn") return this.refuse(409, "diagnosis_withdrawn", "This diagnosis was withdrawn, so it cannot be linked. Record a new diagnosis if one is needed.");
     const summary = this.linkTargetOf(type!, target!, d.patientId);
     if (summary === undefined) return this.refuse(404, "link_target_not_found", "That record was not found for this patient. Choose one of this patient's records.", [{ field: "targetId", code: "not_found", message: "Choose one of this patient's records." }]);
-    if (!d.links.some((l) => l.linkType === type && l.targetId === target)) d.links.push({ linkType: type as DiagnosisLink["linkType"], targetId: target!, summary, linkedByName: ACTOR, linkedAtUtc: this.now() });
+    if (!d.links.some((l) => l.linkType === type && l.targetId === target)) d.links.push({ linkType: type as DiagnosisLink["linkType"], targetId: target!, summary, linkedByName: ACTOR, linkedAtUtc: this.now(), chartDate: this.linkDateOf(type!, target!) });
     return json(200, this.view(d));
   }
 }

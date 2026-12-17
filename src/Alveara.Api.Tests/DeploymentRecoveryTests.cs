@@ -27,8 +27,12 @@ public class DeploymentRecoveryTests : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        await _fixture.InitializeAsync();
-        _factory = Factory();
+        // ALV-N028 U-142: setup after the fixture runs inside the owner wrapper, so a failing setup removes the clone.
+        await _fixture.InitializeOwnerAsync(() =>
+        {
+            _factory = Factory();
+            return Task.CompletedTask;
+        });
     }
 
     private WebApplicationFactory<Program> Factory() => new WebApplicationFactory<Program>().WithWebHostBuilder(b =>

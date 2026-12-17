@@ -3,6 +3,22 @@
   "purpose": "Known defects the accumulated chain must report as TRACKED_EXCEPTION instead of green (R05 section 6.6). The runner reads this file. A blocking OPEN entry keeps the run red; ALV-N028 requires none. Playwright test.fail() is never used for this.",
   "ownerRule": "owner is the owning ALV-N0xx story id (reviewer decision O-3, 2026-11-09). exitCondition is the home story's approved acceptance evidence. A missing owner or exit condition is a hard runner failure.",
   "seededFrom": "R05 section 6.6 release-blocking set at the time of writing: F-021, F-037, F-107, F-118, F-103, F-185/F-188/F-221, F-114, F-155/F-014, F-053/F-061/F-071, F-059/F-063/F-065, F-078/F-086, F-084/F-085/F-111.",
+  "noExceptionFindingIds": [
+    "F-007",
+    "F-019",
+    "F-020",
+    "F-025",
+    "F-026",
+    "F-027",
+    "F-028",
+    "F-036",
+    "F-041",
+    "F-049",
+    "F-147",
+    "F-148",
+    "F-151"
+  ],
+  "noExceptionNote": "ALV-N028 preflight G7 (register agreement): findings a chain step names and proves that have no tracked exception. Every finding id a step names must be either an entry below or listed here; anything else refuses the run.",
   "entries": [
     {
       "findingId": "F-021",
@@ -10,7 +26,8 @@
       "owner": "ALV-N020",
       "exitCondition": "ALV-N020 is closed by independent review with its approved acceptance evidence for F-021, and every chain step tagged F-021 passes without a TRACKED_EXCEPTION outcome.",
       "blocking": true,
-      "status": "OPEN"
+      "status": "CLOSED",
+      "closedEvidence": "(1) Story half: ALV-N020 approved by .alveara/reviews/ALV-N020/R02.md (APPROVED); acceptance evidence .alveara/handoffs/ALV-N020/R01-evidence/ACCEPTANCE_EVIDENCE.md, rows 34-39 (F-021: deactivation, reactivation, atomic failure, concurrency, unlink, account list). (2) Chain half: qualifying diagnostic run 273329a3499746bcb375f433ffeb1d06 (FRESH, FULL, non-strict, PASS 209 FAIL 0 TRACKED_EXCEPTION 0 SKIPPED_BLOCKED 0) on implementation ef5568ea97fd62811900f76beb28c2be82288456, manifest sha256 79963a7ba201987123c5bc0841ba92baf46cb11a95b3aafed9f914df09ead250; tagged step(s) S01.0100 PASS with F-021 in staleEntries, no TRACKED_EXCEPTION. Independent review docs/design/evidence/ALV-N028/g9/ALV-N028_G9_QUALIFYING_RUN_2_INDEPENDENT_REVIEW.md (APPROVED). Closed G7 2026-12-13."
     },
     {
       "findingId": "F-037",
@@ -18,7 +35,8 @@
       "owner": "ALV-N020",
       "exitCondition": "ALV-N020 is closed by independent review with its approved acceptance evidence for F-037, and every chain step tagged F-037 passes without a TRACKED_EXCEPTION outcome.",
       "blocking": true,
-      "status": "OPEN"
+      "status": "CLOSED",
+      "closedEvidence": "(1) Story half: ALV-N020 approved by .alveara/reviews/ALV-N020/R02.md (APPROVED); acceptance evidence .alveara/handoffs/ALV-N020/R01-evidence/ACCEPTANCE_EVIDENCE.md, row 17 (F-037: new user never lands on the previous user's patient). (2) Chain half: qualifying diagnostic run 273329a3499746bcb375f433ffeb1d06 (FRESH, FULL, non-strict, PASS 209 FAIL 0 TRACKED_EXCEPTION 0 SKIPPED_BLOCKED 0) on implementation ef5568ea97fd62811900f76beb28c2be82288456, manifest sha256 79963a7ba201987123c5bc0841ba92baf46cb11a95b3aafed9f914df09ead250; tagged step(s) S01.0080 PASS with F-037 in staleEntries, no TRACKED_EXCEPTION. Independent review docs/design/evidence/ALV-N028/g9/ALV-N028_G9_QUALIFYING_RUN_2_INDEPENDENT_REVIEW.md (APPROVED). Closed G7 2026-12-13."
     },
     {
       "findingId": "F-107",
@@ -26,7 +44,8 @@
       "owner": "ALV-N021",
       "exitCondition": "ALV-N021 is closed by independent review with its approved acceptance evidence for F-107, and every chain step tagged F-107 passes without a TRACKED_EXCEPTION outcome.",
       "blocking": true,
-      "status": "OPEN"
+      "status": "CLOSED",
+      "closedEvidence": "(1) Story half: ALV-N021 approved by .alveara/reviews/ALV-N021/A1-R02.md (APPROVED, A1 complete); acceptance evidence .alveara/handoffs/ALV-N021/A1-R01-evidence/ACCEPTANCE_EVIDENCE.md, row 9 (F-107 printed DOB one day early, CONFIRMED and fixed) and row 55 (zone negative controls). (2) Chain half: qualifying diagnostic run 273329a3499746bcb375f433ffeb1d06 (FRESH, FULL, non-strict, PASS 209 FAIL 0 TRACKED_EXCEPTION 0 SKIPPED_BLOCKED 0) on implementation ef5568ea97fd62811900f76beb28c2be82288456, manifest sha256 79963a7ba201987123c5bc0841ba92baf46cb11a95b3aafed9f914df09ead250; tagged step(s) S08.0050 PASS with F-107 in staleEntries, no TRACKED_EXCEPTION. Independent review docs/design/evidence/ALV-N028/g9/ALV-N028_G9_QUALIFYING_RUN_2_INDEPENDENT_REVIEW.md (APPROVED). Closed G7 2026-12-13."
     },
     {
       "findingId": "F-118",
@@ -34,7 +53,8 @@
       "owner": "ALV-N021",
       "exitCondition": "ALV-N021 is closed by independent review with its approved acceptance evidence for F-118, and every chain step tagged F-118 passes without a TRACKED_EXCEPTION outcome.",
       "blocking": true,
-      "status": "OPEN"
+      "status": "CLOSED",
+      "closedEvidence": "(1) Story half: ALV-N021 approved by .alveara/reviews/ALV-N021/A1-R02.md (APPROVED, A1 complete); acceptance evidence .alveara/handoffs/ALV-N021/A1-R01-evidence/ACCEPTANCE_EVIDENCE.md, row 11 (F-118 performed date one day late, CONFIRMED and fixed) and row 55 (negative controls). (2) Chain half: qualifying diagnostic run 273329a3499746bcb375f433ffeb1d06 (FRESH, FULL, non-strict, PASS 209 FAIL 0 TRACKED_EXCEPTION 0 SKIPPED_BLOCKED 0) on implementation ef5568ea97fd62811900f76beb28c2be82288456, manifest sha256 79963a7ba201987123c5bc0841ba92baf46cb11a95b3aafed9f914df09ead250; tagged step(s) S09.0160 PASS with F-118 in staleEntries, no TRACKED_EXCEPTION. Independent review docs/design/evidence/ALV-N028/g9/ALV-N028_G9_QUALIFYING_RUN_2_INDEPENDENT_REVIEW.md (APPROVED). Closed G7 2026-12-13."
     },
     {
       "findingId": "F-103",
@@ -42,7 +62,8 @@
       "owner": "ALV-N022",
       "exitCondition": "ALV-N022 is closed by independent review with its approved acceptance evidence for F-103, and every chain step tagged F-103 passes without a TRACKED_EXCEPTION outcome.",
       "blocking": true,
-      "status": "OPEN"
+      "status": "CLOSED",
+      "closedEvidence": "(1) Story half: ALV-N022 approved by .alveara/reviews/ALV-N022/A2-R02.md (APPROVED Stage 1) and A2-R02-STAGE2.md (APPROVED, A2 COMPLETE); acceptance evidence .alveara/handoffs/ALV-N022/A2-R01-evidence/ACCEPTANCE_EVIDENCE.md rows 8 and 11-16, and .alveara/handoffs/ALV-N022/A2-R02-evidence/ACCEPTANCE_EVIDENCE.md rows 7-17, under amended OD-06 (docs/design/ALV-N022_A2_STEP0_AND_ADDENDUM_01.md, owner decision 2026-11-17): same-patient completion, adoption and append-only amendment may attribute to a Draft or Finalized encounter without changing it; diagnosis creation/re-link on a Finalized encounter is refused 409 encounter_finalized. (2) Chain half: qualifying diagnostic run 273329a3499746bcb375f433ffeb1d06 (FRESH, FULL, non-strict, PASS 209 FAIL 0 TRACKED_EXCEPTION 0 SKIPPED_BLOCKED 0) on implementation ef5568ea97fd62811900f76beb28c2be82288456, manifest sha256 79963a7ba201987123c5bc0841ba92baf46cb11a95b3aafed9f914df09ead250; tagged step(s) S06.0090, S07.0040 PASS with F-103 in staleEntries, no TRACKED_EXCEPTION. Independent review docs/design/evidence/ALV-N028/g9/ALV-N028_G9_QUALIFYING_RUN_2_INDEPENDENT_REVIEW.md (APPROVED). Closed G7 2026-12-13."
     },
     {
       "findingId": "F-185",
@@ -50,7 +71,8 @@
       "owner": "ALV-N023",
       "exitCondition": "ALV-N023 is closed by independent review with its approved acceptance evidence for F-185, and every chain step tagged F-185 passes without a TRACKED_EXCEPTION outcome.",
       "blocking": true,
-      "status": "OPEN"
+      "status": "CLOSED",
+      "closedEvidence": "(1) Story half: ALV-N023 approved by .alveara/reviews/ALV-N023/R01.md (APPROVED); acceptance evidence .alveara/handoffs/ALV-N023/R01-evidence/ACCEPTANCE_EVIDENCE.md, rows 7-9 (F-185 only a live linked appointment books an item; database link rules; move followed). (2) Chain half: qualifying diagnostic run 273329a3499746bcb375f433ffeb1d06 (FRESH, FULL, non-strict, PASS 209 FAIL 0 TRACKED_EXCEPTION 0 SKIPPED_BLOCKED 0) on implementation ef5568ea97fd62811900f76beb28c2be82288456, manifest sha256 79963a7ba201987123c5bc0841ba92baf46cb11a95b3aafed9f914df09ead250; tagged step(s) S07.0180 PASS with F-185 in staleEntries, no TRACKED_EXCEPTION. Independent review docs/design/evidence/ALV-N028/g9/ALV-N028_G9_QUALIFYING_RUN_2_INDEPENDENT_REVIEW.md (APPROVED). Closed G7 2026-12-13."
     },
     {
       "findingId": "F-188",
@@ -58,7 +80,8 @@
       "owner": "ALV-N023",
       "exitCondition": "ALV-N023 is closed by independent review with its approved acceptance evidence for F-188, and every chain step tagged F-188 passes without a TRACKED_EXCEPTION outcome.",
       "blocking": true,
-      "status": "OPEN"
+      "status": "CLOSED",
+      "closedEvidence": "(1) Story half: ALV-N023 approved by .alveara/reviews/ALV-N023/R01.md (APPROVED); acceptance evidence .alveara/handoffs/ALV-N023/R01-evidence/ACCEPTANCE_EVIDENCE.md, row 10 (F-188 no booking without an appointment; blank target date only as no target date). (2) Chain half: qualifying diagnostic run 273329a3499746bcb375f433ffeb1d06 (FRESH, FULL, non-strict, PASS 209 FAIL 0 TRACKED_EXCEPTION 0 SKIPPED_BLOCKED 0) on implementation ef5568ea97fd62811900f76beb28c2be82288456, manifest sha256 79963a7ba201987123c5bc0841ba92baf46cb11a95b3aafed9f914df09ead250; tagged step(s) S07.0100 PASS with F-188 in staleEntries, no TRACKED_EXCEPTION. Independent review docs/design/evidence/ALV-N028/g9/ALV-N028_G9_QUALIFYING_RUN_2_INDEPENDENT_REVIEW.md (APPROVED). Closed G7 2026-12-13."
     },
     {
       "findingId": "F-221",
@@ -66,7 +89,8 @@
       "owner": "ALV-N023",
       "exitCondition": "ALV-N023 is closed by independent review with its approved acceptance evidence for F-221, and every chain step tagged F-221 passes without a TRACKED_EXCEPTION outcome.",
       "blocking": true,
-      "status": "OPEN"
+      "status": "CLOSED",
+      "closedEvidence": "(1) Story half: ALV-N023 approved by .alveara/reviews/ALV-N023/R01.md (APPROVED); acceptance evidence .alveara/handoffs/ALV-N023/R01-evidence/ACCEPTANCE_EVIDENCE.md, row 11 (F-221 / PD-15 past target date needs confirmation, shows overdue, never closes the follow-up). (2) Chain half: qualifying diagnostic run 273329a3499746bcb375f433ffeb1d06 (FRESH, FULL, non-strict, PASS 209 FAIL 0 TRACKED_EXCEPTION 0 SKIPPED_BLOCKED 0) on implementation ef5568ea97fd62811900f76beb28c2be82288456, manifest sha256 79963a7ba201987123c5bc0841ba92baf46cb11a95b3aafed9f914df09ead250; tagged step(s) S07.0160 PASS with F-221 in staleEntries, no TRACKED_EXCEPTION. Independent review docs/design/evidence/ALV-N028/g9/ALV-N028_G9_QUALIFYING_RUN_2_INDEPENDENT_REVIEW.md (APPROVED). Closed G7 2026-12-13."
     },
     {
       "findingId": "F-114",
@@ -74,7 +98,8 @@
       "owner": "ALV-N024",
       "exitCondition": "ALV-N024 is closed by independent review with its approved acceptance evidence for F-114, and every chain step tagged F-114 passes without a TRACKED_EXCEPTION outcome.",
       "blocking": true,
-      "status": "OPEN"
+      "status": "CLOSED",
+      "closedEvidence": "(1) Story half: ALV-N024 approved by .alveara/reviews/ALV-N024/R02.md (APPROVED); acceptance evidence .alveara/handoffs/ALV-N024/R01-evidence/ACCEPTANCE_EVIDENCE.md, row 7 (F-114 / Q-5cs second receipt refused receipt_exists; replacement rules). (2) Chain half: qualifying diagnostic run 273329a3499746bcb375f433ffeb1d06 (FRESH, FULL, non-strict, PASS 209 FAIL 0 TRACKED_EXCEPTION 0 SKIPPED_BLOCKED 0) on implementation ef5568ea97fd62811900f76beb28c2be82288456, manifest sha256 79963a7ba201987123c5bc0841ba92baf46cb11a95b3aafed9f914df09ead250; tagged step(s) S09.0080 PASS with F-114 in staleEntries, no TRACKED_EXCEPTION. Independent review docs/design/evidence/ALV-N028/g9/ALV-N028_G9_QUALIFYING_RUN_2_INDEPENDENT_REVIEW.md (APPROVED). Closed G7 2026-12-13."
     },
     {
       "findingId": "F-155",
@@ -82,7 +107,8 @@
       "owner": "ALV-N020",
       "exitCondition": "ALV-N020 is closed by independent review with its approved acceptance evidence for F-155, and every chain step tagged F-155 passes without a TRACKED_EXCEPTION outcome.",
       "blocking": true,
-      "status": "OPEN"
+      "status": "CLOSED",
+      "closedEvidence": "(1) Story half: ALV-N020 approved by .alveara/reviews/ALV-N020/R02.md (APPROVED); acceptance evidence .alveara/handoffs/ALV-N020/R01-evidence/ACCEPTANCE_EVIDENCE.md, rows 23-24 (F-155: outage keeps the session UI; unsaved form kept during outage). (2) Chain half: qualifying diagnostic run 273329a3499746bcb375f433ffeb1d06 (FRESH, FULL, non-strict, PASS 209 FAIL 0 TRACKED_EXCEPTION 0 SKIPPED_BLOCKED 0) on implementation ef5568ea97fd62811900f76beb28c2be82288456, manifest sha256 79963a7ba201987123c5bc0841ba92baf46cb11a95b3aafed9f914df09ead250; tagged step(s) S01.0120 PASS with F-155 in staleEntries, no TRACKED_EXCEPTION. Independent review docs/design/evidence/ALV-N028/g9/ALV-N028_G9_QUALIFYING_RUN_2_INDEPENDENT_REVIEW.md (APPROVED). Closed G7 2026-12-13."
     },
     {
       "findingId": "F-014",
@@ -90,7 +116,8 @@
       "owner": "ALV-N020",
       "exitCondition": "ALV-N020 is closed by independent review with its approved acceptance evidence for F-014, and every chain step tagged F-014 passes without a TRACKED_EXCEPTION outcome.",
       "blocking": true,
-      "status": "OPEN"
+      "status": "CLOSED",
+      "closedEvidence": "(1) Story half: ALV-N020 approved by .alveara/reviews/ALV-N020/R02.md (APPROVED); acceptance evidence .alveara/handoffs/ALV-N020/R01-evidence/ACCEPTANCE_EVIDENCE.md, rows 27-28 (F-014: error mapping; login timeout). (2) Chain half: qualifying diagnostic run 273329a3499746bcb375f433ffeb1d06 (FRESH, FULL, non-strict, PASS 209 FAIL 0 TRACKED_EXCEPTION 0 SKIPPED_BLOCKED 0) on implementation ef5568ea97fd62811900f76beb28c2be82288456, manifest sha256 79963a7ba201987123c5bc0841ba92baf46cb11a95b3aafed9f914df09ead250; tagged step(s) S01.0130 PASS with F-014 in staleEntries, no TRACKED_EXCEPTION. Independent review docs/design/evidence/ALV-N028/g9/ALV-N028_G9_QUALIFYING_RUN_2_INDEPENDENT_REVIEW.md (APPROVED). Closed G7 2026-12-13."
     },
     {
       "findingId": "F-053",
@@ -98,7 +125,8 @@
       "owner": "ALV-N021",
       "exitCondition": "ALV-N021 is closed by independent review with its approved acceptance evidence for F-053, and every chain step tagged F-053 passes without a TRACKED_EXCEPTION outcome.",
       "blocking": true,
-      "status": "OPEN"
+      "status": "CLOSED",
+      "closedEvidence": "(1) Story half: ALV-N021 approved by .alveara/reviews/ALV-N021/A2-R02.md (Stage 1 approved) and A2-R02-STAGE2.md (APPROVED, A2 closed); acceptance evidence .alveara/handoffs/ALV-N021/A2-R01-evidence/ACCEPTANCE_EVIDENCE.md, row 86 (F-053 block over a checked-in visit: active visit refused, future confirm + flag). (2) Chain half: qualifying diagnostic run 273329a3499746bcb375f433ffeb1d06 (FRESH, FULL, non-strict, PASS 209 FAIL 0 TRACKED_EXCEPTION 0 SKIPPED_BLOCKED 0) on implementation ef5568ea97fd62811900f76beb28c2be82288456, manifest sha256 79963a7ba201987123c5bc0841ba92baf46cb11a95b3aafed9f914df09ead250; tagged step(s) S04.0030, S04.0070 PASS with F-053 in staleEntries, no TRACKED_EXCEPTION. Independent review docs/design/evidence/ALV-N028/g9/ALV-N028_G9_QUALIFYING_RUN_2_INDEPENDENT_REVIEW.md (APPROVED). Closed G7 2026-12-13."
     },
     {
       "findingId": "F-061",
@@ -106,7 +134,8 @@
       "owner": "ALV-N021",
       "exitCondition": "ALV-N021 is closed by independent review with its approved acceptance evidence for F-061, and every chain step tagged F-061 passes without a TRACKED_EXCEPTION outcome.",
       "blocking": true,
-      "status": "OPEN"
+      "status": "CLOSED",
+      "closedEvidence": "(1) Story half: ALV-N021 approved by .alveara/reviews/ALV-N021/A2-R02.md (Stage 1 approved) and A2-R02-STAGE2.md (APPROVED, A2 closed); acceptance evidence .alveara/handoffs/ALV-N021/A2-R01-evidence/ACCEPTANCE_EVIDENCE.md, row 87 (F-061 board move goes through the booking guards). (2) Chain half: qualifying diagnostic run 273329a3499746bcb375f433ffeb1d06 (FRESH, FULL, non-strict, PASS 209 FAIL 0 TRACKED_EXCEPTION 0 SKIPPED_BLOCKED 0) on implementation ef5568ea97fd62811900f76beb28c2be82288456, manifest sha256 79963a7ba201987123c5bc0841ba92baf46cb11a95b3aafed9f914df09ead250; tagged step(s) S04.0050 PASS with F-061 in staleEntries, no TRACKED_EXCEPTION. Independent review docs/design/evidence/ALV-N028/g9/ALV-N028_G9_QUALIFYING_RUN_2_INDEPENDENT_REVIEW.md (APPROVED). Closed G7 2026-12-13."
     },
     {
       "findingId": "F-071",
@@ -114,7 +143,8 @@
       "owner": "ALV-N021",
       "exitCondition": "ALV-N021 is closed by independent review with its approved acceptance evidence for F-071, and every chain step tagged F-071 passes without a TRACKED_EXCEPTION outcome.",
       "blocking": true,
-      "status": "OPEN"
+      "status": "CLOSED",
+      "closedEvidence": "(1) Story half: ALV-N021 approved by .alveara/reviews/ALV-N021/A2-R02.md (Stage 1 approved) and A2-R02-STAGE2.md (APPROVED, A2 closed); acceptance evidence .alveara/handoffs/ALV-N021/A2-R01-evidence/ACCEPTANCE_EVIDENCE.md, row 88 (F-071 early completion fixed by the practice-day rule and checkout gate; slot retention is the owner's design decision) and row 56. (2) Chain half: qualifying diagnostic run 273329a3499746bcb375f433ffeb1d06 (FRESH, FULL, non-strict, PASS 209 FAIL 0 TRACKED_EXCEPTION 0 SKIPPED_BLOCKED 0) on implementation ef5568ea97fd62811900f76beb28c2be82288456, manifest sha256 79963a7ba201987123c5bc0841ba92baf46cb11a95b3aafed9f914df09ead250; tagged step(s) S04.0010 PASS with F-071 in staleEntries, no TRACKED_EXCEPTION. Independent review docs/design/evidence/ALV-N028/g9/ALV-N028_G9_QUALIFYING_RUN_2_INDEPENDENT_REVIEW.md (APPROVED). Closed G7 2026-12-13."
     },
     {
       "findingId": "F-059",
@@ -122,7 +152,8 @@
       "owner": "ALV-N021",
       "exitCondition": "ALV-N021 is closed by independent review with its approved acceptance evidence for F-059, and every chain step tagged F-059 passes without a TRACKED_EXCEPTION outcome.",
       "blocking": true,
-      "status": "OPEN"
+      "status": "CLOSED",
+      "closedEvidence": "(1) Story half: ALV-N021 approved by .alveara/reviews/ALV-N021/A2-R02.md (Stage 1 approved) and A2-R02-STAGE2.md (APPROVED, A2 closed); acceptance evidence .alveara/handoffs/ALV-N021/A2-R01-evidence/ACCEPTANCE_EVIDENCE.md, row 72 (F-059 clinical moves need chairside / booked provider). (2) Chain half: qualifying diagnostic run 273329a3499746bcb375f433ffeb1d06 (FRESH, FULL, non-strict, PASS 209 FAIL 0 TRACKED_EXCEPTION 0 SKIPPED_BLOCKED 0) on implementation ef5568ea97fd62811900f76beb28c2be82288456, manifest sha256 79963a7ba201987123c5bc0841ba92baf46cb11a95b3aafed9f914df09ead250; tagged step(s) S04.0020 PASS with F-059 in staleEntries, no TRACKED_EXCEPTION. Independent review docs/design/evidence/ALV-N028/g9/ALV-N028_G9_QUALIFYING_RUN_2_INDEPENDENT_REVIEW.md (APPROVED). Closed G7 2026-12-13."
     },
     {
       "findingId": "F-063",
@@ -130,7 +161,8 @@
       "owner": "ALV-N021",
       "exitCondition": "ALV-N021 is closed by independent review with its approved acceptance evidence for F-063, and every chain step tagged F-063 passes without a TRACKED_EXCEPTION outcome.",
       "blocking": true,
-      "status": "OPEN"
+      "status": "CLOSED",
+      "closedEvidence": "(1) Story half: ALV-N021 approved by .alveara/reviews/ALV-N021/A2-R02.md (Stage 1 approved) and A2-R02-STAGE2.md (APPROVED, A2 closed); acceptance evidence .alveara/handoffs/ALV-N021/A2-R01-evidence/ACCEPTANCE_EVIDENCE.md, row 74 (F-063 no completion shortcut; completion needs checkout + rights). (2) Chain half: qualifying diagnostic run 273329a3499746bcb375f433ffeb1d06 (FRESH, FULL, non-strict, PASS 209 FAIL 0 TRACKED_EXCEPTION 0 SKIPPED_BLOCKED 0) on implementation ef5568ea97fd62811900f76beb28c2be82288456, manifest sha256 79963a7ba201987123c5bc0841ba92baf46cb11a95b3aafed9f914df09ead250; tagged step(s) S04.0080 PASS with F-063 in staleEntries, no TRACKED_EXCEPTION. Independent review docs/design/evidence/ALV-N028/g9/ALV-N028_G9_QUALIFYING_RUN_2_INDEPENDENT_REVIEW.md (APPROVED). Closed G7 2026-12-13."
     },
     {
       "findingId": "F-065",
@@ -138,7 +170,8 @@
       "owner": "ALV-N021",
       "exitCondition": "ALV-N021 is closed by independent review with its approved acceptance evidence for F-065, and every chain step tagged F-065 passes without a TRACKED_EXCEPTION outcome.",
       "blocking": true,
-      "status": "OPEN"
+      "status": "CLOSED",
+      "closedEvidence": "(1) Story half: ALV-N021 approved by .alveara/reviews/ALV-N021/A2-R02.md (Stage 1 approved) and A2-R02-STAGE2.md (APPROVED, A2 closed); acceptance evidence .alveara/handoffs/ALV-N021/A2-R01-evidence/ACCEPTANCE_EVIDENCE.md, row 75 (F-065 front desk or treating clinician completes; next-actor text). (2) Chain half: qualifying diagnostic run 273329a3499746bcb375f433ffeb1d06 (FRESH, FULL, non-strict, PASS 209 FAIL 0 TRACKED_EXCEPTION 0 SKIPPED_BLOCKED 0) on implementation ef5568ea97fd62811900f76beb28c2be82288456, manifest sha256 79963a7ba201987123c5bc0841ba92baf46cb11a95b3aafed9f914df09ead250; tagged step(s) S04.0040 PASS with F-065 in staleEntries, no TRACKED_EXCEPTION. Independent review docs/design/evidence/ALV-N028/g9/ALV-N028_G9_QUALIFYING_RUN_2_INDEPENDENT_REVIEW.md (APPROVED). Closed G7 2026-12-13."
     },
     {
       "findingId": "F-078",
@@ -146,7 +179,8 @@
       "owner": "ALV-N022",
       "exitCondition": "ALV-N022 is closed by independent review with its approved acceptance evidence for F-078, and every chain step tagged F-078 passes without a TRACKED_EXCEPTION outcome.",
       "blocking": true,
-      "status": "OPEN"
+      "status": "CLOSED",
+      "closedEvidence": "(1) Story half: ALV-N022 approved by .alveara/reviews/ALV-N022/A1-R02.md (APPROVED; story closed by A3-R01.md APPROVED); acceptance evidence .alveara/handoffs/ALV-N022/A1-R01-evidence/ACCEPTANCE_EVIDENCE.md (carried unchanged into A1-R02 by its row 8), rows 37-38 and 45 (one banner; refetch after each write path; banner updates without reload); link F-078 -> A1/OD-05 by docs/design/ALV-N022_SCOPE_MATRIX.md row 20. (2) Chain half: qualifying diagnostic run 273329a3499746bcb375f433ffeb1d06 (FRESH, FULL, non-strict, PASS 209 FAIL 0 TRACKED_EXCEPTION 0 SKIPPED_BLOCKED 0) on implementation ef5568ea97fd62811900f76beb28c2be82288456, manifest sha256 79963a7ba201987123c5bc0841ba92baf46cb11a95b3aafed9f914df09ead250; tagged step(s) S05.0010 PASS with F-078 in staleEntries, no TRACKED_EXCEPTION. Independent review docs/design/evidence/ALV-N028/g9/ALV-N028_G9_QUALIFYING_RUN_2_INDEPENDENT_REVIEW.md (APPROVED). Closed G7 2026-12-13."
     },
     {
       "findingId": "F-086",
@@ -154,7 +188,8 @@
       "owner": "ALV-N022",
       "exitCondition": "ALV-N022 is closed by independent review with its approved acceptance evidence for F-086, and every chain step tagged F-086 passes without a TRACKED_EXCEPTION outcome.",
       "blocking": true,
-      "status": "OPEN"
+      "status": "CLOSED",
+      "closedEvidence": "(1) Story half: ALV-N022 approved by .alveara/reviews/ALV-N022/A1-R02.md (APPROVED; story closed by A3-R01.md APPROVED); acceptance evidence .alveara/handoffs/ALV-N022/A1-R01-evidence/ACCEPTANCE_EVIDENCE.md (carried unchanged into A1-R02 by its row 8), row 21 (encounter confirm records the chart review with provenance) and row 38 (banner refetch after each write); artifacts/backend-focused-tests.csv AllergyCheckTests/SafetyContextServiceTests not-established cases; link F-086 -> A1/OD-01/05 by scope matrix row 25. (2) Chain half: qualifying diagnostic run 273329a3499746bcb375f433ffeb1d06 (FRESH, FULL, non-strict, PASS 209 FAIL 0 TRACKED_EXCEPTION 0 SKIPPED_BLOCKED 0) on implementation ef5568ea97fd62811900f76beb28c2be82288456, manifest sha256 79963a7ba201987123c5bc0841ba92baf46cb11a95b3aafed9f914df09ead250; tagged step(s) S05.0130 PASS with F-086 in staleEntries, no TRACKED_EXCEPTION. Independent review docs/design/evidence/ALV-N028/g9/ALV-N028_G9_QUALIFYING_RUN_2_INDEPENDENT_REVIEW.md (APPROVED). Closed G7 2026-12-13."
     },
     {
       "findingId": "F-084",
@@ -162,7 +197,8 @@
       "owner": "ALV-N022",
       "exitCondition": "ALV-N022 is closed by independent review with its approved acceptance evidence for F-084, and every chain step tagged F-084 passes without a TRACKED_EXCEPTION outcome.",
       "blocking": true,
-      "status": "OPEN"
+      "status": "CLOSED",
+      "closedEvidence": "(1) Story half: ALV-N022 approved by .alveara/reviews/ALV-N022/A1-R02.md (APPROVED; story closed by A3-R01.md APPROVED); acceptance evidence .alveara/handoffs/ALV-N022/A1-R01-evidence/ACCEPTANCE_EVIDENCE.md (carried unchanged into A1-R02 by its row 8), rows 13-15, 18 and 60 (allergy canonicalization; active and resolved/inactive match refused, nothing written; replay; OD-03/Addendum 02); link by scope matrix row 23. (2) Chain half: qualifying diagnostic run 273329a3499746bcb375f433ffeb1d06 (FRESH, FULL, non-strict, PASS 209 FAIL 0 TRACKED_EXCEPTION 0 SKIPPED_BLOCKED 0) on implementation ef5568ea97fd62811900f76beb28c2be82288456, manifest sha256 79963a7ba201987123c5bc0841ba92baf46cb11a95b3aafed9f914df09ead250; tagged step(s) S05.0120 PASS with F-084 in staleEntries, no TRACKED_EXCEPTION. Independent review docs/design/evidence/ALV-N028/g9/ALV-N028_G9_QUALIFYING_RUN_2_INDEPENDENT_REVIEW.md (APPROVED). Closed G7 2026-12-13."
     },
     {
       "findingId": "F-085",
@@ -170,7 +206,8 @@
       "owner": "ALV-N022",
       "exitCondition": "ALV-N022 is closed by independent review with its approved acceptance evidence for F-085, and every chain step tagged F-085 passes without a TRACKED_EXCEPTION outcome.",
       "blocking": true,
-      "status": "OPEN"
+      "status": "CLOSED",
+      "closedEvidence": "(1) Story half: ALV-N022 approved by .alveara/reviews/ALV-N022/A1-R02.md (APPROVED; story closed by A3-R01.md APPROVED); acceptance evidence .alveara/handoffs/ALV-N022/A1-R01-evidence/ACCEPTANCE_EVIDENCE.md (carried unchanged into A1-R02 by its row 8), rows 11, 21 and 59 (encounter allergy/medication/history route to the chart with the encounter id; OD-01/02 single source); link by scope matrix row 24. (2) Chain half: qualifying diagnostic run 273329a3499746bcb375f433ffeb1d06 (FRESH, FULL, non-strict, PASS 209 FAIL 0 TRACKED_EXCEPTION 0 SKIPPED_BLOCKED 0) on implementation ef5568ea97fd62811900f76beb28c2be82288456, manifest sha256 79963a7ba201987123c5bc0841ba92baf46cb11a95b3aafed9f914df09ead250; tagged step(s) S05.0130 PASS with F-085 in staleEntries, no TRACKED_EXCEPTION. Independent review docs/design/evidence/ALV-N028/g9/ALV-N028_G9_QUALIFYING_RUN_2_INDEPENDENT_REVIEW.md (APPROVED). Closed G7 2026-12-13."
     },
     {
       "findingId": "F-111",
@@ -178,7 +215,8 @@
       "owner": "ALV-N022",
       "exitCondition": "ALV-N022 is closed by independent review with its approved acceptance evidence for F-111, and every chain step tagged F-111 passes without a TRACKED_EXCEPTION outcome.",
       "blocking": true,
-      "status": "OPEN"
+      "status": "CLOSED",
+      "closedEvidence": "(1) Story half: ALV-N022 approved by .alveara/reviews/ALV-N022/A1-R02.md (APPROVED; story closed by A3-R01.md APPROVED); acceptance evidence .alveara/handoffs/ALV-N022/A1-R01-evidence/ACCEPTANCE_EVIDENCE.md (carried unchanged into A1-R02 by its row 8), rows 11, 21 and 59 (as F-085, same scope matrix row 24). (2) Chain half: qualifying diagnostic run 273329a3499746bcb375f433ffeb1d06 (FRESH, FULL, non-strict, PASS 209 FAIL 0 TRACKED_EXCEPTION 0 SKIPPED_BLOCKED 0) on implementation ef5568ea97fd62811900f76beb28c2be82288456, manifest sha256 79963a7ba201987123c5bc0841ba92baf46cb11a95b3aafed9f914df09ead250; tagged step(s) S05.0140 PASS with F-111 in staleEntries, no TRACKED_EXCEPTION. Independent review docs/design/evidence/ALV-N028/g9/ALV-N028_G9_QUALIFYING_RUN_2_INDEPENDENT_REVIEW.md (APPROVED). Closed G7 2026-12-13."
     }
   ]
 }

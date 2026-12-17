@@ -1,0 +1,23 @@
+{
+  "stepId": "P02",
+  "component": "S2-B-P02",
+  "verdict": "PASS",
+  "exitCode": 0,
+  "parts": {
+    "log": {
+      "ok": true,
+      "summary": "exit 0",
+      "problems": []
+    },
+    "trx-batch": {
+      "ok": true,
+      "summary": "trx Completed; 27 results over 12 methods (expected 12); not passed 0; 27 discovered cases checked",
+      "problems": []
+    },
+    "log-content": {
+      "ok": true,
+      "summary": "as required",
+      "problems": []
+    }
+  }
+}

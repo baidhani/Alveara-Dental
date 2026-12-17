@@ -1,7 +1,7 @@
 import { execFileSync, spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
-import { test, expect, request as playwrightRequest } from "@playwright/test";
+import { test, expect, request as playwrightRequest } from "./support/realBackendTest";
 import type { Browser, Page } from "@playwright/test";
 import { createAccount } from "./support/testAccounts";
 import { sqlServer } from "./support/sqlServer";

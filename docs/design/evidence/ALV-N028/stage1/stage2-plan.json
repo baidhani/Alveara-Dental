@@ -1,0 +1,5082 @@
+{
+ "schema": "alv-n028-stage2-plan/1",
+ "generator": "scripts/stage2/BuildStage2Plan.mjs",
+ "contract": "docs/design/ALV-N028_STAGE1_CONTRACT.md",
+ "firstWindow": 1,
+ "note": "Generated; do not edit by hand. The driver (scripts/stage2/Invoke-Stage2Window.ps1) runs one window's steps in order and stops at the first that does not pass.",
+ "windows": {
+  "1": {
+   "steps": 34,
+   "estimateMinutes": 291,
+   "capMinutes": 749
+  },
+  "2": {
+   "steps": 101,
+   "estimateMinutes": 192,
+   "capMinutes": 1043
+  }
+ },
+ "steps": [
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "E1",
+   "window": 1,
+   "component": "S2-E",
+   "kind": "exe",
+   "command": "node scripts\\stage2\\CheckEnvironment.mjs --candidate {CANDIDATE} --pins docs/design/evidence/ALV-N028/stage1/expectations/environment.json --out {S}\\reports\\environment.json",
+   "check": {
+    "type": "log",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 1,
+   "capMinutes": 5
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "L1-start",
+   "window": 1,
+   "component": "S2-L",
+   "kind": "ps",
+   "script": "scripts\\stage2\\LeakInventory.ps1",
+   "args": [
+    "-Out",
+    "{S}\\reports\\leak-start.json"
+   ],
+   "check": {
+    "type": "log",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 0.5,
+   "capMinutes": 3
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "R-1",
+   "window": 1,
+   "component": "S2-R",
+   "kind": "exe",
+   "command": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination={S}\\reports\\R-1.xml tests/*.test.mjs",
+   "check": {
+    "type": "junit",
+    "report": "{S}\\reports\\R-1.xml",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/R-1.json"
+   },
+   "estimateMinutes": 0.5,
+   "capMinutes": 5
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "R-2",
+   "window": 1,
+   "component": "S2-R",
+   "kind": "exe",
+   "command": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination={S}\\reports\\R-2.xml tests/stabilization/*.mjs",
+   "check": {
+    "type": "junit",
+    "report": "{S}\\reports\\R-2.xml",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/R-2.json"
+   },
+   "estimateMinutes": 2.5,
+   "capMinutes": 8
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "R-3",
+   "window": 1,
+   "component": "S2-R",
+   "kind": "exe",
+   "command": "node scripts\\chain\\ChainManifest.mjs --check-specs",
+   "check": {
+    "type": "log",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 0.2,
+   "capMinutes": 2
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "R-4",
+   "window": 1,
+   "component": "S2-R",
+   "kind": "exe",
+   "command": "node scripts\\AuditCodeCatalogue.mjs --check",
+   "check": {
+    "type": "log",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 0.2,
+   "capMinutes": 2
+  },
+  {
+   "cwd": "src/alveara-client",
+   "env": {
+    "PLAYWRIGHT_JSON_OUTPUT_NAME": "{S}\\reports\\R-5.json"
+   },
+   "graceMinutes": 0,
+   "id": "R-5",
+   "window": 1,
+   "component": "S2-R",
+   "kind": "exe",
+   "command": "npx playwright test --config=playwright.scan-selftest.config.ts --reporter=list,json",
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\R-5.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/R-5.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 0.5,
+   "capMinutes": 5
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "R-6",
+   "window": 1,
+   "component": "S2-R",
+   "kind": "exe",
+   "command": "python -I docs/design/evidence/ALV-N028/stage1/build_stage1_coverage.py --check",
+   "check": {
+    "type": "log",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ],
+    "logRequire": [
+     {
+      "pattern": "coverage map current"
+     }
+    ]
+   },
+   "estimateMinutes": 0.2,
+   "capMinutes": 2
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "R-7",
+   "window": 1,
+   "component": "S2-R",
+   "kind": "exe",
+   "command": "node scripts\\stage2\\BuildStage2Plan.mjs --check",
+   "check": {
+    "type": "log",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^PASS plan current"
+     }
+    ]
+   },
+   "estimateMinutes": 0.1,
+   "capMinutes": 2
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "P-1a",
+   "window": 1,
+   "component": "S2-P",
+   "kind": "exe",
+   "command": "dotnet list src\\Alveara.Api\\Alveara.Api.csproj package --vulnerable --include-transitive",
+   "check": {
+    "type": "log",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "has the following vulnerable packages",
+     "NU1900",
+     "Unable to load the service index",
+     "error"
+    ],
+    "logRequire": [
+     {
+      "pattern": "has no vulnerable packages",
+      "min": 1
+     }
+    ]
+   },
+   "estimateMinutes": 0.5,
+   "capMinutes": 5
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "P-1b",
+   "window": 1,
+   "component": "S2-P",
+   "kind": "exe",
+   "command": "dotnet list src\\Alveara.Api.Tests\\Alveara.Api.Tests.csproj package --vulnerable --include-transitive",
+   "check": {
+    "type": "log",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "has the following vulnerable packages",
+     "NU1900",
+     "Unable to load the service index",
+     "error"
+    ],
+    "logRequire": [
+     {
+      "pattern": "has no vulnerable packages",
+      "min": 1
+     }
+    ]
+   },
+   "estimateMinutes": 0.5,
+   "capMinutes": 5
+  },
+  {
+   "cwd": "src/alveara-client",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "P-2",
+   "window": 1,
+   "component": "S2-P",
+   "kind": "exe",
+   "command": "npm audit --omit=dev --audit-level=high",
+   "check": {
+    "type": "log",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ],
+    "logRequire": [
+     {
+      "pattern": "found 0 vulnerabilities"
+     }
+    ]
+   },
+   "estimateMinutes": 0.3,
+   "capMinutes": 3
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "P-3a",
+   "window": 1,
+   "component": "S2-P",
+   "kind": "exe",
+   "command": "dotnet publish src\\Alveara.Api -c Release -o {S}\\out\\publish --nologo -v q -nr:false",
+   "check": {
+    "type": "log",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 8
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "P-3b",
+   "window": 1,
+   "component": "S2-P",
+   "kind": "exe",
+   "command": "node scripts\\stage2\\RecordBuildIdentity.mjs --inventory {S}\\out\\publish --out {S}\\reports\\publish-inventory.json",
+   "check": {
+    "type": "log",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 0.1,
+   "capMinutes": 2
+  },
+  {
+   "cwd": "src/alveara-client",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "C-1",
+   "window": 1,
+   "component": "S2-C",
+   "kind": "exe",
+   "command": "npx tsc -b",
+   "check": {
+    "type": "log",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 1,
+   "capMinutes": 5
+  },
+  {
+   "cwd": "src/alveara-client",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "C-2",
+   "window": 1,
+   "component": "S2-C",
+   "kind": "exe",
+   "command": "npx tsc -p tsconfig.app.json --noEmit",
+   "check": {
+    "type": "log",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 1,
+   "capMinutes": 5
+  },
+  {
+   "cwd": "src/alveara-client",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "C-3",
+   "window": 1,
+   "component": "S2-C",
+   "kind": "exe",
+   "command": "npx vite build",
+   "check": {
+    "type": "log",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 0.5,
+   "capMinutes": 5
+  },
+  {
+   "cwd": "src/alveara-client",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "C-4",
+   "window": 1,
+   "component": "S2-C",
+   "kind": "exe",
+   "command": "npx oxlint --format default",
+   "check": {
+    "type": "log",
+    "logForbid": [
+     "Test Run Aborted",
+     "^\\s*Aborted\\b"
+    ],
+    "logRequire": [
+     {
+      "pattern": "Found \\d+ warnings? and 0 errors"
+     }
+    ]
+   },
+   "estimateMinutes": 0.2,
+   "capMinutes": 3
+  },
+  {
+   "cwd": "src/alveara-client",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "C-5",
+   "window": 1,
+   "component": "S2-C",
+   "kind": "exe",
+   "command": "npx vitest run --reporter=default --reporter=json --outputFile={S}\\reports\\C-5.json",
+   "check": {
+    "type": "vitest",
+    "report": "{S}\\reports\\C-5.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/C-5.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 4,
+   "capMinutes": 12
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "BUILD-1",
+   "window": 1,
+   "component": "build",
+   "kind": "exe",
+   "command": "dotnet build src\\Alveara.Api.ChainHost\\Alveara.Api.ChainHost.csproj --nologo -v q -nr:false",
+   "check": {
+    "type": "log",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 1,
+   "capMinutes": 6
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "BUILD-2",
+   "window": 1,
+   "component": "build",
+   "kind": "exe",
+   "command": "dotnet build src\\Alveara.Api.Tests\\Alveara.Api.Tests.csproj -c Debug --nologo -v q -nr:false",
+   "check": {
+    "type": "log",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 8
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "build-identity",
+   "window": 1,
+   "component": "build identity",
+   "kind": "exe",
+   "command": "node scripts\\stage2\\RecordBuildIdentity.mjs --candidate {CANDIDATE} --out {S}\\reports\\build-identity.json",
+   "check": {
+    "type": "log",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 0.2,
+   "capMinutes": 2
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "B-list",
+   "window": 1,
+   "component": "S2-B",
+   "kind": "exe",
+   "command": "dotnet test src\\Alveara.Api.Tests\\Alveara.Api.Tests.csproj --no-build --list-tests",
+   "check": {
+    "type": "list-tests",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/backend-partition.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 0.3,
+   "capMinutes": 3
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "B01",
+   "window": 1,
+   "component": "S2-B",
+   "kind": "exe",
+   "command": "node scripts\\stage2\\Invoke-BackendBatch.mjs --partition docs/design/evidence/ALV-N028/stage1/expectations/backend-partition.json --batch B01 --candidate {CANDIDATE} --identity {S}\\reports\\build-identity.json --results {S}\\reports\\trx",
+   "check": {
+    "type": "trx-batch",
+    "batch": "B01",
+    "report": "{S}\\reports\\trx\\B01.trx",
+    "identityRecord": "{S}\\reports\\trx\\B01.identity.json",
+    "buildIdentity": "{S}\\reports\\build-identity.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/backend-partition.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 39,
+   "capMinutes": 90
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "B02",
+   "window": 1,
+   "component": "S2-B",
+   "kind": "exe",
+   "command": "node scripts\\stage2\\Invoke-BackendBatch.mjs --partition docs/design/evidence/ALV-N028/stage1/expectations/backend-partition.json --batch B02 --candidate {CANDIDATE} --identity {S}\\reports\\build-identity.json --results {S}\\reports\\trx",
+   "check": {
+    "type": "trx-batch",
+    "batch": "B02",
+    "report": "{S}\\reports\\trx\\B02.trx",
+    "identityRecord": "{S}\\reports\\trx\\B02.identity.json",
+    "buildIdentity": "{S}\\reports\\build-identity.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/backend-partition.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 40,
+   "capMinutes": 90
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "B03",
+   "window": 1,
+   "component": "S2-B",
+   "kind": "exe",
+   "command": "node scripts\\stage2\\Invoke-BackendBatch.mjs --partition docs/design/evidence/ALV-N028/stage1/expectations/backend-partition.json --batch B03 --candidate {CANDIDATE} --identity {S}\\reports\\build-identity.json --results {S}\\reports\\trx",
+   "check": {
+    "type": "trx-batch",
+    "batch": "B03",
+    "report": "{S}\\reports\\trx\\B03.trx",
+    "identityRecord": "{S}\\reports\\trx\\B03.identity.json",
+    "buildIdentity": "{S}\\reports\\build-identity.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/backend-partition.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 38,
+   "capMinutes": 90
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "B04",
+   "window": 1,
+   "component": "S2-B",
+   "kind": "exe",
+   "command": "node scripts\\stage2\\Invoke-BackendBatch.mjs --partition docs/design/evidence/ALV-N028/stage1/expectations/backend-partition.json --batch B04 --candidate {CANDIDATE} --identity {S}\\reports\\build-identity.json --results {S}\\reports\\trx",
+   "check": {
+    "type": "trx-batch",
+    "batch": "B04",
+    "report": "{S}\\reports\\trx\\B04.trx",
+    "identityRecord": "{S}\\reports\\trx\\B04.identity.json",
+    "buildIdentity": "{S}\\reports\\build-identity.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/backend-partition.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 40,
+   "capMinutes": 90
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "B05",
+   "window": 1,
+   "component": "S2-B",
+   "kind": "exe",
+   "command": "node scripts\\stage2\\Invoke-BackendBatch.mjs --partition docs/design/evidence/ALV-N028/stage1/expectations/backend-partition.json --batch B05 --candidate {CANDIDATE} --identity {S}\\reports\\build-identity.json --results {S}\\reports\\trx",
+   "check": {
+    "type": "trx-batch",
+    "batch": "B05",
+    "report": "{S}\\reports\\trx\\B05.trx",
+    "identityRecord": "{S}\\reports\\trx\\B05.identity.json",
+    "buildIdentity": "{S}\\reports\\build-identity.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/backend-partition.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 38,
+   "capMinutes": 90
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "B06",
+   "window": 1,
+   "component": "S2-B",
+   "kind": "exe",
+   "command": "node scripts\\stage2\\Invoke-BackendBatch.mjs --partition docs/design/evidence/ALV-N028/stage1/expectations/backend-partition.json --batch B06 --candidate {CANDIDATE} --identity {S}\\reports\\build-identity.json --results {S}\\reports\\trx",
+   "check": {
+    "type": "trx-batch",
+    "batch": "B06",
+    "report": "{S}\\reports\\trx\\B06.trx",
+    "identityRecord": "{S}\\reports\\trx\\B06.identity.json",
+    "buildIdentity": "{S}\\reports\\build-identity.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/backend-partition.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 39,
+   "capMinutes": 90
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "B07",
+   "window": 1,
+   "component": "S2-B",
+   "kind": "exe",
+   "command": "node scripts\\stage2\\Invoke-BackendBatch.mjs --partition docs/design/evidence/ALV-N028/stage1/expectations/backend-partition.json --batch B07 --candidate {CANDIDATE} --identity {S}\\reports\\build-identity.json --results {S}\\reports\\trx",
+   "check": {
+    "type": "trx-batch",
+    "batch": "B07",
+    "report": "{S}\\reports\\trx\\B07.trx",
+    "identityRecord": "{S}\\reports\\trx\\B07.identity.json",
+    "buildIdentity": "{S}\\reports\\build-identity.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/backend-partition.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 37,
+   "capMinutes": 90
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "B-union",
+   "window": 1,
+   "component": "S2-B",
+   "kind": "exe",
+   "command": "node scripts\\stage2\\BuildBackendBatches.mjs check docs/design/evidence/ALV-N028/stage1/expectations/B-list.txt docs/design/evidence/ALV-N028/stage1/expectations/backend-partition.json",
+   "check": {
+    "type": "trx-union",
+    "report": "{S}\\reports\\trx\\{BATCH}.trx",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/backend-partition.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^partition sound"
+     }
+    ]
+   },
+   "estimateMinutes": 0.2,
+   "capMinutes": 3
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "build-identity-end",
+   "window": 1,
+   "component": "build identity",
+   "kind": "exe",
+   "command": "node scripts\\stage2\\RecordBuildIdentity.mjs --candidate {CANDIDATE} --out {S}\\reports\\build-identity-end.json --compare {S}\\reports\\build-identity.json",
+   "check": {
+    "type": "log",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 0.2,
+   "capMinutes": 2
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "L1-end",
+   "window": 1,
+   "component": "S2-L",
+   "kind": "ps",
+   "script": "scripts\\stage2\\LeakInventory.ps1",
+   "args": [
+    "-Out",
+    "{S}\\reports\\leak-end.json"
+   ],
+   "check": {
+    "type": "leak",
+    "report": "{S}\\reports\\leak-end.json",
+    "compare": "{S}\\reports\\leak-start.json",
+    "allowed": [
+     "alv-n028-stage2",
+     "chain-output/"
+    ]
+   },
+   "estimateMinutes": 0.5,
+   "capMinutes": 3
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "S1",
+   "window": 1,
+   "component": "S-8",
+   "kind": "exe",
+   "command": "node scripts\\stage2\\SecretScan.mjs {S} --out {S}\\reports\\secret-scan.json",
+   "check": {
+    "type": "log",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 1,
+   "capMinutes": 5
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "E2",
+   "window": 2,
+   "component": "S2-E",
+   "kind": "exe",
+   "command": "node scripts\\stage2\\CheckEnvironment.mjs --candidate {CANDIDATE} --pins docs/design/evidence/ALV-N028/stage1/expectations/environment.json --out {S}\\reports\\environment.json",
+   "check": {
+    "type": "log",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 1,
+   "capMinutes": 5
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "L2-start",
+   "window": 2,
+   "component": "S2-L",
+   "kind": "ps",
+   "script": "scripts\\stage2\\LeakInventory.ps1",
+   "args": [
+    "-Out",
+    "{S}\\reports\\leak-start.json"
+   ],
+   "check": {
+    "type": "leak",
+    "report": "{S}\\reports\\leak-start.json",
+    "allowed": [
+     "alv-n028-stage2",
+     "chain-output/"
+    ]
+   },
+   "estimateMinutes": 0.5,
+   "capMinutes": 3
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "build-identity",
+   "window": 2,
+   "component": "build identity",
+   "kind": "exe",
+   "command": "node scripts\\stage2\\RecordBuildIdentity.mjs --candidate {CANDIDATE} --out {S}\\reports\\build-identity.json --compare {W1}\\reports\\build-identity.json",
+   "check": {
+    "type": "log",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 0.2,
+   "capMinutes": 2
+  },
+  {
+   "cwd": "src/alveara-client",
+   "env": {
+    "PLAYWRIGHT_JSON_OUTPUT_NAME": "{S}\\reports\\M.json"
+   },
+   "graceMinutes": 0,
+   "id": "M",
+   "window": 2,
+   "component": "S2-M",
+   "kind": "exe",
+   "command": "npx playwright test --reporter=line,json",
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\M.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/M.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 8
+  },
+  {
+   "cwd": "src/alveara-client",
+   "env": {
+    "PLAYWRIGHT_JSON_OUTPUT_NAME": "{S}\\reports\\V-1.json"
+   },
+   "graceMinutes": 0,
+   "id": "V-1",
+   "window": 2,
+   "component": "S2-V",
+   "kind": "exe",
+   "command": "npx playwright test e2e/u103-narrow-tables.spec.ts --project desktop --reporter=line,json",
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\V-1.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/V-1.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 0.5,
+   "capMinutes": 5
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "V-2",
+   "window": 2,
+   "component": "S2-V",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.slice2-matrix.config.ts",
+    "-OutputVariable",
+    "SLICE2_MATRIX_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\V-2",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\V-2.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\V-2.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/V-2.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.slice2-matrix\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 3,
+   "capMinutes": 10
+  },
+  {
+   "cwd": "src/alveara-client",
+   "env": {
+    "ALV_E2E_BROWSER": "firefox",
+    "PLAYWRIGHT_JSON_OUTPUT_NAME": "{S}\\reports\\F-firefox.json"
+   },
+   "graceMinutes": 0,
+   "id": "F-firefox",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "exe",
+   "command": "npx playwright test --reporter=line,json",
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-firefox.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-firefox.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 8,
+   "capMinutes": 20
+  },
+  {
+   "cwd": "src/alveara-client",
+   "env": {
+    "ALV_E2E_BROWSER": "msedge",
+    "PLAYWRIGHT_JSON_OUTPUT_NAME": "{S}\\reports\\F-msedge.json"
+   },
+   "graceMinutes": 0,
+   "id": "F-msedge",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "exe",
+   "command": "npx playwright test --reporter=line,json",
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-msedge.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-msedge.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 8,
+   "capMinutes": 20
+  },
+  {
+   "cwd": "src/alveara-client",
+   "env": {
+    "ALV_E2E_BROWSER": "chrome",
+    "PLAYWRIGHT_JSON_OUTPUT_NAME": "{S}\\reports\\F-chrome.json"
+   },
+   "graceMinutes": 0,
+   "id": "F-chrome",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "exe",
+   "command": "npx playwright test --reporter=line,json",
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-chrome.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-chrome.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 8,
+   "capMinutes": 20
+  },
+  {
+   "cwd": ".",
+   "env": {
+    "ALV_E2E_BROWSER": "firefox"
+   },
+   "graceMinutes": 0,
+   "id": "F-firefox-W46",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.practice-time.config.ts",
+    "-OutputVariable",
+    "PRACTICE_TIME_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\F-firefox-W46",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\F-firefox-W46.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-firefox-W46.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-firefox-W46.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.practice-time\\.config\\.ts; browser firefox; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {
+    "ALV_E2E_BROWSER": "firefox"
+   },
+   "graceMinutes": 0,
+   "id": "F-firefox-W11",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.calendar.config.ts",
+    "-OutputVariable",
+    "CALENDAR_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\F-firefox-W11",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\F-firefox-W11.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-firefox-W11.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-firefox-W11.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.calendar\\.config\\.ts; browser firefox; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {
+    "ALV_E2E_BROWSER": "firefox"
+   },
+   "graceMinutes": 0,
+   "id": "F-firefox-W54",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.schedule.config.ts",
+    "-OutputVariable",
+    "SCHEDULE_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\F-firefox-W54",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\F-firefox-W54.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-firefox-W54.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-firefox-W54.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.schedule\\.config\\.ts; browser firefox; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {
+    "ALV_E2E_BROWSER": "firefox"
+   },
+   "graceMinutes": 0,
+   "id": "F-firefox-W04",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.auth.config.ts",
+    "-OutputDir",
+    "{S}\\out\\F-firefox-W04",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\F-firefox-W04.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-firefox-W04.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-firefox-W04.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.auth\\.config\\.ts; browser firefox; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {
+    "ALV_E2E_BROWSER": "firefox"
+   },
+   "graceMinutes": 0,
+   "id": "F-firefox-W31",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.mfa-qr.config.ts",
+    "-OutputVariable",
+    "MFA_QR_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\F-firefox-W31",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\F-firefox-W31.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-firefox-W31.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-firefox-W31.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.mfa-qr\\.config\\.ts; browser firefox; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {
+    "ALV_E2E_BROWSER": "firefox"
+   },
+   "graceMinutes": 0,
+   "id": "F-firefox-W30",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.mfa-admin-reset.config.ts",
+    "-OutputVariable",
+    "MFA_ADMIN_RESET_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\F-firefox-W30",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\F-firefox-W30.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-firefox-W30.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-firefox-W30.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.mfa-admin-reset\\.config\\.ts; browser firefox; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {
+    "ALV_E2E_BROWSER": "firefox"
+   },
+   "graceMinutes": 0,
+   "id": "F-firefox-W26",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.forms.config.ts",
+    "-OutputVariable",
+    "FORMS_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\F-firefox-W26",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\F-firefox-W26.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-firefox-W26.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-firefox-W26.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.forms\\.config\\.ts; browser firefox; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {
+    "ALV_E2E_BROWSER": "firefox"
+   },
+   "graceMinutes": 0,
+   "id": "F-firefox-W08",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.billing.config.ts",
+    "-OutputVariable",
+    "BILLING_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\F-firefox-W08",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\F-firefox-W08.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-firefox-W08.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-firefox-W08.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.billing\\.config\\.ts; browser firefox; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {
+    "ALV_E2E_BROWSER": "firefox"
+   },
+   "graceMinutes": 0,
+   "id": "F-firefox-W20",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.documents.config.ts",
+    "-OutputVariable",
+    "DOCUMENTS_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\F-firefox-W20",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\F-firefox-W20.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-firefox-W20.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-firefox-W20.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.documents\\.config\\.ts; browser firefox; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {
+    "ALV_E2E_BROWSER": "firefox"
+   },
+   "graceMinutes": 0,
+   "id": "F-firefox-W32",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.notifications.config.ts",
+    "-OutputVariable",
+    "NOTIFICATIONS_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\F-firefox-W32",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\F-firefox-W32.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-firefox-W32.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-firefox-W32.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.notifications\\.config\\.ts; browser firefox; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {
+    "ALV_E2E_BROWSER": "msedge"
+   },
+   "graceMinutes": 0,
+   "id": "F-msedge-W46",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.practice-time.config.ts",
+    "-OutputVariable",
+    "PRACTICE_TIME_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\F-msedge-W46",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\F-msedge-W46.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-msedge-W46.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-msedge-W46.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.practice-time\\.config\\.ts; browser msedge; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {
+    "ALV_E2E_BROWSER": "msedge"
+   },
+   "graceMinutes": 0,
+   "id": "F-msedge-W11",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.calendar.config.ts",
+    "-OutputVariable",
+    "CALENDAR_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\F-msedge-W11",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\F-msedge-W11.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-msedge-W11.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-msedge-W11.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.calendar\\.config\\.ts; browser msedge; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {
+    "ALV_E2E_BROWSER": "msedge"
+   },
+   "graceMinutes": 0,
+   "id": "F-msedge-W54",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.schedule.config.ts",
+    "-OutputVariable",
+    "SCHEDULE_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\F-msedge-W54",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\F-msedge-W54.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-msedge-W54.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-msedge-W54.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.schedule\\.config\\.ts; browser msedge; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {
+    "ALV_E2E_BROWSER": "msedge"
+   },
+   "graceMinutes": 0,
+   "id": "F-msedge-W04",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.auth.config.ts",
+    "-OutputDir",
+    "{S}\\out\\F-msedge-W04",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\F-msedge-W04.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-msedge-W04.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-msedge-W04.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.auth\\.config\\.ts; browser msedge; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {
+    "ALV_E2E_BROWSER": "msedge"
+   },
+   "graceMinutes": 0,
+   "id": "F-msedge-W31",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.mfa-qr.config.ts",
+    "-OutputVariable",
+    "MFA_QR_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\F-msedge-W31",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\F-msedge-W31.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-msedge-W31.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-msedge-W31.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.mfa-qr\\.config\\.ts; browser msedge; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {
+    "ALV_E2E_BROWSER": "msedge"
+   },
+   "graceMinutes": 0,
+   "id": "F-msedge-W30",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.mfa-admin-reset.config.ts",
+    "-OutputVariable",
+    "MFA_ADMIN_RESET_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\F-msedge-W30",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\F-msedge-W30.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-msedge-W30.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-msedge-W30.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.mfa-admin-reset\\.config\\.ts; browser msedge; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {
+    "ALV_E2E_BROWSER": "msedge"
+   },
+   "graceMinutes": 0,
+   "id": "F-msedge-W26",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.forms.config.ts",
+    "-OutputVariable",
+    "FORMS_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\F-msedge-W26",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\F-msedge-W26.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-msedge-W26.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-msedge-W26.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.forms\\.config\\.ts; browser msedge; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {
+    "ALV_E2E_BROWSER": "msedge"
+   },
+   "graceMinutes": 0,
+   "id": "F-msedge-W08",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.billing.config.ts",
+    "-OutputVariable",
+    "BILLING_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\F-msedge-W08",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\F-msedge-W08.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-msedge-W08.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-msedge-W08.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.billing\\.config\\.ts; browser msedge; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {
+    "ALV_E2E_BROWSER": "msedge"
+   },
+   "graceMinutes": 0,
+   "id": "F-msedge-W20",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.documents.config.ts",
+    "-OutputVariable",
+    "DOCUMENTS_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\F-msedge-W20",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\F-msedge-W20.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-msedge-W20.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-msedge-W20.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.documents\\.config\\.ts; browser msedge; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {
+    "ALV_E2E_BROWSER": "msedge"
+   },
+   "graceMinutes": 0,
+   "id": "F-msedge-W32",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.notifications.config.ts",
+    "-OutputVariable",
+    "NOTIFICATIONS_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\F-msedge-W32",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\F-msedge-W32.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-msedge-W32.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-msedge-W32.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.notifications\\.config\\.ts; browser msedge; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {
+    "ALV_E2E_BROWSER": "chrome"
+   },
+   "graceMinutes": 0,
+   "id": "F-chrome-W04",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.auth.config.ts",
+    "-OutputDir",
+    "{S}\\out\\F-chrome-W04",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\F-chrome-W04.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-chrome-W04.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-chrome-W04.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.auth\\.config\\.ts; browser chrome; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {
+    "ALV_E2E_BROWSER": "chrome"
+   },
+   "graceMinutes": 0,
+   "id": "F-chrome-W11",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.calendar.config.ts",
+    "-OutputVariable",
+    "CALENDAR_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\F-chrome-W11",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\F-chrome-W11.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-chrome-W11.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-chrome-W11.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.calendar\\.config\\.ts; browser chrome; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {
+    "ALV_E2E_BROWSER": "chrome"
+   },
+   "graceMinutes": 0,
+   "id": "F-chrome-W26",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.forms.config.ts",
+    "-OutputVariable",
+    "FORMS_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\F-chrome-W26",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\F-chrome-W26.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-chrome-W26.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-chrome-W26.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.forms\\.config\\.ts; browser chrome; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {
+    "ALV_E2E_BROWSER": "chrome"
+   },
+   "graceMinutes": 0,
+   "id": "F-chrome-W32",
+   "window": 2,
+   "component": "S2-F",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.notifications.config.ts",
+    "-OutputVariable",
+    "NOTIFICATIONS_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\F-chrome-W32",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\F-chrome-W32.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\F-chrome-W32.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/F-chrome-W32.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.notifications\\.config\\.ts; browser chrome; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W01",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.a3-display.config.ts",
+    "-OutputVariable",
+    "A3_DISPLAY_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W01",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W01.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W01.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W01.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.a3-display\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W02",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.account-bootstrap.config.ts",
+    "-OutputVariable",
+    "ACCOUNT_BOOTSTRAP_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W02",
+    "-DatabaseState",
+    "SetUp",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W02.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W02.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W02.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.account-bootstrap\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W03",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.account-bootstrap.config.ts",
+    "-OutputVariable",
+    "ACCOUNT_BOOTSTRAP_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W03",
+    "-DatabaseState",
+    "Fresh",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W03.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W03.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W03.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.account-bootstrap\\.config\\.ts; browser chromium; database state Fresh; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W04",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.auth.config.ts",
+    "-OutputDir",
+    "{S}\\out\\W04",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W04.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W04.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W04.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.auth\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W05",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.billing-integrity.config.ts",
+    "-OutputVariable",
+    "BILLING_INTEGRITY_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W05",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W05.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W05.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W05.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.billing-integrity\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W06",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.billing-ledger.config.ts",
+    "-OutputVariable",
+    "BILLING_LEDGER_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W06",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W06.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W06.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W06.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.billing-ledger\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W07",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.billing-statements.config.ts",
+    "-OutputVariable",
+    "BILLING_STATEMENTS_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W07",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W07.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W07.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W07.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.billing-statements\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W08",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.billing.config.ts",
+    "-OutputVariable",
+    "BILLING_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W08",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W08.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W08.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W08.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.billing\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W09",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.board.config.ts",
+    "-OutputVariable",
+    "BOARD_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W09",
+    "-InjectedClockUtc",
+    "2030-01-14T13:30:00Z",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W09.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W09.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W09.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.board\\.config\\.ts; browser chromium; database state SetUp; clock 2030-01-14T13:30:00Z; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W10",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.bulk-import.config.ts",
+    "-OutputVariable",
+    "BULK_IMPORT_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W10",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W10.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W10.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W10.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.bulk-import\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W11",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.calendar.config.ts",
+    "-OutputVariable",
+    "CALENDAR_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W11",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W11.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W11.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W11.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.calendar\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W12",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.clinical-companion.config.ts",
+    "-OutputVariable",
+    "COMPANION_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W12",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W12.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W12.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W12.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.clinical-companion\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W13",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.clinical.config.ts",
+    "-OutputVariable",
+    "CLINICAL_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W13",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W13.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W13.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W13.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.clinical\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W14",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.completion-adoption.config.ts",
+    "-OutputVariable",
+    "COMPLETION_ADOPTION_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W14",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W14.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W14.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W14.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.completion-adoption\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W15",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.completion.config.ts",
+    "-OutputVariable",
+    "COMPLETION_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W15",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W15.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W15.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W15.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.completion\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W16",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.confirmation-reminders.config.ts",
+    "-OutputVariable",
+    "CONFIRM_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W16",
+    "-ClockControl",
+    "-ConfirmationReminderPollSeconds",
+    "3",
+    "-InjectedClockUtc",
+    "2030-01-14T13:30:00Z",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W16.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W16.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W16.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.confirmation-reminders\\.config\\.ts; browser chromium; database state SetUp; clock 2030-01-14T13:30:00Z; clock control on; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W17",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.diagnoses-structure.config.ts",
+    "-OutputVariable",
+    "DIAGNOSES_STRUCTURE_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W17",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W17.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W17.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W17.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.diagnoses-structure\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W18",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.diagnoses.config.ts",
+    "-OutputVariable",
+    "DIAGNOSES_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W18",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W18.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W18.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W18.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.diagnoses\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W19",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.documents-library.config.ts",
+    "-OutputVariable",
+    "DOCUMENTS_LIBRARY_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W19",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W19.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W19.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W19.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.documents-library\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W20",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.documents.config.ts",
+    "-OutputVariable",
+    "DOCUMENTS_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W20",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W20.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W20.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W20.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.documents\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W21",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.encounter-chart.config.ts",
+    "-OutputVariable",
+    "ENCOUNTER_CHART_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W21",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W21.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W21.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W21.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.encounter-chart\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W22",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.external-cases.config.ts",
+    "-OutputVariable",
+    "EXTERNAL_CASES_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W22",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W22.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W22.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W22.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.external-cases\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W23",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.finalized-encounter.config.ts",
+    "-OutputVariable",
+    "FINALIZED_ENCOUNTER_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W23",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W23.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W23.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W23.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.finalized-encounter\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W24",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.flow.config.ts",
+    "-OutputVariable",
+    "FLOW_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W24",
+    "-InjectedClockUtc",
+    "2030-01-14T13:30:00Z",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W24.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W24.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W24.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.flow\\.config\\.ts; browser chromium; database state SetUp; clock 2030-01-14T13:30:00Z; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W25",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.follow-ups.config.ts",
+    "-OutputVariable",
+    "FOLLOW_UPS_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W25",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W25.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W25.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W25.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.follow-ups\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W26",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.forms.config.ts",
+    "-OutputVariable",
+    "FORMS_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W26",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W26.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W26.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W26.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.forms\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W27",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.identity-audit.config.ts",
+    "-OutputVariable",
+    "IDENTITY_AUDIT_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W27",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W27.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W27.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W27.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.identity-audit\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W28",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.late-no-show.config.ts",
+    "-OutputVariable",
+    "LATE_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W28",
+    "-ClockControl",
+    "-InjectedClockUtc",
+    "2030-01-14T13:30:00Z",
+    "-LateNoShowPollSeconds",
+    "3",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W28.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W28.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W28.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.late-no-show\\.config\\.ts; browser chromium; database state SetUp; clock 2030-01-14T13:30:00Z; clock control on; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W29",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.login-theme.config.ts",
+    "-OutputVariable",
+    "LOGIN_THEME_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W29",
+    "-InjectedClockUtc",
+    "2030-01-15T18:00:00Z",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W29.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W29.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W29.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.login-theme\\.config\\.ts; browser chromium; database state SetUp; clock 2030-01-15T18:00:00Z; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W30",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.mfa-admin-reset.config.ts",
+    "-OutputVariable",
+    "MFA_ADMIN_RESET_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W30",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W30.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W30.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W30.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.mfa-admin-reset\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W31",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.mfa-qr.config.ts",
+    "-OutputVariable",
+    "MFA_QR_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W31",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W31.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W31.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W31.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.mfa-qr\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W32",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.notifications.config.ts",
+    "-OutputVariable",
+    "NOTIFICATIONS_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W32",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W32.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W32.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W32.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.notifications\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W33",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.odontogram-longitudinal.config.ts",
+    "-OutputVariable",
+    "ODONTOGRAM_LONGITUDINAL_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W33",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W33.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W33.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W33.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.odontogram-longitudinal\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W34",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.odontogram.config.ts",
+    "-OutputVariable",
+    "ODONTOGRAM_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W34",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W34.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W34.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W34.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.odontogram\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W35",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.owner-transfer.config.ts",
+    "-OutputVariable",
+    "OWNER_TRANSFER_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W35",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W35.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W35.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W35.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.owner-transfer\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W36",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.patient-export-package.config.ts",
+    "-OutputVariable",
+    "PATIENT_EXPORT_PACKAGE_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W36",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W36.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W36.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W36.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.patient-export-package\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W37",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.patient-merge.config.ts",
+    "-OutputVariable",
+    "PATIENT_MERGE_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W37",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W37.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W37.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W37.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.patient-merge\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W38",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.patient-portability.config.ts",
+    "-OutputVariable",
+    "PATIENT_PORTABILITY_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W38",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W38.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W38.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W38.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.patient-portability\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W39",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.patients.config.ts",
+    "-OutputVariable",
+    "PATIENT_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W39",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W39.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W39.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W39.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.patients\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W40",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.perio-sessions.config.ts",
+    "-OutputVariable",
+    "PERIO_SESSIONS_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W40",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W40.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W40.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W40.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.perio-sessions\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W41",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.perio.config.ts",
+    "-OutputVariable",
+    "PERIO_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W41",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W41.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W41.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W41.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.perio\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W42",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.permission-policy-admin.config.ts",
+    "-OutputVariable",
+    "PERMISSION_POLICY_ADMIN_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W42",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W42.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W42.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W42.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.permission-policy-admin\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W43",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.permission-policy.config.ts",
+    "-OutputVariable",
+    "PERMISSION_POLICY_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W43",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W43.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W43.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W43.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.permission-policy\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W44",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.practice-setup-wizard-resume.config.ts",
+    "-OutputVariable",
+    "PRACTICE_SETUP_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W44",
+    "-DatabaseState",
+    "Fresh",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W44.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W44.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W44.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.practice-setup-wizard-resume\\.config\\.ts; browser chromium; database state Fresh; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W45",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.practice-setup-wizard.config.ts",
+    "-OutputVariable",
+    "PRACTICE_SETUP_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W45",
+    "-DatabaseState",
+    "Fresh",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W45.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W45.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W45.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.practice-setup-wizard\\.config\\.ts; browser chromium; database state Fresh; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W46",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.practice-time.config.ts",
+    "-OutputVariable",
+    "PRACTICE_TIME_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W46",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W46.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W46.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W46.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.practice-time\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W47",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.prescription-workflow.config.ts",
+    "-OutputVariable",
+    "PRESCRIPTION_WORKFLOW_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W47",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W47.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W47.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W47.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.prescription-workflow\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W48",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.prescriptions.config.ts",
+    "-OutputVariable",
+    "PRESCRIPTIONS_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W48",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W48.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W48.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W48.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.prescriptions\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W49",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.procedures.config.ts",
+    "-OutputVariable",
+    "PROCEDURES_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W49",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W49.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W49.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W49.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.procedures\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W50",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.provider-specialty.config.ts",
+    "-OutputVariable",
+    "PROVIDER_SPECIALTY_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W50",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W50.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W50.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W50.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.provider-specialty\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W51",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.replace-appointment.config.ts",
+    "-OutputVariable",
+    "REPLACE_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W51",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W51.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W51.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W51.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.replace-appointment\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W52",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.reports.config.ts",
+    "-OutputVariable",
+    "REPORTS_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W52",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W52.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W52.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W52.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.reports\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W53",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.safety.config.ts",
+    "-OutputVariable",
+    "SAFETY_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W53",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W53.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W53.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W53.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.safety\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W54",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.schedule.config.ts",
+    "-OutputVariable",
+    "SCHEDULE_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W54",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W54.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W54.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W54.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.schedule\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W55",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.server-states.config.ts",
+    "-OutputDir",
+    "{S}\\out\\W55",
+    "-DatabaseState",
+    "NotInstalled",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W55.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W55.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W55.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.server-states\\.config\\.ts; browser chromium; database state NotInstalled; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W56",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.server-states.config.ts",
+    "-OutputDir",
+    "{S}\\out\\W56",
+    "-DatabaseState",
+    "UpgradeRequired",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W56.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W56.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W56.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.server-states\\.config\\.ts; browser chromium; database state UpgradeRequired; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W57",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.staff-profile-followup.config.ts",
+    "-OutputVariable",
+    "STAFF_PROFILE_FU_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W57",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W57.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W57.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W57.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.staff-profile-followup\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W58",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.staff-profile.config.ts",
+    "-OutputVariable",
+    "STAFF_PROFILE_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W58",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W58.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W58.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W58.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.staff-profile\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W59",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.treatment-plan-integrity.config.ts",
+    "-OutputVariable",
+    "TREATMENT_PLAN_INTEGRITY_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W59",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W59.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W59.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W59.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.treatment-plan-integrity\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W60",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.treatment-plans-complete.config.ts",
+    "-OutputVariable",
+    "TREATMENT_PLANS_COMPLETE_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W60",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W60.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W60.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W60.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.treatment-plans-complete\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W61",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.treatment-plans.config.ts",
+    "-OutputVariable",
+    "TREATMENT_PLANS_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W61",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W61.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W61.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W61.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.treatment-plans\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W62",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.work-queue.config.ts",
+    "-OutputVariable",
+    "WORK_QUEUE_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W62",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W62.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W62.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W62.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.work-queue\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "W63",
+   "window": 2,
+   "component": "S2-W",
+   "kind": "ps",
+   "script": "scripts\\Invoke-RealBackendWalkthrough.ps1",
+   "args": [
+    "-Config",
+    "playwright.workspace.config.ts",
+    "-OutputVariable",
+    "WORKSPACE_E2E_OUT",
+    "-OutputDir",
+    "{S}\\out\\W63",
+    "-SkipBuild",
+    "-Serving",
+    "host",
+    "-ClientIdentity",
+    "{S}\\reports\\build-identity.json",
+    "-JsonReport",
+    "{S}\\reports\\W63.json"
+   ],
+   "check": {
+    "type": "playwright",
+    "report": "{S}\\reports\\W63.json",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/W63.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted",
+     "FAIL client serving"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^Run flags: config playwright\\.workspace\\.config\\.ts; browser chromium; database state SetUp; clock real; clock control off; serving host; JSON report "
+     },
+     {
+      "pattern": "^PASS client serving at start-up: \\d+ of \\d+ files match build [0-9a-f]{16} at http://127\\.0\\.0\\.1:5072 \\(recorded identity\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 1.5,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "G",
+   "window": 2,
+   "component": "S2-G",
+   "kind": "ps",
+   "script": "scripts\\stage2\\Invoke-MigrationRehearsal.ps1",
+   "args": [
+    "-Out",
+    "{S}\\out\\G",
+    "-Expectations",
+    "docs/design/evidence/ALV-N028/stage1/expectations/G-rehearsal.json"
+   ],
+   "check": {
+    "type": "log",
+    "logForbid": [
+     "REHEARSAL FAIL"
+    ],
+    "logRequire": [
+     {
+      "pattern": "^REHEARSAL PASS \\(Full\\)$"
+     }
+    ]
+   },
+   "estimateMinutes": 2,
+   "capMinutes": 10
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "X",
+   "window": 2,
+   "component": "S2-X",
+   "kind": "ps",
+   "script": "scripts\\Invoke-AccumulatedChain.ps1",
+   "args": [
+    "-RequireNoBlocking"
+   ],
+   "check": {
+    "type": "chain",
+    "expect": "docs/design/evidence/ALV-N028/stage1/expectations/X.json",
+    "clientIdentity": "{W1}\\reports\\build-identity.json",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 27,
+   "capMinutes": 60
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "build-identity-end",
+   "window": 2,
+   "component": "build identity",
+   "kind": "exe",
+   "command": "node scripts\\stage2\\RecordBuildIdentity.mjs --candidate {CANDIDATE} --out {S}\\reports\\build-identity-end.json --compare {W1}\\reports\\build-identity.json",
+   "check": {
+    "type": "log",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 0.2,
+   "capMinutes": 2
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "L2-end",
+   "window": 2,
+   "component": "S2-L",
+   "kind": "ps",
+   "script": "scripts\\stage2\\LeakInventory.ps1",
+   "args": [
+    "-Out",
+    "{S}\\reports\\leak-end.json"
+   ],
+   "check": {
+    "type": "leak",
+    "report": "{S}\\reports\\leak-end.json",
+    "compare": "{S}\\reports\\leak-start.json",
+    "allowed": [
+     "alv-n028-stage2",
+     "chain-output/"
+    ]
+   },
+   "estimateMinutes": 0.5,
+   "capMinutes": 3
+  },
+  {
+   "cwd": ".",
+   "env": {},
+   "graceMinutes": 0,
+   "id": "S2",
+   "window": 2,
+   "component": "S-8",
+   "kind": "exe",
+   "command": "node scripts\\stage2\\SecretScan.mjs {S} --out {S}\\reports\\secret-scan.json",
+   "check": {
+    "type": "log",
+    "logForbid": [
+     "\\bAborted\\b",
+     "Test Run Aborted"
+    ]
+   },
+   "estimateMinutes": 1,
+   "capMinutes": 5
+  }
+ ]
+}

@@ -100,11 +100,11 @@ public class TreatmentPlanCompleteAcceptedApiTests : IAsyncLifetime
         Assert.All(history.EnumerateArray(), h => Assert.False(string.IsNullOrWhiteSpace(h.GetProperty("completedByName").GetString())));
         Assert.Equal(2, (await dentist.SendAsync(HttpMethod.Get, $"/api/patients/{_ann}/clinical-history")).Body.GetProperty("entries").GetArrayLength());
 
-        // 2. a revision keeps the original
+        // 2. a revision keeps the original. The plan's care is all completed, so PD-14 (ALV-N023) allows only the deliberate "Revise anyway" (U-111)
         var revised = await dentist.SendAsync(HttpMethod.Post, P(plan, "/revise"), new
         {
             reason = "Phased after treatment", clinicalRationale = "Healing first", patientExplanation = "Next visit follows.",
-            phases = new[] { new { number = 1, name = "Healing", plannedVisit = (string?)null, targetDate = (string?)null } }, placements = (object?)null, rowVersion = Version(done.Body),
+            phases = new[] { new { number = 1, name = "Healing", plannedVisit = (string?)null, targetDate = (string?)null } }, placements = (object?)null, rowVersion = Version(done.Body), reviseAnyway = true,
         });
         Assert.Equal(HttpStatusCode.OK, revised.Status);
         var revisions = await dentist.SendAsync(HttpMethod.Get, P(plan, "/revisions"));

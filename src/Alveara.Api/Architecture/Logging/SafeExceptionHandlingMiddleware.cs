@@ -28,9 +28,16 @@ public sealed class SafeExceptionHandlingMiddleware(RequestDelegate next, ILogge
     {
         if (!context.RequestAborted.IsCancellationRequested) return false;
         for (var e = ex; e is not null; e = e.InnerException)
-            if (e is OperationCanceledException) return true;
+            if (e is OperationCanceledException || IsSqlCancellation(e)) return true;
         return false;
     }
+
+    /// <summary>
+    /// ALV-N028 preflight G5 (U-086, OD-8): SqlClient reports a command cancelled through its token as a SqlException with
+    /// error number 0 ("Operation cancelled by user"), not as an OperationCanceledException. Only that number counts, and only
+    /// while the request itself is aborted (checked by the caller); every other SQL error stays a fault.
+    /// </summary>
+    internal static bool IsSqlCancellation(Exception e) => e is SqlException { Number: 0 } sql && sql.Errors.Count > 0 && sql.Errors[0].Class <= 11;
 
     /// <summary>The number of the first SQL Server error in the exception chain, if any.</summary>
     internal static int? SqlNumber(Exception ex)

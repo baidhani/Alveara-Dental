@@ -1,0 +1,15 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W23",
+ "config": "playwright.finalized-encounter.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "finalized-encounter-real-backend.spec.ts",
+   "title": "A finalized encounter receives no new diagnosis, but a completed procedure may still be attributed to it without changing it",
+   "status": "passed"
+  }
+ ]
+}

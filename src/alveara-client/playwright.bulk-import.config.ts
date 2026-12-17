@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { walkthroughBaseURL, walkthroughWebServer } from "./playwright.browsers";
 
 /**
  * ALV-018-C02: config for bulk-import-real-backend.spec.ts ONLY. Same shape as playwright.patient-export-package.config.ts: the real Vite dev server proxying /api to a real dotnet API the caller already
@@ -12,12 +13,7 @@ export default defineConfig({
   workers: 1,
   reporter: [["list"]],
   // U-068: a single step may wait at most 60 s (a stale selector used to hang until the 5-minute test limit); the commit waits keep their own explicit COMMIT_WAIT
-  use: { baseURL: "http://localhost:5173", actionTimeout: 60_000 },
+  use: { baseURL: walkthroughBaseURL(), actionTimeout: 60_000 },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: {
-    command: "npm run dev -- --port 5173",
-    url: "http://localhost:5173",
-    reuseExistingServer: true,
-    timeout: 30_000,
-  },
+  webServer: walkthroughWebServer(),   // ALV-N028 A-H1: none in host mode (the official regression); the Vite dev server only with ALV_WALKTHROUGH_SERVING=dev
 });

@@ -7,7 +7,7 @@ import type { SchedulingSnapshot } from "../../services/configApi";
 import { ApiError, isConcurrencyConflict } from "../../services/authApi";
 import type { ConcurrencyConflictProblem } from "../../services/authApi";
 import {
-  cancelAppointment, cancelCategoryLabel, dateOf, getAppointment, getAppointmentHistory, markNoShow, rescheduleAppointment, timeOf, updateAppointmentNotes,
+  cancelAppointment, cancelCategoryLabel, dateOf, getAppointment, getAppointmentHistory, markNoShow, replaceAppointment, rescheduleAppointment, timeOf, updateAppointmentNotes,
 } from "../../services/schedulingApi";
 import type { Appointment, AppointmentEvent, BookableTreatment } from "../../services/schedulingApi";
 import { assignVisit, getAppointmentActions, keepDespiteBlock, moveVisit, undoCheckIn } from "../../services/visitsApi";
@@ -23,6 +23,8 @@ import { CancelForm } from "./CancelForm";
 import { explainRefusal } from "./explainRefusal";
 import type { Placement } from "./PlacementFields";
 import { RescheduleStep } from "./RescheduleStep";
+import { ReplaceStep } from "./ReplaceStep";
+import { ReplacementLink } from "./ReplacementLink";
 import { CompleteStep, COMPLETE_KEEP_ID } from "./CompleteStep";
 import { showInstant } from "../../time/practiceTime";
 import { useDateFormat } from "../../time/dateFormat";
@@ -43,11 +45,11 @@ interface Props {
   onStateChange?: (state: { appointmentId: string; dirty: boolean; busy: boolean }) => void;
 }
 
-type Mode = "details" | "reschedule" | "cancel" | "undo" | "keep" | "assign" | "complete" | "unlink";
+type Mode = "details" | "reschedule" | "cancel" | "undo" | "keep" | "assign" | "complete" | "unlink" | "replace";
 /** ALV-N027 F5 part 13 (A4 R03 D-5, row 25): the reason flows are steps of the drawer; each is tied to the server action that offers it. F5 part 16 (U-071):
  *  Reschedule and Complete visit are steps too; Change provider or room is tied to whichever of its two actions opened it. One step at a time, no stacked modal. */
 // row 118b (U-078): unlinking a booked procedure is a step too; it is not a server visit action, so its code only marks the step
-const STEP_CODE: Partial<Record<Mode, string>> = { cancel: "cancel", undo: "undo_check_in", keep: "keep_despite_block", reschedule: "reschedule", complete: "complete", unlink: "unlink_treatment" };
+const STEP_CODE: Partial<Record<Mode, string>> = { cancel: "cancel", undo: "undo_check_in", keep: "keep_despite_block", reschedule: "reschedule", complete: "complete", unlink: "unlink_treatment", replace: "replace" };
 type AssignCode = "reassign_provider" | "change_room";
 
 /** Whether a placement differs from where the appointment is now (a duration typed counts: it would change the booking). */
@@ -201,13 +203,14 @@ export function AppointmentPanel({ appointment, snapshot, canManage, onChanged, 
 
   const press = (x: VisitAction) => {
     setLines([]); setSaved(null);
-    if (x.code === "cancel" || x.code === "undo_check_in" || x.code === "keep_despite_block" || x.code === "reschedule" || x.code === "complete") {
+    if (x.code === "cancel" || x.code === "undo_check_in" || x.code === "keep_despite_block" || x.code === "reschedule" || x.code === "complete" || x.code === "replace") {
       stepDirtyNow(false); setConflict(null); setReloadFailed(false);
       setPendingFocus(x.code === "complete" ? `#${COMPLETE_KEEP_ID}` : "#cal-step-title");   // Complete: the safe action has the first focus
     }
     switch (x.code) {
       case "reschedule": setPlace(placementOf(current)); setMode("reschedule"); return;
       case "cancel": setMode("cancel"); return;
+      case "replace": setMode("replace"); return;   // ALV-N036
       case "undo_check_in": setMode("undo"); return;
       case "keep_despite_block": setMode("keep"); return;
       case "complete": setMode("complete"); return;
@@ -232,7 +235,7 @@ export function AppointmentPanel({ appointment, snapshot, canManage, onChanged, 
 
   const list = actions?.actions ?? [];
   const flowActions = list.filter((x) => FLOW_CODES.has(x.code));
-  const bookingActions = list.filter((x) => x.code === "reschedule" || x.code === "cancel" || x.code === "no_show");
+  const bookingActions = list.filter((x) => x.code === "reschedule" || x.code === "replace" || x.code === "cancel" || x.code === "no_show");
   const canRebook = list.some((x) => x.code === "rebook");
   const canOpenPatient = list.some((x) => x.code === "open_patient");
   const allowProvider = list.some((x) => x.code === "reassign_provider");
@@ -311,8 +314,8 @@ export function AppointmentPanel({ appointment, snapshot, canManage, onChanged, 
     const assignTitle = `${allowProvider ? "Change provider or room" : "Change room"} for ${current.patientName}`;
     const heading = mode === "cancel" ? `Cancel the appointment for ${current.patientName}` : mode === "undo" ? `Undo check-in for ${current.patientName}`
       : mode === "keep" ? `Keep the appointment for ${current.patientName}` : mode === "reschedule" ? `Reschedule the appointment for ${current.patientName}`
-      : mode === "assign" ? assignTitle : mode === "unlink" ? `Unlink ${unlinkItem?.procedureCode ?? ""} from this appointment` : `Complete the visit for ${current.patientName}`;
-    const placed = mode === "reschedule" || mode === "assign" || mode === "complete" || mode === "unlink";
+      : mode === "assign" ? assignTitle : mode === "replace" ? `Replace the appointment for ${current.patientName}` : mode === "unlink" ? `Unlink ${unlinkItem?.procedureCode ?? ""} from this appointment` : `Complete the visit for ${current.patientName}`;
+    const placed = mode === "reschedule" || mode === "assign" || mode === "complete" || mode === "unlink" || mode === "replace";
     return (
       <div className="cal-panel" onKeyDown={mode === "complete" ? completeKeys : undefined}>
         <h3 className="alv-workspace__section-title" id="cal-step-title" tabIndex={-1}>{heading}</h3>
@@ -336,6 +339,11 @@ export function AppointmentPanel({ appointment, snapshot, canManage, onChanged, 
           <RescheduleStep snapshot={snapshot} values={place} onChange={changePlace} durationMinutes={current.durationMinutes} busy={busy}
             onSubmit={submitReschedule} onBack={stepBack}>{messages}</RescheduleStep>
         )}
+        {mode === "replace" && (
+          <ReplaceStep snapshot={snapshot} appointment={current} startPassed={Date.parse(current.startUtc) <= Date.now()} busy={busy} onBack={stepBack} onDirtyChange={stepDirtyNow}
+            onSubmit={(input, key) => void run(async () => (await replaceAppointment(current.id, input, version, key)).original,
+              "Appointment replaced. The new appointment is on the calendar; this one is kept as Replaced.")}>{messages}</ReplaceStep>
+        )}
         {mode === "assign" && (
           <AssignPanel snapshot={snapshot} providerId={current.providerId} operatoryId={current.operatoryId} patientName={current.patientName}
             allowProvider={allowProvider} allowRoom={allowRoom} busy={busy} onCancel={stepBack} onDirtyChange={stepDirtyNow} backLabel="Back to appointment"
@@ -358,7 +366,7 @@ export function AppointmentPanel({ appointment, snapshot, canManage, onChanged, 
       <h3 className="alv-workspace__section-title" id="cal-drawer-title" tabIndex={-1}>{current.patientName}</h3>
       <p className="cal-panel__status">
         {/* ALV-N021 A2 (F-055): one chip for where the appointment stands - the visit's state once it has one, otherwise the booking's status */}
-        {!flowLabel && <span className={`cal-badge cal-badge--${current.status.toLowerCase()}`}>{statusWord(current.status)}</span>}
+        {!flowLabel && <span className={`cal-badge cal-badge--${current.status.toLowerCase()}`}>{statusWord(current.status, current.cancelCategory)}</span>}
         {flowLabel && <span className={`cal-badge cal-badge--flow-${flow.toLowerCase()}`} data-testid="flow-badge">{flowLabel}</span>}
         {flagged && <span className="cal-badge cal-badge--blocked" data-testid="block-flag">Blocked time</span>}
       </p>
@@ -374,7 +382,8 @@ export function AppointmentPanel({ appointment, snapshot, canManage, onChanged, 
             {current.cancelReason && <div className="alv-form-answers__row"><dt>Note</dt><dd>{current.cancelReason}</dd></div>}
           </>
         )}
-        {current.statusChangedAtUtc && current.status !== "Scheduled" && <div className="alv-form-answers__row"><dt>{statusWord(current.status)} at</dt><dd>{showInstant(current.statusChangedAtUtc)}</dd></div>}
+        <ReplacementLink appointment={current} disabled={busy} onOpen={(linked) => adopt(linked)} />   {/* ALV-N036 */}
+        {current.statusChangedAtUtc && current.status !== "Scheduled" && <div className="alv-form-answers__row"><dt>{statusWord(current.status, current.cancelCategory)} at</dt><dd>{showInstant(current.statusChangedAtUtc)}</dd></div>}
       </dl>
       {current.status === "Scheduled" && actions?.nextActorText && <p className="cal-panel__next">{actions.nextActorText}</p>}
 

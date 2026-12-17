@@ -223,7 +223,7 @@ describe("the condition catalogue", () => {
     const implant = items.find((li) => li.textContent!.includes("Implant"))!;
     expect(implant).toHaveTextContent("Code Implant · recorded on the whole tooth · for permanent teeth · stands in for a missing tooth · added by System");
     expect(items.find((li) => li.textContent!.includes("Missing tooth"))).toHaveTextContent("marks the tooth as missing");
-    expect(within(panel).queryByRole("button", { name: /Retire|Reactivate|Add a condition type/ })).not.toBeInTheDocument();
+    expect(within(panel).queryByRole("button", { name: /Deactivate|Reactivate|Add a condition type/ })).not.toBeInTheDocument();
   });
 
   it("lets a person who manages clinical templates add a condition, and it can then be recorded", async () => {
@@ -288,16 +288,16 @@ describe("the condition catalogue", () => {
     await openChart();
     await user.click(screen.getByText(/^Condition types \(/));
     const row = () => within(catalogue()).getAllByRole("listitem").filter((li) => li.className === "alv-odonto__condition").find((li) => li.textContent!.startsWith("Crown"))!;
-    await user.click(within(row()).getByRole("button", { name: "Retire the Crown condition" }));
-    const form = screen.getByRole("form", { name: "Retire condition: Crown" });
-    await user.click(within(form).getByRole("button", { name: "Retire condition" }));
+    await user.click(within(row()).getByRole("button", { name: "Deactivate the Crown condition" }));
+    const form = screen.getByRole("form", { name: "Deactivate condition: Crown" });
+    await user.click(within(form).getByRole("button", { name: "Deactivate condition" }));
     expect(within(form).getByText("Say why.")).toBeInTheDocument();                                       // refused before anything is sent
     expect(writes()).toHaveLength(0);
     await user.type(within(form).getByLabelText(/Why is/), "Replaced by a more specific condition");
-    await user.click(within(form).getByRole("button", { name: "Retire condition" }));
-    await waitFor(() => expect(status()).toHaveTextContent("Crown retired."));
-    expect(catalogue().querySelector("summary")).toHaveTextContent("Condition types (5 active, 1 retired)");
-    expect(row()).toHaveTextContent("Retired");
+    await user.click(within(form).getByRole("button", { name: "Deactivate condition" }));
+    await waitFor(() => expect(status()).toHaveTextContent("Crown deactivated."));
+    expect(catalogue().querySelector("summary")).toHaveTextContent("Condition types (5 active, 1 inactive)");
+    expect(row()).toHaveTextContent("Inactive");
 
     await user.click(tooth("3"));
     expect(within(findingList()).getByText("Crown", { selector: "strong" })).toBeInTheDocument();         // the existing finding still reads "Crown"
@@ -316,14 +316,14 @@ describe("the condition catalogue", () => {
     const t = server.odontogram.addConditionType({ code: "Sealant", label: "Sealant" });
     await openChart();
     await user.click(screen.getByText(/^Condition types \(/));
-    await user.click(screen.getByRole("button", { name: `Retire the Sealant condition` }));
+    await user.click(screen.getByRole("button", { name: `Deactivate the Sealant condition` }));
     await user.type(screen.getByLabelText(/Why is/), "Not used here");
-    await user.click(screen.getByRole("button", { name: "Retire condition" }));
-    await waitFor(() => expect(status()).toHaveTextContent("Sealant retired."));
+    await user.click(screen.getByRole("button", { name: "Deactivate condition" }));
+    await waitFor(() => expect(status()).toHaveTextContent("Sealant deactivated."));
     await user.click(screen.getByLabelText("History of the Sealant condition"));
-    const lines = (await within(catalogue()).findAllByText(/^Retired$|^Created$/, { selector: ".alv-clinical__history-what" })).map((e) => e.closest("li")!.textContent!.replace(/\s+/g, " "));
+    const lines = (await within(catalogue()).findAllByText(/^Deactivated$|^Created$/, { selector: ".alv-clinical__history-what" })).map((e) => e.closest("li")!.textContent!.replace(/\s+/g, " "));
     expect(lines[0]).toMatch(/^Created .* by Dr\. Okafor$/);
-    expect(lines[1]).toMatch(/^Retired · Reason: Not used here .* by Dr\. Okafor$/);
+    expect(lines[1]).toMatch(/^Deactivated · Reason: Not used here .* by Dr\. Okafor$/);
     expect(t.id).toBeTruthy();
   });
 
@@ -334,11 +334,11 @@ describe("the condition catalogue", () => {
     await openChart();
     await user.click(screen.getByText(/^Condition types \(/));
     server.odontogram.bumpType("Sealant");
-    await user.click(screen.getByRole("button", { name: "Retire the Sealant condition" }));
+    await user.click(screen.getByRole("button", { name: "Deactivate the Sealant condition" }));
     await user.type(screen.getByLabelText(/Why is/), "Not used");
-    await user.click(screen.getByRole("button", { name: "Retire condition" }));
+    await user.click(screen.getByRole("button", { name: "Deactivate condition" }));
     // ALV-N027 F5 (row 99; owner rule 2026-11-29): the failure is said once, inside the open dialog, and focus moves to the field it concerns
-    const dialog = within(screen.getByRole("dialog", { name: "Retire condition: Sealant" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Deactivate condition: Sealant" }));
     expect(await dialog.findByRole("alert")).toHaveTextContent("Not saved: someone else changed this.");
     expect(dialog.getByLabelText(/Why is/)).toHaveFocus();
     expect(dialog.getByLabelText(/Why is/)).toHaveValue("Not used");                                      // what was typed is kept

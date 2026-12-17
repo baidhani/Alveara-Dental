@@ -8,6 +8,7 @@ import { OperatoriesTab, AppointmentTypesTab } from "./configuration/SimpleTabs"
 import { AvailabilityTab } from "./configuration/AvailabilityTab";
 import { SchedulingPreviewTab } from "./configuration/SchedulingPreviewTab";
 import { SignInScreenTab } from "./configuration/SignInScreenTab";
+import { CalendarRemindersTab } from "./configuration/CalendarRemindersTab";
 import { useAuth } from "../contexts/AuthContext";
 import { OpenGuidedSetupLink } from "./setup/SetupEntry";
 import "./ConfigurationHubPage.css";
@@ -20,6 +21,8 @@ const TABS = [
   { id: "appointment-types", label: "Appointment types" },
   { id: "availability", label: "Availability" },
   { id: "preview", label: "Scheduling preview" },
+  // ALV-N031: practice calendar (business days) and confirmation reminder settings
+  { id: "calendar-reminders", label: "Calendar and reminders" },
   // ALV-N020-C01: shown only to the holder of the account permission ManageLoginPresentation.
   { id: "sign-in-screen", label: "Sign-in screen" },
 ] as const;
@@ -80,6 +83,7 @@ export function ConfigurationHubPage() {
         {active === "appointment-types" && <AppointmentTypesTab onDirtyChange={onDirtyChange} />}
         {active === "availability" && <AvailabilityTab onDirtyChange={onDirtyChange} />}
         {active === "preview" && <SchedulingPreviewTab />}
+        {active === "calendar-reminders" && <CalendarRemindersTab />}
         {active === "sign-in-screen" && hasPermission("ManageLoginPresentation") && <SignInScreenTab onDirtyChange={onDirtyChange} />}
       </div>
     </>

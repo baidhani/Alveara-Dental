@@ -1,0 +1,75 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W53",
+ "config": "playwright.safety.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "safety-real-backend.spec.ts",
+   "title": "SETUP: the practice, three patients and a booked visit each",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "safety-real-backend.spec.ts",
+   "title": "NOTHING INVENTED: an empty chart shows no alerts, says what is NOT established, and never says 'none'",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "safety-real-backend.spec.ts",
+   "title": "ALLERGIES AND MEDICATIONS are read from the clinical record, in the safety picture with their source and without being copied; a milder or resolved item is not shown as active",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "safety-real-backend.spec.ts",
+   "title": "ALERT LIFECYCLE: a clinician states an alert with its source; acknowledging is shown to be different from resolving; resolving needs a reason and keeps who, when and why",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "safety-real-backend.spec.ts",
+   "title": "CLEARANCES: requested -> received (without its document, said in words) -> document attached later -> resolved with a reason; a clearance still waiting cannot be resolved",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "safety-real-backend.spec.ts",
+   "title": "HEADER AND ENCOUNTER: safety information is in view before documenting - on every patient screen and at the top of an encounter",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "safety-real-backend.spec.ts",
+   "title": "LIVE BOARD: authorized roles see only 'Safety alert on file' and 'Clearance open'; others see nothing; no diagnosis, allergy or medication ever reaches the shared board",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "safety-real-backend.spec.ts",
+   "title": "CONCURRENCY: a stale alert edit is refused with the conflict banner and what was typed survives the reload",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "safety-real-backend.spec.ts",
+   "title": "KEYBOARD: an alert can be acknowledged without a mouse",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "safety-real-backend.spec.ts",
+   "title": "ACCESS: front desk, office manager and billing cannot read any of it; an assistant reads and acknowledges but cannot change anything",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "safety-real-backend.spec.ts",
+   "title": "TRUST: every alert, acknowledgement, resolution and clearance step is in the audit log with the user and a time, and no safety content is in it",
+   "status": "passed"
+  }
+ ]
+}

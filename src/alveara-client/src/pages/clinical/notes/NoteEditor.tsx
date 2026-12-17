@@ -29,6 +29,12 @@ interface Props {
 export function NoteEditor({ section, saved, required, starterUnchanged, editable, updatedBy, onSave }: Props) {
   const [text, setText] = useState(saved);
   const [failed, setFailed] = useState(false);
+  // ALV-N028 preflight G5 (U-003, OD-4): the box takes typing only once its saved note is in it (after the first sync), and once the clinician has typed, the
+  // server's copy never writes over the box again (even when the box happens to equal an older server copy, for example after clearing it).
+  const [ready, setReady] = useState(false);
+  const touched = useRef(false);
+  const boxNow = useRef(saved);   // the box's live value (set on every change), so the sync below never decides on a value from an earlier render
+  boxNow.current = text;
   const lastServer = useRef(saved);
   const lastSent = useRef(saved);
   const savedNow = useRef(saved);
@@ -40,11 +46,14 @@ export function NoteEditor({ section, saved, required, starterUnchanged, editabl
 
   // follow the server's copy only while there is nothing typed that it does not have
   useEffect(() => {
-    if (text === lastServer.current) setText(saved);
+    const previous = lastServer.current;
+    // U-003: decided on the live box value, and never over typing the server does not yet hold; once the server holds exactly the box, the box follows it again
+    if (boxNow.current === saved) touched.current = false;
+    else if (!touched.current && boxNow.current === previous) { boxNow.current = saved; setText(saved); }
     lastServer.current = saved;
     lastSent.current = saved;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `text` is read only to decide whether the box is untouched; changing it must not re-run this
   }, [saved]);
+  useEffect(() => { setReady(true); }, []);
 
   async function flush(value: string) {
     lastSent.current = value;
@@ -81,7 +90,9 @@ export function NoteEditor({ section, saved, required, starterUnchanged, editabl
         maxLength={8000}
         value={text}
         aria-describedby={`${id}-state`}
-        onChange={(e) => setText(e.target.value)}
+        readOnly={!ready}
+        aria-busy={!ready}
+        onChange={(e) => { touched.current = true; boxNow.current = e.target.value; setText(e.target.value); }}
         onBlur={() => {
           if (text !== saved && text !== lastSent.current) void flush(text);
         }}

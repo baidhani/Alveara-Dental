@@ -21,9 +21,12 @@ public static class FinancialLines
     public const string Adjustments = "Adjustments";
     public const string AdjustmentReversals = "AdjustmentReversals";
     public const string OpeningBalances = "OpeningBalances";
+    /// <summary>ALV-N032: automatic no-show fees and their reversals - billed, but never production (no procedure) and never collections.</summary>
+    public const string NoShowFees = "NoShowFees";
+    public const string NoShowFeeReversals = "NoShowFeeReversals";
     public const string Unclassified = "Unclassified";
 
-    public static readonly IReadOnlyList<string> All = [Charges, ChargeReversals, Payments, PaymentReversals, Refunds, RefundReversals, Adjustments, AdjustmentReversals, OpeningBalances, Unclassified];
+    public static readonly IReadOnlyList<string> All = [Charges, ChargeReversals, Payments, PaymentReversals, Refunds, RefundReversals, Adjustments, AdjustmentReversals, OpeningBalances, NoShowFees, NoShowFeeReversals, Unclassified];
     public static readonly IReadOnlyList<string> Production = [Charges, ChargeReversals];
     public static readonly IReadOnlyList<string> Collections = [Payments, PaymentReversals, Refunds, RefundReversals];
 }
@@ -83,11 +86,13 @@ public sealed class FinancialLedger(AlveraDbContext db)
                        e.Kind == BillingKinds.Charge ? FinancialLines.Charges
                      : e.Kind == BillingKinds.Payment ? FinancialLines.Payments
                      : e.Kind == BillingKinds.Refund ? FinancialLines.Refunds
+                     : e.Kind == BillingKinds.NoShowFee ? FinancialLines.NoShowFees
                      : e.Kind == BillingKinds.Adjustment ? (e.Reason == reason && e.CorrelationId != null && openingBatches.Contains(e.CorrelationId.Value) ? FinancialLines.OpeningBalances : FinancialLines.Adjustments)
                      : e.Kind == BillingKinds.Reversal
                          ? (r.Kind == BillingKinds.Charge ? FinancialLines.ChargeReversals
                           : r.Kind == BillingKinds.Payment ? FinancialLines.PaymentReversals
                           : r.Kind == BillingKinds.Refund ? FinancialLines.RefundReversals
+                          : r.Kind == BillingKinds.NoShowFee ? FinancialLines.NoShowFeeReversals
                           : r.Kind == BillingKinds.Adjustment ? (r.Reason == reason && r.CorrelationId != null && openingBatches.Contains(r.CorrelationId.Value) ? FinancialLines.OpeningBalances : FinancialLines.AdjustmentReversals)
                           : FinancialLines.Unclassified)
                      : FinancialLines.Unclassified,

@@ -19,3 +19,5 @@ docs/design/evidence/ALV-N029_FOLLOWUP/** -text
 docs/design/evidence/ALV-N029_R02/** -text
 docs/design/evidence/ALV-N028_STEP0/** -text
 docs/design/evidence/ALV-N034/** -text
+# ALV-N028 G9 (review G9-BRIEF-R02, hash provenance): the chain manifest, its inputs and the pinned R02 snapshot are hashed; keep their exact bytes (LF).
+docs/design/evidence/ALV-N028/g9/** -text

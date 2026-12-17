@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Alveara.Api.Architecture.History;
 using Alveara.Api.Architecture.ExternalCases;
 using Alveara.Api.Architecture.FollowUps;
 using Alveara.Api.Architecture.Identity;
@@ -90,6 +91,7 @@ internal static class FollowUpModel
         modelBuilder.Entity<FollowUpTaskEvent>(e =>
         {
             e.ToTable("FollowUpTaskEvents");
+            e.Property(x => x.RecordedSequence).HasDefaultValueSql(HistoryOrder.ColumnDefaultSql).ValueGeneratedOnAdd();   // U-123: issued by the database on insert
             e.Property(x => x.Kind).HasMaxLength(20);
             e.Property(x => x.Detail).HasMaxLength(FollowUpRules.DetailMaxLength);
             e.HasOne<FollowUpTask>().WithMany().HasForeignKey(x => x.TaskId).OnDelete(DeleteBehavior.Restrict);
@@ -98,6 +100,7 @@ internal static class FollowUpModel
             e.ToTable(t =>
             {
                 t.HasTrigger("TR_FollowUpTaskEvents_Immutable");
+                t.HasTrigger("TR_FollowUpTaskEvents_RecordedSequence");   // U-123: a new row always carries its recorded sequence
                 t.HasCheckConstraint("CK_FollowUpTaskEvents_Kind", $"[Kind] COLLATE Latin1_General_CS_AS IN ({PrescriptionModel.In(FollowUpEventKinds.All)})");
                 // only the system's reminder has no person behind it
                 t.HasCheckConstraint("CK_FollowUpTaskEvents_Actor", $"[ActorUserId] IS NOT NULL OR [Kind] IN ({PrescriptionModel.In(FollowUpEventKinds.BySystem)})");

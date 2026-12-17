@@ -35,17 +35,21 @@ public class PatientDataPackageService(AlveraDbContext db, PatientDataPackageBui
     public async Task<DataPackageFile> ExportPatientAsync(Guid patientId, Guid actor, CancellationToken ct, PackageChoices? choices = null)
     {
         choices = ValidChoices(choices);
+        var required = CompleteRecordAccess.ForPackage(Permission.ExportPatientData);
+        await authorization.EnsureFullAccessAsync(actor, required, ct);                             // OD-10: refused before anything is recorded or read
         await PatientExportSubject.RequireAsync(db, patientId, ct);
         var scope = new PackageScope(DataExportScope.OnePatient, $"SELECT CONVERT(uniqueidentifier, '{patientId:D}')", 1, patientId, choices);
-        return await RunAsync(scope, patientId, actor, ct, recheckPermission: false, AuditEventTypes.PatientDataPackageExported, nameof(Patient), patientId);
+        return await RunAsync(scope, patientId, actor, ct, recheckPermission: false, AuditEventTypes.PatientDataPackageExported, nameof(Patient), patientId, required);
     }
 
     /// <summary>Every patient who has not been merged away, up to the configured limits. Over a limit the export is refused, never cut short.</summary>
     public async Task<DataPackageFile> ExportAllAsync(Guid actor, CancellationToken ct, PackageChoices? choices = null)
     {
         choices = ValidChoices(choices);
+        var required = CompleteRecordAccess.ForPackage(Permission.ExportAllPatientData);
+        await authorization.EnsureFullAccessAsync(actor, required, ct);                             // OD-10: refused before anything is recorded or read
         var scope = new PackageScope(DataExportScope.AllPatients, "", 0, null, choices, token => authorization.EnsureStillAllowedAsync(actor, Permission.ExportAllPatientData, token));
-        return await RunAsync(scope, null, actor, ct, recheckPermission: true, AuditEventTypes.AllPatientDataPackageExported, "PatientData", Guid.Empty);
+        return await RunAsync(scope, null, actor, ct, recheckPermission: true, AuditEventTypes.AllPatientDataPackageExported, "PatientData", Guid.Empty, required);
     }
 
     private static PackageChoices ValidChoices(PackageChoices? choices)
@@ -56,7 +60,8 @@ public class PatientDataPackageService(AlveraDbContext db, PatientDataPackageBui
         return choices;
     }
 
-    private async Task<DataPackageFile> RunAsync(PackageScope scope, Guid? subject, Guid actor, CancellationToken ct, bool recheckPermission, string auditEvent, string auditEntity, Guid auditEntityId)
+    private async Task<DataPackageFile> RunAsync(PackageScope scope, Guid? subject, Guid actor, CancellationToken ct, bool recheckPermission, string auditEvent, string auditEntity, Guid auditEntityId,
+        IReadOnlyCollection<Permission> required)
     {
         var exportId = Guid.NewGuid();
         var history = new DataExportHistory
@@ -72,6 +77,7 @@ public class PatientDataPackageService(AlveraDbContext db, PatientDataPackageBui
         {
             built = await builder.BuildAsync(exportId, actor, scope, ct);
             if (recheckPermission) await authorization.EnsureStillAllowedAsync(actor, Permission.ExportAllPatientData, ct);      // the last look before it leaves
+            await authorization.EnsureFullAccessAsync(actor, required, ct);   // OD-10: and still allowed to see every domain; otherwise nothing leaves and the row is Failed (catch below)
 
             history.Result = built.Result;
             history.FinishedAtUtc = clock.UtcNow;

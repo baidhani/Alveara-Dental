@@ -427,9 +427,20 @@ function stubPermissions(next: () => Response | Promise<Response>) {
   );
 }
 
+/**
+ * U-070 (ALV-N028 preflight G3): a focus starts a revalidation only once AuthProvider's listener is attached, in an effect after the signed-in render (and again after
+ * a connection-lost change re-runs that effect). Under load the event could arrive before that, nothing was checked, and the next wait timed out. So this sends focus
+ * until the permissions check has really started, then the caller asserts its outcome as before.
+ */
 async function revalidate() {
+  const checks = () => vi.mocked(fetch).mock.calls.filter(([u]) => String(u).includes("/api/auth/permissions")).length;
+  const before = checks();
   await act(async () => {
     window.dispatchEvent(new Event("focus"));
+  });
+  await waitFor(() => {
+    if (checks() === before) window.dispatchEvent(new Event("focus"));
+    expect(checks()).toBeGreaterThan(before);
   });
 }
 

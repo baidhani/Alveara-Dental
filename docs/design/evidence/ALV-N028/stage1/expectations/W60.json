@@ -1,0 +1,81 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W60",
+ "config": "playwright.treatment-plans-complete.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "treatment-plans-complete-real-backend.spec.ts",
+   "title": "SETUP: two patients, diagnoses (two with old plan references), a catalog and a plan for the other patient",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "treatment-plans-complete-real-backend.spec.ts",
+   "title": "a plan is created and a second procedure added on screen, a third through the API",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "treatment-plans-complete-real-backend.spec.ts",
+   "title": "REVISION: phases, a clinical rationale and a patient explanation are laid out in one revision that needs a reason, and the plan shows them grouped by phase",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "treatment-plans-complete-real-backend.spec.ts",
+   "title": "ANSWERS: a decline needs a reason, an answer carries who gave it, and the whole-plan answer (ALV-N023 DR-4) answers only the unanswered procedures",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "treatment-plans-complete-real-backend.spec.ts",
+   "title": "PROGRESS: only an accepted procedure is scheduled, completing is final, and a completed procedure cannot be re-answered or withdrawn",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "treatment-plans-complete-real-backend.spec.ts",
+   "title": "HISTORY: every revision is listed, any one opens as it was saved, and two are compared with every difference named",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "treatment-plans-complete-real-backend.spec.ts",
+   "title": "PATIENT COPY: a plain-language page without staff detail, with the estimate labelled, that prints as one clean page",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "treatment-plans-complete-real-backend.spec.ts",
+   "title": "SLICE 6 PART A: a failed practice-header read is shown in its own row at every width and theme, the copy stays printable, and the notice is not printed",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "treatment-plans-complete-real-backend.spec.ts",
+   "title": "OLD REFERENCES: a reference is tied to the right plan and never to another patient's, the original text is kept, and the choice offers only this patient's plans",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "treatment-plans-complete-real-backend.spec.ts",
+   "title": "a hygienist reads the plan, its answers, its history and the patient copy but is offered no way to change anything",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "treatment-plans-complete-real-backend.spec.ts",
+   "title": "the API refuses what the screen does not offer: a stale answer, another patient's plan, a missing CSRF token and a resolved reference being changed",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "treatment-plans-complete-real-backend.spec.ts",
+   "title": "CATALOG USAGE (review finding R01-01): inactivating a procedure that treatment plans use shows the plans in the warning, needs confirmation, leaves the plans readable and takes the procedure out of new work",
+   "status": "passed"
+  }
+ ]
+}

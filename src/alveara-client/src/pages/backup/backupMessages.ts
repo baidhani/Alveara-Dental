@@ -47,9 +47,22 @@ const MESSAGES: Record<string, string> = {
   row_version_required: "These settings changed since you opened them. Reload and try again.",
 };
 
+/** U-127: a known backup code's text without its closing period, or undefined. Shared with the audit log page. */
+export const backupCodeWords = (code: string): string | undefined => (MESSAGES[code] ? MESSAGES[code].replace(/\.$/, "") : undefined);
+
 export function describeBackupCode(code: string | null | undefined, fallback?: string): string {
   if (!code) return fallback ?? "The operation failed.";
   return MESSAGES[code] ?? fallback ?? `The operation failed (${code}).`;
+}
+
+/**
+ * U-129 (ALV-N028 preflight, owner ruling 2026-12-13, Option A): a stored backup alert ("Backup 1a2b... FAILED (destination_unavailable): ...") shown with every
+ * known code in plain words. Display only - the stored alert is never changed; only whole tokens that are a known code are replaced, other text and unknown
+ * codes stay as stored.
+ */
+export function backupAlertInWords(message: string | null | undefined): string {
+  if (!message) return "";
+  return message.replace(/(?<![A-Za-z0-9_])[a-z][a-z0-9]*(?:_[a-z0-9]+)+(?![A-Za-z0-9_])/g, (token) => (MESSAGES[token] ? MESSAGES[token].replace(/\.$/, "") : token));
 }
 
 /** The message for a caught error: the mapped text for a known code, the server's own safe message otherwise. */

@@ -3,6 +3,7 @@ import path from "node:path";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page, Route } from "@playwright/test";
+import { isDesktopProject } from "./support/desktopProject";
 
 // ALV-N020-C01, mocked API, real browser:
 // - the tile-readiness gate (review BRIEFING-R02 correction 4): every bundled background in Tile mode at three viewports, full-page screenshots kept for the
@@ -41,7 +42,7 @@ async function backgroundReady(page: Page, key: string) {
   });
 }
 
-test.beforeEach(({}, testInfo) => test.skip(testInfo.project.name !== "desktop", "sets its own viewports"));
+test.beforeEach(({}, testInfo) => test.skip(!isDesktopProject(testInfo), "sets its own viewports"));
 
 for (const key of KEYS) {
   test(`tile-readiness gate: ${key} in Tile mode at 1920x1080, 1280x800 and 375x812`, async ({ page }, testInfo) => {

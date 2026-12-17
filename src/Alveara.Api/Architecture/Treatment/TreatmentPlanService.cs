@@ -1,5 +1,7 @@
+using System.Data;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
 using Alveara.Api.Architecture.Auditing;
 using Alveara.Api.Architecture.Concurrency;
@@ -116,6 +118,7 @@ public partial class TreatmentPlanService(AlveraDbContext db, IPracticeClock clo
     /// <summary>Withdraws a plan with a reason. Withdrawn is final; withdrawing a withdrawn plan changes nothing. Its items and history stay readable.</summary>
     public async Task<PlanView> WithdrawAsync(Guid planId, string? reason, string? rowVersion, Guid actor, CancellationToken ct)
     {
+        await using var transaction = await HoldPlanRowAsync(planId, ct);   // ALV-N036 F-1/F-2: the plan row first, until commit
         var plan = await db.TreatmentPlans.SingleOrDefaultAsync(p => p.Id == planId, ct) ?? throw PlanNotFound();
         if (plan.Status == TreatmentPlanStatuses.Withdrawn) return await GetAsync(planId, ct);
         await RequireUnfinishedAsync(plan, ct);                                                                       // CR-3: a finished plan is never withdrawn
@@ -131,6 +134,7 @@ public partial class TreatmentPlanService(AlveraDbContext db, IPracticeClock clo
         StageEvent(plan, await NextEventAsync(planId, ct), TreatmentPlanChanges.Withdrawn, null, null, why, actor, now);
         AuditService.Record(db, "TreatmentPlanWithdrawn", nameof(TreatmentPlan), planId, actor, $"Treatment plan {PlanRef(plan)} withdrawn.", why);
         await SaveAsync(planId, ct);
+        await transaction.CommitAsync(ct);
         return await GetAsync(planId, ct);
     }
 
@@ -166,6 +170,19 @@ public partial class TreatmentPlanService(AlveraDbContext db, IPracticeClock clo
 
     /// <summary>DR-7: how an audit row names a plan - by its reference code, never its title.</summary>
     private static string PlanRef(TreatmentPlan plan) => plan.ReferenceCode is null ? "(no reference code)" : $"with reference {plan.ReferenceCode}";
+
+    /// <summary>
+    /// ALV-N036 (brief rev3 section 5.4; findings F-1 and F-2): an edit that can change whether a booked item may be carried by a replacement - item add, withdrawal and decision, whole-plan
+    /// decision, plan withdrawal - holds the plan row <c>WITH (UPDLOCK, HOLDLOCK)</c> from its start until it commits, the lock a replacement takes. Its reads then see the row as it now is, so the
+    /// caller's version is compared with the current row (a decision, which never writes the plan row, can no longer slip between a replacement's eligibility check and its commit: F-1), and it
+    /// never holds item or event rows while waiting for the plan row (no lock cycle with a replacement's link save: F-2). Plan rows are always taken after scheduling locks, never before them.
+    /// </summary>
+    private async Task<IDbContextTransaction> HoldPlanRowAsync(Guid planId, CancellationToken ct)
+    {
+        var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
+        await db.Database.ExecuteSqlRawAsync("SELECT [Id] FROM [TreatmentPlans] WITH (UPDLOCK, HOLDLOCK) WHERE [Id] = {0}", [planId], ct);
+        return transaction;
+    }
 
     private static void Touch(TreatmentPlan plan, Guid actor, DateTimeOffset now)
     {

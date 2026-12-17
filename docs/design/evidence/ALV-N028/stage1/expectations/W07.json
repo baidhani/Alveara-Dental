@@ -1,0 +1,63 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W07",
+ "config": "playwright.billing-statements.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "billing-statements-real-backend.spec.ts",
+   "title": "SETUP: Ann has two completed procedures (PERIO-1 at 120 and SCALE-1 at 70)",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "billing-statements-real-backend.spec.ts",
+   "title": "REFUND: the money goes back to the original payer, the unapplied money first and then the newest application; an over-refund is refused beside the amount",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "billing-statements-real-backend.spec.ts",
+   "title": "MOVE: part of what a payment pays is moved to another charge in one step; the balance does not change",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "billing-statements-real-backend.spec.ts",
+   "title": "RECEIPT, THEN CORRECTION: a receipt is issued for payment 5; the payment is then corrected (reversed and replaced) and the receipt still reprints as issued with the change written apart",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "billing-statements-real-backend.spec.ts",
+   "title": "TIMELINE AND AGING: the history reads in order with the completed procedure behind each charge, and what is open is shown by age",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "billing-statements-real-backend.spec.ts",
+   "title": "STATEMENT: previewed, issued, reprinted as issued, exported as CSV and printed; a stale preview issues nothing and shows the new preview",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "billing-statements-real-backend.spec.ts",
+   "title": "FAILURE PATH: when the log cannot be written a refund records nothing and says so; the same request then works",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "billing-statements-real-backend.spec.ts",
+   "title": "READ-ONLY: a dentist reads receipts and statements but is offered no way to change anything, and the API agrees",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "billing-statements-real-backend.spec.ts",
+   "title": "STALE SECOND SCREEN: a refund from an out-of-date copy of the account is refused as a conflict and records nothing",
+   "status": "passed"
+  }
+ ]
+}

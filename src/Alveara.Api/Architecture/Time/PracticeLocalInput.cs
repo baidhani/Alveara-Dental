@@ -49,9 +49,10 @@ public static class PracticeLocalInput
                 ? "Enter the date and time as YYYY-MM-DDTHH:MM or YYYY-MM-DDTHH:MM:SS."
                 : "Enter the date and time as YYYY-MM-DDTHH:MM.");
         var zone = clock.PracticeTimeZone;
-        if (zone.IsInvalidTime(wall))
+        var kind = PracticeLocalTimes.Classify(zone, wall);   // U-147: the clock's shared classification
+        if (kind == PracticeLocalTimeKind.DoesNotExist)
             throw Field("local_time_does_not_exist", localField, "That time does not exist on that day in the practice's time zone (the clocks change). Choose another time.");
-        if (zone.IsAmbiguousTime(wall))
+        if (kind == PracticeLocalTimeKind.Ambiguous)
             throw Field("local_time_ambiguous", localField, "That time happens twice on that day in the practice's time zone (the clocks change). Choose another time.");
         return clock.FromPracticeLocal(wall);
     }

@@ -313,6 +313,7 @@
       ],
       "consumers": [
         "src/pages/calendar/NewAppointmentPanel.tsx",
+        "src/pages/calendar/ReplaceStep.tsx",
         "src/pages/calendar/RescheduleStep.tsx"
       ]
     },
@@ -406,6 +407,14 @@
       "disposition": "INL",
       "rows": [
         "47b"
+      ],
+      "note": "settings"
+    },
+    {
+      "file": "src/pages/configuration/LateNoShowSettingsPanel.tsx",
+      "disposition": "INL",
+      "rows": [
+        "47c"
       ],
       "note": "settings"
     },
@@ -697,7 +706,13 @@
       "consumers": [
         "src/pages/notifications/MessagesPage.tsx"
       ],
-      "note": "row 42 (reply) stays inline under the thread by owner decision"
+      "note": "row 42 (reply) stays inline under the thread by owner decision",
+      "inlineUses": [
+        {
+          "consumer": "src/pages/notifications/MessagesPage.tsx",
+          "row": "42"
+        }
+      ]
     },
     {
       "file": "src/pages/odontogram/RecordFindingForm.tsx",
@@ -987,6 +1002,57 @@
       "consumers": [
         "src/pages/treatmentplan/TreatmentPlanStateControls.tsx"
       ]
+    },
+    {
+      "file": "src/pages/MfaRecoveryVerifyPage.tsx",
+      "disposition": "PAGE",
+      "rows": [
+        "7b"
+      ]
+    },
+    {
+      "file": "src/pages/calendar/ReplaceStep.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "25"
+      ],
+      "consumers": [
+        "src/pages/calendar/AppointmentPanel.tsx"
+      ],
+      "note": "ALV-N036 Replace appointment step of the appointment drawer, like RescheduleStep (G4)"
+    },
+    {
+      "file": "src/pages/configuration/ReminderSettingsPanel.tsx",
+      "disposition": "INL",
+      "rows": [
+        "47d"
+      ],
+      "note": "settings"
+    },
+    {
+      "file": "src/pages/configuration/PracticeCalendarPanel.tsx",
+      "disposition": "INL",
+      "rows": [
+        "47e"
+      ],
+      "note": "settings"
+    },
+    {
+      "file": "src/pages/configuration/ThemeScheduleFields.tsx",
+      "disposition": "FIELD_PIECE",
+      "rows": [
+        "54"
+      ],
+      "consumers": [
+        "src/pages/configuration/SignInScreenTab.tsx"
+      ],
+      "inlineUses": [
+        {
+          "consumer": "src/pages/configuration/SignInScreenTab.tsx",
+          "row": "54"
+        }
+      ],
+      "note": "ALV-N029 scheduled-theme fields inside the inline sign-in settings (row 54), not in that tab's side panel (G4)"
     }
   ]
 }

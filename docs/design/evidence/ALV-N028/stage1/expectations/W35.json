@@ -1,0 +1,33 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W35",
+ "config": "playwright.owner-transfer.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "owner-transfer-recovery-real-backend.spec.ts",
+   "title": "C01-a recovery creates the Deployment Administrator on an installation that has none",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "owner-transfer-recovery-real-backend.spec.ts",
+   "title": "C01-b the Deployment Administrator transfers ownership; the former owner's session ends",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "owner-transfer-recovery-real-backend.spec.ts",
+   "title": "C01-b2 TRANSFER DIALOG: a refused transfer moves nothing and clears the secrets; Escape asks; Keep editing keeps everything; Cancel moves nothing",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "owner-transfer-recovery-real-backend.spec.ts",
+   "title": "C01-c a console token resets a disabled Deployment Administrator, who then signs in with the new password",
+   "status": "passed"
+  }
+ ]
+}
