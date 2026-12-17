@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
@@ -54,7 +54,8 @@ public class AppointmentMergeScopeMigrationTests : SafetyTestBase
     private async Task<string?> CategoryAsync(Guid id)
     {
         await using var db = Fixture.CreateContext();
-        return (await db.Appointments.AsNoTracking().SingleAsync(a => a.Id == id)).CancelCategory;
+        // ALV-N028 Stage 1 (stale-test correction): read with SQL naming only the column, so it reads the same at the rolled-back schema (today's model selects columns added later).
+        return await db.Database.SqlQuery<string?>($"SELECT [CancelCategory] AS [Value] FROM [Appointments] WHERE [Id] = {id}").SingleAsync();
     }
 
     [Fact]

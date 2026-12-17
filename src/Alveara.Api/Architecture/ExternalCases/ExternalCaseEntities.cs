@@ -128,6 +128,8 @@ public class ExternalCaseEvent
     public Guid ActorUserId { get; set; }
     public DateTimeOffset OccurredAtUtc { get; set; }
     public string? Note { get; set; }
+    /// <summary>U-123: the order the row was recorded in, from the database sequence <c>HistoryRecordSequence</c>; NULL for rows written before it existed (order not recorded).</summary>
+    public long? RecordedSequence { get; set; }
 }
 
 /// <summary>

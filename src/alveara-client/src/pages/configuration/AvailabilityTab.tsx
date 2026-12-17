@@ -405,32 +405,34 @@ export function AvailabilityTab({ onDirtyChange }: { onDirtyChange: (dirty: bool
           <h2 className="alv-config-panel__form-title">Blocked time</h2>
           {blocked.length === 0 && <EmptyState title="No blocked time" description="Add time off, meetings, or other periods this provider cannot be booked." />}
           {blocked.length > 0 && (
-            <table className="alv-config-panel__table">
-              <thead>
-                <tr>
-                  <th>From (practice time)</th>
-                  <th>To (practice time)</th>
-                  <th>On the calendar</th>
-                  <th>Reason (private)</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {blocked.map((b) => (
-                  <tr key={b.id} id={justSavedRowId(b.id)}>
-                    <td>{localWhen(b.startLocal)}{justSaved.is(b.id) && <JustSavedLabel />}</td>
-                    <td>{localWhen(b.endLocal)}</td>
-                    <td>{BLOCKED_TIME_LABELS.find((l) => l.code === b.calendarLabel)?.label ?? "Blocked time"}</td>
-                    <td>{b.reason ?? "-"}</td>
-                    <td>
-                      <Button onClick={() => removeBlock(b.id)} aria-label={`Remove blocked time starting ${localWhen(b.startLocal)}`}>
-                        Remove
-                      </Button>
-                    </td>
+            <div className="alv-table-scroll" role="region" aria-label="Blocked time (table)" tabIndex={0}>{/* ALV-N028 G8 (U-103): scrolls inside at a phone width, never the page */}
+              <table className="alv-config-panel__table">
+                <thead>
+                  <tr>
+                    <th>From (practice time)</th>
+                    <th>To (practice time)</th>
+                    <th>On the calendar</th>
+                    <th>Reason (private)</th>
+                    <th>Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {blocked.map((b) => (
+                    <tr key={b.id} id={justSavedRowId(b.id)}>
+                      <td>{localWhen(b.startLocal)}{justSaved.is(b.id) && <JustSavedLabel />}</td>
+                      <td>{localWhen(b.endLocal)}</td>
+                      <td>{BLOCKED_TIME_LABELS.find((l) => l.code === b.calendarLabel)?.label ?? "Blocked time"}</td>
+                      <td>{b.reason ?? "-"}</td>
+                      <td>
+                        <Button onClick={() => removeBlock(b.id)} aria-label={`Remove blocked time starting ${localWhen(b.startLocal)}`}>
+                          Remove
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
           <div className="alv-config-panel__form-actions">
             <Button type="button" onClick={() => setBlockOpen(true)}>Add blocked time</Button>

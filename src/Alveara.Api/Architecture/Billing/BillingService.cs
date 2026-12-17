@@ -185,7 +185,7 @@ public partial class BillingService(AlveraDbContext db, IPracticeClock clock, IL
         await db.BillingAccounts.FirstOrDefaultAsync(a => a.PatientId == patientId, ct)
             ?? throw new BillingException("nothing_owed", "Nothing has been billed to this patient yet, so there is nothing to pay or adjust.", 409);
 
-    private BillingAccount Open(BillingAccount? existing, Guid patientId, Guid actor, DateTimeOffset now)
+    private BillingAccount Open(BillingAccount? existing, Guid patientId, Guid? actor, DateTimeOffset now)   // actor null: opened by the automatic no-show fee (ALV-N032 D-3)
     {
         if (existing is not null)
         {

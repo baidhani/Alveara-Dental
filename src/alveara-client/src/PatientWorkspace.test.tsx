@@ -354,9 +354,30 @@ describe("patient search", () => {
     await userEvent.type(await screen.findByLabelText("Search patients"), "zzz");
     expect(await screen.findByText("No patients found")).toBeInTheDocument();
 
-    server.fail("GET /api/patients", json(500, { error: "boom" }));
+    server.fail("POST /api/patients/search", json(500, { error: "boom" }));
     await userEvent.type(screen.getByLabelText("Search patients"), "q");
     expect(await screen.findByText("Could not search patients")).toBeInTheDocument();
+  });
+
+  it("U-124: the search term travels in the request body, never in the URL, with the same filters and limit", async () => {
+    open("/patients");
+    await userEvent.type(await screen.findByLabelText("Search patients"), "Moss");
+    await waitFor(() => expect(server.searchRequests.some((r) => r.body?.q === "Moss")).toBe(true));   // the typed search (the first one is the empty list)
+    expect(await screen.findByRole("link", { name: "Ben Moss" })).toBeInTheDocument();
+    const searches = server.searchRequests.filter((r) => r.body?.q === "Moss");
+    expect(searches.length).toBeGreaterThan(0);
+    for (const r of searches) {
+      expect(r.method).toBe("POST");
+      expect(r.url).toBe("/api/patients/search");
+      expect(r.body).toEqual({ q: "Moss", includeInactive: false, take: 25 });
+    }
+    expect(server.searchRequests.some((r) => /moss/i.test(r.url)), "no URL carries the name").toBe(false);
+  });
+
+  it("U-124 negative control: the old address form (the name in ?q=) is refused, so it can never come back unnoticed", async () => {
+    const res = await fetch("/api/patients?q=Moss&includeInactive=false&take=25");
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toBe("search_term_in_url");
   });
 
   it("opens a patient from the results, putting them in context", async () => {

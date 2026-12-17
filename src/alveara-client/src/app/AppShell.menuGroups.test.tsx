@@ -132,7 +132,8 @@ describe("collapsible menu groups (owner option A)", () => {
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new DOMException("denied", "SecurityError"); });
     renderShell("u1");
     expect(await toggle("Schedule")).toHaveAttribute("aria-expanded", "true");
-    expect(warn).toHaveBeenCalled();
+    // U-077: the shell mounts before sign-in (no user id, nothing read); the signed-in render shows the group, and the read that warns runs in the effect after it
+    await waitFor(() => expect(warn).toHaveBeenCalled());
     expect(loadCollapsed("u1").size).toBe(0);
   });
 

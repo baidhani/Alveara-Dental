@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using Alveara.Api.Architecture.Auditing;
@@ -40,6 +41,10 @@ public class StaffMemberService(AlveraDbContext db, IPracticeClock clock, IEffec
     /// <summary>Test hook: runs after the account and the link are written and before the owner designation is, inside the transaction (S24 fault injection).</summary>
     internal Func<Task>? TestHook_BeforeDesignation { get; set; }
 
+    /// <summary>Test hook (ALV-N028 preflight G5, U-108): runs after the replay and username checks and before the transaction, so a test can let a concurrent
+    /// create with the same key commit first and drive the duplicate-key recovery path deterministically.</summary>
+    internal Func<Task>? TestHook_AfterChecks { get; set; }
+
     /// <summary>ALV-N027 (U-047): Adjective-Noun-NNN from the frozen lists; see <see cref="TemporaryPasswordGenerator"/>.</summary>
     public static string GenerateTemporaryPassword() => TemporaryPasswordGenerator.Generate();
 
@@ -61,12 +66,16 @@ public class StaffMemberService(AlveraDbContext db, IPracticeClock clock, IEffec
     {
         var key = RequireKey(idempotencyKey);
         var staffId = DerivedId("profile", actor, key);
-        if (await ReplayAsync(staffId, ct) is { } replay) return replay;
+        var replay = await ReplayWithHashAsync(staffId, ct);
 
         var (clean, priv) = StaffProfileInput.Validate(names, privateFields, privateRequired: true, PracticeToday());
         var title = ConfigurationWrite.OptionalText(jobTitle, "Job title", 80);
         var login = RequireUsername(username);
         var targetRole = await RequireAllowedRoleAsync(role, actor, ct);
+        // ALV-N028 preflight G5 (U-108, OD-3): the key is bound to the original normalized request (its stored fingerprint), not to the profile as later edited;
+        // a key reused for different details is refused and nothing changes.
+        var requestHash = CreateRequestHash(clean, priv!, title, login, targetRole, practiceOwner);
+        if (replay is { } found) return BoundReplay(found, requestHash);
         if (practiceOwner && targetRole != Role.Admin)
             throw new ConfigurationException(PracticeOwnerGuard.TargetMustBeAdministrator,
                 "The Practice Owner must sign in with the Administrator role. Choose Administrator as the role.");
@@ -74,12 +83,13 @@ public class StaffMemberService(AlveraDbContext db, IPracticeClock clock, IEffec
         if (await db.UserAccounts.AnyAsync(u => u.Username == login, ct))
             throw new ConfigurationException("username_taken", "That username is already in use.", 409);
 
+        if (TestHook_AfterChecks is { } afterChecks) await afterChecks();
         var password = GenerateTemporaryPassword();
         var account = NewAccount(DerivedId("account", actor, key), login, targetRole, password);
         var staff = new StaffProfile
         {
             Id = staffId, DisplayName = clean.DisplayName, DisplayNameDerived = true, FirstName = clean.FirstName, MiddleInitial = clean.MiddleInitial, LastName = clean.LastName,
-            JobTitle = title, IsActive = true, CreatedAtUtc = clock.UtcNow,
+            JobTitle = title, IsActive = true, CreatedAtUtc = clock.UtcNow, CreateRequestHash = requestHash,
         };
         StaffProfileInput.ApplyPrivate(staff, priv!);
 
@@ -129,7 +139,8 @@ public class StaffMemberService(AlveraDbContext db, IPracticeClock clock, IEffec
         {
             await tx.RollbackAsync(ct);
             db.ChangeTracker.Clear();
-            if (await ReplayAsync(staffId, ct) is { } concurrent) return concurrent;   // the same key won a race
+            // the same key won a race: answered as a replay only when that winner was created by this same request (U-108)
+            if (await ReplayWithHashAsync(staffId, ct) is { } concurrent) return BoundReplay(concurrent, requestHash);
             throw new ConfigurationException("staff_member_conflict", "That username was just taken. Check the staff list and try again.", 409);
         }
         return new StaffMemberResult(staff.Id, account.Id, account.Username, account.Role.ToString(), password, Replayed: false, PracticeOwner: practiceOwner,
@@ -181,13 +192,42 @@ public class StaffMemberService(AlveraDbContext db, IPracticeClock clock, IEffec
 
     private DateOnly PracticeToday() => DateOnly.FromDateTime(clock.ToPracticeLocal(clock.UtcNow).DateTime);
 
-    private async Task<StaffMemberResult?> ReplayAsync(Guid staffId, CancellationToken ct)
+    internal static ConfigurationException KeyReusedForDifferentMember() =>
+        new("idempotency_key_reused", "That save key was already used to add a different staff member. Nothing was changed; check the details and add them again.", 409);
+
+    /// <summary>
+    /// ALV-N028 preflight G5 (U-108, OD-3): the fingerprint of the normalized create request - names, job title, every private field, username, role and the
+    /// Practice Owner flag - as lower-case SHA-256 hex. Each field is length-prefixed, so no two different requests share an input. Only the hash is stored;
+    /// it is compared, never logged.
+    /// </summary>
+    internal static string CreateRequestHash(CleanStaffNames clean, CleanStaffPrivate priv, string? title, string login, Role role, bool practiceOwner)
+    {
+        var sb = new StringBuilder("alveara.staff-member.create.v1");
+        foreach (var f in new[] { clean.FirstName, clean.MiddleInitial, clean.LastName, title, priv.Phone, priv.Email, priv.DateOfBirth?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                     priv.EmergencyName, priv.EmergencyRelationship, priv.EmergencyPhone, login, role.ToString(), practiceOwner ? "owner" : "not-owner" })
+            sb.Append('|').Append(f is null ? "-1" : f.Length.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append(':').Append(f);
+        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString())));
+    }
+
+    /// <summary>
+    /// ALV-N028 preflight G5 (U-108): a found replay is answered only when it was created by this same request. A profile from before the fingerprint (legacy,
+    /// null hash) cannot be verified, so it is an explicit conflict, never an "already created" that might describe a different request (owner, 2026-12-11).
+    /// </summary>
+    private static StaffMemberResult BoundReplay((StaffMemberResult Result, string? Hash) replay, string requestHash) =>
+        replay.Hash is null ? throw KeyUnverifiable() : replay.Hash == requestHash ? replay.Result : throw KeyReusedForDifferentMember();
+
+    internal static ConfigurationException KeyUnverifiable() =>
+        new("idempotency_key_unverifiable", "That save key was already used, and the earlier request cannot be checked against this one. Nothing was changed; check the staff list before adding them again.", 409);
+
+    private async Task<StaffMemberResult?> ReplayAsync(Guid staffId, CancellationToken ct) => (await ReplayWithHashAsync(staffId, ct))?.Result;
+
+    private async Task<(StaffMemberResult Result, string? Hash)?> ReplayWithHashAsync(Guid staffId, CancellationToken ct)
     {
         var row = await db.StaffProfiles.AsNoTracking().Where(s => s.Id == staffId && s.UserAccountId != null)
-            .Select(s => new { s.Id, AccountId = s.UserAccountId!.Value, s.UserAccount!.Username, s.UserAccount.Role }).SingleOrDefaultAsync(ct);
+            .Select(s => new { s.Id, AccountId = s.UserAccountId!.Value, s.UserAccount!.Username, s.UserAccount.Role, s.CreateRequestHash }).SingleOrDefaultAsync(ct);
         if (row is null) return null;
         var owner = await db.PracticeOwnerDesignations.AsNoTracking().AnyAsync(d => d.StaffProfileId == row.Id && d.EndedAtUtc == null, ct);
-        return new StaffMemberResult(row.Id, row.AccountId, row.Username, row.Role.ToString(), null, Replayed: true, PracticeOwner: owner);
+        return (new StaffMemberResult(row.Id, row.AccountId, row.Username, row.Role.ToString(), null, Replayed: true, PracticeOwner: owner), row.CreateRequestHash);
     }
 
     private UserAccount NewAccount(Guid id, string username, Role role, string temporaryPassword) => new()

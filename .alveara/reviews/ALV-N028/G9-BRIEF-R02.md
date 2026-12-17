@@ -1,0 +1,23 @@
+# ALV-N028 G9 chain-completion brief — independent review R02
+
+- Decision: **APPROVED_FOR_IMPLEMENTATION**, with the mandatory implementation checks below.
+- Reviewed snapshot: `467e19dec2c811ec2af1cfa1ba4b2747d18d457f`.
+- Committed brief SHA-256: `0879653f11ed0011436158623d1f45c451f9ef1e4e1e39d5cafa7cf05bca255f`.
+- Committed expected-step manifest SHA-256: `345c401b54a7437c41c484ab99555b5cb5ee479e31d4b6a61ad0e16c99844720`.
+
+## Independent recheck
+
+I read the committed revision 2, the generated manifest, and the generator. The manifest's committed SHA-256 matches the brief. It contains 356 unique requirement IDs and 184 unique expected step IDs, covers stages 0 through 14, and includes all 22 blocking finding IDs. I found no dangling requirement step-ID reference or mismatched reverse source-row reference among the direct step mappings. The new manifest, complete-chain gate, negative-control plan, corrected acceptance table, and agreed development-run allowance provide a sufficient planning basis to start G9. Actual proof remains outstanding.
+
+## Mandatory harness / implementation checks
+
+- **Stable identity and order:** section 3 currently describes matching `(stage file, sourceId)`. That is not unique: stage 4 contains six `3.12` tests with distinct manifest IDs. Use the manifest's stable unique `stepId` in the executed test identity (and preserve the R05 source ID separately). Assert the actual ordered execution events, not just the order of report suites as listed. Match exact required finding tags to the manifest, as well as unique stage/step identity, completeness, and actual passing result. A required assertion cannot be claimed solely because a source row was consolidated or a title was tagged. Include the proposed negative controls, plus this same-source-ID collision case. Keep all source/step relationships valid, and preserve stable IDs when stage implementations are added or renamed.
+- **Hash provenance:** the committed manifest hash matches. Its internal R05 hash also matches the committed R05 blob. However, its internal `overridesSha256` is `54eec794e4e8ba6a4a93991f3880c4703da3811f34a350b8571981fca091f188`, whereas the committed `manifest_overrides.json` blob hashes to `fc1230d45f8845e55b4dd9cb887ba0e4e5751b2402b440f063108e50ae36b93b`. Correct the line-ending/provenance discrepancy during the harness step. Generate and verify from canonical committed bytes or a consistently specified canonical serialization; make regeneration repeatable across checkouts. Record the corrected manifest hash and provenance, without overwriting the reviewed R02 snapshot.
+- **F-103:** the corrected policy in brief section 4 is accepted. The S07.0040 manifest assertion includes completion and amendment but omits explicit adoption. Ensure the same-patient finalized-encounter adoption case is explicitly covered and immutability is asserted; diagnosis refusal remains separately required. The amended OD-06 decision governs, not the stale R05 text or abbreviated scope matrix. Correct the case mapping in the harness/manifest work. PD-24 and F-221 are now appropriately tied to their owner decisions.
+- **Development ordering:** verifying existing 0, 1, 3, 4 is a partial diagnostic prior to stage 2 implementation. Do not describe that as a complete 0–4 prefix. After stage 2 exists, prove 0–4 in numeric accumulated order before later stages. Any partial manifest check may use only its explicitly selected expected steps; it must never qualify for register closure or certification. Apply the full manifest completeness/order rule to qualifying and strict runs. Do not change product behaviour to make a stale test pass.
+
+These are bounded implementation conditions, not a request for a third brief revision. Record both G9 R01 and this R02 review verbatim in the repository (the earlier preflight reviews are separate). Preserve the reviewed brief and manifest as pinned historical bytes. Make the corrections in the harness/manifest implementation step, then proceed in the approved order. At G9 handoff, provide the resulting manifest, case-level proof, exact diagnostic results, and controls.
+
+## Run authority and next gate
+
+The owner's four answers as recorded in revision 2 stand: development runs up to 45 minutes each; reuse existing assertions where equivalent; later approved decisions supersede old R05 expectations and differences are recorded. Development runs above 45 minutes and each full qualifying diagnostic run retain separate approval. G7 closure, G8 exit gate, Stage 1 approval and final frozen Stage 2 remain distinct. No push, register closure, final regression or release certification is authorized by this brief approval.

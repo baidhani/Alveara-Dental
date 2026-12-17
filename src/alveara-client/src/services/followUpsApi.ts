@@ -42,7 +42,7 @@ export interface FollowUp {
   closedBySystem: boolean;
 }
 
-export interface FollowUpEvent { kind: string; actorUserId: string | null; actorName: string | null; occurredAtUtc: string; detail: string | null }
+export interface FollowUpEvent { kind: string; actorUserId: string | null; actorName: string | null; occurredAtUtc: string; detail: string | null; /** U-123: true when this entry shares its time with another and their recorded order is not known (written before the order was stored). */ sameInstantOrderUnknown?: boolean }
 export interface FollowUpDetail { task: FollowUp; events: FollowUpEvent[] }
 export interface FollowUpPage { items: FollowUp[]; count: number; more: boolean }
 export interface FollowUpResult { task: FollowUp; replayed: boolean; recallTaskId: string | null }

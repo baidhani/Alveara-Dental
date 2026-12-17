@@ -30,7 +30,12 @@ public class FinancialDrillService(AlveraDbContext db, IOptions<ReportOptions> o
         var opts = options.Value;
         if (filter.LocationId is not null || (!production && filter.ProviderIds.Count > 0)) throw new ReportException("filter_not_supported", "That filter is not available for this report.", 400);
         var allowed = production ? FinancialLines.Production : FinancialLines.Collections;
-        if (criteria.Line is not null && !allowed.Contains(criteria.Line)) throw new ReportException("invalid_line", $"The line must be one of {string.Join(", ", allowed)}.", 400);
+        // ALV-N032: the no-show fee lines are whole-ledger lines shown in either report's reconciliation; they drill on their own, never with a provider or a method
+        var feeLine = criteria.Line is FinancialLines.NoShowFees or FinancialLines.NoShowFeeReversals;
+        if (criteria.Line is not null && !feeLine && !allowed.Contains(criteria.Line))
+            throw new ReportException("invalid_line", $"The line must be one of {string.Join(", ", allowed.Concat([FinancialLines.NoShowFees, FinancialLines.NoShowFeeReversals]))}.", 400);
+        if (feeLine && (filter.ProviderIds.Count > 0 || criteria.ProviderId is not null || criteria.Method is not null))
+            throw new ReportException("filter_not_supported", "The no-show fee lines cover the whole ledger; drill them without a provider or a payment method.", 400);
         if (criteria.ProviderId is not null && !production) throw new ReportException("filter_not_supported", "A provider can be chosen for production only.", 400);
         if (criteria.Method is not null && production) throw new ReportException("filter_not_supported", "A payment method can be chosen for collections only.", 400);
         var limit = criteria.Limit ?? opts.DefaultDrillRows;

@@ -82,7 +82,7 @@ public partial class BillingService
         if (BillingLedgerMath.Reversed(math).Contains(number)) throw new BillingException("payment_reversed", $"Payment {number} has been reversed, so what it paid cannot be moved.", 409);
         foreach (var r in releases)
         {
-            var held = ledger.Allocations.Where(a => a.PaymentEntryId == payment.Id && ledger.ByNumber(r.Charge) is { Kind: BillingKinds.Charge } c && a.ChargeEntryId == c.Id)
+            var held = ledger.Allocations.Where(a => a.PaymentEntryId == payment.Id && ledger.ByNumber(r.Charge) is { } c && BillingKinds.IsChargeable(c.Kind) && a.ChargeEntryId == c.Id)
                 .Aggregate(AppMoney.Zero, (sum, a) => sum + AppMoney.FromDecimal(ledger.Remaining(a))).Amount;
             if (held <= 0) errors[$"releases[{r.Index}]"] = $"Payment {number} does not pay charge {r.Charge}, so nothing can be taken off it.";
             else if (r.Amount > held) errors[$"releases[{r.Index}]"] = $"Payment {number} pays only {held:F2} {AppMoney.Currency} of charge {r.Charge}.";
@@ -91,7 +91,7 @@ public partial class BillingService
         var open = BillingLedgerMath.OpenCharges(math, ledger.MathAllocations, simulated).ToDictionary(o => o.Charge, o => o.Open);
         foreach (var t in targets)
         {
-            if (ledger.ByNumber(t.Charge) is not { Kind: BillingKinds.Charge }) errors[$"allocations[{t.Index}]"] = "Choose one of this account's charges.";
+            if (ledger.ByNumber(t.Charge) is not { } tc || !BillingKinds.IsChargeable(tc.Kind)) errors[$"allocations[{t.Index}]"] = "Choose one of this account's charges.";
             else if (!open.TryGetValue(t.Charge, out var room)) errors[$"allocations[{t.Index}]"] = $"Charge {t.Charge} has nothing left to pay (it is paid in full or has been reversed).";
             else if (t.Amount > room) errors[$"allocations[{t.Index}]"] = $"Charge {t.Charge} has only {room:F2} {AppMoney.Currency} left to pay.";
         }
@@ -124,7 +124,7 @@ public partial class BillingService
         var account = await AccountForChangeAsync(patientId, ct);
         var ledger = await LoadLedgerAsync(account.Id, ct);
         var target = ledger.ByNumber(input.EntryNumber!.Value) ?? throw new BillingException("entry_not_found", "That entry was not found on this account.", 404);
-        if (target.Kind == BillingKinds.Charge) throw new BillingException("charge_not_correctable", "A charge cannot be replaced; it can only be reversed.", 409);
+        if (BillingKinds.IsChargeable(target.Kind)) throw new BillingException("charge_not_correctable", "A charge cannot be replaced; it can only be reversed.", 409);
         if (target.Kind is not (BillingKinds.Payment or BillingKinds.Adjustment)) throw new BillingException("entry_not_correctable", $"A {target.Kind.ToLowerInvariant()} cannot be corrected.", 409);
 
         BillingPaymentMethod? method = null;

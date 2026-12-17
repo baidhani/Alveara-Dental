@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { useDateFormat } from "../../time/dateFormat";
 import { MONEY_FORMAT_MESSAGE, parseMoney } from "./moneyInput";
 import { newKey } from "../../services/clinicalApi";
 import { formatMoney } from "../../services/billingApi";
@@ -34,6 +35,7 @@ function paidBy(account: BillingAccount, payment: number) {
  * application is released and a new one is recorded in one step, so the balance owed and the payment's unapplied amount do not change. The server refuses anything that does not add up and the screen keeps what was typed.
  */
 export function BillingMoveForm({ account, entry, onDone, onConflict, onCancel, onBusyChange }: Props) {
+  useDateFormat();   // ALV-N032: the open charges can include a no-show fee labelled with its appointment's date
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [amount, setAmount] = useState("");

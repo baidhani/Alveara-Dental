@@ -25,7 +25,7 @@ public partial class BillingService
         public List<BillingAllocationRelease> Releases { get; } = releases;
         private readonly Dictionary<Guid, int> _numberOf = entries.ToDictionary(e => e.Id, e => e.EntryNumber);
 
-        public IReadOnlyList<LedgerEntry> Math => Entries.Select(e => new LedgerEntry(e.EntryNumber, e.Kind, e.Amount, e.ReversesEntryId is Guid id ? _numberOf[id] : null, e.RefundsEntryId is Guid refunded ? _numberOf[refunded] : null)).ToList();
+        public IReadOnlyList<LedgerEntry> Math => Entries.Select(e => new LedgerEntry(e.EntryNumber, e.Kind, e.Amount, e.ReversesEntryId is Guid id ? _numberOf[id] : null, e.RefundsEntryId is Guid refunded ? _numberOf[refunded] : null, e.AppointmentId)).ToList();
         public IReadOnlyList<LedgerAllocation> MathAllocations => Allocations.Select(a => new LedgerAllocation(_numberOf[a.PaymentEntryId], _numberOf[a.ChargeEntryId], a.Amount)).ToList();
         public IReadOnlyList<LedgerRelease> MathReleases
         {
@@ -91,7 +91,7 @@ public partial class BillingService
         {
             var r = requested[i];
             var field = $"allocations[{i}]";
-            if (r.ChargeEntryNumber is not int number || ledger.ByNumber(number) is not { Kind: BillingKinds.Charge } charge) { errors[field] = "Choose one of this account's charges to apply the payment to."; continue; }
+            if (r.ChargeEntryNumber is not int number || ledger.ByNumber(number) is not { } charge || !BillingKinds.IsChargeable(charge.Kind)) { errors[field] = "Choose one of this account's charges to apply the payment to."; continue; }
             if (!open.TryGetValue(number, out var room)) { errors[field] = $"Charge {number} has nothing left to pay (it is paid in full or has been reversed)."; continue; }
             if (chosen.Any(c => c.Charge.EntryNumber == number)) { errors[field] = $"Charge {number} is named more than once; name it once with the total."; continue; }
             var amount = r.Amount;
@@ -179,7 +179,7 @@ public partial class BillingService
             throw new BillingException("payment_refunded", $"Payment {target.EntryNumber} has been refunded, so it cannot be reversed.", 409);
         if (target.Kind == BillingKinds.Reversal) throw new BillingException("cannot_reverse_a_reversal", "A reversal cannot itself be reversed; record a new charge, payment or adjustment instead.", 409);
         if (BillingLedgerMath.Reversed(math).Contains(target.EntryNumber)) throw new BillingException("already_reversed", $"Entry {target.EntryNumber} has already been reversed.", 409);
-        if (target.Kind == BillingKinds.Charge && BillingLedgerMath.Paid(math, ledger.MathAllocations, target.EntryNumber, ledger.MathReleases) > 0)
+        if (BillingKinds.IsChargeable(target.Kind) && BillingLedgerMath.Paid(math, ledger.MathAllocations, target.EntryNumber, ledger.MathReleases) > 0)
             throw new BillingException("charge_has_payments", $"Charge {target.EntryNumber} has payments applied to it. Reverse those payments first, then reverse the charge.", 409);
 
         var after = (AppMoney.FromDecimal(BillingLedgerMath.Balance(math)) - AppMoney.FromDecimal(target.Amount)).Amount;

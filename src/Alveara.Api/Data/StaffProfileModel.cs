@@ -29,7 +29,13 @@ internal static class StaffProfileModel
         e.Property(s => s.LicenseNumber).HasMaxLength(40);
         e.Property(s => s.LicenseJurisdiction).HasMaxLength(40);
         e.Property(s => s.Npi).HasMaxLength(10);
-        e.ToTable(t => t.HasCheckConstraint("CK_StaffProfiles_Npi", "[Npi] IS NULL OR ([Npi] NOT LIKE '%[^0-9]%' AND LEN([Npi]) = 10)"));
+        e.ToTable(t =>
+        {
+            t.HasCheckConstraint("CK_StaffProfiles_Npi", "[Npi] IS NULL OR ([Npi] NOT LIKE '%[^0-9]%' AND LEN([Npi]) = 10)");
+            // ALV-N028 preflight G5 (U-108): the creating request's fingerprint, 64 lower-case hex characters when present
+            t.HasCheckConstraint("CK_StaffProfiles_CreateRequestHash",
+                "[CreateRequestHash] IS NULL OR (LEN([CreateRequestHash]) = 64 AND [CreateRequestHash] COLLATE Latin1_General_BIN2 NOT LIKE '%[^0-9a-f]%')");
+        });
         // ALV-N035: non-unique (D-N35-2); kept as an index because the staff lists order by display name
         e.HasIndex(s => s.DisplayName);
         e.HasIndex(s => s.UserAccountId).IsUnique().HasFilter("[UserAccountId] IS NOT NULL");
@@ -45,5 +51,6 @@ internal static class StaffProfileModel
         e.Property(s => s.EmergencyContactPhone).HasMaxLength(40);
         e.Property(s => s.PhotoContentType).HasMaxLength(20);
         e.Property(s => s.PhotoSha256).HasMaxLength(64).IsFixedLength().IsUnicode(false);
+        e.Property(s => s.CreateRequestHash).HasMaxLength(64).IsFixedLength().IsUnicode(false);
     });
 }

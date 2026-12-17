@@ -1,0 +1,23 @@
+{
+  "stepId": "B-union",
+  "component": "S2-B",
+  "verdict": "PASS",
+  "exitCode": 0,
+  "parts": {
+    "log": {
+      "ok": true,
+      "summary": "exit 0",
+      "problems": []
+    },
+    "trx-union": {
+      "ok": true,
+      "summary": "7 batches, 7719 results = the 7665-case inventory",
+      "problems": []
+    },
+    "log-content": {
+      "ok": true,
+      "summary": "as required",
+      "problems": []
+    }
+  }
+}

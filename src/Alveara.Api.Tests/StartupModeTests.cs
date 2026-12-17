@@ -33,9 +33,12 @@ public class StartupModeTests : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        await _fixture.InitializeAsync();
-        Directory.CreateDirectory(_clientDir);
-        await File.WriteAllTextAsync(Path.Combine(_clientDir, "index.html"), "<!doctype html><title>DentalKeep</title><div id=\"root\">client-shell</div>");
+        // ALV-N028 U-142: setup after the fixture runs inside the owner wrapper, so a failing setup removes the clone.
+        await _fixture.InitializeOwnerAsync(async () =>
+        {
+            Directory.CreateDirectory(_clientDir);
+            await File.WriteAllTextAsync(Path.Combine(_clientDir, "index.html"), "<!doctype html><title>DentalKeep</title><div id=\"root\">client-shell</div>");
+        });
     }
 
     public async Task DisposeAsync()

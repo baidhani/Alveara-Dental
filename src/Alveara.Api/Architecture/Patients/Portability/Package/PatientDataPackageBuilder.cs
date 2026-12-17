@@ -101,7 +101,8 @@ public sealed class PatientDataPackageBuilder(AlveraDbContext db, IPracticeClock
                     new(DataPackageFormat.FormatName, DataPackageFormat.CurrentVersion), await SchemaVersionAsync(ct), AppVersion(), exportId,
                     generatedAt, actor, new(scope.Kind, session.PatientCount, scope.SubjectRecordId), result,
                     domains, ExportDomainCatalog.Excluded.Select(g => new ManifestExcluded(g.Key, g.Reason, g.Tables)).ToList(), files, pages.OnePatientPath, problems, Fhir: null,
-                    naming, choices.IncludeDocumentFiles, plan.Folders, listedDocuments, session.ReadConsistency, pages.Listed);
+                    naming, choices.IncludeDocumentFiles, plan.Folders, listedDocuments, session.ReadConsistency, pages.Listed,
+                    ExportDomainCatalog.ExcludedColumns.Select(g => new ManifestExcludedColumns(g.Key, g.Reason, g.Table, g.Columns)).ToList());
                 await AddBytesAsync(zip, DataPackageFormat.ManifestPath, JsonSerializer.SerializeToUtf8Bytes(manifest, DataPackageFormat.JsonOptions), ct);
                 log.LogInformation("{Event} export={ExportId} outcome={Outcome} domains={Domains} problems={Problems} read={ReadMode}", "data_package_built", exportId, result, domains.Count, problems.Count, session.ReadConsistency);
             }
@@ -195,7 +196,7 @@ public sealed class PatientDataPackageBuilder(AlveraDbContext db, IPracticeClock
     {
         var where = filters.WhereFor(table) ?? throw new InvalidOperationException($"No export rule reaches the table {table}.");
         json.WritePropertyName(table);
-        var rows = await ExportRowWriter.WriteTableAsync(connection, json, table, where, filters.OrderBy(table), _options.ReadTimeoutSeconds, transaction, ct);
+        var rows = await ExportRowWriter.WriteTableAsync(connection, json, table, where, filters.OrderBy(table), _options.ReadTimeoutSeconds, transaction, ct, ExportDomainCatalog.OmittedColumns(table));
         await json.FlushAsync(ct);
         return new ManifestTable(table, rows);
     }

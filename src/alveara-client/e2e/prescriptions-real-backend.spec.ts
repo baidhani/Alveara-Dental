@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./support/realBackendTest";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { execFileSync } from "node:child_process";
@@ -6,6 +6,7 @@ import { sqlServer } from "./support/sqlServer";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createAccount } from "./support/testAccounts";
+import { auditContent, wholeNumber } from "./support/auditPrivacy.mjs";
 
 // STORY-016 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
 // Excluded from the default mocked run (playwright.config.ts) and run with playwright.prescriptions.config.ts against an API the caller started (see docs/testing/REAL_BACKEND_E2E.md).
@@ -179,7 +180,12 @@ test("CRITERION 1 and TRUST: a correct entry is checked for allergies, saved, li
   expect(entry.performedByUserAccountId).toBe(ids.dentistUser);
   expect(entry.targetUserAccountId).toBe(rows[0].id);
   expect(new Date(entry.timestampUtc).getTime()).toBeGreaterThan(Date.now() - 10 * 60_000);
-  expect(JSON.stringify(entry)).not.toMatch(/Ibuprofen|400|Penicillin|Latex/);                               // the log names who and when, never the medication, the dose or an allergy
+  // the log names who and when, never the medication, the dose or an allergy. ALV-N028 U-138 (owner decision 2026-12-16): checked over the content
+  // fields only, and the dose as a whole value (support/auditPrivacy.mjs, as W47), so a display name stamped with a timestamp such as ...7400588561 is
+  // not read as the dose while a leaked "400" or "400 mg" still fails
+  const content = auditContent(entry);
+  expect(content).not.toMatch(/Ibuprofen|Penicillin|Latex/);
+  expect(content).not.toMatch(wholeNumber(400));
   evidence.audit = { events: audit.length, performedBy: "dentist", containsNoClinicalContent: true };
 });
 

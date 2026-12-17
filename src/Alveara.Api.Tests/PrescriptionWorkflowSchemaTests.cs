@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
@@ -480,7 +480,13 @@ public class PrescriptionWorkflowSchemaTests : SafetyTestBase
         await using (var db = Fixture.CreateContext())
         {
             Assert.Equal(3, await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM sys.tables WHERE name IN ('PrescriptionDrafts','PrescriptionDetails','PrescriptionEvents')").SingleAsync());
-            Assert.Equal(6, await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM sys.triggers WHERE name LIKE 'TR_Prescription%' AND name NOT IN ('TR_Prescriptions_Immutable') AND name NOT LIKE '%[_]MergeScope'").SingleAsync());
+            // ALV-N028 Stage 1 (stale-test correction): the six workflow triggers by their exact names (the name pattern also matched TR_PrescriptionIssues_Immutable, added later by
+            // AddPrescriptionIssuesAndPrescriberDetails); each must exist and be enabled, on its own table.
+            Assert.Equal(new[]
+            {
+                "PrescriptionDetails|TR_PrescriptionDetails_Immutable", "PrescriptionDetails|TR_PrescriptionDetails_Links", "PrescriptionDrafts|TR_PrescriptionDrafts_Guard",
+                "PrescriptionDrafts|TR_PrescriptionDrafts_NoDelete", "PrescriptionEvents|TR_PrescriptionEvents_Immutable", "PrescriptionEvents|TR_PrescriptionEvents_Links",
+            }, await db.Database.SqlQuery<string>($"SELECT OBJECT_NAME(parent_id) + N'|' + name AS [Value] FROM sys.triggers WHERE is_disabled = 0 AND name IN ('TR_PrescriptionDetails_Immutable','TR_PrescriptionDetails_Links','TR_PrescriptionDrafts_Guard','TR_PrescriptionDrafts_NoDelete','TR_PrescriptionEvents_Immutable','TR_PrescriptionEvents_Links') ORDER BY name").ToListAsync());
         }
 
         await AddAsync(Draft());

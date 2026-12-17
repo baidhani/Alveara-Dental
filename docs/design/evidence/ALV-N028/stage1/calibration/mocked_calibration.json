@@ -1,0 +1,100 @@
+{
+  "chromium": {
+    "discovered": 262,
+    "outcomes": {
+      "passed": 219,
+      "skipped": 43
+    },
+    "skipped": [
+      "[desktop] architecture-map.spec.ts > Architecture Map tab > a portal story whose criteria have started to pass shows as in progress with the count from the progress file",
+      "[desktop] login-layout-polish.spec.ts > capture: every bundled background, 1280x800 (plus narrow and 200% for the default), full page",
+      "[tablet] architecture-map.spec.ts > Architecture Map tab > a portal story whose criteria have started to pass shows as in progress with the count from the progress file",
+      "[tablet] login-layout-polish.spec.ts > 200% of 1280x800 (640x400): equal-width column, logo spacing, 12 px notice, SVG logo ratio, nothing scrolls or is covered",
+      "[tablet] login-layout-polish.spec.ts > 200% of 1920x1080 (960x540): equal-width column, logo spacing, 12 px notice, SVG logo ratio, nothing scrolls or is covered",
+      "[tablet] login-layout-polish.spec.ts > axe is clean on the polished sign-in screen (dark, 1280x800)",
+      "[tablet] login-layout-polish.spec.ts > axe is clean on the polished sign-in screen (light, 1280x800)",
+      "[tablet] login-layout-polish.spec.ts > capture: every bundled background, 1280x800 (plus narrow and 200% for the default), full page",
+      "[tablet] login-layout-polish.spec.ts > desktop (1280x800): equal-width column, logo spacing, 12 px notice, SVG logo ratio, nothing scrolls or is covered",
+      "[tablet] login-layout-polish.spec.ts > narrow (375x812): equal-width column, logo spacing, 12 px notice, SVG logo ratio, nothing scrolls or is covered",
+      "[tablet] login-layout-polish.spec.ts > the logo keeps its ratio and the layout stays clean in forced colours (1280 and 375)",
+      "[tablet] login-presentation-access.spec.ts > 200% zoom (200% of 1280x800, dark): no horizontal scroll, keyboard order, Sign in and the notice reachable, failure message visible, axe clean",
+      "[tablet] login-presentation-access.spec.ts > 200% zoom (200% of 1280x800, light): no horizontal scroll, keyboard order, Sign in and the notice reachable, failure message visible, axe clean",
+      "[tablet] login-presentation-access.spec.ts > 200% zoom (200% of 1920x1080, dark): no horizontal scroll, keyboard order, Sign in and the notice reachable, failure message visible, axe clean",
+      "[tablet] login-presentation-access.spec.ts > 200% zoom (200% of 1920x1080, light): no horizontal scroll, keyboard order, Sign in and the notice reachable, failure message visible, axe clean",
+      "[tablet] login-presentation-access.spec.ts > forced colours (1280px): the background is suppressed and the panel, labels, fields, buttons, notice, error message and focus stay readable",
+      "[tablet] login-presentation-access.spec.ts > forced colours (375px): the background is suppressed and the panel, labels, fields, buttons, notice, error message and focus stay readable",
+      "[tablet] login-presentation.spec.ts > a disabled notice is not on the page at all",
+      "[tablet] login-presentation.spec.ts > accessibility: every bundled background passes axe in dark theme at 1280px, with the notice shown",
+      "[tablet] login-presentation.spec.ts > accessibility: every bundled background passes axe in dark theme at 375px, with the notice shown",
+      "[tablet] login-presentation.spec.ts > accessibility: every bundled background passes axe in light theme at 1280px, with the notice shown",
+      "[tablet] login-presentation.spec.ts > accessibility: every bundled background passes axe in light theme at 375px, with the notice shown",
+      "[tablet] login-presentation.spec.ts > each display mode renders as specified (Stretch fills exactly, Fill covers and centres)",
+      "[tablet] login-presentation.spec.ts > keyboard-only: Tab reaches Username, Password and Sign in in order; the notice is plain text and not focusable",
+      "[tablet] login-presentation.spec.ts > tile-readiness gate: blue-doodle in Tile mode at 1920x1080, 1280x800 and 375x812",
+      "[tablet] login-presentation.spec.ts > tile-readiness gate: blue-operatory in Tile mode at 1920x1080, 1280x800 and 375x812",
+      "[tablet] login-presentation.spec.ts > tile-readiness gate: neon-doodle in Tile mode at 1920x1080, 1280x800 and 375x812",
+      "[tablet] login-presentation.spec.ts > tile-readiness gate: teal-doodle in Tile mode at 1920x1080, 1280x800 and 375x812",
+      "[tablet] login-presentation.spec.ts > tile-readiness gate: violet-operatory in Tile mode at 1920x1080, 1280x800 and 375x812",
+      "[tablet] login-theme-schedule.spec.ts > a 375 px width shows the editor without horizontal scroll",
+      "[tablet] login-theme-schedule.spec.ts > accessibility: the schedule editor with an unavailable entry passes axe in the dark theme",
+      "[tablet] login-theme-schedule.spec.ts > accessibility: the schedule editor with an unavailable entry passes axe in the light theme",
+      "[tablet] login-theme-schedule.spec.ts > keyboard navigation, date field filled programmatically: switch to a scheduled random rotation, order it, shuffle again and save",
+      "[tablet] mfa-page-spacing.spec.ts > U-052 1280 px dark: gaps below the notice, between the buttons and below the success message",
+      "[tablet] mfa-page-spacing.spec.ts > U-052 1280 px light: gaps below the notice, between the buttons and below the success message",
+      "[tablet] mfa-page-spacing.spec.ts > U-052 390 px dark: gaps below the notice, between the buttons and below the success message",
+      "[tablet] mfa-page-spacing.spec.ts > U-052 390 px light: gaps below the notice, between the buttons and below the success message",
+      "[tablet] mfa-recovery.spec.ts > Issue new recovery code dialog and one-time code, keyboard, dark",
+      "[tablet] mfa-recovery.spec.ts > Issue new recovery code dialog and one-time code, keyboard, light",
+      "[tablet] mfa-recovery.spec.ts > Reset MFA dialog and one-time code, keyboard, dark",
+      "[tablet] mfa-recovery.spec.ts > Reset MFA dialog and one-time code, keyboard, light",
+      "[tablet] mfa-recovery.spec.ts > employee: recovery-code entry with a refusal, then the authenticator setup, keyboard, dark",
+      "[tablet] mfa-recovery.spec.ts > employee: recovery-code entry with a refusal, then the authenticator setup, keyboard, light"
+    ],
+    "notPassed": []
+  },
+  "firefox": {
+    "discovered": 131,
+    "outcomes": {
+      "passed": 126,
+      "skipped": 5
+    },
+    "skipped": [
+      "[firefox-desktop] architecture-map.spec.ts > Architecture Map tab > a portal story whose criteria have started to pass shows as in progress with the count from the progress file",
+      "[firefox-desktop] login-layout-polish.spec.ts > capture: every bundled background, 1280x800 (plus narrow and 200% for the default), full page",
+      "[firefox-desktop] login-layout-polish.spec.ts > the logo keeps its ratio and the layout stays clean in forced colours (1280 and 375)",
+      "[firefox-desktop] login-presentation-access.spec.ts > forced colours (1280px): the background is suppressed and the panel, labels, fields, buttons, notice, error message and focus stay readable",
+      "[firefox-desktop] login-presentation-access.spec.ts > forced colours (375px): the background is suppressed and the panel, labels, fields, buttons, notice, error message and focus stay readable"
+    ],
+    "notPassed": []
+  },
+  "msedge": {
+    "discovered": 131,
+    "outcomes": {
+      "passed": 128,
+      "skipped": 2,
+      "timedOut": 1
+    },
+    "skipped": [
+      "[msedge-desktop] architecture-map.spec.ts > Architecture Map tab > a portal story whose criteria have started to pass shows as in progress with the count from the progress file",
+      "[msedge-desktop] login-layout-polish.spec.ts > capture: every bundled background, 1280x800 (plus narrow and 200% for the default), full page"
+    ],
+    "notPassed": [
+      "[msedge-desktop] dashboard-loading.spec.ts > Dashboard widget loading (G10 browser coverage) > a widget interrupted by leaving the page is loaded again after Back"
+    ]
+  },
+  "chrome": {
+    "discovered": 131,
+    "outcomes": {
+      "passed": 128,
+      "skipped": 2,
+      "timedOut": 1
+    },
+    "skipped": [
+      "[chrome-desktop] architecture-map.spec.ts > Architecture Map tab > a portal story whose criteria have started to pass shows as in progress with the count from the progress file",
+      "[chrome-desktop] login-layout-polish.spec.ts > capture: every bundled background, 1280x800 (plus narrow and 200% for the default), full page"
+    ],
+    "notPassed": [
+      "[chrome-desktop] dashboard-loading.spec.ts > Dashboard widget loading (G10 browser coverage) > a widget interrupted by leaving the page is loaded again after Back"
+    ]
+  }
+}

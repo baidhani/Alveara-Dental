@@ -108,6 +108,7 @@ public class BillingTimelineAgingTests : CompletionTestBase
 
         var timeline = await Bill(s => s.GetTimelineAsync(Ann, default));
         Assert.Equal($"Completed procedure performed {tomorrow:yyyy-MM-dd}", timeline.First(e => e.Type == "Charge" && e.Number == 1).Source);
+        Assert.Equal(DateOnly.FromDateTime(tomorrow), timeline.First(e => e.Type == "Charge" && e.Number == 1).SourcePerformedOn);   // ALV-N028 G5 (U-094): the same practice day, as its own field
     }
 
     [Fact]
@@ -122,6 +123,8 @@ public class BillingTimelineAgingTests : CompletionTestBase
         Assert.Equal(["Charge", "Charge", "Payment", "Application", "Application", "Refund", "Release"], timeline.Select(e => e.Type));
         Assert.All(timeline.Where(e => e.Type == "Charge"), e => Assert.StartsWith("Completed procedure performed ", e.Source));
         Assert.Null(timeline.First(e => e.Type == "Payment").Source);
+        Assert.All(timeline.Where(e => e.Type == "Charge"), e => Assert.NotNull(e.SourcePerformedOn));                // ALV-N028 G5 (U-094)
+        Assert.All(timeline.Where(e => e.Source is null), e => Assert.Null(e.SourcePerformedOn));
         Assert.Contains("refund", timeline[^1].Summary.ToLowerInvariant());
         await using (var db = Fixture.CreateContext())
         {

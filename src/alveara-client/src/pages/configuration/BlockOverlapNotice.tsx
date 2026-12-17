@@ -30,21 +30,23 @@ export function BlockOverlapNotice({ kind, overlaps, busy, onConfirm, onBack }: 
           ? "It cannot be added while the visit is under way. Choose another time, or add it once the patient has gone. Nothing was saved."
           : "Add it anyway and these appointments are flagged: the front desk must reschedule, reassign, cancel or keep each one before the patient can be checked in. A reason is required. Nothing has been saved yet."}
       </p>
-      <table className="alv-config-panel__table">
-        <caption className="alv-visually-hidden">Appointments the blocked time would cover</caption>
-        <thead><tr><th scope="col">When</th><th scope="col">Patient</th><th scope="col">Provider</th><th scope="col">Room</th><th scope="col">State</th></tr></thead>
-        <tbody>
-          {overlaps.map((o) => (
-            <tr key={o.appointmentId}>
-              <td>{localWhen(o.startLocal)}–{o.endLocal.slice(11)}</td>
-              <td>{o.patientName}</td>
-              <td>{o.providerName}</td>
-              <td>{o.operatoryName}</td>
-              <td>{STATE_LABELS[o.flowState as keyof typeof STATE_LABELS] ?? o.flowState}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="alv-table-scroll" role="region" aria-label="Covered appointments (table)" tabIndex={0}>{/* ALV-N028 G8 (U-103): scrolls inside at a phone width, never the page */}
+        <table className="alv-config-panel__table">
+          <caption className="alv-visually-hidden">Appointments the blocked time would cover</caption>
+          <thead><tr><th scope="col">When</th><th scope="col">Patient</th><th scope="col">Provider</th><th scope="col">Room</th><th scope="col">State</th></tr></thead>
+          <tbody>
+            {overlaps.map((o) => (
+              <tr key={o.appointmentId}>
+                <td>{localWhen(o.startLocal)}–{o.endLocal.slice(11)}</td>
+                <td>{o.patientName}</td>
+                <td>{o.providerName}</td>
+                <td>{o.operatoryName}</td>
+                <td>{STATE_LABELS[o.flowState as keyof typeof STATE_LABELS] ?? o.flowState}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <div className="alv-config-panel__form-actions">
         {/* type="button": the notice sits inside the blocked-time form, and a submit would re-send the request without the confirmation */}
         {kind === "confirm" && <Button type="button" variant="primary" onClick={onConfirm} disabled={busy}>{busy ? "Adding…" : "Add blocked time and flag these appointments"}</Button>}

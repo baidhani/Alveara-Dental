@@ -1,0 +1,9 @@
+{
+    "window":  2,
+    "run":  "20261217-095655-w2-42186a50",
+    "dryRun":  false,
+    "endedUtc":  "2026-12-17T17:26:38.6025772Z",
+    "stoppedAt":  null,
+    "verdict":  "PASS",
+    "evaluator":  "PASS window 2: 101 of 101 steps recorded"
+}

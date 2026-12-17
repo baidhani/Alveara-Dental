@@ -134,9 +134,17 @@ export async function registerPatient(input: RegisterPatientInput, idempotencyKe
 export const checkDuplicates = (input: RegisterPatientInput) =>
   requestWithCsrf<{ candidates: DuplicateCandidate[] }>("/api/patients/duplicate-check", "POST", input);
 
+/**
+ * U-124 (ALV-N028 preflight, owner ruling 2026-12-13): the search term goes in the request body, never in the URL, where proxies, access logs and browser
+ * network logs would keep the patient's name. A read: no CSRF token is needed; the server refuses `q` in the address (400 search_term_in_url).
+ */
 export function searchPatients(query: string, includeInactive: boolean, signal?: AbortSignal): Promise<PatientSummary[]> {
-  const params = new URLSearchParams({ q: query, includeInactive: String(includeInactive), take: "25" });
-  return request<PatientSummary[]>(`/api/patients?${params}`, { signal });
+  return request<PatientSummary[]>("/api/patients/search", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ q: query, includeInactive, take: 25 }),
+    signal,
+  });
 }
 
 /** ALV-N025 (F-032, F-033): the demographic value lists and the practice's default country. */

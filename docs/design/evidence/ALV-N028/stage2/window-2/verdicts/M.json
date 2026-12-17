@@ -1,0 +1,23 @@
+{
+  "stepId": "M",
+  "component": "S2-M",
+  "verdict": "PASS",
+  "exitCode": 0,
+  "parts": {
+    "log": {
+      "ok": true,
+      "summary": "exit 0",
+      "problems": []
+    },
+    "playwright": {
+      "ok": true,
+      "summary": "262 tests {\"passed\":219,\"skipped\":43} (expected 262)",
+      "problems": []
+    },
+    "log-content": {
+      "ok": true,
+      "summary": "as required",
+      "problems": []
+    }
+  }
+}

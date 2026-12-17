@@ -1,4 +1,4 @@
-# DentalKeep backlog reconciliation, 2026-12-10 (revision 4)
+# DentalKeep backlog reconciliation, 2026-12-10 (revision 5)
 
 **Why this exists:** features you decided on fell out of the schedule. They were recorded in decision records and the findings list, but never given a story ID, plan item or status entry. This document lists every such item, and the other open obligations before the ALV-N028 freeze **identified in the records reviewed** (see "Not covered" below; it is not proof that nothing else exists). It was produced by two separate read-only checks:
 - the implementation agent's own check;
@@ -394,3 +394,12 @@ Each entry closes only when the owning story has approved acceptance evidence **
 | 2026-12-10 | **Approved: ALV-N034 (Guided Practice Setup wizard) and ALV-N035 (staff profiles, U-048) come before ALV-N028.** Uses the reviewer's ID numbering: ALV-N034 wizard, ALV-N035 staff profiles, ALV-N036 Replace Appointment (OD-33), ALV-N031 confirmation reminders (OD-34), ALV-N032 late arrival and automatic no-show (OD-35); later stories ALV-N037 to ALV-N045 | Pre-ALV-N028 order: staff-profile design with the wizard, wizard-needed profile fields first, ALV-N034 -> ALV-N035 remainder -> ALV-N036 -> ALV-N031 -> ALV-N032 -> ALV-N028 (the appointment order follows OD-36). Not yet in the plan, status file or regression ledger: waiting for a decision on who writes those entries |
 | 2026-12-10 | **The agent writes the plan, status file and ledger entries; the independent reviewer checks them** | Written 2026-12-10 (uncommitted): plan items 65e, 65f, 65b, 65c, 65d and the later-stories table; ALV-N028 dependencies and preflight; status records; ledger section; findings rows U-048, U-018, U-019; decision-record addenda. Waiting for the reviewer's check |
 | 2026-12-10 | **Revised order and estimate (owner Go):** ALV-N034 -> ALV-N035 -> ALV-N036 -> ALV-N031 -> ALV-N032 -> ALV-N028. The wizard uses the existing staff profile, so ALV-N035 has no Stage 1 and starts after the wizard closes (no overlap without explicit approval). Wizard is the week-one target; 16 to 20 working days for all five | Plan, status, ledger, findings row U-048, decision-record addenda and BUILD_STATE updated (uncommitted). Combined brief rev2; Part A (wizard) submitted for its own independent review; Part B reviewed separately |
+| 2026-12-11 | **ALV-N028 preflight decisions OD-1 to OD-8 accepted** (`docs/design/ALV-N028_OWNER_DECISION_RECORD.md`), with Firefox added to OD-1 | Supported browsers Chrome, Edge and Firefox; story ids ALV-N046 to ALV-N050 approved (placement pending) |
+
+## Revision 5 note (ALV-N028 preflight G0, 2026-12-11)
+
+- Findings U-108 to U-114, recorded after this document, are handled in the ALV-N028 preflight: U-108 fixed in G5 (OD-3); U-109 to U-112 assigned to the preflight; U-113 in G4; U-114 closed as not a defect (owner check, 2026-12-11).
+- The five stories ordered before ALV-N028 are closed: ALV-N034, ALV-N035, ALV-N036, ALV-N031 and ALV-N032 (each COMPLETE on focused proof, broad regression owed to ALV-N028).
+- Owner decisions taken since revision 4: OD-1 to OD-8 (above) and the preflight proposal approval (`.alveara/reviews/ALV-N028/PREFLIGHT-R02.md`).
+- Section 7's stale rows are reconciled in `docs/stabilization/UNASSIGNED_FINDINGS.md`; the before/after table is `docs/design/evidence/ALV-N028/g0/`.
+- `origin/main` and the Step 0 state in revision 4 are historical; the push is still on hold.

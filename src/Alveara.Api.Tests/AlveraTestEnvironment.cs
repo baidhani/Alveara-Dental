@@ -56,6 +56,15 @@ internal static class AlveraTestEnvironment
     [System.Runtime.CompilerServices.ModuleInitializer]
     internal static void RouteApplicationFilesToTestData()
     {
+        // ALV-N028 U-145, diagnostic runs only: ALV_TEST_CULTURE (for example th-TH) runs every test and every in-process host under that culture, so the
+        // feature tests show that keys and dates do not depend on the server's culture. Unset (the normal case) changes nothing.
+        if (Environment.GetEnvironmentVariable("ALV_TEST_CULTURE") is { Length: > 0 } culture)
+        {
+            var c = System.Globalization.CultureInfo.GetCultureInfo(culture);
+            System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = c;
+            System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.CurrentUICulture = c;
+        }
+
         foreach (var (name, folder) in ApplicationFileSettings)
         {
             if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable(name))) continue;

@@ -73,7 +73,7 @@ public class ImportMappingApiTests : IAsyncLifetime
         Assert.Equal("no-store", suggestion.Raw.Headers.CacheControl?.ToString());
         Assert.Equal("firstName", suggestion.Body.GetProperty("suggested").GetProperty("First Name").GetString());
         Assert.Equal(JsonValueKind.Null, suggestion.Body.GetProperty("current").ValueKind);
-        Assert.Equal(12, suggestion.Body.GetProperty("fields").GetArrayLength());
+        Assert.Equal(13, suggestion.Body.GetProperty("fields").GetArrayLength());   // ALV-N028 U-141: ALV-N025 (dd57ee3, DEM-4) added the optional Country field
 
         var saved = await SendAsync(_admin, HttpMethod.Put, $"{BatchesUrl}/{id}/mapping", new { mapping = Mapping() });
         Assert.Equal(HttpStatusCode.OK, saved.Status);

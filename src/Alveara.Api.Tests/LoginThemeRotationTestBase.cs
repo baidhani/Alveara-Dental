@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http.Headers;
@@ -161,7 +162,7 @@ public abstract class LoginThemeRotationTestBase : IAsyncLifetime
     protected static Dictionary<string, object?> Schedule(string period, string order, DateOnly? start, object[] rotation, string? weekStart = null, bool? shuffle = null) => new()
     {
         ["mode"] = "Scheduled", ["period"] = period, ["order"] = order, ["rotation"] = rotation, ["weekStartDay"] = weekStart,
-        ["startDate"] = start?.ToString("yyyy-MM-dd"), ["newRandomOrder"] = shuffle,
+        ["startDate"] = start?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), ["newRandomOrder"] = shuffle,
     };
 
     /// <summary>What the sign-in page shows: "bundled:key" or the added image URL.</summary>

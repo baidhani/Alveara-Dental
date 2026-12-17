@@ -83,8 +83,21 @@ test("outside parties: at a 375 px phone width the panel fills the screen with n
   const box = await panel.boundingBox();
   expect(box?.x).toBe(0);
   expect(Math.round(box?.width ?? 0)).toBe(375);
-  // The panel itself must not clip or scroll sideways. (The page behind has its own overflow at this width - its five-column table - logged as U-058.)
+  // The panel itself must not clip or scroll sideways. (The page behind used to overflow at this width - U-058, fixed in ALV-N028 G5; see the next test.)
   const panelOverflow = await panel.evaluate((el) => el.scrollWidth - el.clientWidth);
   expect(panelOverflow).toBeLessThanOrEqual(0);
   await expect(panel.getByRole("button", { name: "Add the party" })).toBeInViewport();
+});
+
+// ALV-N028 G5 (U-058): at 375 px the page itself does not scroll sideways; the five-column table scrolls inside its own labelled region and the Actions column is reachable there
+test("outside parties: at a 375 px phone width the page does not scroll sideways; the table scrolls inside its region", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await mockPartiesPage(page, []);
+  await page.goto("/admin/external-parties");
+  const region = page.getByRole("region", { name: "Outside parties (table)" });
+  await expect(region.getByRole("button", { name: /^Edit / }).first()).toBeAttached();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  expect(await region.evaluate((el) => el.scrollWidth > el.clientWidth && getComputedStyle(el).overflowX === "auto")).toBe(true);
+  await region.getByRole("button", { name: /^Edit / }).first().scrollIntoViewIfNeeded();
+  await expect(region.getByRole("button", { name: /^Edit / }).first()).toBeInViewport();
 });

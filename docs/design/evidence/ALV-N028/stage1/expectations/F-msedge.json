@@ -1,0 +1,794 @@
+{
+ "generator": "scripts/stage2/BuildStage2Expectations.mjs",
+ "kind": "playwright",
+ "sourceFile": "F-msedge.json",
+ "note": "pre-freeze recalibration 2026-12-13 on 7c8ca07 (after F-1)",
+ "tests": [
+  {
+   "project": "msedge-desktop",
+   "file": "accessibility.spec.ts",
+   "title": "Dashboard has no critical/serious axe violations in light mode",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "accessibility.spec.ts",
+   "title": "Dashboard has no critical/serious axe violations in dark mode",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "accessibility.spec.ts",
+   "title": "Component Showcase has no critical/serious axe violations in light mode",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "accessibility.spec.ts",
+   "title": "Component Showcase has no critical/serious axe violations in dark mode",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "accessibility.spec.ts",
+   "title": "Not Found has no critical/serious axe violations in light mode",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "accessibility.spec.ts",
+   "title": "Not Found has no critical/serious axe violations in dark mode",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "architecture-map.spec.ts",
+   "title": "the story catalog > describes every ledger story exactly once, with no orphans, and every story ends up with a title",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "architecture-map.spec.ts",
+   "title": "the story catalog > never duplicates a title the portal's plan already owns",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "architecture-map.spec.ts",
+   "title": "Architecture Map tab > sits directly below Project Management in the navigation",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "architecture-map.spec.ts",
+   "title": "Architecture Map tab > draws one card per ledger story, in the ledger's phases, with titles from the plan or the catalog",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "architecture-map.spec.ts",
+   "title": "Architecture Map tab > labels exactly the statuses HANDOFF_SCHEMA.md allows, and every status in the ledger is one of them",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "architecture-map.spec.ts",
+   "title": "Architecture Map tab > every allowed status shows as its label on the cards, in the legend, in the state filter and in the story dialog",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "architecture-map.spec.ts",
+   "title": "Architecture Map tab > shows each story's delivery state as a word, taken from the ledger, and the gate from the ledger",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "architecture-map.spec.ts",
+   "title": "Architecture Map tab > every card ends with its delivery state on a row of its own, below the subsystem, gate and criteria badges",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "architecture-map.spec.ts",
+   "title": "Architecture Map tab > filters change what is shown and reset restores it, keeping keyboard focus on the filter",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "architecture-map.spec.ts",
+   "title": "Architecture Map tab > the legend lists exactly the states and story types in the data, and each key filters the map and clears on a second press",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "architecture-map.spec.ts",
+   "title": "Architecture Map tab > each story type has its own icon and colour, with the type also written as a word, in light mode",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "architecture-map.spec.ts",
+   "title": "Architecture Map tab > each story type has its own icon and colour, with the type also written as a word, in dark mode",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "architecture-map.spec.ts",
+   "title": "Architecture Map tab > a legend key can be used from the keyboard",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "architecture-map.spec.ts",
+   "title": "Architecture Map tab > a story opens a dialog with its details from the ledger, closes with Escape and returns focus to the card",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "architecture-map.spec.ts",
+   "title": "Architecture Map tab > follows the data: when the ledger says a story moved, the card, the counts and the state filter move with it, with no change to the page",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "architecture-map.spec.ts",
+   "title": "Architecture Map tab > a portal story whose criteria have started to pass shows as in progress with the count from the progress file",
+   "status": "skipped"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "architecture-map.spec.ts",
+   "title": "Architecture Map tab > the architecture overview opens and closes",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "architecture-map.spec.ts",
+   "title": "Architecture Map tab > when the catalog cannot be read the map says so and still draws every ledger story",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "architecture-map.spec.ts",
+   "title": "Architecture Map tab > has no serious or critical accessibility violations in light mode, with the dialog open",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "architecture-map.spec.ts",
+   "title": "Architecture Map tab > has no serious or critical accessibility violations in dark mode, with the dialog open",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "backup-warning-contrast.spec.ts",
+   "title": "the backup warning alerts and the warning/blocking check lines pass the colour-contrast rule in light mode",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "backup-warning-contrast.spec.ts",
+   "title": "the backup warning alerts and the warning/blocking check lines pass the colour-contrast rule in dark mode",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "command-center.spec.ts",
+   "title": "the logo > shows in the sidebar in place of the old text mark, loads at a usable size, and is decorative because the name sits beside it",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "command-center.spec.ts",
+   "title": "the logo > stays visible in the dark theme",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "command-center.spec.ts",
+   "title": "the logo > the browser-tab icon is declared and each icon file is served as an image",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "command-center.spec.ts",
+   "title": "real data only > there is no sample/real switch, no sample label on any tab, and no sample data is ever requested",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "command-center.spec.ts",
+   "title": "real data only > with no synced data the page says so and points to the portal, instead of offering sample data",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "command-center.spec.ts",
+   "title": "expanding a portal story shows its attached engineering stories > every portal story's row says how many engineering stories are attached, computed from the ledger",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "command-center.spec.ts",
+   "title": "expanding a portal story shows its attached engineering stories > clicking a story expands it in place with its own facts and each attached engineering story and its status; clicking again collapses it",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "command-center.spec.ts",
+   "title": "expanding a portal story shows its attached engineering stories > several stories can be open at once, and a story with nothing attached says so",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "command-center.spec.ts",
+   "title": "expanding a portal story shows its attached engineering stories > the expansion works from the keyboard and keeps focus on the story that was toggled",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "command-center.spec.ts",
+   "title": "expanding a portal story shows its attached engineering stories > an attached engineering story can be opened from the expansion and shows its full details in the Engineering view",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "command-center.spec.ts",
+   "title": "Project Management: portal stories and engineering stories > has two views; Portal stories is the default and shows every portal story with the verified count from progress.json",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "command-center.spec.ts",
+   "title": "Project Management: portal stories and engineering stories > Engineering stories lists every companion and new-production story from the ledger with its real status",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "command-center.spec.ts",
+   "title": "Project Management: portal stories and engineering stories > an engineering story opens in a pop-up from the keyboard, shows its review and tests, closes with Escape and returns focus to its id",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "command-center.spec.ts",
+   "title": "Project Management: portal stories and engineering stories > the engineering story pop-up has no critical or serious accessibility violations (light)",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "command-center.spec.ts",
+   "title": "Project Management: portal stories and engineering stories > the engineering story pop-up has no critical or serious accessibility violations (dark)",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "command-center.spec.ts",
+   "title": "Project Management: portal stories and engineering stories > an engineering story drills down to its details, and the views switch back and forth",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "command-center.spec.ts",
+   "title": "Project Management: portal stories and engineering stories > the views can be switched from the keyboard",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "command-center.spec.ts",
+   "title": "Project Management: portal stories and engineering stories > if the engineering ledger cannot be read, that view says so and the portal view still works",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "command-center.spec.ts",
+   "title": "Project Management: portal stories and engineering stories > both views have no critical or serious accessibility violations (light)",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "command-center.spec.ts",
+   "title": "Project Management: portal stories and engineering stories > both views have no critical or serious accessibility violations (dark)",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "dashboard-loading.spec.ts",
+   "title": "Dashboard widget loading (G10 browser coverage) > the unread-messages widget loads",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "dashboard-loading.spec.ts",
+   "title": "Dashboard widget loading (G10 browser coverage) > a widget interrupted by leaving the page is loaded again after Back",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "form-presentation-F1.spec.ts",
+   "title": "outside parties: the add form opens in a side panel, saves once, closes and returns focus",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "form-presentation-F1.spec.ts",
+   "title": "outside parties: Escape closes a clean panel; a dirty one asks inside the same panel",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "form-presentation-F1.spec.ts",
+   "title": "outside parties: at a 375 px phone width the panel fills the screen with no horizontal scroll",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "form-presentation-F1.spec.ts",
+   "title": "outside parties: at a 375 px phone width the page does not scroll sideways; the table scrolls inside its region",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "form-presentation-F6.spec.ts",
+   "title": "template editor page: opened from the list, published once, back on the list with focus on the row",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "form-presentation-F6.spec.ts",
+   "title": "template editor page: a direct load and a refresh read the template; Cancel returns focus to the row; unsaved typing asks first",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "form-presentation-F6.spec.ts",
+   "title": "template editor page: New template opens its own page and Cancel focuses New template",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "form-presentation-F6.spec.ts",
+   "title": "template editor page: at a 375 px phone width there is no horizontal scroll",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "form-presentation-F6.spec.ts",
+   "title": "restore page: a deep link and a refresh read the backup once each and show the wizard; nothing is started",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "form-presentation-F6.spec.ts",
+   "title": "restore page: an invalid source is explained and reads nothing; Cancel after a direct deep link focuses the Backup & recovery heading",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "form-presentation-F6.spec.ts",
+   "title": "restore page: at a 375 px phone width there is no horizontal scroll",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "form-presentation-F6.spec.ts",
+   "title": "patient details: Edit details opens its own page; Save is sent once and returns with focus on the Details heading",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "form-presentation-F6.spec.ts",
+   "title": "patient details: a deep link and a refresh load the edit page; Cancel focuses Edit details",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "form-presentation-F6.spec.ts",
+   "title": "patient details: at a 375 px phone width the edit page has no horizontal scroll",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-banner-contrast.spec.ts",
+   "title": "the expired-session banner passes the colour-contrast rule in light mode",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-banner-contrast.spec.ts",
+   "title": "the sign-in-failure banner passes the colour-contrast rule in light mode",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-banner-contrast.spec.ts",
+   "title": "the expired-session banner passes the colour-contrast rule in dark mode",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-banner-contrast.spec.ts",
+   "title": "the sign-in-failure banner passes the colour-contrast rule in dark mode",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-layout-polish.spec.ts",
+   "title": "desktop (1280x800): equal-width column, logo spacing, 12 px notice, SVG logo ratio, nothing scrolls or is covered",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-layout-polish.spec.ts",
+   "title": "200% of 1920x1080 (960x540): equal-width column, logo spacing, 12 px notice, SVG logo ratio, nothing scrolls or is covered",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-layout-polish.spec.ts",
+   "title": "200% of 1280x800 (640x400): equal-width column, logo spacing, 12 px notice, SVG logo ratio, nothing scrolls or is covered",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-layout-polish.spec.ts",
+   "title": "narrow (375x812): equal-width column, logo spacing, 12 px notice, SVG logo ratio, nothing scrolls or is covered",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-layout-polish.spec.ts",
+   "title": "the logo keeps its ratio and the layout stays clean in forced colours (1280 and 375)",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-layout-polish.spec.ts",
+   "title": "axe is clean on the polished sign-in screen (light, 1280x800)",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-layout-polish.spec.ts",
+   "title": "axe is clean on the polished sign-in screen (dark, 1280x800)",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-layout-polish.spec.ts",
+   "title": "capture: every bundled background, 1280x800 (plus narrow and 200% for the default), full page",
+   "status": "skipped"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-presentation-access.spec.ts",
+   "title": "200% zoom (200% of 1280x800, light): no horizontal scroll, keyboard order, Sign in and the notice reachable, failure message visible, axe clean",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-presentation-access.spec.ts",
+   "title": "200% zoom (200% of 1280x800, dark): no horizontal scroll, keyboard order, Sign in and the notice reachable, failure message visible, axe clean",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-presentation-access.spec.ts",
+   "title": "200% zoom (200% of 1920x1080, light): no horizontal scroll, keyboard order, Sign in and the notice reachable, failure message visible, axe clean",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-presentation-access.spec.ts",
+   "title": "200% zoom (200% of 1920x1080, dark): no horizontal scroll, keyboard order, Sign in and the notice reachable, failure message visible, axe clean",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-presentation-access.spec.ts",
+   "title": "forced colours (1280px): the background is suppressed and the panel, labels, fields, buttons, notice, error message and focus stay readable",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-presentation-access.spec.ts",
+   "title": "forced colours (375px): the background is suppressed and the panel, labels, fields, buttons, notice, error message and focus stay readable",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-presentation.spec.ts",
+   "title": "tile-readiness gate: teal-doodle in Tile mode at 1920x1080, 1280x800 and 375x812",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-presentation.spec.ts",
+   "title": "tile-readiness gate: blue-doodle in Tile mode at 1920x1080, 1280x800 and 375x812",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-presentation.spec.ts",
+   "title": "tile-readiness gate: blue-operatory in Tile mode at 1920x1080, 1280x800 and 375x812",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-presentation.spec.ts",
+   "title": "tile-readiness gate: violet-operatory in Tile mode at 1920x1080, 1280x800 and 375x812",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-presentation.spec.ts",
+   "title": "tile-readiness gate: neon-doodle in Tile mode at 1920x1080, 1280x800 and 375x812",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-presentation.spec.ts",
+   "title": "each display mode renders as specified (Stretch fills exactly, Fill covers and centres)",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-presentation.spec.ts",
+   "title": "accessibility: every bundled background passes axe in light theme at 1280px, with the notice shown",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-presentation.spec.ts",
+   "title": "accessibility: every bundled background passes axe in light theme at 375px, with the notice shown",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-presentation.spec.ts",
+   "title": "accessibility: every bundled background passes axe in dark theme at 1280px, with the notice shown",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-presentation.spec.ts",
+   "title": "accessibility: every bundled background passes axe in dark theme at 375px, with the notice shown",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-presentation.spec.ts",
+   "title": "keyboard-only: Tab reaches Username, Password and Sign in in order; the notice is plain text and not focusable",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-presentation.spec.ts",
+   "title": "a disabled notice is not on the page at all",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-theme-schedule.spec.ts",
+   "title": "keyboard navigation, date field filled programmatically: switch to a scheduled random rotation, order it, shuffle again and save",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-theme-schedule.spec.ts",
+   "title": "accessibility: the schedule editor with an unavailable entry passes axe in the light theme",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-theme-schedule.spec.ts",
+   "title": "accessibility: the schedule editor with an unavailable entry passes axe in the dark theme",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "login-theme-schedule.spec.ts",
+   "title": "a 375 px width shows the editor without horizontal scroll",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "mfa-page-spacing.spec.ts",
+   "title": "U-052 1280 px light: gaps below the notice, between the buttons and below the success message",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "mfa-page-spacing.spec.ts",
+   "title": "U-052 1280 px dark: gaps below the notice, between the buttons and below the success message",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "mfa-page-spacing.spec.ts",
+   "title": "U-052 390 px light: gaps below the notice, between the buttons and below the success message",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "mfa-page-spacing.spec.ts",
+   "title": "U-052 390 px dark: gaps below the notice, between the buttons and below the success message",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "mfa-recovery.spec.ts",
+   "title": "Reset MFA dialog and one-time code, keyboard, light",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "mfa-recovery.spec.ts",
+   "title": "Issue new recovery code dialog and one-time code, keyboard, light",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "mfa-recovery.spec.ts",
+   "title": "employee: recovery-code entry with a refusal, then the authenticator setup, keyboard, light",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "mfa-recovery.spec.ts",
+   "title": "Reset MFA dialog and one-time code, keyboard, dark",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "mfa-recovery.spec.ts",
+   "title": "Issue new recovery code dialog and one-time code, keyboard, dark",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "mfa-recovery.spec.ts",
+   "title": "employee: recovery-code entry with a refusal, then the authenticator setup, keyboard, dark",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "production-build.spec.ts",
+   "title": "the production build has no Component Showcase in the navigation or as a page",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "system-status-stale-contrast.spec.ts",
+   "title": "the stale-data banner passes the colour-contrast rule in light mode",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "system-status-stale-contrast.spec.ts",
+   "title": "the stale-data banner passes the colour-contrast rule in dark mode",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "system-status.spec.ts",
+   "title": "System Status page — real browser > shows truthful reachable status for every field when the API reports healthy",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "system-status.spec.ts",
+   "title": "System Status page — real browser > shows the database as unreachable while the rest of the page still renders",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "system-status.spec.ts",
+   "title": "System Status page — real browser > distinguishes local-server-unavailable from public-internet state when the API cannot be reached at all",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "system-status.spec.ts",
+   "title": "System Status page — real browser > is reachable from the sidebar navigation",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "u103-narrow-tables.spec.ts",
+   "title": "U-103: backup history, restore drills and backup files stay contained at 390 px (light)",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "u103-narrow-tables.spec.ts",
+   "title": "U-103: blocked time and the blocked-time overlap list stay contained at 390 px (light)",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "u103-narrow-tables.spec.ts",
+   "title": "U-103: backup history, restore drills and backup files stay contained at 390 px (dark)",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop",
+   "file": "u103-narrow-tables.spec.ts",
+   "title": "U-103: blocked time and the blocked-time overlap list stay contained at 390 px (dark)",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop-dev",
+   "file": "notification-contrast.spec.ts",
+   "title": "all four notification variants pass the colour-contrast rule in light mode",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop-dev",
+   "file": "notification-contrast.spec.ts",
+   "title": "all four notification variants pass the colour-contrast rule in dark mode",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop-dev",
+   "file": "shell.spec.ts",
+   "title": "Application shell — real browser walkthrough > dashboard loads with an honest empty state, no horizontal overflow",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop-dev",
+   "file": "shell.spec.ts",
+   "title": "Application shell — real browser walkthrough > navigation reaches the showcase page and it renders every control",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop-dev",
+   "file": "shell.spec.ts",
+   "title": "Application shell — real browser walkthrough > keyboard-only path: skip link, tab into navigation, activate with Enter",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop-dev",
+   "file": "shell.spec.ts",
+   "title": "Application shell — real browser walkthrough > unknown route shows a truthful not-found page with a working, single-control return action",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop-dev",
+   "file": "shell.spec.ts",
+   "title": "Application shell — real browser walkthrough > form validation appears on blur and clears when corrected",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop-dev",
+   "file": "shell.spec.ts",
+   "title": "Application shell — real browser walkthrough > notification toasts appear for each tone",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop-dev",
+   "file": "shell.spec.ts",
+   "title": "Application shell — real browser walkthrough > shows the disconnected banner when the API is unreachable, and clears it once healthy again",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop-dev",
+   "file": "shell.spec.ts",
+   "title": "Application shell — real browser walkthrough > does not show the disconnected banner while the API is healthy",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop-dev",
+   "file": "shell.spec.ts",
+   "title": "Application shell — real browser walkthrough > theme toggle switches and persists between light and dark",
+   "status": "passed"
+  },
+  {
+   "project": "msedge-desktop-dev",
+   "file": "shell.spec.ts",
+   "title": "Application shell — real browser walkthrough > layout has no unintended horizontal overflow at this viewport",
+   "status": "passed"
+  }
+ ]
+}

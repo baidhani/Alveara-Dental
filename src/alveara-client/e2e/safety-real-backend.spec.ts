@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./support/realBackendTest";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -356,7 +356,7 @@ test("CLEARANCES: requested -> received (without its document, said in words) ->
   await expect(picker.locator("option", { hasText: "ben-letter.png" })).toHaveCount(0);
   await picker.selectOption(annLetter);
   await attachDialog.getByRole("button", { name: "Attach document", exact: true }).click();
-  await expect(dentist.getByText("Supporting document: ann-letter.png (2026-10-01)")).toBeVisible();
+  await expect(dentist.getByText("Supporting document: ann-letter.png (10/01/2026)")).toBeVisible();   // ALV-N028 G5 (U-095): the practice date format (MDY default), from documentDate
   await expect(attachDialog).toHaveCount(0);
   await expect(dentist.getByText(/Supporting document not yet attached/)).toHaveCount(0);
 

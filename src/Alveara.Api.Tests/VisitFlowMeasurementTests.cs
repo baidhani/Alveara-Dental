@@ -25,7 +25,7 @@ public class VisitFlowMeasurementTests : IAsyncLifetime
     private async Task<AppointmentView> MeasuredAsync(Func<AppointmentFlowService, Task<AppointmentView>> action)
     {
         await using var db = _fixture.CreateContext();
-        return await action(_s.Flow(db, new MeasurementEventSink(db), VisitDayClock));
+        return await action(_s.Flow(db, new MeasurementEventSink(db), _s.VisitDayClock));
     }
 
     [Fact]

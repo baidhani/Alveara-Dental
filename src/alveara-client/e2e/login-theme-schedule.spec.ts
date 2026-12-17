@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page, Route } from "@playwright/test";
 import { signedInSession } from "./support/signedInSession";
+import { isDesktopProject } from "./support/desktopProject";
 
 // ALV-N029 (brief 3.10, section 7), mocked API, real browser: the schedule editor in Practice configuration -> Sign-in screen.
 // - keyboard navigation (the native date field is filled programmatically): Manual -> Scheduled, add two backgrounds, move one, Random, Shuffle again, save; the PUT body is checked;
@@ -52,7 +53,7 @@ async function mockTab(page: Page, schedule: unknown, puts: unknown[], theme: "l
   }, theme);
 }
 
-test.beforeEach(({}, testInfo) => test.skip(testInfo.project.name !== "desktop", "one browser size set per test"));
+test.beforeEach(({}, testInfo) => test.skip(!isDesktopProject(testInfo), "one browser size set per test"));
 
 test("keyboard navigation, date field filled programmatically: switch to a scheduled random rotation, order it, shuffle again and save", async ({ page }) => {
   const puts: Record<string, unknown>[] = [];

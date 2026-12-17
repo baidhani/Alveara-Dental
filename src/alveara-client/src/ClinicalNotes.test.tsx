@@ -149,6 +149,8 @@ describe("notes and templates", () => {
     await openEncounter("e1");
     server.touch("e1"); // another clinician changed the encounter
     const box = note("Plan");
+    // U-003 (ALV-N028 preflight G5): edit only once the box holds its saved note and takes typing (it waited for the page heading before)
+    await waitFor(() => { expect(box).toHaveValue("Original"); expect(box).not.toHaveAttribute("readonly"); });
     await user.clear(box);
     await user.type(box, "My version");
     await user.tab();

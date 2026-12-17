@@ -1,0 +1,418 @@
+{
+ "rows": {
+  "6.1:6.04": {
+   "disposition": "SUPERSEDED_BY_DECISION",
+   "decisionRefs": [
+    "ALV-N022 OD-06 amended 2026-11-17",
+    "ALV-008-C01 D6"
+   ],
+   "r05Superseded": "completion against a finalized encounter is refused (F-103)",
+   "revisedAssertion": "Completing the filling marks it completed and creates one charge of 180.00. Completion attributed to the same patient's FINALIZED encounter is accepted and records the attribution, and the finalized encounter's narrative, sections and provenance read back byte-for-byte unchanged (the encounter is never mutated); an append-only completion amendment is likewise accepted without changing it. Completion attributed to another patient's encounter is refused. The diagnosis half of F-103 is step F-103-dx in stage 6."
+  },
+  "6.4:L508": {
+   "disposition": "SUPERSEDED_BY_DECISION",
+   "decisionRefs": [
+    "ALV-N022 OD-06 amended 2026-11-17"
+   ],
+   "note": "its F-103 expectation is replaced by 6.1:6.04's revised assertion"
+  },
+  "6.4:L526": {
+   "disposition": "SUPERSEDED_BY_DECISION",
+   "decisionRefs": [
+    "ALV-N022 OD-06 amended 2026-11-17"
+   ],
+   "note": "its F-103 expectation is replaced by 6.1:6.04's revised assertion"
+  },
+  "6.1:7.08": {
+   "disposition": "SUPERSEDED_BY_DECISION",
+   "decisionRefs": [
+    "PD-17",
+    "ALV-N024 acceptance (F-114, Q-5cs)"
+   ],
+   "r05Superseded": "a receipt is issued once per payment",
+   "revisedAssertion": "A statement's totals equal the ledger. A receipt for payment N issues once; a second preview/issue of a receipt for the same payment is refused (receipt_exists, naming the receipt) and creates nothing. A replacement names the latest receipt, needs a reason, gets the next number, supersedes the first and is audited with the reason; a replaced receipt cannot be replaced again; statements are never replacements. The CSV/print carry patient, practice and as-of time."
+  },
+  "6.3:Q-5cl (raw log line 1147)": {
+   "disposition": "SUPERSEDED_BY_DECISION",
+   "decisionRefs": [
+    "PD-24 (ALV-N026 owner decision record)",
+    "ALV-N026 OD-2",
+    "OD-9",
+    "OD-10"
+   ],
+   "r05Superseded": "(B) expected value read from the policy fixture with PD-24 open",
+   "revisedAssertion": "(A) as R05: manager1's Permission Matrix is read-only and the delegation table offers Allow/Stop only for ImportDocuments to the delegated roles; a matrix change outside the delegation is 403; a delegated change needs reason and confirmation and is audited. (B) PD-24 decided: manager1 (Office Manager defaults: ViewDocuments, ManageDocuments, ViewSignedForms; no ViewClinicalDocumentation) lists, opens and downloads NON-CLINICAL documents and may edit/inactivate them; CLINICAL-category documents and documents in an unclassified category (default clinical) are not listed and their content is refused (403) through the direct API, and ManageDocuments gives no way round it; each read is audited. Signed forms follow ViewSignedForms and their own authorization rules, unchanged."
+  },
+  "6.4:L1147": {
+   "disposition": "SUPERSEDED_BY_DECISION",
+   "decisionRefs": [
+    "PD-24"
+   ],
+   "note": "same as 6.3 Q-5cl; consolidated"
+  },
+  "6.4:L1175": {
+   "disposition": "SUPERSEDED_BY_DECISION",
+   "decisionRefs": [
+    "ALV-N023 DR-1",
+    "PD-15"
+   ],
+   "revisedAssertion": "Step 126 (F-185): giving L1000 a target date records it as a target date, shows no booking, creates no appointment, and leaves the unscheduled-treatment follow-up open; booking from the item creates a calendar appointment linked to it, and only that live linked appointment closes the follow-up."
+  },
+  "6.3:Step 125-127": {
+   "disposition": "SUPERSEDED_BY_DECISION",
+   "decisionRefs": [
+    "ALV-N023 DR-1",
+    "PD-15"
+   ],
+   "revisedAssertion": "Steps 125-127: nothing is 'booked' without an appointment; a blank target date is accepted only as 'no target date' and never as scheduled (F-188); clearing a date and unlinking an appointment need a reason and are recorded; Withdraw item / Withdraw plan with reasons; Show withdrawn plans lists them."
+  },
+  "6.3:Step 159": {
+   "disposition": "SUPERSEDED_BY_DECISION",
+   "decisionRefs": [
+    "ALV-N023 PD-15"
+   ],
+   "revisedAssertion": "Step 159 (F-221): a past target date is accepted only after the confirmation ('That date has passed. Save anyway?'); without it nothing is saved; once saved the item shows 'Overdue', is visibly different from a booked appointment, and the unscheduled follow-up stays open. The patient copy keeps 'Plan reference: <code>' (DR-6)."
+  },
+  "6.4:L1328": {
+   "disposition": "SUPERSEDED_BY_DECISION",
+   "decisionRefs": [
+    "ALV-N023 PD-15"
+   ],
+   "note": "consolidated into 6.3 Step 159"
+  },
+  "6.3:S-09": {
+   "disposition": "SUPERSEDED_BY_DECISION",
+   "decisionRefs": [
+    "ALV-N034 (setup wizard; sign-up and the old bootstrap removed)"
+   ],
+   "consolidatedInto": [
+    "S-09a",
+    "S-09b",
+    "S-09c",
+    "S-09d"
+   ],
+   "note": "R05's 'admin created once; second run changes nothing; sign-in succeeds' is proved by the existing stage-0 fixture steps S-09a to S-09d."
+  },
+  "6.4:L109": {
+   "disposition": "SUPERSEDED_BY_DECISION",
+   "decisionRefs": [
+    "ALV-N034"
+   ],
+   "consolidatedInto": [
+    "S-09a",
+    "S-09b",
+    "S-09c",
+    "S-09d"
+   ]
+  },
+  "6.4:L329": {
+   "note": "R05 type is 'CHAIN once the workspace appointments view exists': confirmed at the stage-3 build whether the view now exists; if not, the row is recorded as not yet applicable with the reason (never a silent skip)."
+  }
+ },
+ "crossCutting": [
+  "14.e",
+  "14.f"
+ ],
+ "tags": [
+  {
+   "findingId": "F-021",
+   "sourceId": "F-021",
+   "stage": 1,
+   "acceptance": ".alveara/handoffs/ALV-N020/R01-evidence/ACCEPTANCE_EVIDENCE.md",
+   "assertion": "existing step, unchanged"
+  },
+  {
+   "findingId": "F-037",
+   "sourceId": "F-037",
+   "stage": 1,
+   "acceptance": ".alveara/handoffs/ALV-N020/R01-evidence/ACCEPTANCE_EVIDENCE.md",
+   "assertion": "existing step, unchanged"
+  },
+  {
+   "findingId": "F-155",
+   "sourceId": "13.05",
+   "stage": 1,
+   "acceptance": ".alveara/handoffs/ALV-N020/R01-evidence/ACCEPTANCE_EVIDENCE.md",
+   "assertion": "existing step, unchanged (title gains nothing: F-155 is matched through the 13.05 mapping already in the register)"
+  },
+  {
+   "findingId": "F-014",
+   "sourceId": "F-014",
+   "stage": 1,
+   "acceptance": ".alveara/handoffs/ALV-N020/R01-evidence/ACCEPTANCE_EVIDENCE.md",
+   "assertion": "see the planned step"
+  },
+  {
+   "findingId": "F-053",
+   "sourceId": "3.12",
+   "stage": 4,
+   "titleContains": "visit under way",
+   "acceptance": ".alveara/handoffs/ALV-N021/A2-R01-evidence/ACCEPTANCE_EVIDENCE.md",
+   "decisionRefs": [
+    "ALV-N021 OD-17",
+    "OD-18"
+   ],
+   "assertion": "Blocked time over an active (checked-in or later) visit is refused 409 with the visit listed and nothing saved."
+  },
+  {
+   "findingId": "F-053",
+   "sourceId": "3.12",
+   "stage": 4,
+   "titleContains": "over a booked appointment",
+   "acceptance": ".alveara/handoffs/ALV-N021/A2-R01-evidence/ACCEPTANCE_EVIDENCE.md",
+   "decisionRefs": [
+    "ALV-N021 OD-17",
+    "OD-18"
+   ],
+   "assertion": "Blocked time over a future booked appointment needs confirmation and a reason and flags the appointment."
+  },
+  {
+   "findingId": "F-061",
+   "sourceId": "3.12",
+   "stage": 4,
+   "titleContains": "moves Cara",
+   "acceptance": ".alveara/handoffs/ALV-N021/A2-R01-evidence/ACCEPTANCE_EVIDENCE.md",
+   "decisionRefs": [
+    "ALV-N021 OD-14"
+   ],
+   "assertion": "A provider/room reassignment goes through the booking guards: onto a busy provider, busy room or blocked time it is refused with the reason and nothing moves. ADD if the existing step checks only the allowed move."
+  },
+  {
+   "findingId": "F-059",
+   "sourceId": "3.12",
+   "stage": 4,
+   "titleContains": "per role the moves",
+   "acceptance": ".alveara/handoffs/ALV-N021/A2-R01-evidence/ACCEPTANCE_EVIDENCE.md",
+   "decisionRefs": [
+    "ALV-N021 OD-06",
+    "OD-08"
+   ],
+   "assertion": "The front desk cannot start or complete treatment (UI offers no control; API 403); only chairside staff / the booked provider start and end treatment."
+  },
+  {
+   "findingId": "F-063",
+   "sourceId": "3.12",
+   "stage": 4,
+   "titleContains": "per role the moves",
+   "acceptance": ".alveara/handoffs/ALV-N021/A2-R01-evidence/ACCEPTANCE_EVIDENCE.md",
+   "decisionRefs": [
+    "ALV-N021 OD-02",
+    "OD-09",
+    "OD-22"
+   ],
+   "assertion": "No shortcut from Checked in to Completed for any role; a hygienist completes only when granted and only after the checkout path."
+  },
+  {
+   "findingId": "F-065",
+   "sourceId": "3.12",
+   "stage": 4,
+   "titleContains": "Complete waits",
+   "acceptance": ".alveara/handoffs/ALV-N021/A2-R01-evidence/ACCEPTANCE_EVIDENCE.md",
+   "decisionRefs": [
+    "ALV-N021 OD-09",
+    "OD-10"
+   ],
+   "assertion": "No dead end: the front desk or the treating clinician can complete after checkout, and the card names the next actor."
+  },
+  {
+   "findingId": "F-071",
+   "sourceId": "3.11",
+   "stage": 4,
+   "acceptance": ".alveara/handoffs/ALV-N021/A2-R01-evidence/ACCEPTANCE_EVIDENCE.md",
+   "decisionRefs": [
+    "ALV-N021 OD-12"
+   ],
+   "assertion": "Check-in is accepted only on the appointment's practice day and no completion is accepted before it (injected clock on an earlier day: refused, nothing changes). ADD if the existing step does not move the clock."
+  },
+  {
+   "findingId": "F-078",
+   "sourceId": "4.01",
+   "stage": 5,
+   "acceptance": "docs/design/ALV-N022_SCOPE_MATRIX.md + docs/design/ALV-N022_OWNER_DECISION_RECORD.md",
+   "decisionRefs": [
+    "ALV-N022 OD-01",
+    "OD-05"
+   ],
+   "assertion": "After the allergy and medication are saved, the one safety banner on the page shows them with no reload; Safety tab, chart and the prescribing allergy check agree."
+  },
+  {
+   "findingId": "F-084",
+   "ownRow": "6.4:L334",
+   "stage": 5,
+   "acceptance": "docs/design/ALV-N022_SCOPE_MATRIX.md + docs/design/ALV-N022_OWNER_DECISION_RECORD.md",
+   "decisionRefs": [
+    "ALV-N022 OD-03 (Addendum 02)"
+   ],
+   "assertion": "Adding an allergy whose normalized name matches a live allergy adds nothing: Active match 409 duplicate_item naming the existing item; Resolved/Inactive match 409 with its status; the user is directed to amend the existing item. Allergies only."
+  },
+  {
+   "findingId": "F-085",
+   "ownRow": "6.4:L343",
+   "stage": 5,
+   "acceptance": "docs/design/ALV-N022_SCOPE_MATRIX.md + docs/design/ALV-N022_OWNER_DECISION_RECORD.md",
+   "decisionRefs": [
+    "ALV-N022 OD-01",
+    "OD-02"
+   ],
+   "assertion": "A medication added from the encounter is on the chart's current medications, Safety tab and banner with no reload."
+  },
+  {
+   "findingId": "F-086",
+   "ownRow": "6.4:L343",
+   "stage": 5,
+   "acceptance": "docs/design/ALV-N022_SCOPE_MATRIX.md + docs/design/ALV-N022_OWNER_DECISION_RECORD.md",
+   "decisionRefs": [
+    "ALV-N022 OD-01",
+    "OD-04"
+   ],
+   "assertion": "Once the sections are reviewed as current, the Safety tab's 'Not established' box no longer lists them; 'None reported' is not offered while an active item exists (409 section_has_active_items)."
+  },
+  {
+   "findingId": "F-111",
+   "ownRow": "6.4:L612",
+   "stage": 5,
+   "acceptance": "docs/design/ALV-N022_SCOPE_MATRIX.md + docs/design/ALV-N022_OWNER_DECISION_RECORD.md",
+   "decisionRefs": [
+    "ALV-N022 OD-02"
+   ],
+   "assertion": "The encounter medication change appends a chart version/event carrying that encounter's id and its own recorded time; the finalized encounter's provenance view shows it as recorded in that encounter and never changes afterwards."
+  },
+  {
+   "findingId": "F-103",
+   "sourceId": "6.04",
+   "stage": 7,
+   "acceptance": "docs/design/ALV-N022_SCOPE_MATRIX.md + docs/design/ALV-N022_OWNER_DECISION_RECORD.md",
+   "decisionRefs": [
+    "ALV-N022 OD-06 amended 2026-11-17",
+    "ALV-008-C01 D6"
+   ],
+   "assertion": "see revisedAssertion of 6.1:6.04"
+  },
+  {
+   "findingId": "F-103",
+   "sourceId": "F-103-dx",
+   "stage": 6,
+   "acceptance": "docs/design/ALV-N022_SCOPE_MATRIX.md + docs/design/ALV-N022_OWNER_DECISION_RECORD.md",
+   "decisionRefs": [
+    "ALV-N022 OD-06 amended 2026-11-17"
+   ],
+   "assertion": "see the planned step"
+  },
+  {
+   "findingId": "F-107",
+   "ownRow": "6.4:L581",
+   "stage": 8,
+   "acceptance": ".alveara/handoffs/ALV-N021/A1-R01-evidence/ACCEPTANCE_EVIDENCE.md",
+   "decisionRefs": [
+    "ALV-N021 A1 (date-only)"
+   ],
+   "assertion": "The printed prescription's date of birth equals the record's date of birth in the practice date format, with no day shift (patient born 1985-03-14, practice zone behind UTC)."
+  },
+  {
+   "findingId": "F-118",
+   "ownRow": "6.4:L726",
+   "stage": 9,
+   "acceptance": ".alveara/handoffs/ALV-N021/A1-R01-evidence/ACCEPTANCE_EVIDENCE.md",
+   "decisionRefs": [
+    "ALV-N021 A1 (practice-local day)",
+    "U-094"
+   ],
+   "assertion": "A charge whose procedure was performed late evening practice time (injected clock, UTC day already the next) shows the practice-local performed date, in the practice date format."
+  },
+  {
+   "findingId": "F-114",
+   "sourceId": "7.08",
+   "stage": 9,
+   "acceptance": ".alveara/handoffs/ALV-N024/R01-evidence/ACCEPTANCE_EVIDENCE.md",
+   "decisionRefs": [
+    "PD-17",
+    "ALV-N024"
+   ],
+   "assertion": "see revisedAssertion of 6.1:7.08"
+  },
+  {
+   "findingId": "F-185",
+   "ownRow": "6.4:L1175",
+   "stage": 7,
+   "acceptance": ".alveara/handoffs/ALV-N023/R01-evidence/ACCEPTANCE_EVIDENCE.md",
+   "decisionRefs": [
+    "ALV-N023 DR-1",
+    "PD-15"
+   ],
+   "assertion": "see revisedAssertion of 6.4:L1175"
+  },
+  {
+   "findingId": "F-188",
+   "sourceId": "Step 125-127",
+   "stage": 7,
+   "acceptance": ".alveara/handoffs/ALV-N023/R01-evidence/ACCEPTANCE_EVIDENCE.md",
+   "decisionRefs": [
+    "ALV-N023 DR-1",
+    "PD-15"
+   ],
+   "assertion": "see revisedAssertion of 6.3:Step 125-127"
+  },
+  {
+   "findingId": "F-221",
+   "sourceId": "Step 159",
+   "stage": 7,
+   "acceptance": ".alveara/handoffs/ALV-N023/R01-evidence/ACCEPTANCE_EVIDENCE.md",
+   "decisionRefs": [
+    "ALV-N023 PD-15"
+   ],
+   "assertion": "see revisedAssertion of 6.3:Step 159"
+  }
+ ],
+ "approvedAdditions": {
+  "S-09a": "ALV-N034 (setup wizard replaces sign-up): the old bootstrap routes are gone; stage-0 fixture contract",
+  "S-09b": "ALV-N034: the stage-0 test-only fixture creates exactly one administrator (replaces R05 S-09 sign-up)",
+  "S-09c": "ALV-N034: the fixture is idempotent by username (R05 S-09 'second run changes nothing')",
+  "S-09d": "R05 S-09 first sign-in, through the browser",
+  "C-01": "PD-32 injected clock: the host reports the clock it uses (R05 section 6 rules: the runner owns the clock)",
+  "B-01": "ALV-N029 brand (DentalKeep) in the browser, approved with that package",
+  "B-02": "ALV-N029 brand (DentalKeep) in the browser, approved with that package",
+  "F-037": "R05 PKG-02 release-blocking finding step (register entry F-037)",
+  "F-021": "R05 PKG-03 release-blocking finding step (register entry F-021)",
+  "3.00": "stage setup (accounts, practice, patients) built through the product; carries no assertion of its own beyond success"
+ },
+ "blockingFindings": [
+  "F-021",
+  "F-037",
+  "F-155",
+  "F-014",
+  "F-107",
+  "F-118",
+  "F-053",
+  "F-061",
+  "F-071",
+  "F-059",
+  "F-063",
+  "F-065",
+  "F-078",
+  "F-086",
+  "F-084",
+  "F-085",
+  "F-111",
+  "F-103",
+  "F-185",
+  "F-188",
+  "F-221",
+  "F-114"
+ ],
+ "plannedSteps": [
+  {
+   "sourceId": "F-014",
+   "stage": 1,
+   "after": "13.05",
+   "approval": "R05 PKG-02 release-blocking finding step (register entry F-014; ALV-N020 acceptance)",
+   "assertion": "With the runner's own API stopped (the 13.05 control), signing in shows the 'cannot reach the server' message, never 'Invalid username or password.', and nothing is signed in; after the restart the same credentials sign in. The live-server 500 versus unreachable distinction is a lower-level substitution: loginOutcome.test (500 proxy, 500 API, network, abort) and LoginPage.test F-014 cases, which the chain maps, not repeats (a live 500 needs a product fault hook the chain does not add)."
+  },
+  {
+   "sourceId": "F-103-dx",
+   "stage": 6,
+   "after": "5.08",
+   "approval": "ALV-N022 OD-06 (amended 2026-11-17): the diagnosis half of F-103",
+   "assertion": "Creating a diagnosis on, or re-linking one to, the finalized encounter from stage 5 is refused with 409 encounter_finalized and writes nothing; the diagnosis picker lists only non-finalized encounters; the finalized encounter's content and provenance read back unchanged."
+  }
+ ]
+}

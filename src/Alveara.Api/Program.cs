@@ -76,6 +76,9 @@ builder.Services.AddScoped<Alveara.Api.Architecture.LoginPresentation.LoginPrese
 // ALV-N003: practice/staff/provider/operatory/appointment-type/availability configuration, and
 // the read model scheduling consumes.
 builder.Services.AddScoped<PracticeConfigurationService>();
+builder.Services.AddScoped<PracticeCalendarService>();                 // ALV-N031
+builder.Services.AddScoped<ConfirmationReminderSettingsService>();     // ALV-N031
+builder.Services.AddScoped<Alveara.Api.Architecture.LateNoShow.LateNoShowSettingsService>();   // ALV-N032
 builder.Services.AddScoped<StaffProviderService>();
 builder.Services.AddScoped<Alveara.Api.Architecture.Scheduling.BlockedTimeGuard>();   // ALV-N021 A2 (OD-17)
 builder.Services.AddScoped<Alveara.Api.Architecture.Scheduling.CalendarBlockedTimeReader>();   // ALV-N021 A2 (F-052): the calendar's blocked time, without reasons
@@ -189,6 +192,11 @@ builder.Services.AddScoped<Alveara.Api.Architecture.FollowUps.IReminderChannel, 
 builder.Services.AddScoped<Alveara.Api.Architecture.FollowUps.FollowUpReminderService>();
 builder.Services.AddScoped<IBackgroundJobHandler, Alveara.Api.Architecture.FollowUps.FollowUpReminderJobHandler>();   // ALV-009-C01: reminder delivery runs on the durable job queue
 builder.Services.AddHostedService<Alveara.Api.Architecture.FollowUps.FollowUpReminderHostedService>();
+builder.Services.AddScoped<Alveara.Api.Architecture.ConfirmationReminders.ConfirmationReminderService>();          // ALV-N031
+builder.Services.AddScoped<Alveara.Api.Architecture.ConfirmationReminders.ConfirmationListService>();             // ALV-N031
+builder.Services.AddHostedService<Alveara.Api.Architecture.ConfirmationReminders.ConfirmationReminderHostedService>();   // ALV-N031
+builder.Services.AddScoped<Alveara.Api.Architecture.LateNoShow.LateNoShowService>();          // ALV-N032
+builder.Services.AddHostedService<Alveara.Api.Architecture.LateNoShow.LateNoShowHostedService>();   // ALV-N032
 builder.Services.AddHostedService<Alveara.Api.Architecture.Auditing.AuditSessionExpiryHostedService>();   // ALV-N025 (BR-01): the session-expiry pass
 // ALV-009-C01: recall and accepted-treatment tasks, as durable background jobs (ALV-N002)
 builder.Services.AddScoped<Alveara.Api.Architecture.Recall.RecallScheduler>();
@@ -204,7 +212,8 @@ builder.Services.AddScoped<IBackgroundJobHandler, Alveara.Api.Architecture.Exter
 builder.Services.AddScoped<IBackgroundJobHandler, Alveara.Api.Architecture.ExternalCases.ExternalCaseTaskCloseJobHandler>();
 builder.Services.AddHostedService<Alveara.Api.Architecture.Recall.FollowUpWorkHostedService>();
 builder.Services.AddScoped<Alveara.Api.Architecture.Documents.DocumentLibraryService>();
-builder.Services.AddScoped<Alveara.Api.Architecture.Documents.DocumentAccess>();   // ALV-N026 (PD-24): who may read which documents
+builder.Services.AddScoped<Alveara.Api.Architecture.Documents.DocumentAccess>();
+builder.Services.AddScoped<Alveara.Api.Architecture.Patients.Portability.Package.ReadableRecordAccessResolver>();   // ALV-N028 preflight G5 (U-116): what a readable-record reader may see   // ALV-N026 (PD-24): who may read which documents
 builder.Services.AddScoped<Alveara.Api.Architecture.Documents.DocumentEditService>();
 builder.Services.AddScoped<Alveara.Api.Architecture.Documents.DocumentStatusService>();
 builder.Services.AddScoped<Alveara.Api.Architecture.Documents.DocumentIntegrityService>();
@@ -224,6 +233,7 @@ builder.Services.AddScoped<Alveara.Api.Architecture.Scheduling.PatientAppointmen
 builder.Services.AddScoped<Alveara.Api.Architecture.Configuration.PracticeSetupWizardService>();   // ALV-N034
 builder.Services.AddScoped<Alveara.Api.Architecture.Identity.UserPreferenceService>();       // ALV-N027 (N27-S3-10)
 builder.Services.AddScoped<Alveara.Api.Architecture.Scheduling.AppointmentManager>();
+builder.Services.AddScoped<Alveara.Api.Architecture.Scheduling.AppointmentReplacementService>();   // ALV-N036
 builder.Services.AddScoped<Alveara.Api.Architecture.Scheduling.AppointmentFlowService>();
 builder.Services.AddScoped<Alveara.Api.Architecture.Scheduling.VisitAssignmentService>();
 builder.Services.AddScoped<Alveara.Api.Architecture.Scheduling.VisitBoardService>();

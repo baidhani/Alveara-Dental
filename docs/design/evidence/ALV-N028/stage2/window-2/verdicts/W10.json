@@ -1,0 +1,23 @@
+{
+  "stepId": "W10",
+  "component": "S2-W",
+  "verdict": "PASS",
+  "exitCode": 0,
+  "parts": {
+    "log": {
+      "ok": true,
+      "summary": "exit 0",
+      "problems": []
+    },
+    "playwright": {
+      "ok": true,
+      "summary": "14 tests {\"passed\":14} (expected 14)",
+      "problems": []
+    },
+    "log-content": {
+      "ok": true,
+      "summary": "as required",
+      "problems": []
+    }
+  }
+}

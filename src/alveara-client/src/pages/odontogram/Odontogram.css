@@ -165,3 +165,9 @@
 /* ALV-N022 A3 (F-091): a tooth recorded as not present (Existing or Completed missing-tooth finding) */
 .alv-odonto__tooth--absent { background-image: linear-gradient(to top right, transparent calc(50% - 1px), var(--color-text-muted, #6c757d) 50%, transparent calc(50% + 1px)); }
 .alv-odonto__tooth-absent { font-weight: 700; line-height: 1; }
+
+/* ALV-N028 G5 (U-002): on the odontogram the save line sits in the page flow above the chart instead of floating over the teeth once the page is scrolled.
+   Every change here saves on its own click (no long note to keep the line in view for), and a sticky line hid tooth tiles and their state words. */
+.alv-odonto > .alv-clinical__status {
+  position: static;
+}

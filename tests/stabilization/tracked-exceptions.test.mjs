@@ -22,7 +22,19 @@ test("the committed register is valid, every finding exists in the disposition r
   const ids = register.entries.map((e) => e.findingId).sort();
   const expected = ["F-021", "F-037", "F-107", "F-118", "F-103", "F-185", "F-188", "F-221", "F-114", "F-155", "F-014", "F-053", "F-061", "F-071", "F-059", "F-063", "F-065", "F-078", "F-086", "F-084", "F-085", "F-111"].sort();
   assert.deepEqual(ids, expected);
-  assert.ok(register.entries.every((e) => e.blocking && e.status === "OPEN"));
+  // G7 closure (2026-12-13, independent review of qualifying run 2): every entry is CLOSED with both halves of its exit condition, naming the
+  // qualifying run and every chain step the manifest tags with the finding. The pre-closure register is kept at docs/design/evidence/ALV-N028/g7/.
+  const manifest = JSON.parse(readFileSync(path.join(root, "docs", "design", "evidence", "ALV-N028", "g9", "ALV-N028_G9_CHAIN_MANIFEST.json"), "utf8"));
+  for (const e of register.entries) {
+    assert.ok(e.blocking, e.findingId);
+    assert.equal(e.status, "CLOSED", e.findingId);
+    assert.match(e.closedEvidence, /\(1\) Story half: ALV-N0\d\d approved by \.alveara\/reviews\//, e.findingId);
+    assert.match(e.closedEvidence, /\(2\) Chain half: qualifying diagnostic run 273329a3499746bcb375f433ffeb1d06 /, e.findingId);
+    assert.ok(e.closedEvidence.includes(e.owner), e.findingId);
+    const tagged = manifest.steps.filter((s) => (s.findingIds ?? s.tags ?? []).includes(e.findingId)).map((s) => s.stepId);
+    assert.ok(tagged.length > 0, `${e.findingId}: no tagged step`);
+    for (const step of tagged) assert.ok(e.closedEvidence.includes(step), `${e.findingId}: closedEvidence does not name ${step}`);
+  }
 });
 
 test("failure: a missing or malformed owner is a hard failure (reviewer decision O-3)", () => {

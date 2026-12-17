@@ -11,7 +11,8 @@ namespace Alveara.Api.Architecture.Patients.Portability.Package;
 /// </summary>
 public static class ExportRowWriter
 {
-    public static async Task<int> WriteTableAsync(DbConnection connection, Utf8JsonWriter json, string table, string where, IReadOnlyList<string> orderBy, int timeoutSeconds, DbTransaction? transaction, CancellationToken ct)
+    public static async Task<int> WriteTableAsync(DbConnection connection, Utf8JsonWriter json, string table, string where, IReadOnlyList<string> orderBy, int timeoutSeconds, DbTransaction? transaction, CancellationToken ct,
+        IReadOnlySet<string>? omitted = null)
     {
         await using var command = connection.CreateCommand();
         command.Transaction = transaction;                                                                 // the export's snapshot transaction, when it has one
@@ -26,6 +27,7 @@ public static class ExportRowWriter
             json.WriteStartObject();
             for (var i = 0; i < reader.FieldCount; i++)
             {
+                if (omitted is not null && omitted.Contains(reader.GetName(i))) continue;          // ALV-N028 G5: a column the catalog leaves out (message content) is never written
                 json.WritePropertyName(reader.GetName(i));
                 WriteValue(json, reader, i);
             }

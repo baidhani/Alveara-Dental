@@ -67,10 +67,10 @@ describe("row 101: linking a saved chart in its own dialog", () => {
     await user.click(await screen.findByRole("button", { name: "Keep editing" }));
     expect((dialog.getByRole("combobox", { name: "Diagnosis" }) as HTMLSelectElement).selectedOptions[0].textContent).toBe("Generalized periodontitis");
 
-    await user.selectOptions(dialog.getByLabelText("Link to"), "Encounter");
+    await user.selectOptions(dialog.getByLabelText("Link this chart to"), "Encounter");
     await user.click(dialog.getByRole("button", { name: "Cancel" }));
     await user.click(await screen.findByRole("button", { name: "Keep editing" }));
-    expect(dialog.getByLabelText("Link to")).toHaveValue("Encounter");
+    expect(dialog.getByLabelText("Link this chart to")).toHaveValue("Encounter");
 
     await user.type(dialog.getByLabelText("Reference"), "enc-9");
     await user.keyboard("{Escape}");
@@ -93,7 +93,7 @@ describe("row 101: linking a saved chart in its own dialog", () => {
     server.failClinical("POST /api/periodontal/charts", json(503, { error: "save_failed", message: "The change could not be saved, so nothing was recorded." }));
     const user = userEvent.setup();
     const dialog = await openLink(user);
-    await user.selectOptions(dialog.getByLabelText("Link to"), "Encounter");
+    await user.selectOptions(dialog.getByLabelText("Link this chart to"), "Encounter");
     await user.type(dialog.getByLabelText("Reference"), "enc-9");
     await user.click(dialog.getByRole("button", { name: "Add link" }));
     const alert = await dialog.findByRole("alert");
@@ -109,7 +109,7 @@ describe("row 101: linking a saved chart in its own dialog", () => {
     server.perio.addChart(A, { readings: [r("16", "B", 3)] });
     const user = userEvent.setup();
     const dialog = await openLink(user);
-    await user.selectOptions(dialog.getByLabelText("Link to"), "TreatmentPlan");
+    await user.selectOptions(dialog.getByLabelText("Link this chart to"), "TreatmentPlan");
     await user.type(dialog.getByLabelText("Reference"), "plan-7");
     const release = server.hold("POST /api/periodontal/charts");
     await user.click(dialog.getByRole("button", { name: "Add link" }));
@@ -133,7 +133,7 @@ describe("row 101: linking a saved chart in its own dialog", () => {
     server.failClinical("POST /api/periodontal/charts", json(503, { error: "save_failed", message: "The change could not be saved, so nothing was recorded." }));
     const user = userEvent.setup();
     const dialog = await openLink(user);
-    await user.selectOptions(dialog.getByLabelText("Link to"), "Encounter");
+    await user.selectOptions(dialog.getByLabelText("Link this chart to"), "Encounter");
     await user.type(dialog.getByLabelText("Reference"), "enc-9");
     await user.click(dialog.getByRole("button", { name: "Add link" }));
     await dialog.findByRole("alert");

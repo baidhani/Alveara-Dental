@@ -38,7 +38,7 @@ public class PatientFlowApiTests : IAsyncLifetime
         {
             builder.UseSetting("ConnectionStrings:Alveara", _fixture.ConnectionString);
             builder.UseSetting("AuthAttemptRateLimit:PermitLimit", "500");
-            builder.ConfigureServices(services => services.AddSingleton<IPracticeClock>(VisitDayClock));   // ALV-N021 A2: the check-in day rule
+            builder.ConfigureServices(services => services.AddSingleton<IPracticeClock>(_s.VisitDayClock));   // ALV-N021 A2: the check-in day rule
         });
 
     private static async Task<string> CsrfAsync(HttpClient client) =>

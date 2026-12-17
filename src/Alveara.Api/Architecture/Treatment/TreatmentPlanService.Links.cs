@@ -23,6 +23,17 @@ public partial class TreatmentPlanService
     {
         var (plan, item) = await LoadLinkableAsync(planId, itemId, ct);
         if (appointmentId is null) throw TreatmentPlanRules.Invalid(new Dictionary<string, string> { ["appointmentId"] = "Choose the appointment that books this procedure." });
+        // ALV-N036 (brief rev3 section 5.4): the patient's scheduling lock - the one booking, reschedule and replacement take - and the appointment re-read under it, so a link racing a
+        // replacement either commits first (the replacement then carries it) or sees the original Cancelled (409 appointment_not_active); never a live link to a cancelled original.
+        await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.ReadCommitted, ct);
+        try
+        {
+            await SchedulingGuards.AcquireLockAsync(db, SchedulingGuards.PatientLock(plan.PatientId), ct);
+        }
+        catch (SchedulingException ex) when (ex.Code == "schedule_busy")
+        {
+            throw new TreatmentPlanException(ex.Code, ex.Message, ex.StatusCode);   // the plan routes report TreatmentPlanException; 503, nothing written
+        }
         var appointment = await db.Appointments.AsNoTracking().SingleOrDefaultAsync(a => a.Id == appointmentId.Value, ct);
         if (appointment is null || appointment.PatientId != plan.PatientId)
             throw TreatmentPlanRules.Invalid(new Dictionary<string, string> { ["appointmentId"] = "Choose one of this patient's appointments." });
@@ -38,6 +49,7 @@ public partial class TreatmentPlanService
         AuditService.Record(db, "TreatmentPlanItemAppointmentLinked", nameof(TreatmentPlan), planId, actor,
             $"{await ItemLabelAsync(plan, item, ct)} booked by an appointment on {DayOf(appointment.StartUtc)}.");
         await SaveLinkAsync(planId, itemId, appointment.Id, ct);
+        await transaction.CommitAsync(ct);
         return await LinkResultAsync(plan.Id, itemId, ct);
     }
 

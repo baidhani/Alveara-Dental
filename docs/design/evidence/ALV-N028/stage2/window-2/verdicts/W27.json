@@ -1,0 +1,23 @@
+{
+  "stepId": "W27",
+  "component": "S2-W",
+  "verdict": "PASS",
+  "exitCode": 0,
+  "parts": {
+    "log": {
+      "ok": true,
+      "summary": "exit 0",
+      "problems": []
+    },
+    "playwright": {
+      "ok": true,
+      "summary": "6 tests {\"passed\":6} (expected 6)",
+      "problems": []
+    },
+    "log-content": {
+      "ok": true,
+      "summary": "as required",
+      "problems": []
+    }
+  }
+}

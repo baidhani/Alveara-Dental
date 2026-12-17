@@ -224,7 +224,7 @@ describe("the charts on record show the new measures, tooth records and links", 
     await user.click(within(group).getByRole("button", { name: /^Link the chart of / }));          // ALV-N027 F5 (row 101): the form is in a dialog
     const form = within(screen.getByRole("dialog", { name: /^Link the chart of / })).getByRole("form", { name: "Link this chart" });
     expect(within(form).getByRole("button", { name: "Add link" })).toBeDisabled();                          // nothing typed yet
-    await user.selectOptions(within(form).getByLabelText("Link to"), "TreatmentPlan");
+    await user.selectOptions(within(form).getByLabelText("Link this chart to"), "TreatmentPlan");
     await user.type(within(form).getByLabelText("Reference"), "plan-7");
     await user.click(within(form).getByRole("button", { name: "Add link" }));
     await waitFor(() => expect(within(group).getByRole("list", { name: "Linked records" })).toHaveTextContent("Treatment plan: plan-7"));
@@ -242,7 +242,7 @@ describe("the charts on record show the new measures, tooth records and links", 
     const dialog = screen.getByRole("dialog", { name: /^Link the chart of / });
     const form = within(dialog).getByRole("form", { name: "Link this chart" });
     expect(within(form).queryByLabelText("Reference")).not.toBeInTheDocument();     // ALV-N022 A3 (D-1 B): a diagnosis is chosen, never typed
-    await user.selectOptions(within(form).getByLabelText("Link to"), "Encounter");
+    await user.selectOptions(within(form).getByLabelText("Link this chart to"), "Encounter");
     await user.type(within(form).getByLabelText("Reference"), "dx-2");
     await user.click(within(form).getByRole("button", { name: "Add link" }));
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("Not linked: The change could not be saved, so nothing was recorded.");   // inside the dialog

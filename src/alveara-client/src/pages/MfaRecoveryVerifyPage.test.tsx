@@ -110,7 +110,8 @@ describe("ALV-N033 employee recovery screens", () => {
     field.focus();
     await user.keyboard("k7mp v4tx 9rdc{Enter}");
     await waitFor(() => expect(screen.getByTestId("mfa-required-notice")).toHaveTextContent(MFA_RECOVERY_NOTICE));
-    expect(screen.getByRole("button", { name: "Set up an authenticator app" })).toBeInTheDocument();
+    // ALV-N028 G8: the notice shows while the page still loads its status; the button follows once it is idle, so wait for it (7/20 failed when read at once)
+    expect(await screen.findByRole("button", { name: "Set up an authenticator app" })).toBeInTheDocument();
     for (const call of setItem.mock.calls) expect(JSON.stringify(call).toLowerCase()).not.toContain("k7mp");
   });
 

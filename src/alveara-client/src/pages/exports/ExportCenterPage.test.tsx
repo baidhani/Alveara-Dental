@@ -44,6 +44,7 @@ beforeEach(() => {
     const call = { method: init?.method ?? "GET", url: u, init };
     if (u.includes("/api/auth/permissions")) return Promise.resolve(json(signedInSession({ username: "admin", role: "Admin", permissions, sessionExpiresAtUtc: new Date(Date.now() + 1800000).toISOString() })));
     if (u.includes("/api/auth/csrf-token")) return Promise.resolve(json({ token: "t" }));
+    if (u === "/api/patients/search" && call.method === "POST") return Promise.resolve(json([ann]));   // U-124: the picker's search (term in the body), not an export call
     calls.push(call);
     const custom = reply(call);
     if (custom) return Promise.resolve(custom);
@@ -54,7 +55,6 @@ beforeEach(() => {
       const older = before ? history.filter((h) => h.requestedAtUtc < before) : history;
       return Promise.resolve(json(older.slice(0, Number(query.get("limit") ?? 25))));               // newest first, a page at a time, like the real server
     }
-    if (u.startsWith("/api/patients?")) return Promise.resolve(json([ann]));
     return Promise.resolve(err(404, "not_found"));
   }));
   Object.defineProperty(URL, "createObjectURL", { configurable: true, writable: true, value: vi.fn(() => "blob:test") });
@@ -128,6 +128,32 @@ describe("what is offered", () => {
     expect(screen.getByText("Registration and contact details")).toBeVisible();
     expect(screen.getByText(/The audit log belongs to the practice/)).toBeVisible();
     expect(screen.getByText("Audit log.")).toBeVisible();
+  });
+
+  // ALV-N028 G5 (D12): message subjects and bodies are left out of the package; the screen says so with the same reason and columns the manifest lists
+  it("lists the message content the package leaves out, with its reason and the columns", async () => {
+    ov = overview({ excludedColumns: [{ key: "message_content", reason: "Message subjects and bodies are never exported.", table: "Messages", columns: ["Subject", "Body", "RequestHash", "IdempotencyKey"] }] });
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByText("What is in a package and what is left out"));
+
+    const item = screen.getByText("Message content.").closest("li")!;
+    expect(item).toBeVisible();
+    expect(item).toHaveTextContent("Message subjects and bodies are never exported.");
+    expect(item).toHaveTextContent("Left out of Messages: Subject, Body, RequestHash, IdempotencyKey.");
+    expect(screen.getByText("Audit log.")).toBeVisible();                                     // the whole-table exclusions are still listed
+  });
+
+  it("still lists the whole-table exclusions when the server sends no column exclusions", async () => {
+    ov = overview({ excludedColumns: undefined });
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByText("What is in a package and what is left out"));
+
+    expect(screen.getByText("Audit log.")).toBeVisible();
+    expect(screen.queryByText("Message content.")).toBeNull();
   });
 });
 

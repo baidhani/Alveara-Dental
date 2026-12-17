@@ -153,6 +153,8 @@ public class FollowUpTaskEvent
     public Guid? ActorUserId { get; set; }
     public DateTimeOffset OccurredAtUtc { get; set; }
     public string? Detail { get; set; }
+    /// <summary>U-123: the order the row was recorded in, from the database sequence <c>HistoryRecordSequence</c>; NULL for rows written before it existed (order not recorded).</summary>
+    public long? RecordedSequence { get; set; }
 }
 
 /// <summary>The record that a reminder for one task at one due time was delivered by one channel: unique on (task, due time, channel), so a repeat of the reminder pass cannot send a second.</summary>

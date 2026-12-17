@@ -1,0 +1,28 @@
+{
+  "stepId": "B03",
+  "component": "S2-B",
+  "verdict": "PASS",
+  "exitCode": 0,
+  "parts": {
+    "log": {
+      "ok": true,
+      "summary": "exit 0",
+      "problems": []
+    },
+    "trx-batch": {
+      "ok": true,
+      "summary": "trx Completed; 1055 results over 604 methods (expected 604); not passed 0; 1044 discovered cases checked",
+      "problems": []
+    },
+    "batch-identity": {
+      "ok": true,
+      "summary": "candidate and test build = the window's recorded identity, before and after",
+      "problems": []
+    },
+    "log-content": {
+      "ok": true,
+      "summary": "as required",
+      "problems": []
+    }
+  }
+}

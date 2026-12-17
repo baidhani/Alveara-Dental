@@ -1,0 +1,69 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W48",
+ "config": "playwright.prescriptions.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "prescriptions-real-backend.spec.ts",
+   "title": "SETUP: Ann has her allergies reviewed (penicillin and latex); Bo's allergies were never reviewed",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescriptions-real-backend.spec.ts",
+   "title": "THE SCREEN: a prescriber sees the form, what is recorded for the patient, and what is NOT checked; the list starts empty and says what that means",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescriptions-real-backend.spec.ts",
+   "title": "CRITERION 1 and TRUST: a correct entry is checked for allergies, saved, listed with who prescribed it and logged with the user and the time",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescriptions-real-backend.spec.ts",
+   "title": "CRITERION 2: an incorrect dose is refused beside its box with what was typed kept and the ceiling said not to be a clinical limit; correcting it saves",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescriptions-real-backend.spec.ts",
+   "title": "ALLERGY MATCH: penicillin is refused until the dentist gives their own words, then saved with them, and the list says it was reviewed",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescriptions-real-backend.spec.ts",
+   "title": "UNREVIEWED ALLERGIES: Bo's list is never treated as clear: the panel says so and a prescription waits for the dentist's own words",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescriptions-real-backend.spec.ts",
+   "title": "FAILURE PATH: when the log is unavailable nothing is saved, no internals are shown, and the same click works once it is back",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescriptions-real-backend.spec.ts",
+   "title": "REPLAY and APPEND-ONLY: the same request again changes nothing, a changed one under the same key is a conflict, and a prescription can be neither changed nor deleted",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescriptions-real-backend.spec.ts",
+   "title": "READ-ONLY: a hygienist reads the prescriptions and the safety panel, has no form and is refused by the server; front desk has no tab and is refused",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescriptions-real-backend.spec.ts",
+   "title": "TRUST: every saved prescription is in the audit log with the dentist's id and a time, and none of it names a medication, a dose or an allergy",
+   "status": "passed"
+  }
+ ]
+}

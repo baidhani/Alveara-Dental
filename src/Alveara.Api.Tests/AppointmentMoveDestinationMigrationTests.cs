@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
@@ -126,7 +126,11 @@ public class AppointmentMoveDestinationMigrationTests : SafetyTestBase
         var e = await EventAsync(await AppointmentAsync(), AppointmentEventTypes.RoomChanged);
         await SetAsync(e, "[NewOperatoryId] = {0}, [NewOperatoryName] = N'Op 2'", S.Op2);
         Assert.Equal(51285, (await Refusal(() => MigrateToAsync(BeforeM4))).Number);
+        // ALV-N028 Stage 1 (stale-test correction): the refusal leaves the later migrations rolled back, so the value is read with SQL naming only its columns (today's model selects
+        // columns added later, e.g. AppointmentEvents.Automatic); the same value is required.
         await using var db = Fixture.CreateContext();
-        Assert.Equal("Op 2", (await db.AppointmentEvents.AsNoTracking().SingleAsync(x => x.Id == e)).NewOperatoryName);
+        Assert.Equal(("Op 2", S.Op2), await db.Database.SqlQuery<OperatoryValue>($"SELECT [NewOperatoryName], [NewOperatoryId] FROM [AppointmentEvents] WHERE [Id] = {e}").Select(x => new ValueTuple<string?, Guid?>(x.NewOperatoryName, x.NewOperatoryId)).SingleAsync());
     }
+
+    private sealed record OperatoryValue(string? NewOperatoryName, Guid? NewOperatoryId);
 }

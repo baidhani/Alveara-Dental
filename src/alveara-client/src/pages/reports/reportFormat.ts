@@ -60,6 +60,9 @@ export const hoursAndMinutes = (minutes: number) => `${Math.floor(minutes / 60)}
 /** "CheckedIn" -> "Checked in". */
 export const words = (s: string) => s.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (c) => c.toUpperCase()).replace(/ ([A-Z])/g, (m) => m.toLowerCase());
 
+/** ALV-N032: the no-show fee lines are neither production nor collections; both reports show them in the reconciliation and both open their entries. */
+export const NO_SHOW_FEE_LINES = ["NoShowFees", "NoShowFeeReversals"];
+
 /** The ledger lines in words, for the financial reports. */
 export const LINE_LABELS: Record<string, string> = {
   Charges: "Charges",
@@ -71,5 +74,7 @@ export const LINE_LABELS: Record<string, string> = {
   Adjustments: "Adjustments",
   AdjustmentReversals: "Adjustments reversed",
   OpeningBalances: "Opening balances loaded by an import",
+  NoShowFees: "No-show fees",
+  NoShowFeeReversals: "No-show fees reversed",
   Unclassified: "Not classified",
 };

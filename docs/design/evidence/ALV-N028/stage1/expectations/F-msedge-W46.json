@@ -1,0 +1,21 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "F-msedge-W46",
+ "config": "playwright.practice-time.config.ts",
+ "browser": "msedge",
+ "tests": [
+  {
+   "project": "msedge",
+   "file": "practice-time-zones-real-backend.spec.ts",
+   "title": "A browser in America/Chicago shows and enters times in the practice zone (America/Chicago)",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "practice-time-zones-real-backend.spec.ts",
+   "title": "A browser in Asia/Tokyo shows and enters times in the practice zone (America/Chicago)",
+   "status": "passed"
+  }
+ ]
+}

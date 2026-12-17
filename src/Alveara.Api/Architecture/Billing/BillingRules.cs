@@ -31,7 +31,8 @@ public sealed record AdjustmentInput(decimal? Amount, string? Reason, string? Ro
 /// <summary>One entry as shown: <see cref="Amount"/> is signed as stored (a payment is negative) and <see cref="BalanceAfter"/> is the balance owed once it was recorded, so the ledger reads top to bottom.</summary>
 public sealed record BillingEntryView(
     int EntryNumber, string Kind, decimal Amount, decimal BalanceAfter, Guid? PlanItemId, string? ProcedureCode, string? ProcedureDescription, string? PaymentMethod, string? Reason,
-    DateTimeOffset RecordedAtUtc, string? RecordedByName, int? ReversesEntryNumber = null, string? PaymentMethodName = null, string? PaidByName = null, int? RefundsEntryNumber = null, int? ReplacesEntryNumber = null);
+    DateTimeOffset RecordedAtUtc, string? RecordedByName, int? ReversesEntryNumber = null, string? PaymentMethodName = null, string? PaidByName = null, int? RefundsEntryNumber = null, int? ReplacesEntryNumber = null,
+    DateTimeOffset? AppointmentStartUtc = null);   // ALV-N032 S4: a no-show fee's appointment start, for its label
 
 /// <summary>
 /// What an entry stands for now, derived from the preserved history (so it can change as later entries are made, unlike the entry itself): whether a reversal has undone it, what a charge has been paid and has left,

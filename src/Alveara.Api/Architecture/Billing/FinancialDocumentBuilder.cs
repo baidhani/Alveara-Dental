@@ -111,10 +111,14 @@ public static class FinancialDocumentBuilder
             var age = practiceAge is null ? UtcAgeDays(cutOffs.AsOfUtc, e.ServiceDateUtc) : practiceAge(number);
             var bucket = Bucket(age);
             buckets[bucket] += AppMoney.FromDecimal(open);
-            charges.Add(new DocumentOpenCharge(number, e.ProcedureCode, e.ProcedureDescription, Money(e.Amount), Money(BillingLedgerMath.Paid(cut.Math, cut.Allocations, number, cut.Releases)), Money(open), Instant(e.ServiceDateUtc), age, bucket));
+            charges.Add(new DocumentOpenCharge(number, e.ProcedureCode, ItemDescription(e.Kind, e.ProcedureDescription), Money(e.Amount), Money(BillingLedgerMath.Paid(cut.Math, cut.Allocations, number, cut.Releases)), Money(open), Instant(e.ServiceDateUtc), age, bucket));
         }
         return (charges, new DocumentAging(Money(buckets["Current"].Amount), Money(buckets["31-60"].Amount), Money(buckets["61-90"].Amount), Money(buckets["Over 90"].Amount)));
     }
+
+    /// <summary>ALV-N032 S4: a no-show fee has no procedure, so its open-charge and receipt rows name it "No-show fee" instead of leaving the item empty (no fee existed before ALV-N032, so no issued content changes).</summary>
+    internal const string NoShowFeeItem = "No-show fee";
+    private static string? ItemDescription(string kind, string? description) => kind == BillingKinds.NoShowFee ? NoShowFeeItem : description;
 
     /// <summary>The statement as the given template version builds it. Version 2 needs the envelope's frozen aging basis; version 1 ignores any basis.</summary>
     public static StatementContent Statement(LedgerSnapshot snapshot, FinancialCutOffs cutOffs, DocumentEnvelope envelope, int templateVersion)
@@ -146,7 +150,7 @@ public static class FinancialDocumentBuilder
         var applications = cut.Allocations.Where(a => a.PaymentNumber == paymentNumber).GroupBy(a => a.ChargeNumber).OrderBy(g => g.Key)
             .Select(g => (Charge: g.Key, Net: AppMoney.FromDecimal(g.Sum(a => a.Amount)) - cut.Releases.Where(r => r.PaymentNumber == paymentNumber && r.ChargeNumber == g.Key).Aggregate(AppMoney.Zero, (sum, r) => sum + AppMoney.FromDecimal(r.Amount))))
             .Where(x => x.Net.Amount > 0)
-            .Select(x => { var c = cut.Entries.First(e => e.Number == x.Charge); return new ReceiptApplication(x.Charge, c.ProcedureCode, c.ProcedureDescription, Money(x.Net.Amount)); }).ToList();
+            .Select(x => { var c = cut.Entries.First(e => e.Number == x.Charge); return new ReceiptApplication(x.Charge, c.ProcedureCode, ItemDescription(c.Kind, c.ProcedureDescription), Money(x.Net.Amount)); }).ToList();
         return new ReceiptContent(FinancialDocumentTypes.Receipt, templateVersion, Instant(cutOffs.AsOfUtc), envelope.Currency, envelope.Patient, envelope.Addressee, paymentNumber, Money(-payment.Amount), payment.Method,
             Instant(payment.RecordedAtUtc), applications, Money(BillingLedgerMath.Unapplied(cut.Math, cut.Allocations, paymentNumber, cut.Releases)), Money(BillingLedgerMath.Refunded(cut.Math, paymentNumber)),
             Money(BillingLedgerMath.Balance(cut.Math)), envelope.Practice);

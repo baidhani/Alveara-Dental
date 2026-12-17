@@ -34,12 +34,16 @@ public class StaffMemberAndOwnerTests : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        await _fixture.InitializeAsync();
-        _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
+        // ALV-N028 U-142: setup after the fixture runs inside the owner wrapper, so a failing setup removes the clone.
+        await _fixture.InitializeOwnerAsync(() =>
         {
-            b.UseSetting("ConnectionStrings:Alveara", _fixture.ConnectionString);
-            b.UseSetting("AuthAttemptRateLimit:PermitLimit", "500");
-            b.ConfigureLogging(l => l.AddProvider(_logs));
+            _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
+            {
+                b.UseSetting("ConnectionStrings:Alveara", _fixture.ConnectionString);
+                b.UseSetting("AuthAttemptRateLimit:PermitLimit", "500");
+                b.ConfigureLogging(l => l.AddProvider(_logs));
+            });
+            return Task.CompletedTask;
         });
     }
 
@@ -154,6 +158,142 @@ public class StaffMemberAndOwnerTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Forbidden, (await newcomer.Client.GetAsync("/api/patients")).StatusCode);
 
         Assert.DoesNotContain(_logs.Entries, e => e.Message.Contains(temporary));
+    }
+
+    [Fact]
+    public async Task A_key_reused_for_different_details_is_refused_and_an_identical_retry_still_replays()
+    {
+        // ALV-N028 preflight G5 (U-108, OD-3): the replay is bound to the details the first call stored, not to the key alone
+        await SeedAccountAsync("admin.one", Role.Admin, staffName: "Admin One");
+        var admin = await SignInAsync("admin.one");
+        var first = TestStaffFields.Request("Pat Lee", "Front desk", "pat.lee", "FrontDesk");
+        Assert.Equal(HttpStatusCode.Created, (await admin.SendAsync(HttpMethod.Post, "/api/config/staff-members", first, key: "staff-member:pat.lee")).StatusCode);
+        var before = await WithDbAsync(async db => (await db.StaffProfiles.AsNoTracking().SingleAsync(s => s.UserAccount!.Username == "pat.lee")).Phone);
+
+        const string otherPhone = "555-010-0199";
+        foreach (var different in new[] { first with { Phone = otherPhone }, first with { LastName = "Leigh" }, first with { JobTitle = "Hygienist" }, first with { Role = "Billing" } })
+        {
+            var refused = await admin.SendAsync(HttpMethod.Post, "/api/config/staff-members", different, key: "staff-member:pat.lee");
+            Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
+            var text = await refused.Content.ReadAsStringAsync();
+            Assert.Equal("idempotency_key_reused", (await JsonAsync(refused)).GetProperty("error").GetString());
+            Assert.DoesNotContain(otherPhone, text);
+        }
+        var (count, phone, role, lastName) = await WithDbAsync(async db =>
+        {
+            var s = await db.StaffProfiles.AsNoTracking().Include(x => x.UserAccount).SingleAsync(x => x.UserAccount!.Username == "pat.lee");
+            return (await db.StaffProfiles.CountAsync(x => x.FirstName == "Pat"), s.Phone, s.UserAccount!.Role, s.LastName);
+        });
+        Assert.Equal((1, before, Role.FrontDesk, "Lee"), (count, phone, role, lastName));   // nothing changed
+
+        var identical = await admin.SendAsync(HttpMethod.Post, "/api/config/staff-members", first, key: "staff-member:pat.lee");
+        Assert.Equal(HttpStatusCode.OK, identical.StatusCode);
+        Assert.Equal("already_created", (await JsonAsync(identical)).GetProperty("status").GetString());
+        Assert.DoesNotContain(_logs.Entries, e => e.Message.Contains(otherPhone));
+    }
+
+    // ---------- ALV-N028 preflight G5 (U-108 reopened): the key is bound to the original request ----------
+
+    private async Task<StaffMemberResult> CreateViaServiceAsync(Guid actor, string key, string phone, string role = "FrontDesk", Func<Task>? afterChecks = null)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var service = scope.ServiceProvider.GetRequiredService<StaffMemberService>();
+        service.TestHook_AfterChecks = afterChecks;
+        return await service.CreateAsync(TestStaffFields.Names("Sam Ray"), TestStaffFields.Private(phone), "Front desk", "sam.ray", role, key, actor, default);
+    }
+
+    private Task<(int Count, string? Phone, string? Hash)> SamAsync() => WithDbAsync(async db =>
+    {
+        var rows = await db.StaffProfiles.AsNoTracking().Where(s => s.FirstName == "Sam" && s.LastName == "Ray").ToListAsync();
+        return (rows.Count, rows.FirstOrDefault()?.Phone, rows.FirstOrDefault()?.CreateRequestHash);
+    });
+
+    [Fact]
+    public async Task After_the_profile_is_edited_the_original_request_still_replays_and_the_edited_details_are_refused()
+    {
+        var admin = await SeedAccountAsync("admin.edit", Role.Admin, staffName: "Admin Edit");
+        var first = await CreateViaServiceAsync(admin, "k-edit", "555-010-0111");
+        Assert.False(first.Replayed);
+        var stored = (await SamAsync()).Hash;
+        Assert.Matches("^[0-9a-f]{64}$", stored);
+        // an administrator edits the profile afterwards
+        await WithDbAsync(db => db.StaffProfiles.Where(s => s.Id == first.StaffProfileId).ExecuteUpdateAsync(s => s.SetProperty(p => p.Phone, "555-010-0222")));
+
+        var retry = await CreateViaServiceAsync(admin, "k-edit", "555-010-0111");                 // the original request, retried
+        Assert.True(retry.Replayed);
+        Assert.Null(retry.TemporaryPassword);
+        var edited = await Assert.ThrowsAsync<ConfigurationException>(() => CreateViaServiceAsync(admin, "k-edit", "555-010-0222"));   // matches the profile now, not the request
+        Assert.Equal(("idempotency_key_reused", 409), (edited.Code, edited.StatusCode));
+        Assert.Equal((1, "555-010-0222", stored), await SamAsync());                                 // nothing changed, the fingerprint is the original one
+    }
+
+    [Fact]
+    public async Task A_concurrent_create_with_the_same_key_replays_only_for_the_same_request()
+    {
+        var admin = await SeedAccountAsync("admin.race", Role.Admin, staffName: "Admin Race");
+        // the loser passes every check, then the winner commits; the loser's insert meets the primary key (the duplicate-key recovery path)
+        var refused = await Assert.ThrowsAsync<ConfigurationException>(() =>
+            CreateViaServiceAsync(admin, "k-race", "555-010-0999", afterChecks: async () => Assert.False((await CreateViaServiceAsync(admin, "k-race", "555-010-0333")).Replayed)));
+        Assert.Equal(("idempotency_key_reused", 409), (refused.Code, refused.StatusCode));
+        Assert.Equal((1, "555-010-0333"), ((await SamAsync()).Count, (await SamAsync()).Phone));
+
+        await WithDbAsync(db => db.StaffProfiles.Where(s => s.FirstName == "Sam").ExecuteDeleteAsync());
+        await WithDbAsync(db => db.UserAccounts.Where(u => u.Username == "sam.ray").ExecuteDeleteAsync());
+        var same = await CreateViaServiceAsync(admin, "k-race2", "555-010-0444",
+            afterChecks: async () => Assert.False((await CreateViaServiceAsync(admin, "k-race2", "555-010-0444")).Replayed));
+        Assert.True(same.Replayed);                                                                    // the identical request that lost the race is a replay
+        Assert.Equal(1, (await SamAsync()).Count);
+    }
+
+    [Fact]
+    public async Task Parallel_api_creates_with_one_key_and_different_details_make_one_member_and_one_refusal()
+    {
+        await SeedAccountAsync("admin.par", Role.Admin, staffName: "Admin Par");
+        var admin = await SignInAsync("admin.par");
+        var a = TestStaffFields.Request("Sam Ray", "Front desk", "sam.ray", "FrontDesk");
+        var responses = await Task.WhenAll(
+            admin.SendAsync(HttpMethod.Post, "/api/config/staff-members", a, key: "k-par"),
+            admin.SendAsync(HttpMethod.Post, "/api/config/staff-members", a with { Phone = "555-010-0555" }, key: "k-par"));
+        Assert.Equal([HttpStatusCode.Created, HttpStatusCode.Conflict], responses.Select(r => r.StatusCode).OrderBy(c => (int)c));
+        var conflict = responses.Single(r => r.StatusCode == HttpStatusCode.Conflict);
+        Assert.Contains((await ErrorAsync(conflict)), new[] { "idempotency_key_reused", "staff_member_conflict" });
+        Assert.Equal(1, (await SamAsync()).Count);
+    }
+
+    [Fact]
+    public async Task A_legacy_profile_without_a_fingerprint_is_an_explicit_conflict_and_never_a_success()
+    {
+        var admin = await SeedAccountAsync("admin.legacy", Role.Admin, staffName: "Admin Legacy");
+        var first = await CreateViaServiceAsync(admin, "k-legacy", "555-010-0666");
+        // a profile created before the fingerprint column: no original request to compare with
+        await WithDbAsync(db => db.StaffProfiles.Where(s => s.Id == first.StaffProfileId).ExecuteUpdateAsync(s => s.SetProperty(p => p.CreateRequestHash, (string?)null)));
+        // the original request cannot be verified, so neither the same nor a different request gets "already created" (owner, 2026-12-11)
+        foreach (var phone in new[] { "555-010-0666", "555-010-0777" })
+        {
+            var refused = await Assert.ThrowsAsync<ConfigurationException>(() => CreateViaServiceAsync(admin, "k-legacy", phone));
+            Assert.Equal(("idempotency_key_unverifiable", 409), (refused.Code, refused.StatusCode));
+        }
+        Assert.Equal((1, "555-010-0666", (string?)null), await SamAsync());                          // nothing written, no fingerprint invented
+        var unverifiable = await (await SignInAsync("admin.legacy")).SendAsync(HttpMethod.Post, "/api/config/staff-members",
+            TestStaffFields.Request("Sam Ray", "Front desk", "sam.ray", "FrontDesk"), key: "k-legacy");
+        Assert.Equal(HttpStatusCode.Conflict, unverifiable.StatusCode);                              // the same answer over the API
+        Assert.Equal("idempotency_key_unverifiable", await ErrorAsync(unverifiable));
+    }
+
+    [Fact]
+    public void The_fingerprint_covers_every_field_and_cannot_be_forged_by_shifting_text_between_fields()
+    {
+        var names = new CleanStaffNames("Sam", null, "Ray");
+        var priv = new CleanStaffPrivate("555", null, null, null, null, null);
+        var h = StaffMemberService.CreateRequestHash(names, priv, "Desk", "sam.ray", Role.FrontDesk, false);
+        Assert.Equal(h, StaffMemberService.CreateRequestHash(names, priv, "Desk", "sam.ray", Role.FrontDesk, false));
+        Assert.NotEqual(h, StaffMemberService.CreateRequestHash(names, priv, "Desk", "sam.ray", Role.FrontDesk, true));
+        Assert.NotEqual(h, StaffMemberService.CreateRequestHash(names, priv with { Email = "a@b.c" }, "Desk", "sam.ray", Role.FrontDesk, false));
+        Assert.NotEqual(h, StaffMemberService.CreateRequestHash(names, priv with { DateOfBirth = new DateOnly(1990, 1, 1) }, "Desk", "sam.ray", Role.FrontDesk, false));
+        Assert.NotEqual(StaffMemberService.CreateRequestHash(new("Sa", null, "mRay"), priv, null, "x", Role.FrontDesk, false),
+            StaffMemberService.CreateRequestHash(new("Sam", null, "Ray"), priv, null, "x", Role.FrontDesk, false));
+        Assert.NotEqual(StaffMemberService.CreateRequestHash(names, priv, null, "x", Role.FrontDesk, false),
+            StaffMemberService.CreateRequestHash(names, priv, "", "x", Role.FrontDesk, false));                   // absent is not empty
     }
 
     [Fact]

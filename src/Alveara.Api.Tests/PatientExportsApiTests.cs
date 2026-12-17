@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 using Alveara.Api.Architecture.Identity;
@@ -233,6 +234,11 @@ public class PatientExportsApiTests : IAsyncLifetime
     public async Task The_three_permissions_are_separate_and_an_administrator_can_grant_one_without_a_code_change()
     {
         await GrantAsync("Dentist", Permission.ExportPatientData);
+        // ALV-N028 OD-10: the export permission alone no longer makes a complete package for someone who may not see every domain - refused, nothing recorded
+        var refused = await PostAsync(_others["Dentist"], PackageUrl());
+        Assert.Equal((HttpStatusCode.Forbidden, "complete_record_access_required"), (refused.StatusCode, (await JsonDocument.ParseAsync(await refused.Content.ReadAsStreamAsync())).RootElement.GetProperty("error").GetString()));
+        Assert.Empty(await HistoryRowsAsync());
+        await GrantFullPackageAccessAsync("Dentist");
 
         Assert.Equal(HttpStatusCode.OK, (await PostAsync(_others["Dentist"], PackageUrl())).StatusCode);              // the granted one
         Assert.Equal(HttpStatusCode.Forbidden, (await PostAsync(_others["Dentist"], AllUrl)).StatusCode);              // does not open the bulk export
@@ -244,6 +250,7 @@ public class PatientExportsApiTests : IAsyncLifetime
     public async Task The_history_shows_a_person_only_their_own_exports_unless_they_hold_the_bulk_permission_and_has_no_patient_detail()
     {
         await GrantAsync("Dentist", Permission.ExportPatientData);
+        await GrantFullPackageAccessAsync("Dentist");                                                                   // OD-10: a complete package needs every domain's permission
         Assert.Equal(HttpStatusCode.OK, (await PostAsync(_admin, PackageUrl())).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await PostAsync(_others["Dentist"], PackageUrl())).StatusCode);
 
@@ -278,14 +285,177 @@ public class PatientExportsApiTests : IAsyncLifetime
         Assert.False(string.IsNullOrWhiteSpace(overview.Body.GetProperty("practiceTimeZone").GetString()));
     }
 
-    private async Task GrantAsync(string role, Permission permission)
+    // ---------- ALV-N028 preflight G5 (U-019, OD-2): the readable record's "Documents" section follows the exporter's PD-24 read scope ----------
+
+    private static readonly Guid ClinicalCategory = Alveara.Api.Architecture.Documents.DocumentCategorySeeds.Radiograph;
+    private static readonly Guid NonClinicalCategory = Alveara.Api.Architecture.Documents.DocumentCategorySeeds.InsuranceCard;
+    private static readonly Guid OddCategory = Alveara.Api.Architecture.Documents.DocumentCategorySeeds.Other;
+    private const string ClinicalName = "u019-clinical-xray-film.pdf";
+    private const string NonClinicalName = "u019-insurance-card-front.pdf";
+
+    private async Task SeedDocumentsAsync()
+    {
+        await using var db = _fixture.CreateContext();
+        // classified here, not taken from the seeds, so the test says exactly what it relies on; "Unknown" is an unrecognized class (read as Clinical)
+        await db.Database.ExecuteSqlAsync($"UPDATE [DocumentCategories] SET [Classification] = 'Clinical' WHERE [Id] = {ClinicalCategory}");
+        await db.Database.ExecuteSqlAsync($"UPDATE [DocumentCategories] SET [Classification] = 'NonClinical' WHERE [Id] = {NonClinicalCategory}");
+        foreach (var (category, name) in new[] { (ClinicalCategory, ClinicalName), (NonClinicalCategory, NonClinicalName) })
+            db.Add(new Alveara.Api.Architecture.Documents.PatientDocument
+            {
+                Id = Guid.NewGuid(), PatientId = _patient, CategoryId = category, DocumentDate = new DateOnly(2030, 1, 10), OriginalFileName = name, Description = name + " description", DetectedType = "pdf",
+                ContentType = "application/pdf", SizeBytes = 10, Sha256 = new string('a', 64), BlobId = Guid.NewGuid(), ImportedByUserId = _admin.UserId, ImportedAtUtc = DateTimeOffset.UtcNow,
+                IdempotencyKey = $"u019-{Guid.NewGuid():N}", RequestHash = new string('b', 64),
+            });
+        await db.SaveChangesAsync();
+    }
+
+    private async Task<string> ReadableRecordAsync(Session session)
+    {
+        var response = await PostAsync(session, RecordUrl());
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await response.Content.ReadAsStringAsync();
+    }
+
+    [Fact]
+    public async Task The_readable_record_lists_clinical_documents_only_for_an_exporter_who_may_read_them()
+    {
+        await SeedDocumentsAsync();
+        await GrantAsync("FrontDesk", Permission.ExportPatientReadableRecord);   // ViewDocuments, no ViewClinicalDocumentation
+        await GrantAsync("Dentist", Permission.ExportPatientReadableRecord);     // ViewDocuments and ViewClinicalDocumentation
+
+        var full = await ReadableRecordAsync(_admin);
+        var dentist = await ReadableRecordAsync(_others["Dentist"]);
+        foreach (var page in new[] { full, dentist })
+        {
+            Assert.Contains(ClinicalName, page);
+            Assert.Contains(NonClinicalName, page);
+        }
+        var desk = await ReadableRecordAsync(_others["FrontDesk"]);
+        Assert.Contains(NonClinicalName, desk);
+        Assert.DoesNotContain(ClinicalName, desk);                          // neither its file name nor its description, anywhere on the page
+        Assert.DoesNotContain("u019-clinical", desk);
+        // both seeded documents carry the same SHA-256: one listed document row on the reader's page, two for the full reader (no stray row, no hash of the hidden one)
+        Assert.Equal(1, Regex.Count(desk, new string('a', 64)));
+        Assert.Equal(2, Regex.Count(full, new string('a', 64)));
+        Assert.Contains("Documents you may read are listed here.", desk);   // says the list follows the reader, never that something was left out
+        Assert.Equal(3, await HistoryRowsCompleteAsync());                  // each export is still recorded as before
+    }
+
+    [Fact]
+    public async Task An_exporter_without_ViewDocuments_sees_no_document_and_a_category_cannot_hold_an_unrecognized_class()
+    {
+        await SeedDocumentsAsync();
+        // PD-24's other rule: a class that is neither Clinical nor NonClinical cannot be stored (the code would read it as Clinical; the database refuses it first)
+        await using (var db = _fixture.CreateContext())
+            Assert.Contains("CK_DocumentCategories_Classification", (await Assert.ThrowsAnyAsync<Microsoft.Data.SqlClient.SqlException>(() =>
+                db.Database.ExecuteSqlAsync($"UPDATE [DocumentCategories] SET [Classification] = 'Unknown' WHERE [Id] = {OddCategory}"))).Message);
+
+        await GrantAsync("Billing", Permission.ExportPatientReadableRecord);
+        await OverrideAsync("Billing", Permission.ViewDocuments, "Revoke");   // reads no document at all (DocumentReadScope.None)
+        var billing = await ReadableRecordAsync(_others["Billing"]);
+        foreach (var name in new[] { ClinicalName, NonClinicalName }) Assert.DoesNotContain(name, billing);
+        Assert.Equal(0, Regex.Count(billing, new string('a', 64)));
+        Assert.DoesNotContain("id=\"s-documents\"", billing);                 // U-116: a reader of no document gets no Documents section at all
+        Assert.Contains("Left out: ", billing);
+    }
+
+    // ---------- ALV-N028 preflight G5 (U-116, owner decision 2026-12-12, option 2): every section follows the exporter's effective permissions ----------
+
+    private static ReadableRecordAccess DefaultAccess(Role role)
+    {
+        bool Has(Permission p) => PermissionMatrix.RoleHas(role, p);
+        var documents = Has(Permission.ViewDocuments);
+        return new ReadableRecordAccess(Has(Permission.ViewClinicalDocumentation), Has(Permission.ViewPrescriptions), Has(Permission.ViewSchedule), Has(Permission.ViewBilling),
+            Has(Permission.ViewFollowUps), Has(Permission.ViewSignedForms), Has(Permission.ViewExternalCases),
+            new Alveara.Api.Architecture.Documents.DocumentReadScope(documents, documents && Has(Permission.ViewClinicalDocumentation)));
+    }
+
+    private static string FileNameOf(HttpResponseMessage r) => r.Content.Headers.ContentDisposition?.FileNameStar ?? r.Content.Headers.ContentDisposition!.FileName!.Trim('"');
+
+    [Theory]
+    [InlineData("Dentist")]
+    [InlineData("Hygienist")]
+    [InlineData("Assistant")]
+    [InlineData("FrontDesk")]
+    [InlineData("Billing")]
+    [InlineData("OfficeManager")]
+    public async Task Each_role_given_the_export_gets_exactly_the_sections_its_permissions_open(string roleName)
+    {
+        await GrantAsync(roleName, Permission.ExportPatientReadableRecord);
+        var access = DefaultAccess(Enum.Parse<Role>(roleName));
+        var response = await PostAsync(_others[roleName], RecordUrl());
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var page = await response.Content.ReadAsStringAsync();
+
+        foreach (var (key, gate) in ReadableRecordAccess.Gates)
+            Assert.True(gate(access) == page.Contains($"id=\"s-{key}\""), $"{roleName}: section {key} expected {(gate(access) ? "shown" : "left out")}");
+        Assert.Equal(!access.IsFull, page.Contains("Permission-filtered record: this is NOT the complete patient record."));
+        Assert.Equal(!access.IsFull, FileNameOf(response).StartsWith("dentalkeep-readable-record-filtered-", StringComparison.Ordinal));
+        Assert.Contains("<h1>Ann Rivera</h1>", page);
+    }
+
+    [Fact]
+    public async Task One_revoked_permission_removes_its_section_and_marks_the_record_filtered_and_full_access_is_unmarked()
+    {
+        await GrantAsync("Dentist", Permission.ExportPatientReadableRecord);
+        var before = await PostAsync(_others["Dentist"], RecordUrl());                     // the Dentist holds every section's permission: the complete record
+        var full = await before.Content.ReadAsStringAsync();
+        Assert.Contains("id=\"s-billing\"", full);
+        Assert.DoesNotContain("Permission-filtered", full);
+        Assert.Matches(@"^dentalkeep-readable-record-[0-9a-f]{32}\.html$", FileNameOf(before));
+
+        await OverrideAsync("Dentist", Permission.ViewBilling, "Revoke");
+        var after = await PostAsync(_others["Dentist"], RecordUrl());
+        var page = await after.Content.ReadAsStringAsync();
+        Assert.DoesNotContain("id=\"s-billing\"", page);
+        Assert.DoesNotContain("href=\"#s-billing\"", page);
+        Assert.Contains("Left out: Billing entries.", page);
+        Assert.Contains("id=\"s-diagnoses\"", page);                                      // everything else stays
+        Assert.StartsWith("dentalkeep-readable-record-filtered-", FileNameOf(after));
+        await using var db = _fixture.CreateContext();
+        Assert.Contains(await db.AuditLogEntries.AsNoTracking().Where(a => a.EventType == AuditEventTypes.PatientReadableRecordExported).Select(a => a.Details).ToListAsync(),
+            d => d.Contains("permission-filtered: 1 part(s) left out"));
+
+        var admin = await ReadableRecordAsync(_admin);                                        // the Administrator: complete and unmarked
+        Assert.DoesNotContain("Permission-filtered", admin);
+    }
+
+    [Fact]
+    public async Task Without_ViewPatientRecords_nothing_is_made_or_recorded()
+    {
+        await GrantAsync("Hygienist", Permission.ExportPatientReadableRecord);
+        await OverrideAsync("Hygienist", Permission.ViewPatientRecords, "Revoke");
+        var before = (await HistoryRowsAsync()).Count;
+        var refused = await PostAsync(_others["Hygienist"], RecordUrl());
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+        Assert.Contains("patient_record_access_required", await refused.Content.ReadAsStringAsync());
+        Assert.DoesNotContain("Ann", await refused.Content.ReadAsStringAsync());
+        Assert.Equal(before, (await HistoryRowsAsync()).Count);
+    }
+
+    private async Task<int> HistoryRowsCompleteAsync()
+    {
+        await using var db = _fixture.CreateContext();
+        return await db.DataExportHistory.CountAsync(h => h.Kind == DataExportKind.ReadableRecord && h.Result == DataExportResult.Complete);
+    }
+
+    private Task GrantAsync(string role, Permission permission) => OverrideAsync(role, permission, "Grant");
+
+    /// <summary>ALV-N028 OD-10: grants a role every domain permission a one-patient package needs that it does not hold by default.</summary>
+    private async Task GrantFullPackageAccessAsync(string role)
+    {
+        foreach (var p in CompleteRecordAccess.ForPackage(Permission.ExportPatientData).Where(p => p != Permission.ExportPatientData && !PermissionMatrix.RoleHas(Enum.Parse<Role>(role), p)))
+            await GrantAsync(role, p);
+    }
+
+    private async Task OverrideAsync(string role, Permission permission, string effect)
     {
         await using var db = _fixture.CreateContext();
         await using var tx = await db.Database.BeginTransactionAsync();
         await db.Database.ExecuteSqlAsync($"UPDATE [PermissionPolicyState] SET [Version] = [Version] + 1, [UpdatedAtUtc] = SYSDATETIMEOFFSET() WHERE [Id] = 1");
         db.RolePermissionOverrides.Add(new RolePermissionOverride
         {
-            Id = Guid.NewGuid(), Role = role, Permission = permission.ToString(), Effect = "Grant", Reason = "controlled setup", ChangedByUserId = _admin.UserId, ChangedAtUtc = DateTimeOffset.UtcNow,
+            Id = Guid.NewGuid(), Role = role, Permission = permission.ToString(), Effect = effect, Reason = "controlled setup", ChangedByUserId = _admin.UserId, ChangedAtUtc = DateTimeOffset.UtcNow,
         });
         await db.SaveChangesAsync();
         await tx.CommitAsync();

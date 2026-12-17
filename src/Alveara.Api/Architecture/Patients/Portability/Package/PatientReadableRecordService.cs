@@ -8,9 +8,10 @@ using Alveara.Api.Data;
 namespace Alveara.Api.Architecture.Patients.Portability.Package;
 
 /// <summary>A readable record ready to hand to the caller: the page as bytes, the name to save it under and its hash. Small enough to hold in memory (one patient, no documents).</summary>
-public sealed record ReadableRecordFile(Guid ExportId, byte[] Content, string Sha256)
+public sealed record ReadableRecordFile(Guid ExportId, byte[] Content, string Sha256, bool Filtered = false)
 {
-    public string FileName => $"dentalkeep-readable-record-{ExportId:N}.html";
+    /// <summary>ALV-N028 preflight G5 (U-116): a permission-filtered record says so in its file name too.</summary>
+    public string FileName => Filtered ? $"dentalkeep-readable-record-filtered-{ExportId:N}.html" : $"dentalkeep-readable-record-{ExportId:N}.html";
     public long SizeBytes => Content.Length;
 }
 
@@ -24,7 +25,9 @@ public sealed record ReadableRecordFile(Guid ExportId, byte[] Content, string Sh
 /// </summary>
 public class PatientReadableRecordService(AlveraDbContext db, ReadableRecordLoader loader, IPracticeClock clock, ExportFailureRecorder failures)
 {
-    public async Task<ReadableRecordFile> ExportAsync(Guid patientId, Guid actor, CancellationToken ct)
+    /// <param name="access">ALV-N028 preflight G5 (U-019 OD-2, U-116 option 2): what the exporter may see (<see cref="ReadableRecordAccessResolver"/>); the record holds only that and says when it is
+    /// filtered. Required, so no caller can forget it.</param>
+    public async Task<ReadableRecordFile> ExportAsync(Guid patientId, Guid actor, ReadableRecordAccess access, CancellationToken ct)
     {
         await PatientExportSubject.RequireAsync(db, patientId, ct);
         var exportId = Guid.NewGuid();
@@ -38,7 +41,7 @@ public class PatientReadableRecordService(AlveraDbContext db, ReadableRecordLoad
 
         try
         {
-            var record = await loader.LoadAsync(patientId, ct);
+            var record = await loader.LoadAsync(patientId, ct, access: access);
             var page = Encoding.UTF8.GetBytes(ReadableRecordHtml.Render(record, new ReadableRecordContext(exportId, PracticeTimeText.Moment(clock, clock.UtcNow), clock.PracticeTimeZone.Id, InsidePackage: false)));
             var sha = Convert.ToHexStringLower(SHA256.HashData(page));
 
@@ -46,9 +49,11 @@ public class PatientReadableRecordService(AlveraDbContext db, ReadableRecordLoad
             history.FinishedAtUtc = clock.UtcNow;
             (history.PatientCount, history.FileCount, history.SizeBytes, history.Sha256, history.ProblemCount) = (1, 1, page.Length, sha, 0);
             AuditService.Record(db, AuditEventTypes.PatientReadableRecordExported, nameof(Patient), patientId, actor,
-                $"Patient readable record exported (export {exportId}, {page.Length} bytes).", null, exportId);
+                record.IsFiltered
+                    ? $"Patient readable record exported, permission-filtered: {record.LeftOut!.Count} part(s) left out (export {exportId}, {page.Length} bytes)."
+                    : $"Patient readable record exported (export {exportId}, {page.Length} bytes).", null, exportId);
             await db.SaveChangesAsync(ct);                                                              // finished and logged before the page leaves
-            return new ReadableRecordFile(exportId, page, sha);
+            return new ReadableRecordFile(exportId, page, sha, record.IsFiltered);
         }
         catch (Exception ex)
         {

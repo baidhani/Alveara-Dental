@@ -24,7 +24,7 @@ public class DeploymentSetupServiceTests : IAsyncLifetime
     private static readonly DateTimeOffset T0 = new(2026, 11, 24, 15, 0, 0, TimeSpan.Zero);
     private const string Password = "a-long-enough-password";
 
-    public async Task InitializeAsync() { await _fixture.InitializeAsync(); await _fixture.ClearSetupCompletedAsync(); }   // ALV-N030 slice 7: a never-set-up database
+    public Task InitializeAsync() => _fixture.InitializeOwnerAsync(_fixture.ClearSetupCompletedAsync);   // ALV-N030 slice 7: a never-set-up database; ALV-N028 U-142: inside the owner wrapper
     public Task DisposeAsync() => _fixture.DisposeAsync();
 
     private DeploymentSetupService Service(AlveraDbContextScope scope, DateTimeOffset at) => new(scope.Db, new TestClock(at));
@@ -205,9 +205,12 @@ public class DeploymentSetupApiTests : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        await _fixture.InitializeAsync();
-        await _fixture.ClearSetupCompletedAsync();   // a never-set-up installation: the host starts in Setup mode
-        _factory = NewHost();
+        // ALV-N028 U-142: setup after the fixture runs inside the owner wrapper, so a failing setup removes the clone.
+        await _fixture.InitializeOwnerAsync(async () =>
+        {
+            await _fixture.ClearSetupCompletedAsync();   // a never-set-up installation: the host starts in Setup mode
+            _factory = NewHost();
+        });
     }
 
     public async Task DisposeAsync() { await _factory.DisposeAsync(); await _fixture.DisposeAsync(); }

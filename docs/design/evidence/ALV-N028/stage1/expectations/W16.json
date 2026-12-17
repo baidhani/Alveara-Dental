@@ -1,0 +1,39 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W16",
+ "config": "playwright.confirmation-reminders.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "confirmation-reminders-real-backend.spec.ts",
+   "title": "SETUP: practice, provider with weekday hours, two patients, Fri and Mon appointments",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "confirmation-reminders-real-backend.spec.ts",
+   "title": "CHECK 1: reminders stay paused until the reviewed calendar version is confirmed",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "confirmation-reminders-real-backend.spec.ts",
+   "title": "CHECK 2: an unread Open reminder appears in the existing banner",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "confirmation-reminders-real-backend.spec.ts",
+   "title": "CHECK 3: confirming the appointment removes it from the Important count",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "confirmation-reminders-real-backend.spec.ts",
+   "title": "CHECK 4: a summary opened from the notification centre keeps its full saved range after a calendar edit",
+   "status": "passed"
+  }
+ ]
+}

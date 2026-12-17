@@ -122,6 +122,7 @@ public class BillingController(BillingService billing) : ControllerBase
             new ApplyPaymentInput(request.PaymentEntryNumber, request.Allocations?.Select(a => new AllocationInput(a.ChargeEntryNumber, a.Amount)).ToList(), request.RowVersion, request.IdempotencyKey), Actor, ct)));
 
     [HttpPost("api/patients/{patientId:guid}/billing/reversals")]
+    [AuditReversalRefusal]                                                                     // ALV-N032 D-8: a refused reversal is audited (runs before the permission filter)
     [RequirePermission(Permission.ManageBilling)]
     [RequireCsrfToken]
     public Task<IActionResult> Reverse(Guid patientId, [FromBody] ReversalRequest request, CancellationToken ct) =>

@@ -29,6 +29,28 @@ public class PracticeSettings
     /// <summary>ALV-N027 slice 8 (PD-37, Amendment 01 A1): how screens show dates - exactly one of <see cref="PracticeDateFormats.All"/>; the database
     /// default and a CHECK constraint hold it to those codes on any collation.</summary>
     public string DateFormat { get; set; } = PracticeDateFormats.Mdy;
+    // ALV-N031 (OD-34, brief rev2 section 2): confirmation reminder settings. N = IndividualDays, M = SummaryDays (counted before the individual reminder);
+    // N >= 1, M >= 1, N + M <= 10 (ConfirmationReminderRules, CHECK). Switching a kind off keeps its days.
+    public bool ConfirmRemindersEnabled { get; set; } = true;
+    public bool ConfirmReminderIndividualEnabled { get; set; } = true;
+    public int ConfirmReminderIndividualDays { get; set; } = 1;
+    public bool ConfirmReminderSummaryEnabled { get; set; } = true;
+    public int ConfirmReminderSummaryDays { get; set; } = 1;
+    // ALV-N031 (D-6, D-9): the practice calendar's version (every calendar change adds one) and its confirmation (set once, never cleared; nothing is sent before it).
+    public int PracticeCalendarVersion { get; set; } = 1;
+    public DateTimeOffset? PracticeCalendarConfirmedAtUtc { get; set; }
+    public Guid? PracticeCalendarConfirmedByUserId { get; set; }
+    public int? PracticeCalendarConfirmedVersion { get; set; }
+    // ALV-N032 (OD-35; brief rev2 section 2): late arrival and automatic no-show. Late after LateThresholdMinutes (1-120), automatic no-show after NoShowThresholdMinutes
+    // (> late, <= 240) only while AutoNoShowEnabled (off on upgrade, owner decision D-1) and only for appointments starting at or after AutoNoShowEnabledAtUtc (set by the
+    // service each time the switch goes from off to on). The fee has its own switch and posts only through an automatic no-show (LateNoShowRules, CHECKs).
+    public int LateThresholdMinutes { get; set; } = 10;
+    public int NoShowThresholdMinutes { get; set; } = 30;
+    public bool AutoNoShowEnabled { get; set; }
+    public DateTimeOffset? AutoNoShowEnabledAtUtc { get; set; }
+    public Guid? AutoNoShowEnabledByUserId { get; set; }
+    public bool NoShowFeeEnabled { get; set; }
+    public decimal? NoShowFeeAmount { get; set; }
     public DateTimeOffset UpdatedAtUtc { get; set; }
     public byte[] RowVersion { get; set; } = [];
 }

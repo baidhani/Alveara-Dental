@@ -48,7 +48,7 @@ function ConditionHistory({ type }: { type: ConditionType }) {
       {open && events && (
         <ol className="alv-clinical__history-list">
           {events.map((e) => (
-            <li key={e.eventNumber}><span className="alv-clinical__history-what">{e.changeType}</span>{e.reason && <span> · Reason: {e.reason}</span>}<span className="alv-clinical__meta"> {when(e.occurredAtUtc)} by {e.actorName ?? "Staff member"}</span></li>
+            <li key={e.eventNumber}><span className="alv-clinical__history-what">{e.changeType === "Retired" ? "Deactivated" : e.changeType}</span>{e.reason && <span> · Reason: {e.reason}</span>}<span className="alv-clinical__meta"> {when(e.occurredAtUtc)} by {e.actorName ?? "Staff member"}</span></li>
           ))}
         </ol>
       )}
@@ -65,7 +65,7 @@ function ConditionRow({ type, canManage, busy, run, justSaved = false }: { type:
     <li className="alv-odonto__condition" id={justSavedRowId(type.id)}>
       <p className="alv-odonto__finding-title">
         <strong>{type.label}</strong>{justSaved && <JustSavedLabel />}
-        <span className="alv-odonto__chip">{type.isActive ? "Active" : "Retired"}</span>
+        <span className="alv-odonto__chip">{type.isActive ? "Active" : "Inactive"}</span>
       </p>
       <p className="alv-odonto__finding-meta">
         Code {type.code} · recorded on {SCOPE_TEXT[type.scope]} · for {DENTITION_TEXT[type.appliesTo]}{effect ? ` · ${effect}` : ""} · added by {type.createdByName ?? "Staff member"} on {when(type.createdAtUtc)}.
@@ -73,17 +73,17 @@ function ConditionRow({ type, canManage, busy, run, justSaved = false }: { type:
       {canManage && (
         <div className="alv-clinical__row-actions">
           {type.isActive
-            ? <Button type="button" onClick={() => setMode("retire")} disabled={busy} aria-label={`Retire the ${type.label} condition`}>Retire</Button>
+            ? <Button type="button" onClick={() => setMode("retire")} disabled={busy} aria-label={`Deactivate the ${type.label} condition`}>Deactivate</Button>
             : <Button type="button" onClick={() => setMode("reactivate")} disabled={busy} aria-label={`Reactivate the ${type.label} condition`}>Reactivate</Button>}
         </div>
       )}
       {/* ALV-N027 S3-11 (Amendment A4 R03, F5, row 99): retire and reactivate are modal dialogs (ReasonForm unchanged); a failure is said inside it; focus returns to the row's button */}
-      <ModalDialog open={mode !== "view"} title={mode === "retire" ? `Retire condition: ${type.label}` : `Reactivate condition: ${type.label}`} busy={busy} onClose={() => setMode("view")} returnFocusTo="alv-odonto-title">
+      <ModalDialog open={mode !== "view"} title={mode === "retire" ? `Deactivate condition: ${type.label}` : `Reactivate condition: ${type.label}`} busy={busy} onClose={() => setMode("view")} returnFocusTo="alv-odonto-title">
       <FocusFirstError>
       {mode === "retire" && (
-        <ReasonForm label={`Why is "${type.label}" being retired?`} hint="New findings can no longer use it. Findings already recorded keep it, and it stays in the list." required submitLabel="Retire condition" ariaLabel={`Retire condition: ${type.label}`} busy={busy}
+        <ReasonForm label={`Why is "${type.label}" being deactivated?`} hint="New findings can no longer use it. Findings already recorded keep it, and it stays in the list." required submitLabel="Deactivate condition" ariaLabel={`Deactivate condition: ${type.label}`} busy={busy}
           onCancel={() => requestCloseActive(() => setMode("view"))}
-          onSubmit={async (reason) => { const refused = await run(() => retireConditionType(type.id, reason, type.rowVersion), `${type.label} retired.`); if (!refused) setMode("view"); return refused; }} />
+          onSubmit={async (reason) => { const refused = await run(() => retireConditionType(type.id, reason, type.rowVersion), `${type.label} deactivated.`); if (!refused) setMode("view"); return refused; }} />
       )}
       {mode === "reactivate" && (
         <ReasonForm label={`Why is "${type.label}" being reactivated? (optional)`} required={false} submitLabel="Reactivate condition" ariaLabel={`Reactivate condition: ${type.label}`} busy={busy}
@@ -140,7 +140,7 @@ function ConditionTypeForm({ busy, onSubmit, onCancel }: { busy: boolean; onSubm
       {select(scopeId, "Recorded on", "scope", SCOPE_OPTIONS, CONDITION_SCOPES, true)}
       {select(dentitionId, "Applies to", "appliesTo", DENTITION_OPTIONS, CONDITION_DENTITIONS, true)}
       {select(effectId, "Effect on the tooth", "toothEffect", EFFECT_OPTIONS, TOOTH_EFFECTS, false)}
-      <p className="alv-form-field__hint">Once added, a condition's label, code and meaning cannot be changed; a condition that is no longer wanted is retired instead.</p>
+      <p className="alv-form-field__hint">Once added, a condition's label, code and meaning cannot be changed; a condition that is no longer wanted is deactivated instead.</p>
       <div className="alv-clinical__row-actions">
         <Button type="submit" variant="primary" disabled={busy}>Add condition type</Button>
         <Button type="button" onClick={onCancel} disabled={busy}>Cancel</Button>
@@ -163,7 +163,7 @@ export function ConditionTypesPanel({ types, canManage, busy, run }: { types: Co
   const active = types.filter((t) => t.isActive).length;
   return (
     <details className="alv-odonto__catalogue">
-      <summary>Condition types ({active} active{types.length > active ? `, ${types.length - active} retired` : ""})</summary>
+      <summary>Condition types ({active} active{types.length > active ? `, ${types.length - active} inactive` : ""})</summary>
       <p className="alv-clinical__meta">The conditions a finding can be recorded as. Retiring one stops new findings of that kind; findings already recorded keep it.</p>
       <ul className="alv-clinical__entries" aria-label="Condition types">
         {types.map((t) => <ConditionRow key={t.id} type={t} canManage={canManage} busy={busy} run={run} justSaved={saved.is(t.id)} />)}

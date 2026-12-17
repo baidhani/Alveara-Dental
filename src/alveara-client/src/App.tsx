@@ -38,6 +38,7 @@ import { FormTemplatesPage } from "./pages/forms/FormTemplatesPage";
 import { TemplateEditorPage } from "./pages/forms/TemplateEditorPage";
 import { LegacyPatientTemplatesRedirect, PracticeTemplatesPage } from "./pages/clinical/notes/PracticeTemplatesPage";
 import { SchedulePage } from "./pages/scheduling/SchedulePage";
+import { ConfirmationListPage } from "./pages/scheduling/ConfirmationListPage";
 import { CalendarPage } from "./pages/calendar/CalendarPage";
 import { FlowBoardPage } from "./pages/flow/FlowBoardPage";
 import { NotificationsPage } from "./pages/notifications/NotificationsPage";
@@ -275,6 +276,15 @@ function createAppRouter() {
             element={
               <RequirePermission permission="ViewSchedule">
                 <SchedulePage />
+              </RequirePermission>
+            }
+          />
+          {/* ALV-N031: the appointments to confirm in a saved date range, opened from a confirmation reminder or summary */}
+          <Route
+            path="/schedule/confirmations"
+            element={
+              <RequirePermission permission="ViewSchedule">
+                <ConfirmationListPage />
               </RequirePermission>
             }
           />

@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page, Route } from "@playwright/test";
 import { signedInSession } from "./support/signedInSession";
+import { isDesktopProject } from "./support/desktopProject";
 
 // ALV-N033 (U-051, brief 7 and 10.1): mocked API, real Chromium, desktop project only. Both administrator dialogs (Reset MFA, Issue new recovery code)
 // with the one-time code display, and both employee screens (recovery-code entry with a refusal, then the authenticator setup with the recovery notice),
@@ -55,7 +56,7 @@ async function tabTo(page: Page, name: string) {
   throw new Error(`${name} was not reached with Tab`);
 }
 
-test.beforeEach(({ browserName }, testInfo) => test.skip(browserName !== "chromium" || testInfo.project.name !== "desktop", "desktop Chromium only"));
+test.beforeEach(({}, testInfo) => test.skip(!isDesktopProject(testInfo), "one desktop project per run"));   // ALV-N028 G10: runs in Firefox too (was desktop Chromium only)
 
 for (const theme of ["light", "dark"] as const) {
   for (const action of [

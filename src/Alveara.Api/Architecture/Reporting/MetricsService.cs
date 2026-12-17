@@ -115,7 +115,7 @@ public class MetricsService(AlveraDbContext db, IPracticeClock clock, IOptions<R
 
     private async Task<(int Cancelled, int NoShow, int Booked)> AppointmentsAsync(DateTimeOffset start, DateTimeOffset end, CancellationToken ct)
     {
-        var all = db.Appointments.AsNoTracking().Where(a => a.StartUtc >= start && a.StartUtc < end);
+        var all = ReportSupport.NotReplaced(db.Appointments.AsNoTracking()).Where(a => a.StartUtc >= start && a.StartUtc < end);   // ALV-N036: a replaced original is no cancellation
         return (await all.CountAsync(a => a.Status == AppointmentStatuses.Cancelled, ct), await all.CountAsync(a => a.Status == AppointmentStatuses.NoShow, ct), await all.CountAsync(ct));
     }
 }

@@ -1,0 +1,11 @@
+{
+  "clock": [
+    {
+      "from": "2030-01-14T13:30:00+00:00",
+      "minutes": 65,
+      "to": "2030-01-14T14:35:00+00:00"
+    }
+  ],
+  "arrangement": "one session row added for the desk on the injected day (sign-in stamps the real clock); nothing existing changed",
+  "at0835": "2030-01-14T14:35:00+00:00"
+}

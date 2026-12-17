@@ -20,7 +20,15 @@ public sealed record NotificationSummary(int Unread, int UnreadImportant, int Un
 /// a file name or message text. <see cref="HasPatientLink"/> only says that a server-checked link exists; the link is resolved from the notification, never built from an id the client holds.
 /// </summary>
 /// <remarks>ALV-N027 slice 5 Part B (Addendum 03): <c>HiddenAtUtc</c> is set only in the hidden list, and null in the unread and history lists.</remarks>
-public sealed record NotificationView(Guid Id, string Kind, string Priority, DateTimeOffset CreatedAtUtc, DateTimeOffset? ReadAtUtc, Guid? MessageId, string? SenderName, bool HasPatientLink, DateTimeOffset? HiddenAtUtc = null);
+/// <remarks>ALV-N031: <c>DisplayPriority</c> is what the list shows (an individual confirmation reminder that is no longer Open shows as Normal; every other entry shows its stored
+/// <c>Priority</c>); <c>ReminderState</c> is Open, Confirmed or NoLongerDue for an individual reminder and null otherwise; <c>HasConfirmationLink</c> is true for both confirmation kinds.</remarks>
+/// <remarks>ALV-N032 R02 (brief 5.1): for a late notice, <c>AppointmentTime</c> is the practice-local time ("09:00") of the start stored on the notice (never the appointment's
+/// current start), and <c>HasBoardLink</c> says a permission-checked link to that day's Visit board exists (GET notifications/{id}/board-link).</remarks>
+public sealed record NotificationView(Guid Id, string Kind, string Priority, DateTimeOffset CreatedAtUtc, DateTimeOffset? ReadAtUtc, Guid? MessageId, string? SenderName, bool HasPatientLink, DateTimeOffset? HiddenAtUtc = null,
+    string? DisplayPriority = null, string? ReminderState = null, bool HasConfirmationLink = false, string? AppointmentTime = null, bool HasBoardLink = false);
+
+/// <summary>ALV-N032 R02 (brief 5.1): where a late notice goes - the Visit board on the practice day of the start that triggered it. No patient detail.</summary>
+public sealed record BoardLinkTarget(string Path, string Date);
 
 public sealed record NotificationPage(IReadOnlyList<NotificationView> Items, int Total, int Page, int PageSize);
 

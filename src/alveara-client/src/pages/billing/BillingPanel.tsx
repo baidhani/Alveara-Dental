@@ -70,6 +70,9 @@ function BillingPanelForPatient({ patient, canWrite = false, canCollect = false,
   // ALV-N027 S3-11 (Amendment A4 R03, F5, row 138): reversing an entry is a modal dialog; while it is open its conflict is held for it and drawn inside it with Reload,
   // the page stays quiet, and on close a conflict still held returns to the page (components/surface/dialogMessageRouting)
   const dialogs = useDialogMessageScope<true>(() => setConflict(true));
+  // ALV-N028 U-139: the reversal dialog's Reload. While the account is being read again the reversal stays blocked (it would carry the old version); a failed
+  // read says so and offers Reload again. Submission is allowed again only once the refreshed account, with its new version, has arrived.
+  const [dialogReload, setDialogReload] = useState<"idle" | "loading" | "failed">("idle");
   const justSaved = useJustSaved();
 
   const loadSecondary = useCallback((signal?: AbortSignal) => {
@@ -136,8 +139,17 @@ function BillingPanelForPatient({ patient, canWrite = false, canCollect = false,
   const conflictBanner = conflict
     ? <ConcurrencyConflictBanner problem={{ error: "concurrency_conflict", entityType: "billing account", entityId: patient.id }} onReload={() => { setConflict(false); setStatus("Reloaded."); load(); }} />
     : null;
+  function reloadForDialog() {
+    dialogs.setDialogConflict(null);
+    setDialogReload("loading");
+    getBillingAccount(patient.id)
+      .then((a) => { setAccount(a); setFailed(false); setDialogReload("idle"); })
+      .catch(() => setDialogReload("failed"));
+    listBillableProcedures(patient.id).then((r) => { setReady(r); setReadyFailed(false); }).catch(() => setReadyFailed(true));
+    loadSecondary();
+  }
   const dialogBanner = dialogs.dialogConflict
-    ? <ConcurrencyConflictBanner problem={{ error: "concurrency_conflict", entityType: "billing account", entityId: patient.id }} onReload={() => { dialogs.setDialogConflict(null); load(); }} />
+    ? <ConcurrencyConflictBanner problem={{ error: "concurrency_conflict", entityType: "billing account", entityId: patient.id }} onReload={reloadForDialog} />
     : null;
 
   return (
@@ -157,7 +169,7 @@ function BillingPanelForPatient({ patient, canWrite = false, canCollect = false,
       {section === "account" && (
         <BillingAccountSection patient={patient} account={account} canWrite={canWrite} canPay={canPay} responsibility={responsibility} methods={methods} payerChoices={payerChoices}
           dialogs={dialogs} justSaved={justSaved.is} onChanged={changed} onResponsibilityChanged={responsibilityChanged}
-          onConflict={() => setConflict(true)} onStart={starting}
+          onConflict={() => setConflict(true)} onStart={starting} dialogReload={dialogReload} onDialogReload={reloadForDialog} onDialogClosed={() => setDialogReload("idle")}
           onReceipt={(n) => navigate(`/patients/${patient.id}/${billingSectionPath("statements")}`, { state: { receipt: n } satisfies ReceiptRequest })} />
       )}
       {section === "procedures" && <BillableProcedures patientId={patient.id} procedures={ready} canWrite={canWrite} onBilled={changed} />}

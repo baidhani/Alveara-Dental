@@ -40,7 +40,8 @@ public sealed record DocumentEditInput(Guid? CategoryId, DateOnly? DocumentDate,
 public sealed record DocumentHistoryEntry(long EventNumber, string Kind, DateTimeOffset AtUtc, string ByName, string? FromCategoryName, string? ToCategoryName, Guid? RelatedDocumentId);
 
 /// <summary>One inactivation or reactivation: what the document moved to, why (an inactivation always says), who and when.</summary>
-public sealed record StatusChangeEntry(string ToStatus, string? Reason, string ByName, DateTimeOffset AtUtc);
+/// <param name="SameInstantOrderUnknown">U-123: true when this change shares its time with another one and their recorded order is not known (written before the order was stored).</param>
+public sealed record StatusChangeEntry(string ToStatus, string? Reason, string ByName, DateTimeOffset AtUtc, bool SameInstantOrderUnknown = false);
 
 public sealed record DocumentDetail(DocumentView Document, IReadOnlyList<DocumentHistoryEntry> History, IReadOnlyList<StatusChangeEntry>? StatusChanges = null);
 

@@ -16,6 +16,8 @@ public record CancelBody(string? Category, string? Note, string? RowVersion);   
 public record RowVersionBody(string? RowVersion);
 public record KeepDespiteBlockBody(string? Reason, string? RowVersion);
 public record NotesBody(string? Notes, string? RowVersion);
+/// <summary>ALV-N036: a replace request (brief rev3 section 3); null optional fields take the defaults.</summary>
+public record ReplaceBody(string? RowVersion, Guid? AppointmentTypeId, int? DurationMinutes, Guid? ProviderId, Guid? OperatoryId, string? StartLocal, string? Reason, string? Notes);
 
 /// <summary>
 /// STORY-004: scheduling. Booking needs <see cref="Permission.ManageAppointments"/> (front desk, office manager, admin); reading the schedule needs
@@ -136,6 +138,31 @@ public class AppointmentsController(AppointmentScheduler scheduler, AppointmentM
     [RequireCsrfToken]
     public Task<IActionResult> Notes(Guid id, [FromBody] NotesBody body, CancellationToken ct) =>
         Run(async () => Ok(await manager.UpdateNotesAsync(id, body.Notes, body.RowVersion, Actor, ct)));
+
+    /// <summary>
+    /// ALV-N036: replace an appointment - cancel it as replaced and book a linked new one in one transaction. ViewSchedule at the route; the service checks ReassignAppointmentProvider
+    /// (an audited 403 replace_not_permitted). Idempotency-Key required; 201 when created, 200 on a replay.
+    /// </summary>
+    [HttpPost("{id:guid}/replace")]
+    [RequirePermission(Permission.ViewSchedule)]
+    [RequireCsrfToken]
+    public Task<IActionResult> Replace(Guid id, [FromBody] ReplaceBody body, [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey,
+        [FromServices] AppointmentReplacementService replacements, CancellationToken ct)
+    {
+        DateTime? startLocal = null;
+        if (body.StartLocal is not null)
+        {
+            if (!DateTime.TryParseExact(body.StartLocal, LocalFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
+                return Task.FromResult<IActionResult>(BadRequest(new { error = "invalid_local_time", message = "The start must be a practice-local date and time like 2030-01-14T09:00." }));
+            startLocal = parsed;
+        }
+        var request = new ReplaceAppointmentRequest(body.RowVersion, body.AppointmentTypeId, body.DurationMinutes, body.ProviderId, body.OperatoryId, startLocal, body.Reason, body.Notes);
+        return Run(async () =>
+        {
+            var result = await replacements.ReplaceAsync(id, request, idempotencyKey, VisitActor, ct);
+            return result.Created ? Created($"/api/appointments/{result.Replacement.Id}", result) : Ok(result);
+        });
+    }
 
     // ---------- STORY-011: patient flow ----------
     // ALV-N021 A2 (briefing 5.4): these legacy routes run the SAME visit policy as visits/{id}/state; ManageAppointments is no longer sufficient (or needed) for any visit move.

@@ -17,7 +17,7 @@ export function LedgerEntryRecords({ query, drill, title, timeZone, onClose }: C
       columns={[
         { header: "Recorded", cell: (r) => formatMoment(r.recordedAtUtc, timeZone) },
         { header: "Entry", cell: (r) => `No. ${r.entryNumber}` },
-        { header: "Kind", cell: (r) => words(r.kind) },
+        { header: "Kind", cell: (r) => (r.kind === "NoShowFee" ? "No-show fee" : words(r.kind)) },
         { header: "Effect on what is owed", cell: (r) => money(r.amount) },
         { header: "Method", cell: (r) => r.paymentMethod ?? "None" },
         { header: "Procedure code", cell: (r) => r.procedureCode ?? "None" },

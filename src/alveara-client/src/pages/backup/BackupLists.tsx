@@ -8,7 +8,7 @@ import { requestCloseActive } from "../../components/surface/useSurface";
 import { ApiError } from "../../services/authApi";
 import { removeRestoreTarget, verifyBackupHash } from "../../services/backupApi";
 import type { BackupNotification, BackupRecord, RestoreDrill, VerificationStatus } from "../../services/backupApi";
-import { assetLabel, describeBackupCode, describeBackupError, formatBytes } from "./backupMessages";
+import { assetLabel, backupAlertInWords, describeBackupCode, describeBackupError, formatBytes } from "./backupMessages";
 import { showInstant } from "../../time/practiceTime";
 import { RESTORE_OPENER_ATTR, openerKey } from "./restoreLinks";
 import { drillStartLabels, drillStartText } from "./drillLabels";
@@ -51,55 +51,57 @@ export function BackupHistory({ records, canManage, onChanged, onRestore }: { re
   return (
     <section className="alv-config-panel" aria-label="Backup history">
       <h2 className="alv-config-panel__form-title">Backup history</h2>
-      <table className="alv-config-panel__table">
-        <thead>
-          <tr>
-            <th>Started</th>
-            <th>Type</th>
-            <th>Result</th>
-            <th>Size</th>
-            <th>Contains</th>
-            <th>Verification</th>
-            {canManage && <th>Actions</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {records.map((r) => (
-            <tr key={r.id}>
-              <td>{when(r.startedAtUtc)}</td>
-              <td>{r.kind}</td>
-              <td>
-                <span className={`alv-status-badge alv-status-badge--${r.status === "Succeeded" ? "enabled" : r.status === "Failed" ? "disabled" : "neutral"}`}>{r.status}</span>
-                {r.status === "Failed" && <div>{describeBackupCode(r.failureCode, r.failureMessage ?? undefined)}</div>}
-              </td>
-              <td>{formatBytes(r.sizeBytes)}</td>
-              <td>{r.includedAssetClasses.length === 0 ? "-" : r.includedAssetClasses.map(assetLabel).join(", ")}</td>
-              <td>
-                <span className={`alv-status-badge alv-status-badge--${r.verificationStatus === "FullyVerified" ? "enabled" : r.verificationStatus === "VerificationFailed" ? "disabled" : "neutral"}`}>
-                  {r.status === "Succeeded" ? r.verificationStatus === "FullyVerified" && r.restoreProven ? "Fully verified (restorable)" : VERIFICATION_LABEL[r.verificationStatus] : "-"}
-                </span>
-                {r.verificationStatus === "VerificationFailed" && <div>{describeBackupCode(r.verificationFailureCode)}</div>}
-              </td>
-              {canManage && (
-                <td className="alv-config-panel__actions-cell">
-                  <div className="alv-config-panel__actions">
-                  {r.status === "Succeeded" && (
-                    <>
-                      <Button disabled={busyId !== null} onClick={() => hashCheck(r)} aria-label={`Check file hash for backup of ${when(r.startedAtUtc)}`}>
-                        Check file hash
-                      </Button>
-                      <Button onClick={() => onRestore(r)} aria-label={`Verify or restore backup of ${when(r.startedAtUtc)}`} {...{ [RESTORE_OPENER_ATTR]: openerKey({ kind: "backup", id: r.id }) }}>
-                        Verify / restore…
-                      </Button>
-                    </>
-                  )}
-                  </div>
-                </td>
-              )}
+      <div className="alv-table-scroll" role="region" aria-label="Backups (table)" tabIndex={0}>{/* ALV-N028 G8 (U-103): scrolls inside at a phone width, never the page */}
+        <table className="alv-config-panel__table">
+          <thead>
+            <tr>
+              <th>Started</th>
+              <th>Type</th>
+              <th>Result</th>
+              <th>Size</th>
+              <th>Contains</th>
+              <th>Verification</th>
+              {canManage && <th>Actions</th>}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {records.map((r) => (
+              <tr key={r.id}>
+                <td>{when(r.startedAtUtc)}</td>
+                <td>{r.kind}</td>
+                <td>
+                  <span className={`alv-status-badge alv-status-badge--${r.status === "Succeeded" ? "enabled" : r.status === "Failed" ? "disabled" : "neutral"}`}>{r.status}</span>
+                  {r.status === "Failed" && <div>{describeBackupCode(r.failureCode, r.failureMessage ?? undefined)}</div>}
+                </td>
+                <td>{formatBytes(r.sizeBytes)}</td>
+                <td>{r.includedAssetClasses.length === 0 ? "-" : r.includedAssetClasses.map(assetLabel).join(", ")}</td>
+                <td>
+                  <span className={`alv-status-badge alv-status-badge--${r.verificationStatus === "FullyVerified" ? "enabled" : r.verificationStatus === "VerificationFailed" ? "disabled" : "neutral"}`}>
+                    {r.status === "Succeeded" ? r.verificationStatus === "FullyVerified" && r.restoreProven ? "Fully verified (restorable)" : VERIFICATION_LABEL[r.verificationStatus] : "-"}
+                  </span>
+                  {r.verificationStatus === "VerificationFailed" && <div>{describeBackupCode(r.verificationFailureCode)}</div>}
+                </td>
+                {canManage && (
+                  <td className="alv-config-panel__actions-cell">
+                    <div className="alv-config-panel__actions">
+                    {r.status === "Succeeded" && (
+                      <>
+                        <Button disabled={busyId !== null} onClick={() => hashCheck(r)} aria-label={`Check file hash for backup of ${when(r.startedAtUtc)}`}>
+                          Check file hash
+                        </Button>
+                        <Button onClick={() => onRestore(r)} aria-label={`Verify or restore backup of ${when(r.startedAtUtc)}`} {...{ [RESTORE_OPENER_ATTR]: openerKey({ kind: "backup", id: r.id }) }}>
+                          Verify / restore…
+                        </Button>
+                      </>
+                    )}
+                    </div>
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }
@@ -174,35 +176,37 @@ export function RestoreDrillList({ drills, onChanged }: { drills: RestoreDrill[]
     <section className="alv-config-panel" aria-label="Restore drills">
       <h2 id={DRILLS_HEADING} ref={headingRef} tabIndex={-1} className="alv-config-panel__form-title">Restore drills</h2>
       {lastResult && <p className="alv-config-panel__result" role="status">{lastResult}</p>}
-      <table className="alv-config-panel__table">
-        <thead>
-          <tr>
-            <th>Started</th>
-            <th>Outcome</th>
-            <th>Isolated target</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {drills.map((d) => (
-            <tr key={d.id}>
-              <td>{when(d.startedAtUtc)}</td>
-              <td>
-                <span className={`alv-status-badge alv-status-badge--${d.outcome === "Succeeded" ? "enabled" : "disabled"}`}>{d.outcome}</span>
-                {d.outcome === "Failed" && <div>{describeBackupCode(d.failureCode, d.failureMessage ?? undefined)}</div>}
-              </td>
-              <td>{d.targetRemoved ? "removed" : d.outcome === "Succeeded" ? d.targetDatabase : "-"}</td>
-              <td>
-                {d.outcome === "Succeeded" && !d.targetRemoved && (
-                  <Button type="button" onClick={() => { setRemoving(d); setPassword(""); setError(null); }} aria-label={`Remove restored copy from drill started ${labels.get(d.id)}`}>
-                    Remove restored copy
-                  </Button>
-                )}
-              </td>
+      <div className="alv-table-scroll" role="region" aria-label="Drills (table)" tabIndex={0}>{/* ALV-N028 G8 (U-103): scrolls inside at a phone width, never the page */}
+        <table className="alv-config-panel__table">
+          <thead>
+            <tr>
+              <th>Started</th>
+              <th>Outcome</th>
+              <th>Isolated target</th>
+              <th>Actions</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {drills.map((d) => (
+              <tr key={d.id}>
+                <td>{when(d.startedAtUtc)}</td>
+                <td>
+                  <span className={`alv-status-badge alv-status-badge--${d.outcome === "Succeeded" ? "enabled" : "disabled"}`}>{d.outcome}</span>
+                  {d.outcome === "Failed" && <div>{describeBackupCode(d.failureCode, d.failureMessage ?? undefined)}</div>}
+                </td>
+                <td>{d.targetRemoved ? "removed" : d.outcome === "Succeeded" ? d.targetDatabase : "-"}</td>
+                <td>
+                  {d.outcome === "Succeeded" && !d.targetRemoved && (
+                    <Button type="button" onClick={() => { setRemoving(d); setPassword(""); setError(null); }} aria-label={`Remove restored copy from drill started ${labels.get(d.id)}`}>
+                      Remove restored copy
+                    </Button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <ModalDialog open={removing !== null} role="alertdialog" title={`Remove the restored copy from the drill started ${removingLabel}?`}
         description={removing ? `This permanently drops database ${removing.targetDatabase}.` : undefined}
         dirty={password !== ""} busy={busy} onClose={close} returnFocusTo={DRILLS_HEADING}>
@@ -236,7 +240,7 @@ export function NotificationList({ notifications }: { notifications: BackupNotif
       <ul>
         {notifications.map((n) => (
           <li key={n.id}>
-            {when(n.createdAtUtc)} - {n.kind}: {n.message}{" "}
+            {when(n.createdAtUtc)} - {n.kind}: {backupAlertInWords(n.message)}{" "}
             <span className={`alv-status-badge alv-status-badge--${n.delivery === "Delivered" ? "enabled" : n.delivery === "Failed" ? "disabled" : "neutral"}`}>
               {n.delivery === "Failed" ? "Delivery failed" : n.delivery}
             </span>

@@ -52,6 +52,12 @@ public sealed class ChainHostFactory(ChainPracticeClock? clock, ChainControlOpti
         }
         builder.ConfigureServices(services =>
         {
+            // ALV-N028 A-H1: walkthrough failure diagnostics (RequestDiagnostics.cs), only when the runner asks for them; registered first, so outermost
+            if (RequestDiagnosticsLog.FromEnvironment() is { } requestLog)
+            {
+                services.AddSingleton(requestLog);
+                services.AddTransient<IStartupFilter, RequestDiagnosticsStartupFilter>();
+            }
             if (Clock is not null)
             {
                 services.RemoveAll<IPracticeClock>();

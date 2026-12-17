@@ -10,7 +10,13 @@ public static class BillingKinds
     public const string Reversal = "Reversal";
     /// <summary>ALV-007-C02: money returned to a payer. Positive (it raises the balance owed, as undoing part of a payment does); it names the one payment it returns part of.</summary>
     public const string Refund = "Refund";
-    public static readonly IReadOnlyList<string> All = [Charge, Payment, Adjustment, Reversal, Refund];
+    /// <summary>ALV-N032 (OD-35, D-7): the fee an automatic no-show posts when the practice charges one. Positive, names its appointment, never a plan procedure; payable and reversible like a
+    /// charge (D-5); at most one per appointment, ever. Never clinical production.</summary>
+    public const string NoShowFee = "NoShowFee";
+    public static readonly IReadOnlyList<string> All = [Charge, Payment, Adjustment, Reversal, Refund, NoShowFee];
+    /// <summary>ALV-N032 (D-5): the kinds a payment can be applied to and that stay open until paid.</summary>
+    public static readonly IReadOnlyList<string> Chargeable = [Charge, NoShowFee];
+    public static bool IsChargeable(string kind) => kind is Charge or NoShowFee;
 }
 
 /// <summary>How a payment was received. A fixed list in this story; making it configurable is ALV-007-C01's.</summary>
@@ -45,7 +51,8 @@ public class BillingAccount
     public Guid Id { get; set; }
     public Guid PatientId { get; set; }
     public DateTimeOffset CreatedAtUtc { get; set; }
-    public Guid CreatedByUserId { get; set; }
+    /// <summary>Who opened the account. ALV-N032 (D-3, review R02): null when the automatic no-show job opened it for a fee (shown as System; the audit names the automatic no-show).</summary>
+    public Guid? CreatedByUserId { get; set; }
     /// <summary>Set on every entry, so the row changes and <see cref="RowVersion"/> moves with it.</summary>
     public DateTimeOffset? UpdatedAtUtc { get; set; }
     public byte[] RowVersion { get; set; } = [];
@@ -77,7 +84,10 @@ public class BillingEntry
     /// <summary>The caller's key for the save that made this entry; unique per account, so a retry returns the entry instead of making a second one.</summary>
     public required string IdempotencyKey { get; set; }
     public DateTimeOffset RecordedAtUtc { get; set; }
-    public Guid RecordedByUserId { get; set; }
+    /// <summary>Who recorded the entry. ALV-N032 (D-3): null only on a <see cref="BillingKinds.NoShowFee"/> posted by the automatic no-show job (CHECK); shown as System.</summary>
+    public Guid? RecordedByUserId { get; set; }
+    /// <summary>ALV-N032: the appointment a <see cref="BillingKinds.NoShowFee"/> is for (its own patient's, trigger 51327); null on every other kind.</summary>
+    public Guid? AppointmentId { get; set; }
     /// <summary>ALV-007-C01, Reversal only: the entry this one undoes. An entry is reversed at most once, a reversal is never itself reversed, and its amount is the opposite of that entry's.</summary>
     public Guid? ReversesEntryId { get; set; }
     /// <summary>ALV-007-C01: ties the entries made by one operation together (for example the charge ALV-008-C01 makes when it completes a procedure) across the audit log and the caller's own records.</summary>

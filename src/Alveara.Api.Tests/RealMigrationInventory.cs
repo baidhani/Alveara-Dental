@@ -35,6 +35,8 @@ public static class RealMigrationInventory
         new(typeof(MigrationTests), RealMigrationReason.MigratesFromAnEmptyDatabase, true),
         new(typeof(MigrationUpgradeTests), RealMigrationReason.MigratesFromAnEmptyDatabase, true),
         new(typeof(AlternateCollationAuditMigrationTests), RealMigrationReason.MigratesFromAnEmptyDatabase, true),   // ALV-N027 slice 5 Part D2: a database with another default collation, from empty
+        new(typeof(HistoryRecordSequenceMigrationTests), RealMigrationReason.MigratesFromAnEmptyDatabase, true),   // ALV-N028 preflight G9 (U-123): AddHistoryRecordSequence on a populated database; listed by G8
+        new(typeof(RepairMergeGuardDriftMigrationTests), RealMigrationReason.MigratesFromAnEmptyDatabase, true),   // ALV-N028 preflight G9 (U-125): RepairMergeGuardDrift up and down; listed by G8
 
         // Real create-and-migrate path: the fixture itself (initialisation and its failures, teardown, retries, file locations).
         new(typeof(TestDatabaseInitFailureCleanupTests), RealMigrationReason.TestsTheFixtureItself, false),
@@ -83,6 +85,7 @@ public static class RealMigrationInventory
         new(typeof(MfaRecoveryMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N033: MFA recovery flag and handoffs, refused-rollback guard 51317
         new(typeof(LoginThemeRotationMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N029: sign-in theme schedule columns, rotation list and epochs
         new(typeof(StaffProfileMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N035: staff profile fields, non-unique DisplayName, refused-rollback guard 51320
+        new(typeof(AppointmentReplacementMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N036: replacement link and fingerprint, refused-rollback guard 51321
         new(typeof(MrnMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N025 slice 3 (listed by ALV-N030, U-036)
         new(typeof(DemographicsMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N025 slice 4 (listed by ALV-N030, U-036)
         new(typeof(PatientAccessTrailTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N025 slice 5: proves a rollback past AddPatientAccessAudit is refused (listed by ALV-N030, U-036)
@@ -93,6 +96,9 @@ public static class RealMigrationInventory
         new(typeof(PrescriptionSchemaTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),
         new(typeof(PrescriptionWorkflowSchemaTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),
         new(typeof(TreatmentPlanRevisionMigrationTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),
+        new(typeof(ConfirmationReminderSchemaTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N031 S1: AddConfirmationReminders down and up (missing from the list since 2e41954; found by G8)
+        new(typeof(LateNoShowSchemaTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N032 S1: AddLateArrivalAndNoShow down and up (missing since aed3fd1; found by G8)
+        new(typeof(N026MigrationRollbackGuardTests), RealMigrationReason.RollsTheSchemaBackAndForwardOnAClone, true),   // ALV-N028 Stage 1 C2: L054 rollback guards 51304/51306/51308/51310, classification, link merge after upgrade
     ];
 
     /// <summary>

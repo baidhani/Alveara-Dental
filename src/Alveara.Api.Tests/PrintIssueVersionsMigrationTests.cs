@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -175,7 +175,13 @@ UNION ALL SELECT CONCAT(N'c|', [Id], N'|', CONVERT(nvarchar(40), CONVERT(varbina
         Assert.Equal("Rollback refused: documents issued with the slice 8 print versions exist (code print_versions_in_use). Nothing was changed. Restore the pre-upgrade backup to roll back.", message);   // a code only: no value, id, name or count
         Assert.Equal(definitions, await DefinitionsAsync());
         Assert.Equal(rows, await RowsAsync());
+        // ALV-N028 Stage 1 (stale-test correction): a rollback first undoes every LATER migration, each in its own transaction, then this one refuses. So the history must end exactly at
+        // this migration (the prefix of the history before the attempt), and the upgrade to head must restore the full history; the whole-history equality held only while this was the newest migration.
+        Assert.Equal(history.Where(m => string.CompareOrdinal(m, history.Single(h => h.EndsWith(ThisMigration, StringComparison.Ordinal))) <= 0).ToList(), await HistoryAsync());
+        await MigrateUpAsync();
         Assert.Equal(history, await HistoryAsync());
+        Assert.Equal(definitions, await DefinitionsAsync());
+        Assert.Equal(rows, await RowsAsync());
     }
 
     // ---------- test 3, clone C: the Up batch with an injected fault rolls back atomically ----------

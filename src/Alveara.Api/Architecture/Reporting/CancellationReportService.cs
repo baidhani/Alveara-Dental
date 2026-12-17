@@ -37,7 +37,8 @@ public sealed record CancellationTypeRow(Guid AppointmentTypeId, string TypeName
 
 /// <summary>The cancellations and no-shows report. The providers and the types are two cuts of the same appointments, and the lead times cut the cancelled ones; <see cref="Reconciled"/> says each adds up.</summary>
 public sealed record CancellationData(CancellationCounts Totals, IReadOnlyList<CancellationLeadTimeRow> LeadTimes, IReadOnlyList<CancellationProviderRow> Providers, IReadOnlyList<CancellationTypeRow> Types, bool Reconciled,
-    IReadOnlyList<CancellationCategoryRow>? Categories = null);
+    IReadOnlyList<CancellationCategoryRow>? Categories = null,
+    int Replaced = 0);   // ALV-N036: replaced originals in range, shown on their own line ("Replaced (not counted as cancellations)") and in none of the counts above
 
 /// <summary>
 /// ALV-N006 slice 4: cancellations and no-shows. Source: the appointments that start in the range (any booking status) with their booked provider, type and the time the status changed. The rates are fractions of the appointments
@@ -78,7 +79,8 @@ public class CancellationReportService(AlveraDbContext db, IPracticeClock clock,
             }).ToList();
             var reconciled = totals.Booked == independent && providers.Sum(p => p.Counts.Booked) == independent && types.Sum(t => t.Counts.Booked) == independent && leadTimes.Sum(l => l.Cancelled) == totals.Cancelled
                 && categories.Sum(c => c.Cancelled) == totals.Cancelled;
-            data = new CancellationData(totals, leadTimes, providers, types, reconciled, categories);
+            var replaced = await ReportSupport.ReplacedOriginals(db, filter).CountAsync(ct);
+            data = new CancellationData(totals, leadTimes, providers, types, reconciled, categories, replaced);
         }
 
         await ReportSupport.AuditAsync(db, log, ReportIds.Cancellations, false, filter, data.Totals.Booked, actor, ct);

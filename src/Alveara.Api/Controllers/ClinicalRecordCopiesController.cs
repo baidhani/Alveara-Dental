@@ -21,7 +21,8 @@ public record IssueRecordCopyRequest(string? IdempotencyKey);   // ALV-N026 S8
 /// </summary>
 [ApiController]
 [Authorize]
-public class ClinicalRecordCopiesController(ClinicalRecordCopyService copies, PdfEngine pdf, IPracticeClock clock, AlveraDbContext db) : ControllerBase
+public class ClinicalRecordCopiesController(ClinicalRecordCopyService copies, PdfEngine pdf, IPracticeClock clock, AlveraDbContext db,
+    Alveara.Api.Architecture.Patients.Portability.Package.IExportAuthorization authorization) : ControllerBase
 {
     private Guid Actor => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
@@ -43,6 +44,18 @@ public class ClinicalRecordCopiesController(ClinicalRecordCopyService copies, Pd
             catch (PdfEngineException ex)
             {
                 return StatusCode(ex.StatusCode, new { error = ex.Code, message = ex.Message });
+            }
+            try
+            {
+                // ALV-N028 preflight G5 (OD-10): the last look before the complete copy leaves - still allowed to see every part of it
+                await authorization.EnsureFullAccessAsync(Actor, Alveara.Api.Architecture.Patients.Portability.Package.CompleteRecordAccess.ForRecordCopy, ct);
+            }
+            catch (PatientException)
+            {
+                AuditService.Record(db, "ClinicalRecordCopyWithheld", nameof(ClinicalRecordCopyIssue), issued.Issue.Id, Actor,
+                    "The clinical record copy was not delivered: the permission to see all of it was no longer held.", correlationId: issued.Issue.CorrelationId);
+                await db.SaveChangesAsync(CancellationToken.None);
+                throw;
             }
             await new PatientAccessRecorder(db).RecordPrintAsync(patientId, "ReadableRecord", issued.Issue.Id, Actor, now, ct);
             AuditService.Record(db, "ClinicalRecordCopyPdfProduced", nameof(ClinicalRecordCopyIssue), issued.Issue.Id, Actor,

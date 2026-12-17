@@ -6,7 +6,7 @@ export interface SystemStatus {
   database: { reachable: boolean };
   backgroundRunner: { status: "not_yet_polled" | "healthy" | "stale"; lastPollUtc: string | null };
   /** Whether this server is configured with the deployment settings (practice time zone, Data Protection name) its data was created under. */
-  deployment?: { state: "unchecked" | "ok" | "mismatch"; mismatches: { setting: string; recorded: string; current: string }[] };
+  deployment?: { state: "unchecked" | "ok" | "mismatch"; mismatches: { setting: string; recorded: string | null; current: string | null }[] };   // ALV-N028 G5 (U-055): the values only for a signed-in administrator
 }
 
 export type SystemStatusFetchState =

@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { walkthroughBaseURL, walkthroughWebServer } from "./playwright.browsers";
 
 /**
  * ALV-N027 slice 6 Part B (Addendum 05 rev 4, section 8 "Walkthrough"): config for provider-specialty-real-backend.spec.ts ONLY. Run it with
@@ -13,12 +14,7 @@ export default defineConfig({
   workers: 1,
   timeout: 300_000,
   reporter: [["list"]],
-  use: { baseURL: "http://localhost:5173", actionTimeout: 15_000 },   // a missing control fails in 15 s, not at the 5-minute test timeout
+  use: { baseURL: walkthroughBaseURL(), actionTimeout: 15_000 },   // a missing control fails in 15 s, not at the 5-minute test timeout
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: {
-    command: "npm run dev -- --port 5173",
-    url: "http://localhost:5173",
-    reuseExistingServer: true,
-    timeout: 30_000,
-  },
+  webServer: walkthroughWebServer(),   // ALV-N028 A-H1: none in host mode (the official regression); the Vite dev server only with ALV_WALKTHROUGH_SERVING=dev
 });

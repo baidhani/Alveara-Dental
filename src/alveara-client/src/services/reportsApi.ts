@@ -71,6 +71,8 @@ export interface CancellationsData {
   providers: { providerProfileId: string; providerName: string; counts: CancellationCounts }[];
   types: { appointmentTypeId: string; typeName: string; counts: CancellationCounts }[];
   reconciled: boolean;
+  /** ALV-N036: appointments replaced by a new one in this period; never counted above (the patient still has the replacement). */
+  replaced?: number;
 }
 
 export interface AppointmentRecord { id: string; patientId: string; startUtc: string; durationMinutes: number; providerProfileId: string; operatoryId: string; status: string; flowState: string }

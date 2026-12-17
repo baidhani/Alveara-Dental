@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./support/realBackendTest";
 
 // ALV-N030 S21 (brief 16.4): the screens a browser shows when the server is not ready for use, rendered by the real client against the real application
 // (ChainHost under Test) started by scripts/Invoke-RealBackendWalkthrough.ps1 with -DatabaseState NotInstalled or UpgradeRequired. The third state - setup,

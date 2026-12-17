@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./support/realBackendTest";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -247,7 +247,9 @@ test("STATEMENT: version 3 marks the reversed line and explains the adjustments,
   await billing.getByRole("button", { name: "Issue this statement" }).click();
   await expect(docsStatus(billing)).toContainText("Statement 1 issued.");
   const issued = (await api(billing, "get", `/api/patients/${ids.ann}/billing/documents`)).body.find((d: any) => d.documentType === "Statement");
-  expect(issued.templateVersion).toBe(4);                                                       // ALV-N026 S5: template v4 (server-made PDF with MRN); v3's reversed line and adjustment note carried forward
+  // ALV-N027 slice 8 (Amendment 01 A4, commit 465b05e): template v5 is current. Its content is identical to v4 (ALV-N026 S5: server-made PDF with
+  // MRN; v3's reversed line and adjustment note carried forward) except TemplateVersion = 5; only its PDF prints dates differently ("14 Jan 2030").
+  expect(issued.templateVersion).toBe(5);
   const csv = await (await billing.request.get(`/api/patients/${ids.ann}/billing/documents/${issued.id}/csv`)).text();
   const lines = csv.split("\r\n");
   expect(lines.slice(0, 3)).toEqual([expect.stringMatching(/^Practice,/), "Patient,Ann Alder", "Statement,1"]);

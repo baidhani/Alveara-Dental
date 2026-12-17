@@ -16,6 +16,7 @@ import { SafetyHistory } from "./SafetyHistory";
 import { when } from "./safetyText";
 import "./Safety.css";
 import { useDateFormat } from "../../time/dateFormat";
+import { formatDateOnly } from "../../components/dateOnly";
 
 type Mode = "view" | "receive" | "resolve" | "cancel" | "document";
 
@@ -56,7 +57,7 @@ export function ClearanceCard({ patientId, clearance: c, canWrite, busy, run, ju
           {c.receivedAtUtc ? ` · Received ${when(c.receivedAtUtc)} by ${c.receivedByName ?? "a staff member"}${c.receivedNote ? `: ${c.receivedNote}` : ""}` : ""}
         </p>
         {c.closedAtUtc && <p className="alv-clinical__meta">{c.status === "Resolved" ? "Resolved" : "Cancelled"} {when(c.closedAtUtc)} by {c.closedByName ?? "a staff member"}: {c.closingReason}</p>}
-        {c.documentId && <p className="alv-clinical__meta">Supporting document: {c.documentName ?? "a document of this patient"}</p>}
+        {c.documentId && <p className="alv-clinical__meta">Supporting document: {c.documentFileName && c.documentDate ? `${c.documentFileName} (${formatDateOnly(c.documentDate)})` : c.documentName ?? "a document of this patient"}</p>}
         {c.documentReference && <p className="alv-clinical__meta">Free-text reference (legacy): {c.documentReference}</p>}{/* ALV-N022 A3 (D-1 B): kept, shown as legacy */}
         {c.documentPending && <p className="alv-clinical__note" role="note">Supporting document not yet attached.{canWrite ? " Attach the reference when it arrives." : ""}</p>}
         <SafetyHistory kind="clearance" id={c.id} name={label} version={c.rowVersion} />

@@ -74,7 +74,8 @@ public sealed record IssuedDocumentView(Guid Id, string DocumentType, int Docume
 public sealed record IssuedDocumentDetail(IssuedDocumentView Document, StatementContent? Statement, ReceiptContent? Receipt, IReadOnlyList<string> CurrentStatus);
 
 /// <summary>One thing that happened on an account, from the preserved history, with the completed procedure behind a charge named in <c>Source</c>.</summary>
-public sealed record TimelineEvent(DateTimeOffset AtUtc, string Type, int? Number, string Summary, decimal? Amount, string? Source, string? ActorName, Guid? PlanItemId = null, Guid? CompletedProcedureId = null);
+public sealed record TimelineEvent(DateTimeOffset AtUtc, string Type, int? Number, string Summary, decimal? Amount, string? Source, string? ActorName, Guid? PlanItemId = null, Guid? CompletedProcedureId = null,
+    DateOnly? SourcePerformedOn = null, DateTimeOffset? AppointmentStartUtc = null);   // ALV-N028 G5 (U-094): the practice-local date in Source, as its own field, so the screen can show it in the practice date format; ALV-N028 preflight (U-119): a no-show fee's appointment start, so the screen shows it in the practice date and time format
 
 /// <summary>What is open on the account now, by age. Live aging uses the latest amendment of a completed procedure's performed time; an issued document ages as it did on its own day.</summary>
 public sealed record AgingView(DateTimeOffset AsOfUtc, string Currency, DocumentAging Buckets, IReadOnlyList<DocumentOpenCharge> OpenCharges);

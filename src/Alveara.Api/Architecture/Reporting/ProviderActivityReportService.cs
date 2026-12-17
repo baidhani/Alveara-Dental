@@ -40,7 +40,7 @@ public class ProviderActivityReportService(AlveraDbContext db, IPracticeClock cl
         await using (var session = await ReportReadSession.OpenAsync(db, log, ct))
         {
             consistency = session.ReadConsistency;
-            var booked = db.Appointments.AsNoTracking().Where(a => a.StartUtc >= filter.StartUtc && a.StartUtc < filter.EndUtc);
+            var booked = ReportSupport.NotReplaced(db.Appointments.AsNoTracking()).Where(a => a.StartUtc >= filter.StartUtc && a.StartUtc < filter.EndUtc);   // ALV-N036
             if (chosen.Length > 0) booked = booked.Where(a => chosen.Contains(a.ProviderProfileId));
             var visits = CompletedVisits(db, filter).Select(a => new { Provider = a.VisitProviderProfileId ?? a.ProviderProfileId });
             if (chosen.Length > 0) visits = visits.Where(v => chosen.Contains(v.Provider));

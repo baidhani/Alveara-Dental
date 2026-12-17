@@ -1,0 +1,342 @@
+{
+ "schema": "alv-n028-stage2-environment/1",
+ "takenAtUtc": "2026-12-17T15:57:02.170Z",
+ "candidate": "72161ecd93098a9dab7180203066e2957b3a9b36",
+ "ok": true,
+ "checks": [
+  {
+   "name": "HEAD is the candidate",
+   "ok": true,
+   "got": "72161ecd93098a9dab7180203066e2957b3a9b36",
+   "expected": "72161ecd93098a9dab7180203066e2957b3a9b36"
+  },
+  {
+   "name": "working tree clean",
+   "ok": true,
+   "got": "(clean)",
+   "expected": "(clean)"
+  },
+  {
+   "name": "product paths identical to 9e580f1 (except 25 authorized file(s))",
+   "ok": true,
+   "got": "git diff --quiet exit 0",
+   "expected": "exit 0"
+  },
+  {
+   "name": "authorized exception src/alveara-client/package.json (owner Option A 2026-12-14, RR_UPGRADE_RECORD.md)",
+   "ok": true,
+   "got": "fe98dadc8e9c72b537509e840da8ea4dfebdebcc6fdcde6d07af431b34325532",
+   "expected": "fe98dadc8e9c72b537509e840da8ea4dfebdebcc6fdcde6d07af431b34325532"
+  },
+  {
+   "name": "authorized exception src/alveara-client/package-lock.json (owner Option A 2026-12-14, RR_UPGRADE_RECORD.md)",
+   "ok": true,
+   "got": "c95ffdffc454d8aa94d86be7de14c6b9c7b036331fcae341fee07852a19bcb05",
+   "expected": "c95ffdffc454d8aa94d86be7de14c6b9c7b036331fcae341fee07852a19bcb05"
+  },
+  {
+   "name": "authorized exception src/Alveara.Api/Architecture/FollowUps/FollowUpService.cs (owner approval 2026-12-15, U-132 fix (FREEZE_RECORD_R14.md))",
+   "ok": true,
+   "got": "6d4a281f31c0804094ee319c4a3bc7068245fc8f40015864c286af792fd2f29e",
+   "expected": "6d4a281f31c0804094ee319c4a3bc7068245fc8f40015864c286af792fd2f29e"
+  },
+  {
+   "name": "authorized exception src/Alveara.Api/Architecture/Completion/CompletedProcedureService.Readiness.cs (owner approval 2026-12-15, U-135 Option A (A-H1_U135_FIX_RECORD.md))",
+   "ok": true,
+   "got": "99425e519e43d2f984e4262f4622890300f93ab040c45bd7732f49fff314bbcd",
+   "expected": "99425e519e43d2f984e4262f4622890300f93ab040c45bd7732f49fff314bbcd"
+  },
+  {
+   "name": "authorized exception src/Alveara.Api/Architecture/Completion/CompletionViews.cs (owner approval 2026-12-15, U-135 Option A (A-H1_U135_FIX_RECORD.md))",
+   "ok": true,
+   "got": "6e43c8c80227b581d391b8ac48d82ac2b5fb58be97215240080560765f438a1d",
+   "expected": "6e43c8c80227b581d391b8ac48d82ac2b5fb58be97215240080560765f438a1d"
+  },
+  {
+   "name": "authorized exception src/alveara-client/src/pages/treatmentplan/TreatmentPlanReviewComplete.tsx (owner approval 2026-12-15, U-135 Option A (A-H1_U135_FIX_RECORD.md))",
+   "ok": true,
+   "got": "dff9b7e7f0fa1d52ba751052a622aa62c6eac92d60a083387c359a876dab76aa",
+   "expected": "dff9b7e7f0fa1d52ba751052a622aa62c6eac92d60a083387c359a876dab76aa"
+  },
+  {
+   "name": "authorized exception src/alveara-client/src/pages/treatmentplan/TreatmentPlanReviewComplete.test.tsx (owner approval 2026-12-15, U-135 Option A (A-H1_U135_FIX_RECORD.md))",
+   "ok": true,
+   "got": "ab2aa96f6a5323b9eb6651dfbce996c0c8183be1da9b764531da9956137a2324",
+   "expected": "ab2aa96f6a5323b9eb6651dfbce996c0c8183be1da9b764531da9956137a2324"
+  },
+  {
+   "name": "authorized exception src/alveara-client/src/pages/treatmentplan/TreatmentPlanReviewComplete.performedTime.test.tsx (owner approval 2026-12-15, U-135 Option A (A-H1_U135_FIX_RECORD.md))",
+   "ok": true,
+   "got": "13a31952c0b21383cf2aa9738b13cc375a06ff725b3928da7444241efc05ae7f",
+   "expected": "13a31952c0b21383cf2aa9738b13cc375a06ff725b3928da7444241efc05ae7f"
+  },
+  {
+   "name": "authorized exception src/alveara-client/src/pages/treatmentplan/performedDefault.ts (owner approval 2026-12-15, U-135 Option A (A-H1_U135_FIX_RECORD.md))",
+   "ok": true,
+   "got": "9cd90b932acd9e773039fc0f6991f99a9b6bc1ce73028fee45361ecb56e907b9",
+   "expected": "9cd90b932acd9e773039fc0f6991f99a9b6bc1ce73028fee45361ecb56e907b9"
+  },
+  {
+   "name": "authorized exception src/alveara-client/src/pages/treatmentplan/performedDefault.test.ts (owner approval 2026-12-15, U-135 Option A (A-H1_U135_FIX_RECORD.md))",
+   "ok": true,
+   "got": "160795a5505a3a109f1da5f3073d9b5ef5f5ae96f3d377eac74b6feb81c34537",
+   "expected": "160795a5505a3a109f1da5f3073d9b5ef5f5ae96f3d377eac74b6feb81c34537"
+  },
+  {
+   "name": "authorized exception src/alveara-client/src/services/completionApi.ts (owner approval 2026-12-15, U-135 Option A (A-H1_U135_FIX_RECORD.md))",
+   "ok": true,
+   "got": "789df06511e1a2539860275396ff97489acd5e710c6e5338361fc968711c410d",
+   "expected": "789df06511e1a2539860275396ff97489acd5e710c6e5338361fc968711c410d"
+  },
+  {
+   "name": "authorized exception src/alveara-client/chain/harness.ts (owner approval 2026-12-15, U-137 closed-snapshot fix (FREEZE_RECORD_R19.md))",
+   "ok": true,
+   "got": "01c3f2c2262c986fdb1e2e9e02d8446f7715ac2ee0dd49b293bf25bfc5c08fe5",
+   "expected": "01c3f2c2262c986fdb1e2e9e02d8446f7715ac2ee0dd49b293bf25bfc5c08fe5"
+  },
+  {
+   "name": "authorized exception src/alveara-client/chain/selftest/drain-deadline.selftest.ts (owner approval 2026-12-15, U-137 closed-snapshot fix (FREEZE_RECORD_R19.md))",
+   "ok": true,
+   "got": "c58d94e494eddf470bdd2c2a1a8536aba9a1b5f8433993f4dbc0cb78f3baca06",
+   "expected": "c58d94e494eddf470bdd2c2a1a8536aba9a1b5f8433993f4dbc0cb78f3baca06"
+  },
+  {
+   "name": "authorized exception src/alveara-client/src/pages/billing/BillingPanel.tsx (owner approval 2026-12-16, U-139 Option A (FREEZE_RECORD_R22.md))",
+   "ok": true,
+   "got": "aa979fc6cad8c946d3ceeb8aa37d2dc5f237d3ffc39c55e7031726cf831a4dd4",
+   "expected": "aa979fc6cad8c946d3ceeb8aa37d2dc5f237d3ffc39c55e7031726cf831a4dd4"
+  },
+  {
+   "name": "authorized exception src/alveara-client/src/pages/billing/BillingAccountSection.tsx (owner approval 2026-12-16, U-139 Option A (FREEZE_RECORD_R22.md))",
+   "ok": true,
+   "got": "8947b6d37abe74fe847e8dcd9375270f9f89a6822362ec8aa2b8db9e55379b19",
+   "expected": "8947b6d37abe74fe847e8dcd9375270f9f89a6822362ec8aa2b8db9e55379b19"
+  },
+  {
+   "name": "authorized exception src/alveara-client/src/pages/billing/BillingReverseForm.tsx (owner approval 2026-12-16, U-139 Option A (FREEZE_RECORD_R22.md))",
+   "ok": true,
+   "got": "fe8de1467f4e15fef26d25ab97bb7f1ee58df253a1c951bbef4fbc7de96be43a",
+   "expected": "fe8de1467f4e15fef26d25ab97bb7f1ee58df253a1c951bbef4fbc7de96be43a"
+  },
+  {
+   "name": "authorized exception src/alveara-client/src/pages/billing/BillingReverseReload.test.tsx (owner approval 2026-12-16, U-139 Option A (FREEZE_RECORD_R22.md))",
+   "ok": true,
+   "got": "1c08b48b63899090eb8103429e3e41c118a07fc546db01169f10eff0384620cb",
+   "expected": "1c08b48b63899090eb8103429e3e41c118a07fc546db01169f10eff0384620cb"
+  },
+  {
+   "name": "authorized exception src/Alveara.Api/Architecture/ConfirmationReminders/BusinessCalendar.cs (owner approval 2026-12-16, U-147 (DST resolution through the practice clock); supersedes the U-145 pin)",
+   "ok": true,
+   "got": "58e05055cdf5a6468202ada60de34c21891fcf0520d4f1317930f10707b2bc10",
+   "expected": "58e05055cdf5a6468202ada60de34c21891fcf0520d4f1317930f10707b2bc10"
+  },
+  {
+   "name": "authorized exception src/Alveara.Api/Architecture/ConfirmationReminders/ConfirmationReminderService.cs (owner approval 2026-12-16, U-145 fix (eight invariant-culture sites))",
+   "ok": true,
+   "got": "b5ab0cd5f58ca4b221b74ebdf5ab60f4b2f0e5afe153ec1eed46dbfebda904f9",
+   "expected": "b5ab0cd5f58ca4b221b74ebdf5ab60f4b2f0e5afe153ec1eed46dbfebda904f9"
+  },
+  {
+   "name": "authorized exception src/Alveara.Api/Architecture/Identity/StaffMemberService.cs (owner approval 2026-12-16, U-145 fix (eight invariant-culture sites))",
+   "ok": true,
+   "got": "aad341e933ac3c8474a09ac57e9bd9cf6dcc08ff2bec2973e15993a2f0bf6707",
+   "expected": "aad341e933ac3c8474a09ac57e9bd9cf6dcc08ff2bec2973e15993a2f0bf6707"
+  },
+  {
+   "name": "authorized exception src/Alveara.Api/Architecture/LateNoShow/LateArrival.cs (owner approval 2026-12-16, U-145 fix (eight invariant-culture sites))",
+   "ok": true,
+   "got": "c7e796dab383b951e45778a58ae4d1a232bbb7b382ce4e707e47d0b1af8a09db",
+   "expected": "c7e796dab383b951e45778a58ae4d1a232bbb7b382ce4e707e47d0b1af8a09db"
+  },
+  {
+   "name": "authorized exception src/Alveara.Api/Architecture/LoginPresentation/LoginThemeRotationWriter.cs (owner approval 2026-12-16, U-145 fix (eight invariant-culture sites))",
+   "ok": true,
+   "got": "743c1f22623b70aea0dc76c6b43488049ab739b06693eb42dbd5afd5e1155c38",
+   "expected": "743c1f22623b70aea0dc76c6b43488049ab739b06693eb42dbd5afd5e1155c38"
+  },
+  {
+   "name": "authorized exception src/Alveara.Api/Architecture/Billing/AuditReversalRefusalAttribute.cs (owner approval 2026-12-16, U-146 (reversal-refusal role from the account row; SqlException keeps the 403))",
+   "ok": true,
+   "got": "f4e4260e01bdea0d5187a50b76e8081af2beeb28ef3465808bb118efd41d17f9",
+   "expected": "f4e4260e01bdea0d5187a50b76e8081af2beeb28ef3465808bb118efd41d17f9"
+  },
+  {
+   "name": "authorized exception src/Alveara.Api/Architecture/Time/PracticeClock.cs (owner approval 2026-12-16, U-147 (DST resolution through the practice clock))",
+   "ok": true,
+   "got": "93f7fd96d6b8e5e77434d0b256053e7db004a16d3957488688c24c63cf779618",
+   "expected": "93f7fd96d6b8e5e77434d0b256053e7db004a16d3957488688c24c63cf779618"
+  },
+  {
+   "name": "authorized exception src/Alveara.Api/Architecture/Time/PracticeLocalInput.cs (owner approval 2026-12-16, U-147 (DST resolution through the practice clock))",
+   "ok": true,
+   "got": "8d0fe0040ced1fe46bc971ba5bc9e36e28ee24c38da1cd3f02145784171b4965",
+   "expected": "8d0fe0040ced1fe46bc971ba5bc9e36e28ee24c38da1cd3f02145784171b4965"
+  },
+  {
+   "name": "changes since the approved implementation are tests, tooling and records only",
+   "ok": true,
+   "got": "487 files, all allowed",
+   "expected": "none outside the allowed prefixes"
+  },
+  {
+   "name": "version dotnetSdk",
+   "ok": true,
+   "got": "11.0.101",
+   "expected": "11.0.101"
+  },
+  {
+   "name": "version dotnetEf",
+   "ok": true,
+   "got": "10.0.12",
+   "expected": "10.0.12"
+  },
+  {
+   "name": "version node",
+   "ok": true,
+   "got": "v24.19.0",
+   "expected": "v24.19.0"
+  },
+  {
+   "name": "version npm",
+   "ok": true,
+   "got": "11.17.0",
+   "expected": "11.17.0"
+  },
+  {
+   "name": "version playwright",
+   "ok": true,
+   "got": "1.63.0",
+   "expected": "1.63.0"
+  },
+  {
+   "name": "version vitest",
+   "ok": true,
+   "got": "5.0.2",
+   "expected": "5.0.2"
+  },
+  {
+   "name": "version playwrightBrowsers",
+   "ok": true,
+   "got": "chromium-1243,chromium_headless_shell-1243,firefox-1543",
+   "expected": "chromium-1243,chromium_headless_shell-1243,firefox-1543"
+  },
+  {
+   "name": "version edge",
+   "ok": true,
+   "got": "159.0.4402.55",
+   "expected": "159.0.4402.55"
+  },
+  {
+   "name": "version chrome",
+   "ok": true,
+   "got": "159.0.8154.107",
+   "expected": "159.0.8154.107"
+  },
+  {
+   "name": "version sqlServer",
+   "ok": true,
+   "got": "17.0.1165.4|Express Edition (64-bit)",
+   "expected": "17.0.1165.4|Express Edition (64-bit)"
+  },
+  {
+   "name": "version os",
+   "ok": true,
+   "got": "Microsoft Windows 11 Pro 10.0.26300",
+   "expected": "Microsoft Windows 11 Pro 10.0.26300"
+  },
+  {
+   "name": "PDF engine typst.exe",
+   "ok": true,
+   "got": "081217a463adb006f8894b44227fe4b9c9e91fc85f5463d5948e8370db9bb31e",
+   "expected": "081217a463adb006f8894b44227fe4b9c9e91fc85f5463d5948e8370db9bb31e"
+  },
+  {
+   "name": "PDF engine font NotoSans-Regular.ttf",
+   "ok": true,
+   "got": "478c558ea716033cd60c03438f628dfa75694dcf6b5f6d505a2f05fd2b4f3823",
+   "expected": "478c558ea716033cd60c03438f628dfa75694dcf6b5f6d505a2f05fd2b4f3823"
+  },
+  {
+   "name": "PDF engine font NotoSans-Bold.ttf",
+   "ok": true,
+   "got": "1df075a380fc7cb898acf64c1f7b3b4dd780de3caa860178bf929de35817a913",
+   "expected": "1df075a380fc7cb898acf64c1f7b3b4dd780de3caa860178bf929de35817a913"
+  },
+  {
+   "name": "committed sha256 docs/stabilization/TRACKED_EXCEPTIONS.json",
+   "ok": true,
+   "got": "144ec783a14510668ed17987c78c894d1ace735c79fbf4c4995ebd5e472d5ce7",
+   "expected": "144ec783a14510668ed17987c78c894d1ace735c79fbf4c4995ebd5e472d5ce7"
+  },
+  {
+   "name": "committed sha256 docs/design/evidence/ALV-N028/g9/ALV-N028_G9_CHAIN_MANIFEST.json",
+   "ok": true,
+   "got": "79963a7ba201987123c5bc0841ba92baf46cb11a95b3aafed9f914df09ead250",
+   "expected": "79963a7ba201987123c5bc0841ba92baf46cb11a95b3aafed9f914df09ead250"
+  },
+  {
+   "name": "committed sha256 build/pdf-engine.manifest.json",
+   "ok": true,
+   "got": "b9dfe4b0c34837abb1500b13087281aa2ddf466238fa93d668721e4344100fa3",
+   "expected": "b9dfe4b0c34837abb1500b13087281aa2ddf466238fa93d668721e4344100fa3"
+  },
+  {
+   "name": "committed sha256 .alveara/PROGRAM_REGRESSION_LEDGER.md",
+   "ok": true,
+   "got": "902efd56713b14c2b94c5852864ca14296e4cfb86d86d1e3217e5a86d8e597d4",
+   "expected": "902efd56713b14c2b94c5852864ca14296e4cfb86d86d1e3217e5a86d8e597d4"
+  },
+  {
+   "name": "register status counts",
+   "ok": true,
+   "got": {
+    "CLOSED": 22
+   },
+   "expected": {
+    "CLOSED": 22
+   }
+  },
+  {
+   "name": "coverage map --check",
+   "ok": true,
+   "got": "coverage map current",
+   "expected": "exit 0"
+  },
+  {
+   "name": "no API, chain host, Vite, Playwright, Vitest or test host running",
+   "ok": true,
+   "got": "(none)",
+   "expected": "(none)"
+  },
+  {
+   "name": "port 5072 free",
+   "ok": true,
+   "got": "free",
+   "expected": "free"
+  },
+  {
+   "name": "port 5173 free",
+   "ok": true,
+   "got": "free",
+   "expected": "free"
+  },
+  {
+   "name": "port 4173 free",
+   "ok": true,
+   "got": "free",
+   "expected": "free"
+  },
+  {
+   "name": "port 4174 free",
+   "ok": true,
+   "got": "free",
+   "expected": "free"
+  },
+  {
+   "name": "npm registry reachable (audit source)",
+   "ok": true,
+   "got": "npm ping exit 0",
+   "expected": "exit 0"
+  }
+ ]
+}

@@ -31,7 +31,7 @@ public class VisitActionsTests : IAsyncLifetime
     private async Task<AppointmentActions> ActionsAsync(Guid id, VisitActor actor, Architecture.Time.IPracticeClock? clock = null)
     {
         await using var db = _fixture.CreateContext();
-        return await new VisitActionsService(db, clock ?? VisitDayClock, PolicyTestSupport.Defaults()).ForAsync(id, actor, default);
+        return await new VisitActionsService(db, clock ?? _s.VisitDayClock, PolicyTestSupport.Defaults()).ForAsync(id, actor, default);
     }
 
     /// <summary>The list as a sorted, space-separated string; a disabled action ends in "-".</summary>
@@ -46,9 +46,10 @@ public class VisitActionsTests : IAsyncLifetime
 
     public static TheoryData<string, string, string, string, string, string, string, string, string> Table => new()
     {
+        // ALV-N036: office manager and admin are also offered replace before arrival (ReassignAppointmentProvider)
         // state,                 front desk,                                    booked dentist,          other dentist,  hygienist (unlinked),   assistant,          office manager,                                                         admin (unlinked),                                                              billing
-        { VisitStates.Scheduled,  "confirm reschedule cancel no_show-",          "change_room",            "change_room",  "change_room",          "change_room",      "confirm reschedule cancel no_show- reassign_provider change_room",     "confirm reschedule cancel no_show- reassign_provider change_room",           "" },
-        { VisitStates.Confirmed,  "check_in reschedule cancel no_show-",         "change_room",            "change_room",  "change_room",          "change_room",      "check_in reschedule cancel no_show- reassign_provider change_room",    "check_in reschedule cancel no_show- reassign_provider change_room",          "" },
+        { VisitStates.Scheduled,  "confirm reschedule cancel no_show-",          "change_room",            "change_room",  "change_room",          "change_room",      "confirm reschedule cancel no_show- replace reassign_provider change_room",     "confirm reschedule cancel no_show- replace reassign_provider change_room",           "" },
+        { VisitStates.Confirmed,  "check_in reschedule cancel no_show-",         "change_room",            "change_room",  "change_room",          "change_room",      "check_in reschedule cancel no_show- replace reassign_provider change_room",    "check_in reschedule cancel no_show- replace reassign_provider change_room",          "" },
         { VisitStates.CheckedIn,  "undo_check_in",                               "mark_ready change_room", "mark_ready change_room", "mark_ready change_room", "mark_ready change_room", "undo_check_in reassign_provider change_room",          "mark_ready undo_check_in reassign_provider change_room",                     "" },
         { VisitStates.Ready,      "undo_check_in",                               "seat change_room",       "seat change_room", "seat change_room",  "seat change_room", "undo_check_in reassign_provider change_room",                          "seat undo_check_in reassign_provider change_room",                           "" },
         { VisitStates.Seated,     "",                                            "start_treatment change_room", "change_room", "change_room",       "change_room",      "reassign_provider change_room",                                        "reassign_provider change_room",                                              "" },
@@ -122,7 +123,7 @@ public class VisitActionsTests : IAsyncLifetime
     {
         var a = await _s.MoveAsync(await BookAsync(), VisitStates.Confirmed);
         await using (var db = _fixture.CreateContext())
-            await new BlockedTimeGuard(db, VisitDayClock).AddAsync(_s.ProviderA, At(8), At(12), "Course", true, _s.Actor, default, BlockedTimeLabels.Training);
+            await new BlockedTimeGuard(db, _s.VisitDayClock).AddAsync(_s.ProviderA, At(8), At(12), "Course", true, _s.Actor, default, BlockedTimeLabels.Training);
 
         var list = await ActionsAsync(a.Id, _s.Desk);
         Assert.True(list.BlockFlagged);
@@ -204,7 +205,7 @@ public class VisitActionsTests : IAsyncLifetime
     {
         var a = await BookAsync(9);
         return status == AppointmentStatuses.Cancelled
-            ? await _s.ManageAsync(m => m.CancelAsync(a.Id, AppointmentCancelCategories.Patient, null, a.RowVersion, _s.Actor, default), VisitDayClock)
+            ? await _s.ManageAsync(m => m.CancelAsync(a.Id, AppointmentCancelCategories.Patient, null, a.RowVersion, _s.Actor, default), _s.VisitDayClock)
             : await _s.ManageAsync(m => m.MarkNoShowAsync(a.Id, a.RowVersion, _s.Actor, default), new TestClock(a.StartUtc.AddMinutes(30)));
     }
 

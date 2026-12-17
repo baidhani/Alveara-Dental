@@ -127,6 +127,13 @@ public class StaffProfile
     /// <summary>ALV-N035: true when <see cref="DisplayName"/> is derived from the names (profiles created by ALV-N035 or later); null on legacy rows, whose name is never rewritten.</summary>
     public bool? DisplayNameDerived { get; set; }
 
+    /// <summary>
+    /// ALV-N028 preflight G5 (U-108, OD-3): SHA-256 (lower-case hex) of the normalized "Add staff member" request that created this profile, so a replay of
+    /// the same Idempotency-Key is bound to the original request, not to the profile as it is now (later edits do not change it). Set once, never updated;
+    /// null on profiles created before this column (legacy) and on legacy-login profiles.
+    /// </summary>
+    public string? CreateRequestHash { get; set; }
+
     /// <summary>ALV-N035: the stored photo derivative (re-encoded, no metadata), set only by the photo routes; counted as a reference by the integrity sweep.</summary>
     public Guid? PhotoBlobId { get; set; }
     public string? PhotoContentType { get; set; }

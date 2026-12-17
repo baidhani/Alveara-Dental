@@ -13,7 +13,10 @@ const read = (rel) => readFileSync(path.join(root, rel), "utf8");
 
 test("Program.cs still registers the real PracticeClock and knows nothing of the chain", () => {
   const program = read("src/Alveara.Api/Program.cs");
-  assert.match(program, /AddSingleton<IPracticeClock>\(\s*_ => new PracticeClock\(TimeZoneInfo\.FindSystemTimeZoneById\(practiceTimeZoneId\)\)\)/);
+  // U-121 (ALV-N028 G9 R01): the zone lookup moved to a local in b263e31; the registration is still the real PracticeClock on the configured zone.
+  assert.match(program, /var practiceTimeZone = TimeZoneInfo\.FindSystemTimeZoneById\(practiceTimeZoneId\);/);
+  assert.match(program, /AddSingleton<IPracticeClock>\(\s*_ => new PracticeClock\(practiceTimeZone\)\)/);
+  assert.equal((program.match(/IPracticeClock/g) ?? []).length, 1, "exactly one clock registration in the production host");
   assert.doesNotMatch(program, /ChainHost|ChainPracticeClock|clock-mode|CHAIN_/i);
 });
 
@@ -36,7 +39,25 @@ test("the chain host replaces the clock and adds the one route, and says so", ()
   const factory = read("src/Alveara.Api.ChainHost/ChainHostFactory.cs");
   assert.match(factory, /RemoveAll<IPracticeClock>\(\)/);
   assert.match(factory, /AddSingleton<IPracticeClock>\(Clock\)/);
-  assert.equal((factory.match(/services\.(Add|Remove)/g) ?? []).length, 3, "the chain host must change exactly the clock registration (remove and add) and add the one startup filter");
+  // U-121 (ALV-N028 G9 R01): the approved set grew with the clock-advance route (ALV-N021 A2) and test support (ALV-N030); pin it exactly so any extra change fails.
+  const changes = (factory.match(/services\.(?:Add|Remove|PostConfigure)\w*(?:<[^>]+>)?\([^;]*\)/g) ?? []).map((c) => c.replace(/\s+/g, " "));
+  // ALV-N028 Amendment A-H1 (owner approval 2026-12-15, review condition 2): the walkthrough request diagnostics, test host only, registered only when
+  // the runner sets CHAIN_REQUEST_LOG (asserted below); they record and never change a request (ChainRequestDiagnosticsTests).
+  assert.deepEqual(changes, [
+    "services.AddSingleton(requestLog)",
+    "services.AddTransient<IStartupFilter, RequestDiagnosticsStartupFilter>()",
+    "services.RemoveAll<IPracticeClock>()",
+    "services.AddSingleton<IPracticeClock>(Clock)",
+    "services.AddSingleton(Clock)",
+    "services.AddSingleton(Control)",
+    "services.AddTransient<IStartupFilter, ClockAdvanceStartupFilter>()",
+    "services.AddTransient<IStartupFilter, ClockModeStartupFilter>()",
+    "services.PostConfigure<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme, o => o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest)",
+    "services.AddTestSupport(Settings.TestSupport)",
+  ], "the chain host must make exactly the approved registration changes");
+  assert.match(factory, /if \(RequestDiagnosticsLog\.FromEnvironment\(\) is \{ \} requestLog\)\s*\{\s*services\.AddSingleton\(requestLog\);/, "diagnostics only when the runner asks for them");
+  assert.match(read("src/Alveara.Api.ChainHost/RequestDiagnostics.cs"), /Environment\.GetEnvironmentVariable\(EnvironmentVariable\) is \{ Length: > 0 \} path/);
+  assert.match(factory, /if \(Clock is not null\)\s*\{\s*services\.RemoveAll<IPracticeClock>/, "the clock is replaced only in injected mode");
   assert.match(read("src/Alveara.Api.ChainHost/ClockModeEndpoint.cs"), /Route = "\/api\/chain\/clock-mode"/);
 });
 

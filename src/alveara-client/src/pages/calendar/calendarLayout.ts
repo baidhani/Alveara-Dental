@@ -131,7 +131,8 @@ export function placeColumn(appointments: Appointment[], day: string, axisStartM
 }
 
 /** What a block says, in words (never colour alone): the status is spelled out for anything that is not simply scheduled. */
-export const statusWord = (status: string) => (status === "Cancelled" ? "Cancelled" : status === "NoShow" ? "No-show" : "Scheduled");
+export const statusWord = (status: string, cancelCategory?: string | null) =>
+  status === "Cancelled" ? (cancelCategory === "replaced" ? "Replaced" : "Cancelled") : status === "NoShow" ? "No-show" : "Scheduled";   // ALV-N036: a replaced original says so
 
 /**
  * STORY-011: the flow of a scheduled appointment in words, or null while the patient has simply not arrived yet (nothing to say). Never colour alone.

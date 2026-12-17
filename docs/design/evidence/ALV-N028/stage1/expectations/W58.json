@@ -1,0 +1,51 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W58",
+ "config": "playwright.staff-profile.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "staff-profile-real-backend.spec.ts",
+   "title": "SP-1 add a staff member with every field; the display name is derived and the private values are stored",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "staff-profile-real-backend.spec.ts",
+   "title": "SP-2 an ordinary edit keeps every private value",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "staff-profile-real-backend.spec.ts",
+   "title": "SP-3 completing a legacy profile keeps its display name",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "staff-profile-real-backend.spec.ts",
+   "title": "SP-4 a ManagePracticeConfiguration-only user sees no private fields, saves ordinary details, and the private values stay",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "staff-profile-real-backend.spec.ts",
+   "title": "SP-5 photo: upload, replace, a refused replacement keeps the current photo, remove",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "staff-profile-real-backend.spec.ts",
+   "title": "SP-6 a second person with the same name is created; lists tell them apart; the provider is linked to the chosen id",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "staff-profile-real-backend.spec.ts",
+   "title": "SP-7 a front-desk user is refused the staff list; a sign-in without a profile is told so on My profile",
+   "status": "passed"
+  }
+ ]
+}

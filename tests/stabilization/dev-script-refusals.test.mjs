@@ -18,6 +18,8 @@ function runScript(name, overrides) {
   const dir = mkdtempSync(path.join(tmpdir(), "devscript-"));
   try {
     copyFileSync(path.join(scripts, name), path.join(dir, name));
+    // U-121 (ALV-N028 G9 R01): Start-DevApi.ps1 dot-sources RestartLoop.ps1 beside it; copy the real helper so the refusal is what is tested.
+    copyFileSync(path.join(scripts, "RestartLoop.ps1"), path.join(dir, "RestartLoop.ps1"));
     writeFileSync(path.join(dir, "DevEnvironment.ps1"), readFileSync(path.join(scripts, "DevEnvironment.ps1"), "utf8") + "\n" + overrides + "\n");
     const r = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path.join(dir, name)], { encoding: "utf8", timeout: 60_000 });
     const lines = `${r.stdout}\n${r.stderr}`.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);

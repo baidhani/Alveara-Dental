@@ -49,6 +49,9 @@ export interface Clearance {
   documentReference: string | null;
   documentId?: string | null;
   documentName?: string | null;
+  /** ALV-N028 G5 (U-095): the parts of documentName, so the date follows the practice date format. */
+  documentFileName?: string | null;
+  documentDate?: string | null;
   /** True once the clearance was received (or resolved) but no supporting document has been attached yet. */
   documentPending: boolean;
   requestedAtUtc: string;

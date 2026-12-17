@@ -1,0 +1,23 @@
+{
+  "stepId": "B-list",
+  "component": "S2-B",
+  "verdict": "PASS",
+  "exitCode": 0,
+  "parts": {
+    "log": {
+      "ok": true,
+      "summary": "exit 0",
+      "problems": []
+    },
+    "list-tests": {
+      "ok": true,
+      "summary": "7665 discovered cases = the frozen inventory",
+      "problems": []
+    },
+    "log-content": {
+      "ok": true,
+      "summary": "as required",
+      "problems": []
+    }
+  }
+}

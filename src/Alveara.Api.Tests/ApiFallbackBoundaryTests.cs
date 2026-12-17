@@ -30,11 +30,14 @@ public class ApiFallbackBoundaryTests : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        await _fixture.InitializeAsync();
-        Directory.CreateDirectory(Path.Combine(BuildDir, "assets"));
-        Directory.CreateDirectory(EmptyDir);
-        await File.WriteAllTextAsync(Path.Combine(BuildDir, "index.html"), IndexHtml);
-        await File.WriteAllTextAsync(Path.Combine(BuildDir, "assets", "marker.js"), AssetBody);
+        // ALV-N028 U-142: setup after the fixture runs inside the owner wrapper, so a failing setup removes the clone.
+        await _fixture.InitializeOwnerAsync(async () =>
+        {
+            Directory.CreateDirectory(Path.Combine(BuildDir, "assets"));
+            Directory.CreateDirectory(EmptyDir);
+            await File.WriteAllTextAsync(Path.Combine(BuildDir, "index.html"), IndexHtml);
+            await File.WriteAllTextAsync(Path.Combine(BuildDir, "assets", "marker.js"), AssetBody);
+        });
     }
 
     public async Task DisposeAsync()

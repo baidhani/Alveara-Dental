@@ -39,6 +39,14 @@ public static class ConfigurationAuditEvents
     public const string ProviderAvailabilityReplaced = "ProviderAvailabilityReplaced";
     public const string ProviderBlockedTimeAdded = "ProviderBlockedTimeAdded";
     public const string ProviderBlockedTimeRemoved = "ProviderBlockedTimeRemoved";
+    // ALV-N031 (OD-34, D-6, D-9): the practice calendar and the confirmation reminder settings; details hold days, times, dates, labels, versions and counts only (no PHI)
+    public const string PracticeCalendarChanged = "PracticeCalendarChanged";
+    public const string PracticeClosureAdded = "PracticeClosureAdded";
+    public const string PracticeClosureRemoved = "PracticeClosureRemoved";
+    public const string PracticeCalendarConfirmed = "PracticeCalendarConfirmed";
+    public const string ConfirmationReminderSettingsChanged = "ConfirmationReminderSettingsChanged";
+    // ALV-N032 (OD-35): minutes, switches and the fee amount (no PHI)
+    public const string LateNoShowSettingsChanged = "LateNoShowSettingsChanged";
 }
 
 /// <summary>

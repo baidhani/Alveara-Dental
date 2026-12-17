@@ -24,30 +24,37 @@ public class MigrationUpgradeTests : IClassFixture<RealMigrationTestDatabaseFixt
     [Fact]
     public async Task Upgrading_a_database_already_on_an_older_migration_preserves_existing_data_and_adds_the_new_schema()
     {
-        // The fixture already migrated to latest; roll the *test* database back to just the
-        // first migration to set up a genuine "older version" starting point.
-        var firstMigration = _fixture.CreateContext().Database.GetMigrations().OrderBy(m => m).First();
+        // The fixture already migrated to latest; roll the *test* database back to a genuine
+        // "older version" starting point. U-112 (ALV-N028 preflight G2): the oldest reachable one is the
+        // migration just before AddPatientMrn. Its Down keeps the PatientMrnArchive table (ALV-N025
+        // ADDENDUM-R01: a retained, disclosed exception), and that table's foreign key to Patients makes any
+        // rollback past it refuse by design, so the earlier start at the first migration can no longer be reached.
+        var all = _fixture.CreateContext().Database.GetMigrations().OrderBy(m => m).ToList();
+        var mrnIndex = all.FindIndex(m => m.EndsWith("_AddPatientMrn", StringComparison.Ordinal));
+        Assert.True(mrnIndex > 0);
+        var olderMigration = all[mrnIndex - 1];
 
         await using (var db = _fixture.CreateContext())
         {
             var migrator = db.GetInfrastructure().GetRequiredService<IMigrator>();
-            await migrator.MigrateAsync(firstMigration); // downgrade to only the initial migration
+            await migrator.MigrateAsync(olderMigration); // downgrade to the oldest reachable migration
         }
 
         Guid seededUserId = Guid.NewGuid();
         await using (var db = _fixture.CreateContext())
         {
-            var applied = await db.Database.GetAppliedMigrationsAsync();
-            Assert.Single(applied); // confirms we are genuinely starting from the older schema
+            var applied = (await db.Database.GetAppliedMigrationsAsync()).ToList();
+            Assert.Equal(mrnIndex, applied.Count); // confirms we are genuinely starting from the older schema
+            Assert.Equal(olderMigration, applied.Last());
 
             // Seeded via raw SQL matching the *older* schema's exact column set (Id, Username,
             // PasswordHash, SessionTimeoutMinutes, CreatedAtUtc — no Role, no lockout columns,
             // which only exist from AddAuthenticationAndRbac onward). Seeding through the
             // current EF model here would insert columns this downgraded table doesn't have yet
             // and fail with a SQL error the moment any later migration adds a required column —
-            // exactly the regression STORY-001 exposed. This row represents data that genuinely
-            // predates every column added after the first migration, so it must be written the
-            // way the first migration's schema actually looked, not the current one.
+            // exactly the regression STORY-001 exposed. Since U-112 the starting point is later than the
+            // first migration; the row still uses only the first migration's columns, so it also proves the
+            // later columns are filled by their defaults through the upgrade.
             await db.Database.ExecuteSqlInterpolatedAsync($@"
                 INSERT INTO UserAccounts (Id, Username, PasswordHash, SessionTimeoutMinutes, CreatedAtUtc)
                 VALUES ({seededUserId}, {$"pre-upgrade-user-{Guid.NewGuid():N}"}, NULL, 30, {DateTimeOffset.UtcNow})");
@@ -66,8 +73,51 @@ public class MigrationUpgradeTests : IClassFixture<RealMigrationTestDatabaseFixt
         var preservedUser = await verifyDb.UserAccounts.FindAsync(seededUserId);
         Assert.NotNull(preservedUser); // pre-existing data survived the upgrade
 
-        var canQueryNewTable = await verifyDb.BackgroundJobEffectReceipts.CountAsync(); // new table from the second migration exists and is queryable
+        var canQueryNewTable = await verifyDb.BackgroundJobEffectReceipts.CountAsync(); // an earlier table is still there and queryable
         Assert.Equal(0, canQueryNewTable);
+        Assert.Equal(0, await verifyDb.Patients.CountAsync()); // the upgraded Patients table (with the MRN added after the starting point) matches the current model
+    }
+
+    /// <summary>
+    /// ALV-N028 preflight G5 (U-108): <c>AddStaffCreateRequestHash</c> on a populated database. Up keeps existing staff rows and leaves their fingerprint NULL
+    /// (legacy: unverifiable, never guessed); the CHECK admits lower-case hex only; Down drops the column and constraint and keeps every row; Up again restores both.
+    /// </summary>
+    [Fact]
+    public async Task AddStaffCreateRequestHash_upgrades_and_rolls_back_a_populated_database_without_losing_staff_rows()
+    {
+        const string This = "_AddStaffCreateRequestHash";
+        var all = _fixture.CreateContext().Database.GetMigrations().OrderBy(m => m).ToList();
+        var at = all.FindIndex(m => m.EndsWith(This, StringComparison.Ordinal));
+        Assert.True(at > 0);
+        async Task MigrateToAsync(string target) { await using var db = _fixture.CreateContext(); await db.GetInfrastructure().GetRequiredService<IMigrator>().MigrateAsync(target); }
+        async Task<int> ScalarAsync(string sql) { await using var db = _fixture.CreateContext(); return (await db.Database.SqlQueryRaw<int>(sql).ToListAsync()).Single(); }
+        async Task ExecAsync(string sql, params object[] args) { await using var db = _fixture.CreateContext(); await db.Database.ExecuteSqlRawAsync(sql, args); }
+        const string HasColumn = "SELECT COUNT(*) AS [Value] FROM sys.columns WHERE object_id = OBJECT_ID('StaffProfiles') AND name = 'CreateRequestHash'";
+        const string HasCheck = "SELECT COUNT(*) AS [Value] FROM sys.check_constraints WHERE name = 'CK_StaffProfiles_CreateRequestHash'";
+
+        await MigrateToAsync(all[at - 1]);                                                                           // before: a populated legacy schema
+        Assert.Equal(0, await ScalarAsync(HasColumn));
+        var legacy = Guid.NewGuid();
+        await ExecAsync("INSERT INTO StaffProfiles (Id, DisplayName, CreatedAtUtc, IsActive, FirstName, LastName, Phone) VALUES ({0}, 'Legacy Lee', SYSDATETIMEOFFSET(), 1, 'Legacy', 'Lee', '555-010-0800')", legacy);
+
+        await MigrateToAsync(all[at]);                                                                               // Up
+        Assert.Equal((1, 1), (await ScalarAsync(HasColumn), await ScalarAsync(HasCheck)));
+        Assert.Equal(1, await ScalarAsync($"SELECT COUNT(*) AS [Value] FROM StaffProfiles WHERE Id = '{legacy}' AND CreateRequestHash IS NULL AND Phone = '555-010-0800'"));
+        var hashed = Guid.NewGuid();
+        await ExecAsync("INSERT INTO StaffProfiles (Id, DisplayName, CreatedAtUtc, IsActive, CreateRequestHash) VALUES ({0}, 'Hashed Ha', SYSDATETIMEOFFSET(), 1, {1})", hashed, new string('a', 64));
+        await Assert.ThrowsAnyAsync<Exception>(() => ExecAsync("UPDATE StaffProfiles SET CreateRequestHash = {0} WHERE Id = {1}", new string('A', 64), hashed));   // upper case refused
+        await Assert.ThrowsAnyAsync<Exception>(() => ExecAsync("UPDATE StaffProfiles SET CreateRequestHash = {0} WHERE Id = {1}", new string('g', 64), hashed));   // not hex refused
+
+        await MigrateToAsync(all[at - 1]);                                                                           // Down, populated
+        Assert.Equal((0, 0), (await ScalarAsync(HasColumn), await ScalarAsync(HasCheck)));
+        Assert.Equal(2, await ScalarAsync($"SELECT COUNT(*) AS [Value] FROM StaffProfiles WHERE Id IN ('{legacy}', '{hashed}')"));
+
+        await using (var db = _fixture.CreateContext()) await db.Database.MigrateAsync();                            // Up again to latest
+        await using var verify = _fixture.CreateContext();
+        Assert.Empty(await verify.Database.GetPendingMigrationsAsync());
+        Assert.Equal((1, 1), (await ScalarAsync(HasColumn), await ScalarAsync(HasCheck)));
+        Assert.Equal(2, await verify.StaffProfiles.CountAsync(s => (s.Id == legacy || s.Id == hashed) && s.CreateRequestHash == null));   // the dropped value is not restored
+        await ExecAsync("DELETE FROM StaffProfiles WHERE Id IN ({0}, {1})", legacy, hashed);
     }
 }
 

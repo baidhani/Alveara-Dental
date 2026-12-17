@@ -16,7 +16,7 @@ Session CC-20261123-q4vn. Each walkthrough was run alone through `scripts/Invoke
   - The 201 came back, then the page showed "Setup is complete. DentalKeep is restarting…" (`02b-restarting.png`). The chain host exited with **75** and the runner started it again.
   - The page waited until the status route said Normal, then went to sign-in.
   - Then: the Deployment Administrator's notice, "Add staff member" with the Practice Owner box, the temporary password shown once, the Security Administration labels, and the forced change.
-  - The temporary password in `04-temporary-password.png` belongs to a throwaway account in a dropped database, and the next step replaced it.
+  - The temporary password in `04-temporary-password.png` belongs to a throwaway account in a dropped database, and the next step replaced it. (2026-12-11, owner decision: this screenshot and `02-setup-page.png`, here and in `6-walkthrough-evidence/s14-account-bootstrap/`, were removed from the current tree; they remain in the published history.)
 - **S14 SetUp:** an administrator of an upgraded practice (set up, no owner) designates the Practice Owner through the transition notice. The notice goes away, `GET /api/practice-owner` names the person, and Security Administration labels them.
 - **S21:** with no database, and with a pending migration, the status route answers its 503 mode body. The client shows only the installer or upgrade message, with no sign-in form, and `/api/patients` answers 503.
   - The screenshots went to Playwright's own results folder, which Playwright clears on every run, so they were not kept; the pass results and timings are the evidence.

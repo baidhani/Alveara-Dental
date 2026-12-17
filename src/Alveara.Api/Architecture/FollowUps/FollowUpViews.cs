@@ -26,7 +26,8 @@ public sealed record FollowUpView(
     string Priority, string Kind, Guid? AppointmentId, Guid? SourcePlanItemId, bool ClosedBySystem,
     Guid? SourceReferralCaseId = null, Guid? SourceLabCaseId = null);
 
-public sealed record FollowUpEventView(string Kind, Guid? ActorUserId, string? ActorName, DateTimeOffset OccurredAtUtc, string? Detail);
+/// <param name="SameInstantOrderUnknown">U-123: true when this entry shares its time with another one and their recorded order is not known (written before the order was stored).</param>
+public sealed record FollowUpEventView(string Kind, Guid? ActorUserId, string? ActorName, DateTimeOffset OccurredAtUtc, string? Detail, bool SameInstantOrderUnknown = false);
 
 public sealed record FollowUpDetail(FollowUpView Task, IReadOnlyList<FollowUpEventView> Events);
 

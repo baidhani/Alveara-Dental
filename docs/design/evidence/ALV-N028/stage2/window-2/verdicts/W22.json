@@ -1,0 +1,23 @@
+{
+  "stepId": "W22",
+  "component": "S2-W",
+  "verdict": "PASS",
+  "exitCode": 0,
+  "parts": {
+    "log": {
+      "ok": true,
+      "summary": "exit 0",
+      "problems": []
+    },
+    "playwright": {
+      "ok": true,
+      "summary": "10 tests {\"passed\":10} (expected 10)",
+      "problems": []
+    },
+    "log-content": {
+      "ok": true,
+      "summary": "as required",
+      "problems": []
+    }
+  }
+}

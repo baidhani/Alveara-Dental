@@ -22,34 +22,36 @@ export function ArchivePanel({ archives, onRestore }: { archives: ArchiveInfo[];
       {archives.length === 0 ? (
         <p>No backup files were found in the backup or import folders.</p>
       ) : (
-        <table className="alv-config-panel__table">
-          <thead>
-            <tr>
-              <th>File</th>
-              <th>Folder</th>
-              <th>Modified</th>
-              <th>Size</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {archives.map((a) => (
-              <tr key={a.ref}>
-                <td>{a.fileName}</td>
-                <td>{a.location === "import" ? "Import folder" : "Backup folder"}</td>
-                <td>{showInstant(a.modifiedUtc)}</td>
-                <td>{formatBytes(a.sizeBytes)}</td>
-                <td>{!a.readable ? "Not a readable backup" : a.inHistory ? "In history" : "Not in history"}</td>
-                <td>
-                  <Button disabled={!a.readable} onClick={() => onRestore(a)} aria-label={`Restore from ${a.fileName}`} {...{ [RESTORE_OPENER_ATTR]: openerKey({ kind: "archive", ref: a.ref }) }}>
-                    Restore from this file
-                  </Button>
-                </td>
+        <div className="alv-table-scroll" role="region" aria-label="Backup files (table)" tabIndex={0}>{/* ALV-N028 G8 (U-103): scrolls inside at a phone width, never the page */}
+          <table className="alv-config-panel__table">
+            <thead>
+              <tr>
+                <th>File</th>
+                <th>Folder</th>
+                <th>Modified</th>
+                <th>Size</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {archives.map((a) => (
+                <tr key={a.ref}>
+                  <td>{a.fileName}</td>
+                  <td>{a.location === "import" ? "Import folder" : "Backup folder"}</td>
+                  <td>{showInstant(a.modifiedUtc)}</td>
+                  <td>{formatBytes(a.sizeBytes)}</td>
+                  <td>{!a.readable ? "Not a readable backup" : a.inHistory ? "In history" : "Not in history"}</td>
+                  <td>
+                    <Button disabled={!a.readable} onClick={() => onRestore(a)} aria-label={`Restore from ${a.fileName}`} {...{ [RESTORE_OPENER_ATTR]: openerKey({ kind: "archive", ref: a.ref }) }}>
+                      Restore from this file
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );

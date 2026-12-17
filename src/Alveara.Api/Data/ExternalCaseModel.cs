@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Alveara.Api.Architecture.History;
 using Alveara.Api.Architecture.Clinical;
 using Alveara.Api.Architecture.Documents;
 using Alveara.Api.Architecture.ExternalCases;
@@ -135,6 +136,7 @@ internal static class ExternalCaseModel
         modelBuilder.Entity<ExternalCaseEvent>(e =>
         {
             e.ToTable("ExternalCaseEvents");
+            e.Property(x => x.RecordedSequence).HasDefaultValueSql(HistoryOrder.ColumnDefaultSql).ValueGeneratedOnAdd();   // U-123: issued by the database on insert
             e.Property(x => x.Kind).HasMaxLength(20);
             e.Property(x => x.FromStatus).HasMaxLength(12);
             e.Property(x => x.ToStatus).HasMaxLength(12);
@@ -149,6 +151,7 @@ internal static class ExternalCaseModel
             e.ToTable(t =>
             {
                 t.HasTrigger("TR_ExternalCaseEvents_Immutable");
+                t.HasTrigger("TR_ExternalCaseEvents_RecordedSequence");   // U-123: a new row always carries its recorded sequence
                 t.HasCheckConstraint("CK_ExternalCaseEvents_Case", "([ReferralCaseId] IS NOT NULL AND [LabCaseId] IS NULL) OR ([ReferralCaseId] IS NULL AND [LabCaseId] IS NOT NULL)");
                 t.HasCheckConstraint("CK_ExternalCaseEvents_Kind", $"[Kind] COLLATE Latin1_General_CS_AS IN ({PrescriptionModel.In(ExternalCaseEventKinds.All)})");
                 t.HasCheckConstraint("CK_ExternalCaseEvents_Shape",

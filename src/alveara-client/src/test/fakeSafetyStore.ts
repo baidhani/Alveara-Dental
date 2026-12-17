@@ -3,6 +3,8 @@ import { json } from "./fakePatientServer";
 /** ALV-N022 A3: the one active document the fake library offers. */
 export const FAKE_DOCUMENT_ID = "doc-letter";
 const FAKE_DOCUMENT_NAME = "cardiac-letter.pdf (2026-09-03)";
+// ALV-N028 G5 (U-095): the parts of the name, sent on their own as the real server does
+const FAKE_DOCUMENT_PARTS = { documentFileName: "cardiac-letter.pdf", documentDate: "2026-09-03" };
 import type { Clearance, SafetyContext, SafetyEntry, SafetyGap, SafetySeverity, SafetySummary } from "../services/safetyApi";
 
 /**
@@ -195,14 +197,14 @@ export class FakeSafetyStore {
       if (closed) return this.refuse(409, "clearance_closed", `This clearance is already ${c.status.toLowerCase()} and cannot be changed.`);
       if (this.text(body, "documentReference")) return this.refuse(400, "validation_failed", "Some fields need attention.", { documentReference: "Free-text document references are no longer accepted. Choose one of this patient's documents." });
       const doc = this.text(body, "documentId") || null;
-      if (c.status === "Requested") { Object.assign(c, { status: "Received", receivedAtUtc: this.now(), receivedByName: ACTOR, receivedNote: this.text(body, "note") || null, documentId: doc, documentName: doc ? FAKE_DOCUMENT_NAME : null }); c.v++; }
+      if (c.status === "Requested") { Object.assign(c, { status: "Received", receivedAtUtc: this.now(), receivedByName: ACTOR, receivedNote: this.text(body, "note") || null, documentId: doc, documentName: doc ? FAKE_DOCUMENT_NAME : null, ...(doc ? FAKE_DOCUMENT_PARTS : { documentFileName: null, documentDate: null }) }); c.v++; }
       return json(200, this.context(patientId));
     }
     if (parts[5] === "document") {
       if (!this.text(body, "documentId")) return this.refuse(400, "validation_failed", "Some fields need attention.", { documentId: "Choose one of this patient's documents." });
       if (c.status === "Requested") return this.refuse(409, "clearance_not_received", "The clearance has not been received yet, so there is no document to attach.");
       if (c.status === "Cancelled") return this.refuse(409, "clearance_closed", "This clearance is already cancelled and cannot be changed.");
-      c.documentId = this.text(body, "documentId"); c.documentName = FAKE_DOCUMENT_NAME; c.v++;
+      c.documentId = this.text(body, "documentId"); c.documentName = FAKE_DOCUMENT_NAME; Object.assign(c, FAKE_DOCUMENT_PARTS); c.v++;
       return json(200, this.context(patientId));
     }
     if (parts[5] === "resolve") {

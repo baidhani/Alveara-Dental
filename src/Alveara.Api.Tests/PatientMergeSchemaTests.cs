@@ -260,14 +260,17 @@ public class PatientMergeSchemaTests : TreatmentPlanTestBase
     {
         var triggers = await NamesAsync("SELECT name AS [Value] FROM sys.triggers WHERE name LIKE 'TR[_]%[_]MergeScope' ORDER BY name");
         Assert.Equal(PatientOwnedData.Tables.Select(PatientOwnedData.MergeScopeTrigger).Order(StringComparer.Ordinal).ToList(), triggers.Order(StringComparer.Ordinal).ToList());
+        var wrong = new List<string>();                                                     // every gap, not just the first (U-125)
         foreach (var table in PatientOwnedData.Tables)
         {
             var definition = (await NamesAsync($"SELECT OBJECT_DEFINITION(OBJECT_ID('{PatientOwnedData.MergeScopeTrigger(table)}')) AS [Value]")).Single();
             var columns = await NamesAsync($"SELECT name AS [Value] FROM sys.columns WHERE object_id = OBJECT_ID('{table}') AND is_computed = 0 AND system_type_id <> 189");
             var patientColumns = PatientOwnedData.All.Where(c => c.Table == table).Select(c => c.Column).ToHashSet();
             foreach (var column in columns)
-                Assert.Equal(!patientColumns.Contains(column), definition.Contains($"UPDATE([{column}])", StringComparison.Ordinal));      // listed unless it is a patient id
+                if (!patientColumns.Contains(column) != definition.Contains($"UPDATE([{column}])", StringComparison.Ordinal))      // listed unless it is a patient id
+                    wrong.Add($"{table}.{column} (must {(patientColumns.Contains(column) ? "not " : "")}be listed in {PatientOwnedData.MergeScopeTrigger(table)})");
         }
+        Assert.True(wrong.Count == 0, "merge scope out of step with the table: " + string.Join("; ", wrong));
     }
 
     [Fact]
@@ -281,7 +284,7 @@ public class PatientMergeSchemaTests : TreatmentPlanTestBase
         const string MrnGuard = "TR_Patients_MrnImmutable";
         Assert.Contains(MrnGuard, unpatched);                                                                // present, and without the stand-aside line
         unpatched.Remove(MrnGuard);
-        Assert.Empty(unpatched);                              // a new immutable-record trigger on one of these tables must carry the same line (see the AddPatientMerges migration)
+        Assert.True(unpatched.Count == 0, "update triggers without the merge stand-aside line: " + string.Join(", ", unpatched));   // a new immutable-record trigger on one of these tables must carry the same line (see the AddPatientMerges migration)
         var patched = await NamesAsync($@"SELECT DISTINCT t.name AS [Value] FROM sys.triggers t JOIN sys.sql_modules m ON m.object_id = t.object_id
             WHERE t.parent_class = 1 AND OBJECT_NAME(t.parent_id) IN ({TableList}) AND t.name NOT LIKE 'TR[_]%[_]MergeScope' AND m.definition LIKE N'%alveara.patient_merge%'");
         Assert.Equal(55, patched.Count);                      // 53 immutable-record triggers (ALV-N026 S8 adds TR_ClinicalRecordCopyIssues_Immutable and the stand-aside on TR_TPItemAppointmentLinks_AppendOnly), TR_Patients_Merged (its own line) and, since ALV-N025 (U-017,

@@ -23,7 +23,7 @@ public class FixtureForcedPruningTests(Xunit.Abstractions.ITestOutputHelper outp
     private static readonly TimeSpan TickInterval = TimeSpan.FromMilliseconds(20);
 
     internal sealed record CycleResult(int Cycle, string Outcome, int InitializationRetries, int WarmUpRetries, double Milliseconds);
-    internal sealed record IterationResult(string Arm, int Iteration, int Cycles, int Ok, int FirstOpenTimeouts, int InitFailures, int DatabasesAfter, int FilesAfter, bool Passed, List<CycleResult> Detail);
+    internal sealed record IterationResult(string Arm, int Iteration, int Cycles, int Ok, int FirstOpenTimeouts, int InitFailures, int DatabasesAfter, int FilesAfter, bool Passed, List<CycleResult> Detail, int DatabasesMissing = 0, int FilesMissing = 0);
 
     private static int Int(string name, int fallback) => int.TryParse(Environment.GetEnvironmentVariable(name), out var v) && v >= 0 ? v : fallback;
 
@@ -57,7 +57,7 @@ public class FixtureForcedPruningTests(Xunit.Abstractions.ITestOutputHelper outp
         Assert.Equal(iterations, results.Count);
         foreach (var r in results)
         {
-            Assert.True(r.Passed, $"iteration {r.Iteration}: ok {r.Ok} of {r.Cycles}, first-open timeouts {r.FirstOpenTimeouts}, initialisation failures {r.InitFailures}, databases left {r.DatabasesAfter}, files left {r.FilesAfter}");
+            Assert.True(r.Passed, $"iteration {r.Iteration}: ok {r.Ok} of {r.Cycles}, first-open timeouts {r.FirstOpenTimeouts}, initialisation failures {r.InitFailures}, databases left {r.DatabasesAfter}, files left {r.FilesAfter}, existing databases removed {r.DatabasesMissing}, existing files removed {r.FilesMissing}");
         }
     }
 
@@ -65,6 +65,7 @@ public class FixtureForcedPruningTests(Xunit.Abstractions.ITestOutputHelper outp
     {
         if (cyclesPerIteration > 0 && iterations > 0) await TestDatabaseTemplate.Default.EnsureBuiltAsync();       // the template is built BEFORE any forced tick: the proof concerns the first open of a clone, not the one-off template build
         var results = new List<IterationResult>();
+        var before = await FixtureArtifactsAsync();   // ALV-N028 U-143: databases and files already on the machine are not this run's leftovers, and must survive it
         var folder = Environment.GetEnvironmentVariable(OutputFolderVariable);
         StreamWriter? raw = null;
         if (!string.IsNullOrWhiteSpace(folder) && cyclesPerIteration > 0 && iterations > 0)
@@ -83,19 +84,23 @@ public class FixtureForcedPruningTests(Xunit.Abstractions.ITestOutputHelper outp
                     for (var c = 1; c <= cyclesPerIteration; c++) detail.Add(await RunCycleAsync(c, warmUp));
                 }
 
-                var (databases, files) = await LeftoversAsync();
+                var after = await FixtureArtifactsAsync();
+                var databases = after.Databases.Except(before.Databases).Count();         // left by this run
+                var files = after.Files.Except(before.Files).Count();
+                var databasesMissing = before.Databases.Except(after.Databases).Count();  // existing ones this run removed
+                var filesMissing = before.Files.Except(after.Files).Count();
                 var ok = detail.Count(d => d.Outcome == "ok");
                 var timeouts = detail.Count(d => d.Outcome == "first_open_pool_timeout");
                 var initFailures = detail.Count(d => d.Outcome.StartsWith("init_failed", StringComparison.Ordinal));
-                var passed = ok == cyclesPerIteration && databases == 0 && files == 0;
-                var result = new IterationResult(arm, i, cyclesPerIteration, ok, timeouts, initFailures, databases, files, passed, detail);
+                var passed = ok == cyclesPerIteration && databases == 0 && files == 0 && databasesMissing == 0 && filesMissing == 0;
+                var result = new IterationResult(arm, i, cyclesPerIteration, ok, timeouts, initFailures, databases, files, passed, detail, databasesMissing, filesMissing);
                 results.Add(result);
                 if (raw is not null)
                 {
                     await raw.WriteLineAsync(JsonSerializer.Serialize(result));
                     await raw.FlushAsync();
                 }
-                output.WriteLine($"{arm} iteration {i}/{iterations}: cycles {cyclesPerIteration}, ok {ok}, first-open timeouts {timeouts}, init failures {initFailures}, fixture databases left {databases}, files left {files}");
+                output.WriteLine($"{arm} iteration {i}/{iterations}: cycles {cyclesPerIteration}, ok {ok}, first-open timeouts {timeouts}, init failures {initFailures}, fixture databases left by this run {databases}, existing removed {databasesMissing}, files left by this run {files}");
             }
         }
         finally
@@ -146,17 +151,22 @@ public class FixtureForcedPruningTests(Xunit.Abstractions.ITestOutputHelper outp
         return new CycleResult(cycle, outcome, initRetries, warmRetries, Math.Round((DateTime.UtcNow - started).TotalMilliseconds));
     }
 
-    /// <summary>Independent read-only check: fixture databases on the server and the files in the test database folder.</summary>
-    private static async Task<(int Databases, int Files)> LeftoversAsync()
+    /// <summary>
+    /// Independent read-only check: the fixture databases on the server and the fixture files in the test database folder, by name. ALV-N028 U-143: the arm
+    /// compares these with what was there before it started, so a machine that already holds fixture databases is neither blamed nor touched.
+    /// </summary>
+    private static async Task<(HashSet<string> Databases, HashSet<string> Files)> FixtureArtifactsAsync()
     {
         await using var connection = new SqlConnection(AlveraTestEnvironment.MasterConnectionString);
         await connection.OpenAsync();
         await using var command = connection.CreateCommand();
-        command.CommandText = "SELECT COUNT(*) FROM sys.databases WHERE name LIKE 'AlveraTest[_]%'";
-        var databases = (int)(await command.ExecuteScalarAsync())!;
+        command.CommandText = "SELECT name FROM sys.databases WHERE name LIKE 'AlveraTest[_]%'";
+        var databases = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        await using (var reader = await command.ExecuteReaderAsync())
+            while (await reader.ReadAsync()) databases.Add(reader.GetString(0));
         var (dataFile, _) = AlveraTestEnvironment.FilesOf("AlveraTest_" + new string('0', 32));
         var folder = Path.GetDirectoryName(dataFile)!;
-        var files = Directory.Exists(folder) ? Directory.GetFiles(folder, "AlveraTest_*").Length : 0;
-        return (databases, files);
+        var files = Directory.Exists(folder) ? Directory.GetFiles(folder, "AlveraTest_*").Select(Path.GetFileName).ToHashSet(StringComparer.OrdinalIgnoreCase)! : new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        return (databases, files!);
     }
 }

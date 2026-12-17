@@ -5,7 +5,7 @@ import { LedgerProof } from "./LedgerProof";
 import { LedgerEntryRecords } from "./MoreRecords";
 import { NumberButton } from "./NumberButton";
 import { ReportFrame } from "./ReportFrame";
-import { LINE_LABELS, money, queryKey } from "./reportFormat";
+import { LINE_LABELS, NO_SHOW_FEE_LINES, money, queryKey } from "./reportFormat";
 import { useReport } from "./useReport";
 
 type Spec = { title: string; drill: LedgerDrill };
@@ -51,7 +51,7 @@ export function CollectionsView({ query }: { query: ReportQuery }) {
               </tbody>
             </table>
 
-            <LedgerProof proof={d.ledger} opens={COLLECTION_LINES} onOpen={(line) => open(LINE_LABELS[line] ?? line, { line })} />
+            <LedgerProof proof={d.ledger} opens={[...COLLECTION_LINES, ...NO_SHOW_FEE_LINES]} onOpen={(line) => open(LINE_LABELS[line] ?? line, { line })} />
             {spec && <LedgerEntryRecords key={JSON.stringify(spec)} query={query} drill={spec.drill} title={spec.title} timeZone={report.filter.timeZone} onClose={() => setSpec(null)} />}
           </>
         );

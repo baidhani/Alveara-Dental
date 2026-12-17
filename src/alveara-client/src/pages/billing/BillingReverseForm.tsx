@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { newKey } from "../../services/clinicalApi";
-import { formatMoney, reverseEntry } from "../../services/billingApi";
+import { entryKindLabel, formatMoney, reverseEntry } from "../../services/billingApi";
 import type { BillingAccount, BillingEntry } from "../../services/billingApi";
 import { NOT_RECORDED_FIX_FIELDS, describeBillingFailure } from "./billingFailure";
 
@@ -10,6 +10,9 @@ interface Props {
   onDone: (account: BillingAccount, text: string) => void;
   onConflict: () => void;
   onCancel: () => void;
+  /** ALV-N028 U-139: the account is being read again after a conflict ("loading") or that read failed ("failed"): either way the reversal is blocked. */
+  reload?: "idle" | "loading" | "failed";
+  onRetryReload?: () => void;
 }
 
 /**
@@ -17,9 +20,9 @@ interface Props {
  * still applied to cannot be reversed until they are, and a reversal can never be reversed (the server refuses each and says so). The reason is required.
  */
 /** ALV-N027 S3-11 (A4 F5, row 138): the dialog's title - what is reversed (it was the form's heading). */
-export const reverseTitle = (entry: { kind: string; entryNumber: number; amount: number }) => `Reverse ${entry.kind.toLowerCase()} ${entry.entryNumber} (${formatMoney(entry.amount)})`;
+export const reverseTitle = (entry: { kind: string; entryNumber: number; amount: number }) => `Reverse ${entryKindLabel(entry.kind).toLowerCase()} ${entry.entryNumber} (${formatMoney(entry.amount)})`;
 
-export function BillingReverseForm({ account, entry, onDone, onConflict, onCancel, onBusyChange }: Props & { onBusyChange?: (busy: boolean) => void }) {
+export function BillingReverseForm({ account, entry, onDone, onConflict, onCancel, onBusyChange, reload = "idle", onRetryReload }: Props & { onBusyChange?: (busy: boolean) => void }) {
   const [reason, setReason] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [fieldError, setFieldError] = useState<string | null>(null);
@@ -28,7 +31,7 @@ export function BillingReverseForm({ account, entry, onDone, onConflict, onCance
   const id = useId();
 
   async function submit() {
-    if (busy) return;
+    if (busy || reload !== "idle") return;                                       // U-139: never sent with the old version while it is re-read
     if (reason.trim() === "") { setFieldError("A reversal needs a reason, so the history explains it."); setMessage(NOT_RECORDED_FIX_FIELDS); return; }
     const signature = JSON.stringify([account.rowVersion, entry.entryNumber, reason.trim()]);
     if (attempt.current?.signature !== signature) attempt.current = { key: newKey(), signature };
@@ -38,7 +41,7 @@ export function BillingReverseForm({ account, entry, onDone, onConflict, onCance
     setFieldError(null);
     try {
       const updated = await reverseEntry(account, attempt.current.key, entry.entryNumber, reason.trim());
-      onDone(updated, `${entry.kind} ${entry.entryNumber} reversed. Balance owed is now ${formatMoney(updated.balanceOwed)}.`);
+      onDone(updated, `${entryKindLabel(entry.kind)} ${entry.entryNumber} reversed. Balance owed is now ${formatMoney(updated.balanceOwed)}.`);
     } catch (err) {
       const failure = describeBillingFailure(err);
       setMessage(failure.message);
@@ -60,10 +63,17 @@ export function BillingReverseForm({ account, entry, onDone, onConflict, onCance
       </label>
       {fieldError && <p id={`${id}-reason-e`} className="alv-bill__error">{fieldError}</p>}
       <div className="alv-clinical__row-actions">
-        <button type="submit" className="btn btn-primary" disabled={busy}>Reverse entry</button>
+        <button type="submit" className="btn btn-primary" disabled={busy || reload !== "idle"}>Reverse entry</button>
         <button type="button" className="btn btn-outline-secondary" onClick={onCancel} disabled={busy}>Cancel</button>
       </div>
       {busy && <p className="alv-clinical__meta">Saving…</p>}
+      {reload === "loading" && <p className="alv-clinical__meta" role="status">Reloading…</p>}
+      {reload === "failed" && (
+        <div role="alert">
+          <p className="alv-dx__message">Could not reload the account, so the reversal cannot be sent yet. Your reason is kept.</p>
+          <button type="button" className="btn btn-outline-secondary" onClick={onRetryReload}>Reload again</button>
+        </div>
+      )}
     </form>
   );
 }

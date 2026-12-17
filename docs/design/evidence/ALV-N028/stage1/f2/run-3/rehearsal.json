@@ -1,0 +1,96 @@
+{
+    "schema":  "alv-n028-rehearsal/1",
+    "run":  "6f96ae14",
+    "databases":  {
+                      "main":  "AlveraRehearsal_6f96ae14",
+                      "rb":  "AlveraRehearsal_6f96ae14_rb",
+                      "fresh":  "AlveraRehearsal_6f96ae14_fresh"
+                  },
+    "scope":  "Full",
+    "startedUtc":  "2026-12-14T12:18:39.4205529Z",
+    "steps":  [
+                  {
+                      "step":  "preconditions",
+                      "outcome":  "PASS",
+                      "detail":  "106 migrations, baseline 20261029043602_AddReportBaselines is number 61 and unchanged since 115821d; databases AlveraRehearsal_6f96ae14, AlveraRehearsal_6f96ae14_fresh, AlveraRehearsal_6f96ae14_rb",
+                      "seconds":  0.1
+                  },
+                  {
+                      "step":  "baseline",
+                      "outcome":  "PASS",
+                      "detail":  "migrated to 20261029043602_AddReportBaselines",
+                      "seconds":  9.7
+                  },
+                  {
+                      "step":  "populate a-baseline",
+                      "outcome":  "PASS",
+                      "detail":  "at 20261029043602_AddReportBaselines: phase-a-baseline.sql",
+                      "seconds":  1.9
+                  },
+                  {
+                      "step":  "populate b-before-u108",
+                      "outcome":  "PASS",
+                      "detail":  "at 20261211161237_AddLateArrivalAndNoShow: phase-b-before-u108.sql",
+                      "seconds":  11.6
+                  },
+                  {
+                      "step":  "upgrade",
+                      "outcome":  "PASS",
+                      "detail":  "3 migrations applied once each, in order, from 20261212040610_AddStaffCreateRequestHash to 20261213204153_RepairMergeGuardDrift",
+                      "seconds":  3.6
+                  },
+                  {
+                      "step":  "verify upgraded",
+                      "outcome":  "PASS",
+                      "detail":  "snapshot unchanged, postconditions hold, schema = fresh head",
+                      "seconds":  21.7
+                  },
+                  {
+                      "step":  "application start",
+                      "outcome":  "PASS",
+                      "detail":  "setup status mode Normal, health 200 on the upgraded database",
+                      "seconds":  5.1
+                  },
+                  {
+                      "step":  "backup and restore",
+                      "outcome":  "PASS",
+                      "detail":  "COPY_ONLY backup set D5F17BC9-C0D4-4674-B0D8-F340EF131B05 restored as AlveraRehearsal_6f96ae14_rb",
+                      "seconds":  1.4
+                  },
+                  {
+                      "step":  "preflight round trip",
+                      "outcome":  "PASS",
+                      "detail":  "down to 20261211161237_AddLateArrivalAndNoShow and up again",
+                      "seconds":  9.8
+                  },
+                  {
+                      "step":  "guarded rollback",
+                      "outcome":  "PASS",
+                      "detail":  "refused with 51276 at 20261112210440_AddLoginPresentation; every later migration rolled back first",
+                      "seconds":  13
+                  },
+                  {
+                      "step":  "reapply",
+                      "outcome":  "PASS",
+                      "detail":  "head again: schema = fresh head, snapshot unchanged, the later-use record kept",
+                      "seconds":  12.7
+                  },
+                  {
+                      "step":  "cleanup",
+                      "outcome":  "PASS",
+                      "detail":  "dropped AlveraRehearsal_6f96ae14, AlveraRehearsal_6f96ae14_fresh, AlveraRehearsal_6f96ae14_rb",
+                      "seconds":  0.7
+                  }
+              ],
+    "backup":  {
+                   "file":  "C:\\.alvera-data\\Test-Data\\Temp\\alv-n028-f2-accept\\run-3\\upgraded-copy-only.bak",
+                   "sha256":  "3ef9b71053af3f9f1832c7e5daa654b7f4f526a81beb0fab8b8ff05f98e22541",
+                   "backupSetGuid":  "D5F17BC9-C0D4-4674-B0D8-F340EF131B05",
+                   "database":  "AlveraRehearsal_6f96ae14",
+                   "copyOnly":  true,
+                   "checksum":  true
+               },
+    "endedUtc":  "2026-12-14T12:20:10.8529121Z",
+    "result":  "PASS",
+    "failure":  null
+}

@@ -58,12 +58,6 @@ public class ReversibleNotificationVisibilityMigrationTests : SafetyTestBase
         await db.GetInfrastructure().GetRequiredService<IMigrator>().MigrateAsync(target);
     }
 
-    private async Task MigrateUpAsync()
-    {
-        await using var db = Fixture.CreateContext();
-        await db.Database.MigrateAsync();
-    }
-
     private async Task<string> MigrationBeforeThisAsync()
     {
         await using var db = Fixture.CreateContext();
@@ -84,11 +78,22 @@ public class ReversibleNotificationVisibilityMigrationTests : SafetyTestBase
         return n.Id;
     }
 
+    /// <summary>ALV-N031: read by plain SQL, so it works on the rolled-back schema too (the entity now carries columns that schema does not have).</summary>
     private async Task<(DateTimeOffset? Read, DateTimeOffset? Hidden)> TimesAsync(Guid id)
     {
         await using var db = Fixture.CreateContext();
-        var n = await db.Notifications.AsNoTracking().SingleAsync(x => x.Id == id);
-        return (n.ReadAtUtc, n.DeletedAtUtc);
+        var read = await db.Database.SqlQueryRaw<DateTimeOffset?>("SELECT [ReadAtUtc] AS [Value] FROM [Notifications] WHERE [Id] = {0}", id).SingleAsync();
+        var hidden = await db.Database.SqlQueryRaw<DateTimeOffset?>("SELECT [DeletedAtUtc] AS [Value] FROM [Notifications] WHERE [Id] = {0}", id).SingleAsync();
+        return (read, hidden);
+    }
+
+    /// <summary>ALV-N031: the second rule (hide, show again, never re-date) of a guard text - everything from its second IF EXISTS.</summary>
+    private static string SecondRule(string guard) => guard[guard.IndexOf("    IF EXISTS", guard.IndexOf("THROW 51199", StringComparison.Ordinal), StringComparison.Ordinal)..];
+
+    private async Task<string> ThisMigrationIdAsync()
+    {
+        await using var db = Fixture.CreateContext();
+        return db.Database.GetMigrations().Single(m => m.EndsWith(ThisMigration, StringComparison.Ordinal));
     }
 
     /// <summary>Every notification and audit row, as text (each column), so "unchanged" is exact rather than a checksum.</summary>
@@ -114,7 +119,16 @@ public class ReversibleNotificationVisibilityMigrationTests : SafetyTestBase
     [Fact]
     public async Task After_Up_a_hidden_notice_is_shown_again_and_hidden_again_and_nothing_else_is_allowed()
     {
-        Assert.Equal(ReversibleNotificationVisibility.ReversibleGuard, await GuardDefinitionAsync());
+        // ALV-N031 (AddConfirmationReminders) re-creates the guard with its three columns in the first rule, and ALV-N032 (AddLateArrivalAndNoShow) adds a fourth;
+        // this migration's second rule is kept character for character
+        // ALV-N028 preflight G8: U-125's RepairMergeGuardDrift then puts the merge stand-aside line back straight after the trigger's AS (owner decision
+        // 2026-12-13); the guard is exactly ALV-N032's text plus that one line, once, at that place, and nothing else.
+        var standAside = "\n" + RepairMergeGuardDrift.StandAside.Replace("''", "'");
+        var guard = await GuardDefinitionAsync();
+        var at = guard.IndexOf(" AS", guard.IndexOf(" ON ", StringComparison.Ordinal), StringComparison.Ordinal) + 3;
+        Assert.Equal(standAside, guard.Substring(at, standAside.Length));
+        Assert.Equal(AddLateArrivalAndNoShow.GuardWithLateStart, guard.Remove(at, standAside.Length));
+        Assert.Equal(SecondRule(ReversibleNotificationVisibility.ReversibleGuard), SecondRule(await GuardDefinitionAsync()));
         var id = await NoticeAsync();
         var read = DateTimeOffset.UtcNow.AddSeconds(1);
         var hidden = read.AddSeconds(1);
@@ -171,7 +185,7 @@ public class ReversibleNotificationVisibilityMigrationTests : SafetyTestBase
         Assert.Equal(51200, await SqlErrorAsync($"DELETE FROM [Notifications] WHERE [Id] = {shown}"));                            // still never deleted
         await SqlAsync($"UPDATE [Notifications] SET [DeletedAtUtc] = {read.AddSeconds(2)} WHERE [Id] = {shown}");                  // a shown row may still be hidden once
 
-        await MigrateUpAsync();
+        await MigrateToAsync(await ThisMigrationIdAsync());                                                 // ALV-N031: up to this migration, whose guard is under test
         Assert.Equal(ReversibleNotificationVisibility.ReversibleGuard, await GuardDefinitionAsync());
         await SqlAsync($"UPDATE [Notifications] SET [DeletedAtUtc] = NULL WHERE [Id] = {stillHidden}");                            // shown again under the new rule
         Assert.Equal((read, (DateTimeOffset?)null), await TimesAsync(stillHidden));

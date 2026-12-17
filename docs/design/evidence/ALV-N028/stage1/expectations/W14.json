@@ -1,0 +1,57 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W14",
+ "config": "playwright.completion-adoption.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "completion-adoption-real-backend.spec.ts",
+   "title": "SETUP: a provider, a patient with an encounter, a chart finding, and one plan whose three procedures were completed the old way",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "completion-adoption-real-backend.spec.ts",
+   "title": "RETIRED: no screen offers the old completion, and the old routes answer 410 and change nothing",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "completion-adoption-real-backend.spec.ts",
+   "title": "ADOPT: the missing fields are named, then the adoption records the provider, the chart effect and the one charge",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "completion-adoption-real-backend.spec.ts",
+   "title": "FAILURE: when the log is unavailable nothing is recorded, and the same click works once it is back",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "completion-adoption-real-backend.spec.ts",
+   "title": "STALE: a second screen that is out of date is told, records nothing, and works after a reload",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "completion-adoption-real-backend.spec.ts",
+   "title": "PARENT (STORY-008 criteria 2 and 3): revising afterwards keeps the original revision and the completed care, and the plan's log shows every change once, adoption adding none",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "completion-adoption-real-backend.spec.ts",
+   "title": "READ-ONLY: a hygienist sees no way to adopt and is refused by the server; front desk is refused; only the audit-log roles read the reconciliation",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "completion-adoption-real-backend.spec.ts",
+   "title": "GATE D: after the walk every legacy completion is adopted, every charge has a completion, and the chart agrees",
+   "status": "passed"
+  }
+ ]
+}

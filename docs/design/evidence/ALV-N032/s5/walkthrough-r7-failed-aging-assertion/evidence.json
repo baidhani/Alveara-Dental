@@ -1,0 +1,52 @@
+{
+  "clock": [
+    {
+      "from": "2030-01-14T13:30:00+00:00",
+      "minutes": 45,
+      "to": "2030-01-14T14:15:00+00:00"
+    },
+    {
+      "from": "2030-01-14T14:15:00+00:00",
+      "minutes": 20,
+      "to": "2030-01-14T14:35:00+00:00"
+    },
+    {
+      "from": "2030-01-14T14:35:00+00:00",
+      "minutes": 5,
+      "to": "2030-01-14T14:40:00+00:00"
+    },
+    {
+      "from": "2030-01-14T14:40:00+00:00",
+      "minutes": 30,
+      "to": "2030-01-14T15:10:00+00:00"
+    },
+    {
+      "from": "2030-01-14T15:10:00+00:00",
+      "minutes": 21,
+      "to": "2030-01-14T15:31:00+00:00"
+    }
+  ],
+  "arrangement": "one session row added for the desk on the injected day (sign-in stamps the real clock); nothing existing changed",
+  "at0815": "2030-01-14T14:15:00+00:00",
+  "at0835": "2030-01-14T14:35:00+00:00",
+  "at0840": "2030-01-14T14:40:00+00:00",
+  "check1": {
+    "offLeavesAnnScheduled": true,
+    "noticeOpen": true,
+    "cutoff": "2030-01-14T14:35:00+00:00",
+    "annStillScheduledAfterTurnOn": true
+  },
+  "at0910": "2030-01-14T15:10:00+00:00",
+  "check2": {
+    "calendarBadge": true,
+    "boardBadge": true,
+    "openNotices": 2
+  },
+  "at0931": "2030-01-14T15:31:00+00:00",
+  "check3": {
+    "status": "NoShow",
+    "historyLabel": "No-show (automatic)",
+    "actor": "System",
+    "fee": 25
+  }
+}

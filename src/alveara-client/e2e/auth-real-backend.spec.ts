@@ -1,6 +1,7 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./support/realBackendTest";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import { createAccount, staffMemberNames, fillStaffNames } from "./support/testAccounts";
+import { afterLoadsSettle } from "./support/loadsSettle";
 
 // ALV-001-C01 R02 (review finding ALV-001-C01-R01-05): unlike every other e2e spec in this
 // directory, this file deliberately does NOT mock the API via page.route() - the reviewer's
@@ -152,7 +153,11 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
   test("security administration: list users, view detail, change role, set session timeout", async () => {
     await page.goto("/admin/users");
     await expect(page.getByRole("heading", { name: "Security administration" })).toBeVisible();
-    await expect(page.getByText(adminUsername)).toBeVisible();
+    // ALV-N028 R8: the username also shows in the header's account menu, so an unscoped getByText matched two elements once the
+    // table had loaded (strict-mode violation, Window 1 R7). The check now targets the user's own table cell: its name starts with
+    // the escaped username, followed by the account labels (e.g. "Legacy") or nothing.
+    const escapedUsername = adminUsername.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    await expect(page.getByRole("cell", { name: new RegExp(`^${escapedUsername}(\\s|$)`) })).toBeVisible();
 
     await page.getByRole("link", { name: "View" }).first().click();
     await expect(page.getByRole("heading", { name: "User details" })).toBeVisible();
@@ -161,6 +166,21 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
     await timeoutInput.fill("45");
     await page.getByRole("button", { name: "Update timeout" }).click();
     await expect(page.getByText("Session timeout updated.")).toBeVisible();
+
+    // ALV-N028 R9 (F3): the message alone does not prove 45 was stored, so it is read back from the server twice: the users API, and
+    // a fresh visit to the detail URL. (The View link hands the page its user in the navigation state, which a browser reload keeps,
+    // so only a direct visit makes the page load the saved data; in dev mode it loads twice, hence afterLoadsSettle.)
+    const userId = new URL(page.url()).pathname.split("/").pop();
+    const users = await page.request.get("/api/auth/users");
+    expect(users.status()).toBe(200);
+    expect((await users.json() as { id: string; sessionTimeoutMinutes: number }[]).find((u) => u.id === userId)?.sessionTimeoutMinutes).toBe(45);
+    await afterLoadsSettle(page, "/api/auth/users", async () => {
+      await page.goto("about:blank"); // a new history entry: going to the same URL keeps the navigation state in Chromium
+      await page.goto(`/admin/users/${userId}`);
+      await expect(page.getByRole("heading", { name: "User details" })).toBeVisible();
+      await expect(timeoutInput).toBeVisible();
+    });
+    await expect(timeoutInput).toHaveValue("45");
   });
 
   test("permission matrix is visible to the admin and shows every role", async () => {
@@ -191,13 +211,20 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
   // ---------- ALV-N003: practice, staff, provider, operatory, and scheduling configuration ----------
 
   test("practice configuration: set up the practice end to end, see it in the scheduling preview, and find it in the audit log", async () => {
-    await page.goto("/admin/configuration");
-    await expect(page.getByRole("heading", { name: "Practice configuration" })).toBeVisible();
+    // ALV-N028 R9: typing waits until the practice-information loads have settled (afterLoadsSettle); then the entered value and
+    // the enabled Save are asserted before the click.
+    await afterLoadsSettle(page, "/api/config/practice", async () => {
+      await page.goto("/admin/configuration");
+      await expect(page.getByRole("heading", { name: "Practice configuration" })).toBeVisible();
+      await expect(page.getByLabel("Practice name")).toBeVisible();
+    });
 
     // Practice information (time zone/currency are reflected read-only from the deployment).
     await expect(page.getByLabel("Time zone")).toHaveValue("America/Chicago");
     await expect(page.getByLabel("Currency")).toHaveValue("USD");
     await page.getByLabel("Practice name").fill("E2E Dental");
+    await expect(page.getByLabel("Practice name")).toHaveValue("E2E Dental");
+    await expect(page.getByRole("button", { name: "Save practice information" })).toBeEnabled();
     await page.getByRole("button", { name: "Save practice information" }).click();
     await expect(page.getByText("Practice information saved.")).toBeVisible();
 
@@ -275,8 +302,11 @@ test.describe("Real backend — no sign-up, forced password change, login, MFA, 
   // ALV-N003 R02 (review finding ALV-N003-R01-03): a real browser, real dialog. Main-shell navigation
   // must ask before discarding a dirty configuration draft; declining keeps the page and the text.
   test("unsaved configuration edits survive an attempt to leave through the main navigation", async () => {
-    await page.goto("/admin/configuration");
     const name = page.getByLabel("Practice name");
+    await afterLoadsSettle(page, "/api/config/practice", async () => {   // ALV-N028 R9 (F2): a second dev-mode load reset the edit below
+      await page.goto("/admin/configuration");
+      await expect(name).toBeVisible();
+    });
     await expect(name).toHaveValue("E2E Dental"); // saved by the previous test
     await name.fill("E2E Dental - unsaved edit");
 

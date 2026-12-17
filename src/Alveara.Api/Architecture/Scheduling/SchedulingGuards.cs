@@ -27,6 +27,20 @@ internal static class SchedulingGuards
         foreach (var resource in resources) await AcquireLockAsync(db, resource, ct);
     }
 
+    /// <summary>
+    /// ALV-N036: the locks of a replacement - the union of the original's and the new provider and operatory, and the patient - sorted, each taken once. Same names and order rule as
+    /// <see cref="AcquireLocksAsync(AlveraDbContext, Guid, Guid, Guid, CancellationToken)"/>, so the no-deadlock guarantee with booking, reschedule, blocked time and check-in holds.
+    /// </summary>
+    public static async Task AcquireLockSetAsync(AlveraDbContext db, IEnumerable<Guid> providerIds, IEnumerable<Guid> operatoryIds, Guid patientId, CancellationToken ct)
+    {
+        var resources = providerIds.Select(ProviderLock).Concat(operatoryIds.Select(o => $"appointment:operatory:{o:N}")).Append(PatientLock(patientId))
+            .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal);
+        foreach (var resource in resources) await AcquireLockAsync(db, resource, ct);
+    }
+
+    /// <summary>The patient's booking lock. ALV-N036: a manual plan-item link takes it too, so it never links to an original a replacement has just cancelled.</summary>
+    public static string PatientLock(Guid patientId) => $"appointment:patient:{patientId:N}";
+
     /// <summary>The provider's booking lock. ALV-N021 A2: blocked time and check-in also take it, so a block and a check-in of that provider's patient never interleave (OD-17).</summary>
     public static string ProviderLock(Guid providerId) => $"appointment:provider:{providerId:N}";
 

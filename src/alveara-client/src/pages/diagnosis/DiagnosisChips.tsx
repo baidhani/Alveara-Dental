@@ -4,6 +4,7 @@ import type { NumberingSystem } from "../odontogram/toothNumbering";
 import { REGION_LABELS, sourceText } from "./diagnosisStructureRules";
 import { showInstant } from "../../time/practiceTime";
 import { useDateFormat } from "../../time/dateFormat";
+import { formatDateOnly } from "../../components/dateOnly";
 
 const when = (iso: string) => showInstant(iso);
 const LINK_LABELS: Record<string, string> = { Finding: "Finding", PerioExam: "Periodontal chart" };
@@ -29,7 +30,7 @@ export function DiagnosisChips({ diagnosis: d, numbering }: { diagnosis: Diagnos
         <ul className="alv-dx__links" aria-label="Linked records">
           {links.map((l) => (
             <li key={`${l.linkType}${l.targetId}`}>
-              <strong>{LINK_LABELS[l.linkType] ?? l.linkType}:</strong> {l.summary}
+              <strong>{LINK_LABELS[l.linkType] ?? l.linkType}:</strong> {l.linkType === "PerioExam" && l.chartDate ? `Periodontal chart of ${formatDateOnly(l.chartDate)}` : l.summary}
               <span className="alv-clinical__meta"> · linked by {l.linkedByName ?? "a staff member"}, {when(l.linkedAtUtc)}</span>
             </li>
           ))}

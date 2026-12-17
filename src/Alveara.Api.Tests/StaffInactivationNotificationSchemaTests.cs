@@ -117,7 +117,14 @@ public class StaffInactivationNotificationSchemaTests : SafetyTestBase
     public async Task The_migration_rolls_back_and_forward_on_an_empty_table_and_refuses_to_roll_back_over_an_alert()
     {
         await using (var db = Fixture.CreateContext()) await db.GetInfrastructure().GetRequiredService<IMigrator>().MigrateAsync(BeforeThisMigration);
-        var refusedBefore = await Refusal(() => AddAsync(Alert()));                                         // the three-kind rules are back
+        // ALV-N031: on the rolled-back schema the alert goes in by plain SQL with the columns that schema has (the entity now carries later columns)
+        var old = Alert();
+        var refusedBefore = await Refusal(async () =>
+        {
+            await using var db = Fixture.CreateContext();
+            await db.Database.ExecuteSqlRawAsync("INSERT INTO [Notifications] ([Id], [RecipientUserId], [Kind], [Priority], [SourceKey], [CreatedAtUtc]) VALUES ({0}, {1}, {2}, {3}, {4}, {5})",
+                old.Id, old.RecipientUserId, old.Kind, old.Priority, old.SourceKey!, old.CreatedAtUtc);
+        });                                                                                                 // the three-kind rules are back
         Assert.True(refusedBefore.Number == 547 && refusedBefore.Message.Contains("CK_Notifications_Kind"), $"{refusedBefore.Number}: {refusedBefore.Message}");
 
         await using (var db = Fixture.CreateContext()) await db.Database.MigrateAsync();                   // the upgrade

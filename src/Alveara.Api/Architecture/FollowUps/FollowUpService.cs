@@ -6,12 +6,13 @@ using Alveara.Api.Architecture.Identity;
 using Alveara.Api.Architecture.Permissions;
 using Alveara.Api.Architecture.Time;
 using Alveara.Api.Data;
+using Alveara.Api.Architecture.History;
 
 namespace Alveara.Api.Architecture.FollowUps;
 
 /// <summary>
-/// STORY-009: follow-up tasks for a patient (docs/design/FOLLOW_UP_TASKS_DESIGN.md). Every write does its task change, its history events and its audit entry in ONE save, so any failure (the audit write included)
-/// changes nothing. A create is idempotent by construction: the task's id is made from the person and the Idempotency-Key, so a repeat meets the same primary key and answers with the task already made (a different
+/// STORY-009: follow-up tasks for a patient (docs/design/FOLLOW_UP_TASKS_DESIGN.md). Every write does its task change, its history events and its audit entry atomically - in ONE save, or, when a write
+/// records several history events, in one save per event inside ONE transaction so they are numbered in the order they happened (U-132) - so any failure (the audit write included) changes nothing. A create is idempotent by construction: the task's id is made from the person and the Idempotency-Key, so a repeat meets the same primary key and answers with the task already made (a different
 /// request under the same key is refused). Edit, completion and cancellation carry the row version the person saw; a stale one is <c>task_changed</c> (409) and nothing is stored. Completing or cancelling a task
 /// that the same person already completed or cancelled the same way is answered quietly and changes nothing; by anyone else it is <c>task_closed</c> (409). Completing a task with a recall interval creates the next
 /// task in the same save; its id is made from the completed task's id, and the database allows one recall per task. The responsible party must be an enabled account whose role can view follow-ups.
@@ -45,6 +46,7 @@ public partial class FollowUpService(AlveraDbContext db, IPracticeClock clock, I
         };
         db.FollowUpTasks.Add(task);
         AddEvent(task.Id, FollowUpEventKinds.Created, actor, now, $"Due {due:O}");
+        _pendingEvents.Clear();   // one event, saved by the single save below (U-132 ordering applies to several)
         AuditService.Record(db, AuditEventTypes.FollowUpCreated, "FollowUpTask", task.Id, actor, $"Follow-up created for patient {patientId}, assigned to {assignee}, due {due:O}.");
         try
         {
@@ -156,10 +158,11 @@ public partial class FollowUpService(AlveraDbContext db, IPracticeClock clock, I
     public async Task<FollowUpDetail> GetAsync(Guid taskId, CancellationToken ct)
     {
         var task = await db.FollowUpTasks.AsNoTracking().FirstOrDefaultAsync(t => t.Id == taskId, ct) ?? throw NotFound();
-        var events = await db.FollowUpTaskEvents.AsNoTracking().Where(e => e.TaskId == taskId).OrderBy(e => e.OccurredAtUtc).ThenBy(e => e.Kind).ToListAsync(ct);
+        var events = await db.FollowUpTaskEvents.AsNoTracking().Where(e => e.TaskId == taskId).OrderBy(e => e.OccurredAtUtc).ThenBy(e => e.RecordedSequence).ThenBy(e => e.Id).ToListAsync(ct);   // U-123: recorded order (was the kind's spelling)
+        var unknownOrder = HistoryOrder.SameInstantOrderUnknown(events, e => e.OccurredAtUtc, e => e.RecordedSequence);
         var names = await NamesAsync(events.Where(e => e.ActorUserId != null).Select(e => e.ActorUserId!.Value).ToList(), ct);
         return new FollowUpDetail(await ViewAsync(task, ct),
-            events.Select(e => new FollowUpEventView(e.Kind, e.ActorUserId, e.ActorUserId is { } a && names.TryGetValue(a, out var n) ? n : null, e.OccurredAtUtc, e.Detail)).ToList());
+            events.Select((e, i) => new FollowUpEventView(e.Kind, e.ActorUserId, e.ActorUserId is { } a && names.TryGetValue(a, out var n) ? n : null, e.OccurredAtUtc, e.Detail, unknownOrder[i])).ToList());
     }
 
     /// <summary><paramref name="status"/>: <c>open</c> (default), <c>closed</c> or <c>all</c>.</summary>
@@ -205,8 +208,19 @@ public partial class FollowUpService(AlveraDbContext db, IPracticeClock clock, I
 
     private static FollowUpException NotFound() => new("task_not_found", "That follow-up was not found.", 404);
 
-    private void AddEvent(Guid taskId, string kind, Guid? actor, DateTimeOffset at, string? detail) =>
-        db.FollowUpTaskEvents.Add(new FollowUpTaskEvent { Id = Guid.NewGuid(), TaskId = taskId, Kind = kind, ActorUserId = actor, OccurredAtUtc = at, Detail = detail });
+    // U-132: history events of one write, in the order they happened. EF Core orders same-table inserts of one save by primary key (a random id), and the database
+    // issues RecordedSequence in statement order, so several events saved together could be numbered out of order. SaveAsync writes them one save at a time, in this order.
+    private readonly List<FollowUpTaskEvent> _pendingEvents = [];
+
+    /// <summary>The id of a new history event. A test seam only (U-132 regression tests choose ids that would invert the order if the save sorted by id).</summary>
+    internal Func<Guid> NewEventId { get; set; } = Guid.NewGuid;
+
+    private void AddEvent(Guid taskId, string kind, Guid? actor, DateTimeOffset at, string? detail)
+    {
+        var e = new FollowUpTaskEvent { Id = NewEventId(), TaskId = taskId, Kind = kind, ActorUserId = actor, OccurredAtUtc = at, Detail = detail };
+        db.FollowUpTaskEvents.Add(e);
+        _pendingEvents.Add(e);
+    }
 
     private static void Close(FollowUpTask task, string status, Guid actor, DateTimeOffset at, string? note)
     {
@@ -217,7 +231,39 @@ public partial class FollowUpService(AlveraDbContext db, IPracticeClock clock, I
         string.Join(", ", new[] { text ? "text" : null, reassigned ? "assignee" : null, due ? "due date" : null }.Where(x => x != null));
 
     /// <summary>Saves everything staged in one go; a stale row version (or a recall already made by a concurrent completion) is a 409 and nothing is stored.</summary>
+    /// <summary>
+    /// Saves the write. With one history event this is one save, as before. With several (U-132), the first save carries the task change, the audit entries, any recall task
+    /// and the first event (so the row-version check and the duplicate-recall check happen there), and each later event follows in its own save, in the order it happened -
+    /// all inside one transaction: the caller's when it has one (completion), otherwise one opened here. Any failure rolls every save of the write back.
+    /// </summary>
     private async Task SaveAsync(Guid taskId, CancellationToken ct)
+    {
+        var events = _pendingEvents.Where(e => db.Entry(e).State == EntityState.Added).ToList();
+        _pendingEvents.Clear();
+        if (events.Count <= 1)
+        {
+            await GuardedSaveAsync(taskId, ct);
+            return;
+        }
+        foreach (var later in events.Skip(1)) db.Entry(later).State = EntityState.Detached;
+        var own = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(ct) : null;
+        try
+        {
+            await GuardedSaveAsync(taskId, ct);
+            foreach (var later in events.Skip(1))
+            {
+                db.FollowUpTaskEvents.Add(later);
+                await GuardedSaveAsync(taskId, ct);
+            }
+            if (own is not null) await own.CommitAsync(ct);
+        }
+        finally
+        {
+            if (own is not null) await own.DisposeAsync();   // not committed: disposing rolls every save of this write back
+        }
+    }
+
+    private async Task GuardedSaveAsync(Guid taskId, CancellationToken ct)
     {
         try
         {

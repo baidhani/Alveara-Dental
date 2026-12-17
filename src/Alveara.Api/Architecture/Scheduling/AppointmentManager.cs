@@ -172,15 +172,7 @@ public class AppointmentManager(
         if (now < appointment.StartUtc)
             throw new SchedulingException("no_show_too_early", "An appointment can only be marked as a no-show once its start time has passed.", 409);
 
-        appointment.Status = AppointmentStatuses.NoShow;
-        appointment.FlowState = VisitStates.Scheduled; // see CancelAsync
-        appointment.StatusChangedAtUtc = now;
-        appointment.StatusChangedByUserId = actor;
-        db.AppointmentEvents.Add(new AppointmentEvent
-        {
-            Id = Guid.NewGuid(), AppointmentId = id, EventType = AppointmentEventTypes.NoShow, ActorUserId = actor, OccurredAtUtc = now, Detail = "Marked as a no-show.",
-        });
-        AuditService.Record(db, SchedulingAuditEvents.NoShow, nameof(Appointment), id, actor, "Appointment marked as a no-show.");
+        NoShowWriter.Manual(db, appointment, now, actor);                                            // state, event, audit (shared with the automatic no-show, ALV-N032)
         await SaveAsync(id, ct);
         await _recorder.MeasureAsync("appointment.no-show", new { outcome = "success" }, ct);
         return await _views.ViewAsync(id, ct);

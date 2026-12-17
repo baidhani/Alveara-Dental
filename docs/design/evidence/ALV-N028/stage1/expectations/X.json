@@ -1,0 +1,852 @@
+{
+ "generator": "scripts/stage2/BuildStage2Expectations.mjs",
+ "kind": "chain",
+ "sourceFile": "evidence.json",
+ "note": "qualifying run 2 (273329a3, approved), the last strict FULL chain",
+ "counts": {
+  "PASS": 209,
+  "FAIL": 0,
+  "TRACKED_EXCEPTION": 0,
+  "SKIPPED_BLOCKED": 0
+ },
+ "manifestSha256": "79963a7ba201987123c5bc0841ba92baf46cb11a95b3aafed9f914df09ead250",
+ "records": [
+  {
+   "stepId": "S00.0010",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S00.0020",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S00.0030",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S00.0040",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S00.0050",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S00.0060",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S00.0070",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S01.0010",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S01.0020",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S01.0030",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S01.0040",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S01.0050",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S01.0060",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S01.0070",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S01.0080",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S01.0090",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S01.0100",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S01.0110",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S01.0120",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S01.0130",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S01.0140",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S01.0150",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S01.016010",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S01.016020",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S01.016030",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S01.016040",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S01.016050",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S01.016060",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S01.016070",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S01.016080",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S01.016090",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S02.0010",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S02.0020",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S02.0030",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S02.0040",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S02.0050",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S02.0060",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S02.0070",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S02.0080",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S02.0090",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S02.0100",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S02.0110",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S02.0120",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S02.0130",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S02.0140",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S02.0150",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S02.0160",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S02.0170",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S02.0180",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S02.0190",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S02.0200",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S02.0210",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S02.0220",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S02.0230",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S03.0010",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S03.0020",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S03.0030",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S03.0040",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S03.0050",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S03.0060",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S03.0070",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S03.0080",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S03.0090",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S03.0100",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S03.0110",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S03.0120",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S03.0130",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S03.0140",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S04.0010",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S04.0020",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S04.0030",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S04.0040",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S04.0050",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S04.0060",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S04.0070",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S04.0080",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S05.0010",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S05.0020",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S05.0030",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S05.0040",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S05.0050",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S05.0060",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S05.0070",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S05.0080",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S05.0090",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S05.0100",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S05.0110",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S05.0120",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S05.0130",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S05.0140",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S06.0010",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S06.0020",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S06.0030",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S06.0040",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S06.0050",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S06.0060",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S06.0070",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S06.0080",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S06.0090",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S07.0010",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S07.0020",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S07.0030",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S07.0040",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S07.0050",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S07.0060",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S07.0070",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S07.0080",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S07.0090",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S07.0100",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S07.0110",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S07.0120",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S07.0130",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S07.0140",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S07.0150",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S07.0160",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S07.0170",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S07.0180",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S08.0010",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S08.0020",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S08.0030",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S08.0040",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S08.0050",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S09.0010",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S09.0020",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S09.0030",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S09.0040",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S09.0050",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S09.0060",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S09.0070",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S09.0080",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S09.0090",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S09.0100",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S09.0110",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S09.0120",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S09.0130",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S09.0140",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S09.0150",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S09.0160",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S09.0170",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S09.0180",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S10.0010",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S10.0020",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S10.0030",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S10.0040",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S10.0050",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S10.0060",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S10.0070",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S10.0080",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S10.0090",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S10.0100",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S10.0110",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S10.0120",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S10.0130",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S10.0140",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S11.0010",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S11.0020",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S11.0030",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S11.0040",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S11.0050",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S11.0060",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S11.0070",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S11.0080",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S11.0090",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S11.0100",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S11.0110",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S11.0120",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S12.0010",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S12.0020",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S12.0030",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S12.0040",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S13.0010",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S13.0020",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S13.0030",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S13.0040",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S13.0050",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S13.0060",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S13.0070",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S13.0080",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S13.0090",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S13.0100",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S13.0110",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S13.0120",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S13.0130",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S13.0140",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S13.0150",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S13.0160",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S13.0170",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S13.0180",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S13.0190",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S14.0010",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S14.0020",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S14.0030",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "S14.0040",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "SCRIPTS",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "CREATE",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "API-STOP",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "API-START",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "API-STOP",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "API-START",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "CHECKPOINT",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "API-STOP",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "API-START",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "API-STOP",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "RESTORE",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "API-START",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "E10",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "CLEAN",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "SCAN-14E",
+   "outcome": "PASS"
+  },
+  {
+   "stepId": "TIMING-14F",
+   "outcome": "PASS"
+  }
+ ],
+ "sourceRunId": "273329a3499746bcb375f433ffeb1d06"
+}

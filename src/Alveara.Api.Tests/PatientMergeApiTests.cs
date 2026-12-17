@@ -179,7 +179,8 @@ public class PatientMergeApiTests : IAsyncLifetime
         var reactivate = await frontDesk.SendAsync(HttpMethod.Put, $"/api/patients/{_ann}/active", new { isActive = true, rowVersion = Str(retired, "rowVersion") });
         Assert.Equal((HttpStatusCode.Conflict, "patient_merged"), (reactivate.Status, Str(reactivate.Body, "error")));                        // and cannot be reactivated either
         Assert.Equal(1, await CountAsync("SELECT COUNT(*) AS [Value] FROM [Patients] WHERE [Id] = '" + _ann + "' AND [Phone] <> N'(555) 010-9999'"));
-        var search = await frontDesk.SendAsync(HttpMethod.Get, "/api/patients?q=Ann");
+        var search = await frontDesk.SendAsync(HttpMethod.Post, "/api/patients/search", new { q = "Ann" });   // U-124: the term in the body
+        Assert.Equal(HttpStatusCode.OK, search.Status);                                                             // a real search, not a refusal
         Assert.DoesNotContain(_ann.ToString(), search.Body.GetRawText(), StringComparison.OrdinalIgnoreCase);
     }
 

@@ -361,3 +361,8 @@
   border-width: 2px;
   border-color: var(--color-success);
 }
+
+/* ALV-N032: the Late badge keeps its own width inside the block's column */
+.cal__block .alv-late {
+  align-self: flex-start;
+}

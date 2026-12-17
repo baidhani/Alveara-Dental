@@ -2,6 +2,9 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Alveara.Api.Architecture.Identity;
+using Alveara.Api.Architecture.Patients.Portability.Package;
 using Xunit;
 
 namespace Alveara.Api.Tests;
@@ -149,5 +152,31 @@ public class ClinicalRecordCopyApiTests : IAsyncLifetime
         Assert.Equal((HttpStatusCode.NotFound, "patient_not_found"), (unknown.StatusCode, await ErrorAsync(unknown)));
         await using var db = _fixture.CreateContext();
         Assert.Equal(0, await db.ClinicalRecordCopyIssues.CountAsync());
+    }
+
+    /// <summary>OD-10: allows the service's full-access check and refuses the controller's last look before delivery, as if the permission were revoked while the PDF was rendered.</summary>
+    private sealed class RevokedBeforeDelivery(IExportAuthorization inner) : IExportAuthorization
+    {
+        private int _fullChecks;
+        public Task EnsureStillAllowedAsync(Guid actor, Permission permission, CancellationToken ct) => inner.EnsureStillAllowedAsync(actor, permission, ct);
+        public Task EnsureFullAccessAsync(Guid actor, IReadOnlyCollection<Permission> required, CancellationToken ct) =>
+            Interlocked.Increment(ref _fullChecks) == 1 ? inner.EnsureFullAccessAsync(actor, required, ct) : throw ExportAuthorization.NotFullAccess();
+    }
+
+    [Fact]
+    public async Task A_permission_lost_before_delivery_withholds_the_pdf_and_audits_it()
+    {
+        _api.ConfigureServices = services => services.AddScoped<IExportAuthorization>(sp => new RevokedBeforeDelivery(new ExportAuthorization(sp.GetRequiredService<IServiceScopeFactory>())));
+        var admin = await _api.SessionAsync("Admin");
+
+        var r = await PostAsync(admin, new { idempotencyKey = "od10-withheld" });
+
+        Assert.Equal((HttpStatusCode.Forbidden, "complete_record_access_required"), (r.StatusCode, await ErrorAsync(r)));
+        Assert.NotEqual("application/pdf", r.Content.Headers.ContentType?.MediaType);
+        await using var db = _fixture.CreateContext();
+        var issue = await db.ClinicalRecordCopyIssues.AsNoTracking().SingleAsync();
+        Assert.Equal(1, await db.AuditLogEntries.CountAsync(a => a.EventType == "ClinicalRecordCopyWithheld" && a.CorrelationId == issue.CorrelationId));
+        Assert.Equal(0, await db.AuditLogEntries.CountAsync(a => a.EventType == "ClinicalRecordCopyPdfProduced" && a.CorrelationId == issue.CorrelationId));
+        Assert.Equal(0, await db.AuditLogEntries.CountAsync(a => a.EventType == Alveara.Api.Architecture.Auditing.PatientAccessEvents.MaterialPrinted));   // no print recorded
     }
 }

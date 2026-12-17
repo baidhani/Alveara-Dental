@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Test fixture reduced from the ALV-N028 G8R02 backend G3b report: result identities, outcomes and counters only. Console output and machine metadata removed. -->
+<TestRun id="9e9ebfc2-86e6-433a-a389-da27d1b3ac19" name="fixture" runUser="fixture-user" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Results>
+    <UnitTestResult executionId="73880c60-28a1-41f3-8bc4-f11dc9e49bf6" testId="e9e8b9e0-5ccb-67ad-2c0f-15d5325b40cf" testName="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests.The_three_acceptance_criteria_hold_end_to_end" computerName="fixture-host" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <UnitTestResult executionId="932ca770-741e-4051-90d5-66579c63c3ca" testId="f6aeca91-1dc0-62d6-e9d7-db3cf7efe10f" testName="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedTests.A_withdrawn_procedure_is_not_completed" computerName="fixture-host" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <UnitTestResult executionId="21b4f5cb-64dc-495e-a001-a857b969715d" testId="49e286db-07e2-2a10-fc4b-eea298ab73b3" testName="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedTests.Completed_care_stays_in_the_history_and_the_earlier_revision_is_kept_when_the_plan_is_revised_or_withdrawn" computerName="fixture-host" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <UnitTestResult executionId="477bf80b-c49f-4647-9926-8f20df1652a5" testId="646dca94-ddfd-eb1f-9bc3-7212a78822a2" testName="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests.Only_the_clinical_team_and_the_administrator_can_read_the_clinical_history(role: &quot;FrontDesk&quot;, allowed: False)" computerName="fixture-host" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <UnitTestResult executionId="e8eda957-29b5-48bf-9cc9-87e1e460cd09" testId="dc3c60c8-351f-5804-6a70-b4ff557668b8" testName="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests.Only_the_clinical_team_and_the_administrator_can_read_the_clinical_history(role: &quot;Billing&quot;, allowed: False)" computerName="fixture-host" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <UnitTestResult executionId="52520b54-a299-4f41-8419-4387ca678f55" testId="51e81704-637a-8b1b-7c5d-7c45facd6d7c" testName="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests.Only_the_clinical_team_and_the_administrator_can_read_the_clinical_history(role: &quot;Assistant&quot;, allowed: True)" computerName="fixture-host" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <UnitTestResult executionId="790140c3-3b12-4f00-b7e0-a57aafb4d41b" testId="38907fb1-9789-f627-9b7f-ecf8ad6dea51" testName="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedTests.Completing_again_changes_nothing" computerName="fixture-host" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <UnitTestResult executionId="8fe2bddd-7d64-4124-9627-9480009ab328" testId="850b727a-a8d0-6058-f903-56a5efe35623" testName="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedTests.Every_accepted_procedure_is_completed_in_one_save_and_the_declined_one_is_left_alone" computerName="fixture-host" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <UnitTestResult executionId="001088e6-6261-4622-b8be-2af7d82b5380" testId="48c7fd98-7d0f-1250-a754-471c541cca75" testName="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedTests.The_clinical_history_lists_each_completed_procedure_once_with_who_when_and_the_revision" computerName="fixture-host" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <UnitTestResult executionId="c8c4dfde-db5c-4f3e-98f0-299e7c7b510c" testId="d89674e7-fac9-2000-819a-c73e894c7bcb" testName="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedTests.The_history_of_an_unknown_patient_is_not_found" computerName="fixture-host" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <UnitTestResult executionId="4bf70276-35c9-438d-98c3-1586c78d254b" testId="c52fef83-ce4d-70f9-a1a4-12585a3aa5a3" testName="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests.An_unknown_patients_clinical_history_is_not_found_and_a_write_is_not_part_of_it" computerName="fixture-host" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <UnitTestResult executionId="b46184aa-45cc-488e-b9da-4345475df203" testId="af53e2a2-0854-d91b-75eb-e6ddeb36430c" testName="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests.Anonymous_callers_get_401_from_the_clinical_history" computerName="fixture-host" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <UnitTestResult executionId="54f5d9b2-956f-46a3-b365-e24520005e63" testId="1bf0207e-0f95-b533-d35b-832a0c66724d" testName="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests.Only_the_clinical_team_and_the_administrator_can_read_the_clinical_history(role: &quot;Hygienist&quot;, allowed: True)" computerName="fixture-host" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <UnitTestResult executionId="8ea1bde9-4d69-4786-89d8-33bfbc3faca8" testId="ed578fe9-846f-f1f8-8b20-3b2724dc66ae" testName="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests.Only_the_clinical_team_and_the_administrator_can_read_the_clinical_history(role: &quot;OfficeManager&quot;, allowed: False)" computerName="fixture-host" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <UnitTestResult executionId="6ff25783-9338-4815-8ad1-0e7e057f4bca" testId="5a073f35-776a-121f-f2b4-8bb6d99a8459" testName="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests.Only_the_clinical_team_and_the_administrator_can_read_the_clinical_history(role: &quot;Dentist&quot;, allowed: True)" computerName="fixture-host" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <UnitTestResult executionId="6e1b057d-2a2a-4ff4-92a0-7709f9ac4f79" testId="0295d6ae-7797-4851-9b11-a779393c7644" testName="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests.Only_the_clinical_team_and_the_administrator_can_read_the_clinical_history(role: &quot;Admin&quot;, allowed: True)" computerName="fixture-host" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests.The_three_acceptance_criteria_hold_end_to_end" storage="fixture.dll" id="e9e8b9e0-5ccb-67ad-2c0f-15d5325b40cf">
+      <Execution id="73880c60-28a1-41f3-8bc4-f11dc9e49bf6" />
+      <TestMethod codeBase="fixture.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcoreapp/" className="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests" name="The_three_acceptance_criteria_hold_end_to_end" />
+    </UnitTest>
+    <UnitTest name="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedTests.A_withdrawn_procedure_is_not_completed" storage="fixture.dll" id="f6aeca91-1dc0-62d6-e9d7-db3cf7efe10f">
+      <Execution id="932ca770-741e-4051-90d5-66579c63c3ca" />
+      <TestMethod codeBase="fixture.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcoreapp/" className="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedTests" name="A_withdrawn_procedure_is_not_completed" />
+    </UnitTest>
+    <UnitTest name="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedTests.Completed_care_stays_in_the_history_and_the_earlier_revision_is_kept_when_the_plan_is_revised_or_withdrawn" storage="fixture.dll" id="49e286db-07e2-2a10-fc4b-eea298ab73b3">
+      <Execution id="21b4f5cb-64dc-495e-a001-a857b969715d" />
+      <TestMethod codeBase="fixture.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcoreapp/" className="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedTests" name="Completed_care_stays_in_the_history_and_the_earlier_revision_is_kept_when_the_plan_is_revised_or_withdrawn" />
+    </UnitTest>
+    <UnitTest name="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests.Only_the_clinical_team_and_the_administrator_can_read_the_clinical_history(role: &quot;FrontDesk&quot;, allowed: False)" storage="fixture.dll" id="646dca94-ddfd-eb1f-9bc3-7212a78822a2">
+      <Execution id="477bf80b-c49f-4647-9926-8f20df1652a5" />
+      <TestMethod codeBase="fixture.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcoreapp/" className="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests" name="Only_the_clinical_team_and_the_administrator_can_read_the_clinical_history" />
+    </UnitTest>
+    <UnitTest name="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests.Only_the_clinical_team_and_the_administrator_can_read_the_clinical_history(role: &quot;Billing&quot;, allowed: False)" storage="fixture.dll" id="dc3c60c8-351f-5804-6a70-b4ff557668b8">
+      <Execution id="e8eda957-29b5-48bf-9cc9-87e1e460cd09" />
+      <TestMethod codeBase="fixture.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcoreapp/" className="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests" name="Only_the_clinical_team_and_the_administrator_can_read_the_clinical_history" />
+    </UnitTest>
+    <UnitTest name="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests.Only_the_clinical_team_and_the_administrator_can_read_the_clinical_history(role: &quot;Assistant&quot;, allowed: True)" storage="fixture.dll" id="51e81704-637a-8b1b-7c5d-7c45facd6d7c">
+      <Execution id="52520b54-a299-4f41-8419-4387ca678f55" />
+      <TestMethod codeBase="fixture.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcoreapp/" className="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests" name="Only_the_clinical_team_and_the_administrator_can_read_the_clinical_history" />
+    </UnitTest>
+    <UnitTest name="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedTests.Completing_again_changes_nothing" storage="fixture.dll" id="38907fb1-9789-f627-9b7f-ecf8ad6dea51">
+      <Execution id="790140c3-3b12-4f00-b7e0-a57aafb4d41b" />
+      <TestMethod codeBase="fixture.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcoreapp/" className="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedTests" name="Completing_again_changes_nothing" />
+    </UnitTest>
+    <UnitTest name="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedTests.Every_accepted_procedure_is_completed_in_one_save_and_the_declined_one_is_left_alone" storage="fixture.dll" id="850b727a-a8d0-6058-f903-56a5efe35623">
+      <Execution id="8fe2bddd-7d64-4124-9627-9480009ab328" />
+      <TestMethod codeBase="fixture.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcoreapp/" className="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedTests" name="Every_accepted_procedure_is_completed_in_one_save_and_the_declined_one_is_left_alone" />
+    </UnitTest>
+    <UnitTest name="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedTests.The_clinical_history_lists_each_completed_procedure_once_with_who_when_and_the_revision" storage="fixture.dll" id="48c7fd98-7d0f-1250-a754-471c541cca75">
+      <Execution id="001088e6-6261-4622-b8be-2af7d82b5380" />
+      <TestMethod codeBase="fixture.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcoreapp/" className="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedTests" name="The_clinical_history_lists_each_completed_procedure_once_with_who_when_and_the_revision" />
+    </UnitTest>
+    <UnitTest name="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedTests.The_history_of_an_unknown_patient_is_not_found" storage="fixture.dll" id="d89674e7-fac9-2000-819a-c73e894c7bcb">
+      <Execution id="c8c4dfde-db5c-4f3e-98f0-299e7c7b510c" />
+      <TestMethod codeBase="fixture.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcoreapp/" className="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedTests" name="The_history_of_an_unknown_patient_is_not_found" />
+    </UnitTest>
+    <UnitTest name="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests.An_unknown_patients_clinical_history_is_not_found_and_a_write_is_not_part_of_it" storage="fixture.dll" id="c52fef83-ce4d-70f9-a1a4-12585a3aa5a3">
+      <Execution id="4bf70276-35c9-438d-98c3-1586c78d254b" />
+      <TestMethod codeBase="fixture.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcoreapp/" className="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests" name="An_unknown_patients_clinical_history_is_not_found_and_a_write_is_not_part_of_it" />
+    </UnitTest>
+    <UnitTest name="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests.Anonymous_callers_get_401_from_the_clinical_history" storage="fixture.dll" id="af53e2a2-0854-d91b-75eb-e6ddeb36430c">
+      <Execution id="b46184aa-45cc-488e-b9da-4345475df203" />
+      <TestMethod codeBase="fixture.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcoreapp/" className="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests" name="Anonymous_callers_get_401_from_the_clinical_history" />
+    </UnitTest>
+    <UnitTest name="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests.Only_the_clinical_team_and_the_administrator_can_read_the_clinical_history(role: &quot;Hygienist&quot;, allowed: True)" storage="fixture.dll" id="1bf0207e-0f95-b533-d35b-832a0c66724d">
+      <Execution id="54f5d9b2-956f-46a3-b365-e24520005e63" />
+      <TestMethod codeBase="fixture.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcoreapp/" className="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests" name="Only_the_clinical_team_and_the_administrator_can_read_the_clinical_history" />
+    </UnitTest>
+    <UnitTest name="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests.Only_the_clinical_team_and_the_administrator_can_read_the_clinical_history(role: &quot;OfficeManager&quot;, allowed: False)" storage="fixture.dll" id="ed578fe9-846f-f1f8-8b20-3b2724dc66ae">
+      <Execution id="8ea1bde9-4d69-4786-89d8-33bfbc3faca8" />
+      <TestMethod codeBase="fixture.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcoreapp/" className="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests" name="Only_the_clinical_team_and_the_administrator_can_read_the_clinical_history" />
+    </UnitTest>
+    <UnitTest name="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests.Only_the_clinical_team_and_the_administrator_can_read_the_clinical_history(role: &quot;Dentist&quot;, allowed: True)" storage="fixture.dll" id="5a073f35-776a-121f-f2b4-8bb6d99a8459">
+      <Execution id="6ff25783-9338-4815-8ad1-0e7e057f4bca" />
+      <TestMethod codeBase="fixture.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcoreapp/" className="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests" name="Only_the_clinical_team_and_the_administrator_can_read_the_clinical_history" />
+    </UnitTest>
+    <UnitTest name="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests.Only_the_clinical_team_and_the_administrator_can_read_the_clinical_history(role: &quot;Admin&quot;, allowed: True)" storage="fixture.dll" id="0295d6ae-7797-4851-9b11-a779393c7644">
+      <Execution id="6e1b057d-2a2a-4ff4-92a0-7709f9ac4f79" />
+      <TestMethod codeBase="fixture.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcoreapp/" className="Alveara.Api.Tests.TreatmentPlanCompleteAcceptedApiTests" name="Only_the_clinical_team_and_the_administrator_can_read_the_clinical_history" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="e9e8b9e0-5ccb-67ad-2c0f-15d5325b40cf" executionId="73880c60-28a1-41f3-8bc4-f11dc9e49bf6" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f6aeca91-1dc0-62d6-e9d7-db3cf7efe10f" executionId="932ca770-741e-4051-90d5-66579c63c3ca" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="49e286db-07e2-2a10-fc4b-eea298ab73b3" executionId="21b4f5cb-64dc-495e-a001-a857b969715d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="646dca94-ddfd-eb1f-9bc3-7212a78822a2" executionId="477bf80b-c49f-4647-9926-8f20df1652a5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="dc3c60c8-351f-5804-6a70-b4ff557668b8" executionId="e8eda957-29b5-48bf-9cc9-87e1e460cd09" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="51e81704-637a-8b1b-7c5d-7c45facd6d7c" executionId="52520b54-a299-4f41-8419-4387ca678f55" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="38907fb1-9789-f627-9b7f-ecf8ad6dea51" executionId="790140c3-3b12-4f00-b7e0-a57aafb4d41b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="850b727a-a8d0-6058-f903-56a5efe35623" executionId="8fe2bddd-7d64-4124-9627-9480009ab328" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="48c7fd98-7d0f-1250-a754-471c541cca75" executionId="001088e6-6261-4622-b8be-2af7d82b5380" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d89674e7-fac9-2000-819a-c73e894c7bcb" executionId="c8c4dfde-db5c-4f3e-98f0-299e7c7b510c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c52fef83-ce4d-70f9-a1a4-12585a3aa5a3" executionId="4bf70276-35c9-438d-98c3-1586c78d254b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="af53e2a2-0854-d91b-75eb-e6ddeb36430c" executionId="b46184aa-45cc-488e-b9da-4345475df203" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1bf0207e-0f95-b533-d35b-832a0c66724d" executionId="54f5d9b2-956f-46a3-b365-e24520005e63" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ed578fe9-846f-f1f8-8b20-3b2724dc66ae" executionId="8ea1bde9-4d69-4786-89d8-33bfbc3faca8" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5a073f35-776a-121f-f2b4-8bb6d99a8459" executionId="6ff25783-9338-4815-8ad1-0e7e057f4bca" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0295d6ae-7797-4851-9b11-a779393c7644" executionId="6e1b057d-2a2a-4ff4-92a0-7709f9ac4f79" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="16" executed="16" passed="16" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+  </ResultSummary>
+</TestRun>

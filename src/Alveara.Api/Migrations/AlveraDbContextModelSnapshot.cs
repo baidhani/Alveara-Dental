@@ -22,6 +22,8 @@ namespace Alveara.Api.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.HasSequence("HistoryRecordSequence");
+
             modelBuilder.Entity("Alveara.Api.Architecture.Auditing.AuditSession", b =>
                 {
                     b.Property<Guid>("SessionId")
@@ -459,7 +461,7 @@ namespace Alveara.Api.Migrations
                     b.Property<DateTimeOffset>("CreatedAtUtc")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<Guid>("CreatedByUserId")
+                    b.Property<Guid?>("CreatedByUserId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("PatientId")
@@ -646,6 +648,9 @@ namespace Alveara.Api.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<Guid?>("AppointmentId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid?>("CorrelationId")
                         .HasColumnType("uniqueidentifier");
 
@@ -693,7 +698,7 @@ namespace Alveara.Api.Migrations
                     b.Property<DateTimeOffset>("RecordedAtUtc")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<Guid>("RecordedByUserId")
+                    b.Property<Guid?>("RecordedByUserId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("RefundsEntryId")
@@ -706,6 +711,11 @@ namespace Alveara.Api.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AppointmentId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_BillingEntries_NoShowFee_Appointment")
+                        .HasFilter("[AppointmentId] IS NOT NULL");
 
                     b.HasIndex("CorrelationId")
                         .HasFilter("[CorrelationId] IS NOT NULL");
@@ -743,6 +753,8 @@ namespace Alveara.Api.Migrations
 
                             t.HasTrigger("TR_BillingEntries_MergeScope");
 
+                            t.HasTrigger("TR_BillingEntries_NoShowFee");
+
                             t.HasTrigger("TR_BillingEntries_Refunds");
 
                             t.HasTrigger("TR_BillingEntries_Reversals");
@@ -751,17 +763,19 @@ namespace Alveara.Api.Migrations
 
                             t.HasCheckConstraint("CK_BillingEntries_Key", "LEN(LTRIM(RTRIM([IdempotencyKey]))) > 0 AND PATINDEX(N'%[' + NCHAR(1) + N'-' + NCHAR(31) + N']%', [IdempotencyKey] COLLATE Latin1_General_BIN2) = 0");
 
-                            t.HasCheckConstraint("CK_BillingEntries_Kind", "[Kind] COLLATE Latin1_General_CS_AS IN ('Charge','Payment','Adjustment','Reversal','Refund')");
+                            t.HasCheckConstraint("CK_BillingEntries_Kind", "[Kind] COLLATE Latin1_General_CS_AS IN ('Charge','Payment','Adjustment','Reversal','Refund','NoShowFee')");
 
                             t.HasCheckConstraint("CK_BillingEntries_Max", "ABS([Amount]) <= 1000000.00");
 
                             t.HasCheckConstraint("CK_BillingEntries_Method", "([Kind] IN ('Payment', 'Refund') AND [PaymentMethod] IS NOT NULL AND [PaymentMethod] COLLATE Latin1_General_CS_AS IN ('Cash','Check','Card','Other')) OR ([Kind] NOT IN ('Payment', 'Refund') AND [PaymentMethod] IS NULL)");
 
+                            t.HasCheckConstraint("CK_BillingEntries_NoShowFee", "([Kind] = 'NoShowFee' AND [AppointmentId] IS NOT NULL AND [ReversesEntryId] IS NULL AND [RefundsEntryId] IS NULL AND [ReplacesEntryId] IS NULL AND [PaidByPatientId] IS NULL) OR ([Kind] <> 'NoShowFee' AND [AppointmentId] IS NULL AND [RecordedByUserId] IS NOT NULL)");
+
                             t.HasCheckConstraint("CK_BillingEntries_Number", "[EntryNumber] >= 1");
 
                             t.HasCheckConstraint("CK_BillingEntries_PaymentOnly", "([Kind] = 'Payment' OR [PaidByPatientId] IS NULL) AND ([Kind] IN ('Payment', 'Refund') OR [PaymentMethodId] IS NULL) AND ([Kind] <> 'Refund' OR [PaymentMethodId] IS NOT NULL)");
 
-                            t.HasCheckConstraint("CK_BillingEntries_Reason", "([Kind] IN ('Adjustment', 'Reversal', 'Refund') AND [Reason] IS NOT NULL AND LEN(LTRIM(RTRIM([Reason]))) > 0) OR ([Kind] = 'Payment' AND ([Reason] IS NULL OR LEN(LTRIM(RTRIM([Reason]))) > 0)) OR ([Kind] = 'Charge' AND [Reason] IS NULL)");
+                            t.HasCheckConstraint("CK_BillingEntries_Reason", "([Kind] IN ('Adjustment', 'Reversal', 'Refund') AND [Reason] IS NOT NULL AND LEN(LTRIM(RTRIM([Reason]))) > 0) OR ([Kind] = 'Payment' AND ([Reason] IS NULL OR LEN(LTRIM(RTRIM([Reason]))) > 0)) OR ([Kind] IN ('Charge', 'NoShowFee') AND [Reason] IS NULL)");
 
                             t.HasCheckConstraint("CK_BillingEntries_Refunds", "([Kind] = 'Refund' AND [RefundsEntryId] IS NOT NULL) OR ([Kind] <> 'Refund' AND [RefundsEntryId] IS NULL)");
 
@@ -769,7 +783,7 @@ namespace Alveara.Api.Migrations
 
                             t.HasCheckConstraint("CK_BillingEntries_Reverses", "([Kind] = 'Reversal' AND [ReversesEntryId] IS NOT NULL) OR ([Kind] <> 'Reversal' AND [ReversesEntryId] IS NULL)");
 
-                            t.HasCheckConstraint("CK_BillingEntries_Sign", "([Kind] IN ('Charge', 'Refund') AND [Amount] > 0) OR ([Kind] = 'Payment' AND [Amount] < 0) OR ([Kind] IN ('Adjustment', 'Reversal') AND [Amount] <> 0)");
+                            t.HasCheckConstraint("CK_BillingEntries_Sign", "([Kind] IN ('Charge', 'Refund', 'NoShowFee') AND [Amount] > 0) OR ([Kind] = 'Payment' AND [Amount] < 0) OR ([Kind] IN ('Adjustment', 'Reversal') AND [Amount] <> 0)");
                         });
 
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
@@ -2482,6 +2496,31 @@ namespace Alveara.Api.Migrations
                     b.ToTable("Operatories");
                 });
 
+            modelBuilder.Entity("Alveara.Api.Architecture.Configuration.PracticeClosureDate", b =>
+                {
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Label")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.HasKey("Date");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.ToTable("PracticeClosureDates", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_PracticeClosureDates_Label", "[Label] IS NULL OR (LEN(REPLACE(REPLACE(REPLACE(REPLACE([Label], N' ', N''), NCHAR(9), N''), NCHAR(10), N''), NCHAR(13), N'')) > 0 AND LEN([Label]) <= 80)");
+                        });
+                });
+
             modelBuilder.Entity("Alveara.Api.Architecture.Configuration.PracticeLocation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2518,6 +2557,73 @@ namespace Alveara.Api.Migrations
                     b.ToTable("PracticeLocations");
                 });
 
+            modelBuilder.Entity("Alveara.Api.Architecture.Configuration.PracticeOpeningDay", b =>
+                {
+                    b.Property<int>("DayOfWeek")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsOpen")
+                        .HasColumnType("bit");
+
+                    b.Property<TimeOnly?>("OpensAt")
+                        .HasColumnType("time(0)");
+
+                    b.HasKey("DayOfWeek");
+
+                    b.ToTable("PracticeOpeningDays", null, t =>
+                        {
+                            t.HasTrigger("TR_PracticeOpeningDays_NoDelete");
+
+                            t.HasCheckConstraint("CK_PracticeOpeningDays_DayOfWeek", "[DayOfWeek] BETWEEN 0 AND 6");
+
+                            t.HasCheckConstraint("CK_PracticeOpeningDays_OpensAt", "([IsOpen] = 1 AND [OpensAt] IS NOT NULL AND DATEPART(SECOND, [OpensAt]) = 0) OR ([IsOpen] = 0 AND [OpensAt] IS NULL)");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+
+                    b.HasData(
+                        new
+                        {
+                            DayOfWeek = 0,
+                            IsOpen = false
+                        },
+                        new
+                        {
+                            DayOfWeek = 1,
+                            IsOpen = true,
+                            OpensAt = new TimeOnly(8, 0, 0)
+                        },
+                        new
+                        {
+                            DayOfWeek = 2,
+                            IsOpen = true,
+                            OpensAt = new TimeOnly(8, 0, 0)
+                        },
+                        new
+                        {
+                            DayOfWeek = 3,
+                            IsOpen = true,
+                            OpensAt = new TimeOnly(8, 0, 0)
+                        },
+                        new
+                        {
+                            DayOfWeek = 4,
+                            IsOpen = true,
+                            OpensAt = new TimeOnly(8, 0, 0)
+                        },
+                        new
+                        {
+                            DayOfWeek = 5,
+                            IsOpen = true,
+                            OpensAt = new TimeOnly(8, 0, 0)
+                        },
+                        new
+                        {
+                            DayOfWeek = 6,
+                            IsOpen = false
+                        });
+                });
+
             modelBuilder.Entity("Alveara.Api.Architecture.Configuration.PracticeSettings", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2527,6 +2633,42 @@ namespace Alveara.Api.Migrations
                     b.Property<string>("AddressLine")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("AutoNoShowEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<DateTimeOffset?>("AutoNoShowEnabledAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("AutoNoShowEnabledByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("ConfirmReminderIndividualDays")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
+                    b.Property<bool>("ConfirmReminderIndividualEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<int>("ConfirmReminderSummaryDays")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
+                    b.Property<bool>("ConfirmReminderSummaryEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool>("ConfirmRemindersEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
 
                     b.Property<bool>("ConfirmationRequired")
                         .ValueGeneratedOnAdd()
@@ -2546,6 +2688,11 @@ namespace Alveara.Api.Migrations
                         .HasColumnType("char(2)")
                         .IsFixedLength();
 
+                    b.Property<int>("LateThresholdMinutes")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(10);
+
                     b.Property<bool>("MarkReadyRequired")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
@@ -2556,9 +2703,37 @@ namespace Alveara.Api.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("nvarchar(120)");
 
+                    b.Property<decimal?>("NoShowFeeAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("NoShowFeeEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("NoShowThresholdMinutes")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(30);
+
                     b.Property<string>("Phone")
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTimeOffset?>("PracticeCalendarConfirmedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("PracticeCalendarConfirmedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("PracticeCalendarConfirmedVersion")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PracticeCalendarVersion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
@@ -2571,9 +2746,23 @@ namespace Alveara.Api.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AutoNoShowEnabledByUserId");
+
+                    b.HasIndex("PracticeCalendarConfirmedByUserId");
+
                     b.ToTable("PracticeSettings", t =>
                         {
+                            t.HasCheckConstraint("CK_PracticeSettings_AutoNoShowEnabled", "(([AutoNoShowEnabledAtUtc] IS NULL AND [AutoNoShowEnabledByUserId] IS NULL) OR ([AutoNoShowEnabledAtUtc] IS NOT NULL AND [AutoNoShowEnabledByUserId] IS NOT NULL)) AND ([AutoNoShowEnabled] = 0 OR [AutoNoShowEnabledAtUtc] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_PracticeSettings_CalendarConfirmed", "[PracticeCalendarVersion] >= 1 AND (([PracticeCalendarConfirmedAtUtc] IS NULL AND [PracticeCalendarConfirmedByUserId] IS NULL AND [PracticeCalendarConfirmedVersion] IS NULL) OR ([PracticeCalendarConfirmedAtUtc] IS NOT NULL AND [PracticeCalendarConfirmedByUserId] IS NOT NULL AND [PracticeCalendarConfirmedVersion] BETWEEN 1 AND [PracticeCalendarVersion]))");
+
+                            t.HasCheckConstraint("CK_PracticeSettings_ConfirmReminderDays", "[ConfirmReminderIndividualDays] >= 1 AND [ConfirmReminderSummaryDays] >= 1 AND [ConfirmReminderIndividualDays] + [ConfirmReminderSummaryDays] <= 10");
+
                             t.HasCheckConstraint("CK_PracticeSettings_DateFormat", "[DateFormat] COLLATE Latin1_General_BIN2 IN (N'MDY', N'YMD', N'DMY') AND DATALENGTH([DateFormat]) = 6");
+
+                            t.HasCheckConstraint("CK_PracticeSettings_LateNoShowThresholds", "[LateThresholdMinutes] BETWEEN 1 AND 120 AND [NoShowThresholdMinutes] > [LateThresholdMinutes] AND [NoShowThresholdMinutes] <= 240");
+
+                            t.HasCheckConstraint("CK_PracticeSettings_NoShowFee", "([NoShowFeeAmount] IS NULL OR ([NoShowFeeAmount] > 0 AND [NoShowFeeAmount] <= 1000000.00)) AND ([NoShowFeeEnabled] = 0 OR [NoShowFeeAmount] IS NOT NULL)");
                         });
                 });
 
@@ -3139,6 +3328,11 @@ namespace Alveara.Api.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<long?>("RecordedSequence")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValueSql("NEXT VALUE FOR [HistoryRecordSequence]");
+
                     b.Property<string>("ToStatus")
                         .IsRequired()
                         .HasMaxLength(10)
@@ -3153,6 +3347,8 @@ namespace Alveara.Api.Migrations
                     b.ToTable("DocumentStatusChanges", null, t =>
                         {
                             t.HasTrigger("TR_DocumentStatusChanges_Immutable");
+
+                            t.HasTrigger("TR_DocumentStatusChanges_RecordedSequence");
 
                             t.HasCheckConstraint("CK_DocumentStatusChanges_Reason", "([ToStatus] = 'Inactive' AND [Reason] IS NOT NULL AND LEN(LTRIM(RTRIM([Reason]))) > 0 AND PATINDEX(N'%[' + NCHAR(1) + N'-' + NCHAR(31) + N']%', [Reason] COLLATE Latin1_General_BIN2) = 0) OR ([ToStatus] = 'Active' AND [Reason] IS NULL)");
 
@@ -3415,6 +3611,11 @@ namespace Alveara.Api.Migrations
                     b.Property<DateTimeOffset>("OccurredAtUtc")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<long?>("RecordedSequence")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValueSql("NEXT VALUE FOR [HistoryRecordSequence]");
+
                     b.Property<Guid?>("ReferralCaseId")
                         .HasColumnType("uniqueidentifier");
 
@@ -3438,6 +3639,8 @@ namespace Alveara.Api.Migrations
                     b.ToTable("ExternalCaseEvents", null, t =>
                         {
                             t.HasTrigger("TR_ExternalCaseEvents_Immutable");
+
+                            t.HasTrigger("TR_ExternalCaseEvents_RecordedSequence");
 
                             t.HasCheckConstraint("CK_ExternalCaseEvents_Case", "([ReferralCaseId] IS NOT NULL AND [LabCaseId] IS NULL) OR ([ReferralCaseId] IS NULL AND [LabCaseId] IS NOT NULL)");
 
@@ -3997,6 +4200,11 @@ namespace Alveara.Api.Migrations
                     b.Property<DateTimeOffset>("OccurredAtUtc")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<long?>("RecordedSequence")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValueSql("NEXT VALUE FOR [HistoryRecordSequence]");
+
                     b.Property<Guid>("TaskId")
                         .HasColumnType("uniqueidentifier");
 
@@ -4009,6 +4217,8 @@ namespace Alveara.Api.Migrations
                     b.ToTable("FollowUpTaskEvents", null, t =>
                         {
                             t.HasTrigger("TR_FollowUpTaskEvents_Immutable");
+
+                            t.HasTrigger("TR_FollowUpTaskEvents_RecordedSequence");
 
                             t.HasCheckConstraint("CK_FollowUpTaskEvents_Actor", "[ActorUserId] IS NOT NULL OR [Kind] IN ('Reminded','SystemCreated','SystemClosed')");
 
@@ -4761,6 +4971,12 @@ namespace Alveara.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("CreateRequestHash")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("char(64)")
+                        .IsFixedLength();
+
                     b.Property<DateTimeOffset>("CreatedAtUtc")
                         .HasColumnType("datetimeoffset");
 
@@ -4871,6 +5087,8 @@ namespace Alveara.Api.Migrations
 
                     b.ToTable("StaffProfiles", t =>
                         {
+                            t.HasCheckConstraint("CK_StaffProfiles_CreateRequestHash", "[CreateRequestHash] IS NULL OR (LEN([CreateRequestHash]) = 64 AND [CreateRequestHash] COLLATE Latin1_General_BIN2 NOT LIKE '%[^0-9a-f]%')");
+
                             t.HasCheckConstraint("CK_StaffProfiles_Npi", "[Npi] IS NULL OR ([Npi] NOT LIKE '%[^0-9]%' AND LEN([Npi]) = 10)");
                         });
                 });
@@ -5673,6 +5891,12 @@ namespace Alveara.Api.Migrations
                     b.Property<Guid>("RecipientUserId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("RelatedAppointmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("RelatedAppointmentStartUtc")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<Guid?>("RelatedDocumentId")
                         .HasColumnType("uniqueidentifier");
 
@@ -5681,6 +5905,12 @@ namespace Alveara.Api.Migrations
 
                     b.Property<Guid?>("RelatedPatientId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly?>("RelatedRangeFromDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("RelatedRangeToDate")
+                        .HasColumnType("date");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
@@ -5693,6 +5923,8 @@ namespace Alveara.Api.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("RelatedAppointmentId");
 
                     b.HasIndex("RelatedDocumentId");
 
@@ -5722,11 +5954,17 @@ namespace Alveara.Api.Migrations
 
                             t.HasTrigger("TR_Notifications_NoDelete");
 
-                            t.HasCheckConstraint("CK_Notifications_Kind", "[Kind] COLLATE Latin1_General_CS_AS IN ('document.duplicate_added','message.received','followup.due','staff.inactivation_failed','appointment.provider_reassigned','backup.alert')");
+                            t.HasCheckConstraint("CK_Notifications_AppointmentLink", "([Kind] COLLATE Latin1_General_CS_AS IN ('appointment.confirm_reminder', 'appointment.late') AND [RelatedAppointmentId] IS NOT NULL) OR ([Kind] COLLATE Latin1_General_CS_AS NOT IN ('appointment.confirm_reminder', 'appointment.late') AND [RelatedAppointmentId] IS NULL)");
+
+                            t.HasCheckConstraint("CK_Notifications_AppointmentStart", "([Kind] COLLATE Latin1_General_CS_AS = 'appointment.late' AND [RelatedAppointmentStartUtc] IS NOT NULL) OR ([Kind] COLLATE Latin1_General_CS_AS <> 'appointment.late' AND [RelatedAppointmentStartUtc] IS NULL)");
+
+                            t.HasCheckConstraint("CK_Notifications_Kind", "[Kind] COLLATE Latin1_General_CS_AS IN ('document.duplicate_added','message.received','followup.due','staff.inactivation_failed','appointment.provider_reassigned','backup.alert','appointment.confirm_reminder','appointment.confirm_summary','appointment.late')");
 
                             t.HasCheckConstraint("CK_Notifications_Priority", "[Priority] COLLATE Latin1_General_CS_AS IN ('Normal','Important','Urgent')");
 
-                            t.HasCheckConstraint("CK_Notifications_Shape", "([Kind] = 'message.received' AND [MessageId] IS NOT NULL AND [SourceKey] IS NULL AND [RelatedDocumentId] IS NULL AND [RelatedOtherDocumentId] IS NULL) OR ([Kind] = 'document.duplicate_added' AND [MessageId] IS NULL AND [SourceKey] IS NOT NULL AND [RelatedPatientId] IS NOT NULL AND [RelatedDocumentId] IS NOT NULL AND [RelatedOtherDocumentId] IS NOT NULL AND [RelatedDocumentId] <> [RelatedOtherDocumentId]) OR ([Kind] = 'followup.due' AND [MessageId] IS NULL AND [SourceKey] IS NOT NULL AND [RelatedPatientId] IS NOT NULL AND [RelatedDocumentId] IS NULL AND [RelatedOtherDocumentId] IS NULL) OR ([Kind] = 'staff.inactivation_failed' AND [MessageId] IS NULL AND [SourceKey] IS NOT NULL AND [RelatedPatientId] IS NULL AND [RelatedDocumentId] IS NULL AND [RelatedOtherDocumentId] IS NULL) OR ([Kind] = 'appointment.provider_reassigned' AND [MessageId] IS NULL AND [SourceKey] IS NOT NULL AND [RelatedPatientId] IS NULL AND [RelatedDocumentId] IS NULL AND [RelatedOtherDocumentId] IS NULL) OR ([Kind] = 'backup.alert' AND [MessageId] IS NULL AND [SourceKey] IS NOT NULL AND [RelatedPatientId] IS NULL AND [RelatedDocumentId] IS NULL AND [RelatedOtherDocumentId] IS NULL)");
+                            t.HasCheckConstraint("CK_Notifications_Range", "([Kind] COLLATE Latin1_General_CS_AS = 'appointment.confirm_summary' AND [RelatedRangeFromDate] IS NOT NULL AND [RelatedRangeToDate] IS NOT NULL AND [RelatedRangeFromDate] <= [RelatedRangeToDate]) OR ([Kind] COLLATE Latin1_General_CS_AS <> 'appointment.confirm_summary' AND [RelatedRangeFromDate] IS NULL AND [RelatedRangeToDate] IS NULL)");
+
+                            t.HasCheckConstraint("CK_Notifications_Shape", "([Kind] = 'message.received' AND [MessageId] IS NOT NULL AND [SourceKey] IS NULL AND [RelatedDocumentId] IS NULL AND [RelatedOtherDocumentId] IS NULL) OR ([Kind] = 'document.duplicate_added' AND [MessageId] IS NULL AND [SourceKey] IS NOT NULL AND [RelatedPatientId] IS NOT NULL AND [RelatedDocumentId] IS NOT NULL AND [RelatedOtherDocumentId] IS NOT NULL AND [RelatedDocumentId] <> [RelatedOtherDocumentId]) OR ([Kind] = 'followup.due' AND [MessageId] IS NULL AND [SourceKey] IS NOT NULL AND [RelatedPatientId] IS NOT NULL AND [RelatedDocumentId] IS NULL AND [RelatedOtherDocumentId] IS NULL) OR ([Kind] = 'staff.inactivation_failed' AND [MessageId] IS NULL AND [SourceKey] IS NOT NULL AND [RelatedPatientId] IS NULL AND [RelatedDocumentId] IS NULL AND [RelatedOtherDocumentId] IS NULL) OR ([Kind] = 'appointment.provider_reassigned' AND [MessageId] IS NULL AND [SourceKey] IS NOT NULL AND [RelatedPatientId] IS NULL AND [RelatedDocumentId] IS NULL AND [RelatedOtherDocumentId] IS NULL) OR ([Kind] = 'backup.alert' AND [MessageId] IS NULL AND [SourceKey] IS NOT NULL AND [RelatedPatientId] IS NULL AND [RelatedDocumentId] IS NULL AND [RelatedOtherDocumentId] IS NULL) OR ([Kind] = 'appointment.confirm_reminder' AND [MessageId] IS NULL AND [SourceKey] IS NOT NULL AND [RelatedPatientId] IS NULL AND [RelatedDocumentId] IS NULL AND [RelatedOtherDocumentId] IS NULL) OR ([Kind] = 'appointment.confirm_summary' AND [MessageId] IS NULL AND [SourceKey] IS NOT NULL AND [RelatedPatientId] IS NULL AND [RelatedDocumentId] IS NULL AND [RelatedOtherDocumentId] IS NULL) OR ([Kind] = 'appointment.late' AND [MessageId] IS NULL AND [SourceKey] IS NOT NULL AND [RelatedPatientId] IS NULL AND [RelatedDocumentId] IS NULL AND [RelatedOtherDocumentId] IS NULL)");
 
                             t.HasCheckConstraint("CK_Notifications_SourceKey", "[SourceKey] IS NULL OR (LEN([SourceKey]) > 0 AND [SourceKey] COLLATE Latin1_General_BIN2 NOT LIKE '%[^A-Za-z0-9:._-]%')");
 
@@ -8907,6 +9145,12 @@ namespace Alveara.Api.Migrations
                     b.Property<Guid>("ProviderProfileId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("ReplaceRequestSha256")
+                        .HasColumnType("char(64)");
+
+                    b.Property<Guid?>("ReplacesAppointmentId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()
@@ -8941,6 +9185,11 @@ namespace Alveara.Api.Migrations
 
                     b.HasIndex("AppointmentTypeId");
 
+                    b.HasIndex("ReplacesAppointmentId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Appointments_ReplacesAppointmentId")
+                        .HasFilter("[ReplacesAppointmentId] IS NOT NULL");
+
                     b.HasIndex("ScheduleKey")
                         .IsUnique()
                         .HasFilter("[ScheduleKey] IS NOT NULL");
@@ -8963,13 +9212,17 @@ namespace Alveara.Api.Migrations
                         {
                             t.HasTrigger("TR_Appointments_MergeScope");
 
-                            t.HasCheckConstraint("CK_Appointments_CancelCategory", "[CancelCategory] IS NULL OR ([Status] = 'Cancelled' AND [CancelCategory] COLLATE Latin1_General_CS_AS IN ('patient','office','provider','weather','other'))");
+                            t.HasCheckConstraint("CK_Appointments_CancelCategory", "[CancelCategory] IS NULL OR ([Status] = 'Cancelled' AND [CancelCategory] COLLATE Latin1_General_CS_AS IN ('patient','office','provider','weather','other','replaced'))");
 
                             t.HasCheckConstraint("CK_Appointments_FlowNeedsScheduled", "[FlowState] = 'Scheduled' OR [Status] = 'Scheduled'");
 
                             t.HasCheckConstraint("CK_Appointments_FlowState", "[FlowState] COLLATE Latin1_General_CS_AS IN ('Scheduled','Confirmed','CheckedIn','Ready','Seated','InTreatment','CheckedOut','Completed')");
 
                             t.HasCheckConstraint("CK_Appointments_Period", "[EndUtc] > [StartUtc]");
+
+                            t.HasCheckConstraint("CK_Appointments_ReplaceRequest", "([ReplacesAppointmentId] IS NULL AND [ReplaceRequestSha256] IS NULL) OR ([ReplacesAppointmentId] IS NOT NULL AND [ReplaceRequestSha256] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_Appointments_ReplacesNotSelf", "[ReplacesAppointmentId] IS NULL OR [ReplacesAppointmentId] <> [Id]");
                         });
 
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
@@ -8986,6 +9239,11 @@ namespace Alveara.Api.Migrations
 
                     b.Property<Guid>("AppointmentId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Automatic")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("Category")
                         .HasMaxLength(20)
@@ -9039,7 +9297,9 @@ namespace Alveara.Api.Migrations
 
                     b.ToTable("AppointmentEvents", t =>
                         {
-                            t.HasCheckConstraint("CK_AppointmentEvents_Destination", "([NewStartUtc] IS NULL AND [NewProviderProfileId] IS NULL AND [NewOperatoryId] IS NULL) OR [EventType] IN ('Rescheduled','ProviderReassigned','RoomChanged')");
+                            t.HasCheckConstraint("CK_AppointmentEvents_Automatic", "[Automatic] = 0 OR ([EventType] = 'NoShow' AND [ActorUserId] IS NULL)");
+
+                            t.HasCheckConstraint("CK_AppointmentEvents_Destination", "([NewStartUtc] IS NULL AND [NewProviderProfileId] IS NULL AND [NewOperatoryId] IS NULL) OR [EventType] IN ('Rescheduled','ProviderReassigned','RoomChanged','Replaced','Replaces')");
 
                             t.HasCheckConstraint("CK_AppointmentEvents_NewOperatory", "([NewOperatoryId] IS NULL AND [NewOperatoryName] IS NULL) OR ([NewOperatoryId] IS NOT NULL AND [NewOperatoryName] IS NOT NULL AND LEN(LTRIM(RTRIM([NewOperatoryName]))) > 0)");
 
@@ -9939,6 +10199,11 @@ namespace Alveara.Api.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Alveara.Api.Architecture.Scheduling.Appointment", null)
+                        .WithMany()
+                        .HasForeignKey("AppointmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Alveara.Api.Architecture.Patients.Patient", null)
                         .WithMany()
                         .HasForeignKey("PaidByPatientId")
@@ -10282,6 +10547,28 @@ namespace Alveara.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Location");
+                });
+
+            modelBuilder.Entity("Alveara.Api.Architecture.Configuration.PracticeClosureDate", b =>
+                {
+                    b.HasOne("Alveara.Api.Architecture.Identity.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Alveara.Api.Architecture.Configuration.PracticeSettings", b =>
+                {
+                    b.HasOne("Alveara.Api.Architecture.Identity.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("AutoNoShowEnabledByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Alveara.Api.Architecture.Identity.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("PracticeCalendarConfirmedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Alveara.Api.Architecture.Configuration.ProviderBlockedTime", b =>
@@ -10850,6 +11137,11 @@ namespace Alveara.Api.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Alveara.Api.Architecture.Scheduling.Appointment", null)
+                        .WithMany()
+                        .HasForeignKey("RelatedAppointmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Alveara.Api.Architecture.Documents.PatientDocument", null)
                         .WithMany()
                         .HasForeignKey("RelatedDocumentId")
@@ -11402,6 +11694,11 @@ namespace Alveara.Api.Migrations
                         .HasForeignKey("ProviderProfileId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("Alveara.Api.Architecture.Scheduling.Appointment", null)
+                        .WithMany()
+                        .HasForeignKey("ReplacesAppointmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Alveara.Api.Architecture.Configuration.Operatory", null)
                         .WithMany()

@@ -183,12 +183,12 @@ public class PatientRelationshipTests : IAsyncLifetime
         var left = await JoinAsync(b.Id, null, null);
         Assert.Null(left.HouseholdId);
         Assert.Null(left.HouseholdRelationship);
-        await using (var db = _fixture.CreateContext()) Assert.Equal(1, await db.Households.CountAsync()); // a is still in it
-
-        await JoinAsync(a.Id, null, null);
+        var remaining = await _s.ReloadAsync(a.Id);                                                       // ALV-N025 OQ-5: a household of one dissolves
+        Assert.Null(remaining.HouseholdId);
+        Assert.Null(remaining.HouseholdRelationship);
         await using var verify = _fixture.CreateContext();
         Assert.Equal(0, await verify.Households.CountAsync());
-        Assert.Equal(2, await verify.Patients.CountAsync()); // patients are never removed
+        Assert.Equal(2, await verify.Patients.CountAsync(p => p.Id == a.Id || p.Id == b.Id));          // patients are never removed
     }
 
     [Fact]

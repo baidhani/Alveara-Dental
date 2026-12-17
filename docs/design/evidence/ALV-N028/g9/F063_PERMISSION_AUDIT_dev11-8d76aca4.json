@@ -1,0 +1,56 @@
+{
+  "original": {
+    "permission": "CompleteOwnStartedVisit",
+    "effective": false,
+    "source": "default",
+    "grantable": true,
+    "delegable": false,
+    "reason": null,
+    "changedByUserId": null,
+    "changedAtUtc": null,
+    "requiresTypedConfirmation": false
+  },
+  "restored": {
+    "permission": "CompleteOwnStartedVisit",
+    "effective": false,
+    "source": "default",
+    "grantable": true,
+    "delegable": false,
+    "reason": null,
+    "changedByUserId": null,
+    "changedAtUtc": null,
+    "requiresTypedConfirmation": false
+  },
+  "changes": [
+    {
+      "id": "3b65dfe2-6c0d-44bd-8798-0272cc4e8af7",
+      "policyVersion": 1,
+      "kind": "Granted",
+      "role": "Hygienist",
+      "permission": "CompleteOwnStartedVisit",
+      "targetRole": null,
+      "oldEffective": false,
+      "newEffective": true,
+      "reason": "ALV-N028 G9 chain: F-063 proof (restored in this step)",
+      "changedByUserId": "ef59d6ec-2019-4577-91c5-dbf5f24acd3b",
+      "viaDelegation": false,
+      "changedAtUtc": "2026-12-12T18:29:25.6040783+00:00",
+      "changedByName": "stage0-admin"
+    },
+    {
+      "id": "46e025d4-3d6c-4ee1-979e-21338dea88d5",
+      "policyVersion": 2,
+      "kind": "Reverted",
+      "role": "Hygienist",
+      "permission": "CompleteOwnStartedVisit",
+      "targetRole": null,
+      "oldEffective": true,
+      "newEffective": false,
+      "reason": "ALV-N028 G9 chain: F-063 proof finished; back to the default",
+      "changedByUserId": "ef59d6ec-2019-4577-91c5-dbf5f24acd3b",
+      "viaDelegation": false,
+      "changedAtUtc": "2026-12-12T18:29:25.7799146+00:00",
+      "changedByName": "stage0-admin"
+    }
+  ]
+}

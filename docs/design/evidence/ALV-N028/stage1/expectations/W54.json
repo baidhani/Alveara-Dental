@@ -1,0 +1,69 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W54",
+ "config": "playwright.schedule.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "schedule-real-backend.spec.ts",
+   "title": "SETUP: the practice is configured (two providers, two operatories, two appointment types, blocked time) and patients are registered",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "schedule-real-backend.spec.ts",
+   "title": "ACCEPTANCE 1: with an available provider the appointment is confirmed, shown in words and listed in the day's schedule",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "schedule-real-backend.spec.ts",
+   "title": "ACCEPTANCE 2: a double-booked provider rejects the new appointment, says who and when, and nothing is booked",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "schedule-real-backend.spec.ts",
+   "title": "FAILURE PATHS: an operatory in use, an unavailable provider (hours and blocked time) and an incorrect duration are each refused in plain words",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "schedule-real-backend.spec.ts",
+   "title": "BACK TO BACK: a corrected request that starts exactly when the first ends is accepted",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "schedule-real-backend.spec.ts",
+   "title": "DROPPED CONNECTION: the booking is stored but the answer is lost; the page says so and Book again books exactly once",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "schedule-real-backend.spec.ts",
+   "title": "RACE: six requests for the same slot at the same moment produce exactly one appointment, the others are refused",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "schedule-real-backend.spec.ts",
+   "title": "ACCEPTANCE 3 (TRUST): every scheduling action is in the audit trail with the user and a timestamp, and no patient details",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "schedule-real-backend.spec.ts",
+   "title": "PERMISSIONS: a dentist can see the schedule but has no booking form and the API refuses a booking; billing has no Schedule page at all",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "schedule-real-backend.spec.ts",
+   "title": "KEYBOARD: an appointment can be booked without a mouse",
+   "status": "passed"
+  }
+ ]
+}

@@ -1,0 +1,978 @@
+{
+ "generator": "scripts/stage2/BuildStage2Expectations.mjs",
+ "kind": "junit",
+ "sourceFile": "R-2.xml",
+ "note": "node --test tests/stabilization/*.mjs, 2026-12-16 two-window plan (owner order): + backend-batch controls 13, evaluator/chaining tests updated; R25 (owner order 2026-12-16): C1 title renamed for the 7,665 inventory",
+ "tests": [
+  {
+   "file": "tests/stabilization/audit-code-catalogue.test.mjs",
+   "name": "the committed catalogue is exactly what the server source generates (no drift)",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/audit-code-catalogue.test.mjs",
+   "name": "the catalogue contains every code the 14.e scanner knows",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/audit-code-catalogue.test.mjs",
+   "name": "refusal rules that are not exception codes are found: constants, assignments and codes written inline in an audit line",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/audit-privacy-check.test.mjs",
+   "name": "A-H1 W47: identifiers and the timestamp that contain 500 are not read as a dose",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/audit-privacy-check.test.mjs",
+   "name": "A-H1 W47: a dose stored as bare 500, as 500 mg or as 500mg in a content field fails",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/audit-privacy-check.test.mjs",
+   "name": "A-H1 W47: a medication, allergy or instruction value in any content field fails",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/audit-privacy-check.test.mjs",
+   "name": "A-H1 W47: fail closed - an id-named field whose value is not a GUID is still checked",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/audit-privacy-check.test.mjs",
+   "name": "A-H1 W47: other numbers containing 500 are not doses",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/audit-privacy-check.test.mjs",
+   "name": "A-H1 U-134: an issue audit id beginning with 250 is not read as a dose",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/audit-privacy-check.test.mjs",
+   "name": "A-H1 U-134: a leaked bare 250, a formatted dose, the medication or the patient in a content field fails",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-evidence.test.mjs",
+   "name": "stepIdOf reads the leading source id of a title",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-evidence.test.mjs",
+   "name": "flattenPlaywright walks nested suites and maps expected/unexpected/skipped",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-evidence.test.mjs",
+   "name": "all steps pass -> every record PASS, exit 0, metadata on every record",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-evidence.test.mjs",
+   "name": "a failing step is FAIL (exit 1); a failing runner step is FAIL; a skipped step is SKIPPED_BLOCKED (exit 1)",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-evidence.test.mjs",
+   "name": "a failing step tagged with an OPEN tracked finding is TRACKED_EXCEPTION, keeps the run red, and is not reported as PASS",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-evidence.test.mjs",
+   "name": "a step that passes while its tracked entry is still OPEN is PASS and names the stale entry",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-evidence.test.mjs",
+   "name": "a resumed run is labelled RESUMED; requireNoBlocking fails on an OPEN blocking entry even when every step passes",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-evidence.test.mjs",
+   "name": "idempotent: the same inputs give the same evidence",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-evidence.test.mjs",
+   "name": "command line: exit 2 on a missing input, 0 on a clean run with the evidence file written",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-evidence.test.mjs",
+   "name": "readJson accepts a file that starts with a byte-order mark (Windows PowerShell 5.1 writes one)",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-manifest.test.mjs",
+   "name": "a complete run in manifest order passes",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-manifest.test.mjs",
+   "name": "negative controls: every incomplete, unordered or unexecuted run is refused",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-manifest.test.mjs",
+   "name": "same source id, distinct stable ids: two 3.12 tests that swap or share an id are refused",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-manifest.test.mjs",
+   "name": "a PARTIAL run expects only the built steps of its selected stages and is never certifiable",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-manifest.test.mjs",
+   "name": "a strict run refuses a manifest that was not pinned or changed during the run",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-manifest.test.mjs",
+   "name": "validateManifest refuses duplicate ids, unordered stages, dangling rows and untagged blocking findings",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-manifest.test.mjs",
+   "name": "checkSpecs refuses a built test whose manifest step still says TO_BUILD",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-manifest.test.mjs",
+   "name": "the committed manifest is valid, agrees with the register's blocking findings, and matches the committed chain specs",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-manifest.test.mjs",
+   "name": "the canonical hash ignores line endings",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-manifest.test.mjs",
+   "name": "the evidence builder turns manifest problems red, labels partial runs, and refuses strict mode without a manifest",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-manifest.test.mjs",
+   "name": "runner-proved steps: a run carrying every named runner step passes; its browser tests are not expected for them",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-manifest.test.mjs",
+   "name": "negative controls: missing, duplicated or absent runner evidence is refused",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-manifest.test.mjs",
+   "name": "negative control: a summary that does not match the steps is refused (it said 184 when there were 195)",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-manifest.test.mjs",
+   "name": "negative control: a stage spec that takes test from @playwright/test bypasses 14.e / 14.f and is refused",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-runner-resilience.test.mjs",
+   "name": "a clean tree is stamped with its exact commit and no label",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-runner-resilience.test.mjs",
+   "name": "a modified tracked file labels the commit +uncommitted-changes",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-runner-resilience.test.mjs",
+   "name": "an untracked file also labels the commit +uncommitted-changes",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-runner-resilience.test.mjs",
+   "name": "a folder that is not a repository is refused, never stamped with an invented commit",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-runner-resilience.test.mjs",
+   "name": "an existing database with the run's name is refused and is NOT dropped",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-runner-resilience.test.mjs",
+   "name": "an existing run folder is refused and is NOT deleted, and no database is created",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-runner-resilience.test.mjs",
+   "name": "a run id that is not 32 lower-case hex characters is refused by the runner itself",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-runner-resilience.test.mjs",
+   "name": "the API is killed right after start-up: the run fails, its evidence says so, and the owned database and run folder are removed",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-safety.test.mjs",
+   "name": "database names: only AlveraChain_<this run id> is accepted; AlveraDev and any other name are refused",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-safety.test.mjs",
+   "name": "run folder: under <root>\\Test-Data\\Chain\\<run id>; a relative data root is refused",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-safety.test.mjs",
+   "name": "run-owned paths: inside the run folder is accepted; the folder itself, siblings, '..' escapes, Dev-Data and other drives are refused",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-safety.test.mjs",
+   "name": "evidence path: only the run's own folder under Test-Data\\Temp\\chain-output",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-safety.test.mjs",
+   "name": "cleanup containment: deleting inside the run works; deleting Dev-Data, a sibling run or an arbitrary folder is refused and the files survive",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-scan.test.mjs",
+   "name": "14.e injected: a .NET or JavaScript stack trace and a SQL error are each found",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-scan.test.mjs",
+   "name": "14.e look-alikes: ordinary page and API text is not flagged",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-scan.test.mjs",
+   "name": "14.e refusal codes: an API refusal is expected; the same code shown in the page is the violation",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-scan.test.mjs",
+   "name": "14.e patient names in URLs: learned from patient JSON, found in the query, path or fragment, never echoed",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-scan.test.mjs",
+   "name": "14.f injected: an interactive request over 3 s fails the step; a documented long operation is allowed with its reason",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-scan.test.mjs",
+   "name": "the run summary needs a record for every executed step and refuses any failing record (absence and violations are both red)",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-scan.test.mjs",
+   "name": "idempotent: the same observation gives the same verdict twice",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-scan.test.mjs",
+   "name": "unread bodies: each explained class from its fact, otherwise unexplained",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-scan.test.mjs",
+   "name": "negative control: one unexplained unread body fails the step and the run summary; explained ones are counted, not failed",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-scan.test.mjs",
+   "name": "the error-code catalogue finds each server pattern and nothing else",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-scripts-verdict.test.mjs",
+   "name": "nine tests that all pass is the only PASS",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-scripts-verdict.test.mjs",
+   "name": "negative controls: run 72's zero-test success, a wrong count, a failure, a missing summary, a missing file and a non-zero exit are each refused",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-scripts-verdict.test.mjs",
+   "name": "the CLI the runner calls reports the verdict as one JSON line, and refuses a zero-test output file",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-scripts-verdict.test.mjs",
+   "name": "the runner's own SCRIPTS invocation (relative paths from the repository root) runs the nine tests",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-strict-register.test.mjs",
+   "name": "(a) every step PASS with an unrelated OPEN blocking entry: strict exit 1, non-strict exit 0",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-strict-register.test.mjs",
+   "name": "(b) a register entry the disposition register does not know is refused",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-strict-register.test.mjs",
+   "name": "(c) a step naming a finding in neither the register nor the no-exception list is refused",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-strict-register.test.mjs",
+   "name": "(d) a clean register with every step PASS exits 0, strict too",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-strict-register.test.mjs",
+   "name": "the no-exception list is validated: not a finding id, or a finding that also has an entry",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-strict-register.test.mjs",
+   "name": "the runner's -RequireNoBlocking switch reaches the evidence builder, and only when given",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/chain-strict-register.test.mjs",
+   "name": "the committed register agrees with the disposition register and with every finding the committed chain specs name",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/checkpoint-restore.test.mjs",
+   "name": "identity holds: this run's COPY_ONLY checkpoint of this run's database, unchanged, writing only the live chain files",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/checkpoint-restore.test.mjs",
+   "name": "identity refused: another database, a non-chain name, or a header naming another database",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/checkpoint-restore.test.mjs",
+   "name": "identity refused: a different file, a changed file, a different backup set, or not COPY_ONLY",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/checkpoint-restore.test.mjs",
+   "name": "identity refused: a checkpoint outside the run folder, or database files that are outside it or not the live chain files",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/checkpoint-restore.test.mjs",
+   "name": "content equal: same tables, rows and checksums",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/checkpoint-restore.test.mjs",
+   "name": "content differs: rows, contents (either checksum), or a table only on one side",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/checkpoint-restore.test.mjs",
+   "name": "options: both snapshot options must stay on",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/checkpoint-restore.test.mjs",
+   "name": "command line: exit 0 when it holds, 1 with one line per problem, 2 for unreadable input",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/client-serving-check.test.mjs",
+   "name": "A-H1 control: the exact recorded build served by the host passes",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/client-serving-check.test.mjs",
+   "name": "A-H1 control: a missing build fails",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/client-serving-check.test.mjs",
+   "name": "A-H1 control: a build that is not the recorded one (tampered or stale) fails",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/client-serving-check.test.mjs",
+   "name": "A-H1 control: a missing recorded identity fails",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/client-serving-check.test.mjs",
+   "name": "A-H1 control: a served asset that differs from the build fails",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/client-serving-check.test.mjs",
+   "name": "A-H1 control: a missing served asset fails",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/client-serving-check.test.mjs",
+   "name": "A-H1 control: a client route answered by something other than the shell fails",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/client-serving-check.test.mjs",
+   "name": "A-H1 control: a development server answering /@vite/client fails",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/client-serving-check.test.mjs",
+   "name": "A-H1 control: a non-loopback base and an unreachable host fail",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/completion-form-default.test.mjs",
+   "name": "U-135: the completion form's performed-time default is the opening moment cut to the second, not rounded",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/completion-form-default.test.mjs",
+   "name": "U-135: the default is sent as the same second-precision text, so the fraction is not restored",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/dependency-pin.test.mjs",
+   "name": "Alveara.Api.csproj pins System.Security.Cryptography.Pkcs directly, at the first fixed version or later",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/dependency-pin.test.mjs",
+   "name": "the pin is within the 9.0 line the SQL client's dependency was resolved in (no jump to another major line)",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/dependency-pin.test.mjs",
+   "name": "the checker itself: older and malformed pins are rejected, the fixed and newer ones accepted",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/dependency-pin.test.mjs",
+   "name": "idempotent: reading the project twice gives the same pin",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/dev-script-refusals.test.mjs",
+   "name": "Start-DevApi.ps1 with port 5072 busy: one line, exit 1 (S-01)",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/dev-script-refusals.test.mjs",
+   "name": "Start-DevClient.ps1 with port 5173 busy: one line, exit 1 (S-02)",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/dev-script-refusals.test.mjs",
+   "name": "Start-DevApi.ps1 with no AlveraDev database: one line naming the fix, exit 1 (S-06)",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/dev-script-refusals.test.mjs",
+   "name": "the refusals are the only change: the stop helper prints to the error stream and exits 1 without throwing",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/dev-script-refusals.test.mjs",
+   "name": "idempotent: the same refusal twice gives the same exit code and line",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/disposition-completeness.test.mjs",
+   "name": "extractRawIds finds each family once, including suffixed and Q-5x ids",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/disposition-completeness.test.mjs",
+   "name": "happy path: every raw id has a row",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/disposition-completeness.test.mjs",
+   "name": "failure: a raw id in the log with no row is named",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/disposition-completeness.test.mjs",
+   "name": "failure: an orphan row whose raw id is not in the log is named",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/disposition-completeness.test.mjs",
+   "name": "a reused raw id (D-01) is covered by two canonical rows that share one rawId",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/disposition-completeness.test.mjs",
+   "name": "a split key (F-044b from F-044) is accepted because it carries the raw id F-044",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/disposition-completeness.test.mjs",
+   "name": "boundary: withdrawn and not-reproduced items are accepted, not treated as missing",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/disposition-completeness.test.mjs",
+   "name": "failure: two rows with one canonical key",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/disposition-completeness.test.mjs",
+   "name": "failure: a disposition outside the vocabulary for its kind",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/disposition-completeness.test.mjs",
+   "name": "failure: a DUPLICATE must link to a row that exists and is not itself",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/disposition-completeness.test.mjs",
+   "name": "failure: malformed rawId, home package and line number are reported",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/disposition-completeness.test.mjs",
+   "name": "boundary: an empty register against a log with ids reports every id; an empty log with rows reports every row",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/disposition-completeness.test.mjs",
+   "name": "failure: a register with no rows array is a problem, not a crash",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/disposition-completeness.test.mjs",
+   "name": "the committed register is internally sound and every row's source is recorded",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/disposition-completeness.test.mjs",
+   "name": "idempotent: the same inputs give the same answer twice",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/disposition-completeness.test.mjs",
+   "name": "command line: exit 0 on a complete log, 1 with a PROBLEM line on a gap, 2 on unreadable input",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/disposition-completeness.test.mjs",
+   "name": "the real Manual E2E log: every raw id has a row in the committed register",
+   "status": "skipped"
+  },
+  {
+   "file": "tests/stabilization/docs-hygiene.test.mjs",
+   "name": "F-009: step 4 states no count of tables or migrations (a number goes stale again)",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/docs-hygiene.test.mjs",
+   "name": "F-129: the https-port warning is explained as harmless in development",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/docs-hygiene.test.mjs",
+   "name": "the guide uses the product name DentalKeep in its title",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/docs-hygiene.test.mjs",
+   "name": "idempotent: reading the guide twice gives the same checks",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/e10-invariant.test.mjs",
+   "name": "held: unchanged rows, unchanged differential base, no restore, a non-empty COPY_ONLY backup",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/e10-invariant.test.mjs",
+   "name": "violated: a row count changed",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/e10-invariant.test.mjs",
+   "name": "violated: a table appeared or disappeared",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/e10-invariant.test.mjs",
+   "name": "violated: the differential base moved (the backup was not COPY_ONLY in effect)",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/e10-invariant.test.mjs",
+   "name": "violated: a restore was recorded, or had already been recorded",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/e10-invariant.test.mjs",
+   "name": "held: the one restore a stage explicitly requested (G9 stage 14) is accounted for, not a violation",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/e10-invariant.test.mjs",
+   "name": "violated: a restore beyond the requested one, more than one requested, or a restore during the checkpoint",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/e10-invariant.test.mjs",
+   "name": "violated: the backup file is missing, empty, or not COPY_ONLY",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/e10-invariant.test.mjs",
+   "name": "boundary: a missing or malformed snapshot is reported, not a crash; an empty database with no tables still passes",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/e10-invariant.test.mjs",
+   "name": "several violations are all reported together",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/e10-invariant.test.mjs",
+   "name": "idempotent: the same snapshots give the same answer twice",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/e10-invariant.test.mjs",
+   "name": "command line: 0 when held, 1 with a VIOLATION line when broken, 2 for a missing argument or an unreadable file; a byte-order mark is accepted",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/migration-rehearsal.test.mjs",
+   "name": "history: exact order passes; a missing, an extra and a swapped migration each fail",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/migration-rehearsal.test.mjs",
+   "name": "snapshot: unchanged passes; a changed field, a lost row, a missing or new group fail; only a named group may change",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/migration-rehearsal.test.mjs",
+   "name": "schema: equal dumps pass; a missing column, a changed definition and a too-small fresh dump fail",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/migration-rehearsal.test.mjs",
+   "name": "invariants: all equal passes; a wrong value, a missing row, too few, a duplicate, a malformed line and a SQL error each fail",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/migration-rehearsal.test.mjs",
+   "name": "refusal: the named guard number passes; a successful rollback, another number, no number and two numbers fail",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/migration-rehearsal.test.mjs",
+   "name": "the SQL files and the expectations agree: enough postconditions, unique names, no '|' inside a value, run-owned ids only",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/production-composition.test.mjs",
+   "name": "Program.cs still registers the real PracticeClock and knows nothing of the chain",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/production-composition.test.mjs",
+   "name": "the production project does not reference the chain host, and no production source mentions it",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/production-composition.test.mjs",
+   "name": "the chain host replaces the clock and adds the one route, and says so",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/production-composition.test.mjs",
+   "name": "idempotent: the checks read the same files twice with the same result",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-backend-batches.test.mjs",
+   "name": "list-tests parsing keeps every listed case, in order, duplicates included",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-backend-batches.test.mjs",
+   "name": "the partition keeps classes whole, is proved exact, and its filters do not cross Alpha and AlphaBeta",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-backend-batches.test.mjs",
+   "name": "control: a filter that also selects another batch's class is rejected",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-backend-batches.test.mjs",
+   "name": "control: a filter without the trailing dot (Alpha would select AlphaBeta) is rejected",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-backend-batches.test.mjs",
+   "name": "control: a nested or sub-namespace class cannot be proved exact; a changed inventory is detected",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-backend-batches.test.mjs",
+   "name": "a batch report with exactly its cases, all passed, passes",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-backend-batches.test.mjs",
+   "name": "controls: a batch report is rejected when a case is missing, duplicated, unexpected or failed, the run aborted, or the report is missing",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-backend-batches.test.mjs",
+   "name": "the union passes when every batch reports exactly its cases",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-backend-batches.test.mjs",
+   "name": "controls: the union rejects a missing batch, a case run in two batches, a case run in none, a failure and an aborted batch",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-backend-batches.test.mjs",
+   "name": "B-list: the discovered tests equal the frozen inventory; a missing case or a new class is rejected",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-backend-batches.test.mjs",
+   "name": "batch identity: the candidate and the recorded test build before and after pass",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-backend-batches.test.mjs",
+   "name": "controls: batch identity rejects a missing record, a refusal, another candidate, a moved HEAD and a changed build before or after",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-backend-batches.test.mjs",
+   "name": "plan structure: batches before one union in the same window with a listing step; controls for each break",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-c4-abort-scope.test.mjs",
+   "name": "C-4 plan entry: default format, narrowed abort check, zero-error summary required",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-c4-abort-scope.test.mjs",
+   "name": "C-4 passes the source expression controller.signal.aborted with a zero-error summary",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-c4-abort-scope.test.mjs",
+   "name": "C-4 fails a real abort, a nonzero exit, lint errors and a missing summary",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-c4-abort-scope.test.mjs",
+   "name": "other steps still refuse the word aborted anywhere (C-3 control)",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-driver-chaining.test.mjs",
+   "name": "C3: window chaining refusals",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-evaluator.test.mjs",
+   "name": "method identity drops the parameter list; list-tests parsing gives unique methods",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-evaluator.test.mjs",
+   "name": "backend: the real G3b trx passes against its own method set",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-evaluator.test.mjs",
+   "name": "backend negative controls: missing report, zero results, missing method behind a passing total, extra method, abort, failure",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-evaluator.test.mjs",
+   "name": "vitest: exact identities pass; zero tests, a missing test, an extra test, a skip and a missing report fail",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-evaluator.test.mjs",
+   "name": "Playwright: exact identities and statuses pass; a changed named skip, a lowered count, a flaky test, a missing report and zero tests fail",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-evaluator.test.mjs",
+   "name": "node junit: exact identities pass; a missing test and a failure fail",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-evaluator.test.mjs",
+   "name": "chain: a strict FULL run on the candidate passes; non-strict, resumed, partial, other build, missing step all fail",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-evaluator.test.mjs",
+   "name": "log: exit code, an abort line and a thrown script fail even with exit 0",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-evaluator.test.mjs",
+   "name": "leak: identical inventories pass; a new database, a removed item and an allowed evidence folder are told apart",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-evaluator.test.mjs",
+   "name": "window: a missing component or a failed step fails the window",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-evaluator.test.mjs",
+   "name": "secret scan: every credential shape is found; ordinary run output is not",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-evaluator.test.mjs",
+   "name": "plan: current with the contract, unique ids, a cap on every step, every expectation file present (G and R-2 are frozen with the rehearsal)",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-evaluator.test.mjs",
+   "name": "plan: builds precede every -SkipBuild run, each run has its own report and output folder, the chain is strict and whole",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-evaluator.test.mjs",
+   "name": "log content: P-1 passes only with the NuGet answer and no forbidden line; a missing log fails",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-evaluator.test.mjs",
+   "name": "walkthrough serving mode and run flags are frozen for every runner step of the plan",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-evaluator.test.mjs",
+   "name": "C1: the real G3b trx passes against its own cases; dropping one theory case with a sibling still passing fails",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-evaluator.test.mjs",
+   "name": "C1: case multiplicity, exact facts, run-time theory expansion and undiscovered cases",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-evaluator.test.mjs",
+   "name": "C1: the frozen backend inventory holds all 7,665 discovered cases and the 4,755 methods they reduce to (owner approval 2026-12-16: +21, -0; R24: +2, -0)",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-evaluator.test.mjs",
+   "name": "C3: the integrated Stage 2 check passes two complete windows and refuses every broken provenance",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-secret-scan-exception.test.mjs",
+   "name": "secret scan exception: the verified mustChangePassword comparison in a .js bundle is not a finding",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-secret-scan-exception.test.mjs",
+   "name": "secret scan exception: an ordinary connection-string password is still detected, in a bundle and elsewhere",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-secret-scan-exception.test.mjs",
+   "name": "secret scan exception: a password beginning with = is still detected",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/stage2-secret-scan-exception.test.mjs",
+   "name": "secret scan exception: a genuine secret elsewhere in the same bundle still fails the scan",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/tracked-exceptions.test.mjs",
+   "name": "the committed register is valid, every finding exists in the disposition register, and the seeded release-blocking set is all there",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/tracked-exceptions.test.mjs",
+   "name": "failure: a missing or malformed owner is a hard failure (reviewer decision O-3)",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/tracked-exceptions.test.mjs",
+   "name": "failure: a missing or trivially short exit condition is a hard failure",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/tracked-exceptions.test.mjs",
+   "name": "failure: duplicates, bad ids, unknown findings, bad flags and an unevidenced CLOSED entry are reported",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/tracked-exceptions.test.mjs",
+   "name": "loadTrackedExceptions throws on an unreadable or invalid file instead of returning a half-valid register",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/tracked-exceptions.test.mjs",
+   "name": "findingIdsIn reads the finding ids out of a step title",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/tracked-exceptions.test.mjs",
+   "name": "resolveOutcome: a failing step covered by an OPEN entry is TRACKED_EXCEPTION, never PASS",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/tracked-exceptions.test.mjs",
+   "name": "resolveOutcome: a failing step with no entry is FAIL; a passing step is PASS",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/tracked-exceptions.test.mjs",
+   "name": "resolveOutcome: a step that now passes although its entry is OPEN is PASS and names the stale entry",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/tracked-exceptions.test.mjs",
+   "name": "resolveOutcome: a CLOSED entry no longer excuses a failure",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/tracked-exceptions.test.mjs",
+   "name": "runExitCode: blocking TRACKED_EXCEPTION or FAIL or SKIPPED_BLOCKED makes the run red; a non-blocking exception does not",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/tracked-exceptions.test.mjs",
+   "name": "runExitCode: requireNoBlocking (ALV-N028's exit run) fails while any blocking entry is OPEN, even with every step passing",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/tracked-exceptions.test.mjs",
+   "name": "runExitCode rejects an outcome it does not know",
+   "status": "passed"
+  },
+  {
+   "file": "tests/stabilization/tracked-exceptions.test.mjs",
+   "name": "idempotent: resolving the same step twice gives the same outcome",
+   "status": "passed"
+  }
+ ]
+}

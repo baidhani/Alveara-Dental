@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./support/realBackendTest";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -110,7 +110,19 @@ test("REGISTRATION: a patient gets an 11-digit MRN; the same name with another b
   await expect(done).toBeVisible();
   const mrn = (await done.getByText(/^Patient number \(MRN\):/).innerText()).replace(/\D/g, "");
   expect(mrn).toMatch(/^\d{11}$/);
-  ids.carla = (await done.getByText(/^Patient ID:/).innerText()).replace("Patient ID:", "").trim();
+  // ALV-N027 U-024 (0c9c868): the panel shows the MRN only, never the internal id, so the id is read from its "Open patient workspace" link
+  // (/patients/<id>). It must be a real GUID (the server makes them with Guid.NewGuid: RFC 4122 version 4), and it must be the id of exactly
+  // the patient just registered: the one patient with the MRN shown above, with the same names and birth date.
+  const workspaceHref = (await done.getByRole("link", { name: "Open patient workspace" }).getAttribute("href")) ?? "";
+  const linkMatch = workspaceHref.match(/^\/patients\/([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i);
+  expect(linkMatch, `workspace link ${workspaceHref}`).not.toBeNull();
+  ids.carla = linkMatch![1];
+  // Checked through the patient search (POST /api/patients/search, U-124) by the MRN, not by opening the record: an open is audited, and the
+  // ACCESS TRAIL test below counts those rows.
+  const found = await desk.request.post("/api/patients/search", { headers: { "X-CSRF-Token": await csrf(desk) }, data: { q: mrn, includeInactive: true, take: 25 } });
+  expect(found.status()).toBe(200);
+  const byMrn = ((await found.json()) as { id: string; firstName: string; lastName: string; dateOfBirth: string; mrn: number }[]).filter((p) => String(p.mrn) === mrn);
+  expect(byMrn.map((p) => [p.id, p.firstName, p.lastName, p.dateOfBirth])).toEqual([[ids.carla, "Carla", `Chen${stamp}`, "1992-04-02"]]);
   ids.mrn = mrn;
 
   await desk.getByRole("button", { name: "Register another patient" }).click();
@@ -163,9 +175,14 @@ test("SIGN-OUT: signing out is recorded once for that account", async ({ browser
 
 test("HISTORY LINK (BR-02): an Admin follows it; a ViewAuditLog-only account sees no link and is refused the History page by direct URL", async ({ browser }) => {
   await desk.goto(`/patients/${ids.carla}`);
+  await desk.getByRole("button", { name: "Edit details" }).click();   // ALV-N027 A4 F6 row 12 (37d06ae): Details is read-only; editing is its own page
   await desk.getByLabel("City *").fill("Round Rock");
   await desk.getByRole("button", { name: "Save changes" }).click();
   await expect(desk.getByRole("status").filter({ hasText: /saved/i }).first()).toBeVisible();
+  // ALV-N028: the new city is stored, read back from the server through the patient search by MRN (not an audited open)
+  const stored = await desk.request.post("/api/patients/search", { headers: { "X-CSRF-Token": await csrf(desk) }, data: { q: ids.mrn, includeInactive: true, take: 25 } });
+  expect(stored.status()).toBe(200);
+  expect(((await stored.json()) as { id: string; city: string }[]).filter((p) => p.id === ids.carla).map((p) => p.city)).toEqual(["Round Rock"]);
 
   await admin.goto("/admin/audit-log");
   await admin.getByLabel("Event").selectOption("PatientUpdated");

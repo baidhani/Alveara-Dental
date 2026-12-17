@@ -27,6 +27,8 @@ export interface ExportOverview {
   documentBytes: number;
   allPatientsWithinLimits: boolean;
   practiceTimeZone: string;
+  /** ALV-N028 G5: columns left out of tables the package otherwise carries (message content); the manifest lists the same. Optional so an older server still reads. */
+  excludedColumns?: { key: string; reason: string; table: string; columns: string[] }[];
 }
 
 export interface ExportHistoryItem {
@@ -121,6 +123,8 @@ export const exportErrorMessage = (e: unknown): string => {
       case "too_many_patients": return "There are more patients than one export may carry. Nothing was exported.";
       case "package_too_large": return "The package would be larger than one export may carry. Try again without the document files. Nothing was exported.";
       case "export_in_progress": return "Another all-patients export is running. Wait for it to finish, then try again.";
+      // ALV-N028 G10 (OD-10): a complete package is refused, never cut down, when the person may not see every part of the record; the server's wording, word for word
+      case "complete_record_access_required": return "This makes a complete copy of the record, and you may not see all of it, so nothing was made. A permission-filtered readable record may be available to you instead.";
       case "permission_revoked": return "The export was stopped because you no longer have permission to run it. Nothing was delivered.";
       case "permission_policy_unavailable": return "The export was stopped because permissions cannot be checked right now. Try again in a moment. Nothing was delivered.";
       case "invalid_folder_naming": return "Choose one of the folder naming options.";

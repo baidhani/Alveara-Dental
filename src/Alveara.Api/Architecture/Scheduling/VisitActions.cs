@@ -27,6 +27,8 @@ public static class VisitActionCodes
     // ALV-N021 A2 (briefing 5.4, F-045, F-051, F-073): after a cancellation or a no-show, book the patient again (a NEW appointment through the normal booking rules) or open their record
     public const string Rebook = "rebook";
     public const string OpenPatient = "open_patient";
+    /// <summary>ALV-N036: cancel as replaced and book a linked new appointment (ReassignAppointmentProvider; Scheduled or Confirmed, not replaced).</summary>
+    public const string Replace = "replace";
 }
 
 /// <summary>
@@ -108,6 +110,8 @@ public sealed class VisitActionsService(AlveraDbContext db, IPracticeClock clock
                 actions.Add(new VisitAction(VisitActionCodes.NoShow, "Mark no-show", !early, early ? "no_show_too_early" : null,
                     early ? "An appointment can only be marked as a no-show once its start time has passed." : null, null, false));
             }
+            if (await policy.HasAsync(actor, Permission.ReassignAppointmentProvider, ct))   // ALV-N036: the same check the replace route makes
+                actions.Add(new VisitAction(VisitActionCodes.Replace, "Replace appointment", true, null, null, null, true));
         }
 
         if (Reassignable.Contains(a.FlowState))

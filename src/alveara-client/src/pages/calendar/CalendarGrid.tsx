@@ -1,3 +1,4 @@
+import { LateBadge } from "../../components/LateBadge";
 import type { MouseEvent } from "react";
 import { Button } from "../../components/Button";
 import type { SchedulingSnapshot } from "../../services/configApi";
@@ -28,9 +29,10 @@ interface GridProps {
 }
 
 const blockLabel = (a: Appointment) =>
-  `${timeOf(a.startLocal)} to ${timeOf(a.endLocal)}, ${a.patientName}, ${a.appointmentTypeName}, ${a.providerName}, ${a.operatoryName}, ${flowWord(a) ?? statusWord(a.status)}${blockedWord(a)}`;
+  `${timeOf(a.startLocal)} to ${timeOf(a.endLocal)}, ${a.patientName}, ${a.appointmentTypeName}, ${a.providerName}, ${a.operatoryName}, ${flowWord(a) ?? statusWord(a.status, a.cancelCategory)}${lateWord(a)}${blockedWord(a)}`;
 
 /** ALV-N021 A2 (OD-18): blocked time covers it and nobody has resolved it; written, never colour alone. */
+const lateWord = (a: Appointment) => (a.late ? ", late" : "");
 const blockedWord = (a: Appointment) => (a.status === "Scheduled" && a.blockFlagged ? ", blocked time" : "");
 
 /**
@@ -44,7 +46,16 @@ export function CalendarGrid({ view, days, appointments, blocks = [], snapshot, 
   const windowsFor = (providerId: string, day: string) =>
     (snapshot.providers.find((p) => p.providerId === providerId)?.weeklyAvailability ?? []).filter((w) => w.dayOfWeek === dayOfWeek(day));
   // ALV-N021 A2 (F-052): the week view shades too - a day's column is plain where any shown provider works, hatched elsewhere
-  const shownWindows = (day: string) => providers.flatMap((p) => windowsFor(p.providerId, day));
+  // ALV-N028 preflight G5 (U-069): two providers with the same hours give the same band; it is drawn once (one key per distinct band, no duplicate React keys)
+  const shownWindows = (day: string) => {
+    const seen = new Set<string>();
+    return providers.flatMap((p) => windowsFor(p.providerId, day)).filter((w) => {
+      const band = `${w.startLocal}-${w.endLocal}`;
+      if (seen.has(band)) return false;
+      seen.add(band);
+      return true;
+    });
+  };
   const allWindows = days.flatMap((d) => shownWindows(d));
   const visible = days.flatMap((d) => appointmentsOnDay(appointments, d));
   const nextDay = view === "day" && allWindows.length === 0 ? nextWorkingDay(days[0], providers) : null;
@@ -148,7 +159,7 @@ function Block({ placed, selected, narrow, onOpen }: { placed: Placed; selected:
   // ALV-N021 A2 (F-054): side by side in the week view the block is narrow - the start time alone, then the patient's name wrapping; full details in its name and tooltip
   const cls = `cal__block cal__block--${a.status.toLowerCase()}${compact ? " cal__block--compact" : ""}${narrow ? " cal__block--narrow" : ""}${selected ? " cal__block--selected" : ""}`;
   // the status is written in the first line (never a separate row that a short block could crop): "09:00–10:00 · Cancelled"
-  const word = a.status !== "Scheduled" ? statusWord(a.status) : flowWord(a); // STORY-011: a visit under way says so too
+  const word = a.status !== "Scheduled" ? statusWord(a.status, a.cancelCategory) : flowWord(a); // STORY-011: a visit under way says so too
   const span = narrow ? timeOf(a.startLocal) : `${timeOf(a.startLocal)}–${timeOf(a.endLocal)}`;
   const status = `${word ?? ""}${word && blockedWord(a) ? " · " : ""}${blockedWord(a) ? "Blocked time" : ""}`;
   // narrow: the status on its own line under the start time, so a word like "Cancelled" is never split
@@ -167,6 +178,7 @@ function Block({ placed, selected, narrow, onOpen }: { placed: Placed; selected:
       onClick={() => onOpen(a)}
     >
       <span className="cal__block-time">{time}</span>
+      {a.late && <LateBadge />}
       {narrow && status && <span className="cal__block-status">{status}</span>}
       <span className="cal__block-patient">{a.patientName}</span>
       <span className="cal__block-meta">{a.appointmentTypeName} · {a.providerName} · {a.operatoryName}</span>

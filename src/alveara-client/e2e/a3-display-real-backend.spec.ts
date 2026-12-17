@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./support/realBackendTest";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -169,7 +169,7 @@ test("D-1 B PERIO LINK: the picker offers only this patient's diagnoses; another
   const linkDialog = page.getByRole("dialog", { name: /^Link the chart of / });
   await expect(linkDialog).toHaveAttribute("aria-modal", "true");
   const form = linkDialog.getByRole("form", { name: "Link this chart" });
-  await form.getByLabel("Link to").selectOption("Diagnosis");
+  await form.getByLabel("Link this chart to").selectOption("Diagnosis");
   const picker = form.getByLabel("Diagnosis", { exact: true });
   await expect(picker.locator("option", { hasText: "Generalized periodontitis" })).toHaveCount(1);
   await expect(picker.locator("option", { hasText: "Localized gingivitis" })).toHaveCount(0);

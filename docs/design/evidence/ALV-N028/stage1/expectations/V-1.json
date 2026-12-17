@@ -1,0 +1,32 @@
+{
+ "generator": "scripts/stage2/BuildStage2Expectations.mjs",
+ "kind": "playwright",
+ "sourceFile": "V-1.json",
+ "note": "pre-freeze recalibration 2026-12-13 on 7c8ca07 (after F-1)",
+ "tests": [
+  {
+   "project": "desktop",
+   "file": "u103-narrow-tables.spec.ts",
+   "title": "U-103: backup history, restore drills and backup files stay contained at 390 px (light)",
+   "status": "passed"
+  },
+  {
+   "project": "desktop",
+   "file": "u103-narrow-tables.spec.ts",
+   "title": "U-103: blocked time and the blocked-time overlap list stay contained at 390 px (light)",
+   "status": "passed"
+  },
+  {
+   "project": "desktop",
+   "file": "u103-narrow-tables.spec.ts",
+   "title": "U-103: backup history, restore drills and backup files stay contained at 390 px (dark)",
+   "status": "passed"
+  },
+  {
+   "project": "desktop",
+   "file": "u103-narrow-tables.spec.ts",
+   "title": "U-103: blocked time and the blocked-time overlap list stay contained at 390 px (dark)",
+   "status": "passed"
+  }
+ ]
+}

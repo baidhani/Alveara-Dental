@@ -132,7 +132,8 @@ describe("Backup & recovery page - manual backup and notifications", () => {
     stubApi({ handlers: { "/api/backup/notifications/test": () => jsonResponse({ id: "n1", kind: "TestNotification", delivery: "Failed", deliveryFailureCode: "delivery_failed" }) } });
     renderPage();
     await userEvent.click(await screen.findByRole("button", { name: "Send test notification" }));
-    expect(await screen.findByText(/could NOT be delivered/)).toBeInTheDocument();
+    // U-065/U-072: the toast says it too, so the page's own status line (role status, the text its own) is the element asserted - not the first text match
+    expect(await screen.findByText(/could NOT be delivered/, { selector: "[role='status']" })).toBeInTheDocument();
   });
 
   it("lists recent notifications with their delivery state", async () => {

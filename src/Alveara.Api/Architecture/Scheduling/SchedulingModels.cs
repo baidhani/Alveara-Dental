@@ -9,6 +9,12 @@ public record RescheduleRequest(Guid ProviderId, Guid OperatoryId, DateTime Star
 
 public record ScheduleResult(AppointmentView Appointment, bool Created);
 
+/// <summary>ALV-N036: what a replace request sends (brief rev3 section 3). The start is practice-local text as submitted; null optional fields default to the original's (room, start, note) or the type's (length).</summary>
+public record ReplaceAppointmentRequest(string? RowVersion, Guid? AppointmentTypeId, int? DurationMinutes, Guid? ProviderId, Guid? OperatoryId, DateTime? StartLocal, string? Reason, string? Notes);
+
+/// <summary>ALV-N036: both appointments as they are now; <c>Created</c> is false on a replay.</summary>
+public record ReplaceResult(AppointmentView Original, AppointmentView Replacement, bool Created);
+
 public record AppointmentView(
     Guid Id, Guid PatientId, string PatientName, Guid ProviderId, string ProviderName, Guid OperatoryId, string OperatoryName,
     Guid AppointmentTypeId, string AppointmentTypeName, DateTimeOffset StartUtc, DateTimeOffset EndUtc, string StartLocal, string EndLocal,
@@ -18,7 +24,9 @@ public record AppointmentView(
     Guid? VisitProviderId = null, string? VisitProviderName = null, Guid? VisitOperatoryId = null, string? VisitOperatoryName = null,
     IReadOnlyList<string>? NextFlowStates = null,
     string? CancelCategory = null, bool? ShortNotice = null,
-    bool BlockFlagged = false);   // ALV-N021 A2 (OD-17/18): "Provider unavailable — needs attention", derived by BlockFlags   // ALV-N021 A2 (OD-19): the category, and short notice derived (null unless cancelled with a recorded time)
+    bool BlockFlagged = false,
+    Guid? ReplacesAppointmentId = null, Guid? ReplacedByAppointmentId = null,
+    bool Late = false);   // ALV-N032 S3b: the read-time Late flag (LateArrival.IsLate), never stored   // ALV-N036: the replacement link, both directions   // ALV-N021 A2 (OD-17/18): "Provider unavailable — needs attention", derived by BlockFlags   // ALV-N021 A2 (OD-19): the category, and short notice derived (null unless cancelled with a recorded time)
 
 public static class SchedulingAuditEvents
 {
@@ -29,6 +37,8 @@ public static class SchedulingAuditEvents
     public const string Rescheduled = "AppointmentRescheduled";
     public const string Cancelled = "AppointmentCancelled";
     public const string NoShow = "AppointmentNoShow";
+    /// <summary>ALV-N032 (OD-35): a no-show made by the automatic no-show job (no actor; the details name the threshold).</summary>
+    public const string NoShowAutomatic = "AppointmentNoShowAutomatic";
     public const string NotesChanged = "AppointmentNotesChanged";
     // STORY-011: patient flow
     public const string PatientCheckedIn = "PatientCheckedIn";
@@ -45,6 +55,10 @@ public static class SchedulingAuditEvents
     public const string ProviderReassigned = "AppointmentProviderReassigned";
     public const string RoomChanged = "AppointmentRoomChanged";
     public const string KeptDespiteBlock = "AppointmentKeptDespiteBlock";
+    // ALV-N036
+    public const string Replaced = "AppointmentReplaced";
+    /// <summary>A replace request refused because the caller lacks ReassignAppointmentProvider (one row; nothing else written).</summary>
+    public const string ReplaceRefused = "AppointmentReplaceRefused";
 }
 
 /// <summary>A scheduling request was refused. <see cref="Code"/> is stable for the UI.</summary>

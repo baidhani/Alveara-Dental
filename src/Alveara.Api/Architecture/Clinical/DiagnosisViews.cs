@@ -36,7 +36,8 @@ public sealed record DiagnosisView(
 public sealed record LinkedPerioChartView(Guid ExamId, DateTimeOffset RecordedAtUtc, string? LinkedByName, DateTimeOffset LinkedAtUtc);
 
 /// <summary>A link from a diagnosis to a finding or periodontal chart of the same patient: what it points at, in words, and who linked it and when.</summary>
-public sealed record DiagnosisLinkView(string LinkType, Guid TargetId, string Summary, string? LinkedByName, DateTimeOffset LinkedAtUtc);
+public sealed record DiagnosisLinkView(string LinkType, Guid TargetId, string Summary, string? LinkedByName, DateTimeOffset LinkedAtUtc,
+    DateOnly? ChartDate = null);   // ALV-N028 G5 (U-095): a periodontal chart link's practice-local date (the one in Summary), as its own field for the practice date format
 
 /// <summary>One step in a diagnosis's history: the whole diagnosis as it stood after the change, who changed it, when and why.</summary>
 public sealed record DiagnosisVersionView(

@@ -5,6 +5,8 @@
 //   --runner <json>       steps the runner itself performed (for example the COPY_ONLY checkpoint): [{ stepId, title, passed, detail }]
 //   --meta <json>         { runId, stage, implementationSha, schemaVersion, resumed, clockMode }
 //   --out <file>          where the evidence file is written
+//   --manifest <json>     ALV-N028 G9: the expected-step manifest; the report must match it (scripts/chain/ChainManifest.mjs). Required with --require-no-blocking
+//   --expect-manifest-sha <hex>  the manifest's canonical hash when the run started (a strict run refuses a manifest changed during the run)
 // Each record is { runId, stage, stepId, title, outcome, evidencePath, implementationSha, schemaVersion, resumed, clockMode, findingIds, entries, staleEntries, detail }.
 // A failing step tagged with a finding that has an OPEN entry in docs/stabilization/TRACKED_EXCEPTIONS.json is TRACKED_EXCEPTION, never PASS.
 // Exit: 0 all steps PASS (or only non-blocking exceptions), 1 any FAIL / SKIPPED_BLOCKED / blocking TRACKED_EXCEPTION, 2 an input could not be read.
@@ -12,7 +14,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { findingIdsIn, loadTrackedExceptions, resolveOutcome, runExitCode } from "../stabilization/trackedExceptions.mjs";
+import { canonicalSha256, checkRun, loadManifest, titleIdOf } from "./ChainManifest.mjs";
+import { defaultDispositionPath, defaultRegisterPath, dispositionFindingIds, findingIdsIn, loadTrackedExceptions, resolveOutcome, runExitCode, unregisteredStepFindings } from "../stabilization/trackedExceptions.mjs";
 
 const STEP_ID = /^([A-Z]{1,2}-\d{2,3}[a-z]?|\d+\.\d{2})\b/;
 
@@ -34,6 +37,8 @@ export function flattenPlaywright(report) {
 }
 
 export function stepIdOf(title) {
+  const stable = titleIdOf(title);   // ALV-N028 G9: "[S04.0030] 3.12 ..." -> S04.0030
+  if (stable) return stable;
   const m = STEP_ID.exec(title);
   return m ? m[1] : title.split(/\s/)[0];
 }
@@ -71,11 +76,38 @@ export function run(argv, write = (line) => console.log(line)) {
     playwright = readJson(files.playwright);
     runnerSteps = readJson(files.runner);
     meta = readJson(files.meta);
-    tracked = loadTrackedExceptions();
+    // ALV-N028 preflight G7 (register agreement): every register finding must be in the disposition register. --register and --disposition are for tests; runs use the committed files.
+    tracked = loadTrackedExceptions(arg(argv, "--register") ?? defaultRegisterPath(), dispositionFindingIds(arg(argv, "--disposition") ?? defaultDispositionPath()));
   } catch (e) { write(`ERROR ${e.message}`); return 2; }
-  const { evidence, exitCode } = buildEvidence({ playwright, runnerSteps, meta, evidencePath: path.dirname(path.resolve(files.out)) }, tracked, { requireNoBlocking: argv.includes("--require-no-blocking") });
+  const strict = argv.includes("--require-no-blocking");
+  let manifestCheck = null;
+  const manifestFile = arg(argv, "--manifest");
+  if (strict && !manifestFile) { write("ERROR --require-no-blocking certifies a run against the expected-step manifest; --manifest is missing"); return 2; }
+  if (manifestFile) {
+    try {
+      const { manifest } = loadManifest(manifestFile);
+      const sha = canonicalSha256(manifestFile);
+      manifestCheck = { manifestSha256: sha, ...checkRun(manifest, playwright, meta, { strict, manifestSha256: sha, expectedManifestSha256: arg(argv, "--expect-manifest-sha") ?? null, runnerSteps }) };
+    } catch (e) { write(`ERROR cannot read the expected-step manifest: ${e.message}`); return 2; }
+  }
+  const built = buildEvidence({ playwright, runnerSteps, meta, evidencePath: path.dirname(path.resolve(files.out)) }, tracked, { requireNoBlocking: strict });
+  const evidence = built.evidence;
+  let exitCode = built.exitCode;
+  if (manifestCheck) {
+    evidence.manifestCheck = manifestCheck;
+    if (manifestCheck.mode === "PARTIAL" && evidence.label === "FRESH") evidence.label = "PARTIAL";   // never qualifying, never certifiable
+    if (manifestCheck.problems.length > 0) exitCode = 1;
+    evidence.exitCode = exitCode;
+  }
   writeFileSync(files.out, JSON.stringify(evidence, null, 2) + "\n", "utf8");
+  // ALV-N028 preflight G7: a step that names a finding the register neither tracks nor lists as having no exception refuses the run (the evidence file is kept for diagnosis)
+  const unregistered = unregisteredStepFindings(evidence.records, tracked);
+  if (unregistered.length > 0) {
+    for (const u of unregistered) write(`ERROR step ${u.stepId} names ${u.findingId}, which is neither in the tracked-exception register nor in its noExceptionFindingIds`);
+    return 2;
+  }
   for (const r of evidence.records) write(`${r.outcome.padEnd(17)} ${r.stepId}  ${r.title}${r.staleEntries.length ? `   (stale tracked entry: ${r.staleEntries.join(", ")})` : ""}`);
+  for (const x of manifestCheck?.problems ?? []) write(`MANIFEST          ${x}`);
   write(`${evidence.label} run ${meta.runId} stage ${meta.stage}: ${Object.entries(evidence.counts).map(([k, v]) => `${k} ${v}`).join(", ")}; exit ${exitCode}`);
   return exitCode;
 }

@@ -68,6 +68,7 @@ export function ExternalPartiesPage() {
       <p className="alv-clinical__status" role="status" aria-live="polite">{status ?? ""}</p>
       {error && <p role="alert" className="alv-fu-error">{error}</p>}
 
+      <div className="alv-table-scroll" role="region" aria-label="Outside parties (table)" tabIndex={0}>{/* ALV-N028 G5 (U-058): the five-column table scrolls inside at a phone width, never the page */}
       <table className="alv-fu-table">
         <caption className="alv-fu-sr">Outside parties</caption>
         <thead><tr><th scope="col">Name</th><th scope="col">Kind</th><th scope="col">Contact</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
@@ -83,6 +84,7 @@ export function ExternalPartiesPage() {
           ))}
         </tbody>
       </table>
+      </div>
       {parties.length === 0 && <p>No outside parties yet. Use "Add outside party" to add the first one.</p>}
 
       {panel && <PartyPanel mode={panel} onClose={() => setPanel(null)} onSaved={saved} onReload={reloadAfterStale} />}

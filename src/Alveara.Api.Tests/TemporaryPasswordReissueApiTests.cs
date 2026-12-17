@@ -27,12 +27,16 @@ public class TemporaryPasswordReissueApiTests : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        await _fixture.InitializeAsync();
-        _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
+        // ALV-N028 U-142: setup after the fixture runs inside the owner wrapper, so a failing setup removes the clone.
+        await _fixture.InitializeOwnerAsync(() =>
         {
-            b.UseSetting("ConnectionStrings:Alveara", _fixture.ConnectionString);
-            b.UseSetting("AuthAttemptRateLimit:PermitLimit", "500");
-            b.ConfigureLogging(l => l.AddProvider(_logs));
+            _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
+            {
+                b.UseSetting("ConnectionStrings:Alveara", _fixture.ConnectionString);
+                b.UseSetting("AuthAttemptRateLimit:PermitLimit", "500");
+                b.ConfigureLogging(l => l.AddProvider(_logs));
+            });
+            return Task.CompletedTask;
         });
     }
 

@@ -52,6 +52,11 @@ public class Appointment
     public DateTimeOffset CreatedAtUtc { get; set; }
     public Guid? CreatedByUserId { get; set; }
     public byte[] RowVersion { get; set; } = [];
+
+    // ALV-N036 (OD-33): set only on a replacement, never changed. The original this appointment replaces (unique: an original is replaced at most once), and the SHA-256 fingerprint of the
+    // normalized replace request (ReplaceFingerprint), which binds the Idempotency-Key in ScheduleKey to the request that used it. "Replaced by" is the reverse lookup, never stored.
+    public Guid? ReplacesAppointmentId { get; set; }
+    public string? ReplaceRequestSha256 { get; set; }
 }
 
 public static class AppointmentStatuses
@@ -72,6 +77,8 @@ public class AppointmentEvent
     public required string EventType { get; set; }
     public Guid? ActorUserId { get; set; }
     public DateTimeOffset OccurredAtUtc { get; set; }
+    /// <summary>ALV-N032: true only on a NoShow made by the automatic no-show job (no actor); false for every other event.</summary>
+    public bool Automatic { get; set; }
     public DateTimeOffset? PreviousStartUtc { get; set; }
     public Guid? PreviousProviderProfileId { get; set; }
     public Guid? PreviousOperatoryId { get; set; }
@@ -96,7 +103,8 @@ public static class MoveDestination
     public const int NameMaxLength = 120;   // the length of a staff display name and an operatory name
 
     /// <summary>The event types that may carry a destination.</summary>
-    public static readonly IReadOnlyList<string> EventTypes = [AppointmentEventTypes.Rescheduled, AppointmentEventTypes.ProviderReassigned, AppointmentEventTypes.RoomChanged];
+    public static readonly IReadOnlyList<string> EventTypes = [AppointmentEventTypes.Rescheduled, AppointmentEventTypes.ProviderReassigned, AppointmentEventTypes.RoomChanged,
+        AppointmentEventTypes.Replaced, AppointmentEventTypes.Replaces];   // ALV-N036
 
     /// <summary>The provider's display name now (the caller loaded the staff profile with it); "Staff member" if it is missing, so the recorded destination is never blank.</summary>
     public static string ProviderName(Alveara.Api.Architecture.Identity.ProviderProfile provider) =>
@@ -112,6 +120,10 @@ public static class AppointmentCancelCategories
     public const string Weather = "weather";
     public const string Other = "other";
     public static readonly IReadOnlyList<string> All = [Patient, Office, Provider, Weather, Other];
+    /// <summary>ALV-N036: the system category of an original that was replaced. Not in <see cref="All"/> (a person cannot choose it when cancelling); reports exclude it from cancellations.</summary>
+    public const string Replaced = "replaced";
+    /// <summary>Every category the database accepts: the chosen ones and the system one.</summary>
+    public static readonly IReadOnlyList<string> Stored = [.. All, Replaced];
     /// <summary>The report's and the drill's name for a cancellation made before categories existed (shown as "Not categorised").</summary>
     public const string Uncategorised = "uncategorised";
 }
@@ -156,6 +168,9 @@ public static class AppointmentEventTypes
     public const string RoomChanged = "RoomChanged";
     /// <summary>OD-18: the provider will see the patient despite a blocked time over the appointment (reason required); clears the flag for the blocks that existed then.</summary>
     public const string KeptDespiteBlock = "KeptDespiteBlock";
+    // ALV-N036: written in one save by a replacement - Replaced on the original, Replaces on the new appointment; each carries the reason and the M4 place columns
+    public const string Replaced = "Replaced";
+    public const string Replaces = "Replaces";
 }
 
 /// <summary>ALV-N021 A2: the one rule for a reason a person types (undo check-in, reassignment, room change): trimmed, line endings normalised, at most 500 characters (the history column).</summary>

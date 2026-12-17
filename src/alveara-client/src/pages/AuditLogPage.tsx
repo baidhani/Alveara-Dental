@@ -10,6 +10,7 @@ import { AuthContext } from "../contexts/authContextObject";
 import "./AuditLogPage.css";
 import { showInstant } from "../time/practiceTime";
 import { useDateFormat } from "../time/dateFormat";
+import { auditDetailsInWords } from "./auditCodeWords";
 
 type PageState =
   | { kind: "loading" }
@@ -140,7 +141,7 @@ export function AuditLogPage() {
                       : <span title={entry.performedByUserAccountId}>{entry.performedByName ?? entry.performedByUserAccountId}</span>}
                   </td>
                   <td>
-                    {entry.details}
+                    {auditDetailsInWords(entry.details)}
                     {entry.historyEntryId && (canSeePatients
                       ? <> <Link to={`/patients/${entry.targetUserAccountId}/history`}>View in patient history</Link></>
                       : <span className="alv-audit-log__note"> History is available to staff who may see this patient.</span>)}

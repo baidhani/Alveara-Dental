@@ -36,6 +36,17 @@ test("violated: a restore was recorded, or had already been recorded", () => {
   assert.match(checkE10Invariant({ ...before(), restoreCount: 2 }, after({ restoreCount: 2 })).join("\n"), /already recorded before the checkpoint/);
 });
 
+test("held: the one restore a stage explicitly requested (G9 stage 14) is accounted for, not a violation", () => {
+  const b = { ...before(), restoreCount: 1, requestedRestores: 1 };
+  assert.deepEqual(checkE10Invariant(b, after({ restoreCount: 1 })), []);
+});
+
+test("violated: a restore beyond the requested one, more than one requested, or a restore during the checkpoint", () => {
+  assert.match(checkE10Invariant({ ...before(), restoreCount: 2, requestedRestores: 1 }, after({ restoreCount: 2 })).join("\n"), /already recorded before the checkpoint \(2; the runner made 1 on request\)/);
+  assert.match(checkE10Invariant({ ...before(), restoreCount: 2, requestedRestores: 2 }, after({ restoreCount: 2 })).join("\n"), /at most one is allowed/);
+  assert.match(checkE10Invariant({ ...before(), restoreCount: 1, requestedRestores: 1 }, after({ restoreCount: 2 })).join("\n"), /a restore was recorded during the checkpoint/);
+});
+
 test("violated: the backup file is missing, empty, or not COPY_ONLY", () => {
   assert.deepEqual(checkE10Invariant(before(), after({ backup: { exists: false, bytes: 0, copyOnly: false } })), ["the checkpoint backup file does not exist"]);
   assert.deepEqual(checkE10Invariant(before(), after({ backup: { exists: true, bytes: 0, copyOnly: true } })), ["the checkpoint backup file is empty"]);

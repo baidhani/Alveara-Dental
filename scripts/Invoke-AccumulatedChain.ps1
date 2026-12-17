@@ -19,6 +19,10 @@
   recorded as a runner step (API-STOP, API-START). The chain spec reaches the folder through CHAIN_API_CONTROL.
   ALV-N021 A2 (owner decision 2026-11-15, case 3.09): the runner makes a random control token for this run and gives it to the chain host and the stages (CHAIN_CONTROL_TOKEN);
   only with it can a stage move the injected clock forward (POST /api/chain/clock/advance), and each advance is recorded in <evidence>\clock-advances.jsonl.
+  ALV-N028 G9 stage 14 (owner decision 2026-12-13, Option A): the same folder takes 'checkpoint.request' (one verified COPY_ONLY harness checkpoint per run, S09.0180) and
+  'restore.request' (the ONE restore of that checkpoint, only while this run's API is stopped, after identity checks; S14.0030), answered in 'checkpoint.ack' / 'restore.ack'
+  and recorded as runner steps CHECKPOINT and RESTORE (scripts\chain\ChainCheckpoint.ps1). A harness operation on the run's own database, never the product's restore and
+  never an automatic recovery from a failure.
   Exit: 0 = every step PASS, 1 = any FAIL, SKIPPED_BLOCKED or blocking TRACKED_EXCEPTION, 2 = the runner could not complete its own setup.
 
 .PARAMETER Stage
@@ -29,7 +33,7 @@
 
 .PARAMETER OnlyStage
   ALV-N027 slice 6 (owner decision 2026-12-03): optional stage numbers to run alone, e.g. -OnlyStage 0. Each becomes a Playwright file filter
-  (chain/stage-<n>.spec.ts). Omitted (the default), the Playwright command is unchanged and every stage file runs. Recorded in the evidence as onlyStage.
+  (chain/stage-<nn>[a-z].spec.ts: zero-padded, with any substage files). Omitted (the default), the Playwright command is unchanged and every stage file runs. Recorded in the evidence as onlyStage.
 
 .EXAMPLE
   .\scripts\Invoke-AccumulatedChain.ps1
@@ -43,18 +47,35 @@ param(
     # Self-test hooks (tests/stabilization/chain-runner-resilience.test.mjs). Normal runs use neither.
     [ValidatePattern('^[0-9a-f]{32}$')][string]$RunId,
     [ValidateSet('None', 'KillApiAfterStart')][string]$InjectFault = 'None',
-    [ValidateRange(0, 99)][int[]]$OnlyStage = @()
+    [ValidateRange(0, 99)][int[]]$OnlyStage = @(),
+    # ALV-N028 preflight G7: the frozen exit run passes this, so any OPEN blocking tracked exception fails the run even when every step passed (Build-ChainEvidence --require-no-blocking).
+    [switch]$RequireNoBlocking,
+    # Self-test hook (tests/stabilization/chain-strict-register.test.mjs): print the evidence builder's arguments and exit before anything starts.
+    [switch]$PrintBuilderArgs
 )
 
 $ErrorActionPreference = 'Stop'
+
+# The evidence builder's arguments after the four file paths; -RequireNoBlocking reaches it here and nowhere else.
+# ALV-N028 G9: the expected-step manifest is always checked; a strict (certification) run with -OnlyStage is refused before anything starts.
+$chainManifest = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\docs\design\evidence\ALV-N028\g9\ALV-N028_G9_CHAIN_MANIFEST.json'))
+# pinned at the start: a strict run refuses a manifest changed while it ran
+$chainManifestSha = (& node (Join-Path $PSScriptRoot 'chain\ChainManifest.mjs') --sha $chainManifest) -join ''   # no Select-Object -First: it would stop node early
+if ($LASTEXITCODE -ne 0 -or $chainManifestSha -notmatch '^[0-9a-f]{64}$') { [Console]::Error.WriteLine('ERROR cannot read the expected-step manifest'); exit 2 }
+$builderSwitches = @('--manifest', $chainManifest, '--expect-manifest-sha', $chainManifestSha); if ($RequireNoBlocking) { $builderSwitches += '--require-no-blocking' }
+if ($RequireNoBlocking -and $OnlyStage.Count -gt 0) { [Console]::Error.WriteLine('ERROR -RequireNoBlocking certifies a full run; -OnlyStage makes a PARTIAL run, which can never be certified.'); exit 2 }
+if ($PrintBuilderArgs) { Write-Output ("BUILDER-ARGS " + ($builderSwitches -join ' ')); exit 0 }
+Write-Host ("Evidence builder switches: " + ($builderSwitches -join ' '))   # ALV-N028 Stage 1 (F-3): the Stage 2 evaluator reads this line to confirm a strict (--require-no-blocking) run
+
 . ([WildcardPattern]::Escape("$PSScriptRoot\DevEnvironment.ps1"))
 
-# -OnlyStage: '' when no stage is named (the command is then exactly as before), otherwise one Playwright file filter per stage, e.g. ' stage-0\.spec\.ts'.
+# -OnlyStage: '' when no stage is named (the command is then exactly as before), otherwise one Playwright file filter per stage, e.g. ' stage-07[a-z]?\.spec\.ts'. ALV-N028 G9: zero-padded names, so file order equals stage order.
 function Get-ChainStageFilter([int[]]$Stages) {
     if ($null -eq $Stages -or $Stages.Count -eq 0) { return '' }   # not "-not $Stages": @(0) is falsy in PowerShell
-    return ($Stages | Sort-Object -Unique | ForEach-Object { " stage-$_\.spec\.ts" }) -join ''
+    return ($Stages | Sort-Object -Unique | ForEach-Object { " stage-{0:D2}[a-z]?\.spec\.ts" -f $_ }) -join ''
 }
 . ([WildcardPattern]::Escape("$PSScriptRoot\chain\ChainSafety.ps1"))
+. ([WildcardPattern]::Escape("$PSScriptRoot\chain\ChainCheckpoint.ps1"))   # ALV-N028 G9 stage 14: the harness checkpoint and the one requested restore
 
 $runId       = if ($RunId) { $RunId } else { New-ChainRunId }
 $Database    = Get-ChainDatabaseName $runId
@@ -62,6 +83,10 @@ $runRoot     = Get-ChainRunRoot $DataRoot $runId
 $evidenceDir = Assert-EvidencePath (Join-Path (Join-Path (Join-Path (Join-Path $DataRoot 'Test-Data') 'Temp') 'chain-output') $runId) $DataRoot $runId
 $dbDir       = Join-Path $runRoot 'Database'
 $storageDir  = Join-Path $runRoot 'Storage'
+# ALV-N028 G9 stage 8: the API renders printed materials (prescriptions, statements) with the PDF engine provisioned in Test-Data (scripts/Install-PdfEngine.ps1), as the
+# walkthrough runner and the API tests configure it; without it every PDF answers 503, so a missing engine stops the run here.
+$pdfEngineDir = Join-Path (Join-Path $DataRoot 'Test-Data') 'PdfEngine'
+if (-not (Test-Path -LiteralPath (Join-Path $pdfEngineDir 'typst.exe'))) { throw "The PDF engine is not provisioned in $pdfEngineDir; run scripts/Install-PdfEngine.ps1 for Test-Data first." }
 $keysDir     = Join-Path $runRoot 'Keys'
 $backupDir   = Join-Path $runRoot 'Backup'
 $chainUrl    = 'http://127.0.0.1:5072'      # ALV-N030 (G7, G8): the chain host listens on loopback only; the Vite proxy targets the same address
@@ -91,6 +116,40 @@ $created = $false
 
 $sha = Get-ChainImplementationSha $RepoRoot
 
+# G9 R01 (S00.0080, S-01 to S-08): the dev scripts' one-line refusals and the production/chain-host composition are proved by their node self-tests, run by the
+# runner on this tree; the manifest requires this SCRIPTS step (with CREATE and CLEAN) in every run that selects stage 0. No port, database or browser is touched.
+# G9 readiness R02 item 1: run 72 recorded SCRIPTS as PASS with "tests 0": absolute paths under the bracketed repository folder were read by node --test as glob
+# patterns and matched nothing. The tests now run from the repository root with literal relative paths, and scripts\chain\ScriptsVerdict.mjs passes the step only
+# when exactly $scriptsExpected tests ran and passed (zero tests, another count, a failure, a missing file or a missing summary is a FAIL).
+$scriptsExpected = 9
+$scriptTests = @('tests/stabilization/dev-script-refusals.test.mjs', 'tests/stabilization/production-composition.test.mjs')
+# Windows PowerShell 5.1 turns a native program's stderr line into a terminating error under 'Stop' (found by chain-runner-resilience: a nested node --test
+# warning killed the runner), so this one call runs under 'Continue'; NODE_TEST_CONTEXT is cleared so node runs the files even when the runner itself was
+# started from a node test.
+$savedEap = $ErrorActionPreference; $savedNodeTest = $env:NODE_TEST_CONTEXT
+$scriptsFile = [System.IO.Path]::GetTempFileName()
+$scriptsVerdict = $null
+Push-Location -LiteralPath $RepoRoot
+try {
+    $ErrorActionPreference = 'Continue'
+    Remove-Item Env:NODE_TEST_CONTEXT -ErrorAction SilentlyContinue
+    $scriptsOut = & node --test @scriptTests 2>&1 | ForEach-Object { "$_" }
+    $scriptsExit = $LASTEXITCODE
+    [System.IO.File]::WriteAllLines($scriptsFile, [string[]]@($scriptsOut))
+    $scriptsVerdict = (& node scripts/chain/ScriptsVerdict.mjs $scriptsFile $scriptsExit $scriptsExpected @scriptTests | Out-String | ConvertFrom-Json)
+}
+finally {
+    Pop-Location
+    $ErrorActionPreference = $savedEap
+    if ($null -ne $savedNodeTest) { $env:NODE_TEST_CONTEXT = $savedNodeTest }
+    Remove-Item -LiteralPath $scriptsFile -ErrorAction SilentlyContinue
+}
+$scriptsOk = ($null -ne $scriptsVerdict) -and [bool]$scriptsVerdict.passed
+$scriptsCount = if ($null -ne $scriptsVerdict -and $null -ne $scriptsVerdict.counts) { [int]$scriptsVerdict.counts.tests } else { 0 }
+$scriptsSummary = if ($null -eq $scriptsVerdict) { 'no verdict' } elseif ($null -eq $scriptsVerdict.counts) { "$($scriptsVerdict.reason)" } else {
+    "$($scriptsVerdict.reason); tests $($scriptsVerdict.counts.tests); pass $($scriptsVerdict.counts.pass); fail $($scriptsVerdict.counts.fail); expected $scriptsExpected" }
+[void]$runnerSteps.Add(@{ stepId = 'SCRIPTS'; title = 'SCRIPTS the dev start scripts refuse with one line and exit 1 (S-01, S-02, S-06) and the production host is unchanged by the chain host'; passed = $scriptsOk; detail = $scriptsSummary; tests = $scriptsCount; expectedTests = $scriptsExpected })
+
 # One snapshot of the chain database for the E10 invariant (scripts\chain\E10Invariant.mjs decides): rows per table, the differential base (from sys.master_files; it stays NULL until a non-COPY_ONLY full backup sets it) and the restores recorded for it.
 function Get-ChainSnapshot([string]$Db) {
     Assert-ChainDatabase $Db $runId
@@ -110,6 +169,7 @@ try {
     $ldf = (Assert-RunOwnedPath (Join-Path $dbDir "${Database}_log.ldf") $runRoot $DataRoot).Replace("'", "''")
     Invoke-DevSql "CREATE DATABASE [$Database] ON (NAME = N'${Database}_data', FILENAME = N'$mdf') LOG ON (NAME = N'${Database}_log', FILENAME = N'$ldf'); ALTER DATABASE [$Database] SET READ_COMMITTED_SNAPSHOT ON; ALTER DATABASE [$Database] SET ALLOW_SNAPSHOT_ISOLATION ON;" | Out-Null
     $created = $true
+    [void]$runnerSteps.Add(@{ stepId = 'CREATE'; title = 'CREATE the runner created its own database after refusing an existing one'; passed = $true; detail = "$Database (absent before the run, checked)" })
     Write-Host "Chain run ${runId}: database $Database created in $dbDir"
 
     $connection = "Server=$SqlServer;Database=$Database;Trusted_Connection=True;TrustServerCertificate=True"
@@ -152,6 +212,8 @@ try {
     $psi.EnvironmentVariables['StorageRoot'] = $storageDir
     $psi.EnvironmentVariables['DataProtectionKeysPath'] = $keysDir
     $psi.EnvironmentVariables['Backup__Root'] = $backupDir
+    $psi.EnvironmentVariables['Pdf__EngineDirectory'] = $pdfEngineDir          # ALV-N028 G9 stage 8 (as Invoke-RealBackendWalkthrough.ps1)
+    $psi.EnvironmentVariables['Pdf__FontDirectory'] = Join-Path $pdfEngineDir 'fonts'
     $api = [System.Diagnostics.Process]::Start($psi)
     $apiPids = New-Object System.Collections.ArrayList       # every API process this run started (ALV-N020 R02: the 13.05 restart starts a second one)
     [void]$apiPids.Add($api.Id)
@@ -190,6 +252,24 @@ try {
     $controlDir = Assert-RunOwnedPath (Join-Path $evidenceDir 'api-control') $evidenceDir $DataRoot
     New-Item -ItemType Directory -Force -Path $controlDir | Out-Null
     $env:CHAIN_API_CONTROL = $controlDir
+    # U-096 Option A (owner decision 2026-12-13; G9 qualifying run 1 failed on a dev-server module connection timeout): the client is built once from this
+    # clean tree into the run's own folder and the chain is served that build (vite preview, same 127.0.0.1:5173 and /api proxy; playwright.chain.config.ts).
+    # A failed build stops the run. Its identity (commit, Vite version, SHA-256 of every file) is recorded in client-build.json.
+    $clientDist = Join-Path $runRoot 'client-dist'
+    Push-Location -LiteralPath $clientDir
+    try {
+        $ErrorActionPreference = 'Continue'
+        $buildOut = & cmd.exe /c "npx vite build --outDir `"$clientDist`" --emptyOutDir 2>&1"
+        $buildExit = $LASTEXITCODE
+        $viteVersion = "$(& node -p "require('vite/package.json').version")".Trim()
+    }
+    finally { $ErrorActionPreference = 'Stop'; Pop-Location }
+    if ($buildExit -ne 0) { $buildOut | Select-Object -Last 20 | ForEach-Object { Write-Host $_ }; throw "The client build failed (exit $buildExit); the chain is not run against a partial build." }
+    Push-Location -LiteralPath $RepoRoot
+    try { & node scripts/chain/ClientBuildIdentity.mjs $clientDist $sha $viteVersion (Join-Path $evidenceDir 'client-build.json'); if ($LASTEXITCODE -ne 0) { throw "The client build identity could not be recorded." } }
+    finally { Pop-Location }
+    $env:CHAIN_CLIENT_DIST = $clientDist
+    $script:checkpoint = $null; $script:restoreRequested = 0
     function Write-ControlAck([string]$Name, [hashtable]$Body) {
         ConvertTo-Json -InputObject $Body | Set-Content -LiteralPath (Join-Path $controlDir $Name) -Encoding utf8
     }
@@ -212,9 +292,23 @@ try {
             Write-Host "API control: stop -> $detail"
         }
         if (Test-Path -LiteralPath $startReq) {
+            # G9 stage 10 (owner order 2026-12-12): a start request may carry {"clockUtc": "<ISO instant>"}, the injected clock read before the stop, so the restarted host
+            # starts at that instant (CHAIN_CLOCK_UTC) and the chain clock never moves backwards. A plain request (13.05) keeps the settings unchanged.
+            $requestText = Get-Content -LiteralPath $startReq -Raw
             Remove-Item -LiteralPath $startReq -Force
-            $ok = $false; $detail = ''
+            $ok = $false; $detail = ''; $clockUtc = $null
             try {
+                if ([string]::IsNullOrWhiteSpace($requestText)) { throw 'the start request was empty: refusing to guess whether a preserved clock was meant' }
+                if ($requestText -match '^\s*\{') {
+                    $parsed = $requestText | ConvertFrom-Json
+                    if ($parsed.clockUtc) {
+                        if ($ClockMode -ne 'injected') { throw 'a preserved clock can only be given to an injected-clock host' }
+                        $instant = [DateTimeOffset]::MinValue
+                        if (-not [DateTimeOffset]::TryParse([string]$parsed.clockUtc, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::AssumeUniversal, [ref]$instant)) { throw "clockUtc '$($parsed.clockUtc)' is not an ISO 8601 instant" }
+                        $clockUtc = $instant.ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.fffffffZ', [Globalization.CultureInfo]::InvariantCulture)
+                        $psi.EnvironmentVariables['CHAIN_CLOCK_UTC'] = $clockUtc
+                    }
+                }
                 if (Test-PortInUse 5072) { throw 'port 5072 is in use by another process: refusing to start a second API' }
                 $script:api = [System.Diagnostics.Process]::Start($psi)
                 [void]$apiPids.Add($script:api.Id)
@@ -224,12 +318,52 @@ try {
                     try { $up = (Invoke-WebRequest "$chainUrl/api/health" -UseBasicParsing -TimeoutSec 3).StatusCode -eq 200 } catch { Start-Sleep -Seconds 2 }
                 }
                 if (-not $up) { throw 'the restarted API did not become healthy in time' }
-                $ok = $true; $detail = "started owned API process $($script:api.Id) with the same settings; healthy"
+                $ok = $true; $detail = "started owned API process $($script:api.Id) with the same settings; healthy" + $(if ($clockUtc) { "; injected clock preserved at $clockUtc (CHAIN_CLOCK_UTC)" } else { '' })
             }
             catch { $detail = "$_" }
-            Write-ControlAck 'started.ack' @{ ok = $ok; pid = $script:api.Id; at = (Get-Date).ToString('o'); detail = $detail }
+            Write-ControlAck 'started.ack' @{ ok = $ok; pid = $script:api.Id; at = (Get-Date).ToString('o'); detail = $detail; clockUtc = $clockUtc }
             [void]$runnerSteps.Add(@{ stepId = 'API-START'; title = 'API-START the runner restarted its own API when the 13.05 step asked'; passed = $ok; detail = $detail })
             Write-Host "API control: start -> $detail"
+        }
+        # ALV-N028 G9 stage 14 (owner decision 2026-12-13, Option A): a harness checkpoint, and the ONE restore of it a stage explicitly asks for (scripts/chain/ChainCheckpoint.ps1).
+        # Never a product restore and never a recovery from a failure: nothing restores unless restore.request names this run's verified checkpoint while its API is stopped.
+        $checkpointReq = Join-Path $controlDir 'checkpoint.request'
+        if (Test-Path -LiteralPath $checkpointReq) {
+            $requestText = Get-Content -LiteralPath $checkpointReq -Raw
+            Remove-Item -LiteralPath $checkpointReq -Force
+            $ok = $false; $detail = ''; $ack = @{}
+            try {
+                if ($null -ne $script:checkpoint) { throw "checkpoint '$($script:checkpoint.name)' was already taken in this run; one checkpoint per run" }
+                $name = [string](($requestText | ConvertFrom-Json).name)
+                $script:checkpoint = Invoke-ChainCheckpoint $name $Database $runId $runRoot $backupDir $DataRoot $evidenceDir { ($script:api -and -not $script:api.HasExited -and (Test-PortInUse 5072) -and (Test-PortInUse 5173)) }
+                $c = $script:checkpoint
+                $ok = $true; $detail = "COPY_ONLY checkpoint '$($c.name)' of $($c.database) taken and verified (backup set $($c.backupSetGuid), $($c.bytes) bytes, $($c.content.tables.Count) tables, $($c.tries) try/tries)"
+                $ack = @{ name = $c.name; database = $c.database; backupSetGuid = $c.backupSetGuid; sha256 = $c.sha256; bytes = $c.bytes; tables = $c.content.tables.Count; options = $c.content.options; online = $c.online }
+            }
+            catch { $detail = "$_" }
+            $ack['ok'] = $ok; $ack['detail'] = $detail; $ack['at'] = (Get-Date).ToString('o')
+            Write-ControlAck 'checkpoint.ack' $ack
+            [void]$runnerSteps.Add(@{ stepId = 'CHECKPOINT'; title = 'CHECKPOINT the runner took the verified COPY_ONLY harness checkpoint a stage asked for'; passed = $ok; detail = $detail })
+            Write-Host "Chain control: checkpoint -> $detail"
+        }
+        $restoreReq = Join-Path $controlDir 'restore.request'
+        if (Test-Path -LiteralPath $restoreReq) {
+            $requestText = Get-Content -LiteralPath $restoreReq -Raw
+            Remove-Item -LiteralPath $restoreReq -Force
+            $ok = $false; $detail = ''; $ack = @{}
+            try {
+                if ($script:restoreRequested -gt 0) { throw 'a restore was already made in this run; at most one restore per run' }
+                $script:restoreRequested = 1                                                  # counted before the attempt: a failed attempt is never retried
+                $stopped = ($script:api.HasExited -and -not (Test-PortInUse 5072))
+                $r = Invoke-ChainRestore $script:checkpoint ($requestText | ConvertFrom-Json) $stopped $Database $runId $runRoot $DataRoot $evidenceDir
+                $ok = [bool]$r.ok; $detail = $r.detail
+                $ack = @{ checkpoint = $r.checkpoint; backupSetGuid = $r.backupSetGuid; database = $r.database; problems = @($r.problems); options = $r.options; restoreCount = $r.restoreCount; tablesCompared = $r.tablesCompared }
+            }
+            catch { $detail = "$_" }
+            $ack['ok'] = $ok; $ack['detail'] = $detail; $ack['at'] = (Get-Date).ToString('o')
+            Write-ControlAck 'restore.ack' $ack
+            [void]$runnerSteps.Add(@{ stepId = 'RESTORE'; title = 'RESTORE the runner restored its own verified checkpoint once, when stage 14 asked, and the content equals the checkpoint'; passed = $ok; detail = $detail })
+            Write-Host "Chain control: restore -> $detail"
         }
     }
 
@@ -252,12 +386,21 @@ try {
     }
     finally { $ErrorActionPreference = 'Stop'; Pop-Location }
 
+    # G9 (dev run 64, 2026-12-13): E10 measures what the BACKUP does to the live database, so the run's own API is stopped first. While it runs, its hosted services
+    # may still write (after the stage 14 restore the database is back at stage 9 and a due follow-up reminder is processed again), which raced E10's two snapshots.
+    if ($script:api -and -not $script:api.HasExited) {
+        if (-not $apiPids.Contains($script:api.Id)) { throw "process $($script:api.Id) is not one this run started" }
+        Stop-Process -Id $script:api.Id -Force
+        [void]$script:api.WaitForExit(15000)
+        Write-Host "API stopped before E10 (process $($script:api.Id)), so only the checkpoint is measured."
+    }
     # E10: one COPY_ONLY checkpoint (does not disturb the backup chain), kept inside the run folder, verified, removed with the run. Never an automatic reset.
     # The invariant: the file exists and is COPY_ONLY, no restore is recorded, and the live database (rows per table, differential base) is unchanged.
     $bak = Assert-RunOwnedPath (Join-Path $backupDir 'checkpoint-stage0.bak') $runRoot $DataRoot
-    $e10Title = 'E10 COPY_ONLY checkpoint: file exists, no restore invoked, live database unchanged'
+    $e10Title = 'E10 COPY_ONLY checkpoint: file exists, no restore invoked by the checkpoint, live database unchanged'
     try {
         $beforeSnap = Get-ChainSnapshot $Database
+        $beforeSnap['requestedRestores'] = $script:restoreRequested   # G9 stage 14: the one restore a stage asked for, if any (E10Invariant.mjs)
         Invoke-DevSql "BACKUP DATABASE [$Database] TO DISK = N'$($bak.Replace("'", "''"))' WITH COPY_ONLY, INIT, CHECKSUM" | Out-Null
         Invoke-DevSql "RESTORE VERIFYONLY FROM DISK = N'$($bak.Replace("'", "''"))' WITH CHECKSUM" | Out-Null
         $afterSnap = Get-ChainSnapshot $Database
@@ -276,7 +419,7 @@ catch {
 }
 finally {
     $ErrorActionPreference = 'Continue'
-    Remove-Item Env:E2E_DB_NAME, Env:CHAIN_OUT, Env:CHAIN_CLOCK_MODE, Env:CHAIN_API_CONTROL, Env:CHAIN_CONTROL_TOKEN -ErrorAction SilentlyContinue
+    Remove-Item Env:E2E_DB_NAME, Env:CHAIN_CLIENT_DIST, Env:CHAIN_OUT, Env:CHAIN_CLOCK_MODE, Env:CHAIN_API_CONTROL, Env:CHAIN_CONTROL_TOKEN -ErrorAction SilentlyContinue
     if ($api -and -not $api.HasExited) {
         try { Stop-Process -Id $api.Id -Force } catch { Write-Warning "Could not stop the API process $($api.Id): $_" }
         [void]$api.WaitForExit(15000)
@@ -297,12 +440,26 @@ finally {
     [void]$runnerSteps.Add(@{ stepId = 'CLEAN'; title = 'CLEAN the database is dropped and the run folder is removed'; passed = ($dropped -and -not (Test-Path -LiteralPath $runRoot)); detail = '' })
 }
 
+# G9 R01 (R05 14.e / 14.f): the harness wrote one scan record per step (src\alveara-client\chain\harness.ts); every executed step needs one and none may fail.
+# The manifest's S00.0100 and S00.0110 require these two runner steps; a missing scan file fails both.
+if (Test-Path -LiteralPath (Join-Path $evidenceDir 'playwright-report.json')) {
+    try {
+        $scan = (& node (Join-Path $PSScriptRoot 'chain\ChainScan.mjs') --summarize (Join-Path $evidenceDir 'scan-14ef.jsonl') (Join-Path $evidenceDir 'playwright-report.json') | Select-Object -Last 1) | ConvertFrom-Json
+        [void]$runnerSteps.Add(@{ stepId = 'SCAN-14E'; title = 'SCAN-14E every step scanned: no stack trace, SQL error, patient name in a URL or raw error code shown (R05 14.e)'; passed = [bool]$scan.scan14e.passed; detail = $scan.scan14e.detail })
+        [void]$runnerSteps.Add(@{ stepId = 'TIMING-14F'; title = 'TIMING-14F every step timed: no interactive request over 3 s outside the documented long operations (R05 14.f)'; passed = [bool]$scan.timing14f.passed; detail = $scan.timing14f.detail })
+    }
+    catch {
+        [void]$runnerSteps.Add(@{ stepId = 'SCAN-14E'; title = 'SCAN-14E the scan records could not be summarized'; passed = $false; detail = "$_" })
+        [void]$runnerSteps.Add(@{ stepId = 'TIMING-14F'; title = 'TIMING-14F the timing records could not be summarized'; passed = $false; detail = "$_" })
+    }
+}
+
 # The evidence builder decides the verdict. A missing Playwright report (the spec never started) is a hard failure, not an empty pass.
 $reportFile = Join-Path $evidenceDir 'playwright-report.json'
 if (-not (Test-Path -LiteralPath $reportFile)) { Set-Content -LiteralPath $reportFile -Value '{ "suites": [] }' -Encoding utf8; [void]$runnerSteps.Add(@{ stepId = 'PW'; title = 'PW the stage-0 spec produced a report'; passed = $false; detail = 'no playwright-report.json' }) }
 ConvertTo-Json -InputObject @($runnerSteps) -Depth 4 | Set-Content -LiteralPath (Join-Path $evidenceDir 'runner-steps.json') -Encoding utf8
 @{ runId = $runId; stage = $Stage; onlyStage = @($OnlyStage); implementationSha = $sha; schemaVersion = $schemaVersion; resumed = $false; clockMode = $clockModeSeen } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $evidenceDir 'meta.json') -Encoding utf8
-& node (Join-Path $PSScriptRoot 'chain\Build-ChainEvidence.mjs') --playwright $reportFile --runner (Join-Path $evidenceDir 'runner-steps.json') --meta (Join-Path $evidenceDir 'meta.json') --out (Join-Path $evidenceDir 'evidence.json')
+& node (Join-Path $PSScriptRoot 'chain\Build-ChainEvidence.mjs') --playwright $reportFile --runner (Join-Path $evidenceDir 'runner-steps.json') --meta (Join-Path $evidenceDir 'meta.json') --out (Join-Path $evidenceDir 'evidence.json') @builderSwitches
 $exitCode = $LASTEXITCODE
 Write-Host "Evidence kept in $evidenceDir"
 exit $exitCode

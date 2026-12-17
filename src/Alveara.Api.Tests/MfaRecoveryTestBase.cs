@@ -54,26 +54,29 @@ public abstract class MfaRecoveryTestBase : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        await Fixture.InitializeAsync();
-        Factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
+        // ALV-N028 U-142: setup after the fixture runs inside the owner wrapper, so a failing setup removes the clone.
+        await Fixture.InitializeOwnerAsync(async () =>
         {
-            b.UseSetting("ConnectionStrings:Alveara", Fixture.ConnectionString);
-            b.UseSetting("AuthAttemptRateLimit:PermitLimit", "500");
-            b.ConfigureLogging(l => l.AddProvider(Logs));
-            b.ConfigureTestServices(s =>
+            Factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
             {
-                s.AddSingleton<IPracticeClock>(Clock);
-                s.AddScoped(sp => new MfaRecoveryService(sp.GetRequiredService<AlveraDbContext>(), sp.GetRequiredService<AccountService>(),
-                    sp.GetRequiredService<ILogger<MfaRecoveryService>>(), Clock)
+                b.UseSetting("ConnectionStrings:Alveara", Fixture.ConnectionString);
+                b.UseSetting("AuthAttemptRateLimit:PermitLimit", "500");
+                b.ConfigureLogging(l => l.AddProvider(Logs));
+                b.ConfigureTestServices(s =>
                 {
-                    BeforeVerifySessionInsert = VerifyHook is null ? null : () => VerifyHook(),
-                    BeforeAdministratorActionSave = AdministratorActionHook is null ? null : () => AdministratorActionHook(),
-                    BeforeVerifyTransaction = VerifyStartHook is null ? null : () => VerifyStartHook(),
-                    AfterActorStepUp = AfterStepUpHook is null ? null : () => AfterStepUpHook(),
+                    s.AddSingleton<IPracticeClock>(Clock);
+                    s.AddScoped(sp => new MfaRecoveryService(sp.GetRequiredService<AlveraDbContext>(), sp.GetRequiredService<AccountService>(),
+                        sp.GetRequiredService<ILogger<MfaRecoveryService>>(), Clock)
+                    {
+                        BeforeVerifySessionInsert = VerifyHook is null ? null : () => VerifyHook(),
+                        BeforeAdministratorActionSave = AdministratorActionHook is null ? null : () => AdministratorActionHook(),
+                        BeforeVerifyTransaction = VerifyStartHook is null ? null : () => VerifyStartHook(),
+                        AfterActorStepUp = AfterStepUpHook is null ? null : () => AfterStepUpHook(),
+                    });
                 });
             });
+            W = await WorldAsync();
         });
-        W = await WorldAsync();
     }
 
     public async Task DisposeAsync() { await Factory.DisposeAsync(); await Fixture.DisposeAsync(); }

@@ -31,7 +31,8 @@ public sealed record ClearanceView(
     Guid Id, string Kind, string Reason, string? RequestedFrom, string Status, string? DocumentReference, bool DocumentPending,
     DateTimeOffset RequestedAtUtc, string? RequestedByName, DateTimeOffset? ReceivedAtUtc, string? ReceivedByName, string? ReceivedNote,
     DateTimeOffset? ClosedAtUtc, string? ClosedByName, string? ClosingReason, DateTimeOffset? UpdatedAtUtc, string RowVersion,
-    Guid? DocumentId = null, string? DocumentName = null);   // ALV-N022 A3 (D-1 B): the typed document; DocumentReference is then LEGACY free text only
+    Guid? DocumentId = null, string? DocumentName = null,   // ALV-N022 A3 (D-1 B): the typed document; DocumentReference is then LEGACY free text only
+    string? DocumentFileName = null, DateOnly? DocumentDate = null);   // ALV-N028 G5 (U-095): the parts of DocumentName as their own fields, so the screen shows the date in the practice format
 
 /// <summary>A part of the picture that is NOT established (never reviewed, unknown, changed since confirmed). It is shown as exactly that - an absence of an entry here never means "none".</summary>
 public sealed record SafetyGap(string Section, string Status, string Message);

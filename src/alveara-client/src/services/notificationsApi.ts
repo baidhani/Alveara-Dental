@@ -16,6 +16,16 @@ export interface NotificationView {
   messageId: string | null; senderName: string | null; hasPatientLink: boolean;
   /** ALV-N027 slice 5 Part B: set only in the hidden list. */
   hiddenAtUtc?: string | null;
+  /** ALV-N031: the priority to show (a confirmation reminder that is no longer Open shows as Normal); absent on older servers, so fall back to priority. */
+  displayPriority?: Priority;
+  /** ALV-N031: set on confirmation reminders - Open, Confirmed or NoLongerDue; ALV-N032: on late notices - Open, Rescheduled or Resolved. Worked out when read. */
+  reminderState?: "Open" | "Confirmed" | "NoLongerDue" | "Rescheduled" | "Resolved" | null;
+  /** ALV-N031: true for confirmation reminders and summaries; open via GET /api/notifications/{id}/confirmation-link. */
+  hasConfirmationLink?: boolean;
+  /** ALV-N032 R02 (brief 5.1): a late notice's appointment start in practice time (HH:mm), from the start stored on the notice - never the appointment's current time. */
+  appointmentTime?: string | null;
+  /** ALV-N032 R02: true for a late notice; open via GET /api/notifications/{id}/board-link (needs ViewSchedule). */
+  hasBoardLink?: boolean;
 }
 export interface Paged<T> { items: T[]; total: number; page: number; pageSize: number }
 export interface MessageRecipientView { userId: string; name: string; readAtUtc: string | null }
@@ -55,6 +65,8 @@ export const hideNotification = (id: string) => requestWithCsrf<{ changed: numbe
 /** ALV-N027 slice 5 Part B (Addendum 03): shows one of the caller's own hidden notices again. */
 export const unhideNotification = (id: string) => requestWithCsrf<{ changed: number }>(`/api/notifications/${id}/unhide`, "POST");
 export const clearHistory = () => requestWithCsrf<{ changed: number }>("/api/notifications/history", "DELETE");
+/** ALV-N032 R02: the Visit board for the practice day of a late notice's stored start; 403 without ViewSchedule, 404 when not the caller's late notice. */
+export const notificationBoardLink = (id: string) => request<{ path: string; date: string }>(`/api/notifications/${id}/board-link`);
 export const notificationPatientLink = (id: string) => request<{ path: string }>(`/api/notifications/${id}/patient-link`);
 export const messagePatientLink = (id: string) => request<{ path: string }>(`/api/messages/${id}/patient-link`);
 

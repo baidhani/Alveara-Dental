@@ -22,12 +22,6 @@ const SKIP = /(\.test\.[cm]?[tj]sx?$|\/test\/|[Ff]ake|TestServer|\.d\.ts$)/;
 
 /** Reviewed exceptions: date-only values built from their parts (never instants, never zone-converted). Appendix A rows 72-77. */
 export const ALLOWLIST = [
-  { file: "src/alveara-client/src/components/dateOnly.ts", expression: "day.getFullYear() !== y || day.getMonth() !== m - 1 || day.getDate() !== d", reason: "date-only: checks that a yyyy-MM-dd value is a real calendar day (row 72)" },
-  { file: "src/alveara-client/src/components/dateOnly.ts", expression: "day.toLocaleDateString(undefined, options)", reason: "date-only: formatDateOnly shows a calendar day built from its parts (row 72)" },
-  { file: "src/alveara-client/src/pages/externalcases/externalCaseFormat.ts", expression: "new Date(y, m - 1, d).toLocaleDateString(", reason: "date-only: formatDay shows a practice-local yyyy-MM-dd (row 73)" },
-  { file: "src/alveara-client/src/pages/procedures/procedureText.ts", expression: "new Date(`${d}T00:00:00`).toLocaleDateString(", reason: "date-only: dateText (row 74)" },
-  { file: "src/alveara-client/src/pages/treatmentplan/treatmentPlanRules.ts", expression: "new Date(`${isoDate}T00:00:00`).toLocaleDateString(", reason: "date-only: dayOf (row 75)" },
-  { file: "src/alveara-client/src/pages/treatmentplan/treatmentPlanLayout.ts", expression: "new Date(`${phase.targetDate}T00:00:00`).toLocaleDateString(", reason: "date-only: a phase's target date (row 76)" },
 ];
 
 // rule 1: Date-only formatting methods (never on a number), toLocaleString on a Date expression, Intl.DateTimeFormat without a zone

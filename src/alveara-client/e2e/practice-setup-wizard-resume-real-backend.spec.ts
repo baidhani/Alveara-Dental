@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./support/realBackendTest";
 import type { BrowserContext, Page } from "@playwright/test";
 import { completeRequiredEnrolment } from "./support/mfaEnrolment";
 import { fillStaffNames } from "./support/testAccounts";

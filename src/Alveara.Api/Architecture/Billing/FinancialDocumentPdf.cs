@@ -51,12 +51,27 @@ public static class FinancialDocumentPdf
             legacyLabel = legacy ? string.Format(CultureInfo.InvariantCulture, LegacyLabelFormat, produced) : null,
             replacesNumber = d.ReplacesNumber,
             dates,
-            statement = detail.Statement,
-            receipt = detail.Receipt,
+            statement = detail.Statement is { } st ? PrintLabels(st) : null,
+            receipt = detail.Receipt is { } rc ? PrintLabels(rc) : null,
         };
         var (id, version) = legacy ? ("financial-legacy", "v1") : (isStatement ? "statement" : "receipt", $"v{d.TemplateVersion}");
         return new Request(id, version, JsonSerializer.Serialize(input, Json), $"{(isStatement ? "Statement" : "Receipt")}-{d.DocumentNumber}.pdf");
     }
+
+    /// <summary>
+    /// ALV-N032 S4, print only (the stored content keeps the kind code): the frozen templates print a line's kind as stored and an item only when it has a procedure code, so a no-show fee is given its
+    /// words here - "No-show fee" for the line, and its item text moved into the code slot. Content without a fee (every document issued before ALV-N032) is passed through unchanged.
+    /// </summary>
+    internal static StatementContent PrintLabels(StatementContent s) => s with
+    {
+        Lines = s.Lines.Select(l => l.Kind == BillingKinds.NoShowFee ? l with { Kind = FinancialDocumentBuilder.NoShowFeeItem } : l).ToList(),
+        OpenCharges = s.OpenCharges.Select(c => c.ProcedureCode is null && c.ProcedureDescription == FinancialDocumentBuilder.NoShowFeeItem ? c with { ProcedureCode = FinancialDocumentBuilder.NoShowFeeItem, ProcedureDescription = "" } : c).ToList(),
+    };
+
+    internal static ReceiptContent PrintLabels(ReceiptContent r) => r with
+    {
+        Applications = r.Applications.Select(a => a.ProcedureCode is null && a.ProcedureDescription == FinancialDocumentBuilder.NoShowFeeItem ? a with { ProcedureCode = FinancialDocumentBuilder.NoShowFeeItem, ProcedureDescription = "" } : a).ToList(),
+    };
 
     /// <summary>ALV-N027 slice 8: version 5 and later print "14 Jan 2030"; versions 1-4 keep ISO.</summary>
     public static PrintDateStyle StyleFor(int templateVersion) => templateVersion >= 5 ? PrintDateStyle.Print : PrintDateStyle.Iso;

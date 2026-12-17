@@ -63,7 +63,7 @@ public class FinancialReportsApiTests : IAsyncLifetime
         Assert.Equal(1, body.GetProperty("definitionVersion").GetInt32());
         Assert.True(body.GetProperty("noData").GetBoolean());
         Assert.True(body.GetProperty("data").GetProperty("ledger").GetProperty("reconciled").GetBoolean());
-        Assert.Equal(10, body.GetProperty("data").GetProperty("ledger").GetProperty("lines").GetArrayLength());
+        Assert.Equal(12, body.GetProperty("data").GetProperty("ledger").GetProperty("lines").GetArrayLength());   // ALV-N032: two no-show fee lines
 
         var collections = JsonDocument.Parse(await (await _sessions["OfficeManager"].Client.GetAsync($"/api/reports/collections?{Range}")).Content.ReadAsStringAsync()).RootElement;
         Assert.Equal("collections", collections.GetProperty("reportId").GetString());

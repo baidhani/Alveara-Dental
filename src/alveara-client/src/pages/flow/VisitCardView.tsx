@@ -1,3 +1,4 @@
+import { LateBadge } from "../../components/LateBadge";
 import { useState } from "react";
 import { Button } from "../../components/Button";
 import type { SchedulingSnapshot } from "../../services/configApi";
@@ -77,6 +78,7 @@ export function VisitCardView({ card, nowMs, snapshot, busy, error, onMove, onAs
       <p className="flow-card__meta">{a.appointmentTypeName}</p>
       <p className="flow-card__where">{where}</p>
       {moved && <p className="flow-card__booked">Booked: {a.providerName} · {a.operatoryName}</p>}
+      {a.late && <p className="flow-card__late"><LateBadge /> The patient has not arrived.</p>}
       {flagged && <p className="flow-card__blocked" data-block-flag="true"><strong>Blocked time</strong> covers this appointment.</p>}
       {card.carriedOver && <p className="flow-card__carried">Carried over from {formatDateOnly(dateOf(a.startLocal))} and still open.</p>}
       {cue && <p className="flow-card__elapsed">{cue}</p>}

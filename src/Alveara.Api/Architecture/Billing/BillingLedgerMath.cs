@@ -2,8 +2,8 @@ using AppMoney = Alveara.Api.Architecture.Money.Money;
 
 namespace Alveara.Api.Architecture.Billing;
 
-/// <summary>One ledger entry as the math sees it: its number, kind, signed amount and, for a reversal, the number of the entry it undoes.</summary>
-public sealed record LedgerEntry(int Number, string Kind, decimal Amount, int? ReversesNumber, int? RefundsNumber = null);
+/// <summary>One ledger entry as the math sees it: its number, kind, signed amount and, for a reversal, the number of the entry it undoes; for a no-show fee, its appointment (ALV-N032).</summary>
+public sealed record LedgerEntry(int Number, string Kind, decimal Amount, int? ReversesNumber, int? RefundsNumber = null, Guid? AppointmentId = null);
 
 /// <summary>How much of one payment pays one charge, by entry number.</summary>
 public sealed record LedgerAllocation(int PaymentNumber, int ChargeNumber, decimal Amount);
@@ -77,7 +77,7 @@ public static class BillingLedgerMath
     {
         var reversed = Reversed(entries);
         var open = new List<(int, decimal)>();
-        foreach (var charge in entries.Where(e => e.Kind == BillingKinds.Charge && !reversed.Contains(e.Number)).OrderBy(e => e.Number))
+        foreach (var charge in entries.Where(e => BillingKinds.IsChargeable(e.Kind) && !reversed.Contains(e.Number)).OrderBy(e => e.Number))   // a no-show fee is paid like a charge (D-5)
         {
             var left = (AppMoney.FromDecimal(charge.Amount) - AppMoney.FromDecimal(Paid(entries, allocations, charge.Number, releases))).Amount;
             if (left > 0) open.Add((charge.Number, left));
@@ -138,7 +138,7 @@ public static class BillingLedgerMath
 
         foreach (var a in allocations)
         {
-            if (!byNumber.TryGetValue(a.PaymentNumber, out var p) || p.Kind != BillingKinds.Payment || !byNumber.TryGetValue(a.ChargeNumber, out var c) || c.Kind != BillingKinds.Charge)
+            if (!byNumber.TryGetValue(a.PaymentNumber, out var p) || p.Kind != BillingKinds.Payment || !byNumber.TryGetValue(a.ChargeNumber, out var c) || !BillingKinds.IsChargeable(c.Kind))
                 findings.Add($"An allocation of payment {a.PaymentNumber} to charge {a.ChargeNumber} is not from a payment to a charge.");
             if (a.Amount <= 0) findings.Add($"An allocation of payment {a.PaymentNumber} to charge {a.ChargeNumber} is not above zero.");
         }
@@ -161,7 +161,11 @@ public static class BillingLedgerMath
         foreach (var g in releases.Where(x => x.RefundNumber is not null).GroupBy(x => x.RefundNumber!.Value))
             if (!byNumber.TryGetValue(g.Key, out var refund) || refund.Kind != BillingKinds.Refund || g.Aggregate(AppMoney.Zero, (sum, x) => sum + AppMoney.FromDecimal(x.Amount)).Amount > refund.Amount)
                 findings.Add($"The releases of refund {g.Key} are more than the refund.");
-        foreach (var c in ordered.Where(e => e.Kind == BillingKinds.Charge))
+        foreach (var f in ordered.Where(e => e.Kind == BillingKinds.NoShowFee))
+            if (f.AppointmentId is null) findings.Add($"No-show fee {f.Number} has no appointment.");
+        foreach (var g in ordered.Where(e => e.Kind == BillingKinds.NoShowFee && e.AppointmentId is not null).GroupBy(e => e.AppointmentId).Where(g => g.Count() > 1))
+            findings.Add($"An appointment has {g.Count()} no-show fees (entries {string.Join(", ", g.Select(e => e.Number))}).");
+        foreach (var c in ordered.Where(e => BillingKinds.IsChargeable(e.Kind)))
         {
             var paid = Paid(ordered, allocations, c.Number, releases);
             if (paid > c.Amount) findings.Add($"Charge {c.Number} is paid for more than it is.");

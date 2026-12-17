@@ -1,0 +1,149 @@
+{
+ "schema": "alv-n028-stage2-plan/1",
+ "note": "Driver self-test plan (contract F-3). Window 0: pass, pass, throw, never-reached. Window 1: exit 3. Window 2: missing report. Window 3: cap exceeded. Window 4: two passing steps (window PASS, exit 0).",
+ "steps": [
+  {
+   "id": "T0-1",
+   "window": 0,
+   "component": "selftest",
+   "kind": "exe",
+   "cwd": ".",
+   "command": "node -e \"console.log('exe ok')\"",
+   "env": {},
+   "check": {
+    "type": "log"
+   },
+   "capMinutes": 1,
+   "estimateMinutes": 0.1
+  },
+  {
+   "id": "T0-2",
+   "window": 0,
+   "component": "selftest",
+   "kind": "ps",
+   "cwd": ".",
+   "script": "scripts\\stage2\\selftest\\Pass.ps1",
+   "args": [
+    "-Text",
+    "it's {RUN}"
+   ],
+   "env": {
+    "ALV_SELFTEST": "1"
+   },
+   "check": {
+    "type": "log"
+   },
+   "capMinutes": 1,
+   "estimateMinutes": 0.1
+  },
+  {
+   "id": "T0-3",
+   "window": 0,
+   "component": "selftest",
+   "kind": "ps",
+   "cwd": ".",
+   "script": "scripts\\stage2\\selftest\\Throw.ps1",
+   "args": [],
+   "env": {},
+   "check": {
+    "type": "log"
+   },
+   "capMinutes": 1,
+   "estimateMinutes": 0.1
+  },
+  {
+   "id": "T0-4",
+   "window": 0,
+   "component": "selftest",
+   "kind": "exe",
+   "cwd": ".",
+   "command": "node -e \"console.log('must never run')\"",
+   "env": {},
+   "check": {
+    "type": "log"
+   },
+   "capMinutes": 1,
+   "estimateMinutes": 0.1
+  },
+  {
+   "id": "T1-1",
+   "window": 1,
+   "component": "selftest",
+   "kind": "exe",
+   "cwd": ".",
+   "command": "node -e \"process.exit(3)\"",
+   "env": {},
+   "check": {
+    "type": "log"
+   },
+   "capMinutes": 1,
+   "estimateMinutes": 0.1
+  },
+  {
+   "id": "T2-1",
+   "window": 2,
+   "component": "selftest",
+   "kind": "exe",
+   "cwd": ".",
+   "command": "node -e \"console.log('no report written')\"",
+   "env": {},
+   "check": {
+    "type": "junit",
+    "report": "{S}\\reports\\T2-1.xml",
+    "expect": "scripts/stage2/selftest/expect-junit.json"
+   },
+   "capMinutes": 1,
+   "estimateMinutes": 0.1
+  },
+  {
+   "id": "T3-1",
+   "window": 3,
+   "component": "selftest",
+   "kind": "exe",
+   "cwd": ".",
+   "command": "node -e \"setTimeout(()=>{},600000)\"",
+   "env": {},
+   "check": {
+    "type": "log"
+   },
+   "capMinutes": 0.1,
+   "graceMinutes": 0.1,
+   "estimateMinutes": 0.1
+  },
+  {
+   "id": "T4-1",
+   "window": 4,
+   "component": "selftest",
+   "kind": "exe",
+   "cwd": ".",
+   "command": "node -e \"console.log('exe ok')\"",
+   "env": {},
+   "check": {
+    "type": "log"
+   },
+   "capMinutes": 1,
+   "estimateMinutes": 0.1
+  },
+  {
+   "id": "T4-2",
+   "window": 4,
+   "component": "selftest",
+   "kind": "ps",
+   "cwd": ".",
+   "script": "scripts\\stage2\\selftest\\Pass.ps1",
+   "args": [
+    "-Text",
+    "it's {RUN}"
+   ],
+   "env": {
+    "ALV_SELFTEST": "1"
+   },
+   "check": {
+    "type": "log"
+   },
+   "capMinutes": 1,
+   "estimateMinutes": 0.1
+  }
+ ],
+ "firstWindow": 4
+}

@@ -30,18 +30,21 @@ public partial class BillingService
         var payers = await db.Patients.AsNoTracking().Where(p => payerIds.Contains(p.Id)).ToDictionaryAsync(p => p.Id, p => $"{p.FirstName} {p.LastName}", ct);
         var releases = ledger.MathReleases;
         var open = BillingLedgerMath.OpenCharges(math, maths, releases).ToDictionary(o => o.Charge, o => o.Open);
+        var feeAppointments = ledger.Entries.Where(e => e.AppointmentId is not null).Select(e => e.AppointmentId!.Value).Distinct().ToList();
+        var feeStarts = await db.Appointments.AsNoTracking().Where(x => feeAppointments.Contains(x.Id)).ToDictionaryAsync(x => x.Id, x => x.StartUtc, ct);   // ALV-N032 S4: the fee's label
 
         var views = new List<BillingEntryView>();
         var standing = new List<BillingEntryStanding>();
         for (var i = 0; i < ledger.Entries.Count; i++)
         {
             var e = ledger.Entries[i];
-            var isCharge = e.Kind == BillingKinds.Charge;
+            var isCharge = BillingKinds.IsChargeable(e.Kind);                                         // a no-show fee shows paid and open like a charge (D-5)
             var isPayment = e.Kind == BillingKinds.Payment;
             views.Add(new BillingEntryView(e.EntryNumber, e.Kind, e.Amount, running[i], e.PlanItemId, e.ProcedureCode, e.ProcedureDescription, e.PaymentMethod, e.Reason, e.RecordedAtUtc,
-                ClinicalNames.Name(names, e.RecordedByUserId), ReversesEntryNumber: e.ReversesEntryId is Guid id ? ledger.NumberOf(id) : null, RefundsEntryNumber: e.RefundsEntryId is Guid rf ? ledger.NumberOf(rf) : null, ReplacesEntryNumber: e.ReplacesEntryId is Guid rp ? ledger.NumberOf(rp) : null,
+                RecorderName(names, e), ReversesEntryNumber: e.ReversesEntryId is Guid id ? ledger.NumberOf(id) : null, RefundsEntryNumber: e.RefundsEntryId is Guid rf ? ledger.NumberOf(rf) : null, ReplacesEntryNumber: e.ReplacesEntryId is Guid rp ? ledger.NumberOf(rp) : null,
                 PaymentMethodName: e.PaymentMethodId is Guid m && methods.TryGetValue(m, out var mn) ? mn : e.PaymentMethod,
-                PaidByName: e.PaidByPatientId is Guid p && payers.TryGetValue(p, out var pn) ? pn : null));
+                PaidByName: e.PaidByPatientId is Guid p && payers.TryGetValue(p, out var pn) ? pn : null,
+                AppointmentStartUtc: e.AppointmentId is Guid ap && feeStarts.TryGetValue(ap, out var start) ? start : null));
             standing.Add(new BillingEntryStanding(e.EntryNumber, reversed.ContainsKey(e.Id), reversed.TryGetValue(e.Id, out var by) ? by : null,
                 isCharge ? BillingLedgerMath.Paid(math, maths, e.EntryNumber, releases) : null, isCharge ? open.GetValueOrDefault(e.EntryNumber) : null,
                 isPayment ? BillingLedgerMath.Applied(maths, e.EntryNumber, releases) : null, isPayment ? BillingLedgerMath.Unapplied(math, maths, e.EntryNumber, releases) : null,

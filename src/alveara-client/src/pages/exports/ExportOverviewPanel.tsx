@@ -13,7 +13,12 @@ export function ExportOverviewPanel({ overview }: { overview: ExportOverview }) 
       <ul>{overview.domains.map((d) => <li key={d.key}>{d.title}</li>)}</ul>
       <p>The package also holds a readable page for each patient, a manifest that lists every file with its hash, and a README. Document files are included when you choose to.</p>
       <h3>Left out on purpose</h3>
-      <ul>{overview.excluded.map((g) => <li key={g.key}><strong>{groupTitle(g.key)}.</strong> {g.reason}</li>)}</ul>
+      <ul>
+        {overview.excluded.map((g) => <li key={g.key}><strong>{groupTitle(g.key)}.</strong> {g.reason}</li>)}
+        {(overview.excludedColumns ?? []).map((g) => (
+          <li key={`columns-${g.key}`}><strong>{groupTitle(g.key)}.</strong> {g.reason} Left out of {g.table}: {g.columns.join(", ")}.</li>
+        ))}
+      </ul>
     </details>
   );
 }

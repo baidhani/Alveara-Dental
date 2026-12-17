@@ -43,7 +43,7 @@ public class VisitMovePolicyTests : IAsyncLifetime
     private async Task<AppointmentView> MoveAsync(AppointmentView a, string target, VisitActor actor, IEffectivePermissions? permissions = null, IPracticeClock? clock = null)
     {
         await using var db = _fixture.CreateContext();
-        return await new AppointmentFlowService(db, clock ?? VisitDayClock, permissions ?? PolicyTestSupport.Defaults()).TransitionAsync(a.Id, target, a.RowVersion, actor, default);
+        return await new AppointmentFlowService(db, clock ?? _s.VisitDayClock, permissions ?? PolicyTestSupport.Defaults()).TransitionAsync(a.Id, target, a.RowVersion, actor, default);
     }
 
     private static async Task<SchedulingException> Refused(Func<Task> action) => await Assert.ThrowsAsync<SchedulingException>(action);

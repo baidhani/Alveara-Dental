@@ -36,10 +36,11 @@ export interface ExternalParty { id: string; kind: PartyKind; name: string; cont
 export interface CaseDocument {
   documentId: string; fileName: string; category: string; documentDate: string; description: string | null; status: string; broken: boolean; brokenReason: string | null; linkedAtUtc: string; linkedByUserId: string;
 }
-export interface CaseEvent { id: string; kind: string; fromStatus: string | null; toStatus: string | null; documentId: string | null; actorUserId: string; actorName: string | null; occurredAtUtc: string; note: string | null }
+export interface CaseEvent { id: string; kind: string; fromStatus: string | null; toStatus: string | null; documentId: string | null; actorUserId: string; actorName: string | null; occurredAtUtc: string; note: string | null; /** U-123: true when this entry shares its time with another and their recorded order is not known (written before the order was stored). */ sameInstantOrderUnknown?: boolean }
 export interface PatientCaseTimelineEntry {
   caseKind: CaseKind; caseId: string; caseSummary: string; caseStatus: CaseStatus; eventKind: string; fromStatus: string | null; toStatus: string | null; documentId: string | null;
   actorUserId: string; actorName: string | null; occurredAtUtc: string; note: string | null;
+ /** U-123: true when this entry shares its time with another and their recorded order is not known (written before the order was stored). */ sameInstantOrderUnknown?: boolean;
 }
 
 export interface ReferralInput { partyId: string; reason: string; dueOn: string | null; encounterId: string | null; notes: string | null }

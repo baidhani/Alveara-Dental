@@ -45,13 +45,34 @@ public interface IPracticeClock
 /// <summary>ALV-N021 A2 (T-3): the arithmetic behind <see cref="IPracticeClock.StartOfPracticeDayUtc"/>, kept pure so it is tested on any zone.</summary>
 public static class PracticeDayBoundary
 {
-    public static DateTimeOffset StartUtc(TimeZoneInfo zone, DateOnly date)
+    public static DateTimeOffset StartUtc(TimeZoneInfo zone, DateOnly date) => ResolveUtc(zone, date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified));
+
+    /// <summary>
+    /// U-147: the never-refusing resolution of a practice-local wall-clock time, shared by the day boundary (above) and any other fixed local time such as a
+    /// calendar opening hour: a time in a spring-forward gap moves to the first minute that exists; a time in a fall-back overlap takes the earlier instant.
+    /// </summary>
+    public static DateTimeOffset ResolveUtc(TimeZoneInfo zone, DateTime localWallClock)
     {
-        var local = date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified);
+        var local = DateTime.SpecifyKind(localWallClock, DateTimeKind.Unspecified);
         var minute = 0;
         while (zone.IsInvalidTime(local) && minute < 24 * 60) { local = local.AddMinutes(1); minute++; }   // midnight skipped: the first minute that exists
         var offset = zone.IsAmbiguousTime(local) ? zone.GetAmbiguousTimeOffsets(local).Max() : zone.GetUtcOffset(local);   // repeated: the larger offset is the earlier instant
         return new DateTimeOffset(local, offset).ToUniversalTime();
+    }
+}
+
+/// <summary>U-147: whether a practice-local wall-clock time exists once, not at all (spring-forward gap) or twice (fall-back overlap).</summary>
+public enum PracticeLocalTimeKind { Exists, DoesNotExist, Ambiguous }
+
+/// <summary>U-147: the one place outside the clock's own conversion that classifies a local time, so callers that must refuse a gap or an overlap (input parsing)
+/// share the clock's rule instead of asking the time zone themselves.</summary>
+public static class PracticeLocalTimes
+{
+    public static PracticeLocalTimeKind Classify(TimeZoneInfo zone, DateTime localWallClock)
+    {
+        var local = DateTime.SpecifyKind(localWallClock, DateTimeKind.Unspecified);
+        if (zone.IsInvalidTime(local)) return PracticeLocalTimeKind.DoesNotExist;
+        return zone.IsAmbiguousTime(local) ? PracticeLocalTimeKind.Ambiguous : PracticeLocalTimeKind.Exists;
     }
 }
 
@@ -95,14 +116,15 @@ public sealed class PracticeClock : IPracticeClock
     {
         var unspecified = DateTime.SpecifyKind(localTime, DateTimeKind.Unspecified);
 
-        if (PracticeTimeZone.IsInvalidTime(unspecified))
+        var kind = PracticeLocalTimes.Classify(PracticeTimeZone, unspecified);
+        if (kind == PracticeLocalTimeKind.DoesNotExist)
         {
             throw new LocalTimeConversionException(
                 string.Create(CultureInfo.InvariantCulture, $"{localTime:yyyy-MM-dd HH:mm} does not exist in {PracticeTimeZone.Id} (DST spring-forward gap). ") +
                 "Ask the user to pick a valid time.");
         }
 
-        if (PracticeTimeZone.IsAmbiguousTime(unspecified))
+        if (kind == PracticeLocalTimeKind.Ambiguous)
         {
             var offsets = PracticeTimeZone.GetAmbiguousTimeOffsets(unspecified);
             var chosenOffset = ambiguityPolicy switch

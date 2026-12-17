@@ -10,10 +10,11 @@ const EVENT_LABELS: Record<string, string> = { Scheduled: "Scheduled", Reschedul
   Confirmed: "Confirmed", Ready: "Marked ready", Seated: "Seated", CheckedOut: "Ready for checkout", AssignmentChanged: "Room or provider changed (earlier rule)",
   CheckInUndone: "Check-in undone", ProviderReassigned: "Provider changed", RoomChanged: "Room changed", KeptDespiteBlock: "Kept despite blocked time",
   CheckoutRecorded: "Checkout decision recorded",
+  Replaced: "Replaced by a new appointment", Replaces: "Replaces an earlier appointment",   // ALV-N036
 };
 
 /** Events whose stored detail only repeats what the "What" column already says (F-074), or that the category and reason below say better. */
-const DETAIL_REPEATS = new Set(["Cancelled", "NoShow", "ProviderReassigned", "RoomChanged", "KeptDespiteBlock"]);
+const DETAIL_REPEATS = new Set(["Cancelled", "NoShow", "ProviderReassigned", "RoomChanged", "KeptDespiteBlock", "Replaced", "Replaces"]);
 
 /**
  * ALV-N021 A2 (F-046, F-049, F-055, F-062, F-074): an appointment's history, oldest first. Each row says when, what, who did it and the details: a move says where it went from and to exactly
@@ -33,7 +34,7 @@ export function AppointmentHistory({ history }: { history: AppointmentEvent[] | 
             {history.map((e, i) => (
               <tr key={`${e.eventType}-${i}`}>
                 <td>{showInstant(e.occurredAtUtc)}</td>
-                <td>{EVENT_LABELS[e.eventType] ?? e.eventType}</td>
+                <td>{e.label ?? EVENT_LABELS[e.eventType] ?? e.eventType}</td>{/* ALV-N032: the server names an automatic no-show */}
                 <td>{e.actorName ?? "—"}</td>
                 <td>{describeEvent(e)}</td>
               </tr>
@@ -80,8 +81,10 @@ function describeEvent(e: AppointmentEvent): string {
   const isMove = e.eventType === "Rescheduled" || e.eventType === "ProviderReassigned" || e.eventType === "RoomChanged";
   const move = isMove ? describeMove(e) : null;
   if (move) parts.push(move);
+  else if (e.eventType === "Replaced") parts.push(`New appointment ${place(e.newStartLocal, e.newProviderName, e.newOperatoryName)}`);   // ALV-N036: as recorded with the replacement
+  else if (e.eventType === "Replaces") parts.push(`Was ${place(e.previousStartLocal, e.previousProviderName, e.previousOperatoryName)}`);
   else if (e.detail && !DETAIL_REPEATS.has(e.eventType)) parts.push(humaniseFlow(e.detail));
-  if (e.category) parts.push(`Category: ${cancelCategoryLabel(e.category)}`);
+  if (e.category && e.eventType !== "Replaced") parts.push(`Category: ${cancelCategoryLabel(e.category)}`);
   if (e.reason) parts.push(`Reason: ${e.reason}`);
   return parts.length > 0 ? parts.join(" · ") : "—";
 }

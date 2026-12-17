@@ -94,9 +94,12 @@ public class TreatmentPlanCompleteAcceptedTests : TreatmentPlanTestBase
     {
         var plan = await MixedPlanAsync();
         var done = await CompleteAll(plan);
-        var revised = await Svc(s => s.ReviseAsync(plan.Id, new ReviseInput("Reordered after treatment", "Healing first", null, [new PlanPhaseInput(1, "Healing", null, null)], null), done.RowVersion, S.Actor, default));
+        var revised = await Svc(s => s.ReviseAsync(plan.Id, new ReviseInput("Reordered after treatment", "Healing first", null, [new PlanPhaseInput(1, "Healing", null, null)], null), done.RowVersion, S.Actor, default, reviseAnyway: true));   // PD-14 (ALV-N023): completed care is revised only by "Revise anyway" (U-111)
         Assert.Equal(2, revised.CurrentRevision);
-        await Svc(s => s.WithdrawAsync(plan.Id, "Replaced by a new plan", revised.RowVersion, S.Actor, default));
+        // CR-3 (ALV-N023, owner addendum 01): a finished plan is never withdrawn, so the withdrawal is refused and changes nothing (U-111; this step predates the rule)
+        var refused = await Assert.ThrowsAsync<TreatmentPlanException>(() => Svc(s => s.WithdrawAsync(plan.Id, "Replaced by a new plan", revised.RowVersion, S.Actor, default)));
+        Assert.Equal(("plan_finished", 409), (refused.Code, refused.StatusCode));
+        Assert.NotEqual(TreatmentPlanStatuses.Withdrawn, (await WithDb(db => db.TreatmentPlans.AsNoTracking().SingleAsync(x => x.Id == plan.Id))).Status);
 
         var history = await HistoryOf(Ann);
         Assert.Equal(2, history.Count);

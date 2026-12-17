@@ -295,6 +295,7 @@ public class VisitCheckoutMigrationTests : SafetyTestBase
         await SqlAsync("UPDATE [Appointments] SET [Status] = 'Cancelled', [CancelCategory] = 'weather' WHERE [Id] = {0}", id);
         Assert.Equal(51280, (await Refusal(() => MigrateToAsync(BeforeM1))).Number);
         await using var db = Fixture.CreateContext();
-        Assert.Equal("weather", (await db.Appointments.SingleAsync(a => a.Id == id)).CancelCategory);
+        // U-112: read by plain SQL - the later migrations have rolled back, so the current entity's columns (for example ReplaceRequestSha256) are not all there
+        Assert.Equal("weather", await db.Database.SqlQueryRaw<string>("SELECT [CancelCategory] AS [Value] FROM [Appointments] WHERE [Id] = {0}", id).SingleAsync());
     }
 }

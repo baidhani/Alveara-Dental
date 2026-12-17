@@ -1,8 +1,8 @@
 import { JustSavedLabel } from "../../components/surface/JustSavedLabel";
 import { justSavedRowId } from "../../components/surface/useJustSaved";
-import { formatMoney } from "../../services/billingApi";
+import { entryKindLabel, formatMoney } from "../../services/billingApi";
 import type { BillingAccount, BillingEntry } from "../../services/billingApi";
-import { standingOf, standingText } from "./billingLedgerView";
+import { noShowFeeLabel, standingOf, standingText } from "./billingLedgerView";
 import { showInstant } from "../../time/practiceTime";
 import { useDateFormat } from "../../time/dateFormat";
 
@@ -11,6 +11,7 @@ function describe(e: BillingEntry): string {
   if (e.kind === "Charge") return `${e.procedureCode ?? ""} ${e.procedureDescription ?? ""}`.trim();
   if (e.kind === "Payment") return [e.paymentMethodName ?? e.paymentMethod, e.paidByName ? `paid by ${e.paidByName}` : null, e.reason].filter(Boolean).join(" - ");
   if (e.kind === "Refund") return [e.paymentMethodName ?? e.paymentMethod, e.reason].filter(Boolean).join(" - ");
+  if (e.kind === "NoShowFee") return noShowFeeLabel(e);
   return e.reason ?? "";
 }
 
@@ -60,7 +61,7 @@ export function BillingLedger({ account, onReverse, onApply, onRefund, onMove, o
             <tr key={e.entryNumber} id={justSavedRowId(String(e.entryNumber))} className={standing?.isReversed ? "alv-bill__reversed" : undefined}>
               <td>{e.entryNumber}{justSaved?.(String(e.entryNumber)) && <JustSavedLabel />}</td>
               <td>{showInstant(e.recordedAtUtc, "date")}</td>
-              <td>{e.kind}</td>
+              <td>{entryKindLabel(e.kind)}</td>
               <td>{describe(e)}{text && <span className="alv-bill__standing"> ({text})</span>}</td>
               <td className="alv-bill__num">{formatMoney(e.amount)}</td>
               <td className="alv-bill__num">{formatMoney(e.balanceAfter)}</td>

@@ -31,6 +31,8 @@ public partial class BillingService
         var methods = await db.BillingPaymentMethods.AsNoTracking().ToDictionaryAsync(m => m.Id, m => m.Name, ct);
         var itemIds = ledger.Entries.Where(e => e.PlanItemId is not null).Select(e => e.PlanItemId!.Value).ToList();
         var completed = await db.CompletedProcedures.AsNoTracking().Where(p => itemIds.Contains(p.PlanItemId)).ToDictionaryAsync(p => p.PlanItemId, p => p.Id, ct);
+        var feeAppointments = ledger.Entries.Where(e => e.AppointmentId is not null).Select(e => e.AppointmentId!.Value).ToList();
+        var feeStarts = await db.Appointments.AsNoTracking().Where(a => feeAppointments.Contains(a.Id)).ToDictionaryAsync(a => a.Id, a => a.StartUtc, ct);
         var events = new List<TimelineEvent>();
 
         foreach (var e in ledger.Entries)
@@ -44,10 +46,14 @@ public partial class BillingService
                 BillingKinds.Adjustment => e.ReplacesEntryId is Guid ra ? $"Adjustment replacing adjustment {ledger.NumberOf(ra)}: {e.Reason}" : $"Adjustment: {e.Reason}",
                 BillingKinds.Reversal => $"Reversal of entry {ledger.NumberOf(e.ReversesEntryId!.Value)}: {e.Reason}",
                 BillingKinds.Refund => $"Refund of payment {ledger.NumberOf(e.RefundsEntryId!.Value)} by {method}: {e.Reason}",
+                BillingKinds.NoShowFee => e.AppointmentId is Guid ap && feeStarts.TryGetValue(ap, out var start)
+                    ? string.Create(CultureInfo.InvariantCulture, $"No-show fee - appointment {clock.ToPracticeLocal(start):dd MMM yyyy HH:mm}") : "No-show fee",
                 _ => e.Kind,
             };
-            events.Add(new TimelineEvent(e.RecordedAtUtc, e.Kind, e.EntryNumber, summary, e.Amount, source, ClinicalNames.Name(names, e.RecordedByUserId), e.PlanItemId,
-                e.PlanItemId is Guid item && completed.TryGetValue(item, out var cp) ? cp : null));
+            events.Add(new TimelineEvent(e.RecordedAtUtc, e.Kind, e.EntryNumber, summary, e.Amount, source, RecorderName(names, e), e.PlanItemId,
+                e.PlanItemId is Guid item && completed.TryGetValue(item, out var cp) ? cp : null,
+                source is null ? null : DateOnly.FromDateTime(clock.ToPracticeLocal(service[e.EntryNumber]).DateTime),
+                e.Kind == BillingKinds.NoShowFee && e.AppointmentId is Guid fa && feeStarts.TryGetValue(fa, out var fs) ? fs : null));   // U-119: the summary text stays as the fallback
         }
         var allocationsById = ledger.Allocations.ToDictionary(a => a.Id);
         foreach (var a in ledger.Allocations)

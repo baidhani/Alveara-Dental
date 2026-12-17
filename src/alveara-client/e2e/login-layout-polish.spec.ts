@@ -3,6 +3,7 @@ import path from "node:path";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page, Route } from "@playwright/test";
+import { isDesktopProject } from "./support/desktopProject";
 
 // ALV-N020-C02 (login layout visual polish), mocked API, real Chromium, desktop project only (it sets its own viewports). Proves, at 1280x800, 375x812 and the
 // two 200%-equivalent viewports (640x400 of 1280x800, 960x540 of 1920x1080):
@@ -49,8 +50,10 @@ async function notObscured(page: Page, locator: ReturnType<Page["locator"]>) {
   expect(hit, "nothing covers the element").toBe(true);
 }
 
-test.beforeEach(({ browserName }, testInfo) => test.skip(browserName !== "chromium" || testInfo.project.name !== "desktop", "sets its own viewports"));
+test.beforeEach(({}, testInfo) => test.skip(!isDesktopProject(testInfo), "sets its own viewports"));   // ALV-N028 G10: runs in Firefox too (was Chromium only)
 
+// ALV-N028 G10: Firefox lays out in 1/60 px units, so a 24 px gap can measure 23.99998; one layout unit of tolerance, no more (a real shortfall still fails)
+const LAYOUT_UNIT = 1 / 60;
 for (const lay of LAYOUTS) {
   test(`${lay.label} (${lay.width}x${lay.height}): equal-width column, logo spacing, 12 px notice, SVG logo ratio, nothing scrolls or is covered`, async ({ page }) => {
     const foreign: string[] = [];
@@ -72,8 +75,8 @@ for (const lay of LAYOUTS) {
     const panelBox = (await page.locator(".alv-signin__panel").boundingBox())!;
     const logoBox = (await logo.boundingBox())!;
     const headingBox = (await page.getByRole("heading", { name: "Sign in" }).boundingBox())!;
-    expect(logoBox.y - panelBox.y, "space above the logo").toBeGreaterThanOrEqual(lay.topGap);
-    expect(headingBox.y - (logoBox.y + logoBox.height), "space between the logo and the Sign in heading").toBeGreaterThanOrEqual(lay.belowGap);
+    expect(logoBox.y - panelBox.y, "space above the logo").toBeGreaterThanOrEqual(lay.topGap - LAYOUT_UNIT);
+    expect(headingBox.y - (logoBox.y + logoBox.height), "space between the logo and the Sign in heading").toBeGreaterThanOrEqual(lay.belowGap - LAYOUT_UNIT);
 
     // 3. the notice is 12 px and smaller than the field labels
     const notice = await page.getByRole("contentinfo").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
@@ -108,7 +111,8 @@ for (const lay of LAYOUTS) {
   });
 }
 
-test("the logo keeps its ratio and the layout stays clean in forced colours (1280 and 375)", async ({ page }) => {
+test("the logo keeps its ratio and the layout stays clean in forced colours (1280 and 375)", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "forced-colours emulation (emulateMedia forcedColors) is Chromium-only in Playwright");   // ALV-N028 G10: the only Chromium-specific check in this file
   await signedOut(page);
   await page.emulateMedia({ forcedColors: "active" });
   for (const vp of [{ width: 1280, height: 800 }, { width: 375, height: 812 }]) {

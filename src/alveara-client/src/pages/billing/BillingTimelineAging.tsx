@@ -5,6 +5,8 @@ import { formatMoney } from "../../services/billingApi";
 import { BillingChargeSource } from "./BillingChargeSource";
 import { showInstant } from "../../time/practiceTime";
 import { useDateFormat } from "../../time/dateFormat";
+import { formatDateOnly } from "../../components/dateOnly";
+import { noShowFeeLabel } from "./billingLedgerView";
 
 const money = (text: string) => `$${text}`;
 
@@ -55,8 +57,8 @@ export function BillingTimeline({ patientId, version, canViewClinical = false }:
         <ol className="alv-bill__timeline" aria-label="Account timeline">
           {events.map((e, i) => (
             <li key={`${e.type}-${e.number}-${i}`}>
-              <span className="alv-bill__when">{showInstant(e.atUtc)}</span> <strong>{e.type}</strong>{e.number !== null ? ` ${e.number}` : ""}: {e.summary}
-              {e.amount !== null && ` (${formatMoney(e.amount)})`}{e.source && <span className="alv-bill__standing"> - {e.source}</span>}{e.actorName && <span className="alv-bill__standing"> - {e.actorName}</span>}
+              <span className="alv-bill__when">{showInstant(e.atUtc)}</span> <strong>{e.type}</strong>{e.number !== null ? ` ${e.number}` : ""}: {e.type === "NoShowFee" && e.appointmentStartUtc ? noShowFeeLabel(e) : e.summary}{/* ALV-N028 preflight (U-119): the practice date and time format, from its own field */}
+              {e.amount !== null && ` (${formatMoney(e.amount)})`}{e.source && <span className="alv-bill__standing"> - {e.sourcePerformedOn ? `Completed procedure performed ${formatDateOnly(e.sourcePerformedOn)}` : e.source}</span>}{/* ALV-N028 G5 (U-094): the date from its own field, never parsed from the server text */}{e.actorName && <span className="alv-bill__standing"> - {e.actorName}</span>}
               {e.type === "Charge" && e.planItemId && e.number !== null && (
                 <>{" "}<button type="button" className="btn btn-outline-secondary" aria-expanded={sourceOf === e.number} onClick={() => setSourceOf((cur) => (cur === e.number ? null : e.number))}>{sourceOf === e.number ? `Hide source of charge ${e.number}` : `View source of charge ${e.number}`}</button></>
               )}

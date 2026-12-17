@@ -18,6 +18,7 @@ public partial class TreatmentPlanService
     /// </summary>
     public async Task<PlanView> AddItemAsync(Guid planId, PlanItemInput input, string? rowVersion, Guid actor, CancellationToken ct)
     {
+        await using var transaction = await HoldPlanRowAsync(planId, ct);   // ALV-N036 F-1/F-2: the plan row first, until commit
         var plan = await db.TreatmentPlans.SingleOrDefaultAsync(p => p.Id == planId, ct) ?? throw PlanNotFound();
         var errors = new Dictionary<string, string>();
         var key = TreatmentPlanRules.CleanKey(errors, "idempotencyKey", input.IdempotencyKey);
@@ -49,12 +50,14 @@ public partial class TreatmentPlanService
         var placement = new Dictionary<Guid, int?>(basis.Placement) { [staged.Id] = input.PhaseNumber };
         await StageRevisionAsync(plan, revision, TreatmentPlanChanges.ItemAdded, eventNumber, null, actor, now, basis with { Placement = placement }, ct);
         await SaveAsync(planId, ct);
+        await transaction.CommitAsync(ct);
         return await GetAsync(planId, ct);
     }
 
     /// <summary>Withdraws one item with a reason; the item and the reason stay on the plan. Withdrawing a withdrawn item changes nothing. The caller must hold the plan's current version.</summary>
     public async Task<PlanView> WithdrawItemAsync(Guid planId, Guid itemId, string? reason, string? rowVersion, Guid actor, CancellationToken ct)
     {
+        await using var transaction = await HoldPlanRowAsync(planId, ct);   // ALV-N036 F-1/F-2: the plan row first, until commit
         var plan = await db.TreatmentPlans.SingleOrDefaultAsync(p => p.Id == planId, ct) ?? throw PlanNotFound();
         var item = await db.TreatmentPlanItems.SingleOrDefaultAsync(i => i.Id == itemId && i.PlanId == planId, ct)
             ?? throw new TreatmentPlanException("item_not_found", "That item was not found in this treatment plan.", 404);
@@ -76,6 +79,7 @@ public partial class TreatmentPlanService
         AuditService.Record(db, "TreatmentPlanItemWithdrawn", nameof(TreatmentPlan), planId, actor, $"{await ItemLabelAsync(plan, item, ct)} withdrawn.", why);
         await StageRevisionAsync(plan, revision, TreatmentPlanChanges.ItemWithdrawn, eventNumber, why, actor, now, null, ct);
         await SaveAsync(planId, ct);
+        await transaction.CommitAsync(ct);
         return await GetAsync(planId, ct);
     }
 

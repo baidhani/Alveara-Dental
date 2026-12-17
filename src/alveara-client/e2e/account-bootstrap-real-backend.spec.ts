@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./support/realBackendTest";
 import { completeRequiredEnrolment } from "./support/mfaEnrolment";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import { createAccount, fillStaffNames } from "./support/testAccounts";
@@ -185,7 +185,10 @@ test("S14-e the new staff member's first sign-in requires choosing a password, t
     await page.getByLabel(/^New password/).fill("Owner-Chosen-Pass-1");
     await page.getByLabel("Confirm the new password").fill("Owner-Chosen-Pass-1");
     await page.getByRole("button", { name: "Save my new password" }).click();
-    await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+    // ALV-N028 A-H1 (owner decision 2026-12-15): the app opens at the intended destination. This Practice Owner's practice has not started guided setup, so
+    // the dashboard hands over to the setup wizard at once (ALV-N034 D-1); asserting the dashboard heading caught only that brief moment (missed in host mode).
+    await expect(page).toHaveURL(/\/setup-wizard$/);
+    await expect(page.getByRole("heading", { name: "Practice setup", level: 1 })).toBeVisible();
     await shot(page, "07-dashboard-after-change.png");
   } finally {
     await context.close();

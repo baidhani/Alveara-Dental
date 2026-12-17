@@ -1,4 +1,5 @@
 import type { DocumentPractice, ReceiptContent, StatementContent } from "../../services/billingStatementsApi";
+import { entryKindLabel } from "../../services/billingApi";
 import { showInstant } from "../../time/practiceTime";
 import { useDateFormat } from "../../time/dateFormat";
 
@@ -27,7 +28,7 @@ export function StatementView({ statement }: { statement: StatementContent }) {
         <tbody>
           {statement.lines.map((l) => (
             <tr key={l.number}>
-              <td>{l.number}</td><td>{day(l.recordedAtUtc)}</td><td>{l.kind}{l.reversedByNumber ? <> <span className="alv-bill__reversed-by">(reversed by {l.reversedByNumber})</span></> : null}</td>
+              <td>{l.number}</td><td>{day(l.recordedAtUtc)}</td><td>{entryKindLabel(l.kind)}{l.reversedByNumber ? <> <span className="alv-bill__reversed-by">(reversed by {l.reversedByNumber})</span></> : null}</td>
               <td>{[l.procedureCode, l.procedureDescription, l.method, l.reason].filter(Boolean).join(" - ")}</td>
               <td className="alv-bill__num">{money(l.amount)}</td><td className="alv-bill__num">{money(l.balanceAfter)}</td>
             </tr>

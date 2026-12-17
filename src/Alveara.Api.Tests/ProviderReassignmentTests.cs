@@ -155,7 +155,7 @@ public class ProviderReassignmentTests : IAsyncLifetime
         var granted = new EffectivePermissionService(PolicyTestSupport.Store(source));
 
         await using var db = _fixture.CreateContext();
-        var service = new VisitAssignmentService(db, VisitDayClock, new SchedulingConfiguration(db, VisitDayClock), granted);
+        var service = new VisitAssignmentService(db, _s.VisitDayClock, new SchedulingConfiguration(db, _s.VisitDayClock), granted);
         var moved = await service.AssignAsync(a.Id, new AssignVisitRequest(_s.ProviderB, _s.Op1, a.RowVersion, Why), _s.Desk, default);
 
         Assert.Equal(_s.ProviderB, moved.ProviderId);

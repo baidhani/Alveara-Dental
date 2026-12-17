@@ -13,11 +13,28 @@ public record AppointmentEventView(
     string EventType, Guid? ActorUserId, DateTimeOffset OccurredAtUtc, string? Detail,
     string? PreviousStartLocal, string? PreviousProviderName, string? PreviousOperatoryName,
     string? Reason = null, string? Category = null,   // ALV-N021 A2: the reason the actor gave and the cancel category
-    string? ActorName = null, string? NewStartLocal = null, string? NewProviderName = null, string? NewOperatoryName = null);
+    string? ActorName = null, string? NewStartLocal = null, string? NewProviderName = null, string? NewOperatoryName = null,
+    bool Automatic = false, string? Label = null);   // ALV-N032 S3b: an automatic no-show reads "No-show (automatic)", actor "System" (D-3)
+
+/// <summary>ALV-N032 S3b (brief section 7): how the history names a system action.</summary>
+public static class AppointmentHistoryLabels
+{
+    public const string System = "System";
+    public const string AutomaticNoShow = "No-show (automatic)";
+}
 
 /// <summary>Builds the read model of an appointment (names resolved, times in both UTC and practice-local), shared by booking and the lifecycle actions.</summary>
 internal sealed class AppointmentViewBuilder(AlveraDbContext db, IPracticeClock clock)
 {
+    private int? _lateMinutes;                                                                        // read once per builder (one request)
+
+    private async Task<bool> LateAsync(Appointment a, CancellationToken ct)
+    {
+        if (!LateNoShow.LateArrival.IsWaiting(a)) return false;
+        _lateMinutes ??= await db.PracticeSettings.AsNoTracking().Select(s => (int?)s.LateThresholdMinutes).FirstOrDefaultAsync(ct) ?? LateNoShow.LateArrival.DefaultLateMinutes;
+        return LateNoShow.LateArrival.IsLate(a, _lateMinutes.Value, clock);
+    }
+
     public string Local(DateTimeOffset utc) => clock.ToPracticeLocal(utc).ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture);
 
     public async Task<AppointmentView> ViewAsync(Guid id, CancellationToken ct)
@@ -46,7 +63,10 @@ internal sealed class AppointmentViewBuilder(AlveraDbContext db, IPracticeClock 
             visitProviderId, visitProviderName, visitOperatoryId, visitOperatoryName,
             a1.Status == AppointmentStatuses.Scheduled ? VisitStateMachine.NextStates(a1.FlowState) : [],
             a1.CancelCategory, CancellationRules.IsShortNotice(a1),
-            await BlockFlags.IsFlaggedAsync(db, a1, ct));
+            await BlockFlags.IsFlaggedAsync(db, a1, ct),
+            a1.ReplacesAppointmentId,
+            await db.Appointments.AsNoTracking().Where(r => r.ReplacesAppointmentId == a1.Id).Select(r => (Guid?)r.Id).SingleOrDefaultAsync(ct),   // ALV-N036
+            await LateAsync(a1, ct));                                                                // ALV-N032 S3b
     }
 
     public async Task<IReadOnlyList<AppointmentEventView>> HistoryAsync(Guid appointmentId, CancellationToken ct)
@@ -61,7 +81,8 @@ internal sealed class AppointmentViewBuilder(AlveraDbContext db, IPracticeClock 
             e.PreviousProviderProfileId is { } p && providers.TryGetValue(p, out var pn) ? pn : null,
             e.PreviousOperatoryId is { } o && operatories.TryGetValue(o, out var on) ? on : null,
             e.Reason, e.Category,
-            Alveara.Api.Architecture.Clinical.ClinicalNames.Name(actors, e.ActorUserId),
-            e.NewStartUtc is null ? null : Local(e.NewStartUtc.Value), e.NewProviderName, e.NewOperatoryName)).ToList();
+            e.Automatic && e.ActorUserId is null ? AppointmentHistoryLabels.System : Alveara.Api.Architecture.Clinical.ClinicalNames.Name(actors, e.ActorUserId),
+            e.NewStartUtc is null ? null : Local(e.NewStartUtc.Value), e.NewProviderName, e.NewOperatoryName,
+            e.Automatic, e.Automatic && e.EventType == AppointmentEventTypes.NoShow ? AppointmentHistoryLabels.AutomaticNoShow : null)).ToList();
     }
 }

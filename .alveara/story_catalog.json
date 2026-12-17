@@ -358,6 +358,106 @@
       "storyId": "ALV-N028",
       "title": "Complete Automated Accumulated-State Chain and Stabilization Exit Evidence",
       "subsystem": "Platform & Release"
+    },
+    {
+      "storyId": "ALV-N031",
+      "title": "Front-Desk Confirmation Reminders",
+      "subsystem": "Front Office & Scheduling"
+    },
+    {
+      "storyId": "ALV-N032",
+      "title": "Late Arrival, Automatic No-Show and No-Show Fee",
+      "subsystem": "Front Office & Scheduling"
+    },
+    {
+      "storyId": "ALV-N033",
+      "title": "Administrator-Assisted Staff MFA Reset",
+      "subsystem": "Security & Governance"
+    },
+    {
+      "storyId": "ALV-N034",
+      "title": "Guided Practice Setup Wizard",
+      "subsystem": "Platform & Release"
+    },
+    {
+      "storyId": "ALV-N035",
+      "title": "Staff Profiles",
+      "subsystem": "Platform & Release"
+    },
+    {
+      "storyId": "ALV-N036",
+      "title": "Replace Appointment (Linked Cancel-and-Rebook)",
+      "subsystem": "Front Office & Scheduling"
+    },
+    {
+      "storyId": "ALV-N037",
+      "title": "Safety tab layout: separate Alerts and Clearances, keep the summary",
+      "subsystem": "Clinical Care"
+    },
+    {
+      "storyId": "ALV-N038",
+      "title": "Treatment-plan internal layout",
+      "subsystem": "Clinical Care"
+    },
+    {
+      "storyId": "ALV-N039",
+      "title": "Patient workspace layout: tab counts and balance",
+      "subsystem": "Patient Records & Data"
+    },
+    {
+      "storyId": "ALV-N040",
+      "title": "Maintained city list per practice country",
+      "subsystem": "Platform & Release"
+    },
+    {
+      "storyId": "ALV-N041",
+      "title": "Backup folder picker limited to approved server-side roots",
+      "subsystem": "Security & Governance"
+    },
+    {
+      "storyId": "ALV-N042",
+      "title": "One prescribing workflow",
+      "subsystem": "Clinical Care"
+    },
+    {
+      "storyId": "ALV-N043",
+      "title": "Odontogram tooth artwork",
+      "subsystem": "Clinical Care"
+    },
+    {
+      "storyId": "ALV-N044",
+      "title": "Document filters behind a Filters button, behaviour unchanged",
+      "subsystem": "Patient Records & Data"
+    },
+    {
+      "storyId": "ALV-N045",
+      "title": "Confirmations for four immediate actions, one decision each: outside-party activation, account enable/disable, issuing a password reset, revoking sessions",
+      "subsystem": "Platform & Release"
+    },
+    {
+      "storyId": "ALV-N046",
+      "title": "Clinical-record links: validated pickers for plan, encounter and history links, and clickable linked records",
+      "subsystem": "Clinical Care"
+    },
+    {
+      "storyId": "ALV-N047",
+      "title": "Condition-type catalogue managed on a practice-level configuration page",
+      "subsystem": "Clinical Care"
+    },
+    {
+      "storyId": "ALV-N048",
+      "title": "Medication reference checking",
+      "subsystem": "Clinical Care"
+    },
+    {
+      "storyId": "ALV-N049",
+      "title": "Clinical meaning of a missing tooth",
+      "subsystem": "Clinical Care"
+    },
+    {
+      "storyId": "ALV-N050",
+      "title": "Hygienist edits to allergies and medications",
+      "subsystem": "Clinical Care"
     }
   ]
 }

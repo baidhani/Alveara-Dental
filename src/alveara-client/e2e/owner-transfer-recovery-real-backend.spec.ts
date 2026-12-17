@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./support/realBackendTest";
 import type { Browser, Page } from "@playwright/test";
 import { createAccount } from "./support/testAccounts";
 import { completeRequiredEnrolment } from "./support/mfaEnrolment";
@@ -48,9 +48,19 @@ function shot(page: Page, name: string) {
   return page.screenshot({ path: path.join(dir, name), fullPage: true });
 }
 
-async function signIn(page: Page, username: string, password: string) {
+/**
+ * ALV-N028 A-H1 (owner decision 2026-12-15, U-136): the landing page depends on the account. A Practice Owner whose guided setup has not
+ * started is handed from the dashboard to the setup wizard at once (ALV-N034 D-1); every other account stays on the Dashboard.
+ */
+async function signIn(page: Page, username: string, password: string, landing: "dashboard" | "setup-wizard") {
   await passwordStep(page, username, password);
-  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  if (landing === "setup-wizard") {
+    await expect(page).toHaveURL(/\/setup-wizard$/);
+    await expect(page.getByRole("heading", { name: "Practice setup", level: 1 })).toBeVisible();
+  } else {
+    await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+    await expect(page).not.toHaveURL(/\/setup-wizard/);
+  }
 }
 
 async function passwordStep(page: Page, username: string, password: string) {
@@ -113,7 +123,7 @@ test("C01-b the Deployment Administrator transfers ownership; the former owner's
   const staffA = { id: created[ownerA] };
   expect((await call(deploy, "POST", "/api/practice-owner/initial", { staffProfileId: staffA.id, confirm: true })).status()).toBe(201);
 
-  await signIn(ownerPage, ownerA, PASSWORD);
+  await signIn(ownerPage, ownerA, PASSWORD, "setup-wizard");                                      // the new Practice Owner, setup not started
 
   await deploy.goto("/admin/users");
   await expect(deploy.getByRole("row").filter({ hasText: ownerA })).toContainText("Practice Owner");
@@ -194,7 +204,7 @@ test("C01-b2 TRANSFER DIALOG: a refused transfer moves nothing and clears the se
 
 test("C01-c a console token resets a disabled Deployment Administrator, who then signs in with the new password", async () => {
   const deployId = ((await (await deploy.request.get("/api/auth/users")).json()) as { id: string; username: string }[]).find((u) => u.username === DEPLOY.username)!.id;
-  await signIn(ownerPage, ownerA, PASSWORD);                                                      // an ordinary Administrator now
+  await signIn(ownerPage, ownerA, PASSWORD, "dashboard");                                         // an ordinary Administrator now
   expect((await call(ownerPage, "PUT", `/api/auth/${deployId}/enabled`, { enabled: false })).ok()).toBeTruthy();
 
   const page = await (await browserRef.newContext()).newPage();

@@ -27,9 +27,20 @@ public class NotificationService(AlveraDbContext db, IPracticeClock clock)
     private IQueryable<Notification> OwnHidden(Guid userId) => db.Notifications.AsNoTracking().Where(n => n.RecipientUserId == userId && n.DeletedAtUtc != null);
 
     /// <summary>The bell and the banner: three counts and a time, read from an index, never from the list.</summary>
+    /// <remarks>ALV-N031: an unread individual confirmation reminder counts as Important (and in the banner) only while its appointment is Open
+    /// (<see cref="ConfirmationReminders.ConfirmationReminderState"/>); otherwise it counts as Normal. The stored priority is never changed.</remarks>
     public async Task<NotificationSummary> SummaryAsync(Guid userId, CancellationToken ct)
     {
-        var unread = Own(userId).Where(n => n.ReadAtUtc == null);
+        var open = ConfirmationReminders.ConfirmationReminderState.OpenAppointments(db, clock.UtcNow);
+        var waiting = LateNoShow.LateNoticeState.Waiting(db);                                        // ALV-N032 S3b: a late notice is Important only while Open (same id AND start)
+        var unread = Own(userId).Where(n => n.ReadAtUtc == null)
+            .Select(n => new
+            {
+                Priority = (n.Kind == NotificationKinds.AppointmentConfirmReminder && !open.Any(a => a.Id == n.RelatedAppointmentId))
+                    || (n.Kind == NotificationKinds.AppointmentLate && !waiting.Any(a => a.Id == n.RelatedAppointmentId && a.StartUtc == n.RelatedAppointmentStartUtc))
+                    ? NotificationPriorities.Normal : n.Priority,
+                n.CreatedAtUtc,
+            });
         var counts = await unread.GroupBy(n => n.Priority).Select(g => new { Priority = g.Key, Count = g.Count(), Newest = g.Max(n => n.CreatedAtUtc) }).ToListAsync(ct);
         var important = counts.FirstOrDefault(c => c.Priority == NotificationPriorities.Important);
         var urgent = counts.FirstOrDefault(c => c.Priority == NotificationPriorities.Urgent);
@@ -49,10 +60,22 @@ public class NotificationService(AlveraDbContext db, IPracticeClock clock)
             _ => OwnHidden(userId),
         };
         var total = await q.CountAsync(ct);
+        var now = clock.UtcNow;
+        var open = ConfirmationReminders.ConfirmationReminderState.OpenAppointments(db, now);
+        var waiting = LateNoShow.LateNoticeState.Waiting(db);
+        // SQL Server's AT TIME ZONE takes a Windows zone name; the clock may carry an IANA id
+        var zone = clock.PracticeTimeZone.HasIanaId && TimeZoneInfo.TryConvertIanaIdToWindowsId(clock.PracticeTimeZone.Id, out var windowsId) ? windowsId : clock.PracticeTimeZone.Id;
+        // ALV-N031: within one practice day, a confirmation reminder that is no longer Open sorts below the rest; otherwise newest first, as before
         var ordered = status == Hidden
             ? q.OrderByDescending(n => n.DeletedAtUtc).ThenByDescending(n => n.CreatedAtUtc).ThenBy(n => n.Id)      // newest hidden first
-            : q.OrderByDescending(n => n.CreatedAtUtc).ThenBy(n => n.Id);
+            : q.OrderByDescending(n => EF.Functions.AtTimeZone(n.CreatedAtUtc, zone).Year)                       // the practice-local day (DATEPART keeps the zone's offset)
+                .ThenByDescending(n => EF.Functions.AtTimeZone(n.CreatedAtUtc, zone).Month)
+                .ThenByDescending(n => EF.Functions.AtTimeZone(n.CreatedAtUtc, zone).Day)
+                .ThenBy(n => (n.Kind == NotificationKinds.AppointmentConfirmReminder && !open.Any(a => a.Id == n.RelatedAppointmentId))
+                    || (n.Kind == NotificationKinds.AppointmentLate && !waiting.Any(a => a.Id == n.RelatedAppointmentId && a.StartUtc == n.RelatedAppointmentStartUtc)) ? 1 : 0)   // resolved late notices too (S3b)
+                .ThenByDescending(n => n.CreatedAtUtc).ThenBy(n => n.Id);
         var rows = await ordered.Skip((p - 1) * size).Take(size).ToListAsync(ct);
+        var states = await ReminderStatesAsync(rows, now, ct);
 
         var messageIds = rows.Where(r => r.MessageId != null).Select(r => r.MessageId!.Value).Distinct().ToList();
         var messages = messageIds.Count == 0 ? [] : await db.Messages.AsNoTracking().Where(m => messageIds.Contains(m.Id)).Select(m => new { m.Id, m.SenderUserId }).ToListAsync(ct);
@@ -61,10 +84,51 @@ public class NotificationService(AlveraDbContext db, IPracticeClock clock)
         var items = rows.Select(r =>
         {
             var m = r.MessageId is { } id && byMessage.TryGetValue(id, out var found) ? found : null;
+            var state = states.GetValueOrDefault(r.Id);
             return new NotificationView(r.Id, r.Kind, r.Priority, r.CreatedAtUtc, r.ReadAtUtc, r.MessageId, m is null ? null : ClinicalNames.Name(names, m.SenderUserId), r.RelatedPatientId != null,
-                status == Hidden ? r.DeletedAtUtc : null);
+                status == Hidden ? r.DeletedAtUtc : null,
+                state is null or ConfirmationReminders.ConfirmationReminderStates.Open ? r.Priority : NotificationPriorities.Normal, state,
+                r.Kind is NotificationKinds.AppointmentConfirmReminder or NotificationKinds.AppointmentConfirmSummary,
+                r.Kind == NotificationKinds.AppointmentLate && r.RelatedAppointmentStartUtc is { } start ? clock.ToPracticeLocal(start).ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture) : null,
+                r.Kind == NotificationKinds.AppointmentLate && r.RelatedAppointmentStartUtc is not null);
         }).ToList();
         return new NotificationPage(items, total, p, size);
+    }
+
+    /// <summary>
+    /// ALV-N032 R02 (brief 5.1): the Visit board on the practice day of the start stored on the caller's own late notice. Any other notification, or another user's, is 404
+    /// <c>notification_not_found</c>. The route needs <c>ViewSchedule</c>; the target holds a path and a date only.
+    /// </summary>
+    public async Task<BoardLinkTarget> BoardLinkAsync(Guid userId, Guid notificationId, CancellationToken ct)
+    {
+        var start = await db.Notifications.AsNoTracking()
+            .Where(n => n.Id == notificationId && n.RecipientUserId == userId && n.Kind == NotificationKinds.AppointmentLate)
+            .Select(n => n.RelatedAppointmentStartUtc).FirstOrDefaultAsync(ct);
+        if (start is not { } s) throw new NotificationException("notification_not_found", "That notification was not found.", 404);
+        var day = DateOnly.FromDateTime(clock.ToPracticeLocal(s).DateTime).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        return new BoardLinkTarget($"/flow?date={day}", day);
+    }
+
+    /// <summary>ALV-N031: the state of each individual confirmation reminder on the page, by the one rule (<see cref="ConfirmationReminders.ConfirmationReminderState.Of"/>).</summary>
+    private async Task<Dictionary<Guid, string>> ReminderStatesAsync(List<Notification> rows, DateTimeOffset now, CancellationToken ct)
+    {
+        var late = rows.Where(r => r.Kind == NotificationKinds.AppointmentLate && r.RelatedAppointmentId != null).ToList();
+        var states = new Dictionary<Guid, string>();
+        if (late.Count > 0)
+        {
+            var lateIds = late.Select(r => r.RelatedAppointmentId!.Value).Distinct().ToList();
+            var lateAppointments = await db.Appointments.AsNoTracking().Where(a => lateIds.Contains(a.Id)).ToDictionaryAsync(a => a.Id, ct);
+            foreach (var r in late) states[r.Id] = LateNoShow.LateNoticeState.Of(lateAppointments.GetValueOrDefault(r.RelatedAppointmentId!.Value), r);   // ALV-N032 S3b
+        }
+        var reminders = rows.Where(r => r.Kind == NotificationKinds.AppointmentConfirmReminder && r.RelatedAppointmentId != null).ToList();
+        if (reminders.Count == 0) return states;
+        var ids = reminders.Select(r => r.RelatedAppointmentId!.Value).Distinct().ToList();
+        var appointments = await db.Appointments.AsNoTracking().Where(a => ids.Contains(a.Id)).ToDictionaryAsync(a => a.Id, ct);
+        var replaced = (await db.Appointments.AsNoTracking().Where(a => a.ReplacesAppointmentId != null && ids.Contains(a.ReplacesAppointmentId.Value))
+            .Select(a => a.ReplacesAppointmentId!.Value).ToListAsync(ct)).ToHashSet();
+        foreach (var r in reminders)
+            states[r.Id] = ConfirmationReminders.ConfirmationReminderState.Of(appointments.GetValueOrDefault(r.RelatedAppointmentId!.Value), replaced.Contains(r.RelatedAppointmentId!.Value), now);
+        return states;
     }
 
     /// <summary>Marks one of the caller's entries read. Reading it again changes nothing; the read time is set once.</summary>
