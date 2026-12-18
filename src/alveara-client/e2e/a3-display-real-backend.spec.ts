@@ -95,7 +95,7 @@ test("F-106 PRESCRIPTIONS TAB: a workflow prescription shows its status, instruc
   expect(second.status, JSON.stringify(second.body)).toBe(200);
 
   await page.goto(`/patients/${ids.ann}/prescriptions`);
-  const list = page.getByRole("list", { name: "Prescriptions" });
+  const list = page.getByRole("list", { name: "Prescriptions on record" });                                 // ALV-N042: the one list's accessible name
   const active = list.locator('li[data-status="Active"]');
   const superseded = list.locator('li[data-status="Superseded"]');
   await expect(active).toHaveCount(1);

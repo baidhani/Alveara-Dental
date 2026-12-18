@@ -788,14 +788,6 @@
       ]
     },
     {
-      "file": "src/pages/prescription/PrescriptionForm.tsx",
-      "disposition": "DEF-D04",
-      "rows": [
-        "107"
-      ],
-      "note": "excluded under D-04"
-    },
-    {
       "file": "src/pages/prescription/workflow/DraftComposer.tsx",
       "disposition": "DEF-D04",
       "rows": [

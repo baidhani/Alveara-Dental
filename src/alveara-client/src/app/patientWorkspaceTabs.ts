@@ -37,8 +37,7 @@ export const patientWorkspaceTabs: PatientWorkspaceTab[] = [
   { id: "treatment-plan", label: "Treatment plan", path: "treatment-plan", requiredPermission: "ViewClinicalDocumentation" },
   // STORY-016: prescriptions (allergy check and structural dose check, logged with who and when); the same roles that read clinical documentation read them, only dentists and administrators prescribe.
   { id: "prescriptions", label: "Prescriptions", path: "prescriptions", requiredPermission: "ViewPrescriptions" },
-  // ALV-016-C01: the prescription workflow (drafts, finalization with the allergy and medication lists acknowledged, amendment, cancellation, print); the same roles read it, only dentists and administrators change it.
-  { id: "prescription-composer", label: "Write a prescription", path: "prescription-composer", requiredPermission: "ViewPrescriptions" },   // ALV-N027 (5.2): was "Prescription composer"
+  // ALV-N042: the "Write a prescription" tab (ALV-016-C01) is retired; its drafts, composer and actions live on the one Prescriptions page and its composer URLs.
   // ALV-N027 (N27-S3-12, F-083): the patient's appointments; the permission the scheduler already uses.
   { id: "appointments", label: "Appointments", path: "appointments", requiredPermission: "ViewSchedule" },
   // STORY-009: follow-up tasks (recall intervals, reminders and completion history); everyone who may view them reads the list, those who may manage them also change it.

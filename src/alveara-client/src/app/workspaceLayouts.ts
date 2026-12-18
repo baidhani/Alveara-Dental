@@ -20,7 +20,7 @@ const GROUPED: WorkspaceGroupDefinition[] = [
   { id: "visits", label: "Visits & Orders", hint: "Appointments, follow-ups, referrals & labs", tabIds: ["appointments", "follow-ups", "external-cases"] },
   { id: "clinical", label: "Clinical", tabIds: ["safety", "clinical", "diagnoses", "treatment-plan"] },
   { id: "tooth-chart", label: "Tooth chart", tabIds: ["odontogram", "perio"] },
-  { id: "prescriptions", label: "Prescriptions", hint: "Prescriptions", tabIds: ["prescriptions", "prescription-composer"] },
+  { id: "prescriptions", label: "Prescriptions", hint: "Prescriptions", tabIds: ["prescriptions"] },
   { id: "documents", label: "Documents & forms", tabIds: ["documents", "forms"] },
   { id: "billing", label: "Billing", tabIds: ["billing"] },
 ];

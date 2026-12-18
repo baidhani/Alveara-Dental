@@ -1,7 +1,7 @@
 # Prescription workflow (ALV-016-C01)
 
 **Requirement:** REQ-016 - the system must support prescriptions with medication, dosage, and allergy checks. This companion story completes the prescription record on top of STORY-016 (`docs/PRESCRIPTIONS.md`), which is unchanged.
-**Where it lives:** the patient workspace's **Prescription composer** tab (`/patients/:id/prescription-composer`), beside STORY-016's **Prescriptions** tab (the quick entry form, kept so that STORY-016's tests and real-browser walkthrough still pass exactly).
+**Where it lives (ALV-N042):** the patient workspace's one **Prescriptions** tab (`/patients/:id/prescriptions`): the "Not configured" banner, the read-only patient-safety panel, **New prescription** and the open drafts (**Continue draft {medication}**) for people holding `ManagePrescriptions`, and every prescription on record (quick entries saved through STORY-016's route included) with its actions. Writing happens on the composer's own URLs, `/patients/:id/prescriptions/new` and `/patients/:id/prescriptions/drafts/:draftId`; a draft link is opened only when the draft belongs to the patient in the URL and is still open ("This draft does not belong to this patient." / "This draft was not found." / "This draft is no longer open."), and a person without `ManagePrescriptions` is sent to the list without any draft being asked for. The first save replaces `/new` with the draft's URL; after finalizing, the list opens with the new record focused. The old `/patients/:id/prescription-composer` address replaces itself with the list. STORY-016's quick entry form is retired from the screen; its API (`POST /api/patients/{id}/prescriptions`, `/check`) and its records are unchanged.
 **Who can use it:** reading and printing need `ViewPrescriptions` (dentist, hygienist, assistant, admin). Every change needs `ManagePrescriptions` (dentist, admin) and a CSRF token. Front desk, billing and the office manager have no tab and are refused (403). No permission was added.
 
 ## What it does, and what it deliberately does not
@@ -61,7 +61,7 @@ Refusals carry `error`, `message`, `problems`, `assessment` and `detail`: `valid
 ## Failure modes handled, and not
 
 Handled: malformed or incomplete entry, allergy match, unestablished allergy list, an allergy or medication list that changed, unreadable safety context, failed audit write (finalize, create, cancel, print), replay, conflicting replay, concurrent saves, stale edit, an amendment whose original ended, print of an incomplete prescription, missing permission, missing CSRF token. Retry policy: none server-side (single local transactions); the client may repeat a request safely.
-Not handled (out of scope, as the prompt says): drug interactions and clinical dose appropriateness, eRx and pharmacy connectivity, controlled-substance and jurisdiction rules, encounter linkage. The two Prescriptions tabs coexist because STORY-016's contract is immutable; retiring the quick entry form is a later decision.
+Not handled (out of scope, as the prompt says): drug interactions and clinical dose appropriateness, eRx and pharmacy connectivity, controlled-substance and jurisdiction rules, encounter linkage. ALV-N042 (owner decision OD-1) retired the quick entry form from the screen and joined the two tabs; STORY-016's API, records and criteria stay, proven through the composer and the legacy-API walkthrough.
 
 ## Schema (migration `AddPrescriptionWorkflow`)
 

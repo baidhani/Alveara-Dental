@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from "react";
-import { Link, Outlet, useLocation, useOutletContext, useParams } from "react-router-dom";
+import { Link, Navigate, Outlet, useLocation, useOutletContext, useParams } from "react-router-dom";
 import { WORKSPACE_TAB_LAYOUTS, arrangeWorkspace, firstOrRememberedPath, groupOfPath, layoutOrDefault, rememberSubTab, visibleWorkspaceTabs } from "../app/workspaceLayouts";
 import type { WorkspaceTabLayout } from "../app/workspaceLayouts";
 import { saveWorkspaceTabLayout } from "../services/authApi";
@@ -18,10 +18,10 @@ import { SafetyPanel } from "./safety/SafetyPanel";
 import { OdontogramPanel } from "./odontogram/OdontogramPanel";
 import { PerioPanel } from "./perio/PerioPanel";
 import { DiagnosesPanel } from "./diagnosis/DiagnosesPanel";
-import { PrescriptionsPanel } from "./prescription/PrescriptionsPanel";
+import { PrescriptionsListPage } from "./prescription/workflow/PrescriptionsListPage";
 import { FollowUpsPanel } from "./followups/FollowUpsPanel";
 import { PatientExternalCasesPanel } from "./externalcases/PatientExternalCasesPanel";
-import { PrescriptionWorkflowPanel } from "./prescription/workflow/PrescriptionWorkflowPanel";
+import { PrescriptionComposerPage } from "./prescription/workflow/PrescriptionComposerPage";
 import { TreatmentPlansPanel } from "./treatmentplan/TreatmentPlansPanel";
 import { BillingPanel } from "./billing/BillingPanel";
 import { PatientClinicalPanel } from "./clinical/PatientClinicalPanel";
@@ -245,7 +245,7 @@ export function PatientDiagnosesTab() {
 export function PatientPrescriptionsTab() {
   const { patient } = useOutletContext<WorkspaceOutlet>();
   const { hasPermission } = useAuth();
-  return <PrescriptionsPanel patient={patient} canPrescribe={hasPermission("ManagePrescriptions")} />;
+  return <PrescriptionsListPage patient={patient} canPrescribe={hasPermission("ManagePrescriptions")} />;
 }
 
 /** STORY-009: the patient's follow-up tasks. Anyone who may view them sees the list; people who may manage them can also create, edit, complete and cancel. */
@@ -262,10 +262,21 @@ export function PatientExternalCasesTab() {
   return <PatientExternalCasesPanel patientId={patient.id} canManage={hasPermission("ManageExternalCases")} />;
 }
 
+/**
+ * ALV-N042: the composer routes (`prescriptions/new`, `prescriptions/drafts/:draftId`). They sit inside the ViewPrescriptions guard; a person without ManagePrescriptions (effective permission, never the role name)
+ * is sent to the list (replace) before the composer mounts, so no draft is ever requested for them.
+ */
 export function PatientPrescriptionComposerTab() {
   const { patient } = useOutletContext<WorkspaceOutlet>();
   const { hasPermission } = useAuth();
-  return <PrescriptionWorkflowPanel patient={patient} canPrescribe={hasPermission("ManagePrescriptions")} />;
+  if (!hasPermission("ManagePrescriptions")) return <Navigate to={`/patients/${patient.id}/prescriptions`} replace />;
+  return <PrescriptionComposerPage patientId={patient.id} />;
+}
+
+/** ALV-N042: the retired "Write a prescription" tab's URL replaces itself with the prescriptions list. */
+export function LegacyPrescriptionComposerRedirect() {
+  const { patient } = useOutletContext<WorkspaceOutlet>();
+  return <Navigate to={`/patients/${patient.id}/prescriptions`} replace />;
 }
 
 export function PatientTreatmentPlanTab() {

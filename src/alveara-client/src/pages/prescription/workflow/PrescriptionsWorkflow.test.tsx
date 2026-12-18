@@ -1,20 +1,30 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { createMemoryRouter, Navigate, Outlet, RouterProvider, useParams } from "react-router-dom";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import type { PatientDetail } from "../../../services/patientsApi";
 import type { AllergyAssessment } from "../../../services/prescriptionApi";
 import type { DraftCheck, DraftView, PrescriptionRecord, SafetyCheck, WorkflowOptions } from "../../../services/prescriptionWorkflowApi";
 import type { SafetyContext, SafetyEntry } from "../../../services/safetyApi";
-import { parseQuantity, parseRefills } from "./workflowRules";
-import { PrescriptionWorkflowPanel } from "./PrescriptionWorkflowPanel";
+import { parseDose, parseQuantity, parseRefills } from "./workflowRules";
+import { PrescriptionsListPage } from "./PrescriptionsListPage";
+import { PrescriptionComposerPage } from "./PrescriptionComposerPage";
+import { NavigationGuard } from "../../../app/NavigationGuard";
+import { UnsavedChangesProvider } from "../../../contexts/UnsavedChangesContext";
+import { DISCARD_PROMPT } from "../../../hooks/useUnsavedChangesWarning";
+
+vi.mock("../../../contexts/AuthContext", async (original) => ({ ...(await original<typeof import("../../../contexts/AuthContext")>()), useAuth: () => ({ state: { kind: "signed-in" } }) }));
 
 /**
+ * ALV-N042: re-homed from PrescriptionWorkflowPanel.test.tsx onto the one Prescriptions page and its composer routes (a memory router with the app's NavigationGuard and unsaved-changes registry, the workspace's
+ * per-patient key, and the writer gate of PatientPrescriptionComposerTab). The ALV-016-C01 behaviour below is unchanged; the ALV-N042 sections at the end prove the routes, the draft ownership check, route-change
+ * isolation, the first-save URL replace, Close/Back/link navigation and the return to the list after finalizing.
+ *
  * ALV-016-C01: the prescription composer against a scripted API. The rules are proven by the backend tests and the real-backend walkthrough; what is proven here is the screen: who gets the composer, that the
  * banner says no drug-knowledge source is configured, that a draft is saved incomplete and finalized only when complete, that every wrong entry is named beside its box with what was typed kept, that a changed
  * allergy or medication list is shown and must be acknowledged, that finalizing goes through a confirmation, that cancelling needs a reason, and that a print that cannot be prepared says so.
  */
-const patient = { id: "p1" } as PatientDetail;
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
 const options: WorkflowOptions = {
@@ -53,9 +63,12 @@ const safetyOf = (): SafetyContext => ({
 
 interface Call { url: string; method: string; body: Record<string, unknown> | null }
 interface Script {
+  /** ALV-N042: per-draft GET answers (a function may return a promise the test resolves later); anything else gets `detail`. */
+  details?: Record<string, () => Response | Promise<Response>>;
+  safetyFails?: boolean;
   drafts: DraftView[]; records: PrescriptionRecord[]; detail: { draft: DraftView; safety: SafetyCheck }; loadFails: boolean; safety?: SafetyContext;
   create: (b: Record<string, unknown>) => Response; update: (b: Record<string, unknown>) => Response; check: () => Response; ack: (b: Record<string, unknown>) => Response; finalize: (b: Record<string, unknown>) => Response;
-  discard: (b: Record<string, unknown>) => Response; amend: () => Response; cancel: (b: Record<string, unknown>) => Response; discontinue: (b: Record<string, unknown>) => Response; issue: (b: Record<string, unknown>) => Response; pdf: () => Response;
+  discard: (b: Record<string, unknown>) => Response; amend: () => Response | Promise<Response>; cancel: (b: Record<string, unknown>) => Response; discontinue: (b: Record<string, unknown>) => Response; issue: (b: Record<string, unknown>) => Response; pdf: () => Response;
 }
 const okCheck = (over: Partial<DraftCheck> = {}): DraftCheck => ({ problems: [], safety: safetyCheck(), canFinalize: true, doseLimitation: options.doseLimitation, quantityLimitation: options.quantityLimitation, allergyLimitation: options.allergyLimitation, decisionSupport: options.decisionSupportMessage, ...over });
 
@@ -79,7 +92,7 @@ function stub(over: Partial<Script> = {}) {
     if (u.endsWith("/prescription-drafts") && method === "GET") return Promise.resolve(json({ patientId: "p1", drafts: script.drafts }));
     if (u.endsWith("/prescription-drafts") && method === "POST") return Promise.resolve(script.create(body!));
     if (u.endsWith("/prescription-records")) return Promise.resolve(json({ patientId: "p1", prescriptions: script.records }));
-    if (u.endsWith("/safety")) return Promise.resolve(json(script.safety ?? safetyOf()));
+    if (u.endsWith("/safety")) return Promise.resolve(script.safetyFails ? json({ error: "server_error", message: "boom" }, 500) : json(script.safety ?? safetyOf()));
     if (u.endsWith("/check")) return Promise.resolve(script.check());
     if (u.endsWith("/acknowledge-safety")) return Promise.resolve(script.ack(body!));
     if (u.endsWith("/finalize")) return Promise.resolve(script.finalize(body!));
@@ -90,15 +103,37 @@ function stub(over: Partial<Script> = {}) {
     if (u.endsWith("/issues") && method === "POST") return Promise.resolve(script.issue(body!));
     if (u.endsWith("/prescription-issues/iss1/pdf")) return Promise.resolve(script.pdf());
     if (u.includes("/api/prescription-drafts/") && method === "PUT") return Promise.resolve(script.update(body!));
+    const one = /\/api\/prescription-drafts\/([^/]+)$/.exec(u);
+    if (one && script.details?.[one[1]]) return Promise.resolve(script.details[one[1]]());
     if (u.includes("/api/prescription-drafts/")) return Promise.resolve(json(script.detail));
     return Promise.resolve(json({}));
   }));
-  return { script, calls, posts: (suffix: string) => calls.filter((c) => c.method === "POST" && c.url.endsWith(suffix)), puts: () => calls.filter((c) => c.method === "PUT") };
+  return { script, calls, posts: (suffix: string) => calls.filter((c) => c.method === "POST" && c.url.endsWith(suffix)), puts: () => calls.filter((c) => c.method === "PUT"),
+    writes: () => calls.filter((c) => c.method !== "GET" && !c.url.includes("csrf")), draftReads: () => calls.filter((c) => c.method === "GET" && c.url.includes("prescription-drafts")) };
 }
 
+/** The workspace stand-in: content keyed by the URL's patient (as PatientWorkspacePage does), the list, and the composer behind the writer gate (as PatientPrescriptionComposerTab does). */
+function Workspace() { const { patientId = "" } = useParams(); return <div key={patientId}><Outlet /></div>; }
+function ListRoute({ canPrescribe }: { canPrescribe: boolean }) { const { patientId = "" } = useParams(); return <PrescriptionsListPage patient={{ id: patientId } as PatientDetail} canPrescribe={canPrescribe} />; }
+function ComposerRoute({ canPrescribe }: { canPrescribe: boolean }) {
+  const { patientId = "" } = useParams();
+  return canPrescribe ? <PrescriptionComposerPage patientId={patientId} /> : <Navigate to={`/patients/${patientId}/prescriptions`} replace />;
+}
+let router: ReturnType<typeof createMemoryRouter>;
+function renderAt(entries: string[], canPrescribe = true) {
+  router = createMemoryRouter([{ path: "/patients/:patientId", element: <><NavigationGuard /><Workspace /></>, children: [
+    { path: "prescriptions", element: <ListRoute canPrescribe={canPrescribe} /> },
+    { path: "prescriptions/new", element: <ComposerRoute canPrescribe={canPrescribe} /> },
+    { path: "prescriptions/drafts/:draftId", element: <ComposerRoute canPrescribe={canPrescribe} /> },
+  ] }], { initialEntries: entries, initialIndex: entries.length - 1 });
+  return render(<UnsavedChangesProvider><RouterProvider router={router} /></UnsavedChangesProvider>);
+}
+const LIST = "/patients/p1/prescriptions";
+const here = () => router.state.location.pathname;
 async function open(canPrescribe = true) {
-  const view = render(<PrescriptionWorkflowPanel patient={patient} canPrescribe={canPrescribe} />);
-  await screen.findByRole("heading", { name: "Prescription composer" });
+  const view = renderAt([LIST], canPrescribe);
+  await screen.findByRole("heading", { name: "Prescriptions", level: 2 });
+  await screen.findByRole("heading", { name: "Prescriptions on record" });
   return view;
 }
 
@@ -119,7 +154,7 @@ async function fillComplete(user: User) {
   await user.selectOptions(c.getByLabelText("Quantity unit"), "capsule");
   await user.type(c.getByLabelText("Refills"), "0");
 }
-async function newDraft(user: User) { await user.click(screen.getByRole("button", { name: "New prescription draft" })); await screen.findByRole("form", { name: "Prescription composer" }); }
+async function newDraft(user: User) { await user.click(screen.getByRole("button", { name: "New prescription" })); await screen.findByRole("form", { name: "Prescription composer" }); }
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
@@ -146,7 +181,8 @@ describe("who sees what", () => {
   it("gives a read-only role the finalized prescriptions and the print buttons but no composer and no action", async () => {
     stub({ records: [recordOf()] });
     await open(false);
-    expect(screen.queryByRole("button", { name: "New prescription draft" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "New prescription" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Continue draft/ })).not.toBeInTheDocument();
     expect(screen.queryByText("Drafts")).not.toBeInTheDocument();
     expect(screen.getByText(/You can read and print these but your role cannot prescribe/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Print Amoxicillin (PDF)" })).toBeInTheDocument();
@@ -156,9 +192,9 @@ describe("who sees what", () => {
 
   it("says it could not load rather than showing an empty list", async () => {
     stub({ loadFails: true });
-    render(<PrescriptionWorkflowPanel patient={patient} canPrescribe />);
+    renderAt([LIST]);
     expect(await screen.findByText("Could not load the prescriptions")).toBeInTheDocument();
-    expect(screen.queryByText(/No finalized prescription/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/No prescription has been recorded/)).not.toBeInTheDocument();
   });
 
   it("shows what the shared safety framework knows while prescribing: allergies, current medications, other active alerts and what was never reviewed", async () => {
@@ -261,7 +297,7 @@ describe("a draft", () => {
     const s = stub({ drafts: [draftOf()] });
     const user = userEvent.setup();
     await open();
-    await user.click(await screen.findByRole("button", { name: "Open draft Amoxicillin" }));
+    await user.click(await screen.findByRole("button", { name: "Continue draft Amoxicillin" }));
     await screen.findByRole("form", { name: "Prescription composer" });
     await user.click(composer().getByRole("button", { name: "Discard draft" }));
     expect(s.posts("/discard")).toHaveLength(0);
@@ -378,7 +414,7 @@ describe("a changed allergy or medication list", () => {
     const s = stub({ drafts: [draftOf()], detail: changed(), check: () => json(okCheck({ canFinalize: false, safety: changed().safety })) });
     const user = userEvent.setup();
     await open();
-    await user.click(await screen.findByRole("button", { name: "Open draft Amoxicillin" }));
+    await user.click(await screen.findByRole("button", { name: "Continue draft Amoxicillin" }));
     const alert = await screen.findByRole("alert", { name: /changed since you last looked/ });
     expect(within(alert).getByText("Allergy: Latex (low), Rash")).toBeInTheDocument();
     expect(within(alert).getByText("Medication: Warfarin, 5 mg daily")).toBeInTheDocument();
@@ -399,7 +435,7 @@ describe("a changed allergy or medication list", () => {
       acknowledged && String(u).endsWith("/api/prescription-drafts/d1") && (i?.method ?? "GET") === "GET" ? Promise.resolve(json(calm)) : base(u, i));
     const user = userEvent.setup();
     await open();
-    await user.click(await screen.findByRole("button", { name: "Open draft Amoxicillin" }));
+    await user.click(await screen.findByRole("button", { name: "Continue draft Amoxicillin" }));
     await user.click(await screen.findByRole("button", { name: "I have read the changes" }));
     await waitFor(() => expect(screen.queryByRole("alert", { name: /changed since you last looked/ })).not.toBeInTheDocument());
     expect(s.posts("/acknowledge-safety")[0].body).toEqual({ rowVersion: "rv1", seenFingerprint: "fp2" });
@@ -416,7 +452,7 @@ describe("the finalized prescriptions", () => {
       recordOf({ id: "d", medication: "Codeine", status: "Superseded" }),
     ] });
     await open();
-    const list = screen.getByRole("list", { name: "Finalized prescriptions" });
+    const list = screen.getByRole("list", { name: "Prescriptions on record" });
     expect(within(list).getByText(/Cancelled: it should not be taken or dispensed/)).toBeInTheDocument();
     expect(within(list).getByText(/Superseded: it was replaced by an amendment/)).toBeInTheDocument();
     expect(within(list).getByText(/Saved before instructions, quantity and refills were recorded/)).toBeInTheDocument();
@@ -465,6 +501,32 @@ describe("the finalized prescriptions", () => {
     expect(await screen.findByText(/An amendment was started as a draft. The original stays active until you finalize it./)).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Amend a prescription (draft)" })).toBeInTheDocument();
     expect(s.posts("/amend")).toHaveLength(1);
+  });
+});
+
+describe("ALV-N042 R02: a late Amend answer", () => {
+  it("does not take the user back to the first patient once they have left that list, and the draft stays in that patient's Drafts", async () => {
+    const lateAmend = deferred();
+    const s = stub({ records: [recordOf()], amend: () => lateAmend.promise });
+    const user = userEvent.setup();
+    renderAt([LIST]);
+    await user.click(await screen.findByRole("button", { name: "Amend Amoxicillin" }));
+    expect(s.posts("/amend")).toHaveLength(1);
+    await act(async () => { await router.navigate("/patients/p2/prescriptions"); });
+    const newOnB = await screen.findByRole("button", { name: "New prescription" });
+    newOnB.focus();
+    await act(async () => { lateAmend.resolve(json({ draft: draftOf({ id: "d9", supersedesPrescriptionId: "rx1" }), replayed: false })); });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(here()).toBe("/patients/p2/prescriptions");
+    expect(screen.queryByRole("form", { name: "Prescription composer" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/An amendment (was started|of this prescription)/)).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(newOnB);
+    expect(s.draftReads().filter((c) => /prescription-drafts\/d9$/.test(c.url))).toEqual([]);
+    expect(s.posts("/amend")).toHaveLength(1);                                     // no compensating write
+    // back on patient A's list the server's draft is offered as usual
+    s.script.drafts = [draftOf({ id: "d9", supersedesPrescriptionId: "rx1" })];
+    await act(async () => { await router.navigate(LIST); });
+    expect(await screen.findByRole("button", { name: "Continue draft Amoxicillin" })).toBeInTheDocument();
   });
 });
 
@@ -544,6 +606,286 @@ describe("accessibility", () => {
     await fillComplete(user);
     await user.click(composer().getByRole("button", { name: "Finalize…" }));
     await screen.findByRole("region", { name: "Confirm finalization" });
+    expect(await axe(view.container)).toHaveNoViolations();
+  });
+});
+
+// ---------- ALV-N042: ported from the retired STORY-016 PrescriptionsPanel.test.tsx and PrescriptionList.test.tsx (list, safety panel and dose-box behaviour) ----------
+
+describe("the dose box (moved from the retired quick form, unchanged)", () => {
+  it.each([["", null, false], ["  ", null, false], ["400", 400, false], ["2.5", 2.5, false], [" 12.345 ", 12.345, false], ["1e3", null, true], ["-5", null, true], ["5 mg", null, true], ["1,5", null, true], [".5", null, true]])(
+    "reads %j as %j (problem: %s)", (text, value, problem) => {
+      const r = parseDose(text);
+      expect(r.value).toBe(value);
+      expect(r.problem !== null).toBe(problem);
+    });
+});
+
+describe("the one prescriptions list (STORY-016 list and safety panel, ported)", () => {
+  it("shows a reader the read-only safety panel and every prescription on record, asks for no draft, and offers no way to write", async () => {
+    const s = stub({ records: [recordOf()] });
+    await open(false);
+    const panel = within(screen.getByRole("complementary", { name: "Patient safety" }));
+    expect(await panel.findByText(/Latex/)).toBeInTheDocument();
+    expect(panel.getByText(/drug interactions, and whether a dose is clinically appropriate/)).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Prescriptions on record" })).toHaveTextContent("Amoxicillin");
+    expect(s.draftReads()).toEqual([]);                                                                    // a reader's list never asks for drafts
+    expect(screen.queryByRole("form")).not.toBeInTheDocument();
+  });
+
+  it("offers a writer New prescription and Continue draft {medication}, and no edit or delete of a record", async () => {
+    stub({ drafts: [draftOf()], records: [recordOf()] });
+    await open();
+    expect(screen.getByRole("button", { name: "New prescription" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Continue draft Amoxicillin" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^(edit|delete|remove)/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Write a prescription" })).not.toBeInTheDocument();
+  });
+
+  it("lists each prescription with who prescribed it and when, and its allergy result in words that are never a clearance", async () => {
+    stub({ records: [recordOf({ medication: "Penicillin V", allergyOutcome: "RecordedAllergyMatch", allergyMatches: "Penicillin", reviewNote: "Childhood rash; tolerated since." }), recordOf({ id: "rx2" })] });
+    await open(false);
+    const items = within(screen.getByRole("list", { name: "Prescriptions on record" })).getAllByRole("listitem").filter((li) => li.classList.contains("alv-rx__item"));
+    expect(items[0]).toHaveTextContent("Prescribed by Dr. Okafor");
+    expect(items[0]).toHaveTextContent("matched a recorded allergy (Penicillin); the prescriber reviewed it");
+    expect(items[0]).toHaveTextContent("Prescriber's review: Childhood rash; tolerated since.");
+    expect(items[1]).toHaveTextContent("a name comparison, not a clearance");
+  });
+
+  it("shows both amendment sentences and keeps a quick entry amendable but not printable", async () => {
+    stub({ records: [
+      recordOf({ id: "new", medication: "Amoxicillin", supersedesPrescriptionId: "old" }),
+      recordOf({ id: "old", medication: "Amoxicillin", status: "Superseded", supersededByPrescriptionId: "new" }),
+      recordOf({ id: "quick", medication: "Ibuprofen", hasDetails: false, instructions: null, quantityValue: null, quantityUnit: null, refills: null, events: [] }),
+    ] });
+    await open();
+    const items = within(screen.getByRole("list", { name: "Prescriptions on record" })).getAllByRole("listitem").filter((li) => li.classList.contains("alv-rx__item"));
+    expect(items[0]).toHaveTextContent("This is an amendment; it replaces an earlier version (listed below).");
+    expect(items[1]).toHaveTextContent("Superseded: it was replaced by an amendment.");
+    expect(items[1]).toHaveTextContent("Replaced by a later amendment (listed above).");
+    expect(items[2]).toHaveTextContent("Saved before instructions, quantity and refills were recorded. Amend it to add them; it cannot be printed until then.");
+    expect(within(items[2]).getByRole("button", { name: "Amend Ibuprofen" })).toBeInTheDocument();
+    expect(within(items[2]).queryByRole("button", { name: /PDF/ })).not.toBeInTheDocument();
+  });
+
+  it("says an empty list means none recorded here, not that none was given", async () => {
+    stub();
+    await open(false);
+    expect(screen.getByText(/means none has been recorded here, not that none was ever given/)).toBeInTheDocument();
+  });
+
+  it("says the safety context could not be read and never draws that as no allergies", async () => {
+    stub({ safetyFails: true });
+    await open();
+    const panel = within(screen.getByRole("complementary", { name: "Patient safety" }));
+    expect(await panel.findByText(/could not be loaded, so they are not shown here/)).toBeInTheDocument();
+    expect(panel.queryByText(/No allergy is recorded/)).not.toBeInTheDocument();
+  });
+
+  it("names what is not established in words and never draws a missing list as none", async () => {
+    const gaps = safetyOf();
+    gaps.entries = [];
+    gaps.gaps = [{ section: "Allergy", status: "NotReviewed", message: "Allergies have not been reviewed. Nothing listed here does not mean none." }] as SafetyContext["gaps"];
+    stub({ safety: gaps });
+    await open(false);
+    const panel = within(screen.getByRole("complementary", { name: "Patient safety" }));
+    expect(await panel.findByText("Allergies have not been reviewed. Nothing listed here does not mean none.")).toBeInTheDocument();
+  });
+});
+
+// ---------- ALV-N042: routes, draft ownership, isolation and navigation ----------
+
+const deferred = () => { let resolve!: (r: Response) => void; const promise = new Promise<Response>((r) => { resolve = r; }); return { promise, resolve }; };
+const notFound = () => json({ error: "draft_not_found", message: "That draft was not found." }, 404);
+
+describe("ALV-N042 draft ownership: nothing of a draft is drawn until it is this patient's and still open", () => {
+  const cases: [string, Partial<Script>, string][] = [
+    ["another patient's draft", { details: { d1: () => json({ draft: draftOf({ patientId: "p2", medication: "Warfarin" }), safety: safetyCheck() }) } }, "This draft does not belong to this patient."],
+    ["an unknown draft", { details: { d1: notFound } }, "This draft was not found."],
+    ["a finalized draft", { details: { d1: () => json({ draft: draftOf({ status: "Finalized", medication: "Warfarin" }), safety: safetyCheck() }) } }, "This draft is no longer open."],
+    ["a discarded draft", { details: { d1: () => json({ draft: draftOf({ status: "Discarded", medication: "Warfarin" }), safety: safetyCheck() }) } }, "This draft is no longer open."],
+  ];
+  for (const [what, over, message] of cases) {
+    it(`shows only the message and the list link for ${what}, with no draft data, no composer action and no write`, async () => {
+      const s = stub(over);
+      renderAt([`${LIST}/drafts/d1`]);
+      expect(await screen.findByRole("alert")).toHaveTextContent(message);
+      expect(screen.getByRole("link", { name: "Prescriptions" })).toHaveAttribute("href", LIST);
+      expect(screen.queryByText(/Warfarin/)).not.toBeInTheDocument();
+      expect(screen.queryByRole("form")).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Save draft|Finalize|Discard|Close/ })).not.toBeInTheDocument();
+      expect(s.writes()).toEqual([]);
+    });
+  }
+
+  it("shows nothing of the draft while it loads", async () => {
+    const pending = deferred();
+    stub({ details: { d1: () => pending.promise } });
+    renderAt([`${LIST}/drafts/d1`]);
+    expect(await screen.findByText("Loading the draft…")).toBeInTheDocument();
+    expect(screen.queryByRole("form")).not.toBeInTheDocument();
+    await act(async () => { pending.resolve(json({ draft: draftOf(), safety: safetyCheck() })); });
+    expect(await screen.findByRole("form", { name: "Prescription composer" })).toBeInTheDocument();
+  });
+
+  it("offers a retry and the list link when the draft could not be loaded, and opens it when the retry works", async () => {
+    let first = true;
+    stub({ details: { d1: () => { if (first) { first = false; return json({ error: "server_error", message: "boom" }, 500); } return json({ draft: draftOf(), safety: safetyCheck() }); } } });
+    const user = userEvent.setup();
+    renderAt([`${LIST}/drafts/d1`]);
+    expect(await screen.findByRole("alert")).toHaveTextContent("This draft could not be loaded. Check your connection and try again.");
+    expect(screen.getByRole("link", { name: "Prescriptions" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByLabelText("Medication")).toHaveValue("Amoxicillin");
+  });
+});
+
+describe("ALV-N042 route-change isolation", () => {
+  it("never shows an earlier draft under a later URL, and ignores a late answer for it", async () => {
+    const lateA = deferred();
+    const s = stub({ details: {
+      dA: () => lateA.promise,
+      dB: () => json({ draft: draftOf({ id: "dB", patientId: "p2", medication: "Naproxen" }), safety: safetyCheck() }),
+    } });
+    renderAt(["/patients/p1/prescriptions/drafts/dA"]);
+    await screen.findByText("Loading the draft…");
+    await act(async () => { await router.navigate("/patients/p2/prescriptions/drafts/dB"); });
+    expect(await screen.findByLabelText("Medication")).toHaveValue("Naproxen");
+    await act(async () => { lateA.resolve(json({ draft: draftOf({ id: "dA", patientId: "p1", medication: "Warfarin" }), safety: safetyCheck() })); });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByText(/Warfarin/)).not.toBeInTheDocument();
+    expect(screen.queryByDisplayValue("Warfarin")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Medication")).toHaveValue("Naproxen");
+    expect(s.writes()).toEqual([]);
+  });
+
+  it("starts a fresh composer when moving from one draft to another of the same patient", async () => {
+    stub({ details: {
+      d1: () => json({ draft: draftOf(), safety: safetyCheck() }),
+      d2: () => json({ draft: draftOf({ id: "d2", medication: "Naproxen" }), safety: safetyCheck() }),
+    } });
+    const user = userEvent.setup();
+    renderAt([`${LIST}/drafts/d1`]);
+    await user.type(await screen.findByLabelText("Instructions for the patient"), " Extra.");
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    await act(async () => { await router.navigate(`${LIST}/drafts/d2`); });
+    expect(await screen.findByDisplayValue("Naproxen")).toBeInTheDocument();
+    expect(screen.queryByDisplayValue(/Extra\./)).not.toBeInTheDocument();
+  });
+});
+
+describe("ALV-N042 first save, refresh and leaving", () => {
+  it("replaces /new with the draft URL on the first save and keeps everything typed in the same composer", async () => {
+    const s = stub();
+    const user = userEvent.setup();
+    renderAt([LIST, `${LIST}/new`]);
+    await screen.findByRole("form", { name: "Prescription composer" });
+    await fillCore(user);
+    const box = composer().getByLabelText("Medication");
+    await user.type(composer().getByLabelText("Instructions for the patient"), "Typed but not yet saved");
+    await user.click(composer().getByRole("button", { name: "Save draft" }));
+    await waitFor(() => expect(here()).toBe(`${LIST}/drafts/d1`));
+    expect(router.state.historyAction).toBe("REPLACE");
+    expect(composer().getByLabelText("Medication")).toBe(box);                                             // the same element: the composer was not remounted
+    expect(composer().getByLabelText("Instructions for the patient")).toHaveValue("Typed but not yet saved");
+    expect(screen.getByText("Draft saved. Nothing is final until you finalize it.")).toBeInTheDocument();
+    expect(s.draftReads().filter((c) => c.url.endsWith("/api/prescription-drafts/d1"))).toEqual([]);        // nothing was re-read: the instance kept its own draft
+    // Back from the draft URL goes where Back from /new would have gone: the list
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    await act(async () => { await router.navigate(-1); });
+    expect(here()).toBe(LIST);
+  });
+
+  it("reopens the saved draft by its URL (a refresh)", async () => {
+    stub({ details: { d1: () => json({ draft: draftOf({ instructions: "Saved words." }), safety: safetyCheck() }) } });
+    renderAt([`${LIST}/drafts/d1`]);
+    expect(await screen.findByLabelText("Instructions for the patient")).toHaveValue("Saved words.");
+  });
+
+  it("asks before Back, the Prescriptions link or Close discard unsaved edits, and stays when the answer is no", async () => {
+    stub({ drafts: [draftOf()], details: { d1: () => json({ draft: draftOf(), safety: safetyCheck() }) } });
+    const user = userEvent.setup();
+    await open();
+    await user.click(await screen.findByRole("button", { name: "Continue draft Amoxicillin" }));
+    await user.type(await screen.findByLabelText("Instructions for the patient"), " More.");
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    await act(async () => { await router.navigate(-1); });
+    await user.click(screen.getByRole("link", { name: "Prescriptions" }));
+    await user.click(composer().getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(confirm).toHaveBeenCalledTimes(3));
+    expect(confirm).toHaveBeenCalledWith(DISCARD_PROMPT);
+    expect(here()).toBe(`${LIST}/drafts/d1`);
+    expect(composer().getByLabelText("Instructions for the patient")).toHaveValue("Take one capsule with food. More.");
+  });
+});
+
+describe("ALV-N042 Close", () => {
+  it("from a composer the list opened goes Back, so a later Back does not reopen it", async () => {
+    stub({ drafts: [draftOf()], details: { d1: () => json({ draft: draftOf(), safety: safetyCheck() }) } });
+    const user = userEvent.setup();
+    await open();
+    await user.click(await screen.findByRole("button", { name: "Continue draft Amoxicillin" }));
+    await screen.findByRole("form", { name: "Prescription composer" });
+    expect(here()).toBe(`${LIST}/drafts/d1`);
+    await user.click(composer().getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(here()).toBe(LIST));
+    expect(router.state.historyAction).toBe("POP");                                                       // the composer's entry is behind us, not a new entry in front
+    await screen.findByRole("heading", { name: "Prescriptions on record" });
+  });
+
+  it("from a composer opened directly replaces it with that patient's list", async () => {
+    stub({ details: { d1: () => json({ draft: draftOf(), safety: safetyCheck() }) } });
+    const user = userEvent.setup();
+    renderAt(["/somewhere-else", `${LIST}/drafts/d1`]);
+    await screen.findByRole("form", { name: "Prescription composer" });
+    await user.click(composer().getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(here()).toBe(LIST));
+    expect(router.state.historyAction).toBe("REPLACE");
+  });
+});
+
+describe("ALV-N042 after finalizing", () => {
+  it("returns (replace) to the verified patient's list, focuses the new record and announces the existing message", async () => {
+    stub({ records: [recordOf({ id: "rx0", medication: "Naproxen" }), recordOf()], details: { d1: () => json({ draft: draftOf(), safety: safetyCheck() }) } });
+    const user = userEvent.setup();
+    renderAt([LIST, `${LIST}/drafts/d1`]);
+    await screen.findByRole("form", { name: "Prescription composer" });
+    await user.click(composer().getByRole("button", { name: "Finalize…" }));
+    await user.click(await screen.findByRole("button", { name: "Finalize prescription" }));
+    await waitFor(() => expect(here()).toBe(LIST));
+    expect(router.state.historyAction).toBe("REPLACE");
+    expect(await screen.findByText("Amoxicillin finalized and logged.")).toHaveAttribute("role", "status");     // announced in the list's polite status line
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Amoxicillin", level: 4 })).toHaveFocus());
+    expect(router.state.location.state).toBeNull();                                                        // a refresh does not announce it again
+  });
+
+  it("returns to the list with the existing message after a discard", async () => {
+    stub({ details: { d1: () => json({ draft: draftOf(), safety: safetyCheck() }) } });
+    const user = userEvent.setup();
+    renderAt([LIST, `${LIST}/drafts/d1`]);
+    await screen.findByRole("form", { name: "Prescription composer" });
+    await user.click(composer().getByRole("button", { name: "Discard draft" }));
+    await user.click(composer().getByRole("button", { name: "Confirm discard" }));
+    await waitFor(() => expect(here()).toBe(LIST));
+    expect(await screen.findByText("The draft was discarded. It is kept in the record and cannot be finalized.")).toBeInTheDocument();
+  });
+});
+
+describe("ALV-N042 the composer page", () => {
+  it("keeps the banner, the safety panel and a Prescriptions link, and focuses its heading when it opens", async () => {
+    stub({ details: { d1: () => json({ draft: draftOf(), safety: safetyCheck() }) } });
+    renderAt([`${LIST}/drafts/d1`]);
+    await screen.findByRole("form", { name: "Prescription composer" });
+    expect(screen.getByRole("note")).toHaveTextContent("Not configured");
+    expect(screen.getByRole("complementary", { name: "Patient safety" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Prescriptions" })).toHaveAttribute("href", LIST);
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Prescription composer", level: 2 })).toHaveFocus());
+  });
+
+  it("has no accessibility violations for an ownership refusal", async () => {
+    stub({ details: { d1: notFound } });
+    const view = renderAt([`${LIST}/drafts/d1`]);
+    await screen.findByRole("alert");
     expect(await axe(view.container)).toHaveNoViolations();
   });
 });
