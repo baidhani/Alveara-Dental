@@ -52,7 +52,7 @@ describe("the revision history", () => {
     const api = stubApi({ plans: [plan({ currentRevision: 3 })], respond: handlers() });
     await open();
     expect(gets(api, "/revisions")).toHaveLength(0);
-    await user.click(screen.getByRole("button", { name: "Show revision history" }));
+    await user.click(screen.getByRole("tab", { name: "Versions" }));
     const list = await screen.findByRole("list", { name: "Revisions of Gum health plan" });
     const items = within(list).getAllByRole("listitem");
     expect(items).toHaveLength(3);
@@ -65,7 +65,8 @@ describe("the revision history", () => {
     expect(items[2]).toHaveTextContent("Reason: Phased for healing");
     expect(items[2]).toHaveTextContent("2 procedures, $160.00, 2 phases");
     expect(items[0]).toHaveTextContent("1 procedure, $100.00, 0 phases");
-    await user.click(screen.getByRole("button", { name: "Hide revision history" }));
+    // ALV-N038: leaving the Versions tab hides the list (it stays mounted, so it is kept, but is no longer shown or in the accessibility tree)
+    await user.click(screen.getByRole("tab", { name: "Procedures" }));
     expect(screen.queryByRole("list", { name: "Revisions of Gum health plan" })).not.toBeInTheDocument();
   });
 
@@ -73,7 +74,7 @@ describe("the revision history", () => {
     const user = userEvent.setup();
     stubApi({ plans: [plan({ currentRevision: 3 })], respond: handlers() });
     await open();
-    await user.click(screen.getByRole("button", { name: "Show revision history" }));
+    await user.click(screen.getByRole("tab", { name: "Versions" }));
     await user.click(await screen.findByRole("button", { name: "View revision 3" }));
     const view = await screen.findByRole("region", { name: "Revision 3 as saved" });
     expect(view).toHaveTextContent("Revision 3 as saved: Gum health plan");
@@ -97,7 +98,7 @@ describe("comparing two revisions", () => {
     const user = userEvent.setup();
     const api = stubApi({ plans: [plan({ currentRevision: 3 })], respond: handlers() });
     await open();
-    await user.click(screen.getByRole("button", { name: "Show revision history" }));
+    await user.click(screen.getByRole("tab", { name: "Versions" }));
     const form = within(await screen.findByRole("form", { name: "Compare two revisions" }));
     expect(form.getByLabelText("Compare revision")).toHaveValue("2");
     expect(form.getByLabelText("with revision")).toHaveValue("3");
@@ -118,7 +119,7 @@ describe("comparing two revisions", () => {
     const user = userEvent.setup();
     const api = stubApi({ plans: [plan({ currentRevision: 3 })], respond: handlers({ "/revisions/compare": () => json(comparison({ from: three[0], title: { from: "Old title", to: "Gum health plan" } })) }) });
     await open();
-    await user.click(screen.getByRole("button", { name: "Show revision history" }));
+    await user.click(screen.getByRole("tab", { name: "Versions" }));
     const form = within(await screen.findByRole("form", { name: "Compare two revisions" }));
     await user.selectOptions(form.getByLabelText("Compare revision"), "1");
     await user.click(form.getByRole("button", { name: "Compare" }));
@@ -130,7 +131,7 @@ describe("comparing two revisions", () => {
     const user = userEvent.setup();
     stubApi({ plans: [plan({ currentRevision: 3 })], respond: handlers({ "/revisions/compare": () => json(comparison({ clinicalRationale: null, phasesAdded: [], itemsWithdrawn: [], itemsMoved: [], estimateFrom: 160, estimateTo: 160, estimateDelta: 0 })) }) });
     await open();
-    await user.click(screen.getByRole("button", { name: "Show revision history" }));
+    await user.click(screen.getByRole("tab", { name: "Versions" }));
     await user.click(within(await screen.findByRole("form", { name: "Compare two revisions" })).getByRole("button", { name: "Compare" }));
     const c = await screen.findByRole("region", { name: /Changes from revision/ });
     expect(c).toHaveTextContent("No differences in the title, words, phases or procedures.");
@@ -140,7 +141,7 @@ describe("comparing two revisions", () => {
     stubApi({ plans: [plan()], respond: handlers({ "/revisions": () => json([three[0]]) }) });
     document.body.innerHTML = "";
     await open();
-    await user.click(screen.getByRole("button", { name: "Show revision history" }));
+    await user.click(screen.getByRole("tab", { name: "Versions" }));
     await screen.findByRole("list", { name: "Revisions of Gum health plan" });
     expect(screen.queryByRole("form", { name: "Compare two revisions" })).not.toBeInTheDocument();
   });
@@ -151,7 +152,7 @@ describe("when it cannot load", () => {
     const user = userEvent.setup();
     stubApi({ plans: [plan()], respond: handlers({ "/revisions": () => json({ error: "server_error", message: "boom" }, 500) }) });
     await open();
-    await user.click(screen.getByRole("button", { name: "Show revision history" }));
+    await user.click(screen.getByRole("tab", { name: "Versions" }));
     expect(await screen.findByText(/Could not load the revision history\. Do not assume there is none/)).toBeInTheDocument();
     expect(screen.queryByRole("list", { name: /Revisions of/ })).not.toBeInTheDocument();
   });
@@ -160,7 +161,7 @@ describe("when it cannot load", () => {
     const user = userEvent.setup();
     stubApi({ plans: [plan({ currentRevision: 3 })], respond: handlers({ "/revisions/compare": () => json({ error: "server_error", message: "boom" }, 500) }) });
     await open();
-    await user.click(screen.getByRole("button", { name: "Show revision history" }));
+    await user.click(screen.getByRole("tab", { name: "Versions" }));
     await user.click(within(await screen.findByRole("form", { name: "Compare two revisions" })).getByRole("button", { name: "Compare" }));
     expect(await screen.findByText("Could not load that. Nothing on screen has changed; try again.")).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Revisions of Gum health plan" })).toBeInTheDocument();
@@ -170,7 +171,7 @@ describe("when it cannot load", () => {
     const user = userEvent.setup();
     stubApi({ plans: [plan({ currentRevision: 3 })], respond: handlers() });
     await open();
-    await user.click(screen.getByRole("button", { name: "Show revision history" }));
+    await user.click(screen.getByRole("tab", { name: "Versions" }));
     await user.click(await screen.findByRole("button", { name: "View revision 3" }));
     await user.click(within(screen.getByRole("form", { name: "Compare two revisions" })).getByRole("button", { name: "Compare" }));
     await screen.findByRole("region", { name: "Changes from revision 2 to revision 3" });

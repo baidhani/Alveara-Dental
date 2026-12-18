@@ -1,0 +1,146 @@
+import { test, expect } from "./support/realBackendTest";
+import type { Browser, BrowserContext, Page } from "@playwright/test";
+import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { createAccount } from "./support/testAccounts";
+
+// TEMPORARY (ALV-N038 verification only, never committed): the R01 capture with the SAME synthetic seed and viewports, measured on the new layout (AFTER), plus the
+// horizontal-overflow and keyboard scroll-into-view checks of AC-11. No assertion here is a product check except the AC-11 checks, which are recorded and asserted.
+
+test.describe.configure({ mode: "serial" });
+const OUT = process.env.N038_CAPTURE_E2E_OUT ?? path.join(process.cwd(), "n038-capture-out");
+mkdirSync(OUT, { recursive: true });
+const PASSWORD = "plan-pass-1!";
+let admin: Page; let adminContext: BrowserContext; let dentistContext: BrowserContext; let dentist: Page;
+let patientId = ""; let stamp = 0;
+const metrics: Record<string, unknown> = {};
+
+const csrf = async (page: Page) => (await (await page.request.get("/api/auth/csrf-token")).json()).token as string;
+async function api(page: Page, method: "post" | "put" | "get", url: string, data?: unknown, headers: Record<string, string> = {}) {
+  const h = method === "get" ? headers : { "X-CSRF-Token": await csrf(page), ...headers };
+  const r = await page.request[method](url, method === "get" ? { headers: h } : { headers: h, data });
+  const body = (await r.json().catch(() => ({}))) as any;
+  expect(r.status(), `${method} ${url}: ${JSON.stringify(body).slice(0, 300)}`).toBeLessThan(300);
+  return body;
+}
+async function signIn(page: Page, username: string, password: string) {
+  await page.goto("/login");
+  await page.getByLabel("Username").fill(username);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+}
+
+test.beforeAll(async ({ browser }: { browser: Browser }) => {
+  stamp = Date.now();
+  adminContext = await browser.newContext(); admin = await adminContext.newPage();
+  expect((await createAccount(admin.request, { username: `admin-${stamp}`, password: "admin-password-1!", role: "Admin" })).ok()).toBeTruthy();
+  await signIn(admin, `admin-${stamp}`, "admin-password-1!");
+  const reg = await createAccount(admin.request, { username: `dentist-${stamp}`, password: PASSWORD, role: "Unassigned" });
+  const { id } = await reg.json();
+  const t = await csrf(admin);
+  await admin.request.put(`/api/auth/${id}/role`, { headers: { "X-CSRF-Token": t }, data: { role: "Dentist" } });
+  await admin.request.put(`/api/auth/${id}/enabled`, { headers: { "X-CSRF-Token": t }, data: { enabled: true } });
+  await api(admin, "post", "/api/test-support/staff-profiles", { displayName: "Dr. Sample Dentist", userAccountId: id });
+  dentistContext = await browser.newContext(); dentist = await dentistContext.newPage();
+  await signIn(dentist, `dentist-${stamp}`, PASSWORD);
+});
+test.afterAll(async () => { writeFileSync(path.join(OUT, "metrics-after.json"), JSON.stringify(metrics, null, 2)); await dentistContext?.close(); await adminContext?.close(); });
+
+test("seed synthetic plans (identical to the R01 baseline seed)", async () => {
+  const p = await api(admin, "post", "/api/patients", { firstName: "Sample", lastName: "Patient", dateOfBirth: "1980-01-01", sex: "Female", phone: "555-010-0199", addressLine1: "1 Test St", city: "Austin", state: "TX", postalCode: "78701" }, { "Idempotency-Key": `n038-p-${stamp}` });
+  patientId = p.id;
+  const e = await api(dentist, "post", `/api/patients/${patientId}/encounters`, {}, { "Idempotency-Key": `n038-e-${stamp}` });
+  const dx = async (label: string, k: string) => (await api(dentist, "post", `/api/patients/${patientId}/diagnoses`, { idempotencyKey: `n038-${k}-${stamp}`, encounterId: e.id, label, toothKey: null, notes: null, treatmentPlanReference: null })).id as string;
+  const d1 = await dx("Chronic periodontitis", "d1"); const d2 = await dx("Caries, lower left", "d2");
+  const proc = async (code: string, description: string, category: string, fee: number) => (await api(admin, "post", "/api/procedures", { codeSystem: "Local", code, description, category, scope: "WholeMouth", fee })).summary.id as string;
+  const perio = await proc("PERIO-1", "Periodontal maintenance", "Periodontic", 120);
+  const scale = await proc("SRP-1", "Scaling and root planing", "Periodontic", 210);
+  const fill = await proc("FILL-1", "Composite filling", "Restorative", 95);
+  const xray = await proc("XR-1", "Bitewing radiographs", "Diagnostic", 60);
+  const item = (diagnosisId: string, procedureId: string) => ({ diagnosisId, procedureId, toothKey: null, surface: null });
+  let plan = await api(dentist, "post", `/api/patients/${patientId}/treatment-plans`, { idempotencyKey: `n038-tp1-${stamp}`, title: "Comprehensive care plan", items: [item(d1, scale), item(d1, perio), item(d2, fill), item(d2, xray)] });
+  plan = await api(dentist, "post", `/api/treatment-plans/${plan.id}/revise`, { rowVersion: plan.rowVersion, reason: "Split into visits", reviseAnyway: false,
+    clinicalRationale: "Generalised bleeding on probing with 5-6 mm pockets in two quadrants. Stabilise periodontal health first, then restore.",
+    patientExplanation: "We will first treat the gums over two visits, then fill the lower left tooth.",
+    phases: [{ number: 1, name: "Visit 1 - gums", plannedVisit: "First available", targetDate: null }, { number: 2, name: "Visit 2 - restore", plannedVisit: "Two weeks later", targetDate: null }] });
+  const [i1, i2, i3, i4] = plan.items.map((x: any) => x.id);
+  plan = await api(dentist, "post", `/api/treatment-plans/${plan.id}/revise`, { rowVersion: plan.rowVersion, reason: "Place procedures", reviseAnyway: false,
+    placements: [{ itemId: i1, phaseNumber: 1 }, { itemId: i4, phaseNumber: 1 }, { itemId: i2, phaseNumber: 2 }, { itemId: i3, phaseNumber: 2 }] });
+  plan = await api(dentist, "post", `/api/treatment-plans/${plan.id}/items/${i1}/decision`, { rowVersion: plan.rowVersion, decision: "Accepted", reason: null, decidedByName: "Sample Patient" });
+  plan = await api(dentist, "post", `/api/treatment-plans/${plan.id}/items/${i4}/decision`, { rowVersion: plan.rowVersion, decision: "Accepted", reason: null, decidedByName: "Sample Patient" });
+  const future = new Date(Date.now() + 21 * 86400000).toISOString().slice(0, 10);
+  await api(dentist, "post", `/api/treatment-plans/${plan.id}/items/${i1}/schedule`, { scheduled: true, plannedDate: future, confirmPast: false });
+  await api(dentist, "post", `/api/patients/${patientId}/treatment-plans`, { idempotencyKey: `n038-tp2-${stamp}`, title: "Alternative: restore only", items: [item(d2, fill)] });
+});
+
+const measure = (page: Page) => page.evaluate(() => {
+  const top = (el: Element | null | undefined) => (el ? Math.round(el.getBoundingClientRect().top + window.scrollY) : null);
+  const cards = [...document.querySelectorAll("ul.alv-dx__list > li")];
+  return {
+    pageHeight: document.documentElement.scrollHeight,
+    horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    cards: cards.map((c) => {
+      const heading = top(c.querySelector("h3"));
+      const actions = top(c.querySelector(".alv-tp__actions .alv-tp__action-group"));
+      const firstProcedure = top(c.querySelector('[role="tabpanel"]:not([hidden]) .alv-tp__item'));
+      return { title: c.querySelector("h3")?.textContent, top: top(c), height: Math.round(c.getBoundingClientRect().height), heading, planActions: actions, firstProcedure,
+        headingToActions: heading !== null && actions !== null ? actions - heading : null, headingToFirstProcedure: heading !== null && firstProcedure !== null ? firstProcedure - heading : null,
+        tablistTop: top(c.querySelector('[role="tablist"]')) };
+    }),
+  };
+});
+
+async function capture(page: Page, label: string, w: number, h: number) {
+  await page.setViewportSize({ width: w, height: h });
+  await page.goto(`/patients/${patientId}/treatment-plan`);
+  await expect(page.getByRole("heading", { name: "Plans on record" })).toBeVisible();
+  await page.waitForTimeout(500);
+  metrics[`${label}-default`] = await measure(page);
+  await page.screenshot({ path: path.join(OUT, `${label}-after-1-default-procedures.png`), fullPage: true });
+  await page.screenshot({ path: path.join(OUT, `${label}-after-0-first-screen.png`), fullPage: false });
+  const first = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: /Comprehensive care plan/ }) }).first();
+  await first.getByRole("tab", { name: "Versions" }).click();
+  await expect(first.getByRole("list", { name: "Revisions of Comprehensive care plan" })).toBeVisible();
+  await page.waitForTimeout(300);
+  metrics[`${label}-versions`] = await measure(page);
+  await page.screenshot({ path: path.join(OUT, `${label}-after-2-versions-tab.png`), fullPage: true });
+  await first.getByRole("tab", { name: "Activity" }).click();
+  await expect(first.getByRole("region", { name: "Activity of Comprehensive care plan" })).toBeVisible();
+  await page.screenshot({ path: path.join(OUT, `${label}-after-3-activity-tab.png`), fullPage: true });
+  await first.getByRole("tab", { name: "Procedures" }).click();
+}
+
+/** AC-11: with the keyboard, the focused tab is fully inside the visible part of the tab row, and the page never scrolls sideways. */
+async function keyboardInView(page: Page, label: string) {
+  const first = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: /Comprehensive care plan/ }) }).first();
+  const tablist = first.getByRole("tablist");
+  const row = await tablist.evaluate((el) => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
+  await first.getByRole("tab", { name: "Procedures" }).focus();
+  const checks: Array<{ key: string; focused: string; fullyVisible: boolean }> = [];
+  for (const key of ["End", "Home", "ArrowLeft", "ArrowRight", "ArrowRight", "ArrowRight"]) {
+    await page.keyboard.press(key);
+    await page.waitForTimeout(150);
+    checks.push(await page.evaluate((k) => {
+      const tab = document.activeElement as HTMLElement;
+      const list = tab.closest('[role="tablist"]') as HTMLElement;
+      const t = tab.getBoundingClientRect(); const l = list.getBoundingClientRect();
+      return { key: k, focused: tab.textContent ?? "", fullyVisible: t.left >= l.left - 1 && t.right <= l.right + 1 && t.left >= 0 && t.right <= window.innerWidth };
+    }, key));
+  }
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+  metrics[`${label}-keyboard`] = { tabRowScrolls: row.scrollWidth > row.clientWidth, row, checks, horizontalPageOverflow: overflow };
+  expect(checks.every((c) => c.fullyVisible), JSON.stringify(checks)).toBe(true);
+  expect(overflow).toBe(false);
+  await page.screenshot({ path: path.join(OUT, `${label}-after-4-keyboard-focus.png`), fullPage: false });
+}
+
+test("capture desktop", async () => { await capture(dentist, "desktop-1440", 1440, 900); await keyboardInView(dentist, "desktop-1440"); });
+test("capture narrow", async () => { await capture(dentist, "narrow-390", 390, 844); await keyboardInView(dentist, "narrow-390"); });
+test("keyboard at 320 px, where the tab row must scroll", async () => {
+  await dentist.setViewportSize({ width: 320, height: 700 });
+  await dentist.goto(`/patients/${patientId}/treatment-plan`);
+  await expect(dentist.getByRole("heading", { name: "Plans on record" })).toBeVisible();
+  metrics["narrow-320-default"] = await measure(dentist);
+  await keyboardInView(dentist, "narrow-320");
+});

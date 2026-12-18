@@ -2,26 +2,26 @@ import { useEffect, useState } from "react";
 import { getTreatmentPlanHistory } from "../../services/treatmentPlansApi";
 import type { PlanEvent, TreatmentPlan } from "../../services/treatmentPlansApi";
 import { activityWords, when } from "./treatmentPlanRules";
+import { useRetryOnReselect } from "./useRetryOnReselect";
 import { useDateFormat } from "../../time/dateFormat";
 
 /**
  * ALV-N023 (F-181, F-190): everything recorded on a plan, in order, with who and when - not only the revisions: each answer (with its reason), each target date, each appointment linked or unlinked,
- * the reference code, renames and completions. It reads the plan's own history (nothing new is stored) and loads only when opened.
+ * the reference code, renames and completions. It reads the plan's own history (nothing new is stored). ALV-N038: it is the Activity tab of the plan and is mounted - so it
+ * loads - only when that tab is first selected, never when focus merely passes over the tab. After a failed load, selecting the tab again (after leaving it) retries.
  */
-export function TreatmentPlanActivity({ plan }: { plan: TreatmentPlan }) {
+export function TreatmentPlanActivity({ plan, selected = true }: { plan: TreatmentPlan; selected?: boolean }) {
   useDateFormat();
-  const [open, setOpen] = useState(false);
   const [events, setEvents] = useState<PlanEvent[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const attempt = useRetryOnReselect(selected, failed, () => setFailed(false));
 
   useEffect(() => {
-    if (!open) return;
     const controller = new AbortController();
     getTreatmentPlanHistory(plan.id, controller.signal).then((e) => { setEvents(e); setFailed(false); }).catch(() => { if (!controller.signal.aborted) setFailed(true); });
     return () => controller.abort();
-  }, [open, plan.id, plan.rowVersion, plan.updatedAtUtc, plan.items]);
+  }, [plan.id, plan.rowVersion, plan.updatedAtUtc, plan.items, attempt]);
 
-  if (!open) return <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setOpen(true)}>Show activity</button>;
   const code = (itemId: string | null) => plan.items.find((i) => i.id === itemId)?.procedureCode;
   return (
     <section className="alv-tp__activity" aria-label={`Activity of ${plan.title}`}>
@@ -38,7 +38,6 @@ export function TreatmentPlanActivity({ plan }: { plan: TreatmentPlan }) {
             ))}
           </ol>
         )}
-      <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setOpen(false)}>Hide activity</button>
     </section>
   );
 }

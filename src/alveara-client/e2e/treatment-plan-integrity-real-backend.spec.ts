@@ -370,6 +370,14 @@ test("FINISHED (PD-14, CR-3, addendum 01): with POL-1 declined and CROWN-1 compl
   await expect(c.getByRole("button", { name: "Revise anyway…" })).toBeVisible();
   await expect(c.getByRole("button", { name: /Accept|Decline|target date|appointment|Withdraw|Rename|Add procedure|Revise plan/ })).toHaveCount(0);
   await shot(page, "06-finished-locked.png");
+  // ALV-N038 (AC-8): the Closed, locked plan's header keeps the same offer on every tab, and no tab draws a procedure control
+  for (const name of ["Plan details", "Activity", "Versions", "Procedures"]) {
+    await c.getByRole("tab", { name }).click();
+    await expect(c.getByRole("tab", { name })).toHaveAttribute("aria-selected", "true");
+    await expect(c.getByRole("button", { name: "Revise anyway…" })).toBeVisible();
+    await expect(c.getByRole("button", { name: "Patient copy" })).toBeVisible();
+    await expect(c.getByRole("button", { name: /Accept|Decline|target date|appointment|Withdraw|Rename|Add procedure|Revise plan/ })).toHaveCount(0);
+  }
 
   plan = await thePlan(page);
   expect([plan.planState, plan.closedReason, plan.locked]).toEqual(["Closed", "CompletedOrDeclined", true]);
@@ -382,7 +390,7 @@ test("FINISHED (PD-14, CR-3, addendum 01): with POL-1 declined and CROWN-1 compl
 test("PATIENT COPY (F-183): the copy carries the practice's name, address and phone", async () => {
   const page = sessions.Dentist.page;
   await gotoPlan(page);
-  await card(page).getByRole("button", { name: "Show patient copy" }).click();
+  await card(page).getByRole("button", { name: "Patient copy" }).click();
   const header = page.getByRole("region", { name: "Patient copy of Crown plan" }).getByTestId("copy-practice");
   await expect(header).toContainText(PRACTICE.name);
   await expect(header).toContainText(PRACTICE.addressLine);

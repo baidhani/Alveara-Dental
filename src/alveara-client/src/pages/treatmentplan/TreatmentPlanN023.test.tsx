@@ -121,7 +121,7 @@ describe("history and display corrections", () => {
     await open(plan({ referenceCode: "plan-2030-01", items: [item({ id: "a", ...accepted, completion: "Completed" })] }), true, {
       respond: { "/practice-header": () => json({ name: "Bright Smiles Dental", phone: "555-010-0000", addressLine: "1 Main St, Austin TX" }) },
     });
-    await userEvent.click(await screen.findByRole("button", { name: "Show patient copy" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Patient copy" }));
     expect(await screen.findByTestId("copy-practice")).toHaveTextContent("Bright Smiles Dental1 Main St, Austin TXPhone: 555-010-0000");
     const copy = screen.getByRole("region", { name: /Patient copy/ });
     expect(copy).toHaveTextContent("Completed");

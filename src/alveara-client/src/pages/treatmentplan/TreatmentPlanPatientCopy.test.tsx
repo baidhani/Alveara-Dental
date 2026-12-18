@@ -26,7 +26,7 @@ const open = async (p = forPatient(), canWrite = false) => {
   stubApi({ plans: [p] });
   render(<TreatmentPlansPanel patient={named} canWrite={canWrite} />);
   await screen.findByRole("heading", { name: "Plans on record" });
-  await userEvent.setup().click(screen.getByRole("button", { name: "Show patient copy" }));
+  await userEvent.setup().click(screen.getByRole("button", { name: "Patient copy" }));
   return screen.getByRole("region", { name: "Patient copy of Gum health plan" });
 };
 
@@ -97,7 +97,7 @@ describe("the patient copy", () => {
     } });
     render(<TreatmentPlansPanel patient={named} canWrite={false} />);
     await screen.findByRole("heading", { name: "Plans on record" });
-    await user.click(screen.getByRole("button", { name: "Show patient copy" }));
+    await user.click(screen.getByRole("button", { name: "Patient copy" }));
     const copy = screen.getByRole("region", { name: "Patient copy of Gum health plan" });
     await user.click(within(copy).getByRole("button", { name: "Print (PDF)" }));
     expect(await within(copy).findByRole("status")).toHaveTextContent("The patient copy was issued and opened as a PDF.");
@@ -110,7 +110,7 @@ describe("the patient copy", () => {
     expect(print).not.toHaveBeenCalled();
     await user.click(within(copy).getByRole("button", { name: "Close patient copy" }));
     expect(screen.queryByRole("region", { name: "Patient copy of Gum health plan" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Show patient copy" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Patient copy" })).toBeInTheDocument();
   });
 
   it("shows the server's reason and prints nothing when the copy is refused", async () => {
@@ -123,7 +123,7 @@ describe("the patient copy", () => {
     } });
     render(<TreatmentPlansPanel patient={named} canWrite={false} />);
     await screen.findByRole("heading", { name: "Plans on record" });
-    await user.click(screen.getByRole("button", { name: "Show patient copy" }));
+    await user.click(screen.getByRole("button", { name: "Patient copy" }));
     const copy = screen.getByRole("region", { name: "Patient copy of Gum health plan" });
     await user.click(within(copy).getByRole("button", { name: "Print (PDF)" }));
     expect(await within(copy).findByRole("status")).toHaveTextContent("Nothing was printed. This patient copy cannot be reproduced exactly from the recorded plan");
@@ -134,7 +134,7 @@ describe("the patient copy", () => {
     stubApi({ plans: [plan({ status: "Withdrawn", withdrawnReason: "Entered in error", withdrawnByName: "Dr. Okafor" })] });
     render(<TreatmentPlansPanel patient={named} />);
     await screen.findByRole("heading", { name: "Plans on record" });
-    expect(screen.queryByRole("button", { name: "Show patient copy" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Patient copy" })).not.toBeInTheDocument();
   });
 
   it("has no accessibility violations", async () => {
@@ -149,7 +149,7 @@ const openWithHeader = async (header: () => Response) => {
   stubApi({ plans: [forPatient()], respond: { "/practice-header": header } });
   render(<TreatmentPlansPanel patient={named} canWrite={false} />);
   await screen.findByRole("heading", { name: "Plans on record" });
-  await userEvent.setup().click(screen.getByRole("button", { name: "Show patient copy" }));
+  await userEvent.setup().click(screen.getByRole("button", { name: "Patient copy" }));
   return screen.getByRole("region", { name: "Patient copy of Gum health plan" });
 };
 
@@ -182,13 +182,13 @@ describe("the patient copy's practice header (U-021)", () => {
     });
     render(<TreatmentPlansPanel patient={named} canWrite={false} />);
     await screen.findByRole("heading", { name: "Plans on record" });
-    await user.click(screen.getByRole("button", { name: "Show patient copy" }));
+    await user.click(screen.getByRole("button", { name: "Patient copy" }));
     const first = screen.getByRole("region", { name: "Patient copy of Gum health plan" });
     await user.click(within(first).getByRole("button", { name: "Close patient copy" }));
     expect(signals).toHaveLength(1);
     expect(signals[0].aborted).toBe(true);                                                              // the real cleanup aborted the pending read
 
-    await user.click(screen.getByRole("button", { name: "Show patient copy" }));
+    await user.click(screen.getByRole("button", { name: "Patient copy" }));
     const again = screen.getByRole("region", { name: "Patient copy of Gum health plan" });
     await new Promise((r) => setTimeout(r, 50));
     expect(within(again).queryByText(HEADER_FAILED)).not.toBeInTheDocument();

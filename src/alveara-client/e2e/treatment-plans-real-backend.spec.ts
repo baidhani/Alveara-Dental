@@ -280,6 +280,8 @@ test("a hygienist can read the plan but is offered no way to change it, and neve
   await expect(c).toContainText("Patient declined");
   await expect(page.getByRole("form")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Add procedure|Rename plan|Withdraw/ })).toHaveCount(0);
+  await expect(c.getByRole("button", { name: "Patient copy" })).toBeVisible();                                    // ALV-N038 (AC-8): a reader keeps the Patient copy
+  await expect(c.getByRole("group", { name: /Plan changes|Answers and completion|Plan actions|Withdraw/ })).toHaveCount(0);
   await expect(statusLine(page)).toContainText("your role cannot change it");
   expect(catalogCalls).toEqual([]);
   await shot(page, "06-hygienist-read-only.png");

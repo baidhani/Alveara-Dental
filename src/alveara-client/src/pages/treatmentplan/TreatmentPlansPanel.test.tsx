@@ -36,7 +36,9 @@ describe("reading plans", () => {
     expect(screen.getByText("PERIO-1")).toBeInTheDocument();
     expect(screen.getByText(/Fee \$120\.00 \(catalog version 1\)/)).toBeInTheDocument();
     expect(screen.getByText("Estimate total: $120.00")).toBeInTheDocument();
-    expect(screen.getByText(/not an insurance estimate/)).toBeInTheDocument();
+    // ALV-N038 (AC-12): the header labels its total as a practice-fee estimate; the full wording stays in Plan details, so the phrase appears in both
+    expect(screen.getByTestId("plan-header-estimate")).toHaveTextContent("Estimated total (practice fees, not an insurance estimate): $120.00 for 1 procedure");
+    expect(screen.getAllByText(/not an insurance estimate/)).toHaveLength(2);
     expect(screen.getByRole("status")).toHaveTextContent("You can read this but your role cannot change it.");
     expect(screen.queryByRole("form")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Add procedure|Rename plan|Withdraw/ })).not.toBeInTheDocument();

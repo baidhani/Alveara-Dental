@@ -6,17 +6,17 @@ import { TreatmentPlanComparison } from "./TreatmentPlanComparison";
 import { TreatmentPlanRevisionView } from "./TreatmentPlanRevisionView";
 import { changeWords, formatFee, when } from "./treatmentPlanRules";
 import { useDateFormat } from "../../time/dateFormat";
+import { useRetryOnReselect } from "./useRetryOnReselect";
 
 type Shown = { kind: "revision"; value: RevisionDetail } | { kind: "comparison"; value: RevisionComparison } | null;
 
 /**
  * ALV-015-C01: a plan's revision history. Every change to a plan's content saved a version and none was ever edited, so this lists them all (what produced each, who, when, why, and what the plan came to),
- * opens any one exactly as it was saved, and compares any two. It loads only when opened, says so when it cannot load rather than showing an empty list, and reloads when the plan moves to a new revision.
+ * opens any one exactly as it was saved, and compares any two. ALV-N038: it is the Versions tab of the plan and loads only when that tab is first selected, says so when it cannot load rather than showing an empty list, and reloads when the plan moves to a new revision. After a failed load, selecting the tab again (after leaving it) retries; an open revision or comparison is kept.
  * Anyone who may read the plan may read its history.
  */
-export function TreatmentPlanRevisions({ plan }: { plan: TreatmentPlan }) {
+export function TreatmentPlanRevisions({ plan, selected = true }: { plan: TreatmentPlan; selected?: boolean }) {
   useDateFormat();
-  const [open, setOpen] = useState(false);
   const [revisions, setRevisions] = useState<RevisionSummary[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [shown, setShown] = useState<Shown>(null);
@@ -24,15 +24,15 @@ export function TreatmentPlanRevisions({ plan }: { plan: TreatmentPlan }) {
   const [to, setTo] = useState(0);
   const [note, setNote] = useState<string | null>(null);
   const uid = useId();
+  const attempt = useRetryOnReselect(selected, failed, () => setFailed(false));
 
   useEffect(() => {
-    if (!open) return;
     const controller = new AbortController();
     getRevisions(plan.id, controller.signal)
       .then((r) => { setRevisions(r); setFailed(false); setFrom(r.length > 1 ? r[r.length - 2].revisionNumber : (r[0]?.revisionNumber ?? 0)); setTo(r[r.length - 1]?.revisionNumber ?? 0); })
       .catch(() => { if (!controller.signal.aborted) setFailed(true); });
     return () => controller.abort();
-  }, [open, plan.id, plan.currentRevision]);
+  }, [plan.id, plan.currentRevision, attempt]);
 
   async function show(action: () => Promise<Shown>) {
     setNote(null);
@@ -45,12 +45,9 @@ export function TreatmentPlanRevisions({ plan }: { plan: TreatmentPlan }) {
 
   return (
     <div className="alv-tp__history">
-      <button type="button" className="btn btn-outline-secondary btn-sm" aria-expanded={open} onClick={() => { setOpen(!open); setShown(null); }}>
-        {open ? "Hide revision history" : "Show revision history"}
-      </button>
-      {open && failed && revisions === null && <p className="alv-clinical__meta" role="alert">Could not load the revision history. Do not assume there is none; check your connection and try again.</p>}
-      {open && !failed && revisions === null && <LoadingState label="Loading the revision history…" />}
-      {open && revisions !== null && (
+      {failed && revisions === null && <p className="alv-clinical__meta" role="alert">Could not load the revision history. Do not assume there is none; check your connection and try again.</p>}
+      {!failed && revisions === null && <LoadingState label="Loading the revision history…" />}
+      {revisions !== null && (
         <>
           <ol className="alv-tp__items" aria-label={`Revisions of ${plan.title}`}>
             {revisions.map((r) => (
