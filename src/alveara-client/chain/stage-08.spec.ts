@@ -89,7 +89,7 @@ test("[S08.0010] 6.07 penicillin for a penicillin-allergic patient shows the rec
   ids.penicillin = saved.id;
   expect([saved.allergyOutcome, saved.reviewNote]).toEqual(["RecordedAllergyMatch", "Childhood rash, tolerated since; discussed today."]);
 
-  await pages.dentist1.goto(`/patients/${ids.alice}/prescription-composer`);
+  await pages.dentist1.goto(`/patients/${ids.alice}/prescriptions`);                                       // ALV-N042: the one Prescriptions page
   await expect(pages.dentist1.locator('li.alv-rx__item[data-status="Active"]').filter({ hasText: "Penicillin V Potassium" })).toContainText("matched a recorded allergy (Penicillin); the prescriber reviewed it");
 
   const ibu = await draft("ibuprofen-check", "Ibuprofen", 200);
@@ -140,7 +140,7 @@ test("[S08.0020] 6.08 draft, finalize, print, amend, cancel and discontinue each
     expect([refused.status, refused.body.error], "an ended prescription never prints to dispense").toEqual([409, "prescription_not_active"]);
   }
   expect((await issue(ids.penicillin, "RecordCopy", "copy-penicillin")).status, "a record copy is allowed").toBe(201);
-  await pages.dentist1.goto(`/patients/${ids.alice}/prescription-composer`);
+  await pages.dentist1.goto(`/patients/${ids.alice}/prescriptions`);                                       // ALV-N042: the one Prescriptions page
   const cancelled = pages.dentist1.locator('li.alv-rx__item[data-status="Cancelled"]').filter({ hasText: "Penicillin V Potassium" });
   await expect(cancelled).toContainText("Cancelled: it should not be taken or dispensed");
   await expect(cancelled.getByRole("button", { name: "Print Penicillin V Potassium (PDF)" })).toHaveCount(0);

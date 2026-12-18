@@ -32,7 +32,7 @@ import { PatientRegistrationPage } from "./pages/PatientRegistrationPage";
 import { PatientRegistrationSettingsPage } from "./pages/PatientRegistrationSettingsPage";
 import { PatientSearchPage } from "./pages/PatientSearchPage";
 import { DemographicReviewPage } from "./pages/DemographicReviewPage";
-import { PatientClinicalTab, PatientDetailsTab, PatientDetailsEditTab, PatientSafetyTab, PatientOdontogramTab, PatientPerioTab, PatientDiagnosesTab, PatientPrescriptionsTab, PatientPrescriptionComposerTab, PatientFollowUpsTab, PatientExternalCasesTab, PatientTreatmentPlanTab, PatientBillingTab, PatientEncounterTab, PatientDocumentsTab, PatientFormTab, PatientFormsTab, PatientHistoryTab, PatientHouseholdTab, PatientWorkspacePage } from "./pages/PatientWorkspacePage";
+import { PatientClinicalTab, PatientDetailsTab, PatientDetailsEditTab, PatientSafetyTab, PatientOdontogramTab, PatientPerioTab, PatientDiagnosesTab, PatientPrescriptionsTab, PatientPrescriptionComposerTab, LegacyPrescriptionComposerRedirect, PatientFollowUpsTab, PatientExternalCasesTab, PatientTreatmentPlanTab, PatientBillingTab, PatientEncounterTab, PatientDocumentsTab, PatientFormTab, PatientFormsTab, PatientHistoryTab, PatientHouseholdTab, PatientWorkspacePage } from "./pages/PatientWorkspacePage";
 import { PatientAppointmentsTab } from "./pages/appointments/PatientAppointmentsTab";
 import { FormTemplatesPage } from "./pages/forms/FormTemplatesPage";
 import { TemplateEditorPage } from "./pages/forms/TemplateEditorPage";
@@ -334,7 +334,10 @@ function createAppRouter() {
             <Route path="periodontal" element={<RequirePermission permission="ViewClinicalDocumentation"><PatientPerioTab /></RequirePermission>} />
             <Route path="diagnoses" element={<RequirePermission permission="ViewClinicalDocumentation"><PatientDiagnosesTab /></RequirePermission>} />
             <Route path="prescriptions" element={<RequirePermission permission="ViewPrescriptions"><PatientPrescriptionsTab /></RequirePermission>} />
-            <Route path="prescription-composer" element={<RequirePermission permission="ViewPrescriptions"><PatientPrescriptionComposerTab /></RequirePermission>} />
+            {/* ALV-N042: one prescriptions page; the composer has its own URLs (writers only); the old composer URL replaces itself with the list */}
+            <Route path="prescriptions/new" element={<RequirePermission permission="ViewPrescriptions"><PatientPrescriptionComposerTab /></RequirePermission>} />
+            <Route path="prescriptions/drafts/:draftId" element={<RequirePermission permission="ViewPrescriptions"><PatientPrescriptionComposerTab /></RequirePermission>} />
+            <Route path="prescription-composer" element={<RequirePermission permission="ViewPrescriptions"><LegacyPrescriptionComposerRedirect /></RequirePermission>} />
             <Route path="appointments" element={<RequirePermission permission="ViewSchedule"><PatientAppointmentsTab /></RequirePermission>} />{/* ALV-N027 (F-083) */}
             <Route path="follow-ups" element={<RequirePermission permission="ViewFollowUps"><PatientFollowUpsTab /></RequirePermission>} />
             <Route path="external-cases" element={<RequirePermission permission="ViewExternalCases"><PatientExternalCasesTab /></RequirePermission>} />

@@ -15,6 +15,9 @@ import { auditContent, wholeNumber } from "./support/auditPrivacy.mjs";
 // replaces a prescription without editing it; a cancellation needs a reason; a print is issued on the server and opened as the server's PDF (ALV-N026: never the application page through
 // window.print), and an ended prescription only as a record copy; when the log is unavailable nothing is finalized and the same click works once it is back;
 // a hygienist reads and prints but cannot change anything; and nothing can be edited or deleted. Nothing on any screen claims interaction checking or dose appropriateness.
+// ALV-N042: one Prescriptions page (the "Write a prescription" tab is retired); writing happens on prescriptions/new and prescriptions/drafts/:draftId. Added: the first save replaces /new with the draft URL
+// keeping what was typed, a refresh reopens the draft, Close/Back/link navigation, the return to the list with the new record focused, the draft ownership check (another patient's, unknown and closed
+// drafts, with a request log proving no write), route-change isolation with a delayed answer, the reader redirect with no draft request, the old URL redirect, and a 390 px keyboard/overflow pass.
 
 test.describe.configure({ mode: "serial" });
 
@@ -159,10 +162,26 @@ function expectServerPdf(result: Awaited<ReturnType<typeof pdfFromClick>>) {
   expect(raw).not.toMatch(/localhost|\/api\/|Exception|stack trace/i);
 }
 
-async function gotoComposer(page: Page, patient = ids.ann) {
-  await page.goto(`/patients/${patient}/prescription-composer`);
-  await expect(page.getByRole("heading", { name: "Prescription composer", exact: true })).toBeVisible();
+/** ALV-N042: the one Prescriptions page of a patient. */
+async function gotoList(page: Page, patient = ids.ann) {
+  await page.goto(`/patients/${patient}/prescriptions`);
+  await expect(page.getByRole("heading", { name: "Prescriptions", exact: true, level: 2 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Prescriptions on record" })).toBeVisible();
 }
+const listUrl = (patient: string) => new RegExp(`/patients/${patient}/prescriptions$`);
+const draftUrl = (patient: string) => new RegExp(`/patients/${patient}/prescriptions/drafts/([0-9a-f-]{36})$`);
+/** An in-app route change (no document load), the way the router itself moves: push the address and announce it. */
+async function routeInApp(page: Page, url: string) {
+  await page.evaluate((u) => { history.pushState(history.state, "", u); window.dispatchEvent(new PopStateEvent("popstate", { state: history.state })); }, url);
+}
+/** Every prescription-draft request the page makes, for the "no draft request" and "no write" proofs. */
+function draftRequests(page: Page) {
+  const seen: string[] = [];
+  const on = (r: { method(): string; url(): string }) => { const u = new URL(r.url()).pathname; if (/prescription-drafts/.test(u)) seen.push(`${r.method()} ${u}`); };
+  page.on("request", on);
+  return { seen, stop: () => page.off("request", on) };
+}
+const noSideways = async (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
 type Entry = { medication: string; dose?: string; unit?: string; frequency?: string; instructions?: string; quantity?: string; quantityUnit?: string; refills?: string };
 async function fill(page: Page, e: Entry, complete = true) {
@@ -180,7 +199,8 @@ async function fill(page: Page, e: Entry, complete = true) {
 }
 
 async function newDraft(page: Page) {
-  await page.getByRole("button", { name: "New prescription draft" }).click();
+  await page.getByRole("button", { name: "New prescription", exact: true }).click();
+  await expect(page).toHaveURL(/\/prescriptions\/new$/);
   await expect(composer(page)).toBeVisible();
 }
 
@@ -189,6 +209,7 @@ async function finalize(page: Page, medication: string) {
   await composer(page).getByRole("button", { name: "Finalize…" }).click();
   await expect(confirmation(page)).toBeVisible();
   await confirmation(page).getByRole("button", { name: "Finalize prescription" }).click();
+  await expect(page).toHaveURL(/\/prescriptions$/);                                                         // ALV-N042: back on the list (replace)
   await expect(statusLine(page)).toContainText(`${medication} finalized and logged.`);
 }
 
@@ -239,9 +260,15 @@ test("SETUP: Ann has her allergies reviewed (penicillin and latex); Bo's allergi
 
 test("THE SCREEN: a prescriber gets the composer beside the safety panel and a banner that says no drug-knowledge source is configured", async () => {
   const page = sessions.Dentist.page;
-  await gotoComposer(page);
+  await gotoList(page);
+  await expect(page.getByRole("tab", { name: "Prescriptions" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Write a prescription" })).toHaveCount(0);                       // ALV-N042: one tab
+  await expect(page.getByRole("tablist", { name: "Prescriptions sections" })).toHaveCount(0);
   await expect(page.getByRole("note").filter({ hasText: "Not configured" })).toContainText("Drug interaction checking and clinical dose-appropriateness checking are not configured");
+  await scanBothThemes(page, "list-writer");
   await newDraft(page);
+  await expect(page.getByRole("heading", { name: "Prescription composer", exact: true })).toBeFocused();   // focus moves to the composer when it opens
+  await expect(page.getByRole("note").filter({ hasText: "Not configured" })).toBeVisible();
   const panel = safetyPanel(page);
   await expect(panel).toContainText("Penicillin (high) Hives");
   await expect(panel.getByRole("list", { name: "Current medications" })).toContainText("Lisinopril");               // current medications and ALV-N011 alerts are visible while prescribing
@@ -256,15 +283,28 @@ test("THE SCREEN: a prescriber gets the composer beside the safety panel and a b
 
 test("A DRAFT is saved incomplete, kept across a reload, and an incomplete one is not finalized (every missing part is named)", async () => {
   const page = sessions.Dentist.page;
-  await gotoComposer(page);
+  await gotoList(page);
+  const historyBefore = await page.evaluate(() => history.length);
   await newDraft(page);
   await fill(page, { medication: "Naproxen", dose: "250" }, false);
+  await composer(page).getByLabel("Instructions for the patient").fill("Typed before the first save");
   await composer(page).getByRole("button", { name: "Save draft" }).click();
   await expect(composer(page)).toContainText("Draft saved. Nothing is final until you finalize it.");
+  await expect(page).toHaveURL(draftUrl(ids.ann));                                                           // ALV-N042: /new was replaced by the draft's own URL...
+  expect(await page.evaluate(() => history.length)).toBe(historyBefore + 1);                                 // ...without a further history entry
+  await expect(composer(page).getByLabel("Medication")).toHaveValue("Naproxen");                              // and the form kept everything typed
+  await composer(page).getByLabel("Instructions for the patient").fill("");                                  // (the incomplete proof below needs it empty)
+  await composer(page).getByRole("button", { name: "Save draft" }).click();
+  await expect(composer(page)).toContainText("Draft saved.");
+  ids.naproxenDraft = draftUrl(ids.ann).exec(page.url())![1];
 
-  await page.reload();
+  await page.reload();                                                                                       // a refresh reopens the saved draft by its URL
+  await expect(composer(page).getByLabel("Medication")).toHaveValue("Naproxen");
+  await expect(composer(page).getByLabel("Dose", { exact: true })).toHaveValue("250");
+  await gotoList(page);
   await expect(page.getByRole("list", { name: "Open drafts" })).toContainText("Naproxen");                 // the draft survived the reload
-  await page.getByRole("button", { name: "Open draft Naproxen" }).click();
+  await page.getByRole("button", { name: "Continue draft Naproxen" }).click();
+  await expect(page).toHaveURL(new RegExp(`/prescriptions/drafts/${ids.naproxenDraft}$`));
   await expect(composer(page).getByLabel("Medication")).toHaveValue("Naproxen");
 
   await composer(page).getByRole("button", { name: "Finalize…" }).click();
@@ -280,16 +320,17 @@ test("A DRAFT is saved incomplete, kept across a reload, and an incomplete one i
   await composer(page).getByLabel("Quantity", { exact: true }).fill("a lot");
   await composer(page).getByRole("button", { name: "Save draft" }).click();
   await expect(composer(page).getByRole("list", { name: "Entries to correct" })).toContainText("Enter the quantity as a number");   // caught on the screen; nothing is sent
-  evidence.draft = { savedIncomplete: true, survivedReload: true, finalizedWhileIncomplete: 0 };
+  evidence.draft = { savedIncomplete: true, survivedReload: true, finalizedWhileIncomplete: 0, firstSaveReplacedUrl: true, formKeptOnFirstSave: true, refreshReopened: true };
 });
 
 test("FINALIZING: a complete entry goes through a confirmation, is logged with the user and the time, and appears with its instructions, quantity and refills", async () => {
   const page = sessions.Dentist.page;
-  await gotoComposer(page);
-  await page.getByRole("button", { name: "Open draft Naproxen" }).click();
+  await gotoList(page);
+  await page.getByRole("button", { name: "Continue draft Naproxen" }).click();
   await composer(page).getByRole("button", { name: "Discard draft" }).click();
   await composer(page).getByLabel(/Why are you discarding this draft/).fill("Started with the wrong medication.");
   await composer(page).getByRole("button", { name: "Confirm discard" }).click();
+  await expect(page).toHaveURL(listUrl(ids.ann));
   await expect(statusLine(page)).toContainText("The draft was discarded. It is kept in the record and cannot be finalized.");
 
   const before = (await auditOf("PrescriptionRecorded")).length;
@@ -303,8 +344,14 @@ test("FINALIZING: a complete entry goes through a confirmation, is logged with t
   await shot(page, "03-confirmation.png");
   await scanBothThemes(page, "confirmation");
   await confirmation(page).getByRole("button", { name: "Finalize prescription" }).click();
-  await expect(statusLine(page)).toContainText("Amoxicillin finalized and logged.");
+  await expect(page).toHaveURL(listUrl(ids.ann));                                                            // ALV-N042: back on the verified patient's list...
+  await expect(statusLine(page)).toContainText("Amoxicillin finalized and logged.");                          // ...the existing message announced (role=status)...
+  await expect(statusLine(page)).toHaveAttribute("role", "status");
+  await expect(record(page, "Active", "Amoxicillin").getByRole("heading", { name: "Amoxicillin" })).toBeFocused();   // ...and the new record focused
+  await page.goBack();                                                                                       // Back does not return to the closed draft
+  await expect(page).not.toHaveURL(/\/prescriptions\/(new|drafts\/)/);
 
+  await gotoList(page);
   const item = record(page, "Active", "Amoxicillin");
   await expect(item).toContainText("Take one with food until finished.");
   await expect(item).toContainText("Quantity 21 capsule · Refills 0");
@@ -325,12 +372,36 @@ test("FINALIZING: a complete entry goes through a confirmation, is logged with t
   expect(content).not.toMatch(/Amoxicillin|Penicillin|Latex|food/);
   expect(content).not.toMatch(wholeNumber(500));
   ids.amoxicillin = rows[0].id;
-  evidence.finalized = { recorded: 1, loggedWithUser: true, containsNoClinicalContent: true };
+  evidence.finalized = { recorded: 1, loggedWithUser: true, containsNoClinicalContent: true, returnedToList: true, newRecordFocused: true, backDidNotReopen: true };
+});
+
+test("STORY-016 CRITERION 2 IN THE COMPOSER: an incorrect dose is named beside its box with what was typed kept and the ceiling said not to be a clinical limit; correcting it saves", async () => {
+  const page = sessions.Dentist.page;
+  await gotoList(page);
+  await newDraft(page);
+  await fill(page, { medication: "Clindamycin", dose: "6000", frequency: "Three times daily", quantity: "21" });
+  await composer(page).getByRole("button", { name: "Save draft" }).click();
+  await expect(composer(page)).toContainText("Nothing was saved. Correct the entries marked below.");
+  await expect(composer(page)).toContainText("is above the 5000 mg this screen accepts");
+  await expect(composer(page)).toContainText("not a clinical dose limit");
+  await expect(composer(page).getByLabel("Dose", { exact: true })).toHaveAttribute("aria-invalid", "true");
+  await expect(composer(page).getByLabel("Dose", { exact: true })).toHaveValue("6000");                       // what was typed is still there
+  await expect(composer(page).getByLabel("Medication")).toHaveValue("Clindamycin");
+  await expect(page).toHaveURL(/\/prescriptions\/new$/);                                                       // nothing was saved, so no draft URL
+  expect((await api(page, "get", `/api/patients/${ids.ann}/prescription-drafts`)).body.drafts.filter((d: any) => d.medication === "Clindamycin")).toHaveLength(0);
+  await shot(page, "05a-incorrect-dose-refused.png");
+  await composer(page).getByLabel("Dose", { exact: true }).fill("four hundred");                              // not a number: caught in the browser, nothing is sent
+  await composer(page).getByRole("button", { name: "Save draft" }).click();
+  await expect(composer(page)).toContainText("Enter the dose as a number, for example 500 or 2.5.");
+  await composer(page).getByLabel("Dose", { exact: true }).fill("300");
+  await finalize(page, "Clindamycin");
+  await expect(record(page, "Active", "Clindamycin")).toContainText("300 mg");
+  evidence.incorrectDose = { refusedAt: 6000, finalizedAt: 300, where: "composer" };
 });
 
 test("ALLERGY MATCH: penicillin waits for the dentist's own words, then finalizes with them kept", async () => {
   const page = sessions.Dentist.page;
-  await gotoComposer(page);
+  await gotoList(page);
   await newDraft(page);
   await fill(page, { medication: "Penicillin V Potassium", dose: "500", frequency: "Four times daily", quantity: "40" });
   await expect(safetyPanel(page)).toContainText("matches an allergy recorded for this patient");
@@ -349,7 +420,7 @@ test("ALLERGY MATCH: penicillin waits for the dentist's own words, then finalize
 
 test("UNREVIEWED ALLERGIES: Bo's list is never treated as clear: finalizing waits for the dentist's own words", async () => {
   const page = sessions.Dentist.page;
-  await gotoComposer(page, ids.bo);
+  await gotoList(page, ids.bo);
   await newDraft(page);
   await fill(page, { medication: "Ibuprofen", dose: "200", frequency: "Twice daily", quantity: "20", quantityUnit: "tablet" });
   await composer(page).getByRole("button", { name: "Finalize…" }).click();
@@ -364,8 +435,9 @@ test("UNREVIEWED ALLERGIES: Bo's list is never treated as clear: finalizing wait
 
 test("AMENDING replaces a prescription without editing it: the original stays as it was and shows Superseded", async () => {
   const page = sessions.Dentist.page;
-  await gotoComposer(page);
+  await gotoList(page);
   await record(page, "Active", "Amoxicillin").getByRole("button", { name: "Amend Amoxicillin" }).click();
+  await expect(page).toHaveURL(draftUrl(ids.ann));
   await expect(statusLine(page)).toContainText("An amendment was started as a draft. The original stays active until you finalize it.");
   await expect(page.getByRole("heading", { name: "Amend a prescription (draft)" })).toBeVisible();
   await expect(composer(page).getByLabel("Dose")).toHaveValue("500");                                       // prefilled from the original
@@ -374,9 +446,12 @@ test("AMENDING replaces a prescription without editing it: the original stays as
   await composer(page).getByRole("button", { name: "Finalize…" }).click();
   await expect(confirmation(page)).toContainText("It will replace the prescription it amends");
   await confirmation(page).getByRole("button", { name: "Finalize prescription" }).click();
+  await expect(page).toHaveURL(listUrl(ids.ann));
   await expect(statusLine(page)).toContainText("Amoxicillin finalized and logged.");
 
   await expect(record(page, "Superseded", "Amoxicillin")).toContainText("500 mg");
+  await expect(record(page, "Superseded", "Amoxicillin")).toContainText("Replaced by a later amendment (listed above).");          // ALV-N042: the amendment sentences on the one list
+  await expect(record(page, "Active", "Amoxicillin")).toContainText("This is an amendment; it replaces an earlier version (listed below).");
   await expect(record(page, "Active", "Amoxicillin")).toContainText("250 mg");
   await expect(record(page, "Superseded", "Amoxicillin").getByRole("button", { name: /^(Amend|Cancel|Discontinue) / })).toHaveCount(0);   // an ended prescription cannot end again
   const rows = await recordsOf(page, ids.ann);
@@ -388,7 +463,7 @@ test("AMENDING replaces a prescription without editing it: the original stays as
 
 test("CANCELLING needs a reason: without one nothing is recorded, with one the prescription is cancelled and says so when printed", async () => {
   const page = sessions.Dentist.page;
-  await gotoComposer(page);
+  await gotoList(page);
   const item = record(page, "Active", "Penicillin V Potassium");
   await item.getByRole("button", { name: "Cancel Penicillin V Potassium" }).click();
   await item.getByRole("button", { name: "Confirm cancellation" }).click();
@@ -416,7 +491,7 @@ test("CANCELLING needs a reason: without one nothing is recorded, with one the p
 
 test("PRINTING: Print (PDF) issues the prescription on the server and opens the server's PDF; the application page is never printed and each issue is logged with who and when", async () => {
   const page = sessions.Dentist.page;
-  await gotoComposer(page);
+  await gotoList(page);
   const item = record(page, "Active", "Amoxicillin");
   await expect(item.getByRole("button", { name: "Print", exact: true })).toHaveCount(0);                          // no in-app print preview any more
   const issuedBefore = (await auditOf("PrescriptionIssued")).length;
@@ -450,7 +525,7 @@ test("PRINTING: Print (PDF) issues the prescription on the server and opens the 
 
 test("FAILURE PATH: when the log is unavailable nothing is finalized, no internals are shown, and the same finalization works once it is back", async () => {
   const page = sessions.Dentist.page;
-  await gotoComposer(page);
+  await gotoList(page);
   await newDraft(page);
   await fill(page, { medication: "Naproxen", dose: "250", frequency: "Twice daily", quantity: "14", quantityUnit: "tablet" });
   const before = { rows: (await recordsOf(page, ids.ann)).length, audit: (await auditOf("PrescriptionRecorded")).length };
@@ -487,12 +562,13 @@ test("A PRESCRIPTION SAVED BEFORE THE WORKFLOW says so, cannot be printed, and i
   const dentist = sessions.Dentist.page;
   const legacy = await api(dentist, "post", `/api/patients/${ids.bo}/prescriptions`, { idempotencyKey: `legacy-${stamp}`, medication: "Acetaminophen", doseValue: 500, doseUnit: "mg", frequency: "Every 6 hours", reviewNote: "Asked the patient today: no allergies." });
   expect(legacy.status).toBe(200);
-  await gotoComposer(dentist, ids.bo);
+  await gotoList(dentist, ids.bo);
   const item = record(dentist, "Active", "Acetaminophen");
-  await expect(item).toContainText("Saved before instructions, quantity and refills were recorded");
+  await expect(item).toContainText("Saved before instructions, quantity and refills were recorded. Amend it to add them; it cannot be printed until then.");
   await expect(item.getByRole("button", { name: /^Print / })).toHaveCount(0);
   expect((await api(dentist, "post", `/api/prescriptions/${legacy.body.prescription.id}/issues`, { kind: "RecordCopy", idempotencyKey: `legacy-copy-${stamp}` })).body.error).toBe("print_incomplete");
   await item.getByRole("button", { name: "Amend Acetaminophen" }).click();
+  await expect(dentist).toHaveURL(draftUrl(ids.bo));
   await expect(composer(dentist).getByLabel("Instructions for the patient")).toHaveValue("");
   await composer(dentist).getByRole("button", { name: "Finalize…" }).click();
   await expect(composer(dentist)).toContainText("This prescription is not ready to finalize");
@@ -501,14 +577,38 @@ test("A PRESCRIPTION SAVED BEFORE THE WORKFLOW says so, cannot be printed, and i
 
 test("READ-ONLY: a hygienist reads and prints but cannot change anything and is refused by the server; front desk has no tab and is refused", async () => {
   const hyg = sessions.Hygienist.page;
-  await gotoComposer(hyg);
-  await expect(hyg.getByRole("button", { name: "New prescription draft" })).toHaveCount(0);
+  const log = draftRequests(hyg);
+  await gotoList(hyg);
+  await expect(hyg.getByRole("button", { name: "New prescription", exact: true })).toHaveCount(0);
+  await expect(hyg.getByRole("button", { name: /^Continue draft/ })).toHaveCount(0);
+  await expect(hyg.getByRole("heading", { name: "Drafts" })).toHaveCount(0);
+  await expect(safetyPanel(hyg)).toContainText("Penicillin (high) Hives");                                   // the read-only safety panel stays for readers
   await expect(hyg.getByText("You can read and print these but your role cannot prescribe.")).toBeVisible();
   const item = record(hyg, "Active", "Amoxicillin");
   await expect(item).toBeVisible();
   await expect(hyg.getByRole("button", { name: /^(Amend|Cancel|Discontinue) / })).toHaveCount(0);
   await expect(item.getByRole("button", { name: "Print Amoxicillin (PDF)" })).toBeVisible();
   await shot(hyg, "12-hygienist-read-only.png");
+  await scanBothThemes(hyg, "list-reader");
+  // ALV-N042: a reader on a composer URL lands on the list (replace) and no draft is ever asked for
+  const openDraft = (await api(sessions.Dentist.page, "get", `/api/patients/${ids.ann}/prescription-drafts`)).body.drafts as any[];
+  const someDraft = openDraft[0]?.id ?? ids.naproxenDraft;
+  for (const theme of ["light", "dark"] as const) {
+    await setTheme(hyg, theme);
+    for (const sub of ["new", `drafts/${someDraft}`]) {
+      await hyg.goto(`/patients/${ids.ann}/prescriptions/${sub}`);
+      await expect(hyg).toHaveURL(listUrl(ids.ann));
+      await expect(hyg.getByText("You can read and print these but your role cannot prescribe.")).toBeVisible();
+      await expect(composer(hyg)).toHaveCount(0);
+      await expect(hyg.getByLabel("Medication", { exact: true })).toHaveCount(0);                      // exact: the safety panel has a "Current medications" list
+    }
+  }
+  await setTheme(hyg, "light");
+  await hyg.goto(`/patients/${ids.ann}/prescription-composer`);                                                // the retired URL
+  await expect(hyg).toHaveURL(listUrl(ids.ann));
+  log.stop();
+  expect(log.seen, "a reader never asks for a draft").toEqual([]);
+  evidence.readerRedirect = { urls: ["new", "drafts/:id", "prescription-composer"], themes: ["light", "dark"], draftRequests: log.seen.length };
   const draft = { idempotencyKey: "ro", medication: "Ibuprofen", doseValue: 400, doseUnit: "mg", frequency: "Once daily", instructions: "x", quantityValue: 1, quantityUnit: "tablet", refills: 0 };
   expect((await api(hyg, "post", `/api/patients/${ids.ann}/prescription-drafts`, draft)).status).toBe(403);
   expect((await api(hyg, "post", `/api/prescriptions/${ids.amoxicillin}/cancel`, { reason: "x" })).status).toBe(403);
@@ -517,9 +617,226 @@ test("READ-ONLY: a hygienist reads and prints but cannot change anything and is 
   const front = sessions.FrontDesk.page;
   await front.goto(`/patients/${ids.ann}`);
   await expect(front.getByRole("tab", { name: "Write a prescription" })).toHaveCount(0);
+  await expect(front.getByRole("tab", { name: "Prescriptions" })).toHaveCount(0);
+  for (const sub of ["prescriptions", "prescriptions/new", `prescriptions/drafts/${someDraft}`, "prescription-composer"]) {                // the existing denial on every prescriptions URL
+    await front.goto(`/patients/${ids.ann}/${sub}`);
+    await expect(front.getByText(/don't have permission/i).first(), sub).toBeVisible();
+  }
   expect((await api(front, "get", `/api/patients/${ids.ann}/prescription-records`)).status).toBe(403);
   expect((await api(front, "post", `/api/patients/${ids.ann}/prescription-drafts`, draft)).status).toBe(403);
   evidence.readOnly = { hygienistWrite: 403, frontDeskRead: 403 };
+});
+
+/** ALV-N042: a draft made through the API for one patient (for the ownership and isolation steps). */
+async function apiDraft(patient: string, medication: string) {
+  const r = await api(sessions.Dentist.page, "post", `/api/patients/${patient}/prescription-drafts`,
+    { idempotencyKey: `n042-${medication}-${stamp}`, medication, doseValue: 100, doseUnit: "mg", frequency: "Once daily", instructions: null, quantityValue: null, quantityUnit: null, refills: null, reviewNote: null });
+  expect(r.status, `draft ${medication}`).toBeLessThan(300);
+  return r.body.draft as { id: string; rowVersion: string };
+}
+
+test("ALV-N042 DRAFT OWNERSHIP: another patient's, an unknown and a closed draft link show only a message and the list link, and nothing is written", async () => {
+  const page = sessions.Dentist.page;
+  const bos = await apiDraft(ids.bo, "Fluconazole");
+  const closed = await apiDraft(ids.ann, "Metronidazole");
+  expect((await api(page, "post", `/api/prescription-drafts/${closed.id}/discard`, { rowVersion: closed.rowVersion, reason: "N042 closed-draft proof" })).status).toBeLessThan(300);
+  const cases: [string, string][] = [
+    [bos.id, "This draft does not belong to this patient."],
+    ["00000000-0000-4000-8000-000000000042", "This draft was not found."],
+    [closed.id, "This draft is no longer open."],
+  ];
+  const log = draftRequests(page);
+  for (const [draftId, message] of cases) {
+    await page.goto(`/patients/${ids.ann}/prescriptions/drafts/${draftId}`);
+    await expect(page.getByRole("alert").filter({ hasText: message })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Prescriptions", exact: true })).toHaveAttribute("href", `/patients/${ids.ann}/prescriptions`);
+    await expect(page.getByText(/Fluconazole|Metronidazole/)).toHaveCount(0);
+    await expect(composer(page)).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^(Save draft|Finalize…|Discard draft|Close)$/ })).toHaveCount(0);       // anchored: the shell's "Close patient" is not a composer action
+  }
+  await shot(page, "15-draft-of-another-patient-refused.png");
+  log.stop();
+  expect(log.seen.filter((r) => !r.startsWith("GET ")), "no write was made to any refused draft").toEqual([]);
+  expect((await api(page, "get", `/api/prescription-drafts/${bos.id}`)).body.draft.medication).toBe("Fluconazole");   // Bo's draft is untouched
+  ids.boDraft = bos.id;
+  evidence.ownership = { refused: cases.length, writes: 0, requests: log.seen };
+});
+
+test("ALV-N042 ROUTE-CHANGE ISOLATION: a late answer for an earlier draft never shows under a later draft's URL", async () => {
+  const page = sessions.Dentist.page;
+  const anns = await apiDraft(ids.ann, "Doxycycline");
+  let release!: () => void;
+  const gate = new Promise<void>((r) => { release = r; });
+  await page.route(`**/api/prescription-drafts/${anns.id}`, async (route) => { await gate; await route.continue(); });
+  try {
+    await gotoList(page);
+    await page.getByRole("button", { name: "Continue draft Doxycycline" }).click();                          // Ann's draft: its answer is held back
+    await expect(page.getByText("Loading the draft…")).toBeVisible();
+    await routeInApp(page, `/patients/${ids.bo}/prescriptions/drafts/${ids.boDraft}`);                         // in-app move to Bo's draft
+    await expect(composer(page).getByLabel("Medication")).toHaveValue("Fluconazole");
+    release();
+    await page.waitForTimeout(1500);                                                                           // the held answer for Ann's draft arrives now
+    await expect(page.getByText("Doxycycline")).toHaveCount(0);
+    await expect(composer(page).getByLabel("Medication")).toHaveValue("Fluconazole");
+    await expect(page).toHaveURL(new RegExp(`/patients/${ids.bo}/prescriptions/drafts/${ids.boDraft}$`));
+  } finally {
+    release();
+    await page.unroute(`**/api/prescription-drafts/${anns.id}`);
+  }
+  evidence.isolation = { lateAnswerShown: false };
+});
+
+test("ALV-N042 NAVIGATION: Close and Back from a list-opened composer, Close from a direct visit, the Prescriptions link, the unsaved-edits question, and the retired URL", async () => {
+  const page = sessions.Dentist.page;
+  // list-opened: Close is Back, and the next Back does not reopen the composer
+  await gotoList(page, ids.bo);
+  await page.getByRole("button", { name: "Continue draft Fluconazole" }).click();
+  await expect(composer(page)).toBeVisible();
+  await composer(page).getByRole("button", { name: "Close" }).click();
+  await expect(page).toHaveURL(listUrl(ids.bo));
+  await page.goForward();                                                                                    // the composer's entry is ahead, not behind: Back cannot reopen it
+  await expect(page).toHaveURL(draftUrl(ids.bo));
+  await page.goBack();
+  await expect(page).toHaveURL(listUrl(ids.bo));
+  // list-opened: browser Back with unsaved edits asks first; "no" keeps the composer and what was typed
+  await page.getByRole("button", { name: "Continue draft Fluconazole" }).click();
+  await composer(page).getByLabel("Instructions for the patient").fill("Unsaved words");
+  const answers: string[] = [];
+  const onDialog = (d: import("@playwright/test").Dialog) => { answers.push(d.message()); void (answers.length === 1 ? d.dismiss() : d.accept()); };
+  page.on("dialog", onDialog);
+  try {
+    await page.goBack();
+    await expect(composer(page).getByLabel("Instructions for the patient")).toHaveValue("Unsaved words");
+    await page.getByRole("link", { name: "Prescriptions", exact: true }).click();                                // the link asks too; this time the answer is yes
+    await expect(page).toHaveURL(listUrl(ids.bo));
+  } finally {
+    page.off("dialog", onDialog);
+  }
+  expect(answers).toEqual(["You have unsaved changes. Discard them?", "You have unsaved changes. Discard them?"]);
+  // direct visit: Close replaces the composer with that patient's list
+  await page.goto(`/patients/${ids.bo}/prescriptions/drafts/${ids.boDraft}`);
+  const before = await page.evaluate(() => history.length);
+  await composer(page).getByRole("button", { name: "Close" }).click();
+  await expect(page).toHaveURL(listUrl(ids.bo));
+  expect(await page.evaluate(() => history.length)).toBe(before);
+  // the retired URL replaces itself with the list
+  await page.goto(`/patients/${ids.ann}/prescription-composer`);
+  await expect(page).toHaveURL(listUrl(ids.ann));
+  evidence.navigation = { listOpenedCloseIsBack: true, directCloseReplaces: true, unsavedQuestions: answers.length, retiredUrlRedirects: true };
+});
+
+/** ALV-N042 R02: what the user can actually see of the focused element in the live viewport: null when its top edge and centre are on screen and nothing (the sticky status line included) is drawn over them. */
+async function focusObscured(page: Page): Promise<string | null> {
+  return page.evaluate(() => {
+    const el = document.activeElement as HTMLElement | null;
+    if (!el || el === document.body) return "nothing focused";
+    const r = el.getBoundingClientRect();
+    for (const [x, y] of [[r.left + r.width / 2, r.top + Math.min(3, r.height / 2)], [r.left + r.width / 2, r.top + r.height / 2]]) {
+      if (y < 0 || y >= window.innerHeight || x < 0 || x >= window.innerWidth) return `off screen at ${Math.round(x)},${Math.round(y)}`;
+      const hit = document.elementFromPoint(x, y);
+      if (!hit || !(hit === el || el.contains(hit))) return `covered by ${hit ? `${hit.tagName.toLowerCase()}.${(hit as HTMLElement).className} "${(hit.textContent ?? "").trim().slice(0, 50)}"` : "nothing"}`;
+    }
+    return null;
+  });
+}
+const focusedName = (page: Page) => page.evaluate(() => { const el = document.activeElement as HTMLElement | null; return el ? (el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 60) : ""; });
+/** Presses Tab (or Shift+Tab) until the target has focus; returns how many presses it took, or -1. */
+async function keyTo(page: Page, target: Locator, key = "Tab", max = 80) {
+  for (let i = 1; i <= max; i++) {
+    await page.keyboard.press(key);
+    if (await target.evaluate((el) => el === document.activeElement).catch(() => false)) return i;
+  }
+  return -1;
+}
+
+test("ALV-N042 390 px: no sideways scroll on the list and the composer, keyboard order, focus on open, nothing focused is hidden by the status line, and the safeguards reached by keyboard", async () => {
+  test.setTimeout(120_000);
+  const page = sessions.Dentist.page;
+  // Bo gets an allergy after his Fluconazole draft was saved, so the draft opens with the changed-list alert and its acknowledgement control
+  expect((await api(page, "post", `/api/patients/${ids.bo}/clinical-record/items`, { kind: "Allergy", name: "Sulfonamide", reaction: "Hives", severity: "Mild" })).status).toBe(200);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const narrow: Record<string, unknown> = { width: 390, height: 844 };
+  try {
+    await gotoList(page, ids.bo);
+    expect(await noSideways(page), "list: no sideways scroll").toBe(true);
+    await page.getByRole("button", { name: "New prescription", exact: true }).focus();
+    // forward through the list to its last stop, then back: every stop is checked on screen as the browser scrolled it
+    const forward: { name: string; obscured: string | null }[] = [];
+    for (let i = 0; i < 60; i++) {
+      await page.keyboard.press("Tab");
+      const name = await focusedName(page);
+      if (!(await page.locator("section.alv-rx").evaluate((s) => s.contains(document.activeElement)))) break;
+      forward.push({ name, obscured: await focusObscured(page) });
+    }
+    const cont = forward.findIndex((n) => n.name.startsWith("Continue draft"));
+    const firstAction = forward.findIndex((n) => /^(Print|Record copy|Amend) /.test(n.name));
+    expect(cont, `Tab reaches Continue draft after New prescription (${forward.map((f) => f.name).join(" | ")})`).toBeGreaterThanOrEqual(0);
+    expect(firstAction, "then a record action").toBeGreaterThan(cont);
+    const backward: { name: string; obscured: string | null }[] = [];
+    for (let i = 0; i < 60; i++) {
+      await page.keyboard.press("Shift+Tab");
+      if (!(await page.locator("section.alv-rx").evaluate((s) => s.contains(document.activeElement)))) break;
+      backward.push({ name: await focusedName(page), obscured: await focusObscured(page) });
+    }
+    narrow.listForward = forward; narrow.listBackward = backward;
+    await shot(page, "16-narrow-390-list.png");
+    // "Prescriptions on record": scrolled to the top of the live viewport (the worst place for a sticky line), then its first action reached with Shift+Tab from the end of the list
+    const recHeading = page.getByRole("heading", { name: "Prescriptions on record" });
+    await recHeading.evaluate((h) => h.scrollIntoView({ block: "start" }));
+    narrow.recordHeading = await recHeading.evaluate((h) => {
+      const r = h.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + 4, r.top + r.height / 2);
+      return { top: Math.round(r.top), visibleUncovered: r.top >= 0 && r.bottom <= window.innerHeight && !!hit && (hit === h || h.contains(hit)) };
+    });
+    await page.screenshot({ path: path.join(OUT, "16b-narrow-390-live-record-heading.png") });
+    const firstRecordAction = page.getByRole("list", { name: "Prescriptions on record" }).getByRole("button").first();
+    await page.getByRole("list", { name: "Prescriptions on record" }).getByRole("button").last().focus();
+    expect(await keyTo(page, firstRecordAction, "Shift+Tab"), "Shift+Tab back to the first record action").toBeGreaterThan(0);
+    narrow.firstRecordActionObscured = await focusObscured(page);
+    await page.screenshot({ path: path.join(OUT, "16c-narrow-390-live-first-record-action.png") });
+    expect(narrow.recordHeading, "the record heading is on screen and uncovered").toEqual({ top: expect.any(Number), visibleUncovered: true });
+    expect(narrow.firstRecordActionObscured, "the first record action is on screen and uncovered when focused").toBeNull();
+    expect([...forward, ...backward].filter((f) => f.obscured), "no focused list control is hidden by the status line or off screen").toEqual([]);
+
+    await page.getByRole("button", { name: "Continue draft Fluconazole" }).click();
+    await expect(page.getByRole("heading", { name: "Prescription composer", exact: true })).toBeFocused();
+    expect(await noSideways(page), "composer: no sideways scroll").toBe(true);
+    await expect(page.getByRole("note").filter({ hasText: "Not configured" })).toBeVisible();
+    await expect(safetyPanel(page)).toContainText("Not checked: drug interactions");
+    // the safety acknowledgement control, reached by Tab from the focused heading and pressed with Enter
+    const changed = page.getByRole("alert").filter({ hasText: "changed since you last looked" });
+    await expect(changed).toContainText("Allergy: Sulfonamide");
+    const ack = changed.getByRole("button", { name: "I have read the changes" });
+    const ackPresses = await keyTo(page, ack);
+    expect(ackPresses, "Tab reaches I have read the changes").toBeGreaterThan(0);
+    const ackObscured = await focusObscured(page);
+    await page.screenshot({ path: path.join(OUT, "17a-narrow-390-ack-focused.png") });
+    await page.keyboard.press("Enter");
+    await expect(composer(page)).toContainText("You have acknowledged the allergy and medication lists as they are now.");
+    await expect(changed).toHaveCount(0);
+    // Finalize… by keyboard: Bo's allergies are not established, so the own-words box appears (with the missing parts of this incomplete draft); reach it with Tab
+    const finalizeBtn = composer(page).getByRole("button", { name: "Finalize…" });
+    expect(await keyTo(page, finalizeBtn), "Tab reaches Finalize…").toBeGreaterThan(0);
+    await page.keyboard.press("Enter");
+    const ownWords = composer(page).getByLabel(/allergies are not established\. Confirm in your own words/);
+    await expect(ownWords).toBeVisible();
+    await page.getByRole("heading", { name: "Prescription composer", exact: true }).focus();
+    const ownPresses = await keyTo(page, ownWords);
+    expect(ownPresses, "Tab reaches the own-words box").toBeGreaterThan(0);
+    const ownObscured = await focusObscured(page);
+    await page.screenshot({ path: path.join(OUT, "17b-narrow-390-own-words-focused.png") });
+    await page.keyboard.type("Asked the patient at the chair.");
+    await expect(ownWords).toHaveValue("Asked the patient at the chair.");
+    await ownWords.fill("");                                                                                     // leave nothing unsaved for the next step
+    expect(await noSideways(page), "composer with the safeguards showing: no sideways scroll").toBe(true);
+    await shot(page, "17-narrow-390-composer-problems.png");
+    narrow.composer = { ackTabPresses: ackPresses, ackObscured, ownWordsTabPresses: ownPresses, ownWordsObscured: ownObscured };
+    expect(ackObscured, "the acknowledgement control is on screen and uncovered when focused").toBeNull();
+    expect(ownObscured, "the own-words box is on screen and uncovered when focused").toBeNull();
+  } finally {
+    evidence.narrow = { ...narrow, sidewaysScroll: false };
+    await page.setViewportSize({ width: 1280, height: 720 });                                                   // Desktop Chrome, as the project starts
+  }
+  await scanBothThemes(page, "composer-problems");                                                              // the theme switch is in the collapsed menu at 390 px: scanned at the desktop size, same screen
 });
 
 test("NOTHING CAN BE EDITED OR DELETED: no route does it and the database refuses it too", async () => {
@@ -537,15 +854,15 @@ test("NOTHING CAN BE EDITED OR DELETED: no route does it and the database refuse
 
 test("AN ALLERGY ADDED AFTER THE DRAFT WAS STARTED is shown and must be acknowledged before the prescription can be finalized", async () => {
   const page = sessions.Dentist.page;
-  await gotoComposer(page);
+  await gotoList(page);
   await newDraft(page);
   await fill(page, { medication: "Cephalexin", dose: "250", frequency: "Four times daily", quantity: "28" });
   await composer(page).getByRole("button", { name: "Save draft" }).click();
   await expect(composer(page)).toContainText("Draft saved.");
   expect((await api(sessions.Dentist.page, "post", `/api/patients/${ids.ann}/clinical-record/items`, { kind: "Allergy", name: "Codeine", reaction: "Nausea", severity: "Mild" })).status).toBe(200);
 
-  await page.reload();
-  await page.getByRole("button", { name: "Open draft Cephalexin" }).click();
+  await gotoList(page);
+  await page.getByRole("button", { name: "Continue draft Cephalexin" }).click();
   const alert = page.getByRole("alert").filter({ hasText: "changed since you last looked" });
   await expect(alert).toContainText("Allergy: Codeine");
   await shot(page, "13-allergy-added-after-draft.png");
@@ -577,6 +894,6 @@ test("TRUST: every finalized prescription is in the audit log with the dentist's
     ...await auditOf("PrescriptionAmendmentStarted"), ...await auditOf("PrescriptionSuperseded"), ...await auditOf("PrescriptionCancelled"), ...await auditOf("PrescriptionDiscontinued"), ...audit];
   expect(JSON.stringify(all)).not.toMatch(/Amoxicillin|Penicillin|Latex|Codeine|Naproxen|Cephalexin|Ibuprofen|Acetaminophen|wrong patient|upset/);
   evidence.trust = { finalized, auditEntries: audit.length, clinicalContentInLog: false };
-  await gotoComposer(dentist);
+  await gotoList(dentist);
   await shot(dentist, "14-final-list.png");
 });

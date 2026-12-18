@@ -1,11 +1,18 @@
 import type { PrescriptionProblem } from "../../../services/prescriptionApi";
 import type { DraftView, PrescriptionStatus, WorkflowEntry } from "../../../services/prescriptionWorkflowApi";
-import { parseDose } from "../PrescriptionForm";
 
 /**
  * ALV-016-C01: the composer's boxes, and how they become the entry the server judges. The server's rules are authoritative; these only turn text into numbers so that a box that is not a number is put right
  * on the screen and nothing is sent for it (an empty box is "not given", never zero).
  */
+/** The dose box as a number: empty is "not given", digits with an optional decimal part are a number, anything else is a problem to put right (nothing is sent). ALV-N042: moved here from the retired STORY-016 quick form, unchanged. */
+export function parseDose(text: string): { value: number | null; problem: PrescriptionProblem | null } {
+  const t = text.trim();
+  if (t === "") return { value: null, problem: null };
+  if (!/^\d+(\.\d+)?$/.test(t)) return { value: null, problem: { field: "doseValue", code: "not_a_number", message: "Enter the dose as a number, for example 500 or 2.5." } };
+  return { value: Number(t), problem: null };
+}
+
 export interface ComposerFields {
   medication: string; dose: string; unit: string; frequency: string; instructions: string; quantity: string; quantityUnit: string; refills: string; note: string;
 }

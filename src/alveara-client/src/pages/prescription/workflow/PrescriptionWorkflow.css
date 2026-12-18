@@ -18,3 +18,9 @@
   .alv-rx__printable { position: absolute; left: 0; top: 0; width: 100%; padding: 0; color: #000; background: #fff; }
   .alv-rx__noprint { display: none !important; }
 }
+
+/* ALV-N042 R02: on the prescriptions list and composer the status line sits in the page flow instead of sticking to the top (as the odontogram does, ALV-N028 G5 / U-002).
+   At 390 px a sticky line covered the control that keyboard focus moved back onto (Shift+Tab to "New prescription"). Its role="status" announcements are unchanged. */
+.alv-rx .alv-clinical__status {
+  position: static;
+}

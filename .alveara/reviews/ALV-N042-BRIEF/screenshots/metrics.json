@@ -1,0 +1,50 @@
+{
+  "dentist-desktop-1440-1-prescriptions-tab": {
+    "pageHeight": 2056,
+    "tabs": [
+      "Prescriptions",
+      "Prescriptions",
+      "Write a prescription"
+    ]
+  },
+  "dentist-desktop-1440-2-write-a-prescription-tab": {
+    "pageHeight": 1831,
+    "tabs": [
+      "Prescriptions",
+      "Prescriptions",
+      "Write a prescription"
+    ]
+  },
+  "dentist-narrow-390-1-prescriptions-tab": {
+    "pageHeight": 3126,
+    "tabs": [
+      "Prescriptions",
+      "Prescriptions",
+      "Write a prescription"
+    ]
+  },
+  "dentist-narrow-390-2-write-a-prescription-tab": {
+    "pageHeight": 2622,
+    "tabs": [
+      "Prescriptions",
+      "Prescriptions",
+      "Write a prescription"
+    ]
+  },
+  "hygienist-desktop-1440-1-prescriptions-tab": {
+    "pageHeight": 1952,
+    "tabs": [
+      "Prescriptions",
+      "Prescriptions",
+      "Write a prescription"
+    ]
+  },
+  "hygienist-desktop-1440-2-write-a-prescription-tab": {
+    "pageHeight": 1509,
+    "tabs": [
+      "Prescriptions",
+      "Prescriptions",
+      "Write a prescription"
+    ]
+  }
+}

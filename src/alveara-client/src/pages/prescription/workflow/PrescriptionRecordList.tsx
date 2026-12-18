@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { IssueKind, PrescriptionRecord } from "../../../services/prescriptionWorkflowApi";
 import { when } from "../../treatmentplan/treatmentPlanRules";
 import { allergyResultWords, doseWords } from "../prescriptionText";
@@ -14,6 +14,8 @@ interface Props {
   onAmend: (id: string) => void;
   /** Ends a prescription with a reason. Resolves to a message to show when it was refused, or null when it was recorded. */
   onEnd: (kind: "cancel" | "discontinue", id: string, reason: string) => Promise<string | null>;
+  /** ALV-N042: the record to move keyboard focus to once it is listed (the prescription just finalized). */
+  focusId?: string | null;
 }
 
 /**
@@ -22,8 +24,11 @@ interface Props {
  * ALV-N026 S6: an Active one prints as a PDF; any one can be issued as a record copy (a new copy dated today with today's status; an ended one is marked "do not dispense").
  * One saved before instructions, quantity and refills were recorded says so, and cannot be printed until it is amended.
  */
-export function PrescriptionRecordList({ records, canPrescribe, onPrint, onAmend, onEnd }: Props) {
+export function PrescriptionRecordList({ records, canPrescribe, onPrint, onAmend, onEnd, focusId = null }: Props) {
   useDateFormat();
+  const focusTarget = useRef<HTMLHeadingElement>(null);
+  const listed = focusId !== null && records.some((r) => r.id === focusId);
+  useEffect(() => { if (listed) focusTarget.current?.focus(); }, [listed, focusId]);
   const uid = useId();
   const [ending, setEnding] = useState<{ id: string; kind: "cancel" | "discontinue" } | null>(null);
   const [reason, setReason] = useState("");
@@ -39,12 +44,12 @@ export function PrescriptionRecordList({ records, canPrescribe, onPrint, onAmend
     if (refused === null) { setEnding(null); setReason(""); }
   }
 
-  if (records.length === 0) return <p className="alv-clinical__meta">No finalized prescription has been recorded for this patient. That means none has been recorded here, not that none was ever given.</p>;
+  if (records.length === 0) return <p className="alv-clinical__meta">No prescription has been recorded for this patient. That means none has been recorded here, not that none was ever given.</p>;
   return (
-    <ul className="alv-rx__list" aria-label="Finalized prescriptions">
+    <ul className="alv-rx__list" aria-label="Prescriptions on record">
       {records.map((p) => (
         <li key={p.id} className="alv-rx__item" data-status={p.status}>
-          <h4 className="alv-rx__medication">{p.medication}</h4>
+          <h4 className="alv-rx__medication" ref={p.id === focusId ? focusTarget : undefined} tabIndex={p.id === focusId ? -1 : undefined}>{p.medication}</h4>
           <p>{doseWords(p)} · {p.frequency}</p>
           <p><strong>Status:</strong> {statusWords(p.status)}</p>
           {p.hasDetails ? (
@@ -53,6 +58,8 @@ export function PrescriptionRecordList({ records, canPrescribe, onPrint, onAmend
               <p>Quantity {quantityWords(p.quantityValue, p.quantityUnit)} · Refills {p.refills}</p>
             </>
           ) : <p className="alv-clinical__meta">Saved before instructions, quantity and refills were recorded. Amend it to add them; it cannot be printed until then.</p>}
+          {p.supersededByPrescriptionId && <p className="alv-clinical__meta">Replaced by a later amendment (listed above).</p>}
+          {p.supersedesPrescriptionId && <p className="alv-clinical__meta">This is an amendment; it replaces an earlier version (listed below).</p>}
           <p className="alv-clinical__meta">Prescribed by {p.prescribedByName ?? "an unnamed user"} on {when(p.prescribedAtUtc)}.</p>
           <p className="alv-clinical__meta">{allergyResultWords(p)}</p>
           {p.reviewNote && <p className="alv-rx__note"><strong>Prescriber&apos;s review:</strong> {p.reviewNote}</p>}

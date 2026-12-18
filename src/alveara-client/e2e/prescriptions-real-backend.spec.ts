@@ -13,6 +13,9 @@ import { auditContent, wholeNumber } from "./support/auditPrivacy.mjs";
 // A dentist prescribes for a patient whose allergies are recorded: a correct entry is saved and logged with who and when; an incorrect dose is refused beside its box with what was typed kept and the message
 // saying the ceiling is not a clinical limit; a medication that matches a recorded allergy is refused until the dentist gives their own words, and is then saved with them; a patient whose allergies were never
 // reviewed gets the same treatment, never "clear"; when the log is unavailable nothing is saved and the same click works once it is back; a replay changes nothing; a hygienist reads and cannot prescribe.
+// ALV-N042 (OD-1): the quick form is retired from the screen; its API, its records and STORY-016's criteria stay. This spec is now the LEGACY-API proof: saving through POST /api/patients/{id}/prescriptions
+// is checked, logged with the user and the time (TRUST), replay-safe and append-only, and saves nothing when the log is unavailable; what it saved appears on the one Prescriptions list as an entry saved
+// before the workflow. The screen proofs of STORY-016's criteria (allergy check, own words, an incorrect dose corrected) moved to the composer in prescription-workflow-real-backend.spec.ts.
 
 test.describe.configure({ mode: "serial" });
 
@@ -81,24 +84,17 @@ async function scanBothThemes(page: Page, label: string) {
 }
 
 const statusLine = (page: Page) => page.locator("p.alv-clinical__status").first();
-const form = (page: Page) => page.getByRole("form", { name: "Prescribe a medication" });
 const safetyPanel = (page: Page) => page.getByRole("complementary", { name: "Patient safety" });
-const list = (page: Page) => page.getByRole("list", { name: "Prescriptions" });
+const list = (page: Page) => page.getByRole("list", { name: "Prescriptions on record" });
 const prescriptionsOf = async (page: Page, patient: string) => (await api(page, "get", `/api/patients/${patient}/prescriptions`)).body.prescriptions as any[];
 const recordedAudit = async () => ((await api(admin, "get", "/api/auth/audit-log?take=500")).body as any[]).filter((e) => e.eventType === "PrescriptionRecorded");
+const legacySave = (page: Page, patient: string, key: string, e: { medication: string; doseValue: number; frequency: string; reviewNote?: string | null }) =>
+  api(page, "post", `/api/patients/${patient}/prescriptions`, { idempotencyKey: `${key}-${stamp}`, doseUnit: "mg", reviewNote: null, ...e });
 
 async function gotoTab(page: Page, patient = ids.ann) {
   await page.goto(`/patients/${patient}/prescriptions`);
-  await expect(page.getByRole("heading", { name: "Prescriptions", exact: true })).toBeVisible();
-}
-
-async function enter(page: Page, e: { medication: string; dose: string; unit: string; frequency: string }, blur = true) {
-  const f = form(page);
-  await f.getByLabel("Medication").fill(e.medication);
-  if (blur) await f.getByLabel("Medication").press("Tab");
-  await f.getByLabel("Dose").fill(e.dose);
-  await f.getByLabel("Unit").selectOption(e.unit);
-  await f.getByLabel("How often").selectOption(e.frequency);
+  await expect(page.getByRole("heading", { name: "Prescriptions", exact: true, level: 2 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Prescriptions on record" })).toBeVisible();
 }
 
 test.beforeAll(async ({ browser }: { browser: Browser }) => {
@@ -143,34 +139,25 @@ test("SETUP: Ann has her allergies reviewed (penicillin and latex); Bo's allergi
   expect((await api(dentist, "put", `/api/patients/${ids.ann}/clinical-record/sections/Allergy/review`, { state: "Reviewed" })).status).toBe(200);
 });
 
-test("THE SCREEN: a prescriber sees the form, what is recorded for the patient, and what is NOT checked; the list starts empty and says what that means", async () => {
+test("THE LIST: the one Prescriptions page has no quick form; the safety panel says what is recorded and what is NOT checked; an empty list says what that means", async () => {
   const page = sessions.Dentist.page;
   await gotoTab(page);
-  await expect(form(page)).toBeVisible();
+  await expect(page.getByRole("form", { name: "Prescribe a medication" })).toHaveCount(0);                     // ALV-N042 OD-1: retired from the screen
+  await expect(page.getByRole("button", { name: "New prescription", exact: true })).toBeVisible();
   const panel = safetyPanel(page);
   await expect(panel).toContainText("Penicillin (high) Hives");
   await expect(panel).toContainText("Latex (low) Rash");
   await expect(panel).toContainText("Not checked: drug interactions, and whether a dose is clinically appropriate");
-  await expect(panel).toContainText("does not know drug families");
-  await expect(panel).toContainText("not checked against any clinical dose range");
   await expect(page.getByText(/means none has been recorded here, not that none was ever given/)).toBeVisible();
-  await shot(page, "01-prescribe-screen.png");
-  await scanBothThemes(page, "prescribe-screen");
+  await shot(page, "01-prescriptions-list.png");
+  await scanBothThemes(page, "prescriptions-list");
 });
 
-test("CRITERION 1 and TRUST: a correct entry is checked for allergies, saved, listed with who prescribed it and logged with the user and the time", async () => {
+test("CRITERION 1 and TRUST (legacy API): a correct entry is checked for allergies, saved, logged with the user and the time, and listed on the one Prescriptions page", async () => {
   const page = sessions.Dentist.page;
-  await gotoTab(page);
   const before = (await recordedAudit()).length;
-  await enter(page, { medication: "Ibuprofen", dose: "400", unit: "mg", frequency: "Three times daily" });
-  await expect(safetyPanel(page)).toContainText("No allergy recorded for this patient matches this medication's name. This is a name comparison only, not a clearance.");
-  await form(page).getByRole("button", { name: "Save prescription" }).click();
-  await expect(statusLine(page)).toContainText("Ibuprofen prescribed and logged.");
-  await expect(list(page)).toContainText("Ibuprofen");
-  await expect(list(page)).toContainText(`Prescribed by ${DENTIST_NAME} ${stamp}`);
-  await expect(list(page)).toContainText("No recorded allergy matched this medication's name. That is a name comparison, not a clearance.");
-  await shot(page, "02-saved-and-listed.png");
-
+  const saved = await legacySave(page, ids.ann, "rx-ibuprofen", { medication: "Ibuprofen", doseValue: 400, frequency: "Three times daily" });
+  expect([saved.status, saved.body.replayed]).toEqual([200, false]);
   const rows = await prescriptionsOf(page, ids.ann);
   expect(rows).toHaveLength(1);
   expect([rows[0].medication, rows[0].doseValue, rows[0].doseUnit, rows[0].frequency, rows[0].allergyOutcome]).toEqual(["Ibuprofen", 400, "mg", "Three times daily", "NoRecordedMatch"]);
@@ -181,116 +168,63 @@ test("CRITERION 1 and TRUST: a correct entry is checked for allergies, saved, li
   expect(entry.targetUserAccountId).toBe(rows[0].id);
   expect(new Date(entry.timestampUtc).getTime()).toBeGreaterThan(Date.now() - 10 * 60_000);
   // the log names who and when, never the medication, the dose or an allergy. ALV-N028 U-138 (owner decision 2026-12-16): checked over the content
-  // fields only, and the dose as a whole value (support/auditPrivacy.mjs, as W47), so a display name stamped with a timestamp such as ...7400588561 is
-  // not read as the dose while a leaked "400" or "400 mg" still fails
+  // fields only, and the dose as a whole value (support/auditPrivacy.mjs, as W47)
   const content = auditContent(entry);
   expect(content).not.toMatch(/Ibuprofen|Penicillin|Latex/);
   expect(content).not.toMatch(wholeNumber(400));
-  evidence.audit = { events: audit.length, performedBy: "dentist", containsNoClinicalContent: true };
+
+  await gotoTab(page);                                                                                         // the quick entry is on the one list, amendable and not printable
+  const item = list(page).getByRole("listitem").filter({ hasText: "Ibuprofen" }).first();
+  await expect(item).toContainText(`Prescribed by ${DENTIST_NAME} ${stamp}`);
+  await expect(item).toContainText("No recorded allergy matched this medication's name. That is a name comparison, not a clearance.");
+  await expect(item).toContainText("Saved before instructions, quantity and refills were recorded. Amend it to add them; it cannot be printed until then.");
+  await expect(item.getByRole("button", { name: /PDF/ })).toHaveCount(0);
+  await expect(item.getByRole("button", { name: "Amend Ibuprofen" })).toBeVisible();
+  await shot(page, "02-legacy-entry-listed.png");
+  evidence.audit = { events: audit.length, performedBy: "dentist", containsNoClinicalContent: true, savedThrough: "POST /api/patients/{id}/prescriptions" };
 });
 
-test("CRITERION 2: an incorrect dose is refused beside its box with what was typed kept and the ceiling said not to be a clinical limit; correcting it saves", async () => {
+test("ALLERGY RULES (legacy API): a match or an unreviewed list is refused until the prescriber's own words are given, then saved with them", async () => {
   const page = sessions.Dentist.page;
-  await gotoTab(page);
-  const before = (await prescriptionsOf(page, ids.ann)).length;
-  await enter(page, { medication: "Amoxicillin", dose: "6000", unit: "mg", frequency: "Three times daily" });
-  await expect(safetyPanel(page)).toContainText("No allergy recorded for this patient matches this medication's name");     // amoxicillin is a penicillin; the check does not know that and says so
-  await form(page).getByRole("button", { name: "Save prescription" }).click();
-  await expect(form(page)).toContainText("Nothing was saved. Correct the entries marked below.");
-  await expect(form(page)).toContainText("is above the 5000 mg this screen accepts");
-  await expect(form(page)).toContainText("not a clinical dose limit");
-  await expect(form(page).getByLabel("Dose")).toHaveAttribute("aria-invalid", "true");
-  await expect(form(page).getByLabel("Dose")).toHaveValue("6000");                                           // what was typed is still there
-  await expect(form(page).getByLabel("Medication")).toHaveValue("Amoxicillin");
-  expect(await prescriptionsOf(page, ids.ann)).toHaveLength(before);
-  await shot(page, "03-incorrect-dose-refused.png");
-  await scanBothThemes(page, "incorrect-dose");
-
-  await form(page).getByLabel("Dose").fill("four hundred");                                                  // not a number: caught in the browser, nothing is sent
-  await form(page).getByRole("button", { name: "Save prescription" }).click();
-  await expect(form(page)).toContainText("Enter the dose as a number, for example 500 or 2.5.");
-  expect(await prescriptionsOf(page, ids.ann)).toHaveLength(before);
-
-  await form(page).getByLabel("Dose").fill("500");
-  await form(page).getByRole("button", { name: "Save prescription" }).click();
-  await expect(statusLine(page)).toContainText("Amoxicillin prescribed and logged.");
-  expect(await prescriptionsOf(page, ids.ann)).toHaveLength(before + 1);
-  evidence.incorrectDose = { refusedAt: 6000, savedAt: 500 };
-});
-
-test("ALLERGY MATCH: penicillin is refused until the dentist gives their own words, then saved with them, and the list says it was reviewed", async () => {
-  const page = sessions.Dentist.page;
-  await gotoTab(page);
-  const before = (await prescriptionsOf(page, ids.ann)).length;
-  await enter(page, { medication: "Penicillin V Potassium", dose: "500", unit: "mg", frequency: "Four times daily" });
-  await expect(safetyPanel(page)).toContainText("matches an allergy recorded for this patient: Penicillin (high), reaction: Hives");
-  const note = form(page).getByLabel(/Why are you prescribing this despite the matching allergy/);
-  await expect(note).toBeVisible();
-
-  await form(page).getByRole("button", { name: "Save prescription" }).click();
-  await expect(form(page)).toContainText("This medication matches an allergy recorded for this patient. Nothing was saved.");
-  await expect(note).toBeFocused();
-  expect(await prescriptionsOf(page, ids.ann)).toHaveLength(before);
-  await shot(page, "04-allergy-match-needs-review.png");
-  await scanBothThemes(page, "allergy-match");
-
-  await note.fill("Childhood rash, tolerated since; discussed with the patient today.");
-  await form(page).getByRole("button", { name: "Save prescription" }).click();
-  await expect(statusLine(page)).toContainText("Penicillin V Potassium prescribed and logged.");
-  const item = list(page).getByRole("listitem").filter({ hasText: "Penicillin V Potassium" });
-  await expect(item).toContainText("matched a recorded allergy (Penicillin); the prescriber reviewed it");
-  await expect(item).toContainText("Prescriber's review: Childhood rash, tolerated since; discussed with the patient today.");
-  const rows = await prescriptionsOf(page, ids.ann);
-  expect(rows).toHaveLength(before + 1);
-  expect([rows[0].allergyOutcome, rows[0].allergyMatches]).toEqual(["RecordedAllergyMatch", "Penicillin"]);
-  await shot(page, "05-allergy-match-reviewed-and-saved.png");
-});
-
-test("UNREVIEWED ALLERGIES: Bo's list is never treated as clear: the panel says so and a prescription waits for the dentist's own words", async () => {
-  const page = sessions.Dentist.page;
-  await gotoTab(page, ids.bo);
-  await expect(safetyPanel(page)).toContainText("Allergies have not been reviewed. Nothing listed here does not mean none.");
-  await enter(page, { medication: "Ibuprofen", dose: "200", unit: "mg", frequency: "Twice daily" });
-  await expect(safetyPanel(page)).toContainText("allergies have not been reviewed");
-  const note = form(page).getByLabel(/allergies are not established\. Confirm in your own words/);
-  await expect(note).toBeVisible();
-  await form(page).getByRole("button", { name: "Save prescription" }).click();
-  await expect(form(page)).toContainText("allergies are not established, so the allergy check cannot say anything. Nothing was saved.");
+  const refused = await legacySave(page, ids.ann, "rx-pen", { medication: "Penicillin V Potassium", doseValue: 500, frequency: "Four times daily" });
+  expect([refused.status, refused.body.error]).toEqual([409, "allergy_review_required"]);
+  expect((await prescriptionsOf(page, ids.ann)).filter((r) => r.medication.startsWith("Penicillin"))).toHaveLength(0);
+  const reviewed = await legacySave(page, ids.ann, "rx-pen-2", { medication: "Penicillin V Potassium", doseValue: 500, frequency: "Four times daily", reviewNote: "Childhood rash, tolerated since." });
+  expect(reviewed.status).toBe(200);
+  expect([reviewed.body.prescription.allergyOutcome, reviewed.body.prescription.allergyMatches]).toEqual(["RecordedAllergyMatch", "Penicillin"]);
+  const unreviewed = await legacySave(page, ids.bo, "rx-bo", { medication: "Ibuprofen", doseValue: 200, frequency: "Twice daily" });
+  expect([unreviewed.status, unreviewed.body.error]).toEqual([409, "allergy_review_required"]);
   expect(await prescriptionsOf(page, ids.bo)).toHaveLength(0);
-  await shot(page, "06-unreviewed-allergies.png");
-  await note.fill("Asked the patient today: no allergies.");
-  await form(page).getByRole("button", { name: "Save prescription" }).click();
-  await expect(statusLine(page)).toContainText("Ibuprofen prescribed and logged.");
-  await expect(list(page)).toContainText("allergies were not established when this was prescribed");
-  expect((await prescriptionsOf(page, ids.bo))[0].allergyOutcome).toBe("NotEstablished");
+  const over = await legacySave(page, ids.ann, "rx-over", { medication: "Amoxicillin", doseValue: 6000, frequency: "Three times daily" });     // CRITERION 2 on the legacy route
+  expect([over.status, over.body.error]).toEqual([400, "validation_failed"]);
+  expect(JSON.stringify(over.body.problems)).toContain("not a clinical dose limit");
+  evidence.allergyRules = { matchRefused: 409, unreviewedRefused: 409, overCeilingRefused: 400 };
 });
 
-test("FAILURE PATH: when the log is unavailable nothing is saved, no internals are shown, and the same click works once it is back", async () => {
+test("FAILURE PATH (legacy API): when the log is unavailable nothing is saved and no internals are returned, and the same request works once it is back", async () => {
   const page = sessions.Dentist.page;
-  await gotoTab(page);
   const before = { rows: (await prescriptionsOf(page, ids.ann)).length, audit: (await recordedAudit()).length };
   sql(`CREATE TRIGGER [TR_Test_RefusePrescriptionAudit] ON [AuditLogEntries] INSTEAD OF INSERT AS
 BEGIN
     IF EXISTS (SELECT 1 FROM inserted WHERE EventType = 'PrescriptionRecorded') THROW 59040, 'audit unavailable', 1;
     INSERT INTO [AuditLogEntries] SELECT * FROM inserted;
 END`);
+  const entry = { medication: "Naproxen", doseValue: 250, frequency: "Twice daily" };
   try {
-    await enter(page, { medication: "Naproxen", dose: "250", unit: "mg", frequency: "Twice daily" });
-    await form(page).getByRole("button", { name: "Save prescription" }).click();
-    await expect(form(page)).toContainText("Nothing was saved: The prescription could not be saved, so nothing was recorded.");
-    await expect(form(page)).not.toContainText(/audit|SqlException|sql/i);
-    await expect(form(page).getByLabel("Medication")).toHaveValue("Naproxen");                                // what was typed is still there
+    const refused = await legacySave(page, ids.ann, "rx-naproxen", entry);
+    expect([refused.status, refused.body.error]).toEqual([503, "save_failed"]);
+    expect(refused.body.message).toContain("The prescription could not be saved, so nothing was recorded.");
+    expect(JSON.stringify(refused.body)).not.toMatch(/audit|SqlException|sql/i);
     expect(await prescriptionsOf(page, ids.ann)).toHaveLength(before.rows);
     expect(await recordedAudit()).toHaveLength(before.audit);
-    await shot(page, "07-failed-log-nothing-saved.png");
   } finally {
     sql("DROP TRIGGER [TR_Test_RefusePrescriptionAudit]");
   }
-  await form(page).getByRole("button", { name: "Save prescription" }).click();                                // the same click, the same save key
-  await expect(statusLine(page)).toContainText("Naproxen prescribed and logged.");
+  const again = await legacySave(page, ids.ann, "rx-naproxen", entry);                                        // the same request, the same save key
+  expect(again.status).toBe(200);
   expect(await prescriptionsOf(page, ids.ann)).toHaveLength(before.rows + 1);
   expect(await recordedAudit()).toHaveLength(before.audit + 1);
-  evidence.failurePath = { savedWhileLogDown: 0, savedAfter: 1 };
+  evidence.failurePath = { savedWhileLogDown: 0, savedAfter: 1, through: "API" };
 });
 
 test("REPLAY and APPEND-ONLY: the same request again changes nothing, a changed one under the same key is a conflict, and a prescription can be neither changed nor deleted", async () => {
@@ -311,11 +245,12 @@ test("REPLAY and APPEND-ONLY: the same request again changes nothing, a changed 
   expect((await prescriptionsOf(dentist, ids.ann)).find((p) => p.id === id).doseValue).toBe(500);
 });
 
-test("READ-ONLY: a hygienist reads the prescriptions and the safety panel, has no form and is refused by the server; front desk has no tab and is refused", async () => {
+test("READ-ONLY: a hygienist reads the prescriptions and the safety panel on the one list, cannot prescribe and is refused by the server; front desk has no tab and is refused", async () => {
   const hyg = sessions.Hygienist.page;
   await gotoTab(hyg);
-  await expect(form(hyg)).toHaveCount(0);
-  await expect(hyg.getByText("You can read this but your role cannot prescribe.")).toBeVisible();
+  await expect(hyg.getByRole("form")).toHaveCount(0);
+  await expect(hyg.getByRole("button", { name: "New prescription", exact: true })).toHaveCount(0);
+  await expect(hyg.getByText("You can read and print these but your role cannot prescribe.")).toBeVisible();
   await expect(safetyPanel(hyg)).toContainText("Penicillin (high) Hives");
   await expect(list(hyg)).toContainText("Ibuprofen");
   await shot(hyg, "08-hygienist-read-only.png");
@@ -341,4 +276,5 @@ test("TRUST: every saved prescription is in the audit log with the dentist's id 
   evidence.trust = { prescriptions: saved, auditEntries: audit.length };
   await gotoTab(sessions.Dentist.page);
   await shot(sessions.Dentist.page, "09-final-list.png");
+  await expect(statusLine(sessions.Dentist.page)).toContainText("Nothing is final until you finalize a draft.");
 });

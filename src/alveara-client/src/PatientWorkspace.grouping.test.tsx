@@ -71,7 +71,7 @@ describe("the grouped workspace (D-07)", () => {
     open(`/patients/${A}`);
     await waitFor(() => topRow());
     await ue.selectOptions(screen.getByLabelText("Tab layout"), "AllTabs");
-    expect(within(topRow()).getAllByRole("tab")).toHaveLength(17);
+    expect(within(topRow()).getAllByRole("tab")).toHaveLength(16);                                   // ALV-N042: 16 - the "Write a prescription" tab is retired
     expect(screen.queryByRole("tablist", { name: "Patient sections" })).toBeNull();
     expect(server.layoutPuts).toEqual([{ layout: "AllTabs" }]);
 

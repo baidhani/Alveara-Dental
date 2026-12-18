@@ -60,7 +60,7 @@ const TABS: [string, [string, string | null][]][] = [
   ["Visits & Orders", [["Appointments", "ViewSchedule"], ["Follow-ups", "ViewFollowUps"], ["Referrals & labs", "ViewExternalCases"]]],
   ["Clinical", [["Safety", "ViewClinicalDocumentation"], ["Clinical notes", "ViewClinicalDocumentation"], ["Diagnoses", "ViewClinicalDocumentation"], ["Treatment plan", "ViewClinicalDocumentation"]]],
   ["Tooth chart", [["Odontogram", "ViewClinicalDocumentation"], ["Periodontal", "ViewClinicalDocumentation"]]],
-  ["Prescriptions", [["Prescriptions", "ViewPrescriptions"], ["Write a prescription", "ViewPrescriptions"]]],
+  ["Prescriptions", [["Prescriptions", "ViewPrescriptions"]]],                                                // ALV-N042: one tab ("Write a prescription" retired)
   ["Documents & forms", [["Documents", "ViewDocuments"], ["Forms", "ViewSignedForms"]]],
   ["Billing", [["Billing", "ViewBilling"]]],
 ];
@@ -409,7 +409,8 @@ test("[S13.0170] Step 148-150 the admin's matrix equals the real API; assistant1
   if (!held.assistant1.has("ViewPermissionMatrix")) await deniedPage(pages.assistant1, "/admin/permissions", "ViewPermissionMatrix");
   const assistant = pages.assistant1;
   expect(held.assistant1.has("ManagePrescriptions"), "the assistant cannot prescribe").toBe(false);
-  await assistant.goto(`/patients/${ids.alice}/prescription-composer`);
+  await assistant.goto(`/patients/${ids.alice}/prescription-composer`);                                     // ALV-N042: the retired URL on purpose - it must replace itself with the list
+  await expect(assistant).toHaveURL(new RegExp(`/patients/${ids.alice}/prescriptions$`));
   await expect(assistant.getByText("You can read and print these but your role cannot prescribe.")).toBeVisible();
   await expect(assistant.getByRole("button", { name: /^(Start|New|Finalize|Save)/ })).toHaveCount(0);
 });

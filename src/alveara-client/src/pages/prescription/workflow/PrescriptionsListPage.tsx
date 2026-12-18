@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { ErrorState, LoadingState } from "../../../components/StatePatterns";
 import { ApiError } from "../../../services/authApi";
 import { newKey } from "../../../services/clinicalApi";
@@ -11,35 +12,46 @@ import { openPdf } from "../../../services/pdfApi";
 import { getSafety } from "../../../services/safetyApi";
 import type { SafetyContext } from "../../../services/safetyApi";
 import { when } from "../../treatmentplan/treatmentPlanRules";
+import { useDateFormat } from "../../../time/dateFormat";
+import { PrescriptionSafetyPanel } from "../PrescriptionSafetyPanel";
+import { PrescriptionRecordList } from "./PrescriptionRecordList";
+import { composerUrls } from "./prescriptionRoutes";
+import type { ComposerEntryState, ListReturnState } from "./prescriptionRoutes";
 import "../Prescription.css";
 import "./PrescriptionWorkflow.css";
-import { DraftComposer } from "./DraftComposer";
-import { PrescriptionRecordList } from "./PrescriptionRecordList";
-import { useDateFormat } from "../../../time/dateFormat";
 
 interface Props {
   patient: PatientDetail;
-  /** Whether the signed-in person may prescribe. It only decides which controls are drawn (the server checks every call). */
+  /** Whether the signed-in person may prescribe (effective ManagePrescriptions). It only decides which controls are drawn and whether drafts are asked for (the server checks every call). */
   canPrescribe?: boolean;
 }
 
-/** What the composer is showing: a brand-new draft, or an existing one. `session` changes only when a different draft is opened, so the composer keeps its typed text while a draft is saved. */
-interface Composing { session: number; draft: DraftView | null }
-
 /**
- * ALV-016-C01: the prescription workflow for one patient. People who may prescribe get their open drafts, the composer beside the persistent patient-safety panel, and the finalized prescriptions with their
- * actions; everyone who may read gets the finalized prescriptions (and can print them). A banner always says that no drug-knowledge source is configured: nothing on this screen checks interactions or whether a dose is
- * clinically right. A failed load says it could not load rather than showing an empty list.
+ * ALV-N042: the patient's one prescriptions page. Everyone who may read sees the "Not configured" banner, the read-only patient-safety panel and every prescription on record (quick entries saved before the
+ * workflow included) with its status, details, history, amendment notes, print and record-copy actions. People who may prescribe also get "New prescription", their open drafts ("Continue draft {medication}")
+ * and Amend / Cancel / Discontinue. Writing happens on the composer routes (`prescriptions/new`, `prescriptions/drafts/:draftId`). A failed load says it could not load rather than showing an empty list.
+ * After a finalize the composer returns here (replace) with the new record's id and message: the record is focused and the message announced in the status line.
  */
-export function PrescriptionWorkflowPanel({ patient, canPrescribe = false }: Props) {
+export function PrescriptionsListPage({ patient, canPrescribe = false }: Props) {
   useDateFormat();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const urls = composerUrls(patient.id);
+  const [returned] = useState<ListReturnState | null>(() => (location.state as ListReturnState | null) ?? null);
   const [options, setOptions] = useState<WorkflowOptions | null>(null);
   const [drafts, setDrafts] = useState<DraftView[] | null>(canPrescribe ? null : []);          // a role that cannot prescribe has no drafts to load
   const [records, setRecords] = useState<PrescriptionRecord[] | null>(null);
   const [safety, setSafety] = useState<SafetyContext | null | "failed">(null);
   const [failed, setFailed] = useState(false);
-  const [status, setStatus] = useState<string | null>(null);
-  const [composing, setComposing] = useState<Composing | null>(null);
+  const [status, setStatus] = useState<string | null>(returned?.status ?? null);
+
+  // ALV-N042 R02: which patient's list is on screen now. A late Amend answer opens its draft only while the list it was started from is still showing; once the user has left
+  // (another patient, another tab) the answer is dropped, their page and focus stay as they are, and the draft the server made stays in that patient's Drafts list.
+  const activePatient = useRef<string | null>(null);
+  useEffect(() => { activePatient.current = patient.id; return () => { activePatient.current = null; }; }, [patient.id]);
+
+  // the message and focus target are kept in this page's state; the history entry is cleared so a refresh does not announce them again
+  useEffect(() => { if (returned) navigate(".", { replace: true, state: null }); }, []);                         // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadDrafts = useCallback((signal?: AbortSignal) => {
     if (!canPrescribe) return;
@@ -61,16 +73,18 @@ export function PrescriptionWorkflowPanel({ patient, canPrescribe = false }: Pro
   if (failed && (options === null || drafts === null || records === null)) return <ErrorState title="Could not load the prescriptions" description="Do not assume none are recorded. Check your connection and reload the page." />;
   if (options === null || drafts === null || records === null) return <LoadingState label="Loading the prescriptions…" />;
 
-  const open = (draft: DraftView | null) => { setComposing((c) => ({ session: (c?.session ?? 0) + 1, draft })); };
-  const finished = (text: string) => { setStatus(text); setComposing(null); loadDrafts(); loadRecords(); };
+  const fromList: ComposerEntryState = { fromList: true };
 
   async function amend(id: string) {
+    const startedFor = patient.id;
+    const stillHere = () => activePatient.current === startedFor;
     try {
       const started = await amendPrescription(id, newKey());
-      setStatus(started.replayed ? "An amendment of this prescription is already open as a draft." : "An amendment was started as a draft. The original stays active until you finalize it.");
-      loadDrafts();
-      open(started.draft);
+      if (!stillHere()) return;
+      const notice = started.replayed ? "An amendment of this prescription is already open as a draft." : "An amendment was started as a draft. The original stays active until you finalize it.";
+      navigate(urls.draft(started.draft.id), { state: { ...fromList, notice } satisfies ComposerEntryState });
     } catch (err) {
+      if (!stillHere()) return;
       setStatus(`The amendment could not be started: ${err instanceof ApiError ? err.message : "the connection dropped. Try again."}`);
     }
   }
@@ -99,14 +113,15 @@ export function PrescriptionWorkflowPanel({ patient, canPrescribe = false }: Pro
   }
 
   return (
-    <section className="alv-clinical alv-rx" aria-labelledby="alv-rxw-title">
-      <h2 id="alv-rxw-title" className="alv-workspace__section-title">Prescription composer</h2>
+    <section className="alv-clinical alv-rx" aria-labelledby="alv-rx-title">
+      <h2 id="alv-rx-title" className="alv-workspace__section-title">Prescriptions</h2>
       <p className="alv-rx__banner" role="note"><strong>Not configured:</strong> {options.decisionSupportMessage}</p>
       <p className="alv-clinical__status" role="status" aria-live="polite">{status ?? (canPrescribe ? "Nothing is final until you finalize a draft." : "You can read and print these but your role cannot prescribe.")}</p>
       {failed && <p className="alv-clinical__meta" role="alert">Could not refresh the prescriptions. What is shown may be out of date.</p>}
 
       {canPrescribe && (
         <>
+          <button type="button" className="btn btn-primary" onClick={() => navigate(urls.new, { state: fromList })}>New prescription</button>
           <h3>Drafts</h3>
           {drafts.length === 0 ? <p className="alv-clinical__meta">No draft is open for this patient.</p> : (
             <ul className="alv-rx__list" aria-label="Open drafts">
@@ -114,21 +129,19 @@ export function PrescriptionWorkflowPanel({ patient, canPrescribe = false }: Pro
                 <li key={d.id} className="alv-rx__item">
                   <h4 className="alv-rx__medication">{d.medication}{d.supersedesPrescriptionId ? " (amendment)" : ""}</h4>
                   <p className="alv-clinical__meta">Last changed by {d.updatedByName ?? "an unnamed user"} on {when(d.updatedAtUtc)}.</p>
-                  <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => open(d)}>Open draft {d.medication}</button>
+                  <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => navigate(urls.draft(d.id), { state: fromList })}>Continue draft {d.medication}</button>
                 </li>
               ))}
             </ul>
           )}
-          {!composing && <button type="button" className="btn btn-primary" onClick={() => open(null)}>New prescription draft</button>}
-          {composing && (
-            <DraftComposer key={composing.session} patientId={patient.id} options={options} draft={composing.draft} safety={safety}
-              onChanged={() => loadDrafts()} onClosed={() => { setComposing(null); loadDrafts(); }} onFinalized={(_r, text) => finished(text)} onDiscarded={finished} />
-          )}
         </>
       )}
 
-      <h3>Finalized prescriptions</h3>
-      <PrescriptionRecordList records={records} canPrescribe={canPrescribe} onPrint={(id, kind) => void print(id, kind)} onAmend={(id) => void amend(id)} onEnd={end} />
+      <PrescriptionSafetyPanel safety={safety} assessment={null} doseLimitation={options.doseLimitation} allergyLimitation={options.allergyLimitation} />
+
+      <h3>Prescriptions on record</h3>
+      <PrescriptionRecordList records={records} canPrescribe={canPrescribe} focusId={returned?.finalizedId ?? null}
+        onPrint={(id, kind) => void print(id, kind)} onAmend={(id) => void amend(id)} onEnd={end} />
     </section>
   );
 }
