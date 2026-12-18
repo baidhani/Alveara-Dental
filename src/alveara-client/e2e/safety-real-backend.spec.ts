@@ -89,6 +89,12 @@ const strip = (page: Page) => page.getByRole("region", { name: "Patient safety",
 const entry = (page: Page, title: string) => page.locator("li.alv-safety__entry").filter({ has: page.locator("p.alv-safety__entry-title", { hasText: title }) });
 const activeEntries = (ctx: any) => (ctx.entries as any[]).filter((e) => e.origin === "Alert");
 const statusLine = (page: Page) => page.locator("p.alv-clinical__status");
+/** ALV-N037 (U-009): the Safety screen's tabs. Clearances and their actions are on the Clearances tab; Alerts is the default. */
+const safetyTab = (page: Page, name: "Alerts" | "Clearances") => page.getByRole("tab", { name: new RegExp(`^${name} \\(`) });
+async function selectSafetyTab(page: Page, name: "Alerts" | "Clearances") {
+  await safetyTab(page, name).click();
+  await expect(safetyTab(page, name)).toHaveAttribute("aria-selected", "true");
+}
 
 // ALV-N022 A3 (D-1 B): a clearance's supporting document is one of the patient's own imported documents, never typed text. The office manager imports (it holds ImportDocuments).
 const PNG_1X1 = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
@@ -103,6 +109,14 @@ async function importDocumentFor(page: Page, patient: string, description: strin
 async function gotoSafety(page: Page, patient = "ann") {
   await page.goto(`/patients/${ids[patient]}/safety`);
   await expect(page.getByRole("heading", { name: "Patient safety details" })).toBeVisible();
+}
+
+/** ALV-N037 review: choose the patient workspace's tab layout (saved per user) and wait until it is in use. */
+async function useWorkspaceLayout(page: Page, layout: "Grouped" | "AllTabs") {
+  const select = page.getByLabel("Tab layout");
+  if ((await select.inputValue()) !== layout) await select.selectOption(layout);
+  await expect(select).toHaveValue(layout);
+  await expect(select).toBeEnabled();
 }
 
 async function gotoBoard(page: Page) {
@@ -305,11 +319,13 @@ test("ALERT LIFECYCLE: a clinician states an alert with its source; acknowledgin
   await scanBothThemes(dentist, "add-alert-panel");
   await dentist.keyboard.press("Escape");
   await expect(dentist.locator("[aria-modal='true']")).toHaveCount(0);
+  await selectSafetyTab(dentist, "Clearances");                                                                      // ALV-N037: the request is on the Clearances tab
   await dentist.getByRole("button", { name: "Request a clearance" }).click();
   await expect(dentist.getByRole("dialog", { name: "Request a clearance" })).toBeVisible();
   await scanBothThemes(dentist, "request-clearance-panel");
   await dentist.keyboard.press("Escape");
   await expect(dentist.locator("[aria-modal='true']")).toHaveCount(0);
+  await selectSafetyTab(dentist, "Alerts");
   await entry(dentist, "Anticoagulant therapy").getByRole("button", { name: "Resolve alert: Anticoagulant therapy" }).click();
   await scanBothThemes(dentist, "resolve-form-open");
 });
@@ -317,6 +333,7 @@ test("ALERT LIFECYCLE: a clinician states an alert with its source; acknowledgin
 test("CLEARANCES: requested -> received (without its document, said in words) -> document attached later -> resolved with a reason; a clearance still waiting cannot be resolved", async () => {
   const dentist = sessions.Dentist.page;
   await gotoSafety(dentist);
+  await selectSafetyTab(dentist, "Clearances");                                                                      // ALV-N037: clearances are on their own tab
   await dentist.getByRole("button", { name: "Request a clearance" }).click();
   await dentist.getByLabel("Why is it needed?").fill("Cardiac clearance before extraction");
   await dentist.getByLabel("Requested from (optional)").fill("Dr. Singh, cardiology");
@@ -497,22 +514,36 @@ test("ACCESS: front desk, office manager and billing cannot read any of it; an a
     ];
     expect(probes.map((p) => p.status), role).toEqual([403, 403, 403, 403, 403, 403]);
     denied[role] = probes.map((p) => p.status);
-    if (role !== "Billing") {
-      await page.goto(`/patients/${ids.ann}`);
-      await expect(page.getByRole("heading", { name: "Patient workspace" })).toBeVisible();
-      await expect(strip(page)).toHaveCount(0);                                                                         // no strip, no request
-      await expect(page.getByRole("link", { name: "Safety", exact: true })).toHaveCount(0);
-      await page.goto(`/patients/${ids.ann}/safety`);
-      await expect(page.getByText(/don't have permission/i).first()).toBeVisible();
-    }
+    // ALV-N037 review: every denied role can open the patient workspace (ViewPatientRecords), Billing included. In the
+    // "All tabs" layout every tab the role may see is in one row, so a Safety tab would be found here; the workspace
+    // renders its sections as role="tab" (the old check looked for a link and could not fail).
+    await page.goto(`/patients/${ids.ann}`);
+    await expect(page.getByRole("heading", { name: "Patient workspace" })).toBeVisible();
+    await expect(strip(page)).toHaveCount(0);                                                                           // no strip, no request
+    await useWorkspaceLayout(page, "AllTabs");
+    await expect(page.getByRole("tab", { name: "Record history", exact: true })).toBeVisible();                       // the row is drawn
+    await expect(page.getByRole("tab", { name: "Safety", exact: true })).toHaveCount(0);
+    await useWorkspaceLayout(page, "Grouped");
+    await page.goto(`/patients/${ids.ann}/safety`);
+    await expect(page.getByText(/don't have permission/i).first()).toBeVisible();
   }
+  // the positive control: the same locator, in the same layout, finds the Safety tab for an authorized user
+  const writer = sessions.Dentist.page;
+  await writer.goto(`/patients/${ids.ann}`);
+  await expect(writer.getByRole("heading", { name: "Patient workspace" })).toBeVisible();
+  await useWorkspaceLayout(writer, "AllTabs");
+  await expect(writer.getByRole("tab", { name: "Safety", exact: true })).toBeVisible();
+  await useWorkspaceLayout(writer, "Grouped");
   const assistant = sessions.Assistant.page;
   await gotoSafety(assistant);
   await expect(assistant.getByText(/your role cannot change it/)).toBeVisible();
   await expect(assistant.getByRole("button", { name: /Add an alert|Request a clearance|Change alert|Resolve|Reopen|Mark as received|Attach document|Cancel clearance/ })).toHaveCount(0);
+  await selectSafetyTab(assistant, "Clearances");                                                                    // ALV-N037: and none on the Clearances tab either
+  await expect(assistant.getByText("Specialist opinion on the implant site")).toBeVisible();
+  await expect(assistant.getByRole("button", { name: /Add an alert|Request a clearance|Change alert|Resolve|Reopen|Mark as received|Attach document|Cancel clearance/ })).toHaveCount(0);
   expect((await api(assistant, "post", `/api/patients/${ids.ann}/safety/alerts`, { category: "Custom", title: "No", severity: "Low", sourceNote: "x" })).status).toBe(403);
   expect((await api(assistant, "get", `/api/patients/${ids.ann}/safety`)).status).toBe(200);
-  evidence.access = { denied, assistant: { read: 200, write: 403, acknowledge: "allowed", controls: 0 } };
+  evidence.access = { denied, safetyTabAbsentInAllTabs: ["FrontDesk", "OfficeManager", "Billing"], positiveControl: "Dentist sees the Safety tab in All tabs", assistant: { read: 200, write: 403, acknowledge: "allowed", controls: 0 } };
 });
 
 test("TRUST: every alert, acknowledgement, resolution and clearance step is in the audit log with the user and a time, and no safety content is in it", async () => {
@@ -533,4 +564,205 @@ test("TRUST: every alert, acknowledgement, resolution and clearance step is in t
   const text = safety.map((e) => e.details).join(" ");
   for (const secret of ["Anticoagulant", "Warfarin", "INR", "Cardiology", "cardiac", "Cardiac", "Singh", "Patel", "epinephrine", "stopped", "Restarted", "pdf", "Phoned"]) expect(text, `audit must not contain ${secret}`).not.toContain(secret);
   evidence.audit = Object.fromEntries(["SafetyAlertCreated", "SafetyAlertChanged", "SafetyAlertAcknowledged", "SafetyAlertResolved", "SafetyAlertReopened", "ClearanceRequested", "ClearanceReceived", "ClearanceDocumentAttached", "ClearanceResolved"].map((t) => [t, by(t).length]));
+});
+
+// ---------- ALV-N037 (U-009): Alerts and Clearances tabs ----------
+// These steps come after TRUST on purpose: TRUST counts every safety audit event in the database, and the steps below add some (on Cy, a patient the steps above never touch).
+
+/** ALV-N037: null when the focused element's top edge and centre are on screen and nothing (the sticky status line included) is drawn over them (as ALV-N042's probe). */
+async function focusObscured(page: Page): Promise<string | null> {
+  return page.evaluate(() => {
+    const el = document.activeElement as HTMLElement | null;
+    if (!el || el === document.body) return "nothing focused";
+    const r = el.getClientRects()[0] ?? el.getBoundingClientRect();                               // a link that wraps is probed on its first line, where it is drawn
+    for (const [x, y] of [[r.left + Math.min(r.width / 2, 40), r.top + Math.min(3, r.height / 2)], [r.left + Math.min(r.width / 2, 40), r.top + r.height / 2]]) {
+      if (y < 0 || y >= window.innerHeight || x < 0 || x >= window.innerWidth) return `off screen at ${Math.round(x)},${Math.round(y)}`;
+      const hit = document.elementFromPoint(x, y);
+      if (!hit || !(hit === el || el.contains(hit))) return `covered by ${hit ? `${hit.tagName.toLowerCase()}.${(hit as HTMLElement).className} "${(hit.textContent ?? "").trim().slice(0, 50)}"` : "nothing"}`;
+    }
+    return null;
+  });
+}
+const focusedName = (page: Page) => page.evaluate(() => { const el = document.activeElement as HTMLElement | null; return el ? (el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 60) : ""; });
+const noSideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+const safetyReads = (page: Page) => { const seen: string[] = []; page.on("request", (r) => { if (r.method() === "GET" && /\/api\/patients\/[^/]+\/safety$/.test(new URL(r.url()).pathname)) seen.push(r.url()); }); return seen; };
+
+test("ALV-N037 SETUP: Cy has active and resolved alerts, allergies, a medication and clearances in every state", async () => {
+  const dentist = sessions.Dentist.page;
+  const item = async (kind: string, name: string, extra: object = {}) => expect((await api(dentist, "post", `/api/patients/${ids.cy}/clinical-record/items`, { kind, name, ...extra })).status).toBe(200);
+  await item("Allergy", "Penicillin", { reaction: "Hives", severity: "Severe" });
+  await item("Allergy", "Latex");
+  await item("Medication", "Lisinopril", { dose: "10 mg", frequency: "daily" });
+  const alert = async (category: string, title: string, severity: string) => {
+    const r = await api(dentist, "post", `/api/patients/${ids.cy}/safety/alerts`, { category, title, severity, detail: null, sourceNote: "Reported by the patient" });
+    expect(r.status, JSON.stringify(r.body)).toBe(200);
+    return (r.body.entries as any[]).find((e) => e.title === title);
+  };
+  await alert("Condition", "Prosthetic heart valve", "Critical");
+  await alert("Anticoagulant", "Anticoagulant therapy", "High");
+  await alert("Pregnancy", "Pregnant, second trimester", "Moderate");
+  const old = await alert("AdverseReaction", "Fainted during anaesthetic", "Low");
+  expect((await api(dentist, "post", `/api/safety/alerts/${old.id}/resolve`, { reason: "Not repeated", rowVersion: old.rowVersion })).status).toBe(200);
+  const clear = async (kind: string, reason: string) => ((await api(dentist, "post", `/api/patients/${ids.cy}/safety/clearances`, { kind, reason, requestedFrom: "Example clinic" })).body.clearances as any[]).find((c) => c.reason === reason);
+  await clear("Medical", "Cardiology clearance before extraction");
+  const received = await clear("Medical", "INR result before surgery");
+  expect((await api(dentist, "post", `/api/safety/clearances/${received.id}/receive`, { note: "Phoned through", documentId: null, rowVersion: received.rowVersion })).status).toBe(200);
+  let done = await clear("Dental", "Periodontist opinion");
+  done = ((await api(dentist, "post", `/api/safety/clearances/${done.id}/receive`, { note: "Letter", documentId: null, rowVersion: done.rowVersion })).body.clearances as any[]).find((c) => c.id === done.id);
+  expect((await api(dentist, "post", `/api/safety/clearances/${done.id}/resolve`, { reason: "Suitable", rowVersion: done.rowVersion })).status).toBe(200);
+  const gone = await clear("Medical", "Endocrinology note");
+  expect((await api(dentist, "post", `/api/safety/clearances/${gone.id}/cancel`, { reason: "No longer needed", rowVersion: gone.rowVersion })).status).toBe(200);
+  const s = (await safetyOf(dentist, "cy")).summary;
+  expect([s.activeAlertCount, s.activeAllergyCount, s.currentMedicationCount, s.openClearanceCount]).toEqual([3, 2, 1, 2]);
+});
+
+test("ALV-N037 TABS: Alerts by default under the unchanged frame; counts as the strip counts them; keyboard, address, refresh, Back, the strip link, kept history, no extra request; same tab after an action", async () => {
+  const dentist = sessions.Dentist.page;
+  const reads = safetyReads(dentist);
+  await dentist.goto(`/patients/${ids.cy}/clinical`);
+  await expect(dentist.getByRole("heading", { name: "Clinical documentation" })).toBeVisible();
+  await dentist.getByRole("tab", { name: "Safety", exact: true }).click();                                           // in-app (the workspace sub-tab), so Back has a page to go back to
+  await expect(dentist.getByRole("heading", { name: "Patient safety details" })).toBeVisible();
+  await expect(dentist.getByRole("tablist", { name: "Patient safety sections" })).toBeVisible();
+  await expect(safetyTab(dentist, "Alerts")).toHaveAttribute("aria-selected", "true");
+  await expect(safetyTab(dentist, "Alerts")).toHaveText("Alerts (3 active)");                                      // alerts only, as the strip: not the 2 allergies or the medication
+  await expect(safetyTab(dentist, "Clearances")).toHaveText("Clearances (2 open)");                                // Requested + Received
+  await expect(strip(dentist).getByText(/3 active alerts \(highest: Critical\).*2 clearances open/)).toBeVisible();
+  for (const outside of [statusLine(dentist), dentist.getByRole("heading", { name: "Not established" })]) expect(await outside.evaluate((el) => el.closest("[role=tabpanel]") === null)).toBe(true);
+  const alertsPanel = dentist.getByRole("tabpanel", { name: /^Alerts/ });
+  await expect(alertsPanel.getByRole("heading", { name: "Active alerts and safety information" })).toBeVisible();
+  for (const t of ["Prosthetic heart valve", "Penicillin", "Lisinopril"]) await expect(entry(dentist, t)).toBeVisible();
+  await expect(alertsPanel.getByText("Resolved alerts (1)")).toBeVisible();
+  await expect(dentist.getByText("Cardiology clearance before extraction")).toBeHidden();
+  await shot(dentist, "n037-01-alerts-default.png");
+
+  // an alert's history stays open across switches, and switching makes no request
+  await entry(dentist, "Anticoagulant therapy").getByText("History").click();
+  const details = entry(dentist, "Anticoagulant therapy").locator("details");
+  await expect(details).toHaveAttribute("open", "");
+  const readsBefore = reads.length;
+  const lengthBefore = await dentist.evaluate(() => history.length);
+
+  // keyboard: arrows move focus only; Enter selects; the address follows with replace
+  await safetyTab(dentist, "Alerts").focus();
+  await dentist.keyboard.press("ArrowRight");
+  await expect(safetyTab(dentist, "Clearances")).toBeFocused();
+  await expect(safetyTab(dentist, "Alerts")).toHaveAttribute("aria-selected", "true");
+  await dentist.keyboard.press("Enter");
+  await expect(safetyTab(dentist, "Clearances")).toHaveAttribute("aria-selected", "true");
+  await expect(dentist).toHaveURL(new RegExp(`/patients/${ids.cy}/safety\\?tab=clearances$`));
+  for (const t of ["Cardiology clearance before extraction", "INR result before surgery", "Periodontist opinion", "Endocrinology note"]) await expect(dentist.getByText(t)).toBeVisible();
+  await shot(dentist, "n037-02-clearances.png");
+  await dentist.keyboard.press("Home");
+  await expect(safetyTab(dentist, "Alerts")).toBeFocused();
+  await dentist.keyboard.press("Space");
+  await expect(safetyTab(dentist, "Alerts")).toHaveAttribute("aria-selected", "true");
+  await expect(dentist).toHaveURL(new RegExp(`/patients/${ids.cy}/safety$`));
+  await expect(details).toHaveAttribute("open", "");
+  expect(reads.length, "switching tabs makes no Safety request").toBe(readsBefore);
+  expect(await dentist.evaluate(() => history.length), "switching replaces the address").toBe(lengthBefore);
+
+  // Back leaves Safety (to Clinical), not to an earlier tab
+  await selectSafetyTab(dentist, "Clearances");
+  await dentist.goBack();
+  await expect(dentist).toHaveURL(new RegExp(`/patients/${ids.cy}/clinical$`));
+
+  // a direct link and a refresh keep Clearances; an unknown value shows Alerts; the strip link opens Alerts
+  await dentist.goto(`/patients/${ids.cy}/safety?tab=clearances`);
+  await expect(safetyTab(dentist, "Clearances")).toHaveAttribute("aria-selected", "true");
+  await dentist.reload();
+  await expect(safetyTab(dentist, "Clearances")).toHaveAttribute("aria-selected", "true");
+  await strip(dentist).getByRole("link", { name: "Open safety details" }).click();
+  await expect(safetyTab(dentist, "Alerts")).toHaveAttribute("aria-selected", "true");
+  await expect(dentist).toHaveURL(new RegExp(`/patients/${ids.cy}/safety$`));
+  await dentist.goto(`/patients/${ids.cy}/safety?tab=nonsense`);
+  await expect(safetyTab(dentist, "Alerts")).toHaveAttribute("aria-selected", "true");
+
+  // an action on Clearances: the count follows (as the strip), the user stays on the tab and focus stays in it
+  await dentist.goto(`/patients/${ids.cy}/safety?tab=clearances`);
+  const label = "Medical clearance: INR result before surgery";
+  await dentist.getByRole("button", { name: `Resolve: ${label}` }).click();
+  const dialog = dentist.getByRole("dialog", { name: `Resolve: ${label}` });
+  await dialog.getByLabel("Why is this clearance resolved?").fill("INR in range");
+  await dialog.getByRole("button", { name: "Resolve clearance" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(safetyTab(dentist, "Clearances")).toHaveText("Clearances (1 open)");
+  await expect(strip(dentist).getByText(/1 clearance open/)).toBeVisible();
+  await expect(safetyTab(dentist, "Clearances")).toHaveAttribute("aria-selected", "true");
+  await expect(statusLine(dentist)).toContainText(/resolved/i);
+  expect(await dentist.evaluate(() => !!document.activeElement?.closest("[role=tabpanel]:not([hidden])")), "focus stays in the Clearances panel").toBe(true);
+  // and on Alerts
+  await selectSafetyTab(dentist, "Alerts");
+  await entry(dentist, "Pregnant, second trimester").getByRole("button", { name: "Resolve alert: Pregnant, second trimester" }).click();
+  await dentist.getByLabel(/Why is "Pregnant, second trimester" resolved\?/).fill("Delivered");
+  await dentist.getByRole("button", { name: "Resolve alert", exact: true }).click();
+  await expect(safetyTab(dentist, "Alerts")).toHaveText("Alerts (2 active)");
+  await expect(strip(dentist).getByText(/2 active alerts/)).toBeVisible();
+  await expect(safetyTab(dentist, "Alerts")).toHaveAttribute("aria-selected", "true");
+  expect(await dentist.evaluate(() => !!document.activeElement?.closest("[role=tabpanel]:not([hidden])")), "focus stays in the Alerts panel").toBe(true);
+  evidence.n037Tabs = { defaultTab: "Alerts", counts: { before: ["Alerts (3 active)", "Clearances (2 open)"], after: ["Alerts (2 active)", "Clearances (1 open)"] }, switchRequests: 0, historyKeptOpen: true, replace: true, backLeaves: true,
+    directAndRefreshKeepClearances: true, unknownShowsAlerts: true, stripLinkShowsAlerts: true };
+});
+
+test("ALV-N037 READ-ONLY: an assistant sees both tabs and their counts, acknowledges on Alerts, and has no add, change, resolve, request or clearance action", async () => {
+  const assistant = sessions.Assistant.page;
+  await assistant.goto(`/patients/${ids.cy}/safety`);
+  await expect(safetyTab(assistant, "Alerts")).toHaveText("Alerts (2 active)");
+  await expect(safetyTab(assistant, "Clearances")).toHaveText("Clearances (1 open)");
+  const write = /Add an alert|Request a clearance|Change alert|Resolve|Reopen|Mark as received|Attach document|Cancel clearance/;
+  await expect(assistant.getByRole("button", { name: write })).toHaveCount(0);
+  await assistant.getByRole("button", { name: "Acknowledge: Prosthetic heart valve" }).click();
+  await expect(entry(assistant, "Prosthetic heart valve")).toContainText("You acknowledged this");
+  await selectSafetyTab(assistant, "Clearances");
+  await expect(assistant.getByText("Cardiology clearance before extraction")).toBeVisible();
+  await expect(assistant.getByRole("button", { name: write })).toHaveCount(0);
+  evidence.n037ReadOnly = { bothTabs: true, acknowledge: "allowed", writeControls: 0 };
+});
+
+test("ALV-N037 ACCESSIBILITY: both tabs x both themes x writer and read-only (8 combinations), no critical or serious violation", async () => {
+  for (const role of ["Dentist", "Assistant"] as const) {
+    const page = sessions[role].page;
+    for (const tab of ["Alerts", "Clearances"] as const) {
+      await page.goto(`/patients/${ids.cy}/safety${tab === "Clearances" ? "?tab=clearances" : ""}`);
+      await expect(safetyTab(page, tab)).toHaveAttribute("aria-selected", "true");
+      await scanBothThemes(page, `n037-${role.toLowerCase()}-${tab.toLowerCase()}`);
+    }
+  }
+});
+
+test("ALV-N037 390 px: no sideways scroll on either tab; the tabs and every action reached by keyboard are on screen and not covered by the status line", async () => {
+  test.setTimeout(120_000);
+  const page = sessions.Dentist.page;
+  await page.setViewportSize({ width: 390, height: 844 });
+  const narrow: Record<string, unknown> = { width: 390, height: 844 };
+  try {
+    for (const tab of ["Alerts", "Clearances"] as const) {
+      await page.goto(`/patients/${ids.cy}/safety${tab === "Clearances" ? "?tab=clearances" : ""}`);
+      await expect(safetyTab(page, tab)).toHaveAttribute("aria-selected", "true");
+      expect(await noSideways(page), `${tab}: no sideways scroll`).toBe(true);
+      await safetyTab(page, tab).focus();
+      expect(await focusObscured(page), `${tab} tab focused`).toBeNull();
+      const forward: { name: string; obscured: string | null }[] = [];
+      for (let i = 0; i < 80; i++) {
+        await page.keyboard.press("Tab");
+        if (!(await page.locator("section.alv-safety").evaluate((s) => s.contains(document.activeElement)))) break;
+        forward.push({ name: await focusedName(page), obscured: await focusObscured(page) });
+      }
+      const backward: { name: string; obscured: string | null }[] = [];
+      for (let i = 0; i < 80; i++) {
+        await page.keyboard.press("Shift+Tab");
+        if (!(await page.locator("section.alv-safety").evaluate((s) => s.contains(document.activeElement)))) break;
+        backward.push({ name: await focusedName(page), obscured: await focusObscured(page) });
+      }
+      narrow[tab] = { forward, backward };
+      await safetyTab(page, tab).focus();
+      await page.screenshot({ path: path.join(OUT, `n037-390-${tab.toLowerCase()}-live.png`) });
+      await shot(page, `n037-390-${tab.toLowerCase()}-full.png`);
+      expect(forward.length, `${tab}: the keyboard reaches the panel's controls`).toBeGreaterThan(2);
+      expect([...forward, ...backward].filter((f) => f.obscured), `${tab}: nothing focused is covered or off screen`).toEqual([]);
+    }
+  } finally {
+    evidence.n037Narrow = narrow;
+    await page.setViewportSize({ width: 1280, height: 720 });
+  }
 });

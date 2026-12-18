@@ -3521,14 +3521,16 @@
       "dependencies": ["ALV-N028"],
       "optional": false,
       "qualityGateContribution": ["Gate F"],
-      "status": "DEFERRED",
-      "attempt": null,
-      "acceptance": {"total": 0, "passed": 0},
-      "tests": {"status": "not_started", "summary": null}, "demo": "not_started", "parentRegression": "n/a", "implementationCommit": null, "evidenceCommit": null, "handoffPath": null,
-      "review": {"decision": "pending", "decisionArtifact": null, "approvedAttempt": null, "reviewedImplementationCommit": null, "reviewedEvidenceCommit": null},
+      "status": "COMPLETE",
+      "attempt": "R01",
+      "acceptance": {"total": 11, "passed": 11, "scope": "reviewed 11/11 by implementation review R01 (OD-1..OD-3 and the brief-approval conditions as mapped in REVIEW-REQUEST-R01 'Acceptance'; addendum 01 corrected the ACCESS check to the Safety tab with a positive control)"},
+      "tests": {"status": "focused_proof", "summary": "Client-only change (no API or schema diff). tsc -b clean; oxlint clean on changed files; full vitest 3067/3067 (8 new ALV-N037 unit tests); real-backend walkthroughs on runner-verified build 9895da3d33e63f1a: safety 16/16 (5 new steps after TRUST: mixed patient, counts Alerts (3 active)/Clearances (2 open) matching the strip and following actions to 2/1, manual-activation keys, ?tab=clearances with replace, refresh, Back, strip link, no extra request, same-tab focus, read-only, 8/8 axe combinations, 390 px keyboard sweeps with nothing covered) and encounter-chart 2/2; F-1: the sticky status line covered focus at 390 px, reproduced and fixed locally to Safety (announcements unchanged). Addendum 01 (test-only): ACCESS asserts no Safety tab for FrontDesk, OfficeManager and Billing in the All tabs layout with a Dentist positive control; safety 16/16 on the same build. Chain stages 5 and 11 unaffected by analysis, not run. Private evidence by identifier and SHA-256 (.alveara/reviews/ALV-N037/evidence/EVIDENCE_REFERENCE.md)."}, "demo": "real_backend_walkthrough_safety_2026-12-18", "parentRegression": "n/a", "implementationCommit": "the single ALV-N037 closure commit on feature/alv-n037-safety-tabs (a commit cannot name its own SHA)", "evidenceCommit": "same commit", "handoffPath": ".alveara/reviews/ALV-N037/REVIEW-REQUEST-R01-ADDENDUM-01.md",
+      "fullRegression": "PENDING_RELEASE_CANDIDATE", "releaseCertified": false, "regressionLedger": ".alveara/PROGRAM_REGRESSION_LEDGER.md",
+      "review": {"decision": "APPROVED", "scope": "implementation review R01 with addendum 01 (focused acceptance 11/11; not release certification)", "decisionArtifact": ".alveara/reviews/ALV-N037/R01.md", "approvedAttempt": "R01", "reviewedImplementationCommit": "uncommitted working tree on feature/alv-n037-safety-tabs (base ab6b40fbc123d33baa5d94eefb01450aa347f9ba), committed unchanged by the closure commit", "reviewedEvidenceCommit": null},
+      "briefing": {"path": ".alveara/reviews/ALV-N037-BRIEF/REVIEW-REQUEST-R01.md", "approvedRevision": 1, "sha256": "a78c1bef13cf970ea5c9648dcbbd6c45be338fe934c75cb25420973501423be5", "approvedBy": ".alveara/reviews/ALV-N037-BRIEF/R01.md", "ownerDecisions": "OD-1, OD-2 (with the count clarification), OD-3 as recorded in brief approval R01 (owner 2026-12-18)"},
       "blockingIssues": [],
-      "controlNotes": "Owner-approved later request: Safety tab layout (U-009). Story id assigned 2026-12-10; release placement pending an owner decision (recorded later stories table after plan item 65d). Brief required before implementation.",
-      "revalidation": {"required": false, "reason": null}, "completedAt": null
+      "controlNotes": "Owner-approved later request: Safety tab layout (U-009). Story id assigned 2026-12-10; release placement pending an owner decision (recorded later stories table after plan item 65d). Brief required before implementation. 2026-12-18: COMPLETE on implementation review R01 with addendum 01 (focused proof). The accumulated chain and the integrated regression are PENDING on the release candidate that contains all selected pre-release stories (ledger rows N37-1..N37-3); not release-certified; release certification unchanged. Final manual E2E Safety steps carried forward (ledger N37-3). Committed review requests are redacted copies (private folder names replaced by evidence identifiers; originals preserved privately, hashes in R01.md).",
+      "revalidation": {"required": false, "reason": null}, "completedAt": "2026-12-18"
     },
     {
       "schemaVersion": "2",

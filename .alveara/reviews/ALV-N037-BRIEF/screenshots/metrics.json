@@ -1,0 +1,32 @@
+{
+  "dentist-desktop-1440-current": {
+    "pageHeight": 2668,
+    "viewportHeight": 900,
+    "sidewaysScroll": false,
+    "safetyHeading": 458,
+    "notEstablished": 634,
+    "activeHeading": 783,
+    "clearancesHeading": 1823,
+    "resolvedSummary": 2622
+  },
+  "dentist-narrow-390-current": {
+    "pageHeight": 4020,
+    "viewportHeight": 844,
+    "sidewaysScroll": false,
+    "safetyHeading": 871,
+    "notEstablished": 1106,
+    "activeHeading": 1318,
+    "clearancesHeading": 2813,
+    "resolvedSummary": 3981
+  },
+  "assistant-desktop-1440-current": {
+    "pageHeight": 2525,
+    "viewportHeight": 900,
+    "sidewaysScroll": false,
+    "safetyHeading": 458,
+    "notEstablished": 634,
+    "activeHeading": 783,
+    "clearancesHeading": 1771,
+    "resolvedSummary": 2479
+  }
+}

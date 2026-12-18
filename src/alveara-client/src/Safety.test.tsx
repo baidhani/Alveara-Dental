@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { App } from "./App";
@@ -21,10 +21,21 @@ function open(path: string) {
   window.history.pushState({}, "", path);
   return render(<App />);
 }
+/** ALV-N037: a fresh app at another address (the previous render removed first). */
+function cleanupAndOpen(path: string) {
+  cleanup();
+  return open(path);
+}
 async function openSafety() {
   const view = open(`/patients/${A}/safety`);
   await screen.findByRole("heading", { name: "Patient safety details" });
   return view;
+}
+/** ALV-N037: the Safety screen's two tabs; clearances and their actions are on the Clearances tab. */
+const safetyTab = (name: "Alerts" | "Clearances") => screen.getByRole("tab", { name: new RegExp(`^${name} \\(`) });
+async function openClearances(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(safetyTab("Clearances"));
+  expect(safetyTab("Clearances")).toHaveAttribute("aria-selected", "true");
 }
 const strip = () => screen.getByRole("region", { name: "Patient safety" });
 const status = () => screen.getAllByRole("status").find((el) => el.className.includes("alv-clinical__status"))!;
@@ -274,6 +285,7 @@ describe("clearances", () => {
   it("runs the workflow: requested (no resolve offered), received without its document (said in words), document attached later, resolved with a reason", async () => {
     const user = userEvent.setup();
     await openSafety();
+    await openClearances(user);
     await user.click(screen.getByRole("button", { name: "Request a clearance" }));
     expect(screen.getByRole("dialog", { name: "Request a clearance" })).toHaveAttribute("aria-modal", "true");   // A4 F2f (row 105): a side panel
     await user.click(screen.getByRole("button", { name: "Request clearance" }));
@@ -318,6 +330,7 @@ describe("clearances", () => {
     const user = userEvent.setup();
     server.safety.addClearance(A, { kind: "Dental", reason: "Specialist opinion on the implant site" });
     await openSafety();
+    await openClearances(user);
     const label = "Dental clearance: Specialist opinion on the implant site";
     await user.click(screen.getByRole("button", { name: `Cancel: ${label}` }));
     await user.click(screen.getByRole("button", { name: "Cancel clearance" }));
@@ -332,6 +345,7 @@ describe("clearances", () => {
     const user = userEvent.setup();
     const c = server.safety.addClearance(A, { status: "Received", receivedAtUtc: "2026-09-03T10:00:00Z", receivedByName: "Dr. Okafor" });
     await openSafety();
+    await openClearances(user);
     await user.click(screen.getByRole("button", { name: /^Resolve: / }));
     await user.type(screen.getByLabelText("Why is this clearance resolved?"), "Cleared");
     Object.assign(c, { status: "Resolved", closedAtUtc: "2026-10-03T14:00:00Z", closedByName: "Hana Hygienist", closingReason: "Cleared already" }); c.v++;
@@ -354,6 +368,7 @@ describe("clearances", () => {
     const user = userEvent.setup();
     server.safety.addClearance(A, { kind: "Medical", reason: "Cardiac clearance" });
     await openSafety();
+    await openClearances(user);
     const label = "Medical clearance: Cardiac clearance";
     await user.click(screen.getByRole("button", { name: `Mark as received: ${label}` }));
     expect(screen.getByRole("dialog", { name: `Mark as received: ${label}` })).toHaveAttribute("aria-modal", "true");
@@ -372,6 +387,7 @@ describe("clearances", () => {
     const user = userEvent.setup();
     const c = server.safety.addClearance(A, { kind: "Dental", reason: "Implant site" });
     await openSafety();
+    await openClearances(user);
     const label = "Dental clearance: Implant site";
     await user.click(screen.getByRole("button", { name: `Cancel: ${label}` }));
     await user.type(screen.getByLabelText("Why is this clearance no longer needed?"), "Not needed");
@@ -399,7 +415,13 @@ describe("a role that may only read", () => {
     server.safety.addClearance(A, {});
     await openSafety();
     expect(screen.getByText(/your role cannot change it/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Add an alert|Request a clearance|Change alert|Resolve|Reopen|Mark as received|Attach document|Cancel clearance/ })).not.toBeInTheDocument();
+    const writeControls = /Add an alert|Request a clearance|Change alert|Resolve|Reopen|Mark as received|Attach document|Cancel clearance/;
+    expect(screen.queryByRole("button", { name: writeControls })).not.toBeInTheDocument();
+    // ALV-N037: the Clearances tab too - the read-only role sees the clearance and no way to run it
+    await openClearances(user);
+    expect(screen.getByText(/^Medical clearance/)).toBeVisible();
+    expect(screen.queryByRole("button", { name: writeControls })).not.toBeInTheDocument();
+    await user.click(safetyTab("Alerts"));
     await user.click(screen.getByRole("button", { name: "Acknowledge: Prosthetic heart valve" }));
     expect(await within(entry("Prosthetic heart valve")).findByText(/You acknowledged this/)).toBeInTheDocument();
   });
@@ -416,11 +438,193 @@ describe("accessibility (axe, jsdom)", () => {
     const { container } = await openSafety();
     expect(await axe(container)).toHaveNoViolations();
 
+    // ALV-N037: each tab with its forms open (the alerts' forms on Alerts, the clearances' on Clearances)
     await user.click(screen.getByRole("button", { name: "Add an alert" }));
-    await user.click(screen.getByRole("button", { name: "Request a clearance" }));
     await user.click(within(entry("Anticoagulant therapy")).getByRole("button", { name: "Resolve alert: Anticoagulant therapy" }));
-    await user.click(screen.getByRole("button", { name: /^Mark as received: Medical/ }));
     await user.click(screen.getByText("Resolved alerts (1)"));
     expect(await axe(container)).toHaveNoViolations();
+    await openClearances(user);
+    await user.click(screen.getByRole("button", { name: "Request a clearance" }));
+    await user.click(screen.getByRole("button", { name: /^Mark as received: Medical/ }));
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+// ---------- ALV-N037 (U-009): Alerts and Clearances tabs ----------
+
+describe("ALV-N037 the Alerts and Clearances tabs", () => {
+  function seedMixedPatient() {
+    server.safety.addAlert(A, { title: "Prosthetic heart valve", category: "Condition", severity: "Critical" });
+    server.safety.addAlert(A, { title: "Anticoagulant therapy", category: "Anticoagulant", severity: "High" });
+    server.safety.addAlert(A, { title: "Pregnant, second trimester", category: "Pregnancy", severity: "Moderate" });
+    server.safety.addAlert(A, { title: "Fainted during anaesthetic", status: "Resolved", resolvedAt: "2026-09-02T10:00:00Z", resolvedBy: "Dr. Okafor", reason: "Not repeated" });
+    server.safety.addRecordEntry(A, { title: "Penicillin", category: "Allergy", severity: "High" });
+    server.safety.addRecordEntry(A, { title: "Latex", category: "Allergy" });
+    server.safety.addRecordEntry(A, { title: "Lisinopril", category: "Medication" });
+    server.safety.addClearance(A, { kind: "Medical", reason: "Cardiology clearance" });
+    server.safety.addClearance(A, { kind: "Medical", reason: "INR result", status: "Received", receivedAtUtc: "2026-09-03T10:00:00Z", receivedByName: "Dr. Okafor" });
+    server.safety.addClearance(A, { kind: "Dental", reason: "Implant site", status: "Resolved", closedAtUtc: "2026-09-04T10:00:00Z", closedByName: "Dr. Okafor", closingReason: "Suitable" });
+    server.safety.addClearance(A, { kind: "Medical", reason: "Endocrinology note", status: "Cancelled", closedAtUtc: "2026-09-04T10:00:00Z", closedByName: "Dr. Okafor", closingReason: "Not needed" });
+  }
+  const panel = (name: "Alerts" | "Clearances") => document.getElementById(safetyTab(name).getAttribute("aria-controls")!)!;
+
+  it("keeps the frame and Not established above the tabs; Alerts is the default with the active alerts, allergies, medications and the resolved alerts; Clearances holds every clearance", async () => {
+    seedMixedPatient();
+    await openSafety();
+    expect(screen.getByRole("tablist", { name: "Patient safety sections" })).toBeInTheDocument();
+    expect(safetyTab("Alerts")).toHaveAttribute("aria-selected", "true");
+    expect(safetyTab("Clearances")).toHaveAttribute("aria-selected", "false");
+    for (const outside of [status(), screen.getByRole("heading", { name: "Not established" }), screen.getByRole("heading", { name: "Patient safety details" })])
+      expect(outside.closest("[role=tabpanel]")).toBeNull();
+    const alerts = panel("Alerts");
+    expect(within(alerts).getByRole("heading", { name: "Active alerts and safety information" })).toBeVisible();
+    for (const title of ["Prosthetic heart valve", "Anticoagulant therapy", "Pregnant, second trimester", "Penicillin", "Latex", "Lisinopril"]) expect(within(alerts).getByText(title, { selector: "p.alv-safety__entry-title" })).toBeVisible();
+    expect(within(alerts).getByRole("button", { name: "Add an alert" })).toBeVisible();
+    const resolved = within(alerts).getByText("Resolved alerts (1)").closest("details")!;
+    expect(resolved).not.toHaveAttribute("open");
+    expect(resolved.previousElementSibling).toBe(within(alerts).getByRole("heading", { name: "Active alerts and safety information" }).closest("section"));   // directly below the active section
+    expect(panel("Clearances")).not.toBeVisible();
+    expect(within(panel("Clearances")).getAllByText(/clearance$/, { selector: "p *, p" }).length).toBeGreaterThan(0);
+    expect(within(alerts).queryByRole("button", { name: "Request a clearance" })).toBeNull();
+    expect(within(panel("Clearances")).queryByText("Penicillin")).toBeNull();
+    expect(within(panel("Clearances")).getByRole("button", { name: "Request a clearance", hidden: true })).toBeInTheDocument();
+  });
+
+  it("counts with the strip's own definitions (active alerts only; Requested and Received clearances) and follows each change", async () => {
+    const user = userEvent.setup();
+    seedMixedPatient();
+    await openSafety();
+    expect(safetyTab("Alerts")).toHaveTextContent("Alerts (3 active)");                    // 3 alerts; the 2 allergies and the medication are not alerts
+    expect(safetyTab("Clearances")).toHaveTextContent("Clearances (2 open)");              // Requested + Received; Resolved and Cancelled are not open
+    await waitFor(() => expect(strip()).toHaveTextContent("3 active alerts (highest: Critical)"));
+    expect(strip()).toHaveTextContent("2 clearances open");
+
+    await user.click(within(entry("Pregnant, second trimester")).getByRole("button", { name: "Resolve alert: Pregnant, second trimester" }));
+    await user.type(screen.getByLabelText(/Why is "Pregnant, second trimester" resolved\?/), "Delivered");
+    await user.click(screen.getByRole("button", { name: "Resolve alert" }));
+    await waitFor(() => expect(safetyTab("Alerts")).toHaveTextContent("Alerts (2 active)"));
+    await waitFor(() => expect(strip()).toHaveTextContent("2 active alerts"));
+
+    await openClearances(user);
+    await user.click(screen.getByRole("button", { name: /^Resolve: Medical clearance: INR result/ }));
+    await user.type(screen.getByLabelText("Why is this clearance resolved?"), "INR in range");
+    await user.click(screen.getByRole("button", { name: "Resolve clearance" }));
+    await waitFor(() => expect(safetyTab("Clearances")).toHaveTextContent("Clearances (1 open)"));
+    await waitFor(() => expect(strip()).toHaveTextContent("1 clearance open"));
+    expect(safetyTab("Clearances")).toHaveAttribute("aria-selected", "true");               // the user stays on the tab where they acted
+  });
+
+  it("uses manual activation: arrows, Home and End move focus only; Enter or Space selects; only the selected tab is in the Tab order", async () => {
+    const user = userEvent.setup();
+    seedMixedPatient();
+    await openSafety();
+    expect(safetyTab("Alerts")).toHaveAttribute("tabindex", "0");
+    expect(safetyTab("Clearances")).toHaveAttribute("tabindex", "-1");
+    safetyTab("Alerts").focus();
+    await user.keyboard("{ArrowRight}");
+    expect(safetyTab("Clearances")).toHaveFocus();
+    expect(safetyTab("Alerts")).toHaveAttribute("aria-selected", "true");
+    await user.keyboard("{Enter}");
+    expect(safetyTab("Clearances")).toHaveAttribute("aria-selected", "true");
+    await user.keyboard("{Home}");
+    expect(safetyTab("Alerts")).toHaveFocus();
+    await user.keyboard(" ");
+    expect(safetyTab("Alerts")).toHaveAttribute("aria-selected", "true");
+    await user.keyboard("{End}");
+    expect(safetyTab("Clearances")).toHaveFocus();
+    await user.keyboard("{ArrowRight}");
+    expect(safetyTab("Alerts")).toHaveFocus();                                               // wraps
+  });
+
+  it("keeps the tab in the address with replace: a direct link and a refresh keep Clearances, an unknown value shows Alerts, and Back leaves Safety", async () => {
+    const user = userEvent.setup();
+    seedMixedPatient();
+    const first = open(`/patients/${A}/safety?tab=clearances`);
+    await screen.findByRole("heading", { name: "Patient safety details" });
+    expect(safetyTab("Clearances")).toHaveAttribute("aria-selected", "true");
+    first.unmount();                                                                         // a refresh: the same address, a fresh app
+    render(<App />);
+    await screen.findByRole("heading", { name: "Patient safety details" });
+    expect(safetyTab("Clearances")).toHaveAttribute("aria-selected", "true");
+    const before = window.history.length;
+    await user.click(safetyTab("Alerts"));
+    expect(window.location.search).toBe("");
+    await user.click(safetyTab("Clearances"));
+    expect(window.location.search).toBe("?tab=clearances");
+    expect(window.history.length).toBe(before);                                              // replace: no entry per switch
+    cleanupAndOpen(`/patients/${A}/safety?tab=nonsense`);
+    await screen.findByRole("heading", { name: "Patient safety details" });
+    expect(safetyTab("Alerts")).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("Back from Safety, after switching tabs, goes to the page before it and not to an earlier tab", async () => {
+    const user = userEvent.setup();
+    seedMixedPatient();
+    window.history.pushState({}, "", `/patients/${A}/diagnoses`);
+    window.history.pushState({}, "", `/patients/${A}/safety`);
+    render(<App />);
+    await screen.findByRole("heading", { name: "Patient safety details" });
+    await user.click(safetyTab("Clearances"));
+    await user.click(safetyTab("Alerts"));
+    await user.click(safetyTab("Clearances"));
+    window.history.back();
+    await waitFor(() => expect(window.location.pathname).toBe(`/patients/${A}/diagnoses`));
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Patient safety details" })).toBeNull());
+  });
+
+  it("opens Alerts from the strip's Open safety details, even from Clearances", async () => {
+    const user = userEvent.setup();
+    seedMixedPatient();
+    open(`/patients/${A}/safety?tab=clearances`);
+    await screen.findByRole("heading", { name: "Patient safety details" });
+    await user.click(within(strip()).getByRole("link", { name: "Open safety details" }));
+    await waitFor(() => expect(safetyTab("Alerts")).toHaveAttribute("aria-selected", "true"));
+    expect(window.location.search).toBe("");
+  });
+
+  it("switching makes no request and keeps what was opened (an alert's history stays open)", async () => {
+    const user = userEvent.setup();
+    seedMixedPatient();
+    await openSafety();
+    const history = within(entry("Anticoagulant therapy")).getByText("History");
+    await user.click(history);
+    const details = history.closest("details")!;
+    await waitFor(() => expect(details).toHaveAttribute("open"));
+    const reads = server.callsToClinical("GET", "/safety").length;
+    await openClearances(user);
+    await user.click(safetyTab("Alerts"));
+    await openClearances(user);
+    await user.click(safetyTab("Alerts"));
+    expect(server.callsToClinical("GET", "/safety").length).toBe(reads);
+    expect(details).toHaveAttribute("open");
+    expect(details).toBeVisible();
+  });
+
+  it("after saving, stays on the tab and returns focus as before (to the button that opened the panel, inside that tab) with the status announced", async () => {
+    const user = userEvent.setup();
+    seedMixedPatient();
+    await openSafety();
+    await openClearances(user);
+    await user.click(screen.getByRole("button", { name: "Request a clearance" }));
+    await user.type(screen.getByLabelText("Why is it needed?"), "Haematology opinion");
+    await user.click(screen.getByRole("button", { name: "Request clearance" }));
+    await waitFor(() => expect(status()).toHaveTextContent("Medical clearance requested."));
+    // the shared surface rule (focusTrap.restoreFocus): back to the opener; the tab's heading is only the fallback when the opener is gone
+    await waitFor(() => expect(screen.getByRole("button", { name: "Request a clearance" })).toHaveFocus());
+    expect(panel("Clearances")).toContainElement(document.activeElement as HTMLElement);
+    expect(safetyTab("Clearances")).toHaveAttribute("aria-selected", "true");
+    expect(safetyTab("Clearances")).toHaveTextContent("Clearances (3 open)");
+
+    await user.click(safetyTab("Alerts"));
+    await user.click(screen.getByRole("button", { name: "Add an alert" }));
+    await user.type(screen.getByLabelText("Title"), "Latex-free room");
+    await user.selectOptions(screen.getByLabelText("Severity"), "Moderate");
+    await user.type(screen.getByLabelText("Source of this information"), "Reported by the patient");
+    await user.click(screen.getByRole("button", { name: "Add alert" }));
+    await waitFor(() => expect(status()).toHaveTextContent("Latex-free room added."));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Add an alert" })).toHaveFocus());
+    expect(panel("Alerts")).toContainElement(document.activeElement as HTMLElement);
+    expect(safetyTab("Alerts")).toHaveAttribute("aria-selected", "true");
+    expect(safetyTab("Alerts")).toHaveTextContent("Alerts (4 active)");
   });
 });
