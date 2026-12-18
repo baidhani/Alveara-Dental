@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useState } from "react";
 import type { FormEvent } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Button } from "../../components/Button";
 import { ConcurrencyConflictBanner } from "../../components/ConcurrencyConflictBanner";
 import { FormField } from "../../components/FormField";
@@ -18,6 +19,7 @@ import type { PatientDetail } from "../../services/patientsApi";
 import { CLEARANCE_KINDS, announceSafetyChanged, createAlert, getSafety, requestClearance } from "../../services/safetyApi";
 import type { SafetyContext } from "../../services/safetyApi";
 import { ClearanceCard } from "./ClearanceCard";
+import { PlanSectionTabs } from "../treatmentplan/PlanSectionTabs";
 import { DialogMessageScope, useDialogMessageScope } from "../../components/surface/dialogMessageRouting";
 import { AlertForm } from "./SafetyForms";
 import type { SaveResult } from "./SafetyForms";
@@ -81,9 +83,20 @@ function ClearanceRequestForm({ busy, onSubmit, onCancel }: { busy: boolean; onS
  * Acknowledging records that the signed-in person saw an alert and never resolves it. Every change is sent as it is made and the picture is replaced by what the server returns;
  * the status line says in words whether the last change was saved, is saving or failed. A stale edit shows the shared conflict banner and a reload that refreshes in place, so
  * open forms keep what was typed. Permissions only decide which controls are drawn; they never decide when data is loaded.
+ *
+ * ALV-N037 (U-009): the heading, intro, status line, conflict banner and "Not established" stay above two tabs (manual activation, the ALV-N038 tab component): Alerts
+ * (default: the active alerts and safety information, Add an alert, then the collapsed resolved alerts) and Clearances (every clearance and Request a clearance). The tab
+ * labels count with the patient safety strip's own definitions (summary.activeAlertCount, summary.openClearanceCount). The open tab is in the address (?tab=clearances,
+ * replace; no parameter for Alerts), so a link or a refresh keeps it and Back leaves the page. Both panels stay mounted: switching makes no request and keeps what was opened.
  */
+type SafetyTab = "alerts" | "clearances";
+const BOTH_TABS: ReadonlySet<string> = new Set<SafetyTab>(["alerts", "clearances"]);
+
 export function SafetyPanel({ patient }: { patient: PatientDetail }) {
   useDateFormat();
+  const [params, setParams] = useSearchParams();
+  const tab: SafetyTab = params.get("tab") === "clearances" ? "clearances" : "alerts";
+  const selectTab = (id: string) => { if (id !== tab) setParams(id === "clearances" ? { tab: "clearances" } : {}, { replace: true }); };
   const { hasPermission } = useAuth();
   const canWrite = hasPermission("ManageClinicalNotes");
   const canAcknowledge = hasPermission("ViewClinicalDocumentation");
@@ -185,71 +198,79 @@ export function SafetyPanel({ patient }: { patient: PatientDetail }) {
         </section>
       )}
 
-      <section className="alv-clinical__section" aria-labelledby="alv-safety-active">
-        <h3 id="alv-safety-active" className="alv-clinical__section-title" tabIndex={-1}>Active alerts and safety information</h3>
-        {context.entries.length === 0 ? (
-          <p className="alv-clinical__meta">No alerts, active allergies or current medications are recorded. This is not a statement that there are none.</p>
-        ) : (
-          <ul className="alv-clinical__entries">
-            {context.entries.map((e) => (
-              <SafetyEntryRow key={`${e.origin}-${e.id}`} entry={e} patientId={patient.id} canWrite={canWrite} canAcknowledge={canAcknowledge} busy={busy} run={run} justSaved={saved.is(`${e.origin}-${e.id}`)} onSaved={saved.mark} />
-            ))}
-          </ul>
-        )}
-        {canWrite && <div className="alv-clinical__section-actions"><Button type="button" onClick={() => setAddingAlert(true)} disabled={busy}>Add an alert</Button></div>}
-        <SidePanel open={canWrite && addingAlert} title="Add an alert" busy={busy} onClose={() => setAddingAlert(false)} returnFocusTo="alv-safety-active">
-          {canWrite && addingAlert && (
-            <AlertForm
-              submitLabel="Add alert"
-              busy={busy}
-              onCancel={() => requestCloseActive(() => setAddingAlert(false))}
-              onSubmit={async (input) => {
-                freshAlert.arm();
-                const refused = await run(() => createAlert(patient.id, input), `${input.title.trim()} added.`);
-                if (!refused) setAddingAlert(false); else freshAlert.disarm();
-                return refused;
-              }}
-            />
-          )}
-        </SidePanel>
-      </section>
-
-      <section className="alv-clinical__section" aria-labelledby="alv-safety-clearances">
-        <h3 id="alv-safety-clearances" className="alv-clinical__section-title" tabIndex={-1}>Clearances</h3>
-        {context.clearances.length === 0 ? (
-          <p className="alv-clinical__meta">No clearances have been requested.</p>
-        ) : (
-          <ul className="alv-clinical__entries">
-            {context.clearances.map((c) => <ClearanceCard key={c.id} patientId={patient.id} clearance={c} canWrite={canWrite} busy={busy} run={run} justSaved={saved.is(c.id)} />)}
-          </ul>
-        )}
-        {canWrite && <div className="alv-clinical__section-actions"><Button type="button" onClick={() => setRequesting(true)} disabled={busy}>Request a clearance</Button></div>}
-        <SidePanel open={canWrite && requesting} title="Request a clearance" busy={busy} onClose={() => setRequesting(false)} returnFocusTo="alv-safety-clearances">
-          {canWrite && requesting && (
-            <ClearanceRequestForm
-              busy={busy}
-              onCancel={() => requestCloseActive(() => setRequesting(false))}
-              onSubmit={async (kind, reason, from) => {
-                freshClearance.arm();
-                const refused = await run(() => requestClearance(patient.id, kind, reason, from), `${kind} clearance requested.`);
-                if (!refused) setRequesting(false); else freshClearance.disarm();
-                return refused;
-              }}
-            />
-          )}
-        </SidePanel>
-      </section>
-
-      {context.resolved.length > 0 && (
-        <details className="alv-clinical__history alv-safety__resolved">
-          <summary>Resolved alerts ({context.resolved.length})</summary>
-          <ul className="alv-clinical__entries">
-            {context.resolved.map((e) => (
-              <SafetyEntryRow key={`${e.origin}-${e.id}`} entry={e} patientId={patient.id} canWrite={canWrite} canAcknowledge={false} busy={busy} run={run} />
-            ))}
-          </ul>
-        </details>
-      )}
+      <PlanSectionTabs idBase="alv-safety" label="Patient safety sections" selected={tab} onSelect={selectTab} mounted={BOTH_TABS} sections={[
+        { id: "alerts", label: `Alerts (${context.summary.activeAlertCount} active)`, content: (
+          <>
+            <section className="alv-clinical__section" aria-labelledby="alv-safety-active">
+              <h3 id="alv-safety-active" className="alv-clinical__section-title" tabIndex={-1}>Active alerts and safety information</h3>
+              {context.entries.length === 0 ? (
+                <p className="alv-clinical__meta">No alerts, active allergies or current medications are recorded. This is not a statement that there are none.</p>
+              ) : (
+                <ul className="alv-clinical__entries">
+                  {context.entries.map((e) => (
+                    <SafetyEntryRow key={`${e.origin}-${e.id}`} entry={e} patientId={patient.id} canWrite={canWrite} canAcknowledge={canAcknowledge} busy={busy} run={run} justSaved={saved.is(`${e.origin}-${e.id}`)} onSaved={saved.mark} />
+                  ))}
+                </ul>
+              )}
+              {canWrite && <div className="alv-clinical__section-actions"><Button type="button" onClick={() => setAddingAlert(true)} disabled={busy}>Add an alert</Button></div>}
+              <SidePanel open={canWrite && addingAlert} title="Add an alert" busy={busy} onClose={() => setAddingAlert(false)} returnFocusTo="alv-safety-active">
+                {canWrite && addingAlert && (
+                  <AlertForm
+                    submitLabel="Add alert"
+                    busy={busy}
+                    onCancel={() => requestCloseActive(() => setAddingAlert(false))}
+                    onSubmit={async (input) => {
+                      freshAlert.arm();
+                      const refused = await run(() => createAlert(patient.id, input), `${input.title.trim()} added.`);
+                      if (!refused) setAddingAlert(false); else freshAlert.disarm();
+                      return refused;
+                    }}
+                  />
+                )}
+              </SidePanel>
+            </section>
+            {context.resolved.length > 0 && (
+              <details className="alv-clinical__history alv-safety__resolved">
+                <summary>Resolved alerts ({context.resolved.length})</summary>
+                <ul className="alv-clinical__entries">
+                  {context.resolved.map((e) => (
+                    <SafetyEntryRow key={`${e.origin}-${e.id}`} entry={e} patientId={patient.id} canWrite={canWrite} canAcknowledge={false} busy={busy} run={run} />
+                  ))}
+                </ul>
+              </details>
+            )}
+          </>
+        ) },
+        { id: "clearances", label: `Clearances (${context.summary.openClearanceCount} open)`, content: (
+          <>
+            <section className="alv-clinical__section" aria-labelledby="alv-safety-clearances">
+              <h3 id="alv-safety-clearances" className="alv-clinical__section-title" tabIndex={-1}>Clearances</h3>
+              {context.clearances.length === 0 ? (
+                <p className="alv-clinical__meta">No clearances have been requested.</p>
+              ) : (
+                <ul className="alv-clinical__entries">
+                  {context.clearances.map((c) => <ClearanceCard key={c.id} patientId={patient.id} clearance={c} canWrite={canWrite} busy={busy} run={run} justSaved={saved.is(c.id)} />)}
+                </ul>
+              )}
+              {canWrite && <div className="alv-clinical__section-actions"><Button type="button" onClick={() => setRequesting(true)} disabled={busy}>Request a clearance</Button></div>}
+              <SidePanel open={canWrite && requesting} title="Request a clearance" busy={busy} onClose={() => setRequesting(false)} returnFocusTo="alv-safety-clearances">
+                {canWrite && requesting && (
+                  <ClearanceRequestForm
+                    busy={busy}
+                    onCancel={() => requestCloseActive(() => setRequesting(false))}
+                    onSubmit={async (kind, reason, from) => {
+                      freshClearance.arm();
+                      const refused = await run(() => requestClearance(patient.id, kind, reason, from), `${kind} clearance requested.`);
+                      if (!refused) setRequesting(false); else freshClearance.disarm();
+                      return refused;
+                    }}
+                  />
+                )}
+              </SidePanel>
+            </section>
+          </>
+        ) },
+      ]} />
     </section>
     </SurfaceFeedbackProvider>
     </DialogMessageScope>

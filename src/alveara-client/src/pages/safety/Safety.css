@@ -158,3 +158,13 @@
     padding: var(--space-2);
   }
 }
+
+/* ALV-N037 (U-009): the Alerts / Clearances tab row (the ALV-N038 tab component). One line that scrolls sideways on a narrow screen (a focused tab is scrolled into view);
+   each tab is at least 44 px high for touch. Same rules as the treatment-plan tabs, kept here so Safety does not depend on the treatment-plan stylesheet. */
+.alv-safety .alv-tp__tabs { margin: 0.75rem 0 0; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.alv-safety .alv-tp__tabs > .alv-tab { flex: 0 0 auto; min-height: 44px; white-space: nowrap; }
+
+/* ALV-N037: at narrow widths the sticky status line covered the focused tab panel and actions under it (walkthrough 390 px
+   keyboard check). On Safety it stays in the page flow, as ALV-N042 did for Prescriptions; it is still a live region,
+   so every announcement is kept. */
+.alv-safety .alv-clinical__status { position: static; }
