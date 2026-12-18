@@ -1,0 +1,262 @@
+{
+  "desktop-1440-default": {
+    "pageHeight": 2891,
+    "horizontalOverflow": false,
+    "cards": [
+      {
+        "title": "Alternative: restore only Proposed",
+        "top": 765,
+        "height": 531,
+        "heading": 778,
+        "planActions": 923,
+        "firstProcedure": 1124,
+        "headingToActions": 145,
+        "headingToFirstProcedure": 346,
+        "tablistTop": 1064
+      },
+      {
+        "title": "Comprehensive care plan In progress",
+        "top": 1308,
+        "height": 1274,
+        "heading": 1321,
+        "planActions": 1466,
+        "firstProcedure": 1731,
+        "headingToActions": 145,
+        "headingToFirstProcedure": 410,
+        "tablistTop": 1607
+      }
+    ]
+  },
+  "desktop-1440-versions": {
+    "pageHeight": 2392,
+    "horizontalOverflow": false,
+    "cards": [
+      {
+        "title": "Alternative: restore only Proposed",
+        "top": 765,
+        "height": 531,
+        "heading": 778,
+        "planActions": 923,
+        "firstProcedure": 1124,
+        "headingToActions": 145,
+        "headingToFirstProcedure": 346,
+        "tablistTop": 1064
+      },
+      {
+        "title": "Comprehensive care plan In progress",
+        "top": 1308,
+        "height": 776,
+        "heading": 1321,
+        "planActions": 1466,
+        "firstProcedure": 1667,
+        "headingToActions": 145,
+        "headingToFirstProcedure": 346,
+        "tablistTop": 1607
+      }
+    ]
+  },
+  "desktop-1440-keyboard": {
+    "tabRowScrolls": false,
+    "row": {
+      "scrollWidth": 1038,
+      "clientWidth": 1038
+    },
+    "checks": [
+      {
+        "key": "End",
+        "focused": "Versions",
+        "fullyVisible": true
+      },
+      {
+        "key": "Home",
+        "focused": "Procedures",
+        "fullyVisible": true
+      },
+      {
+        "key": "ArrowLeft",
+        "focused": "Versions",
+        "fullyVisible": true
+      },
+      {
+        "key": "ArrowRight",
+        "focused": "Procedures",
+        "fullyVisible": true
+      },
+      {
+        "key": "ArrowRight",
+        "focused": "Plan details",
+        "fullyVisible": true
+      },
+      {
+        "key": "ArrowRight",
+        "focused": "Activity",
+        "fullyVisible": true
+      }
+    ],
+    "horizontalPageOverflow": false
+  },
+  "narrow-390-default": {
+    "pageHeight": 4059,
+    "horizontalOverflow": false,
+    "cards": [
+      {
+        "title": "Alternative: restore only Proposed",
+        "top": 1198,
+        "height": 676,
+        "heading": 1211,
+        "planActions": 1400,
+        "firstProcedure": 1681,
+        "headingToActions": 189,
+        "headingToFirstProcedure": 470,
+        "tablistTop": 1621
+      },
+      {
+        "title": "Comprehensive care plan In progress",
+        "top": 1885,
+        "height": 1795,
+        "heading": 1898,
+        "planActions": 2088,
+        "firstProcedure": 2473,
+        "headingToActions": 190,
+        "headingToFirstProcedure": 575,
+        "tablistTop": 2349
+      }
+    ]
+  },
+  "narrow-390-versions": {
+    "pageHeight": 3384,
+    "horizontalOverflow": false,
+    "cards": [
+      {
+        "title": "Alternative: restore only Proposed",
+        "top": 1198,
+        "height": 676,
+        "heading": 1211,
+        "planActions": 1400,
+        "firstProcedure": 1681,
+        "headingToActions": 189,
+        "headingToFirstProcedure": 470,
+        "tablistTop": 1621
+      },
+      {
+        "title": "Comprehensive care plan In progress",
+        "top": 1885,
+        "height": 1121,
+        "heading": 1898,
+        "planActions": 2088,
+        "firstProcedure": 2409,
+        "headingToActions": 190,
+        "headingToFirstProcedure": 511,
+        "tablistTop": 2349
+      }
+    ]
+  },
+  "narrow-390-keyboard": {
+    "tabRowScrolls": true,
+    "row": {
+      "scrollWidth": 410,
+      "clientWidth": 324
+    },
+    "checks": [
+      {
+        "key": "End",
+        "focused": "Versions",
+        "fullyVisible": true
+      },
+      {
+        "key": "Home",
+        "focused": "Procedures",
+        "fullyVisible": true
+      },
+      {
+        "key": "ArrowLeft",
+        "focused": "Versions",
+        "fullyVisible": true
+      },
+      {
+        "key": "ArrowRight",
+        "focused": "Procedures",
+        "fullyVisible": true
+      },
+      {
+        "key": "ArrowRight",
+        "focused": "Plan details",
+        "fullyVisible": true
+      },
+      {
+        "key": "ArrowRight",
+        "focused": "Activity",
+        "fullyVisible": true
+      }
+    ],
+    "horizontalPageOverflow": false
+  },
+  "narrow-320-default": {
+    "pageHeight": 4588,
+    "horizontalOverflow": false,
+    "cards": [
+      {
+        "title": "Alternative: restore only Proposed",
+        "top": 1370,
+        "height": 783,
+        "heading": 1383,
+        "planActions": 1600,
+        "firstProcedure": 1921,
+        "headingToActions": 217,
+        "headingToFirstProcedure": 538,
+        "tablistTop": 1861
+      },
+      {
+        "title": "Comprehensive care plan In progress",
+        "top": 2165,
+        "height": 2025,
+        "heading": 2178,
+        "planActions": 2394,
+        "firstProcedure": 2820,
+        "headingToActions": 216,
+        "headingToFirstProcedure": 642,
+        "tablistTop": 2695
+      }
+    ]
+  },
+  "narrow-320-keyboard": {
+    "tabRowScrolls": true,
+    "row": {
+      "scrollWidth": 410,
+      "clientWidth": 254
+    },
+    "checks": [
+      {
+        "key": "End",
+        "focused": "Versions",
+        "fullyVisible": true
+      },
+      {
+        "key": "Home",
+        "focused": "Procedures",
+        "fullyVisible": true
+      },
+      {
+        "key": "ArrowLeft",
+        "focused": "Versions",
+        "fullyVisible": true
+      },
+      {
+        "key": "ArrowRight",
+        "focused": "Procedures",
+        "fullyVisible": true
+      },
+      {
+        "key": "ArrowRight",
+        "focused": "Plan details",
+        "fullyVisible": true
+      },
+      {
+        "key": "ArrowRight",
+        "focused": "Activity",
+        "fullyVisible": true
+      }
+    ],
+    "horizontalPageOverflow": false
+  }
+}

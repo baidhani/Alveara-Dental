@@ -1,0 +1,94 @@
+{
+  "desktop-1440-collapsed": {
+    "pageHeight": 3075,
+    "cards": [
+      {
+        "title": "Alternative: restore only Proposed",
+        "top": 765,
+        "height": 607,
+        "firstProcedure": 876,
+        "planActions": 1230,
+        "estimate": 1035
+      },
+      {
+        "title": "Comprehensive care plan In progress",
+        "top": 1384,
+        "height": 1383,
+        "firstProcedure": 1612,
+        "planActions": 2625,
+        "estimate": 2430
+      }
+    ],
+    "references": 2839,
+    "clinicalHistory": 2988
+  },
+  "desktop-1440-expanded": {
+    "pageHeight": 3795,
+    "cards": [
+      {
+        "title": "Alternative: restore only Proposed",
+        "top": 765,
+        "height": 607,
+        "firstProcedure": 876,
+        "planActions": 1230,
+        "estimate": 1035
+      },
+      {
+        "title": "Comprehensive care plan In progress",
+        "top": 1384,
+        "height": 2102,
+        "firstProcedure": 1612,
+        "planActions": 3344,
+        "estimate": 2430
+      }
+    ],
+    "references": 3559,
+    "clinicalHistory": 3707
+  },
+  "narrow-390-collapsed": {
+    "pageHeight": 4455,
+    "cards": [
+      {
+        "title": "Alternative: restore only Proposed",
+        "top": 1198,
+        "height": 804,
+        "firstProcedure": 1328,
+        "planActions": 1779,
+        "estimate": 1507
+      },
+      {
+        "title": "Comprehensive care plan In progress",
+        "top": 2013,
+        "height": 2063,
+        "firstProcedure": 2348,
+        "planActions": 3814,
+        "estimate": 3542
+      }
+    ],
+    "references": 4149,
+    "clinicalHistory": 4336
+  },
+  "narrow-390-expanded": {
+    "pageHeight": 5579,
+    "cards": [
+      {
+        "title": "Alternative: restore only Proposed",
+        "top": 1198,
+        "height": 804,
+        "firstProcedure": 1328,
+        "planActions": 1779,
+        "estimate": 1507
+      },
+      {
+        "title": "Comprehensive care plan In progress",
+        "top": 2013,
+        "height": 3187,
+        "firstProcedure": 2348,
+        "planActions": 4939,
+        "estimate": 3542
+      }
+    ],
+    "references": 5273,
+    "clinicalHistory": 5461
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "stamp": 1797568387253,
+  "accepted": {
+    "planState": "InProgress"
+  },
+  "booked": {
+    "appointmentId": "c28ad07a-24f3-4523-8465-ae2c365132ea",
+    "linked": [
+      "CROWN-1"
+    ]
+  },
+  "linkUnlink": {
+    "unlinked": true,
+    "linkedAgain": true
+  },
+  "appointmentSideUnlink": {
+    "stepReplacesDetails": true,
+    "headingFocused": true,
+    "escapeAsks": true,
+    "kept": true,
+    "backOffered": true,
+    "backFocus": true,
+    "successFocus": true,
+    "narrow": true
+  },
+  "cancelled": {
+    "bookableAgain": true
+  },
+  "targetDate": {
+    "plannedDate": "2020-01-14",
+    "targetOverdue": true
+  },
+  "finished": {
+    "planState": "Closed",
+    "closedReason": "CompletedOrDeclined",
+    "locked": true,
+    "withdraw": [
+      409,
+      "plan_finished"
+    ]
+  },
+  "patientCopy": {
+    "practiceHeader": true
+  }
+}

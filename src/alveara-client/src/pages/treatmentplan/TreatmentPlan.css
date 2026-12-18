@@ -52,3 +52,13 @@
 .alv-tp__overdue { border: 1px solid currentColor; font-weight: 600; }
 .alv-tp__activity-list { margin: 0.25rem 0 0.5rem 1.25rem; padding: 0; }
 .alv-tp__copy-practice { margin-bottom: 0.75rem; }
+
+/* ALV-N038 (U-012): each plan is a header that is always visible (state, estimate, Patient copy, the plan actions) and its sections as tabs. On a narrow screen the tab row
+   stays one line and scrolls sideways (a focused tab is scrolled into view by PlanSectionTabs); each tab is at least 44 px high for touch. */
+.alv-tp__header .alv-tp__actions .alv-tp__action-group:first-child { margin-top: 0.5rem; }
+.alv-tp__header-estimate { margin: 0.25rem 0; }
+.alv-tp__view-group { margin-top: 0.5rem; }
+.alv-tp__tabs { margin: 0.75rem 0 0; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.alv-tp__tabs > .alv-tab { flex: 0 0 auto; min-height: 44px; white-space: nowrap; }
+.alv-tp__panel { padding-top: 0.5rem; }
+.alv-tp__panel:focus-visible { outline: 2px solid var(--color-focus, currentColor); outline-offset: 2px; }

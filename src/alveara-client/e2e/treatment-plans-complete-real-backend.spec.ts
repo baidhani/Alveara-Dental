@@ -1,5 +1,5 @@
 import { test, expect } from "./support/realBackendTest";
-import type { Browser, BrowserContext, Page } from "@playwright/test";
+import type { Browser, BrowserContext, Locator, Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -306,7 +306,7 @@ test("PROGRESS: only an accepted procedure is scheduled, completing is final, an
 test("HISTORY: every revision is listed, any one opens as it was saved, and two are compared with every difference named", async () => {
   const page = sessions.Dentist.page;
   await gotoTab(page);
-  await card(page, "Gum health plan").getByRole("button", { name: "Show revision history" }).click();
+  await card(page, "Gum health plan").getByRole("tab", { name: "Versions" }).click();                     // ALV-N038: the revision history is the Versions tab
   const list = page.getByRole("list", { name: "Revisions of Gum health plan" });
   await expect(list.getByRole("listitem")).toHaveCount(4);
   await expect(list.getByRole("listitem").nth(0)).toContainText("Revision 1: Plan created");
@@ -340,8 +340,13 @@ test("HISTORY: every revision is listed, any one opens as it was saved, and two 
 test("PATIENT COPY: a plain-language page without staff detail, with the estimate labelled, that prints as one clean page", async () => {
   const page = sessions.Dentist.page;
   await gotoTab(page);
-  await card(page, "Gum health plan").getByRole("button", { name: "Show patient copy" }).click();
+  // ALV-N038 (AC-10a): the preview takes the tabs' place; Plan details is selected first so its return can be checked, and scanned (AC-13)
+  await card(page, "Gum health plan").getByRole("tab", { name: "Plan details" }).click();
+  await scanBothThemes(page, "plan-details-tab");
+  await card(page, "Gum health plan").getByRole("button", { name: "Patient copy" }).click();
   const copy = page.getByRole("region", { name: "Patient copy of Gum health plan" });
+  await expect(copy.getByRole("heading", { level: 3 })).toBeFocused();
+  await expect(card(page, "Gum health plan").getByRole("tablist")).toBeHidden();
   await expect(copy.getByRole("heading", { level: 3 })).toHaveText("Your treatment plan: Gum health plan");
   await expect(copy).toContainText("Prepared for Ann Alder");
   await expect(copy).toContainText("We will clean below the gums first, then check how they heal.");
@@ -361,14 +366,131 @@ test("PATIENT COPY: a plain-language page without staff detail, with the estimat
   await page.emulateMedia({ media: "print" });
   await expect(page.getByRole("heading", { name: "Plans on record" })).toBeHidden();
   await expect(copy).toBeVisible();
-  await expect(copy.getByRole("button", { name: "Print this page" })).toBeHidden();
+  // ALV-N038: the old check named a "Print this page" button that no longer exists (so it always passed); the copy's current controls are checked instead
+  await expect(copy.getByRole("button", { name: "Print (PDF)" })).toBeHidden();
+  await expect(copy.getByRole("button", { name: "Close patient copy" })).toBeHidden();
+  await expect(card(page, "Gum health plan").getByRole("button", { name: "Patient copy" })).toBeHidden();
   const colours = await copy.evaluate((el) => { const s = getComputedStyle(el); return [s.color, s.backgroundColor]; });
   expect(colours).toEqual(["rgb(0, 0, 0)", "rgb(255, 255, 255)"]);
   await shot(page, "08-patient-copy-print.png");
   await page.emulateMedia({ media: "screen" });
   await copy.getByRole("button", { name: "Close patient copy" }).click();
   await expect(copy).toHaveCount(0);
+  await expect(card(page, "Gum health plan").getByRole("button", { name: "Patient copy" })).toBeFocused();       // focus returns to its button
+  await expect(card(page, "Gum health plan").getByRole("tab", { name: "Plan details" })).toHaveAttribute("aria-selected", "true");   // and the tab is restored
   evidence.patientCopy = { staffOnlyAbsent: true, printHidesRest: true, printColours: colours };
+});
+
+/**
+ * ALV-N038 (AC-10b): Print (PDF) on a plan's patient copy, observed from the originating page (the pattern of prescription-workflow-real-backend.spec.ts): the issue POST, the
+ * application/pdf response the page fetched, and the new tab, which the page sends to a blob: URL holding that PDF. Headless Chromium has no PDF viewer, so that navigation
+ * arrives as a download on the new tab and the tab's address stays about:blank (the arrival recorded for prescriptions in ALV-N026 R06: "new tab", "download on the new tab").
+ * The tab is therefore proven to have been sent to the blob: URL by either its address or the download's URL, and the document by the downloaded bytes being the PDF.
+ */
+async function planPdfFromClick(page: Page, button: Locator) {
+  const context = page.context();
+  const opened: Page[] = [];
+  const arrivals: Array<{ url: string; bytes: Buffer | null }> = [];
+  const onPage = (tab: Page) => {
+    opened.push(tab);
+    tab.on("download", (d) => { void d.path().then((file) => import("node:fs").then((fs) => arrivals.push({ url: d.url(), bytes: file ? fs.readFileSync(file) : null }))).catch(() => arrivals.push({ url: d.url(), bytes: null })); });
+  };
+  context.on("page", onPage);
+  try {
+    const issued = page.waitForResponse((r) => r.request().method() === "POST" && /\/api\/treatment-plans\/[0-9a-f-]+\/copy-issues$/.test(new URL(r.url()).pathname));
+    const pdf = page.waitForResponse((r) => r.request().method() === "GET" && /\/api\/treatment-plan-copy-issues\/[0-9a-f-]+\/pdf$/.test(new URL(r.url()).pathname));
+    await button.click();
+    const issue = await issued;
+    const response = await pdf;
+    await expect.poll(() => opened.length, { message: "Print (PDF) opened a tab" }).toBeGreaterThan(0);
+    const blobTarget = () => (opened[0].isClosed() ? "" : opened[0].url()).startsWith("blob:") || arrivals.some((a) => a.url.startsWith("blob:"));
+    await expect.poll(blobTarget, { message: "the new tab was sent to the PDF's blob: URL" }).toBe(true);
+    await page.waitForTimeout(300);
+    const issueId = ((await issue.json()) as { id: string }).id;
+    const followUp = await page.request.get(`/api/treatment-plan-copy-issues/${issueId}/pdf`);
+    const opens = arrivals.find((a) => a.url.startsWith("blob:"));
+    const result = { issueStatus: issue.status(), issueId, status: response.status(), contentType: response.headers()["content-type"] ?? "",
+      arrival: opens ? "download on the new tab (headless Chromium)" : "the new tab shows the blob: URL", tabUrlScheme: opens ? "blob:" : opened[0].url().split(":")[0] + ":",
+      openedMagic: opens?.bytes ? opens.bytes.subarray(0, 5).toString("latin1") : null, openedSize: opens?.bytes?.length ?? null,
+      followUpStatus: followUp.status(), followUpContentType: followUp.headers()["content-type"] ?? "", followUpMagic: (await followUp.body()).subarray(0, 5).toString("latin1") };
+    for (const tab of opened) if (!tab.isClosed()) await tab.close();
+    return result;
+  } finally {
+    context.off("page", onPage);
+  }
+}
+
+// ALV-N038 (AC-10b, AC-4..AC-6): Print (PDF) success and refusal on the real server, kept apart from the preview checks above; the refusal plan is a second plan of the
+// other patient, which also proves two stacked plans keep their own tabs and that moving focus across Activity and Versions asks the server for nothing.
+test("PATIENT COPY PDF (ALV-N038): Print (PDF) issues on the server and opens the issued PDF; a plan withdrawn meanwhile is refused and no PDF tab is left", async () => {
+  const page = sessions.Dentist.page;
+  await gotoTab(page);
+  await card(page, "Gum health plan").getByRole("button", { name: "Patient copy" }).click();
+  const copy = page.getByRole("region", { name: "Patient copy of Gum health plan" });
+  const ok = await planPdfFromClick(page, copy.getByRole("button", { name: "Print (PDF)" }));
+  expect([ok.issueStatus, ok.status, ok.contentType.startsWith("application/pdf"), ok.followUpStatus, ok.followUpContentType.startsWith("application/pdf"), ok.followUpMagic]).toEqual([201, 200, true, 200, true, "%PDF-"]);
+  if (ok.arrival.startsWith("download")) expect(ok.openedMagic, "the document the tab received is the issued PDF").toBe("%PDF-");
+  await expect(copy).toContainText("The patient copy was issued and opened as a PDF.");
+  await copy.getByRole("button", { name: "Close patient copy" }).click();
+
+  // a second plan for Bo, so Bo has two stacked plans
+  const created = await api(page, "post", `/api/patients/${ids.bo}/treatment-plans`, { idempotencyKey: `n038-bo-copy-${stamp}`, title: "Bo copy check", items: [{ diagnosisId: ids.dxBo, procedureId: procedures["POL-1"], toothKey: null, surface: null }] });
+  expect(created.status).toBe(200);
+  const lazy: string[] = [];
+  const onRequest = (r: { url: () => string }) => { if (/\/api\/treatment-plans\/[0-9a-f-]+\/(history|revisions)/.test(r.url())) lazy.push(new URL(r.url()).pathname); };
+  page.on("request", onRequest);
+  try {
+    await page.goto(planUrl("bo"));
+    await expect(page.getByRole("heading", { name: "Plans on record" })).toBeVisible();
+    const mine = card(page, "Bo copy check");
+    const other = card(page, "Bo's plan");
+    await mine.getByRole("tab", { name: "Procedures" }).focus();
+    for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("End");
+    await expect(mine.getByRole("tab", { name: "Versions" })).toBeFocused();
+    await page.waitForTimeout(500);
+    expect(lazy, "moving focus across Activity and Versions asks for nothing").toEqual([]);
+    await expect(mine.getByRole("tab", { name: "Procedures" })).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("Enter");
+    await expect(mine.getByRole("list", { name: "Revisions of Bo copy check" })).toBeVisible();
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("Space");
+    await expect(mine.getByRole("region", { name: "Activity of Bo copy check" })).toBeVisible();
+    expect(lazy.map((u) => u.replace(/[0-9a-f-]{36}/, "<plan>"))).toEqual(["/api/treatment-plans/<plan>/revisions", "/api/treatment-plans/<plan>/history"]);
+    expect(lazy.every((u) => u.includes(created.body.id))).toBe(true);                                                  // only this plan's
+    await expect(other.getByRole("tab", { name: "Procedures" })).toHaveAttribute("aria-selected", "true");              // the other plan is untouched
+    await scanBothThemes(page, "activity-tab");
+    await mine.getByRole("tab", { name: "Versions" }).click();
+    await expect(mine.getByRole("tab", { name: "Versions" })).toHaveAttribute("aria-selected", "true");
+    await expect(mine.getByRole("list", { name: "Revisions of Bo copy check" })).toBeVisible();                      // ALV-N038 AC-13: the scan sees the Versions panel
+    await scanBothThemes(page, "versions-tab");
+  } finally {
+    page.off("request", onRequest);
+  }
+
+  // refusal: the preview is open, the plan is withdrawn from another session, then Print (PDF) is pressed
+  await card(page, "Bo copy check").getByRole("button", { name: "Patient copy" }).click();
+  const boCopy = page.getByRole("region", { name: "Patient copy of Bo copy check" });
+  await expect(boCopy).toBeVisible();
+  const current = (await plansOf(admin, "bo")).find((p) => p.id === created.body.id);
+  const withdrawn = await api(admin, "post", `/api/treatment-plans/${created.body.id}/withdraw`, { reason: "Walkthrough: withdrawn while the copy was open", rowVersion: current.rowVersion });
+  expect(withdrawn.status, JSON.stringify(withdrawn.body)).toBe(200);
+  const context = page.context();
+  const opened: Page[] = [];
+  const onPage = (tab: Page) => { opened.push(tab); };
+  context.on("page", onPage);
+  try {
+    const refusedIssue = page.waitForResponse((r) => r.request().method() === "POST" && /\/copy-issues$/.test(new URL(r.url()).pathname));
+    await boCopy.getByRole("button", { name: "Print (PDF)" }).click();
+    const refused = await refusedIssue;
+    expect([refused.status(), ((await refused.json()) as { error: string }).error]).toEqual([409, "plan_withdrawn"]);
+    await expect(boCopy).toContainText("Nothing was printed. This treatment plan was withdrawn, so it has no patient copy.");
+    await expect.poll(() => opened.filter((t) => !t.isClosed()).length, { message: "no PDF tab is left open" }).toBe(0);
+    evidence.patientCopyPdf = { success: ok, refusal: { status: refused.status(), tabsOpened: opened.length, tabsLeftOpen: opened.filter((t) => !t.isClosed()).length } };
+  } finally {
+    context.off("page", onPage);
+  }
+  await shot(page, "07b-patient-copy-pdf-refused.png");
 });
 
 // ALV-N027 slice 6 Part A (U-021): a practice header that cannot be read is said on screen, in its own full-width row that never prints; checked at 1280 px, 390 px and 200 % zoom in both themes.
@@ -385,7 +507,7 @@ test("SLICE 6 PART A: a failed practice-header read is shown in its own row at e
       await page.route("**/api/treatment-plans/practice-header*", (route) => route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ error: "server_error", message: "Header store down" }) }));
       await gotoTab(page);
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-      await card(page, "Gum health plan").getByRole("button", { name: "Show patient copy" }).click();
+      await card(page, "Gum health plan").getByRole("button", { name: "Patient copy" }).click();
       const copy = page.getByRole("region", { name: "Patient copy of Gum health plan" });
       const alert = copy.getByRole("alert");
       await expect(alert).toHaveText(HEADER_FAILED);
@@ -494,11 +616,27 @@ test("a hygienist reads the plan, its answers, its history and the patient copy 
   await expect(page.getByRole("button", { name: /Revise plan|Accept|Decline|target date|completed|Withdraw|Set reference code|Add procedure|Rename plan|Review old/ })).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Old diagnosis references" })).toHaveCount(0);
 
-  await c.getByRole("button", { name: "Show revision history" }).click();
+  await expect(c.getByRole("button", { name: "Patient copy" })).toBeVisible();                                   // ALV-N038 (AC-8): a reader keeps the Patient copy
+  await expect(c.getByRole("group", { name: /Plan changes|Answers and completion|Plan actions|Withdraw/ })).toHaveCount(0);
+  // ALV-N038 AC-13 (review finding 2): every section scanned for the read-only user too, in both themes, each with its own panel shown and the tab selected
+  const readerPanels: Array<[string, Locator]> = [
+    ["Procedures", c.getByRole("region", { name: "Phase 1: First visit of Gum health plan" })],
+    ["Plan details", c.getByRole("tabpanel", { name: "Plan details" })],
+    ["Activity", c.getByRole("region", { name: "Activity of Gum health plan" })],
+    ["Versions", c.getByRole("list", { name: "Revisions of Gum health plan" })],
+  ];
+  for (const [tab, shown] of readerPanels) {
+    await c.getByRole("tab", { name: tab }).click();
+    await expect(c.getByRole("tab", { name: tab })).toHaveAttribute("aria-selected", "true");
+    await expect(shown).toBeVisible();
+    await expect(c.getByRole("button", { name: /Revise plan|Rename plan|Add procedure|Withdraw plan/ })).toHaveCount(0);   // still the read-only view
+    await scanBothThemes(page, `read-only-${tab.toLowerCase().replace(" ", "-")}-tab`);
+  }
+  await c.getByRole("tab", { name: "Versions" }).click();
   await expect(page.getByRole("list", { name: "Revisions of Gum health plan" }).getByRole("listitem")).toHaveCount(4);
   await page.getByRole("form", { name: "Compare two revisions" }).getByRole("button", { name: "Compare" }).click();
   await expect(page.getByRole("region", { name: /Changes from revision/ })).toBeVisible();
-  await c.getByRole("button", { name: "Show patient copy" }).click();
+  await c.getByRole("button", { name: "Patient copy" }).click();
   await expect(page.getByRole("region", { name: "Patient copy of Gum health plan" })).toContainText("Your treatment plan: Gum health plan");
   await shot(page, "12-hygienist-read-only.png");
   await scanBothThemes(page, "read-only");

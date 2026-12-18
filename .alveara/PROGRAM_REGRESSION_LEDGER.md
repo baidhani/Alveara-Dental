@@ -398,3 +398,15 @@ Each package appends one section: implementation SHA, changed subsystems, the ex
   - Watch items: U-096, U-104 and U-128.
   - Editorial follow-up: the stale test title ending `stable_409` (the test asserts 409 for demotion and 403 `self_disable` for disabling).
 - **Not certified:** ALV-N028 is `COMPLETE` with `fullRegression` `PASSED`, but no package is release-certified by this ledger. Release certification, the owner-timed final manual E2E, the release-engineering transition, deployment and the push remain separately controlled.
+
+## Pre-release stories after ALV-N028 (owner release order of 2026-12-17)
+
+Authority: the owner's release order of 2026-12-17 (ALV-N038, then ALV-N042, each with its own approved brief and closure; then the integrated release candidate and the final manual E2E) and the owner's ALV-N038 closure Go of 2026-12-18. These stories close on independently approved focused proof with `fullRegression: "PENDING_RELEASE_CANDIDATE"`: the integrated regression is owed by the later release candidate that contains **all** selected pre-release stories. ALV-N028's R26 regression of record does not cover them. Nothing here certifies a release.
+
+| Obligation | Story | Focused evidence so far |
+|---|---|---|
+| N38-1. Client on the integrated candidate: full vitest, `tsc -b`, oxlint, production build; the full mocked Playwright suite where it reaches the treatment-plan tab | ALV-N038 | full vitest 3044/3044 (R01), treatment-plan unit tests 204/204 (R02), `tsc -b` clean |
+| N38-2. Real-backend walkthroughs on the candidate's own build: `treatment-plans-complete`, `treatment-plan-integrity`, `treatment-plans` and their neighbours (`completion`, `completion-adoption`, `finalized-encounter`, `diagnoses`, `diagnoses-structure`, `billing*`, `slice2-matrix`, `patient-export-package`) and the accumulated chain | ALV-N038 | all 14 pass on build `af7a1d0d` (R01); `treatment-plans-complete` 13/13 on build `27e4b059` (R02, AC-13 matrix 20/20) |
+| N38-3. Final manual E2E: treatment-plan steps reworded for the new layout. (1) "Show revision history" -> open the plan's **Versions** tab; (2) "Show activity" -> open the **Activity** tab; (3) "Show patient copy" -> **Patient copy** in the plan header, and closing it returns to the tab you were on; (4) rationale, explanation for the patient, who created the plan and the full estimate wording -> open **Plan details**; (5) all plan actions are in the plan header, above the tabs; (6) new phone-width step: move along the tabs with the arrow keys, press Enter, and check that the focused tab stays visible; also: after a failed Activity or Versions load, selecting another tab and then that tab again retries | ALV-N038 | wording recorded here; not executed |
+
+- **ALV-N038 (session CC-20261218-6ab8):** COMPLETE 2026-12-18 on implementation review R02 (`.alveara/reviews/ALV-N038/R02.md`; R01 CHANGES_REQUIRED, `.alveara/reviews/ALV-N038/R01.md`). Client-only. `fullRegression: "PENDING_RELEASE_CANDIDATE"`; not release-certified; release certification unchanged.

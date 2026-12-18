@@ -37,6 +37,8 @@ interface Props {
   /** The patient's name as the record has it; left out of the page when the record has none. */
   patientName?: string;
   onClose: () => void;
+  /** ALV-N038 OD-3: the id of the copy's heading, which takes focus when the preview opens. */
+  titleId?: string;
 }
 
 const siteWords = (i: PlanItem) => (i.toothKey ? `Tooth ${displayTooth(i.toothKey, DEFAULT_NUMBERING)}${i.surface ? `, surface ${i.surface}` : ""}` : null);
@@ -65,7 +67,7 @@ function Row({ item }: { item: PlanItem }) {
  * estimate with what it is not. It has a Print button and prints as a plain page (everything else on the screen is hidden when printing). It deliberately leaves out what is for staff: the clinical rationale, who entered
  * what, the revision history and anything withdrawn. Nothing here claims insurance has been consulted or says what the patient will pay.
  */
-export function TreatmentPlanPatientCopy({ plan, patientName, onClose }: Props) {
+export function TreatmentPlanPatientCopy({ plan, patientName, onClose, titleId }: Props) {
   useDateFormat();
   const { header: practice, failed: practiceFailed } = usePracticeHeader();
   const [status, setStatus] = useState<string | null>(null);
@@ -98,7 +100,7 @@ export function TreatmentPlanPatientCopy({ plan, patientName, onClose }: Props) 
           {practice.phone && <p className="alv-tp__copy-line">Phone: {practice.phone}</p>}
         </div>
       )}
-      <h3 className="alv-tp__copy-title">Your treatment plan: {plan.title}</h3>
+      <h3 className="alv-tp__copy-title" id={titleId} tabIndex={titleId ? -1 : undefined}>Your treatment plan: {plan.title}</h3>
       <p className="alv-tp__copy-line">{patientName ? `Prepared for ${patientName} on ${today}.` : `Prepared on ${today}.`}</p>
       <p className="alv-tp__copy-line">{plan.patientExplanation ?? (anyDone ? "This is the care your dentist planned with you, including what has already been done. Please ask if anything is unclear." : "Your dentist has proposed the care below. Please ask if anything is unclear.")}</p>
 

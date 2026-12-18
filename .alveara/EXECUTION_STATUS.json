@@ -3542,14 +3542,16 @@
       "dependencies": ["ALV-N028"],
       "optional": false,
       "qualityGateContribution": ["Gate F"],
-      "status": "DEFERRED",
-      "attempt": null,
-      "acceptance": {"total": 0, "passed": 0},
-      "tests": {"status": "not_started", "summary": null}, "demo": "not_started", "parentRegression": "n/a", "implementationCommit": null, "evidenceCommit": null, "handoffPath": null,
-      "review": {"decision": "pending", "decisionArtifact": null, "approvedAttempt": null, "reviewedImplementationCommit": null, "reviewedEvidenceCommit": null},
+      "status": "COMPLETE",
+      "attempt": "R02",
+      "acceptance": {"total": 14, "passed": 14, "scope": "reviewed 14/14 by implementation review R02 (AC-1..AC-14 of brief R02; AC-13 completed by the R02 matrix, 20/20 writer/read-only x light/dark x five surfaces, 0 critical/serious)"},
+      "tests": {"status": "focused_proof", "summary": "Client-only change (no API diff). R01: tsc -b clean; full vitest 3044/3044; real-backend walkthroughs on rebuilt client af7a1d0d: treatment-plans-complete 13/13, treatment-plan-integrity 9/9, treatment-plans 11/11 plus 11 unchanged neighbours (completion, completion-adoption, finalized-encounter, diagnoses, diagnoses-structure, billing, billing-ledger, billing-integrity, billing-statements, slice2-matrix, patient-export-package) all pass; Print (PDF) success 201 + 200 application/pdf on a blob: tab (28,480 bytes %PDF-), refusal 409 plan_withdrawn with no tab left; 390 px actions 203 px (was 1,801), first procedure 588 px (was 335). R02 (review findings 1-2): retry after a failed Activity/Versions load on deliberate reselection, 3 new tests, negative control fails 3/16 without the fix; treatment-plan unit tests 204/204; treatment-plans-complete 13/13 on rebuilt client 27e4b059 (runner-verified 11/11 files) with the AC-13 matrix 20/20 zero critical/serious. Evidence .alveara/reviews/ALV-N038/ (REVIEW-REQUEST-R01.md, REVIEW-REQUEST-R02.md, evidence/, evidence-r02/); raw run logs private by SHA-256 (evidence-r02/RUN_LOG_REFERENCE.md)."}, "demo": "real_backend_walkthrough_treatment_plans_complete_2026-12-18", "parentRegression": "n/a", "implementationCommit": "the single ALV-N038 closure commit on feature/alv-n038-plan-layout (a commit cannot name its own SHA)", "evidenceCommit": "same commit", "handoffPath": ".alveara/reviews/ALV-N038/REVIEW-REQUEST-R02.md",
+      "fullRegression": "PENDING_RELEASE_CANDIDATE", "releaseCertified": false, "regressionLedger": ".alveara/PROGRAM_REGRESSION_LEDGER.md",
+      "review": {"decision": "APPROVED", "scope": "implementation review R02 (focused acceptance 14/14; R01 CHANGES_REQUIRED findings 1-2 answered by addendum R02; not release certification)", "decisionArtifact": ".alveara/reviews/ALV-N038/R02.md", "approvedAttempt": "R02", "reviewedImplementationCommit": "uncommitted working tree on feature/alv-n038-plan-layout (base f3800c078c4f437e37ace58bf26c614a079e3914), committed unchanged by the closure commit", "reviewedEvidenceCommit": null, "priorReview": ".alveara/reviews/ALV-N038/R01.md"},
+      "briefing": {"path": ".alveara/reviews/ALV-N038-BRIEF/REVIEW-REQUEST-R02.md", "approvedRevision": 2, "sha256": "1e9852299be86a2cf4922ef490759a69d2ca367d5db49aa5bedc4c307a3cccd1", "approvedBy": ".alveara/reviews/ALV-N038-BRIEF/R02.md", "ownerDecisions": "OD-1 stacked cards, OD-2 Procedures/Plan details/Activity/Versions, OD-3 Patient copy as a header action (owner 2026-12-17)"},
       "blockingIssues": [],
-      "controlNotes": "Owner-approved later request: Treatment-plan internal layout (U-012). Story id assigned 2026-12-10; release placement pending an owner decision (recorded later stories table after plan item 65d). Brief required before implementation.",
-      "revalidation": {"required": false, "reason": null}, "completedAt": null
+      "controlNotes": "Owner-approved later request: Treatment-plan internal layout (U-012). Story id assigned 2026-12-10; release placement pending an owner decision (recorded later stories table after plan item 65d). Brief required before implementation. 2026-12-17 (owner release order): pre-release, first of ALV-N038 then ALV-N042. 2026-12-18: COMPLETE on implementation review R02 (focused proof). Integrated regression PENDING on the later release candidate that contains all selected pre-release stories (ledger rows N38-1..N38-3); not release-certified; release certification unchanged. Final manual E2E wording changes carried forward (ledger N38-3).",
+      "revalidation": {"required": false, "reason": null}, "completedAt": "2026-12-18"
     },
     {
       "schemaVersion": "2",

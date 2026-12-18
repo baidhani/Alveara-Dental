@@ -1,0 +1,71 @@
+{
+  "axe": {
+    "author-light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "author-dark": {
+      "blocking": 0,
+      "violations": []
+    },
+    "read-only-light": {
+      "blocking": 0,
+      "violations": []
+    },
+    "read-only-dark": {
+      "blocking": 0,
+      "violations": []
+    }
+  },
+  "stamp": 1797568424090,
+  "acceptance1": {
+    "diagnosisId": "637b5577-c728-4ced-b9be-446babbf1f4f",
+    "procedureId": "8de4bf9f-c822-4126-bae4-2a4e4fed4811",
+    "fee": 120,
+    "total": 120
+  },
+  "acceptance2": {
+    "refusedBesideField": "That surface does not exist on that tooth.",
+    "plansAfter": 1,
+    "itemsAfter": 1
+  },
+  "feeCopied": {
+    "catalogFeeNow": 150,
+    "planFeeStill": 120
+  },
+  "acceptance3": {
+    "events": [
+      {
+        "n": 1,
+        "type": "Created",
+        "actor": "Dr. Dana Dentist 1797568424090",
+        "at": "2026-12-18T04:33:49.0284364+00:00"
+      },
+      {
+        "n": 2,
+        "type": "ItemAdded",
+        "actor": "Dr. Dana Dentist 1797568424090",
+        "at": "2026-12-18T04:33:49.0284364+00:00"
+      },
+      {
+        "n": 3,
+        "type": "ItemAdded",
+        "actor": "Dr. Dana Dentist 1797568424090",
+        "at": "2026-12-18T04:33:52.5524824+00:00"
+      },
+      {
+        "n": 4,
+        "type": "ItemWithdrawn",
+        "actor": "Dr. Dana Dentist 1797568424090",
+        "at": "2026-12-18T04:33:53.3572025+00:00"
+      },
+      {
+        "n": 5,
+        "type": "Renamed",
+        "actor": "Dr. Dana Dentist 1797568424090",
+        "at": "2026-12-18T04:33:53.8588948+00:00"
+      }
+    ],
+    "auditContainsTreatmentPlan": true
+  }
+}
