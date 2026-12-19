@@ -317,7 +317,7 @@ test("PERMISSIONS: a dentist can see the schedule but has no booking form and th
   const billingCtx = await browser.newContext();
   const billing = await billingCtx.newPage();
   await signIn(billing, `billing-${stamp}`, PASSWORD);
-  await expect(billing.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Schedule" })).toHaveCount(0);
+  await expect(billing.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Schedule", includeHidden: true })).toHaveCount(0);
   await billing.goto("/schedule");
   await expect(billing.getByText(/don't have permission/i)).toBeVisible();
   expect((await billing.request.get(`/api/appointments?from=${DAY}`)).status()).toBe(403);

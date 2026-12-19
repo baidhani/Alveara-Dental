@@ -88,6 +88,61 @@ describe("the grouped workspace (D-07)", () => {
   });
 });
 
+describe("ALV-N039 (U-100): the Tab layout selector shares the heading's row, above the tabs, in both layouts", () => {
+  const selector = () => screen.getByLabelText("Tab layout");
+  const headerRow = () => document.querySelector<HTMLElement>(".alv-page-header")!;
+  const above = (a: Element, b: Element) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+
+  it("sits in the Patient workspace heading row, before the tabs, and the introductory sentence is gone", async () => {
+    open(`/patients/${A}`);
+    await waitFor(() => topRow());
+    expect(within(headerRow()).getByRole("heading", { level: 1, name: "Patient workspace" })).toBeInTheDocument();
+    expect(headerRow()).toContainElement(selector());
+    expect(above(selector(), topRow())).toBe(true);
+    expect(screen.queryByText(/Everything about this patient in one place/)).toBeNull();
+    expect(screen.getByRole("region", { name: "Patient context" })).toBeInTheDocument();                // the full patient header stays
+  });
+
+  it("switching layouts keeps the selector in the same place, and keeps the patient, the tab and the address", async () => {
+    const ue = userEvent.setup();
+    open(`/patients/${A}/history`);
+    await waitFor(() => topRow());
+    const before = selector().parentElement;
+    await ue.selectOptions(selector(), "AllTabs");
+    expect(selector().parentElement).toBe(before);
+    expect(headerRow()).toContainElement(selector());
+    expect(above(selector(), topRow())).toBe(true);
+    expect(window.location.pathname).toBe(`/patients/${A}/history`);
+    expect(within(topRow()).getByRole("tab", { name: "Record history" })).toHaveAttribute("aria-selected", "true");
+    expect(within(screen.getByRole("region", { name: "Patient context" })).getByText("Ann Lee")).toBeInTheDocument();
+    await ue.selectOptions(selector(), "Grouped");
+    expect(headerRow()).toContainElement(selector());
+    expect(window.location.pathname).toBe(`/patients/${A}/history`);
+  });
+
+  it("a failed save says so right under the heading row (above the tabs) and keeps the old layout", async () => {
+    const ue = userEvent.setup();
+    server.failLayoutPut = true;
+    open(`/patients/${A}`);
+    await waitFor(() => topRow());
+    await ue.selectOptions(selector(), "AllTabs");
+    const alert = await screen.findByText("The tab layout could not be saved. Try again.");
+    expect(above(headerRow(), alert)).toBe(true);
+    expect(above(alert, topRow())).toBe(true);
+    expect(selector()).toHaveValue("Grouped");
+    expect(screen.getByRole("tablist", { name: "Patient sections" })).toBeInTheDocument();
+  });
+
+  it("a direct link, or a refresh, in All tabs shows the saved layout with the selector in the heading row", async () => {
+    server.sessionLayout = "AllTabs";
+    open(`/patients/${A}/appointments`);
+    await waitFor(() => expect(selector()).toHaveValue("AllTabs"));
+    expect(headerRow()).toContainElement(selector());
+    expect(above(selector(), topRow())).toBe(true);
+    await waitFor(() => expect(within(topRow()).getByRole("tab", { name: "Appointments" })).toHaveAttribute("aria-selected", "true"));
+  });
+});
+
 describe("Appointments sub-tab (F-083) and the moved exports (U-034)", () => {
   it("lists the patient's appointments with a link to book another for this patient", async () => {
     open(`/patients/${A}/appointments`);

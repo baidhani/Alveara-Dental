@@ -150,8 +150,41 @@
 .alv-workspace__tabbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
 .alv-workspace__tabbar > nav { flex: 1 1 auto; min-inline-size: 0; }
 .alv-workspace__subtabs { margin-top: calc(-1 * var(--space-2)); }
-.alv-workspace__layout { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-4) 0; font-size: var(--font-size-sm); }
+/* ALV-N039 (U-100): in the page heading's action slot; no margin of its own, so it sits level with the title and wraps left-aligned below it */
+.alv-workspace__layout { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-sm); }
 .alv-workspace__exports { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
+
+/* ALV-N039 (U-101): Personal details and Contact details as two cards, side by side while the content area holds two 22rem cards, stacked otherwise.
+   Inside a card the facts use the card's own width (container query): three columns on a wide personal card, two on a contact card, one when narrow.
+   The address lines take a whole row in the contact card; long values (an email) wrap inside their column. */
+.alv-details-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+  gap: var(--space-4);
+  margin: 0 0 var(--space-4);
+}
+.alv-details-card {
+  display: block;
+  container-type: inline-size;
+  min-inline-size: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 8px);
+  background: var(--color-surface, transparent);
+}
+.alv-details-card .alv-workspace__subtitle { margin-top: 0; }
+.alv-details-card .alv-workspace__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+.alv-details-card--personal .alv-workspace__facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.alv-details-card--personal .alv-details-fact--row-start { grid-column-start: 1; }
+.alv-details-fact--wide { grid-column: 1 / -1; }
+@container (max-width: 24rem) {
+  .alv-details-card--personal .alv-workspace__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 18rem) {
+  .alv-details-card .alv-workspace__facts,
+  .alv-details-card--personal .alv-workspace__facts { grid-template-columns: minmax(0, 1fr); }
+  .alv-details-card--personal .alv-details-fact--row-start { grid-column-start: auto; }
+}
 
 /* ALV-N027 F6 (row 12): the read-only patient details (label above value; wraps at narrow widths) */
 .alv-workspace__facts {
@@ -168,3 +201,23 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+/* ALV-N039 addendum R02: focus returned after Save (Edit details, or the Details tab) always shows the standard focus ring */
+[data-focus-return]:focus { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: 2px; }
+
+/* ALV-N039 addendum R03: Details - MRN and Edit details share a row (the button wraps below, left-aligned, when narrow); the confirmation sits on its own
+   row with room for the focus ring (2px ring + 2px offset) above and the cards below */
+.alv-details-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-block-end: var(--space-4); }
+.alv-details-saved { margin-block: calc(-1 * var(--space-1)) var(--space-4); }
+/* ALV-N039 addendum R03: a tighter gap between the workspace heading row and the tabs, on this page only; the layout save error keeps its room */
+.alv-workspace-page > .alv-page-header { margin-bottom: var(--space-3); }
+.alv-workspace-page > .alv-page-header + [role="alert"] { margin: 0 0 var(--space-3); }
+
+/* ALV-N039 addendum R04: Patient status inside the Personal details card, after a divider; heading and badge on one row (wrapping if needed) */
+.alv-details-card__footer .alv-workspace__status { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--color-border); }
+.alv-details-card__footer .alv-workspace__status > * + * { margin-top: var(--space-2); }
+.alv-workspace__status-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.alv-workspace__status-head .alv-workspace__subtitle { margin: 0; }
+.alv-status-badge { display: inline-flex; align-items: center; padding: 0 var(--space-2); border: 1px solid; border-radius: 999px; font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); line-height: 1.5; white-space: nowrap; color: var(--color-text); }
+.alv-status-badge--active { border-color: var(--color-success); background: var(--color-success-bg); }
+.alv-status-badge--inactive { border-color: var(--color-text-muted); background: var(--color-bg); }

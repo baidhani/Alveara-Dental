@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import type { Page, Route } from "@playwright/test";
 import { signedInSession } from "./support/signedInSession";
-import { openShellMenuIfFolded } from "./support/shellMenu";
+import { openShellMenuIfFolded, openMenuGroupOf } from "./support/shellMenu";
 
 /** The shell is behind the sign-in gate since ALV-001-C01/ALV-N009: these mocked specs present an authenticated administrator
  *  (same response shape as GET /api/auth/permissions) so they reach the real shell pages again. The authenticated, real-API
@@ -91,6 +91,7 @@ test.describe("System Status page — real browser", () => {
 
     await page.goto("/");
     await openShellMenuIfFolded(page);
+    await openMenuGroupOf(page, "System status");                                                      // ALV-N039 R02: groups start closed
     await page.getByRole("link", { name: "System status" }).click();
     await expect(page.getByRole("heading", { name: "System Status" })).toBeVisible();
   });

@@ -129,7 +129,7 @@ test("ONLY THE ADMINISTRATOR: the dentist and the front desk do not see the revi
     expect((await api(page, "get", "/api/patient-merges/duplicates")).status).toBe(403);
     expect((await api(page, "post", "/api/patient-merges", {}, { "Idempotency-Key": `x-${role}` })).status).toBe(403);
     await page.goto("/");
-    await expect(page.getByRole("link", { name: "Duplicate patients" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Duplicate patients", includeHidden: true })).toHaveCount(0);
   }
   const anonymous = await adminContext.browser()!.newContext();
   expect((await anonymous.request.get("/api/patient-merges/duplicates")).status()).toBe(401);

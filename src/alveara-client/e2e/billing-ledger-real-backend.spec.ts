@@ -423,7 +423,7 @@ test("a dentist reads the ledger with what each entry stands for but is offered 
   await expect(dentist.getByText("Payment methods", { exact: true })).toHaveCount(0);
   await expect(dentist.locator("strong", { hasText: /Bo Kim/ })).toBeVisible();     // the responsibility is readable
   await shot(dentist, "13-dentist-read-only.png");
-  await expect(dentist.getByRole("link", { name: "Billing settings", exact: true })).toHaveCount(0);   // slice 4 (F-193): no ManageBilling, no Billing settings entry ...
+  await expect(dentist.getByRole("link", { name: "Billing settings", exact: true, includeHidden: true })).toHaveCount(0);   // slice 4 (F-193): no ManageBilling, no Billing settings entry ...
   await dentist.goto("/admin/billing-settings");
   await expect(dentist.getByText(/don't have permission/i)).toBeVisible();                             // ... and the page is refused
   await expect(dentist.getByRole("heading", { name: "Billing settings", exact: true })).toHaveCount(0);

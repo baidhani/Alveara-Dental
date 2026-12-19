@@ -3567,13 +3567,20 @@
       "dependencies": ["ALV-N028"],
       "optional": false,
       "qualityGateContribution": ["Gate F"],
-      "status": "DEFERRED",
-      "attempt": null,
-      "acceptance": {"total": 0, "passed": 0},
-      "tests": {"status": "not_started", "summary": null}, "demo": "not_started", "parentRegression": "n/a", "implementationCommit": null, "evidenceCommit": null, "handoffPath": null,
-      "review": {"decision": "pending", "decisionArtifact": null, "approvedAttempt": null, "reviewedImplementationCommit": null, "reviewedEvidenceCommit": null},
+      "status": "IN_PROGRESS",
+      "attempt": "R05",
+      "acceptance": {"total": 3, "passed": 3, "scope": "Phase A only: U-100, U-101, U-102 approved by implementation review R05 (Phase A implementation with owner-ordered refinements R02-R05). Phase B (tab counts, balance, main-tab versus sub-tab visual hierarchy) and Patient Summary remain DEFERRED; the story stays open."},
+      "phases": [
+        {"phase": "A", "scope": "U-100 tab layout selector in the heading row; U-101 Details as Personal/Contact cards (Patient status with Active/Inactive badge inside Personal details); U-102 sidebar groups (Dashboard-row toggle, current-page marker, temporary per-navigation state)", "status": "COMPLETE", "completedAt": "2026-12-19", "decisionArtifact": ".alveara/reviews/ALV-N039/R05.md", "evidenceReference": ".alveara/reviews/ALV-N039/evidence/EVIDENCE_REFERENCE.md"},
+        {"phase": "B", "scope": "tab counts, balance, main-tab versus sub-tab visual hierarchy", "status": "DEFERRED"},
+        {"phase": "Patient Summary", "scope": "Summary sub-tab", "status": "DEFERRED"}
+      ],
+      "tests": {"status": "focused_proof", "summary": "Phase A, client-only (no API or schema diff). tsc -p tsconfig.app.json clean; oxlint 0 errors on changed files; affected unit tests 52/52 at R05 (full vitest 3087/3088 at R02 before its one closed-group fix); real-backend patient-workspace walkthrough 19/19 on runner-verified build 676f139ab1860706 (final run), covering Phase A, R03 and R04 steps; R05 focus after Reactivate verified in Chromium with the response held: user stays put -> focus on Deactivate patient; user moves to Edit details -> focus kept there; negative control with the old unconditional restore (build d9c2bfa5af04f3a9) fails; axe Active/Inactive in light and dark 0 violations. Private evidence by identifier and SHA-256 (.alveara/reviews/ALV-N039/evidence/EVIDENCE_REFERENCE.md)."}, "demo": "real_backend_walkthrough_patient_workspace_2026-12-19", "parentRegression": "n/a", "implementationCommit": "the single ALV-N039 Phase A closure commit on feature/alv-n039-workspace-layout (a commit cannot name its own SHA)", "evidenceCommit": "same commit", "handoffPath": ".alveara/reviews/ALV-N039/REVIEW-ADDENDUM-R05.md",
+      "fullRegression": "PENDING_RELEASE_CANDIDATE", "releaseCertified": false, "regressionLedger": ".alveara/PROGRAM_REGRESSION_LEDGER.md",
+      "review": {"decision": "APPROVED", "scope": "Phase A only, implementation review R05 (focused acceptance 3/3 for U-100..U-102; not release certification; Phase B and Patient Summary deferred)", "decisionArtifact": ".alveara/reviews/ALV-N039/R05.md", "approvedAttempt": "R05", "reviewedImplementationCommit": "uncommitted working tree on feature/alv-n039-workspace-layout (base 080b846c7b585ac1e49a1ea4247d9068fa8537bf), committed unchanged by the Phase A closure commit except the R05 path redaction", "reviewedEvidenceCommit": null},
+      "briefing": {"path": ".alveara/reviews/ALV-N039-BRIEF/REVIEW-REQUEST-R01.md", "approvedRevision": 1, "approvedBy": ".alveara/reviews/ALV-N039-BRIEF/R01.md", "ownerDecisions": "Phase A (U-100, U-101, U-102) approved; R02 decisions recorded in .alveara/reviews/ALV-N039-BRIEF/R02-ADDENDUM.md"},
       "blockingIssues": [],
-      "controlNotes": "Owner-approved later request: Patient workspace layout: tab counts and balance, U-100 to U-102, Summary sub-tab decision. Story id assigned 2026-12-10; release placement pending an owner decision (recorded later stories table after plan item 65d). Brief required before implementation.",
+      "controlNotes": "Owner-approved later request: Patient workspace layout: tab counts and balance, U-100 to U-102, Summary sub-tab decision. Story id assigned 2026-12-10; release placement pending an owner decision (recorded later stories table after plan item 65d). Brief required before implementation. 2026-12-19: no partial-completion status exists in HANDOFF_SCHEMA, so the parent story is IN_PROGRESS with Phase A recorded COMPLETE in phases[] on implementation review R05 (focused proof); Phase B (tab counts, balance, main-tab versus sub-tab visual hierarchy) and Patient Summary remain DEFERRED. Integrated regression PENDING on the final selected release candidate (ledger N39-1..N39-3); not release-certified; release certification unchanged. Final manual E2E carries the actual 200 % browser zoom check (ledger N39-3). The pre-existing 390 px Record history overflow is separate and not part of this closure.",
       "revalidation": {"required": false, "reason": null}, "completedAt": null
     },
     {

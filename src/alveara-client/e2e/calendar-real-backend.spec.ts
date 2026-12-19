@@ -417,7 +417,7 @@ test("PERMISSIONS: a dentist sees the calendar and appointment details but canno
   const bctx = await browser.newContext();
   const billing = await bctx.newPage();
   await signIn(billing, `billing-${stamp}`, PASSWORD);
-  await expect(billing.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Calendar" })).toHaveCount(0);
+  await expect(billing.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Calendar", includeHidden: true })).toHaveCount(0);
   await billing.goto("/calendar");
   await expect(billing.getByText(/don't have permission/i)).toBeVisible();
   await bctx.close();

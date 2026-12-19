@@ -51,6 +51,9 @@ describe("PatientRegistrationPage", () => {
     const calls = mockApi(() => json(201, created()));
     const user = userEvent.setup();
     render(<PatientRegistrationPage />);
+    expect(screen.getByRole("group", { name: "Personal details" })).toBeInTheDocument();             // ALV-N039 R03: the read-only view's term
+    expect(screen.queryByRole("group", { name: "Demographics" })).toBeNull();
+    expect(screen.getByText(/Capture the patient's personal and contact details\./)).toBeInTheDocument();
 
     await fillValid(user);
     await user.type(screen.getByLabelText("Email"), "ann@example.test");

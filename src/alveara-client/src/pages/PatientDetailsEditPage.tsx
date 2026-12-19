@@ -13,7 +13,7 @@ interface Outlet { patient: PatientDetail; reload: () => void }
  * ALV-N027 S3-11 (A4 R03 F6, row 12; owner 2026-11-30): /patients/{id}/details/edit, a child of the patient workspace (its header and the patient in
  * context stay), wrapped in RequirePermission("EditPatients") inside the workspace's ViewPatientRecords guard (App.tsx). A merged record never shows the
  * form: it says so and offers the way back. Save success and Cancel return to Details (the existing router guard asks before Cancel discards typing):
- * after Save the view says "Patient details saved." and focuses its heading; after Cancel it focuses Edit details. After a save the form is removed first
+ * after Save the view says "Patient details saved." and, like after Cancel, focuses Edit details (ALV-N039 addendum R02; the Details tab if it is gone). After a save the form is removed first
  * and Details is opened only once nothing is left unsaved, so the leave question never asks about what was just saved.
  */
 export function PatientDetailsEditPage() {
@@ -36,7 +36,7 @@ export function PatientDetailsEditPage() {
   if (leaving) return null;
   return (
     <PatientDetailsPanel patient={patient} onChanged={reload}
-      onSaved={(notice) => { reload(); setLeaving({ notice, focus: "heading" }); }}
+      onSaved={(notice) => { reload(); setLeaving({ notice, focus: "edit" }); }}
       onCancel={() => navigate(details, { state: { focus: "edit" } satisfies DetailsReturn })} />
   );
 }

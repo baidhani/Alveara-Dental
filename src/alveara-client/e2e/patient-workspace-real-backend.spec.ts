@@ -549,7 +549,7 @@ test("PERMISSIONS: a dentist can find and read patients but has no register or e
   const page = await ctx.newPage();
   await signIn(page, String((evidence.users as Record<string, string>).dentist), "front-desk-pass-1!");
   await expect(page.getByRole("link", { name: "Patients" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Register patient" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Register patient", includeHidden: true })).toHaveCount(0);
 
   await page.goto(`/patients/${ids.cal}`);
   await expect(header(page)).toContainText("Cal Lee");
@@ -629,8 +629,12 @@ test("DETAILS PAGE: Details is read-only; the edit page saves once, Cancel and a
   expect(JSON.parse(puts[0])).toMatchObject({ city: "Garland", firstName: "Gus", lastName: "Hale" });
   outcome.saveReturns = new URL(desk.url()).pathname === `/patients/${id}` && new URL(desk.url()).search === "";   // path and query (no "?index")
   expect.soft(outcome.saveReturns, "Save returns to Details").toBe(true);
-  outcome.saveFocus = await expect(desk.getByRole("heading", { name: "Details", exact: true })).toBeFocused().then(() => true, () => false);
-  expect.soft(outcome.saveFocus, "after Save focus is on the Details heading").toBe(true);
+  // ALV-N039 addendum R02: after Save focus returns to the visible Edit details button, drawn with the focus ring even after a mouse click
+  outcome.saveFocus = await expect(desk.getByRole("button", { name: "Edit details" })).toBeFocused().then(() => true, () => false);
+  expect.soft(outcome.saveFocus, "after Save focus is on Edit details").toBe(true);
+  outcome.saveFocusRing = await desk.evaluate(() => { const st = getComputedStyle(document.activeElement!); return st.outlineStyle !== "none" && parseFloat(st.outlineWidth) >= 1; });
+  expect.soft(outcome.saveFocusRing, "the returned focus is visible (focus ring drawn)").toBe(true);
+  await shot(desk, "n039-08-desktop-save-focus.png");
 
   // 3. Cancel with typing: the leave question; discarding stores nothing; focus on Edit details
   await openEditor();
@@ -693,4 +697,442 @@ test("DETAILS PAGE: Details is read-only; the edit page saves once, Cancel and a
   void focusedText;
   console.log(`DETAILS PAGE outcome ${JSON.stringify(outcome)}`);
   evidence.detailsPage = outcome;
+});
+
+/**
+ * ALV-N039 Phase A (owner 2026-12-19, brief R01 as amended): U-100 the Tab layout selector shares the heading row above the tabs and never moves when the
+ * layout changes; U-101 the Details cards; U-102 the sidebar groups (option A) and the expand/collapse-all toggle first in the menu. Hard checks are the
+ * owner's acceptance points; positions are measured in the real browser on the served build.
+ */
+test("ALV-N039 PHASE A: selector row, Details cards and sidebar groups, at desktop, 390 px and 200 % zoom", async ({ browser }) => {
+  const outcome: Record<string, unknown> = {};
+  const select = desk.getByLabel("Tab layout");
+  const topTabs = desk.getByRole("tablist", { name: "Patient workspace sections" });
+  const nav = desk.getByRole("navigation", { name: "Primary navigation" });
+  const toggleAllOn = (p: Page) => p.getByRole("button", { name: /^(Collapse|Expand) all groups$/ });
+  const toggleAll = toggleAllOn(desk);
+  const box = async (l: Locator) => { const b = await l.boundingBox(); return b ? { x: Math.round(b.x), y: Math.round(b.y) } : null; };
+  const noSideScroll = () => desk.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  const path0 = `/patients/${ids.cal}/history`;
+
+  // U-100 at desktop: in the heading row, above the tabs, the same place in both layouts; patient, tab and address kept; the choice survives a refresh
+  await desk.goto(path0);
+  await expect(header(desk)).toContainText("Cal");
+  await expect(desk.locator(".alv-page-header").getByLabel("Tab layout")).toBeVisible();
+  await expect(desk.getByText(/Everything about this patient in one place/)).toHaveCount(0);
+  const grouped = await box(select);
+  outcome.selectorAboveTabs = (grouped?.y ?? 1e9) < ((await box(topTabs))?.y ?? 0);
+  const saved = desk.waitForResponse((r) => r.request().method() === "PUT" && new URL(r.url()).pathname === "/api/auth/preferences/workspace-tab-layout");
+  await select.selectOption("AllTabs");
+  expect((await saved).status(), "the layout choice is saved before the refresh").toBe(200);
+  await expect(select).toBeEnabled();
+  await expect(desk.getByRole("tablist", { name: "Patient sections" })).toHaveCount(0);
+  const allTabs = await box(select);
+  outcome.selectorDesktop = { grouped, allTabs };
+  expect(allTabs, "the selector does not move when the layout changes (desktop)").toEqual(grouped);
+  expect(new URL(desk.url()).pathname).toBe(path0);
+  await expect(topTabs.getByRole("tab", { name: "Record history" })).toHaveAttribute("aria-selected", "true");
+  await desk.reload();
+  await expect(select).toHaveValue("AllTabs");
+  expect(await box(select), "after a refresh too").toEqual(grouped);
+  await shot(desk, "n039-01-desktop-alltabs.png");
+  await scanBothThemes(desk, "n039-workspace-alltabs");
+  // the saved choice survives signing in again (a fresh session in a new browser context)
+  const again = await browser.newContext();
+  const againPage = await again.newPage();
+  await signIn(againPage, deskUsername, "front-desk-pass-1!");
+  await againPage.goto(path0);
+  await expect(againPage.getByLabel("Tab layout")).toHaveValue("AllTabs");
+  outcome.layoutAfterSignIn = await againPage.getByLabel("Tab layout").inputValue();
+  await again.close();
+  await select.selectOption("Grouped");                                                                       // back to the account's earlier choice
+  await expect(desk.getByRole("tablist", { name: "Patient sections" })).toBeVisible();
+  await expect(select).toBeEnabled();
+
+  // U-101 at desktop: the two cards side by side; 13 facts; an empty value is a dash; a long (synthetic) email wraps inside its card
+  const longEmail = "cal.lee.a.very.long.synthetic.address.for.wrapping.checks@example-sample-practice.test";
+  await desk.goto(`/patients/${ids.cal}`);
+  await desk.getByRole("button", { name: "Edit details" }).click();
+  await desk.getByLabel(/^Email/).fill(longEmail);
+  await desk.getByRole("button", { name: "Save changes" }).click();
+  await expect(fact(desk, "Email")).toHaveText(longEmail);
+  const personal = desk.getByRole("region", { name: "Personal details" });
+  const contact = desk.getByRole("region", { name: "Contact details" });
+  await expect(personal).toBeVisible();
+  outcome.cardsSideBySide = ((await box(personal))?.y ?? -1) === ((await box(contact))?.y ?? -2);
+  expect(outcome.cardsSideBySide, "Personal and Contact details side by side at 1280 px").toBe(true);
+  const top = async (label: string) => box(personal.locator("dt", { hasText: new RegExp(`^${label}$`) }));
+  const [first, middle, last, sex] = [await top("First name"), await top("Middle"), await top("Last name"), await top("Sex")];
+  outcome.namesOnOneRow = first?.y === middle?.y && middle?.y === last?.y && (sex?.y ?? 0) > (first?.y ?? 0);
+  expect(outcome.namesOnOneRow, "First name · Middle · Last name on the first row, Sex below, at 1280 px").toBe(true);
+  outcome.factCount = await desk.locator(".alv-details-card dt").count();
+  expect(outcome.factCount).toBe(13);
+  outcome.dashesHaveScreenReaderText = await desk.evaluate(() => [...document.querySelectorAll(".alv-details-card dd")]
+    .filter((dd) => dd.textContent?.includes("Not recorded")).every((dd) => dd.querySelector('[aria-hidden="true"]')?.textContent === "—"));
+  expect(outcome.dashesHaveScreenReaderText).toBe(true);
+  await expect(desk.getByRole("heading", { level: 2, name: "Details" })).toHaveClass(/visually-hidden/);
+  await shot(desk, "n039-02-desktop-details.png");
+  await scanBothThemes(desk, "n039-details-cards");
+  // a read-only role (Dentist): the same 13 facts, no Edit details, no critical or serious axe violation
+  const dentistCtx = await browser.newContext();
+  const dentist = await dentistCtx.newPage();
+  await signIn(dentist, String((evidence.users as Record<string, string>).dentist), "front-desk-pass-1!");
+  await dentist.goto(`/patients/${ids.cal}`);
+  await expect(dentist.getByRole("region", { name: "Personal details" })).toBeVisible();
+  outcome.dentistFactCount = await dentist.locator(".alv-details-card dt").count();
+  expect(outcome.dentistFactCount, "the same 13 fields for a read-only role").toBe(13);
+  expect(await dentist.getByRole("button", { name: "Edit details" }).count()).toBe(0);
+  await scanBothThemes(dentist, "n039-details-dentist");
+  // permission filtering: a patient page is a standalone destination, so the dentist's groups start closed; Expand all opens only the groups they can see
+  await expect(toggleAllOn(dentist)).toHaveAccessibleName("Expand all groups");
+  await scanBothThemes(dentist, "n039-menu-collapsed-dentist");
+  await toggleAllOn(dentist).click();
+  outcome.dentistGroups = (await dentist.locator(".alv-shell__nav-group-toggle[aria-expanded='true'] .alv-shell__nav-group-label").allTextContents()).map((t) => t.trim());
+  expect(outcome.dentistGroups).not.toContain("Administration");
+  expect(await dentist.locator(".alv-shell__nav-group-toggle[aria-expanded='false']").count(), "Expand all opens every group the dentist can see").toBe(0);
+  await dentistCtx.close();
+
+  // U-102 (addendum R02) at desktop: the toggle on the Dashboard row; temporary state; the location marker; focus stays; reload and navigation reset
+  const groupToggles = nav.locator(".alv-shell__nav-group-toggle");
+  const openGroups = async () => (await nav.locator(".alv-shell__nav-group-toggle[aria-expanded='true'] .alv-shell__nav-group-label").allTextContents()).map((t) => t.trim());
+  const headingHeights = async () => [...new Set((await groupToggles.evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().height)))))];
+  const dashboardRow = async (p: Page) => p.getByRole("navigation", { name: "Primary navigation" }).evaluate((n) => {
+    const row = n.firstElementChild as HTMLElement;
+    const link = row.querySelector("a")!.getBoundingClientRect();
+    const button = row.querySelector("button")!.getBoundingClientRect();
+    return { rowClass: row.className, link: row.querySelector("a")!.textContent, button: row.querySelector("button")!.getAttribute("aria-label"),
+      sameRow: link.top < button.bottom && button.top < link.bottom, buttonRightOfLink: button.left >= link.right - 1 };
+  });
+  await desk.goto("/patients/register");
+  await expect(desk.getByRole("heading", { name: "Register patient" })).toBeVisible();
+  outcome.openOnDirectLink = await openGroups();
+  expect(outcome.openOnDirectLink, "a direct link opens only the destination's group").toEqual(["Patient records"]);
+  outcome.dashboardRowDesktop = await dashboardRow(desk);
+  expect(outcome.dashboardRowDesktop).toEqual({ rowClass: "alv-shell__nav-row", link: "Dashboard", button: "Collapse all groups", sameRow: true, buttonRightOfLink: true });
+  await toggleAll.focus();
+  await desk.keyboard.press("Enter");
+  await expect(toggleAll).toHaveAccessibleName("Expand all groups");
+  await expect(toggleAll).toHaveAttribute("title", "Expand all groups");
+  await expect(toggleAll).toBeFocused();
+  const records = nav.getByRole("button", { name: /^.?Patient records$/ });
+  await expect(records).toHaveAccessibleDescription("Contains current page");
+  outcome.markerCount = await nav.locator(".alv-shell__nav-group-marker svg").count();
+  expect(outcome.markerCount, "one marker, on the closed group holding the page").toBe(1);
+  expect(await records.locator(".alv-shell__nav-group-marker svg").count()).toBe(1);
+  outcome.headingHeightsCollapsed = await headingHeights();
+  expect(outcome.headingHeightsCollapsed, "the marker makes no heading wrap: every heading is one line").toHaveLength(1);
+  await expect(nav.getByRole("link", { name: "Dashboard" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Patients" })).toBeVisible();
+  await shot(desk, "n039-03-desktop-menu-collapsed.png");
+  await scanBothThemes(desk, "n039-menu-collapsed");
+  await toggleAll.focus();                                                                                // the theme scan clicked the theme button
+  await desk.keyboard.press("Space");                                                                     // all closed -> expand all, by keyboard
+  await expect(toggleAll).toHaveAccessibleName("Collapse all groups");
+  await expect(toggleAll).toBeFocused();
+  await expect(nav.locator(".alv-shell__nav-group-toggle[aria-expanded='false']")).toHaveCount(0);
+  outcome.headingHeightsExpanded = await headingHeights();
+  expect(outcome.headingHeightsExpanded).toEqual(outcome.headingHeightsCollapsed);
+  await expect(nav.getByRole("link", { name: "Register patient" })).toHaveAttribute("aria-current", "page");
+  await desk.reload();
+  await expect(nav.getByRole("link", { name: "Register patient" })).toHaveAttribute("aria-current", "page");   // R05: read only once the shell has loaded
+  outcome.openAfterReload = await openGroups();
+  expect(outcome.openAfterReload, "a reload starts again with only the destination's group open").toEqual(["Patient records"]);
+  await nav.getByRole("button", { name: /^.?Schedule$/ }).click();                                          // mixed: two open
+  await expect(toggleAll).toHaveAccessibleName("Collapse all groups");
+  await toggleAll.click();
+  expect(await openGroups()).toEqual([]);
+  await nav.getByRole("button", { name: /^.?Schedule$/ }).click();
+  await nav.getByRole("link", { name: "Calendar" }).click();                                                // navigation: only the destination's group
+  await expect(desk).toHaveURL(/\/calendar$/);
+  await expect.poll(openGroups).toEqual(["Schedule"]);
+  await nav.getByRole("link", { name: "Dashboard" }).click();                                               // a standalone destination: all closed
+  await expect(desk.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  await expect.poll(openGroups).toEqual([]);
+  await expect(toggleAll).toHaveAccessibleName("Expand all groups");
+  outcome.menuStorageKeys = await desk.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("alveara-menu-collapsed")));
+  expect(outcome.menuStorageKeys, "no sidebar expansion preference is saved").toEqual([]);
+
+  // 390 px: the selector on its own row above the tabs and still in place across layouts; cards stacked; no sideways scroll; the toggle first in the phone menu
+  await desk.setViewportSize({ width: 390, height: 844 });
+  await desk.goto(path0);
+  await expect(select).toBeVisible();
+  const narrowGrouped = await box(select);
+  await select.selectOption("AllTabs");
+  const narrowAll = await box(select);
+  outcome.selectorNarrow = { grouped: narrowGrouped, allTabs: narrowAll };
+  expect(narrowAll, "the selector does not move when the layout changes (390 px)").toEqual(narrowGrouped);
+  expect((narrowGrouped?.y ?? 1e9) < ((await box(topTabs))?.y ?? 0)).toBe(true);
+  await shot(desk, "n039-04-narrow-alltabs.png");
+  await expect(select).toBeEnabled();
+  await select.selectOption("Grouped");
+  await expect(select).toBeEnabled();
+  await desk.goto(`/patients/${ids.cal}`);
+  await expect(personal).toBeVisible();
+  outcome.cardsStackedNarrow = ((await box(personal))?.y ?? 0) < ((await box(contact))?.y ?? 0);
+  expect(outcome.cardsStackedNarrow).toBe(true);
+  outcome.noSideScroll390 = await noSideScroll();
+  outcome.emailInsideCard390 = await contact.evaluate((card) => {
+    const dd = [...card.querySelectorAll("dt")].find((dt) => dt.textContent === "Email")!.nextElementSibling as HTMLElement;
+    return dd.scrollWidth <= dd.clientWidth && dd.getBoundingClientRect().right <= card.getBoundingClientRect().right;
+  });
+  expect(outcome.emailInsideCard390, "the long email wraps inside the card at 390 px").toBe(true);
+  expect(outcome.noSideScroll390, "no horizontal scroll at 390 px").toBe(true);
+  await shot(desk, "n039-05-narrow-details.png");
+  await desk.getByRole("button", { name: "Menu" }).click();
+  await expect(toggleAll).toBeVisible();
+  outcome.dashboardRowNarrow = await dashboardRow(desk);
+  expect(outcome.dashboardRowNarrow).toEqual({ rowClass: "alv-shell__nav-row", link: "Dashboard", button: "Expand all groups", sameRow: true, buttonRightOfLink: true });
+  await toggleAll.click();
+  await expect(toggleAll).toHaveAccessibleName("Collapse all groups");
+  await expect(toggleAll).toBeFocused();
+  await shot(desk, "n039-06-narrow-menu.png");
+  await toggleAll.click();
+  await nav.getByRole("button", { name: /^.?Daily work$/ }).click();
+  await nav.getByRole("link", { name: "Messages" }).click();                                                 // the phone menu closes on navigation, as before
+  await expect(desk.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");
+  await desk.getByRole("button", { name: "Menu" }).click();
+  await expect.poll(openGroups).toEqual(["Daily work"]);
+  await shot(desk, "n039-09-narrow-menu-after-navigation.png");
+  await desk.getByRole("button", { name: "Close menu" }).click();
+
+  // REFLOW CHECK (addendum R02: real browser zoom cannot be driven in this headless runner): a 1280 x 720 window at 200 % is emulated as a 640 x 360 CSS
+  // viewport at device scale 2 - the same CSS width and pixel ratio the zoomed browser lays out at. Details, the workspace header and the menu reflow.
+  const zoomCtx = await browser.newContext({ viewport: { width: 640, height: 360 }, deviceScaleFactor: 2 });
+  const zoom = await zoomCtx.newPage();
+  await signIn(zoom, deskUsername, "front-desk-pass-1!");
+  await zoom.goto(`/patients/${ids.cal}`);
+  await expect(zoom.getByRole("region", { name: "Personal details" })).toBeVisible();
+  outcome.reflow640Details = await zoom.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  expect(outcome.reflow640Details, "no horizontal scroll on Details (reflow check, 640 CSS px at scale 2)").toBe(true);
+  await expect(zoom.locator(".alv-page-header").getByLabel("Tab layout")).toBeVisible();
+  await shot(zoom, "n039-07-reflow640-details.png");
+  await zoom.getByRole("button", { name: "Menu" }).click();
+  outcome.dashboardRowReflow = await dashboardRow(zoom);
+  expect((outcome.dashboardRowReflow as { sameRow: boolean }).sameRow).toBe(true);
+  await shot(zoom, "n039-10-reflow640-menu.png");
+  await zoomCtx.close();
+  console.log(`ALV-N039 PHASE A outcome ${JSON.stringify(outcome)}`);
+  evidence.n039PhaseA = outcome;
+});
+
+/**
+ * ALV-N039 addendum R03 (owner 2026-12-19): MRN and Edit details on one row (wrapping below, left-aligned, at 390 px); the saved confirmation on its own
+ * row clear of the focus ring and the cards; a tighter heading-to-tabs gap; "Personal details" in Register patient and Edit details. Synthetic data.
+ */
+test("ALV-N039 R03: Details head row, confirmation spacing, heading gap, Personal details in the forms", async () => {
+  const outcome: Record<string, unknown> = {};
+  const editBtn = desk.getByRole("button", { name: "Edit details" });
+  const saved = desk.locator(".alv-details-saved");
+  const measure = () => desk.evaluate(() => {
+    const r = (el: Element | null) => { const b = el!.getBoundingClientRect(); return { left: Math.round(b.left), top: Math.round(b.top), bottom: Math.round(b.bottom), right: Math.round(b.right) }; };
+    const btn = document.getElementById("alv-edit-details")!;
+    const st = getComputedStyle(btn);
+    const ring = parseFloat(st.outlineWidth) + parseFloat(st.outlineOffset);
+    const mrn = r(document.querySelector('[data-testid="patient-mrn"]'));
+    const b = r(btn);
+    const savedEl = document.querySelector(".alv-details-saved");
+    const s = savedEl ? r(savedEl) : null;
+    const cards = r(document.querySelector(".alv-details-cards"));
+    return { focused: document.activeElement === btn, ringVisible: st.outlineStyle !== "none" && parseFloat(st.outlineWidth) >= 1, ring,
+      sameRow: b.top < mrn.bottom && mrn.top < b.bottom, buttonBelowMrn: b.top >= mrn.bottom, buttonLeftAligned: Math.abs(b.left - mrn.left) <= 1, buttonRightOfMrn: b.left > mrn.right,
+      ringClearsConfirmation: s ? s.top - b.bottom >= ring + 2 : null, confirmationAboveCards: s ? cards.top - s.bottom >= 8 : null,
+      gapButtonToConfirmation: s ? s.top - b.bottom : null, gapConfirmationToCards: s ? cards.top - s.bottom : null,
+      noSideScroll: document.documentElement.scrollWidth <= window.innerWidth };
+  });
+  const headingToTabs = () => desk.evaluate(() => Math.round(document.querySelector('[role="tablist"]')!.getBoundingClientRect().top - document.querySelector(".alv-page-header")!.getBoundingClientRect().bottom));
+  const saveCity = async (city: string) => {
+    await editBtn.click();
+    await desk.getByLabel("City *").fill(city);
+    await desk.getByRole("button", { name: "Save changes" }).click();
+    await expect(desk.getByRole("status").filter({ hasText: "Patient details saved." })).toBeVisible();
+    await expect(editBtn).toBeFocused();
+  };
+
+  // desktop: before a save (no message, no reserved gap), then immediately after a save
+  await desk.setViewportSize({ width: 1280, height: 720 });
+  await desk.goto(`/patients/${ids.cal}`);
+  await expect(editBtn).toBeVisible();
+  outcome.desktopBefore = await measure();
+  outcome.gapNoMessage = await desk.evaluate(() => Math.round(document.querySelector(".alv-details-cards")!.getBoundingClientRect().top - document.getElementById("alv-edit-details")!.getBoundingClientRect().bottom));
+  outcome.headingToTabsDesktop = await headingToTabs();
+  await saveCity("Dallas");
+  outcome.desktopAfterSave = await measure();
+  await shot(desk, "n039-r03-01-desktop-after-save.png");
+  const d = outcome.desktopAfterSave as Record<string, unknown>;
+  expect.soft(d, "desktop after Save").toMatchObject({ focused: true, ringVisible: true, sameRow: true, buttonRightOfMrn: true, ringClearsConfirmation: true, confirmationAboveCards: true, noSideScroll: true });
+  // the selector keeps its place in both layouts with the tighter gap
+  const select = desk.getByLabel("Tab layout");
+  const at = async () => { const b = await select.boundingBox(); return b && { x: Math.round(b.x), y: Math.round(b.y) }; };
+  const grouped = await at();
+  await select.selectOption("AllTabs");
+  await expect(select).toBeEnabled();
+  outcome.selectorDesktop = { grouped, allTabs: await at(), headingToTabsAllTabs: await headingToTabs() };
+  expect((outcome.selectorDesktop as { allTabs: unknown }).allTabs).toEqual(grouped);
+  await select.selectOption("Grouped");
+  await expect(select).toBeEnabled();
+
+  // 390 px: the button wraps below the MRN, left-aligned; the same spacing after Save; no sideways scroll; the selector stays put
+  await desk.setViewportSize({ width: 390, height: 844 });
+  await desk.goto(`/patients/${ids.cal}`);
+  await expect(editBtn).toBeVisible();
+  outcome.headingToTabsNarrow = await headingToTabs();
+  const narrowGrouped = await at();
+  await select.selectOption("AllTabs");
+  await expect(select).toBeEnabled();
+  outcome.selectorNarrow = { grouped: narrowGrouped, allTabs: await at() };
+  expect((outcome.selectorNarrow as { allTabs: unknown }).allTabs).toEqual(narrowGrouped);
+  await select.selectOption("Grouped");
+  await expect(select).toBeEnabled();
+  await saveCity("Houston");
+  outcome.narrowAfterSave = await measure();
+  await desk.evaluate(() => window.scrollTo(0, 0));
+  await desk.screenshot({ path: path.join(OUT, "n039-r03-02-narrow-after-save.png") });   // the viewport, so the ring and confirmation are in frame
+  const n = outcome.narrowAfterSave as Record<string, unknown>;
+  expect.soft(n, "390 px after Save").toMatchObject({ focused: true, ringVisible: true, ringClearsConfirmation: true, confirmationAboveCards: true, noSideScroll: true });
+  // the button sits right of the MRN while it fits, and otherwise wraps below it, left-aligned
+  expect.soft((n.sameRow && n.buttonRightOfMrn) || (n.buttonBelowMrn && n.buttonLeftAligned), "390 px: beside the MRN, or wrapped below it left-aligned").toBe(true);
+  // 320 px forces the wrap
+  await desk.setViewportSize({ width: 320, height: 800 });
+  await expect(editBtn).toBeVisible();
+  outcome.at320 = await measure();
+  expect.soft(outcome.at320 as Record<string, unknown>, "320 px: Edit details wraps below the MRN, left-aligned").toMatchObject({ buttonBelowMrn: true, buttonLeftAligned: true });
+  await desk.evaluate(() => window.scrollTo(0, 0));
+  await desk.screenshot({ path: path.join(OUT, "n039-r03-04-320-wrapped.png") });
+  await desk.setViewportSize({ width: 1280, height: 720 });
+
+  // Personal details in both forms; Demographics gone
+  await desk.goto(`/patients/${ids.cal}/details/edit`);
+  await expect(desk.getByRole("group", { name: "Personal details" })).toBeVisible();
+  await expect(desk.getByRole("group", { name: "Demographics" })).toHaveCount(0);
+  await desk.getByRole("button", { name: "Cancel", exact: true }).click();
+  await desk.goto("/patients/register");
+  await expect(desk.getByRole("group", { name: "Personal details" })).toBeVisible();
+  await expect(desk.getByText("Capture the patient's personal and contact details.", { exact: false })).toBeVisible();
+  await shot(desk, "n039-r03-03-register-personal-details.png");
+  outcome.formsUsePersonalDetails = true;
+  console.log(`ALV-N039 R03 outcome ${JSON.stringify(outcome)}`);
+  evidence.n039R03 = outcome;
+});
+
+/**
+ * ALV-N039 addendum R04 (owner 2026-12-19): Patient status in the Personal details card with an Active/Inactive badge. Deactivate and reactivate a synthetic
+ * patient through the existing confirmation; the badge, explanation and action change together; focus returns to the action; the guards are unchanged.
+ */
+test("ALV-N039 R04: Patient status in the Personal details card, with its badge", async ({ browser }) => {
+  const outcome: Record<string, unknown> = {};
+  const personal = desk.getByRole("region", { name: "Personal details" });
+  const badge = personal.getByTestId("patient-status-badge");
+  const layout = () => desk.evaluate(() => {
+    const card = document.querySelector(".alv-details-card--personal")!.getBoundingClientRect();
+    const head = document.querySelector(".alv-workspace__status-head")!;
+    const h = head.querySelector("h4")!.getBoundingClientRect();
+    const b = head.querySelector(".alv-status-badge")!.getBoundingClientRect();
+    const btn = document.querySelector(".alv-workspace__status button")!.getBoundingClientRect();
+    const note = document.querySelector(".alv-workspace__status .alv-workspace__note")!.getBoundingClientRect();
+    const footer = document.querySelector(".alv-details-card__footer")!.getBoundingClientRect();
+    return { badgeAfterHeadingSameRow: b.left >= h.right && b.top < h.bottom && h.top < b.bottom, noteBelowHeading: note.top >= h.bottom, actionBelowNote: btn.top >= note.bottom,
+      insideCard: footer.left >= card.left && footer.right <= card.right && footer.bottom <= card.bottom, noSideScroll: document.documentElement.scrollWidth <= window.innerWidth };
+  });
+  const confirmDeactivate = async () => {
+    await personal.getByRole("button", { name: "Deactivate patient" }).click();
+    await desk.getByRole("alertdialog").getByRole("button", { name: "Deactivate patient" }).click();
+    await expect(badge).toHaveText("Inactive");
+  };
+
+  // desktop, Active
+  await desk.setViewportSize({ width: 1280, height: 720 });
+  await desk.goto(`/patients/${ids.cal}`);
+  await expect(badge).toHaveText("Active");
+  await expect(personal.getByText(/This patient is active/)).toBeVisible();
+  outcome.desktopActive = await layout();
+  await expect(desk.getByRole("heading", { name: "Patient status" })).toHaveCount(1);
+  await shot(desk, "n039-r04-01-desktop-active.png");
+  await scanBothThemes(desk, "n039-r04-active");
+  // deactivate through the confirmation: badge, text and action change together, focus on the action
+  await confirmDeactivate();
+  await expect(personal.getByText(/This patient is inactive/)).toBeVisible();
+  const reactivate = personal.getByRole("button", { name: "Reactivate patient" });
+  await expect(reactivate).toBeFocused();
+  await expect(desk.getByRole("status").filter({ hasText: "Patient deactivated." })).toBeVisible();
+  outcome.desktopInactive = await layout();
+  await shot(desk, "n039-r04-02-desktop-inactive.png");
+  await scanBothThemes(desk, "n039-r04-inactive");
+  // 390 px, Inactive then Active
+  await desk.setViewportSize({ width: 390, height: 844 });
+  await desk.goto(`/patients/${ids.cal}`);
+  await expect(badge).toHaveText("Inactive");
+  outcome.narrowInactive = await layout();
+  await personal.scrollIntoViewIfNeeded();
+  await shot(desk, "n039-r04-03-narrow-inactive.png");
+  await reactivate.click();
+  await expect(badge).toHaveText("Active");
+  await expect(personal.getByText(/This patient is active/)).toBeVisible();
+  await expect(personal.getByRole("button", { name: "Deactivate patient" })).toBeFocused();
+  await expect(desk.getByRole("status").filter({ hasText: "Patient reactivated." })).toBeVisible();
+  outcome.narrowActive = await layout();
+  await shot(desk, "n039-r04-04-narrow-active.png");
+  await desk.setViewportSize({ width: 1280, height: 720 });
+
+  // ALV-N039 R05: Reactivate with the response held, in a real browser (the disabled button drops focus to the page)
+  // one handler for the step; it holds only the request that follows arming the gate (deactivate uses the same endpoint)
+  let gate: Promise<void> | null = null;
+  const activeUrl = `**/api/patients/${ids.cal}/active`;
+  await desk.route(activeUrl, async (route) => {
+    const g = gate;
+    gate = null;
+    if (g) await g;
+    await route.continue();
+  });
+  const holdReactivate = async () => {
+    await confirmDeactivate();
+    let release!: () => void;
+    gate = new Promise<void>((r) => { release = r; });
+    const action = personal.getByRole("button", { name: "Reactivate patient" });
+    await action.focus();
+    await desk.keyboard.press("Enter");
+    await expect(action).toBeDisabled();
+    const focused = () => desk.evaluate(() => document.activeElement === document.body ? "body" : (document.activeElement?.textContent ?? "null"));
+    // Chromium moves focus off a disabled control at its next rendering update, not at once: wait up to 2 s for the page to hold focus
+    let whileHeld = await focused();
+    for (let i = 0; i < 20 && whileHeld !== "body"; i++) { await desk.waitForTimeout(100); whileHeld = await focused(); }
+    return { release, whileHeld };
+  };
+  // (a) the user stays put: focus returns to the status action, now "Deactivate patient"
+  const stay = await holdReactivate();
+  outcome.focusWhileHeldStay = stay.whileHeld;
+  expect(stay.whileHeld, "the disabled action dropped focus to the page while held").toBe("body");
+  stay.release();
+  await expect(badge).toHaveText("Active");
+  await expect(personal.getByRole("button", { name: "Deactivate patient" })).toBeFocused();
+  // (b) the user moves on by keyboard to Edit details while the response is held: focus stays there
+  const move = await holdReactivate();
+  outcome.focusWhileHeldMove = move.whileHeld;
+  const edit = desk.getByRole("button", { name: "Edit details" });
+  let presses = 0;
+  while (presses < 40 && !(await edit.evaluate((el) => el === document.activeElement))) { await desk.keyboard.press("Shift+Tab"); presses++; }
+  outcome.shiftTabsToEditDetails = presses;
+  await expect(edit).toBeFocused();
+  move.release();
+  await expect(badge).toHaveText("Active");
+  await expect(desk.getByRole("status").filter({ hasText: "Patient reactivated." })).toBeVisible();
+  await desk.waitForTimeout(300);
+  await expect(edit).toBeFocused();
+  outcome.focusKeptOnEditDetails = await edit.evaluate((el) => el === document.activeElement);
+  await desk.unroute(activeUrl);
+
+  for (const k of ["desktopActive", "desktopInactive", "narrowInactive", "narrowActive"])
+    expect.soft(outcome[k], k).toEqual({ badgeAfterHeadingSameRow: true, noteBelowHeading: true, actionBelowNote: true, insideCard: true, noSideScroll: true });
+
+  // the guards: a dentist (no EditPatients) sees no status section, badge or action
+  const ctx = await browser.newContext();
+  const dentist = await ctx.newPage();
+  await signIn(dentist, String((evidence.users as Record<string, string>).dentist), "front-desk-pass-1!");
+  await dentist.goto(`/patients/${ids.cal}`);
+  await expect(dentist.getByRole("region", { name: "Personal details" })).toBeVisible();
+  outcome.dentistSeesStatus = (await dentist.getByRole("heading", { name: "Patient status" }).count()) + (await dentist.getByTestId("patient-status-badge").count())
+    + (await dentist.getByRole("button", { name: /(De|Re)activate patient/ }).count());
+  expect(outcome.dentistSeesStatus, "no status section, badge or action for a dentist").toBe(0);
+  await ctx.close();
+  console.log(`ALV-N039 R04 outcome ${JSON.stringify(outcome)}`);
+  evidence.n039R04 = outcome;
 });

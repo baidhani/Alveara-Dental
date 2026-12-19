@@ -3,6 +3,7 @@ import type { Browser, BrowserContext, Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { openMenuGroupOf } from "./support/shellMenu";
 import { createAccount } from "./support/testAccounts";
 
 // STORY-018 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
@@ -115,13 +116,14 @@ test("WHO MAY: only the administrator is offered the export; the administrator a
     await page.goto(`/patients/${ids.cy}`);
     await expect(page.getByRole("heading", { name: "Patient workspace" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Export patient file" })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Import a patient" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Import a patient", includeHidden: true })).toHaveCount(0);
   }
   const manager = sessions.OfficeManager.page;
   expect((await manager.request.get(`/api/patients/${ids.cy}/export`)).status(), "office manager export").toBe(403);          // export is the administrator's alone
   await manager.goto(`/patients/${ids.cy}`);
   await expect(manager.getByRole("heading", { name: "Patient workspace" })).toBeVisible();
   await expect(manager.getByRole("button", { name: "Export patient file" })).toHaveCount(0);
+  await openMenuGroupOf(manager, "Import a patient");                                                // ALV-N039 R02: groups start closed
   await expect(manager.getByRole("link", { name: "Import a patient" })).toBeVisible();
   const anonymous = await adminContext.browser()!.newContext();
   expect((await anonymous.request.get(`/api/patients/${ids.cy}/export`)).status()).toBe(401);
@@ -129,6 +131,7 @@ test("WHO MAY: only the administrator is offered the export; the administrator a
   await anonymous.close();
   await admin.goto(`/patients/${ids.cy}`);
   await expect(admin.getByRole("button", { name: "Export patient file" })).toBeVisible();
+  await openMenuGroupOf(admin, "Import a patient");
   await expect(admin.getByRole("link", { name: "Import a patient" })).toBeVisible();
   evidence.access = { dentist: [403, 403], frontDesk: [403, 403], officeManagerExport: 403, anonymous: [401, 401] };
 });

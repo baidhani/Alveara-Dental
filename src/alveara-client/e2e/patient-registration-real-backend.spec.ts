@@ -3,6 +3,7 @@ import type { Browser, BrowserContext, Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { openMenuGroupOf } from "./support/shellMenu";
 import { createAccount } from "./support/testAccounts";
 
 // STORY-003 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
@@ -94,6 +95,7 @@ test.afterAll(async () => {
 });
 
 test("front desk reaches Register Patient from the nav; the form marks required fields and scans clean in both themes", async () => {
+  await openMenuGroupOf(desk, "Register patient");                                                  // ALV-N039 R02: groups start closed
   await desk.getByRole("link", { name: "Register patient" }).click();
   await expect(desk.getByRole("heading", { name: "Register patient" })).toBeVisible();
   for (const theme of ["light", "dark"] as const) {
@@ -202,7 +204,7 @@ test("a dentist (no RegisterPatients) has no nav link and is denied the page and
   const dentistName = `dentist2-${Date.now()}`;
   await createUser("Dentist", dentistName);
   await signIn(page, dentistName, "front-desk-pass-1!");
-  await expect(page.getByRole("link", { name: "Register patient" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Register patient", includeHidden: true })).toHaveCount(0);
   await page.goto("/patients/register");
   await expect(page.getByText(/don't have permission/i)).toBeVisible();
   const token = await csrf(page);

@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { openMenuGroupOf } from "./support/shellMenu";
 import { createAccount } from "./support/testAccounts";
 
 // ALV-018-C01 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server (snapshot isolation on, as a production database has it).
@@ -155,13 +156,14 @@ test("WHO MAY: the API refuses an anonymous caller and a dentist on every export
 
   await dentist.goto("/admin/exports");
   await expect(dentist.getByText(/don't have permission/i)).toBeVisible();
-  await expect(dentist.getByRole("link", { name: "Export patient data" })).toHaveCount(0);
+  await expect(dentist.getByRole("link", { name: "Export patient data", includeHidden: true })).toHaveCount(0);
   await dentist.goto(`/patients/${ids.ann}`);
   await expect(dentist.getByRole("heading", { name: "Patient workspace" })).toBeVisible();
   await expect(dentist.getByRole("button", { name: "Download readable record" })).toHaveCount(0);
   await expect(dentist.getByRole("button", { name: "Export patient file" })).toHaveCount(0);
   evidence.access = { dentistRefused: refused, anonymous: [401, 401, 401, 401, 401] };
   await admin.goto("/");
+  await openMenuGroupOf(admin, "Export patient data");                                               // ALV-N039 R02: groups start closed
   await expect(admin.getByRole("link", { name: "Export patient data" })).toBeVisible();
 });
 
