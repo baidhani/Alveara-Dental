@@ -150,7 +150,7 @@ export function PatientRegistrationPage() {
 
   return (
     <>
-      <PageHeader title="Register patient" description="Capture the patient's demographics and contact details. Fields marked * are required. Registrations are audited with your name and the time." />
+      <PageHeader title="Register patient" description="Capture the patient's personal and contact details. Fields marked * are required. Registrations are audited with your name and the time." />
       <form ref={formRef} className="alv-patient-reg" onSubmit={submit} noValidate aria-label="Register patient">
         {formError && (
           <div className="alv-patient-reg__banner" role="alert">

@@ -40,7 +40,7 @@ const changeCity = async (to: string) => {
 };
 
 describe("patient details: read-only view and edit page (ALV-N027 F6, row 12)", () => {
-  it("the save body is exactly the unchanged product's; Save returns to Details with the status and focus on the Details heading", async () => {
+  it("the save body is exactly the unchanged product's; Save returns to Details with the status and focus on the visible Edit details button (addendum R02)", async () => {
     open(`/patients/${A}`);
     await editDetails();
     expect(window.location.pathname).toBe(`/patients/${A}/details/edit`);
@@ -52,7 +52,24 @@ describe("patient details: read-only view and edit page (ALV-N027 F6, row 12)", 
     await waitFor(() => expect(window.location.pathname).toBe(`/patients/${A}`));
     await waitFor(() => expect(window.location.search).toBe(""));                // no unintended query (for example "?index")
     expect(await screen.findByText("Patient details saved.")).toHaveAttribute("role", "status");
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Details", level: 2 })).toHaveFocus());
+    const edit = screen.getByRole("button", { name: "Edit details" });
+    await waitFor(() => expect(edit).toHaveFocus());
+    expect(edit).toBeVisible();
+    expect(edit).toHaveAttribute("data-focus-return");                                          // drawn with the focus ring even after a mouse click
+    await userEvent.tab();
+    expect(edit).not.toHaveAttribute("data-focus-return");                                      // and only until focus moves on
+    expect(screen.getByRole("region", { name: "Details" })).toBeInTheDocument();                   // the section keeps its accessible name
+    expect(screen.getByRole("heading", { name: "Details", level: 2 })).toHaveClass("visually-hidden");
+  });
+
+  it("after Save, when Edit details is not there, focus falls back to the active layout's Details tab and the status is still said (addendum R02)", async () => {
+    // the return state Save hands to Details, on a record that offers no Edit details (merged)
+    window.history.pushState({ usr: { notice: "Patient details saved.", focus: "edit" }, key: "saved", idx: 0 }, "", `/patients/${M}`);
+    render(<App />);
+    expect(await screen.findByText("Patient details saved.")).toHaveAttribute("role", "status");
+    expect(screen.queryByRole("button", { name: "Edit details" })).toBeNull();
+    const tab = screen.getAllByRole("tab", { name: "Details" }).find((t) => t.getAttribute("aria-selected") === "true")!;
+    await waitFor(() => expect(tab).toHaveFocus());
   });
 
   it("Cancel with nothing typed returns at once and focuses Edit details; nothing is sent", async () => {
@@ -82,6 +99,7 @@ describe("patient details: read-only view and edit page (ALV-N027 F6, row 12)", 
   it("a deep link and a refresh of the edit address load the form from the server", async () => {
     const first = open(`/patients/${A}/details/edit`);
     expect(await screen.findByLabelText("First name *")).toHaveValue("Ann");
+    expect(screen.getByRole("group", { name: "Personal details" })).toBeInTheDocument();             // ALV-N039 R03: same term as Register patient and the view
     first.unmount();
     open(`/patients/${A}/details/edit`);
     expect(await screen.findByLabelText("First name *")).toHaveValue("Ann");

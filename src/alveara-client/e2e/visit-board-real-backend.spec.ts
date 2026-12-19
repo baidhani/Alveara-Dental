@@ -520,7 +520,7 @@ test("PERMISSIONS: the dentist moves patients chairside only; billing has no boa
   await expect(dentist.getByRole("button", { name: /^Check in / })).toHaveCount(0);
   await expect(cardOf(dentist, ids.a5).getByRole("button", { name: `Mark ready ${NAMES.ed}` })).toBeVisible();
 
-  await expect(billing.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Visit board" })).toHaveCount(0);
+  await expect(billing.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Visit board", includeHidden: true })).toHaveCount(0);
   await billing.goto("/flow");
   await expect(billing.getByText(/don't have permission/i)).toBeVisible();
   expect((await billing.request.get("/api/visits/board")).status()).toBe(403);

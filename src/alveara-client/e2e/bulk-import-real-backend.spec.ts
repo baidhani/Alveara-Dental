@@ -198,7 +198,7 @@ test("SETUP: the practice is configured and three patients are registered", asyn
 
 test("PERMISSION: a dentist has no menu entry, is refused the page by address, and every call is refused", async () => {
   await dentist.goto("/");
-  await expect(dentist.getByRole("link", { name: "Data import" })).toHaveCount(0);
+  await expect(dentist.getByRole("link", { name: "Data import", includeHidden: true })).toHaveCount(0);
   await dentist.goto("/admin/data-import");
   await expect(dentist.getByText(/don't have permission/i)).toBeVisible();
   await shot(dentist, "01-dentist-refused.png");

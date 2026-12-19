@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "../components/Button";
 import { ConcurrencyConflictBanner } from "../components/ConcurrencyConflictBanner";
 import { ApiError, isConcurrencyConflict } from "../services/authApi";
@@ -17,6 +17,19 @@ export function PatientStatusSection({ patient, onChanged, onNotice }: { patient
   const [error, setError] = useState<string | null>(null);
   const [conflict, setConflict] = useState<ConcurrencyConflictProblem | null>(null);
   const [confirmingInactivate, setConfirmingInactivate] = useState(false);
+  // ALV-N039 addendum R04: the action is disabled while reactivating, and a browser drops focus from a disabled button; when the action had focus,
+  // it takes it back once the request has finished (success, refusal or conflict), so keyboard users stay on the status action
+  // (review R05: only if focus is then on the page itself, never taking it from a control the user moved to).
+  const actionRef = useRef<HTMLButtonElement>(null);
+  const refocusAction = useRef(false);
+  useEffect(() => {
+    if (!saving && refocusAction.current) {
+      refocusAction.current = false;
+      // only when focus fell back to the page; if the user moved to another control meanwhile, it stays there
+      const active = document.activeElement;
+      if (active === null || active === document.body || active === document.documentElement) actionRef.current?.focus();
+    }
+  }, [saving]);
 
   async function toggleActive() {
     if (saving) return;
@@ -24,6 +37,7 @@ export function PatientStatusSection({ patient, onChanged, onNotice }: { patient
     if (!next) { onNotice(null); setConfirmingInactivate(true); return; }
     setError(null);
     onNotice(null);
+    refocusAction.current = document.activeElement === actionRef.current;
     setSaving(true);
     try {
       await setPatientActive(patient.id, next, patient.rowVersion);
@@ -39,7 +53,14 @@ export function PatientStatusSection({ patient, onChanged, onNotice }: { patient
 
   return (
     <div className="alv-workspace__status">
-      <h3 className="alv-workspace__subtitle">Patient status</h3>
+      {/* ALV-N039 addendum R04: inside the Personal details card (h3), so a level-4 heading; the badge follows it on the same row and reads the
+          patient's current status, in words (colour is only a second cue) */}
+      <div className="alv-workspace__status-head">
+        <h4 className="alv-workspace__subtitle">Patient status</h4>
+        <span className={`alv-status-badge alv-status-badge--${patient.isActive ? "active" : "inactive"}`} data-testid="patient-status-badge">
+          {patient.isActive ? "Active" : "Inactive"}
+        </span>
+      </div>
       {conflict && <ConcurrencyConflictBanner problem={conflict} onReload={() => { setConflict(null); onChanged(); }} />}
       {error && <div className="alv-workspace__banner" role="alert"><p>{error}</p></div>}
       <p className="alv-workspace__note">
@@ -48,7 +69,7 @@ export function PatientStatusSection({ patient, onChanged, onNotice }: { patient
           : "This patient is inactive. Their record and history are kept; reactivate them to use them as a guarantor or household anchor."}
       </p>
       {/* the button stays mounted while the dialog is open, so focus returns to it, then labelled "Reactivate patient" */}
-      <Button type="button" variant={patient.isActive ? "danger" : "primary"} onClick={() => void toggleActive()} disabled={saving}>
+      <Button ref={actionRef} type="button" variant={patient.isActive ? "danger" : "primary"} onClick={() => void toggleActive()} disabled={saving}>
         {patient.isActive ? "Deactivate patient" : "Reactivate patient"}
       </Button>
       {confirmingInactivate && (

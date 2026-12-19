@@ -36,6 +36,7 @@ async function openConfigurationWithDraft() {
   window.history.pushState({}, "", "/");
   render(<App />);
   const user = userEvent.setup();
+  await user.click(await screen.findByRole("button", { name: /Practice setup$/ }));   // ALV-N039 R02: the Dashboard starts with every group closed
   await user.click(await screen.findByRole("link", { name: "Practice configuration" }));
   await user.type(await screen.findByLabelText("Practice name"), "Half typed");
   return user;
@@ -64,6 +65,7 @@ describe("Unsaved-change protection survives main navigation (ALV-N003 R02)", ()
     window.history.pushState({}, "", "/");
     render(<App />);
     const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: /Practice setup$/ }));   // ALV-N039 R02: the Dashboard starts with every group closed
     await user.click(await screen.findByRole("link", { name: "Practice configuration" }));
     await screen.findByLabelText("Practice name");
     await user.click(screen.getByRole("link", { name: "Dashboard" }));

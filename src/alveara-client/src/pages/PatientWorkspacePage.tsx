@@ -116,11 +116,21 @@ export function PatientWorkspacePage() {
   const current = groupOfPath(groups, subPath);
 
   return (
-    <div key={patient.id}>
+    <div key={patient.id} className="alv-workspace-page">
+      {/* ALV-N039 (U-100): the Tab layout selector shares the heading's row (right-aligned; on its own row, left-aligned, when space is tight), above the
+          tabs in both layouts, so switching layouts never moves it. A failed save says so right under it. */}
       <PageHeader
         title="Patient workspace"
-        description="Everything about this patient in one place. The patient shown above stays selected while you move between sections."
+        actions={
+          <label className="alv-workspace__layout">
+            Tab layout{" "}
+            <select value={layout} onChange={(e) => void changeLayout(layoutOrDefault(e.target.value))} disabled={savingLayout}>
+              {WORKSPACE_TAB_LAYOUTS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
+            </select>
+          </label>
+        }
       />
+      {layoutError && <p className="alv-fu-error" role="alert">{layoutError}</p>}
       <MergeHistoryBanner patientId={patient.id} />
       {/* ALV-N027 (D-07, brief 5.2-5.4): the top row is the layout's groups (or every tab, in "All tabs"); the second row is the current group's sub-tabs.
           Each tab keeps its own address, so links, bookmarks and a refresh land on the same sub-tab. */}
@@ -152,14 +162,7 @@ export function PatientWorkspacePage() {
             </div>
           )}
         </nav>
-        <label className="alv-workspace__layout">
-          Tab layout{" "}
-          <select value={layout} onChange={(e) => void changeLayout(layoutOrDefault(e.target.value))} disabled={savingLayout}>
-            {WORKSPACE_TAB_LAYOUTS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
-          </select>
-        </label>
       </div>
-      {layoutError && <p className="alv-fu-error" role="alert">{layoutError}</p>}
       <Outlet context={{ patient, reload } satisfies WorkspaceOutlet} />
     </div>
   );

@@ -421,12 +421,12 @@ describe("exporting and importing a patient (STORY-018)", () => {
   it("shows the Import a patient menu entry only with the ImportPatientData permission", async () => {
     server.permissions = ["ViewPatientRecords", "ImportPatientData"];
     const { unmount } = open("/patients");
-    expect(await screen.findByRole("link", { name: "Import a patient" })).toHaveAttribute("href", "/admin/patient-import");
+    expect(await screen.findByRole("link", { name: "Import a patient", hidden: true })).toHaveAttribute("href", "/admin/patient-import");
     unmount();
 
     server.permissions = ["ViewPatientRecords", "RegisterPatients"];
     open("/patients");
     await screen.findByRole("table");
-    expect(screen.queryByRole("link", { name: "Import a patient" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Import a patient", hidden: true })).not.toBeInTheDocument();
   });
 });

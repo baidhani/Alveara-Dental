@@ -1,36 +1,18 @@
 import type { MenuGroupId, ModuleDefinition } from "./moduleRegistry";
 
+import { MENU_GROUPS } from "./moduleRegistry";
+
 /**
- * ALV-N027 (D-05, owner 2026-11-27 option A: collapsible groups, remembered per browser; ask the owner before rejecting).
- * - Every group is open by default; the group holding the current page is always open, whatever was saved.
- * - The collapsed set is kept in this browser's localStorage, keyed by the signed-in account id - never on the server, never audited.
- * - A storage read or write that fails (private mode, blocked storage, a damaged value) is logged and the menu falls back to all groups open.
- * - Without an account id (an older server) nothing is remembered.
+ * ALV-N027 (D-05): the collapsible menu groups.
+ * ALV-N039 review addendum R02 (supersedes the remembered state of D-05 and of N039 Phase A): the open/closed state is temporary.
+ * - Nothing is read from or written to storage. Each navigation or reload starts with every group closed except the destination's own;
+ *   a standalone destination (Dashboard, Patients) starts with every group closed.
+ * - Manual and expand/collapse-all toggles last only while the person stays on the page (AppShell).
  */
-const KEY_PREFIX = "alveara-menu-collapsed:";
-export const menuStorageKey = (userId: string) => `${KEY_PREFIX}${userId}`;
 
-export function loadCollapsed(userId: string | undefined): Set<MenuGroupId> {
-  if (!userId) return new Set();
-  try {
-    const raw = localStorage.getItem(menuStorageKey(userId));
-    if (!raw) return new Set();
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) throw new TypeError("the saved menu state is not a list");
-    return new Set(parsed.filter((x): x is MenuGroupId => typeof x === "string"));
-  } catch (err) {
-    console.warn("Reading the saved menu groups failed; every group is shown open", err);
-    return new Set();
-  }
-}
-
-export function saveCollapsed(userId: string | undefined, collapsed: Set<MenuGroupId>): void {
-  if (!userId) return;
-  try {
-    localStorage.setItem(menuStorageKey(userId), JSON.stringify([...collapsed].sort()));
-  } catch (err) {
-    console.warn("Saving the menu groups failed; they will open again on the next visit", err);
-  }
+/** Every group closed except the one holding the destination (none for a standalone page). */
+export function closedExcept(current: MenuGroupId | undefined): Set<MenuGroupId> {
+  return new Set(MENU_GROUPS.map((g) => g.id).filter((id) => id !== current));
 }
 
 /** Whether an entry is the current page: its own rule, or the path itself (exact for the dashboard, a prefix otherwise). */
@@ -45,5 +27,5 @@ export function currentGroup(visible: ModuleDefinition[], pathname: string): Men
   return visible.find((m) => m.group && isCurrent(m, pathname))?.group;
 }
 
-/** A group is open unless it was collapsed - and the current page's group is open regardless. */
-export const isGroupOpen = (id: MenuGroupId, collapsed: Set<MenuGroupId>, current: MenuGroupId | undefined) => id === current || !collapsed.has(id);
+/** A group is open unless it is in the collapsed set. */
+export const isGroupOpen = (id: MenuGroupId, collapsed: Set<MenuGroupId>) => !collapsed.has(id);

@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import { sqlServer } from "./support/sqlServer";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { openMenuGroupOf } from "./support/shellMenu";
 import { createAccount } from "./support/testAccounts";
 
 // ALV-N005 demo, un-mocked: a real Chromium against the real Vite proxy -> real Alveara.Api -> real SQL Server.
@@ -116,6 +117,7 @@ test.afterAll(async () => {
 
 test("billing finds the catalog in the navigation and adds a procedure with its fee", async () => {
   const page = sessions.Billing.page;
+  await openMenuGroupOf(page, "Procedures & fees");                                                  // ALV-N039 R02: groups start closed
   await page.getByRole("link", { name: "Procedures & fees" }).click();
   await expect(page.getByRole("heading", { name: "Procedures and fees" })).toBeVisible();
   await expect(page.getByText("No procedures found")).toBeVisible();
@@ -203,7 +205,7 @@ test("a dentist can read the catalog but is offered no way to change it", async 
 
 test("a hygienist has no catalog link and is told permission is needed at the address", async () => {
   const page = sessions.Hygienist.page;
-  await expect(page.getByRole("link", { name: "Procedures & fees" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Procedures & fees", includeHidden: true })).toHaveCount(0);
   await page.goto("/procedures");
   await expect(page.getByText(/permission/i).first()).toBeVisible();
   await shot(page, "06-hygienist-denied.png");

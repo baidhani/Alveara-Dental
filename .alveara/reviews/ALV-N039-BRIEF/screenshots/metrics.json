@@ -1,0 +1,37 @@
+{
+  "desktop-1440": {
+    "layoutControlGrouped": {
+      "x": 1220,
+      "y": 292,
+      "w": 156
+    },
+    "layoutControlAllTabs": {
+      "x": 304,
+      "y": 442,
+      "w": 156
+    },
+    "pageHeight": 1351,
+    "detailsRows": 13,
+    "sideways": false
+  },
+  "narrow-390": {
+    "layoutControlGrouped": {
+      "x": 16,
+      "y": 607,
+      "w": 156
+    },
+    "layoutControlAllTabs": {
+      "x": 16,
+      "y": 849,
+      "w": 156
+    },
+    "pageHeight": 1859,
+    "detailsRows": 13,
+    "sideways": false
+  },
+  "sidebarCurrentGroupAfterClick": "true",
+  "sidebarCurrentGroupTitle": "This group holds the current page, so it stays open",
+  "layoutAfterFullLoad": "AllTabs",
+  "layoutAfterInAppReturnSameSave": "AllTabs",
+  "layoutAfterInAppReturnAfterSavingGrouped": "Grouped"
+}

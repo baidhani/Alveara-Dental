@@ -55,7 +55,7 @@ export function PatientFieldsForm({ values, errors, disabled, onChange, requirem
   return (
     <>
       <fieldset className="alv-patient-fields" disabled={disabled}>
-        <legend>Demographics</legend>
+        <legend>Personal details</legend>
         <FormField label="First name *" value={values.firstName} maxLength={80} autoComplete="off" required aria-required="true" error={err("firstName")} onChange={onChange("firstName")} />
         <FormField label="Middle name" value={values.middleName} maxLength={80} autoComplete="off" error={err("middleName")} onChange={onChange("middleName")} />
         <FormField label="Last name *" value={values.lastName} maxLength={80} autoComplete="off" required aria-required="true" error={err("lastName")} onChange={onChange("lastName")} />

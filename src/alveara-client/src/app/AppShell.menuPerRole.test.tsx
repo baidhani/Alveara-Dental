@@ -64,7 +64,7 @@ function renderShell(role: string, permissions: string[]) {
 function renderedMenu(): Menu {
   const nav = screen.getByRole("navigation", { name: "Primary navigation" });
   const names = (el: Element) => [...el.querySelectorAll("a")].map((a) => a.textContent?.trim() ?? "").filter((n) => n !== DEV_ONLY);
-  const top = [...nav.children].filter((c) => c.tagName === "A").map((a) => a.textContent?.trim() ?? "");
+  const top = [...nav.querySelectorAll("a")].filter((a) => !a.closest(".alv-shell__nav-group")).map((a) => a.textContent?.trim() ?? "");   // Dashboard sits in its row with the toggle (N039 R02)
   const groups: Menu = [...nav.querySelectorAll(".alv-shell__nav-group")]
     .map((g) => [g.querySelector("button")!.textContent!.replace(/^[▾▸]/, "").trim(), names(g)] as [string, string[]])
     .filter(([, links]) => links.length > 0); // in a development build Administration may hold only the Showcase
@@ -83,15 +83,15 @@ describe("the side menu per default role (chain row 1.07)", () => {
     renderShell(role, (fixture.roles as Record<string, string[]>)[role]);
     await screen.findByRole("link", { name: "Dashboard" });
     expect(renderedMenu()).toEqual(EXPECTED[role]);
-    const systemStatus = within(screen.getByRole("navigation", { name: "Primary navigation" })).queryByRole("link", { name: "System status" });
+    const systemStatus = within(screen.getByRole("navigation", { name: "Primary navigation" })).queryByRole("link", { name: "System status", hidden: true });
     expect(systemStatus !== null).toBe(role === "Admin");
   });
 
   it("System status stays hidden from a non-administrator who holds every menu permission (the rule is by role)", async () => {
     renderShell("OfficeManager", fixture.permissions);
     await screen.findByRole("link", { name: "Dashboard" });
-    expect(screen.queryByRole("link", { name: "System status" })).toBeNull();
-    expect(screen.getByRole("link", { name: "Security administration" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "System status", hidden: true })).toBeNull();
+    expect(screen.getByRole("link", { name: "Security administration", hidden: true })).toBeInTheDocument();
   });
 
   it("a production build has no Component Showcase for any role", () => {
