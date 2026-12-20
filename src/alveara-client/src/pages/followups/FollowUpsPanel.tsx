@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useWorkspaceCountRefresh } from "../../app/workspaceCounts";
 import { signalNotificationsChanged } from "../../services/notificationSignals";
 import { Button } from "../../components/Button";
 import { SidePanel } from "../../components/surface/SidePanel";
@@ -53,8 +54,9 @@ export function FollowUpsPanel({ patientId, canManage }: { patientId: string; ca
   // new tasks default to the signed-in person (the assignee list names accounts by username)
   const me = state.kind === "signed-in" ? assignees.find((a) => a.name === state.username)?.id : undefined;
   const saved = useJustSaved();
-  const done = (message: string, savedId?: string) => { setEditor(null); setStatus(message); setVersion((v) => v + 1); load(); if (savedId) saved.mark(savedId); };
-  const reload = () => { setEditor(null); setStatus("Reloaded the follow-ups."); setVersion((v) => v + 1); load(); };
+  const refreshCount = useWorkspaceCountRefresh();   // ALV-N039 Phase B: the Follow-ups tab count follows the user's own changes
+  const done = (message: string, savedId?: string) => { setEditor(null); setStatus(message); setVersion((v) => v + 1); load(); refreshCount("follow-ups"); if (savedId) saved.mark(savedId); };
+  const reload = () => { setEditor(null); setStatus("Reloaded the follow-ups."); setVersion((v) => v + 1); load(); refreshCount("follow-ups"); };
 
   if (failed && page === null) return <ErrorState title="Could not load the follow-ups" description="Do not assume there are none. Check your connection and reload the page." />;
   if (page === null) return <LoadingState label="Loading the follow-ups…" />;

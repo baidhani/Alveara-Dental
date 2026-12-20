@@ -7,6 +7,7 @@ import { FollowUpsPanel } from "./FollowUpsPanel";
 import { MyFollowUpsPage } from "./MyFollowUpsPage";
 import { validate } from "./followUpFormat";
 import { onNotificationsChanged } from "../../services/notificationSignals";
+import { WorkspaceCountRefreshContext } from "../../app/workspaceCounts";
 
 // STORY-009 screens against a small in-memory server that answers like the real API (stale check, stable error codes, idempotency key and body recorded).
 
@@ -314,5 +315,26 @@ describe("STORY-009 entry checks", () => {
     expect(validate({ ...good, assignee: "" }).assignee).toBeTruthy();
     for (const bad of ["0", "-1", "1.5", "abc", "3651"]) expect(validate({ ...good, interval: bad }).interval).toBeTruthy();
     for (const ok of ["1", "3650", " 30 "]) expect(validate({ ...good, interval: ok }).interval).toBeUndefined();
+  });
+});
+
+describe("ALV-N039 Phase B: the Follow-ups tab count follows the user's own changes", () => {
+  const counted = (refresh: () => void) =>
+    render(<MemoryRouter><WorkspaceCountRefreshContext.Provider value={refresh}><FollowUpsPanel patientId="p1" canManage={perms.has("ManageFollowUps")} /></WorkspaceCountRefreshContext.Provider></MemoryRouter>);
+
+  it("asks for a refresh after a completion and after a cancellation, and not on opening", async () => {
+    const refresh = vi.fn();
+    counted(refresh);
+    await userEvent.click(await screen.findByRole("button", { name: "Complete Call about the crown" }));
+    expect(refresh).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Mark complete" }));
+    expect(await screen.findByText(/^Completed: Call about the crown/)).toBeInTheDocument();
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(refresh).toHaveBeenLastCalledWith("follow-ups");
+    await userEvent.click(await screen.findByRole("button", { name: "Cancel Call about the crown" }));
+    await userEvent.type(screen.getByLabelText(/^Reason/), "Patient moved away");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel the follow-up" }));
+    expect(await screen.findByText("Cancelled: Call about the crown.")).toBeInTheDocument();
+    expect(refresh).toHaveBeenCalledTimes(2);
   });
 });

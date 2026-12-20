@@ -13,6 +13,7 @@ import { PrescriptionComposerPage } from "./PrescriptionComposerPage";
 import { NavigationGuard } from "../../../app/NavigationGuard";
 import { UnsavedChangesProvider } from "../../../contexts/UnsavedChangesContext";
 import { DISCARD_PROMPT } from "../../../hooks/useUnsavedChangesWarning";
+import { WorkspaceCountRefreshContext } from "../../../app/workspaceCounts";
 
 vi.mock("../../../contexts/AuthContext", async (original) => ({ ...(await original<typeof import("../../../contexts/AuthContext")>()), useAuth: () => ({ state: { kind: "signed-in" } }) }));
 
@@ -113,7 +114,9 @@ function stub(over: Partial<Script> = {}) {
 }
 
 /** The workspace stand-in: content keyed by the URL's patient (as PatientWorkspacePage does), the list, and the composer behind the writer gate (as PatientPrescriptionComposerTab does). */
-function Workspace() { const { patientId = "" } = useParams(); return <div key={patientId}><Outlet /></div>; }
+// ALV-N039 Phase B: the workspace's count refresh, as the real workspace provides it to its tabs
+const countRefresh = vi.fn();
+function Workspace() { const { patientId = "" } = useParams(); return <div key={patientId}><WorkspaceCountRefreshContext.Provider value={countRefresh}><Outlet /></WorkspaceCountRefreshContext.Provider></div>; }
 function ListRoute({ canPrescribe }: { canPrescribe: boolean }) { const { patientId = "" } = useParams(); return <PrescriptionsListPage patient={{ id: patientId } as PatientDetail} canPrescribe={canPrescribe} />; }
 function ComposerRoute({ canPrescribe }: { canPrescribe: boolean }) {
   const { patientId = "" } = useParams();
@@ -887,5 +890,50 @@ describe("ALV-N042 the composer page", () => {
     const view = renderAt([`${LIST}/drafts/d1`]);
     await screen.findByRole("alert");
     expect(await axe(view.container)).toHaveNoViolations();
+  });
+});
+
+describe("ALV-N039 Phase B: the Prescriptions tab count follows the user's own draft changes", () => {
+  it("asks for a refresh when a new draft is first saved and again when it is finalized", async () => {
+    const s = stub();
+    countRefresh.mockClear();
+    const user = userEvent.setup();
+    await open();
+    expect(countRefresh).not.toHaveBeenCalled();                                                      // opening the list changes nothing
+    await newDraft(user);
+    await fillComplete(user);
+    await user.click(composer().getByRole("button", { name: "Finalize…" }));
+    await waitFor(() => expect(countRefresh).toHaveBeenCalledWith("prescriptions"));                  // the draft was created on the way to the confirmation
+    const beforeFinalize = countRefresh.mock.calls.length;
+    await user.click(within(await screen.findByRole("region", { name: "Confirm finalization" })).getByRole("button", { name: "Finalize prescription" }));
+    expect(await screen.findByText("Amoxicillin finalized and logged.")).toBeInTheDocument();
+    expect(s.posts("/finalize")).toHaveLength(1);
+    expect(countRefresh.mock.calls.length).toBe(beforeFinalize + 1);
+    expect(countRefresh.mock.calls.every(([kind]) => kind === "prescriptions")).toBe(true);
+  });
+
+  it("asks for a refresh after a confirmed discard", async () => {
+    stub({ drafts: [draftOf()] });
+    countRefresh.mockClear();
+    const user = userEvent.setup();
+    await open();
+    await user.click(await screen.findByRole("button", { name: "Continue draft Amoxicillin" }));
+    await screen.findByRole("form", { name: "Prescription composer" });
+    await user.click(composer().getByRole("button", { name: "Discard draft" }));
+    await user.click(composer().getByRole("button", { name: "Confirm discard" }));
+    expect(await screen.findByText("The draft was discarded. It is kept in the record and cannot be finalized.")).toBeInTheDocument();
+    expect(countRefresh).toHaveBeenCalledTimes(1);
+    expect(countRefresh).toHaveBeenLastCalledWith("prescriptions");
+  });
+
+  it("asks for a refresh when an amendment opens a draft", async () => {
+    const amended = draftOf({ id: "d9", supersedesPrescriptionId: "rx1" });
+    stub({ records: [recordOf()], detail: { draft: amended, safety: safetyCheck() } });
+    countRefresh.mockClear();
+    const user = userEvent.setup();
+    await open();
+    await user.click(screen.getByRole("button", { name: "Amend Amoxicillin" }));
+    expect(await screen.findByRole("heading", { name: "Amend a prescription (draft)" })).toBeInTheDocument();
+    expect(countRefresh).toHaveBeenCalledWith("prescriptions");
   });
 });

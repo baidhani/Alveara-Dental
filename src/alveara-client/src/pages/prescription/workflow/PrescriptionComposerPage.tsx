@@ -7,6 +7,7 @@ import { getDraft, getWorkflowOptions } from "../../../services/prescriptionWork
 import type { DraftView, WorkflowOptions } from "../../../services/prescriptionWorkflowApi";
 import { getSafety } from "../../../services/safetyApi";
 import type { SafetyContext } from "../../../services/safetyApi";
+import { useWorkspaceCountRefresh } from "../../../app/workspaceCounts";
 import { DraftComposer } from "./DraftComposer";
 import { composerUrls, REFUSAL_TEXT } from "./prescriptionRoutes";
 import type { ComposerEntryState, DraftLinkRefusal, ListReturnState } from "./prescriptionRoutes";
@@ -41,6 +42,7 @@ interface InstanceProps { patientId: string; draftId: string | undefined; onCrea
 function ComposerInstance({ patientId, draftId, onCreated }: InstanceProps) {
   const navigate = useNavigate();
   const location = useLocation();
+  const refreshCount = useWorkspaceCountRefresh();   // ALV-N039 Phase B: the Prescriptions tab count follows a draft created, finalized or discarded here
   const urls = composerUrls(patientId);
   const [entry] = useState<ComposerEntryState>(() => (location.state as ComposerEntryState | null) ?? {});
   const [initialDraftId] = useState(draftId);                                                              // a later replace to this instance's own draft does not reload it
@@ -115,10 +117,10 @@ function ComposerInstance({ patientId, draftId, onCreated }: InstanceProps) {
       <p className="alv-clinical__status" role="status" aria-live="polite">{entry.notice ?? "Nothing is final until you finalize a draft."}</p>
       <p>{listLink}</p>
       <DraftComposer patientId={patientId} options={options} draft={loaded.draft} safety={safety}
-        onChanged={(d) => { if (initialDraftId === undefined && created === null && d.id !== draftId) { onCreated(d.id); setCreated(d.id); } }}
+        onChanged={(d) => { if (initialDraftId === undefined && created === null && d.id !== draftId) { onCreated(d.id); setCreated(d.id); refreshCount("prescriptions"); } }}
         onClosed={close}
-        onFinalized={(record, text) => setLeaving({ to: urls.list, state: { status: text, finalizedId: record.id } })}
-        onDiscarded={(text) => setLeaving({ to: urls.list, state: { status: text } })} />
+        onFinalized={(record, text) => { refreshCount("prescriptions"); setLeaving({ to: urls.list, state: { status: text, finalizedId: record.id } }); }}
+        onDiscarded={(text) => { refreshCount("prescriptions"); setLeaving({ to: urls.list, state: { status: text } }); }} />
     </section>
   );
 }

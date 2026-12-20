@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ALV-N039 Phase B sketch (synthetic)</title>
+<link rel="stylesheet" href="../../../../src/alveara-client/src/styles/tokens.css">
+<link rel="stylesheet" href="../../../../src/alveara-client/src/styles/tabs.css">
+<style>
+  body { margin: 0; padding: 24px; font-family: system-ui, "Segoe UI", sans-serif; font-size: 15px; background: var(--color-bg); color: var(--color-text); }
+  .frame { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; padding: 16px 20px 20px; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
+  .head h1 { margin: 0; font-size: 1.5rem; }
+  .layout { font-size: var(--font-size-sm); display: flex; gap: 8px; align-items: center; }
+  .patient { font-size: var(--font-size-sm); color: var(--color-text-muted); margin: 0 0 8px; }
+  .safety { margin: 8px 0 0; padding: 8px 12px; border: 1px solid var(--color-border-strong); border-radius: 6px; font-size: var(--font-size-sm); }
+  .tag { display:inline-block; font-size: 11px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: #8a3b00; background: #fff4e5; border: 1px dashed #c26a00; padding: 1px 6px; border-radius: 4px; margin: 14px 0 4px; }
+  .note { font-size: 12px; color: #8a3b00; margin: 2px 0 0 0; max-width: 60ch; }
+  .panel { color: var(--color-text-muted); font-size: var(--font-size-sm); padding: 8px 0; }
+
+  /* ---- R03: Grouped sub-tabs as one tinted strip with a filled, accented selected segment ---- */
+  .alv-workspace-page { --subtab-strip: color-mix(in srgb, var(--color-info-bg) 60%, var(--color-surface));
+                        --subtab-selected: color-mix(in srgb, var(--color-info) var(--sel-pct, 14%), var(--color-surface)); }
+  :root[data-theme="dark"] .alv-workspace-page { --subtab-strip: color-mix(in srgb, var(--color-surface) 70%, var(--color-bg));
+                        --subtab-selected: color-mix(in srgb, var(--color-info) 22%, var(--color-surface)); }
+  .alv-tabs.sub {
+    margin: 0 0 var(--space-4) 0;
+    padding: 0 0 0 var(--space-1);
+    border: 0; border-left: 2px solid var(--color-border-strong);
+    background: var(--subtab-strip);
+    gap: 0;
+  }
+  .norule .alv-tabs.sub { border-left-color: transparent; }
+  .alv-tabs.sub > .alv-tab {
+    min-height: 44px; margin: 0; padding: var(--space-2) var(--space-4);
+    border: 0; border-radius: 0; background: transparent;
+    color: var(--color-text-muted); font-weight: var(--font-weight-medium);
+    box-shadow: inset 0 -3px 0 transparent;
+  }
+  .alv-tabs.sub > .alv-tab:hover { color: var(--color-text); }
+  .alv-tabs.sub > .alv-tab[aria-current="page"] {
+    background: var(--subtab-selected); color: var(--color-text); font-weight: var(--font-weight-semibold);
+    box-shadow: inset 0 -3px 0 var(--color-info);
+  }
+  .alv-tabs.sub > .alv-tab[aria-current="page"]::before { content: none; }
+  .alv-tabs.sub > .alv-tab[aria-current="page"] .count { background: var(--color-surface); }
+  .alv-tab:focus-visible, .alv-tab.focus { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: -4px; }
+
+  /* ---- R02 pill (kept) ---- */ /*, softly filled, neutral count pill after the label ---- */
+  .alv-tab { white-space: nowrap; }
+  .count { display: inline-flex; align-items: center; justify-content: center; min-width: 1.5rem; height: 1.25rem; margin-left: var(--space-2); padding: 0 7px;
+    border-radius: 999px; background: var(--color-border); color: var(--color-text);
+    font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; line-height: 1; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  :root[data-theme="dark"] .note { color: #f0b070; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const params = new URLSearchParams(location.search);
+const layout = params.get("layout") || "grouped";
+const narrow = params.get("w") === "390";
+if (narrow) document.body.classList.add("narrow");
+const group = params.get("group") || "visits";
+const COUNTS = { "follow-ups": params.get("fu") || "3", "prescriptions": params.get("rx") || "1" };
+if (params.get("theme") === "dark") document.documentElement.dataset.theme = "dark";
+const focusId = params.get("focus");
+if (params.get("sel")) document.documentElement.style.setProperty("--sel-pct", params.get("sel") + "%");
+if (params.get("norule")) document.body.classList.add("norule");
+const CNAME = { "follow-ups": "open", "prescriptions": "open draft" };
+const GROUPS = [
+  ["patient","Patient",[["details","Details"],["household","Household & guarantor"],["history","Record history"]]],
+  ["visits","Visits & Orders",[["appointments","Appointments"],["follow-ups","Follow-ups"],["external-cases","Referrals & labs"]]],
+  ["clinical","Clinical",[["safety","Safety"],["clinical","Clinical notes"],["diagnoses","Diagnoses"],["treatment-plan","Treatment plan"]]],
+  ["tooth","Tooth chart",[["odontogram","Odontogram"],["perio","Periodontal"]]],
+  ["prescriptions","Prescriptions",[["prescriptions","Prescriptions"]]],
+  ["documents","Documents & forms",[["documents","Documents"],["forms","Forms"]]],
+  ["billing","Billing",[["billing","Billing"]]],
+];
+const current = params.get("tab") || "follow-ups";
+const badge = (id) => (COUNTS[id] && COUNTS[id] !== "0") ? `<span class="count" aria-hidden="true">${COUNTS[id]}</span><span class="sr">, ${COUNTS[id]} ${CNAME[id]}</span>` : "";
+const tab = (id, label, sel, destination) => `<a class="alv-tab" role="tab" ${sel ? 'aria-current="page" aria-selected="true"' : 'aria-selected="false"'} ${focusId === id ? 'data-f="1"' : ""} href="#">${label}${destination ? badge(id) : ""}</a>`;
+let tabs = "";
+if (layout === "grouped") {
+  const g = GROUPS.find(x => x[0] === group);
+  tabs += `<div class="alv-tabs" role="tablist">${GROUPS.map(x => tab(x[2].length === 1 ? x[2][0][0] : x[0], x[1], x === g, x[2].length === 1)).join("")}</div>`;
+  if (g[2].length > 1) tabs += `<div class="alv-tabs sub" role="tablist">${g[2].map(t => tab(t[0], t[1], t[0] === current, true)).join("")}</div>`;
+} else {
+  tabs += `<div class="alv-tabs" role="tablist">${GROUPS.flatMap(x => x[2]).map(t => tab(t[0], t[1], t[0] === current, true)).join("")}</div>`;
+}
+const notesGrouped = `<p class="note">R03. Main row: boxed tabs (unchanged). Sub-tabs: one continuous tinted strip, flush with the main row; the selected segment has a stronger fill, a 3 px accent line along its bottom edge and semibold text; thin decorative rule at the left edge. Focus is a separate inset outline. Pills as R02. No totals on groups.</p>`;
+const notesAll = `<p class="note">R02. All tabs: one boxed level, no rule, same pills on the same destination tabs.</p>`;
+document.getElementById("root").innerHTML = `
+<div class="frame alv-workspace-page">
+  <p class="patient">Header (unchanged): Sample Patient · MRN SYN-0001 · synthetic</p>
+  <div class="safety">Safety strip (unchanged; N037 Alerts and Clearances counts stay on the Safety tab)</div>
+  <div class="head" style="margin-top:12px"><h1>Patient workspace</h1><label class="layout">Tab layout <select><option>${layout === "grouped" ? "Grouped" : "All tabs"}</option></select></label></div>
+  <span class="tag">Phase B R03 · selected fill ${params.get("sel") || "14"}% · synthetic data</span>
+  ${tabs}
+  <div class="panel">(${current} panel)</div>
+  ${layout === "grouped" ? notesGrouped : notesAll}
+</div>`;
+document.querySelectorAll("[data-f]").forEach(e => e.classList.add("focus"));
+</script>
+</body>
+</html>
