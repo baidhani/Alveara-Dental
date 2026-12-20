@@ -17,6 +17,7 @@ import { PrescriptionSafetyPanel } from "../PrescriptionSafetyPanel";
 import { PrescriptionRecordList } from "./PrescriptionRecordList";
 import { composerUrls } from "./prescriptionRoutes";
 import type { ComposerEntryState, ListReturnState } from "./prescriptionRoutes";
+import { useWorkspaceCountRefresh } from "../../../app/workspaceCounts";
 import "../Prescription.css";
 import "./PrescriptionWorkflow.css";
 
@@ -35,6 +36,7 @@ interface Props {
 export function PrescriptionsListPage({ patient, canPrescribe = false }: Props) {
   useDateFormat();
   const navigate = useNavigate();
+  const refreshCount = useWorkspaceCountRefresh();
   const location = useLocation();
   const urls = composerUrls(patient.id);
   const [returned] = useState<ListReturnState | null>(() => (location.state as ListReturnState | null) ?? null);
@@ -81,6 +83,7 @@ export function PrescriptionsListPage({ patient, canPrescribe = false }: Props) 
     try {
       const started = await amendPrescription(id, newKey());
       if (!stillHere()) return;
+      refreshCount("prescriptions");   // ALV-N039 Phase B: an amendment opens a draft
       const notice = started.replayed ? "An amendment of this prescription is already open as a draft." : "An amendment was started as a draft. The original stays active until you finalize it.";
       navigate(urls.draft(started.draft.id), { state: { ...fromList, notice } satisfies ComposerEntryState });
     } catch (err) {

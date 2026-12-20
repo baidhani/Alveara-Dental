@@ -149,7 +149,6 @@
 /* ALV-N027 (D-07, brief 5.4): the tab rows with the Tab layout dropdown at the right end */
 .alv-workspace__tabbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
 .alv-workspace__tabbar > nav { flex: 1 1 auto; min-inline-size: 0; }
-.alv-workspace__subtabs { margin-top: calc(-1 * var(--space-2)); }
 /* ALV-N039 (U-100): in the page heading's action slot; no margin of its own, so it sits level with the title and wraps left-aligned below it */
 .alv-workspace__layout { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-sm); }
 .alv-workspace__exports { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
@@ -221,3 +220,66 @@
 .alv-status-badge { display: inline-flex; align-items: center; padding: 0 var(--space-2); border: 1px solid; border-radius: 999px; font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); line-height: 1.5; white-space: nowrap; color: var(--color-text); }
 .alv-status-badge--active { border-color: var(--color-success); background: var(--color-success-bg); }
 .alv-status-badge--inactive { border-color: var(--color-text-muted); background: var(--color-bg); }
+
+/* ALV-N039 Phase B (brief R03, OD-B7/OD-B8): Grouped sub-tabs as one continuous tinted strip, flush with the main row, with a decorative left rule.
+   The selected segment has a stronger fill, a 3 px accent along its bottom edge and a semibold label; keyboard focus is a separate inset outline, so focus and
+   selection never look alike. Background and rule belong to the wrapping strip, so they cover every wrapped line. Existing tokens only; scoped to this page
+   (the shared tabs.css is unchanged). */
+.alv-workspace-page {
+  --subtab-strip: color-mix(in srgb, var(--color-info-bg) 60%, var(--color-surface));
+  --subtab-selected: color-mix(in srgb, var(--color-info) 14%, var(--color-surface));
+}
+:root[data-theme="dark"] .alv-workspace-page {
+  --subtab-strip: color-mix(in srgb, var(--color-surface) 70%, var(--color-bg));
+  --subtab-selected: color-mix(in srgb, var(--color-info) 22%, var(--color-surface));
+}
+.alv-workspace-page .alv-workspace__subtabs {
+  gap: 0;
+  margin-top: 0;
+  padding: 0 0 0 var(--space-1);
+  border: 0;
+  border-inline-start: 2px solid var(--color-border-strong);
+  background: var(--subtab-strip);
+}
+.alv-workspace-page .alv-workspace__subtabs > .alv-tab {
+  min-height: 44px;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+}
+.alv-workspace-page .alv-workspace__subtabs > .alv-tab:hover { color: var(--color-text); }
+.alv-workspace-page .alv-workspace__subtabs > .alv-tab[aria-current="page"] {
+  background: var(--subtab-selected);
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+  border-bottom-color: var(--color-info);
+}
+.alv-workspace-page .alv-workspace__subtabs > .alv-tab[aria-current="page"]::before { content: none; }
+.alv-workspace-page .alv-workspace__subtabs > .alv-tab:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus-ring); outline-offset: -4px; }
+
+/* ALV-N039 Phase B: a tab and its count pill never split on a wrap; the pill is compact, softly filled and neutral (R02), on the surface colour inside the
+   selected sub-tab (R03) so it stays distinct from the stronger fill. */
+.alv-workspace-page .alv-workspace__tabs > .alv-tab,
+.alv-workspace-page .alv-workspace__subtabs > .alv-tab { white-space: nowrap; }
+.alv-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.25rem;
+  margin-inline-start: var(--space-2);
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--color-border);
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.alv-workspace-page .alv-workspace__subtabs > .alv-tab[aria-current="page"] .alv-tab-count { background: var(--color-surface); }

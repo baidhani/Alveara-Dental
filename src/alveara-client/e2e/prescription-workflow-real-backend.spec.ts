@@ -332,6 +332,18 @@ test("FINALIZING: a complete entry goes through a confirmation, is logged with t
   await composer(page).getByRole("button", { name: "Confirm discard" }).click();
   await expect(page).toHaveURL(listUrl(ids.ann));
   await expect(statusLine(page)).toContainText("The draft was discarded. It is kept in the record and cannot be finalized.");
+  // ALV-N039 Phase B (review R01, D-1): the Prescriptions tab's open-draft count through a real finalize; the tab's accessible name stays "Prescriptions"
+  const rxTab = page.getByRole("tablist", { name: "Patient workspace sections" }).getByRole("tab", { name: "Prescriptions", exact: true });
+  const rxPill = rxTab.locator(".alv-tab-count");
+  await expect(rxPill, "no open draft left after the discard").toHaveCount(0);
+  await expect(rxTab).not.toHaveAttribute("aria-describedby", /.+/);
+  // ALV-N039 Phase B (review R02): a second open draft (Cefalexin) stays open through the finalize, so the count must go 2 -> 1, not just disappear;
+  // it is discarded at the end of this step so later steps keep their assumptions
+  const other = await apiDraft(ids.ann, "Cefalexin");
+  try {
+  await gotoList(page);
+  await expect(page.getByRole("list", { name: "Open drafts" })).toContainText("Cefalexin");
+  await expect(rxPill, "the second open draft is counted").toHaveText("1");
 
   const before = (await auditOf("PrescriptionRecorded")).length;
   await newDraft(page);
@@ -339,6 +351,8 @@ test("FINALIZING: a complete entry goes through a confirmation, is logged with t
   await expect(safetyPanel(page)).toContainText("This is a name comparison only, not a clearance.");     // amoxicillin is a penicillin; the check does not know that and says so
   await composer(page).getByRole("button", { name: "Finalize…" }).click();
   await expect(confirmation(page)).toBeVisible();
+  await expect(rxPill, "the draft saved on the way to the confirmation is counted beside the other open draft").toHaveText("2");
+  await expect(rxTab).toHaveAccessibleDescription("2 open prescription drafts");
   for (const text of ["Amoxicillin", "500 mg, three times daily", "Take one with food until finished.", "21 capsule", "cannot be edited afterwards", "Not checked:"]) await expect(confirmation(page)).toContainText(text);
   expect((await recordsOf(page, ids.ann)).length).toBe(0);                                                  // nothing is recorded until it is confirmed
   await shot(page, "03-confirmation.png");
@@ -348,6 +362,11 @@ test("FINALIZING: a complete entry goes through a confirmation, is logged with t
   await expect(statusLine(page)).toContainText("Amoxicillin finalized and logged.");                          // ...the existing message announced (role=status)...
   await expect(statusLine(page)).toHaveAttribute("role", "status");
   await expect(record(page, "Active", "Amoxicillin").getByRole("heading", { name: "Amoxicillin" })).toBeFocused();   // ...and the new record focused
+  await expect(rxPill, "finalizing refreshes the count to the one draft still open, without a reload").toHaveText("1");   // ALV-N039 Phase B: 2 -> 1; a positive 1 proves the refreshed count arrived
+  await expect(rxTab).toHaveAccessibleDescription("1 open prescription draft");
+  await expect(rxTab).toHaveAccessibleName("Prescriptions");
+  await expect(page.getByRole("list", { name: "Open drafts" })).toContainText("Cefalexin");                  // the other draft is still open
+  evidence.finalizeCount = { afterDiscard: 0, secondDraftOpen: 1, atConfirmation: 2, afterFinalize: 1, descriptions: ["2 open prescription drafts", "1 open prescription draft"], reloaded: false, nameStaysPrescriptions: true };
   await page.goBack();                                                                                       // Back does not return to the closed draft
   await expect(page).not.toHaveURL(/\/prescriptions\/(new|drafts\/)/);
 
@@ -373,6 +392,10 @@ test("FINALIZING: a complete entry goes through a confirmation, is logged with t
   expect(content).not.toMatch(wholeNumber(500));
   ids.amoxicillin = rows[0].id;
   evidence.finalized = { recorded: 1, loggedWithUser: true, containsNoClinicalContent: true, returnedToList: true, newRecordFocused: true, backDidNotReopen: true };
+  } finally {
+    const current = (await api(page, "get", `/api/prescription-drafts/${other.id}`)).body.draft;
+    expect((await api(page, "post", `/api/prescription-drafts/${other.id}/discard`, { rowVersion: current.rowVersion, reason: "N039 Phase B second-draft proof" })).status, "the second draft is discarded").toBeLessThan(300);
+  }
 });
 
 test("STORY-016 CRITERION 2 IN THE COMPOSER: an incorrect dose is named beside its box with what was typed kept and the ceiling said not to be a clinical limit; correcting it saves", async () => {

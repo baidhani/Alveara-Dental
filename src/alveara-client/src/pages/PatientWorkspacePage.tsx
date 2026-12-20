@@ -1,7 +1,9 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useState } from "react";
 import { Link, Navigate, Outlet, useLocation, useOutletContext, useParams } from "react-router-dom";
 import { WORKSPACE_TAB_LAYOUTS, arrangeWorkspace, firstOrRememberedPath, groupOfPath, layoutOrDefault, rememberSubTab, visibleWorkspaceTabs } from "../app/workspaceLayouts";
 import type { WorkspaceTabLayout } from "../app/workspaceLayouts";
+import { WorkspaceCountRefreshContext, countDescription, countKindOfTab, countPillText, useWorkspaceCounts } from "../app/workspaceCounts";
+import type { WorkspaceCount, WorkspaceCountKind } from "../app/workspaceCounts";
 import { saveWorkspaceTabLayout } from "../services/authApi";
 import { Button } from "../components/Button";
 import { PageHeader } from "../components/PageHeader";
@@ -90,6 +92,15 @@ export function PatientWorkspacePage() {
   useLayoutEffect(() => {
     if (patientId) selectPatient(patientId);
   }, [patientId, selectPatient]);
+  // ALV-N039 Phase B: counts on destination tabs (Follow-ups, Prescriptions), keyed by this URL's patient
+  const { counts, refresh: refreshCount } = useWorkspaceCounts(patientId, hasPermission);
+  const countIdBase = useId();
+  /** The count for a destination tab, if it has one to show (current, permitted, above zero). */
+  const countFor = (tabId: string): { kind: WorkspaceCountKind; count: WorkspaceCount } | undefined => {
+    const kind = countKindOfTab(tabId);
+    const count = kind ? counts[kind] : undefined;
+    return kind && count ? { kind, count } : undefined;
+  };
 
   if (state.kind === "none" || state.patientId !== patientId || state.kind === "loading") {
     return <LoadingState label="Loading patient…" />;
@@ -139,11 +150,15 @@ export function PatientWorkspacePage() {
           <div className="alv-workspace__tabs alv-tabs" role="tablist" aria-label="Patient workspace sections">
             {groups.map((g) => {
               const selected = g === current;
+              const counted = g.tabs.length === 1 ? countFor(g.tabs[0].id) : undefined;   // a single-tab group IS its destination; groups never carry totals
+              const descId = `${countIdBase}-g-${g.id}`;
               return (
                 <Link key={g.id} role="tab" aria-selected={selected} aria-current={selected ? "page" : undefined} title={g.hint}
+                  aria-describedby={counted ? descId : undefined}
                   className={`alv-tab alv-workspace__tab${selected ? " alv-workspace__tab--active" : ""}`}
                   to={linkTo(firstOrRememberedPath(patient.id, g))}>
                   {g.label}
+                  {counted && <TabCount id={descId} kind={counted.kind} count={counted.count} />}
                 </Link>
               );
             })}
@@ -152,10 +167,13 @@ export function PatientWorkspacePage() {
             <div className="alv-workspace__subtabs alv-tabs" role="tablist" aria-label={`${current.label} sections`}>
               {current.tabs.map((t) => {
                 const selected = t.path === subPath;
+                const counted = countFor(t.id);
+                const descId = `${countIdBase}-t-${t.id}`;
                 return (
-                  <Link key={t.id} role="tab" aria-selected={selected} aria-current={selected ? "page" : undefined}
+                  <Link key={t.id} role="tab" aria-selected={selected} aria-current={selected ? "page" : undefined} aria-describedby={counted ? descId : undefined}
                     className={`alv-tab alv-workspace__tab${selected ? " alv-workspace__tab--active" : ""}`} to={linkTo(t.path)}>
                     {t.label}
+                    {counted && <TabCount id={descId} kind={counted.kind} count={counted.count} />}
                   </Link>
                 );
               })}
@@ -163,8 +181,21 @@ export function PatientWorkspacePage() {
           )}
         </nav>
       </div>
-      <Outlet context={{ patient, reload } satisfies WorkspaceOutlet} />
+      <WorkspaceCountRefreshContext.Provider value={refreshCount}>
+        <Outlet context={{ patient, reload } satisfies WorkspaceOutlet} />
+      </WorkspaceCountRefreshContext.Provider>
     </div>
+  );
+}
+
+/** ALV-N039 Phase B: the count pill after a tab label. The pill is hidden from assistive technology; the tab's description (the hidden span) carries the count,
+ * so the tab's accessible name stays exactly its label. */
+function TabCount({ id, kind, count }: { id: string; kind: WorkspaceCountKind; count: WorkspaceCount }) {
+  return (
+    <>
+      <span className="alv-tab-count" aria-hidden="true">{countPillText(count)}</span>
+      <span id={id} hidden>{countDescription(kind, count)}</span>
+    </>
   );
 }
 
