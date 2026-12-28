@@ -1,0 +1,63 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W12",
+ "config": "playwright.clinical-companion.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "clinical-companion-real-backend.spec.ts",
+   "title": "RECORD: allergies, medications and history are captured across encounters with who and when, and a change keeps what it replaced",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "clinical-companion-real-backend.spec.ts",
+   "title": "UNKNOWN / NOT REVIEWED / NONE KNOWN: three different statements, none of them an invented item; a confirmed list goes stale when an item changes",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "clinical-companion-real-backend.spec.ts",
+   "title": "TEMPLATE: a dentist configures a clinical note template; a hygienist can read the list but cannot configure",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "clinical-companion-real-backend.spec.ts",
+   "title": "ENCOUNTER: a template shapes the SOAP and treatment notes; required notes block signing and are named; vitals are recorded with the encounter and a mistake is voided",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "clinical-companion-real-backend.spec.ts",
+   "title": "SIGNING: a signed note is locked (screen and API) until it is unsigned or finalized, and the signature is attributed",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "clinical-companion-real-backend.spec.ts",
+   "title": "FINALIZED + AMENDMENT: a finalized note cannot be overwritten; an amendment preserves the original, who wrote it, when and what it amends",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "clinical-companion-real-backend.spec.ts",
+   "title": "CONCURRENCY: a stale note save is refused with the conflict banner and the typed note survives the reload",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "clinical-companion-real-backend.spec.ts",
+   "title": "ACCESS: front desk cannot read or write any of it; an assistant reads but gets no controls",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "clinical-companion-real-backend.spec.ts",
+   "title": "TRUST: every save, sign, finalize and amend is in the audit log with the user and a time, and no clinical content is in it",
+   "status": "passed"
+  }
+ ]
+}

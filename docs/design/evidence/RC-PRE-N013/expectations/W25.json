@@ -1,0 +1,69 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W25",
+ "config": "playwright.follow-ups.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "follow-ups-real-backend.spec.ts",
+   "title": "CREATE: a dentist checks the form, then creates a follow-up that is already due for the hygienist",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "follow-ups-real-backend.spec.ts",
+   "title": "REMINDER: within seconds the hygienist finds a reminder, with no title or note, and opens the patient's follow-ups from it",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "follow-ups-real-backend.spec.ts",
+   "title": "COMPLETE: the hygienist completes it, the next follow-up is made, and the history says who did what and when",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "follow-ups-real-backend.spec.ts",
+   "title": "STALE: a change made from an out-of-date screen is explained, stores nothing and the reload shows the current task",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "follow-ups-real-backend.spec.ts",
+   "title": "ROLES: billing sees nothing, and revoking the manage permission removes the buttons on the next request",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "follow-ups-real-backend.spec.ts",
+   "title": "FALLBACK: a reminder for someone who has left goes to the office manager",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "follow-ups-real-backend.spec.ts",
+   "title": "AUDIT: every follow-up action is in the audit trail with who and when, and the reminder is the system's",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "follow-ups-real-backend.spec.ts",
+   "title": "ACCESSIBILITY: the follow-up screens pass an axe scan in both themes",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "follow-ups-real-backend.spec.ts",
+   "title": "SLICE 5 PART D1: completion reads the due notice and the recall reason is the opt-out's only",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "follow-ups-real-backend.spec.ts",
+   "title": "SLICE 5 PART D2: recall-plan changes appear in the timeline by field name, without values",
+   "status": "passed"
+  }
+ ]
+}

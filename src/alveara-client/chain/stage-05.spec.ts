@@ -300,9 +300,12 @@ test("[S05.0130] L343 a medication added in an encounter is on the chart, the Sa
 
 test("[S05.0140] L612 hygienist1's Safety tab offers alerts and clearances and no billing; the encounter's medication change stays recorded in that encounter after a later change (F-111)", async () => {
   await hygienist.goto(`/patients/${ids.alice}/safety`);
+  // ALV-N037: Safety has the sub-tabs Alerts (the default) and Clearances; ALV-N039: the workspace's top row is a tablist of tabs
+  await expect(hygienist.getByRole("tab", { name: /^Alerts \(\d+ active\)$/ })).toHaveAttribute("aria-selected", "true");
   await expect(hygienist.getByRole("button", { name: "Add an alert" })).toBeVisible();
+  await hygienist.getByRole("tab", { name: /^Clearances \(\d+ open\)$/ }).click();
   await expect(hygienist.getByRole("button", { name: "Request a clearance" })).toBeVisible();
-  await expect(hygienist.getByRole("link", { name: "Billing", exact: true })).toHaveCount(0);
+  await expect(hygienist.getByRole("tablist", { name: "Patient workspace sections" }).getByRole("tab", { name: "Billing", exact: true })).toHaveCount(0);
 
   const recorded = (await encounter(dentist, ids.e4)).sections.find((s) => s.kind === "Medication")!.recordedHere ?? [];
   const metformin = live(await chart("Medication")).find((i) => i.name === "Metformin")!;

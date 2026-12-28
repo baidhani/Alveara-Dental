@@ -1,0 +1,75 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W37",
+ "config": "playwright.patient-merge.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "patient-merge-real-backend.spec.ts",
+   "title": "SETUP: the same person was registered twice, and each chart holds an allergy",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-merge-real-backend.spec.ts",
+   "title": "ONLY THE ADMINISTRATOR: the dentist and the front desk do not see the review and the API refuses them",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-merge-real-backend.spec.ts",
+   "title": "THE LIST: the administrator sees the pair with its reasons and a suggested record to keep",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-merge-real-backend.spec.ts",
+   "title": "NOT A DUPLICATE: the administrator can dismiss a suggested pair with a reason and restore it, and the pair leaves and returns",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-merge-real-backend.spec.ts",
+   "title": "DISMISS DIALOG: a typed reason makes closing ask and Keep editing keeps it; Cancel stores nothing; a confirmed dismissal removes the pair with the notice",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-merge-real-backend.spec.ts",
+   "title": "THE REVIEW: two records side by side; the merge stays off until every differing field is answered, a reason is written and it is confirmed",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-merge-real-backend.spec.ts",
+   "title": "THE MERGE: it is made once, the chart is whole on the surviving record, the retired record stays in place and cannot be edited",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-merge-real-backend.spec.ts",
+   "title": "THE RETIRED RECORD SAYS SO: its own page tells in words that it was merged and links to the record that carries on, which lists it",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-merge-real-backend.spec.ts",
+   "title": "TRUST: the merge log and the audit log say who and when; asking again with the same key changes nothing",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-merge-real-backend.spec.ts",
+   "title": "UNDO: the merge is undone from the log after a review; the data and the fields return, the record is active again and the page no longer says merged",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-merge-real-backend.spec.ts",
+   "title": "PART D: one table with the choices in it; the identity checkbox stands on its own line; the merge result is unchanged",
+   "status": "passed"
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "F-msedge-W30",
+ "config": "playwright.mfa-admin-reset.config.ts",
+ "browser": "msedge",
+ "tests": [
+  {
+   "project": "msedge",
+   "file": "mfa-admin-reset-real-backend.spec.ts",
+   "title": "W0 fixture: accounts, Practice Owner, the administrator and both staff members enrol MFA",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "mfa-admin-reset-real-backend.spec.ts",
+   "title": "W1 an ordinary Administrator resets a staff member's MFA; their session ends; a repeated reset changes nothing",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "mfa-admin-reset-real-backend.spec.ts",
+   "title": "W2 context A: password sign-in, the old recovery code is refused, the administrator's code binds this session",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "mfa-admin-reset-real-backend.spec.ts",
+   "title": "W3 context B: a password sign-in after verification stays blocked and cannot use the code",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "mfa-admin-reset-real-backend.spec.ts",
+   "title": "W4 context A completes enrolment and reaches the app; context B's session has ended",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "mfa-admin-reset-real-backend.spec.ts",
+   "title": "W5 a reissue after the binding lapses gives a new code that works; the old code does not",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "mfa-admin-reset-real-backend.spec.ts",
+   "title": "W6 protected targets: disabled or hidden in the list, and refused by the server",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "mfa-admin-reset-real-backend.spec.ts",
+   "title": "W7 the audit log has the recovery entries and no password, authenticator key or code",
+   "status": "passed"
+  }
+ ]
+}

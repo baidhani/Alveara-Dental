@@ -1,7 +1,16 @@
 import { test, expect } from "@playwright/test";
-import type { Page, Route } from "@playwright/test";
+import type { Locator, Page, Route } from "@playwright/test";
 import { signedInSession } from "./support/signedInSession";
-import { openShellMenuIfFolded } from "./support/shellMenu";
+import { openMenuGroupOf, openShellMenuIfFolded } from "./support/shellMenu";
+
+/** Keyboard only: presses Tab (at most `max` times) until `target` holds focus, then asserts it does. Reading document.activeElement moves nothing. */
+async function tabTo(page: Page, target: Locator, max = 40): Promise<void> {
+  for (let i = 0; i < max; i++) {
+    if (await target.evaluate((el) => el === document.activeElement).catch(() => false)) break;
+    await page.keyboard.press("Tab");
+  }
+  await expect(target).toBeFocused();
+}
 
 // Real Chromium browser walkthrough (N001-R01-02) — replaces the claim that
 // jsdom/Testing-Library structural checks alone prove "usable at agreed
@@ -51,6 +60,7 @@ test.describe("Application shell — real browser walkthrough", () => {
     await mockHealthy(page);
     await page.goto("/");
     await openShellMenuIfFolded(page);
+    await openMenuGroupOf(page, "Component Showcase");   // ALV-N039: the development-only Showcase link sits in the Administration group, closed on load
 
     await page.getByRole("link", { name: "Component Showcase" }).click();
     await expect(page.getByRole("heading", { name: "Component Showcase" })).toBeVisible();
@@ -78,16 +88,22 @@ test.describe("Application shell — real browser walkthrough", () => {
 
     await page.keyboard.press("Tab");
     await expect(page.getByText("Skip to main content")).toBeFocused();
-    await openShellMenuIfFolded(page);   // F-161: at tablet width the navigation is behind Menu; opening it leaves focus on Menu, and Tab continues from there
-
-    // Keep tabbing until the Component Showcase link is focused.
-    const showcaseLink = page.getByRole("link", { name: "Component Showcase" });
-    for (let i = 0; i < 20; i++) {
-      const isFocused = await showcaseLink.evaluate((el) => el === document.activeElement);
-      if (isFocused) break;
-      await page.keyboard.press("Tab");
+    // F-161: at tablet width the navigation is behind Menu: Tab to it and open it with Enter. ALV-N039: groups load closed, so Tab to
+    // Administration and open it with Enter; Tab then reaches the development-only Component Showcase link, which Enter activates.
+    const menu = page.locator(".alv-shell__menu-toggle");
+    if (await menu.isVisible()) {
+      await tabTo(page, menu);
+      await page.keyboard.press("Enter");
+      await expect(menu).toHaveAttribute("aria-expanded", "true");
     }
-    await expect(showcaseLink).toBeFocused();
+    const administration = page.getByRole("navigation", { name: "Primary navigation" }).getByRole("button", { name: "Administration" });
+    await tabTo(page, administration);
+    await page.keyboard.press("Enter");
+    await expect(administration).toHaveAttribute("aria-expanded", "true");
+    await expect(administration).toBeFocused();
+
+    const showcaseLink = page.getByRole("link", { name: "Component Showcase" });
+    await tabTo(page, showcaseLink);
 
     await page.keyboard.press("Enter");
     await expect(page.getByRole("heading", { name: "Component Showcase" })).toBeVisible();

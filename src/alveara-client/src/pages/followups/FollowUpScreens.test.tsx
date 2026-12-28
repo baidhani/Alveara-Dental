@@ -338,3 +338,96 @@ describe("ALV-N039 Phase B: the Follow-ups tab count follows the user's own chan
     expect(refresh).toHaveBeenCalledTimes(2);
   });
 });
+
+// U-149 (RC-PRE-N013 R03 Window 2, F-firefox-W46): the people list can answer after New follow-up was opened. The list response is held on a
+// promise the test releases, so the order is fixed without sleeps: list loaded, form opened and filled, then the people list arrives.
+describe("U-149 the signed-in default when the people list arrives late", () => {
+  let release: (status?: number) => void;
+
+  beforeEach(() => {
+    const answer = globalThis.fetch as unknown as (url: string, init?: RequestInit) => Promise<Response>;
+    let resolveHeld!: (r: Response) => void;
+    const held = new Promise<Response>((r) => { resolveHeld = r; });
+    release = (status = 200) => resolveHeld(status === 200 ? json([{ id: "u-dr", name: "dr", role: "Dentist" }, { id: "u-hana", name: "hana", role: "Hygienist" }]) : json({ error: "x" }, status));
+    vi.stubGlobal("fetch", vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+      if ((init?.method ?? "GET") === "GET" && String(url) === "/api/follow-ups/assignees") { calls.push({ method: "GET", url: String(url), headers: {}, body: undefined }); return held; }
+      return answer(url, init);
+    }));
+  });
+
+  const responsible = () => screen.getByLabelText(/^Responsible/) as HTMLSelectElement;
+  const posts = () => calls.filter((c) => c.method === "POST" && /follow-ups$/.test(c.url));
+
+  it("selects the signed-in person once the list arrives, keeps what was typed and creates once with that person", async () => {
+    panel();
+    expect(await screen.findByText("Call about the crown")).toBeInTheDocument();              // the follow-up list loaded; the people list is still held
+    await fillNew("Zone check");
+    expect(sent("GET", /assignees$/)).toBeDefined();
+    expect(responsible().value).toBe("");
+    release();
+    expect(await screen.findByRole("option", { name: "hana (Hygienist)" })).toBeInTheDocument();
+    await waitFor(() => expect(responsible().value).toBe("u-hana"));
+    expect((screen.getByLabelText(/^Title/) as HTMLInputElement).value).toBe("Zone check");
+    expect(dueInput().value).toBe("2026-12-01T09:30");
+    await userEvent.click(screen.getByRole("button", { name: "Create follow-up" }));
+    expect(await screen.findByText("Created the follow-up: Zone check.")).toBeInTheDocument();
+    expect(posts()).toHaveLength(1);
+    expect(posts()[0].body).toMatchObject({ title: "Zone check", assigneeUserId: "u-hana" });
+  });
+
+  it("keeps the required-field check while the list has not arrived: nothing is sent", async () => {
+    panel();
+    await fillNew("Zone check");
+    await userEvent.click(screen.getByRole("button", { name: "Create follow-up" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Fix the marked fields");
+    expect(responsible()).toHaveAttribute("aria-invalid", "true");
+    expect(posts()).toHaveLength(0);
+  });
+
+  it("leaves the field empty when the list fails to load, and still sends nothing", async () => {
+    panel();
+    await fillNew("Zone check");
+    release(500);
+    await waitFor(() => expect(sent("GET", /assignees$/)).toBeDefined());
+    await userEvent.click(screen.getByRole("button", { name: "Create follow-up" }));
+    expect(responsible().value).toBe("");
+    expect(screen.getByRole("alert")).toHaveTextContent("Fix the marked fields");
+    expect(posts()).toHaveLength(0);
+  });
+
+  it("never replaces a person the user chose or cleared before the list arrived", async () => {
+    panel();
+    await fillNew("Chosen");
+    const select = responsible();
+    // the options are not there yet, so the choice is made the way the browser reports it: a change event on the select
+    select.appendChild(new Option("dr (Dentist)", "u-dr"));
+    await userEvent.selectOptions(select, "u-dr");
+    release();
+    expect(await screen.findByRole("option", { name: "hana (Hygienist)" })).toBeInTheDocument();
+    expect(responsible().value).toBe("u-dr");
+    await userEvent.selectOptions(responsible(), "");                                        // cleared after the list arrived: stays cleared
+    expect(responsible().value).toBe("");
+  });
+
+  it("keeps a cleared choice when the list arrives later", async () => {
+    panel();
+    await fillNew("Cleared");
+    const select = responsible();
+    select.appendChild(new Option("dr (Dentist)", "u-dr"));
+    await userEvent.selectOptions(select, "u-dr");
+    await userEvent.selectOptions(select, "");
+    release();
+    expect(await screen.findByRole("option", { name: "hana (Hygienist)" })).toBeInTheDocument();
+    expect(responsible().value).toBe("");
+  });
+
+  it("keeps an edited follow-up's own person when the list arrives", async () => {
+    panel();
+    await userEvent.click(await screen.findByRole("button", { name: "Edit Book the cleaning" }));
+    expect(responsible().value).toBe("u-dr");
+    release();
+    expect(await screen.findByRole("option", { name: "hana (Hygienist)" })).toBeInTheDocument();
+    expect(responsible().value).toBe("u-dr");
+    expect((screen.getByLabelText(/^Title/) as HTMLInputElement).value).toBe("Book the cleaning");
+  });
+});

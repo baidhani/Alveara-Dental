@@ -1,0 +1,57 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W52",
+ "config": "playwright.reports.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "reports-real-backend.spec.ts",
+   "title": "SETUP: a practice, five appointments on one day (two cancelled) and a 40 payment on an account holding 100",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "reports-real-backend.spec.ts",
+   "title": "ACCESS: each role sees only the report groups it holds, and a report it does not hold is refused on the page and by the server",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "reports-real-backend.spec.ts",
+   "title": "SCHEDULE: the numbers equal an independent SQL count, a number opens its records, and the CSV holds the same numbers",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "reports-real-backend.spec.ts",
+   "title": "AUDIT: the run and the export are two separate records, with counts and no names",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "reports-real-backend.spec.ts",
+   "title": "COLLECTIONS: money equals the ledger, the proof agrees with it, and the print layout leaves off the menu and the filters",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "reports-real-backend.spec.ts",
+   "title": "HONEST STATES: nothing to report, a range that is too long, and a day the server refuses are said in words",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "reports-real-backend.spec.ts",
+   "title": "MEASUREMENT: the metrics equal the SQL count, a baseline is set once, and the comparison shows no change where it cannot be honest",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "reports-real-backend.spec.ts",
+   "title": "F-157 TIMING: every permissions call is recorded, and a reload after a report page makes post-startup calls",
+   "status": "passed"
+  }
+ ]
+}

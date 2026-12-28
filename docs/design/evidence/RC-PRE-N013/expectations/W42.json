@@ -1,0 +1,63 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W42",
+ "config": "playwright.permission-policy-admin.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "permission-policy-admin-real-backend.spec.ts",
+   "title": "EDIT: an administrator grants and reverts a cell on screen with a reason and a confirmation, and the very next request of the role changes",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "permission-policy-admin-real-backend.spec.ts",
+   "title": "PROTECTED AND TYPED: protected permissions are locked, and a high-impact change needs the permission name typed",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "permission-policy-admin-real-backend.spec.ts",
+   "title": "ACCOUNT LIST: a holder of account status sees only the accounts the rules allow, on screen and in the API, and still cannot act on an administrator",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "permission-policy-admin-real-backend.spec.ts",
+   "title": "STALE: an edit made from an out-of-date screen is explained, stores nothing and offers a reload",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "permission-policy-admin-real-backend.spec.ts",
+   "title": "DELEGATION: the office manager allows and stops document import for a working role from the card, and is refused everything outside the delegation",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "permission-policy-admin-real-backend.spec.ts",
+   "title": "HEALTH: an invalid stored row is shown and repaired on screen with a reason, and the role returns to its default",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "permission-policy-admin-real-backend.spec.ts",
+   "title": "HEALTH DIALOG: an invalid row is removed through a dialog; Escape asks; Cancel removes nothing; focus follows",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "permission-policy-admin-real-backend.spec.ts",
+   "title": "REFRESH: a change made in another session shows on the open screen within 30 seconds (measured), and the history lists the changes",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "permission-policy-admin-real-backend.spec.ts",
+   "title": "ACCESSIBILITY: the editing screens pass an axe scan in both themes",
+   "status": "passed"
+  }
+ ]
+}

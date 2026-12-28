@@ -1,0 +1,21 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W56",
+ "config": "playwright.server-states.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "server-states-real-backend.spec.ts",
+   "title": "S21 not installed: only the installer message, no sign-in",
+   "status": "skipped"
+  },
+  {
+   "project": "chromium",
+   "file": "server-states-real-backend.spec.ts",
+   "title": "S21 upgrade required: only the upgrade message, no sign-in",
+   "status": "passed"
+  }
+ ]
+}

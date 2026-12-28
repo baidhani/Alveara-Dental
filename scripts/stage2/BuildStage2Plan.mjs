@@ -1,5 +1,5 @@
 // ALV-N028 Stage 1 R02 (contract F-3): generate the frozen Stage 2 plan, docs/design/evidence/ALV-N028/stage1/stage2-plan.json, from the contract.
-//   node scripts/stage2/BuildStage2Plan.mjs [--check]
+//   node scripts/stage2/BuildStage2Plan.mjs [--check] [options for a later candidate: see DEFAULTS below]
 // The walkthrough runs (W01-W63) are read from the contract's section 3.9 table, so the contract stays the one source of every run's arguments.
 // Every step: id, window, component, kind (exe | ps), cwd (repo-relative), command or script + args, env, check, capMinutes, graceMinutes, estimateMinutes.
 // Tokens filled in by the driver: {S} the window folder, {CANDIDATE}, {RUN}, {W1} the passed window 1 folder (windows 2 and 3).
@@ -10,11 +10,43 @@ import { fileURLToPath } from "node:url";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const CONTRACT = "docs/design/ALV-N028_STAGE1_CONTRACT.md";
-const OUT = "docs/design/evidence/ALV-N028/stage1/stage2-plan.json";
-const EXP = "docs/design/evidence/ALV-N028/stage1/expectations";
+// RC-PRE-N013 (owner decision FR-2, Option B): a later candidate keeps its own plan, expectations and window folder; the defaults below stay the
+// ALV-N028 R26 ones, and with no option the generated plan is byte-identical to before. Every non-default option is repeated in R-7, so R-7 checks the same plan.
+//   node scripts/stage2/BuildStage2Plan.mjs [--check] [--out <plan.json>] [--expectations <dir>] [--coverage <script.py>] [--window-root-name <name>]
+// Paths are repo-relative with forward slashes. A non-default plan must name its own --out: it can never overwrite the R26 plan.
+const DEFAULTS = {
+  out: "docs/design/evidence/ALV-N028/stage1/stage2-plan.json",
+  expectations: "docs/design/evidence/ALV-N028/stage1/expectations",
+  coverage: "docs/design/evidence/ALV-N028/stage1/build_stage1_coverage.py",
+  "window-root-name": "alv-n028-stage2",
+};
+const argv = process.argv.slice(2);
+const given = {};
+for (const name of Object.keys(DEFAULTS)) {
+  const i = argv.indexOf(`--${name}`);
+  if (i < 0) continue;
+  const value = argv[i + 1];
+  if (!value || value.startsWith("--")) throw new Error(`--${name} needs a value`);
+  given[name] = value;
+}
+const opts = { ...DEFAULTS, ...given };
+for (const name of ["out", "expectations", "coverage"]) {
+  const v = opts[name];
+  if (path.isAbsolute(v) || v.includes("\\") || v.split("/").includes("..")) throw new Error(`--${name} must be a repo-relative path with forward slashes: ${v}`);
+}
+if (!/^[a-z0-9][a-z0-9-]*$/.test(opts["window-root-name"])) throw new Error(`--window-root-name must be lower-case letters, digits and hyphens: ${opts["window-root-name"]}`);
+if (!existsSync(path.join(repo, opts.expectations))) throw new Error(`the expectations folder ${opts.expectations} does not exist`);
+if (!existsSync(path.join(repo, opts.coverage))) throw new Error(`the coverage script ${opts.coverage} does not exist`);
+const custom = Object.keys(given).filter((k) => given[k] !== DEFAULTS[k]);
+if (custom.length && opts.out === DEFAULTS.out) throw new Error(`a plan with ${custom.map((k) => "--" + k).join(", ")} must name its own --out; ${DEFAULTS.out} is the R26 plan`);
+const OUT = opts.out;
+const EXP = opts.expectations;
+const COVERAGE = opts.coverage;
+// The options R-7 repeats (only the non-default ones, so the default plan's R-7 command is unchanged).
+const PLAN_OPTIONS = custom.map((k) => ` --${k} ${given[k]}`).join("");
 const CLIENT = "src/alveara-client";
 const RUNNER = "scripts\\Invoke-RealBackendWalkthrough.ps1";
-const LEAK_ALLOWED = ["alv-n028-stage2", "chain-output/"];   // the window folders themselves and the one chain run folder (contract 3.2)
+const LEAK_ALLOWED = [opts["window-root-name"], "chain-output/"];   // the window folders themselves and the one chain run folder (contract 3.2)
 const ABORT_FORBID = ["\\bAborted\\b", "Test Run Aborted"];
 // ALV-N028 backend batches: the frozen partition (scripts/stage2/BuildBackendBatches.mjs); each batch carries its estimate and cap (freeze-readiness record).
 const PARTITION = `${EXP}/backend-partition.json`;
@@ -58,7 +90,7 @@ function runnerCheck(id, args, browser) {
 }
 
 function windowStart(w) {
-  exe(w, `E${w}`, "S2-E", `node scripts\\stage2\\CheckEnvironment.mjs --candidate {CANDIDATE} --pins ${EXP}/environment.json --out {S}\\reports\\environment.json`, log(), 1, 5);
+  exe(w, `E${w}`, "S2-E", `node scripts\\stage2\\CheckEnvironment.mjs --candidate {CANDIDATE} --pins ${EXP}/environment.json${COVERAGE === DEFAULTS.coverage ? "" : ` --coverage ${COVERAGE}`} --out {S}\\reports\\environment.json`, log(), 1, 5);
   ps(w, `L${w}-start`, "S2-L", "scripts\\stage2\\LeakInventory.ps1", ["-Out", "{S}\\reports\\leak-start.json"],
     w === 1 ? log() : { type: "leak", report: "{S}\\reports\\leak-start.json", allowed: LEAK_ALLOWED }, 0.5, 3);
 }
@@ -80,8 +112,8 @@ exe(1, "R-3", "S2-R", "node scripts\\chain\\ChainManifest.mjs --check-specs", lo
 exe(1, "R-4", "S2-R", "node scripts\\AuditCodeCatalogue.mjs --check", log(), 0.2, 2);
 exe(1, "R-5", "S2-R", "npx playwright test --config=playwright.scan-selftest.config.ts --reporter=list,json", pw("R-5"), 0.5, 5,
   { cwd: CLIENT, env: { PLAYWRIGHT_JSON_OUTPUT_NAME: "{S}\\reports\\R-5.json" } });
-exe(1, "R-6", "S2-R", "python -I docs/design/evidence/ALV-N028/stage1/build_stage1_coverage.py --check", log({ logRequire: [{ pattern: "coverage map current" }] }), 0.2, 2);
-exe(1, "R-7", "S2-R", "node scripts\\stage2\\BuildStage2Plan.mjs --check", log({ logRequire: [{ pattern: "^PASS plan current" }] }), 0.1, 2);
+exe(1, "R-6", "S2-R", `python -I ${COVERAGE} --check`, log({ logRequire: [{ pattern: "coverage map current" }] }), 0.2, 2);
+exe(1, "R-7", "S2-R", `node scripts\\stage2\\BuildStage2Plan.mjs --check${PLAN_OPTIONS}`, log({ logRequire: [{ pattern: "^PASS plan current" }] }), 0.1, 2);
 const nugetRules = { logRequire: [{ pattern: "has no vulnerable packages", min: 1 }], logForbid: [...ABORT_FORBID, "has the following vulnerable packages", "NU1900", "Unable to load the service index", "error"] };
 exe(1, "P-1a", "S2-P", "dotnet list src\\Alveara.Api\\Alveara.Api.csproj package --vulnerable --include-transitive", log(nugetRules), 0.5, 5);
 exe(1, "P-1b", "S2-P", "dotnet list src\\Alveara.Api.Tests\\Alveara.Api.Tests.csproj package --vulnerable --include-transitive", log(nugetRules), 0.5, 5);
@@ -162,6 +194,8 @@ const plan = {
   generator: "scripts/stage2/BuildStage2Plan.mjs",
   contract: CONTRACT,
   firstWindow: 1,
+  // Only a non-default plan carries these, so the R26 plan stays byte-identical.
+  ...(custom.length ? { expectations: EXP, coverage: COVERAGE, windowRootName: opts["window-root-name"] } : {}),
   note: "Generated; do not edit by hand. The driver (scripts/stage2/Invoke-Stage2Window.ps1) runs one window's steps in order and stops at the first that does not pass.",
   windows: perWindow,
   steps,

@@ -1,0 +1,81 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "F-msedge-W08",
+ "config": "playwright.billing.config.ts",
+ "browser": "msedge",
+ "tests": [
+  {
+   "project": "msedge",
+   "file": "billing-real-backend.spec.ts",
+   "title": "SETUP: a patient whose dentist has completed one procedure of a plan and accepted another",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "billing-real-backend.spec.ts",
+   "title": "ACCEPTANCE 1: a completed procedure is billed and the charge is recorded at the plan's fee, with no amount to type",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "billing-real-backend.spec.ts",
+   "title": "the API refuses billing what the plan has not completed and billing it twice",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "billing-real-backend.spec.ts",
+   "title": "ACCEPTANCE 2: a payment lowers the balance and the history keeps every entry as it was; an over-payment is refused beside its field",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "billing-real-backend.spec.ts",
+   "title": "an adjustment corrects the balance with a reason and is added to the history",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "billing-real-backend.spec.ts",
+   "title": "a payment made from an out-of-date second screen is a conflict that changes nothing",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "billing-real-backend.spec.ts",
+   "title": "ACCEPTANCE 3: every billing action is in the audit log with who and when",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "billing-real-backend.spec.ts",
+   "title": "FAILURE PATH: when the log cannot be written nothing is recorded and billing is told so, then the same save works",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "billing-real-backend.spec.ts",
+   "title": "a dentist can read the account but is offered no way to change it, and a hygienist has no billing tab",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "billing-real-backend.spec.ts",
+   "title": "the API refuses a missing CSRF token, an unknown patient and a bad amount",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "billing-real-backend.spec.ts",
+   "title": "SLICE 4: the Billing sub-tabs each have their own address, show the same account and record nothing by being opened",
+   "status": "passed"
+  },
+  {
+   "project": "msedge",
+   "file": "billing-real-backend.spec.ts",
+   "title": "SLICE 4 PART 3: a dependent and their guarantor each see the guarantor's whole summary, read-only, with MRNs as text and links to each patient's Billing",
+   "status": "passed"
+  }
+ ]
+}

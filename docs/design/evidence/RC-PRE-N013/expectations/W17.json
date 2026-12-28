@@ -1,0 +1,81 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W17",
+ "config": "playwright.diagnoses-structure.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "diagnoses-structure-real-backend.spec.ts",
+   "title": "SETUP: two patients, real encounters, a real odontogram finding and a real periodontal chart for each",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "diagnoses-structure-real-backend.spec.ts",
+   "title": "NO CODING NEEDED: a diagnosis with no coding system, code, source or region is stored structurally and reads as manual and uncoded",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "diagnoses-structure-real-backend.spec.ts",
+   "title": "CODING AND PROVENANCE ROUND TRIP: coding, source and region typed on screen are stored, read back, listed and in the history, shown as chips and never as checked",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "diagnoses-structure-real-backend.spec.ts",
+   "title": "INCORRECT STRUCTURE: the screen lists every problem linked to its box and sends nothing; the server refuses the same mistakes for any caller, naming each one",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "diagnoses-structure-real-backend.spec.ts",
+   "title": "AMENDMENT: it asks why, keeps what it replaced with who, when and why, carries the treatment plan reference through unresolved, and an amendment that changes nothing is quiet",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "diagnoses-structure-real-backend.spec.ts",
+   "title": "LIFECYCLE: a diagnosis is marked resolved with a reason, stays on the list as Resolved, is made active again with a reason, and every step is in the history",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "diagnoses-structure-real-backend.spec.ts",
+   "title": "LINKS: only this patient's own findings and charts are offered; a link records who and when; the same link twice adds nothing; another patient's record and a missing one are refused in the same words",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "diagnoses-structure-real-backend.spec.ts",
+   "title": "TREATMENT PLAN REFERENCE: it can never be marked resolved or validated, on record, correct or amend, and stays unresolved throughout",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "diagnoses-structure-real-backend.spec.ts",
+   "title": "STALE AMENDMENT AND WITHDRAWN: an amendment made from a stale screen shows the conflict and keeps what was typed; a withdrawn diagnosis refuses every structural change",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "diagnoses-structure-real-backend.spec.ts",
+   "title": "TRUST: every amendment, resolve, reactivate and link is in the audit log with the user and a time, and nothing diagnosed or coded is",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "diagnoses-structure-real-backend.spec.ts",
+   "title": "ROLES: dentist and hygienist can amend, resolve and link; the assistant reads the chips, links and history but is refused and shown no way to change anything; front desk and billing are denied; anonymous callers get 401; a write without a CSRF token is refused",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "diagnoses-structure-real-backend.spec.ts",
+   "title": "ACCESSIBILITY AND TABLET: axe finds no critical or serious issue with chips and links shown and with the amend, resolve and link forms open, in both themes; at 768 px the page does not scroll sideways",
+   "status": "passed"
+  }
+ ]
+}

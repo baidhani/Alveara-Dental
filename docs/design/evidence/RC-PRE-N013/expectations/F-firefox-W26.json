@@ -1,0 +1,81 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "F-firefox-W26",
+ "config": "playwright.forms.config.ts",
+ "browser": "firefox",
+ "tests": [
+  {
+   "project": "firefox",
+   "file": "forms-real-backend.spec.ts",
+   "title": "TEMPLATES: an office manager builds a versioned privacy template through the UI; the front desk cannot reach the administration page",
+   "status": "passed"
+  },
+  {
+   "project": "firefox",
+   "file": "forms-real-backend.spec.ts",
+   "title": "COMPLETE: the front desk starts the form for a patient, answers, saves a draft that survives a reload, and the status is shown in words",
+   "status": "passed"
+  },
+  {
+   "project": "firefox",
+   "file": "forms-real-backend.spec.ts",
+   "title": "TEMPLATE CHANGE DURING COMPLETION: a newer template version is offered but the draft stays on the version it started on",
+   "status": "passed"
+  },
+  {
+   "project": "firefox",
+   "file": "forms-real-backend.spec.ts",
+   "title": "SIGN: review shows exactly what will be signed; missing signer details are refused; a keyboard-only signature records the signer, relationship and version",
+   "status": "passed"
+  },
+  {
+   "project": "firefox",
+   "file": "forms-real-backend.spec.ts",
+   "title": "TEMPLATE EDIT AFTER SIGNING: the office manager publishes version 3 with completely different wording",
+   "status": "passed"
+  },
+  {
+   "project": "firefox",
+   "file": "forms-real-backend.spec.ts",
+   "title": "IMMUTABLE: the signed copy still shows version 1 wording and the same fingerprint after two further template versions; the same submit again and another key create nothing new",
+   "status": "passed"
+  },
+  {
+   "project": "firefox",
+   "file": "forms-real-backend.spec.ts",
+   "title": "INTERRUPTED SIGNATURE: the response is lost after the server stored it; the screen says the outcome is unknown and Sign again records exactly one signature",
+   "status": "passed"
+  },
+  {
+   "project": "firefox",
+   "file": "forms-real-backend.spec.ts",
+   "title": "VOID: the front desk cannot void a signed form; the office manager can, with a reason, and the signed copy stays visible; a corrected form can follow",
+   "status": "passed"
+  },
+  {
+   "project": "firefox",
+   "file": "forms-real-backend.spec.ts",
+   "title": "DISCARD: the front desk discards a disposable draft through its dialog with a reason; the form and the list show it as void",
+   "status": "passed"
+  },
+  {
+   "project": "firefox",
+   "file": "forms-real-backend.spec.ts",
+   "title": "ROLES: a dentist can start a form; billing can read forms but has no way to start, save or sign; both are refused by the API",
+   "status": "passed"
+  },
+  {
+   "project": "firefox",
+   "file": "forms-real-backend.spec.ts",
+   "title": "PATIENT SWITCH: another patient's forms never appear under this patient, and a form id under the wrong patient is not shown",
+   "status": "passed"
+  },
+  {
+   "project": "firefox",
+   "file": "forms-real-backend.spec.ts",
+   "title": "TEMPLATE PAGE: the editor is its own page; create and publish are stored once; Cancel and a declined leave store nothing; deep links and refresh reload it",
+   "status": "passed"
+  }
+ ]
+}

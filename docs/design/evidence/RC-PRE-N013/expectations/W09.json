@@ -1,0 +1,117 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W09",
+ "config": "playwright.board.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "visit-board-real-backend.spec.ts",
+   "title": "SETUP: the practice, six staff (the dentist linked to Dr. Rivera), five patients, two required forms and their real signing state",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "visit-board-real-backend.spec.ts",
+   "title": "BOARD: a column per state with each appointment where the server put it, the real form readiness at check-in, who each visit waits for, and no axe violations",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "visit-board-real-backend.spec.ts",
+   "title": "FRONT OFFICE: the front desk confirms and then checks in from the board; chairside buttons are not offered to them",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "visit-board-real-backend.spec.ts",
+   "title": "CHAIRSIDE: the assistant marks patients ready and seats one; they cannot do the front desk's moves",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "visit-board-real-backend.spec.ts",
+   "title": "ROOM: a second patient cannot be seated in an occupied room; the refusal says so in words and nothing changes",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "visit-board-real-backend.spec.ts",
+   "title": "WHOLE PATH: the booked dentist treats, the checkout is resolved, the manager completes; the room frees and the record is complete and attributed",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "visit-board-real-backend.spec.ts",
+   "title": "PROVIDER AND ROOM: the manager moves the booking to another provider with a reason (both notified); a chairside person can change only the room; occupied rooms are refused",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "visit-board-real-backend.spec.ts",
+   "title": "CONFLICT: when someone else changed the visit first, the stale press is reported and not applied, and Reload shows the real state",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "visit-board-real-backend.spec.ts",
+   "title": "LIVE: what another workstation does shows up on an open board by itself, without a reload or a click",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "visit-board-real-backend.spec.ts",
+   "title": "CANCELLED AND NO-SHOW: they stay on the board, apart from the path and distinct from completed",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "visit-board-real-backend.spec.ts",
+   "title": "LEFT OPEN: a visit still open from an earlier day appears on today's board marked as carried over, and the room it holds stays blocked",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "visit-board-real-backend.spec.ts",
+   "title": "PERMISSIONS: the dentist moves patients chairside only; billing has no board and no way in; STORY-011's own endpoints run the same policy",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "visit-board-real-backend.spec.ts",
+   "title": "KEYBOARD: a move can be made without a mouse and focus stays on the visit",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "visit-board-real-backend.spec.ts",
+   "title": "RESPONSIVE: at tablet and phone width the page does not scroll sideways, a phone stacks the columns, and a card's actions stay reachable",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "visit-board-real-backend.spec.ts",
+   "title": "PARITY: for each role and state the Calendar drawer and the Board card offer the same visit actions, blocked the same way, with the same next-actor text",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "visit-board-real-backend.spec.ts",
+   "title": "ACCEPTANCE: every state and assignment change is in the audit log with user and time and no patient details or reasons",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "visit-board-real-backend.spec.ts",
+   "title": "REASON DIALOG: undo check-in on a card asks in a modal dialog named with the patient and time; a typed reason is kept; a conflict is said inside; success moves the card and focus follows",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "visit-board-real-backend.spec.ts",
+   "title": "COMPLETE DIALOG: a card's Complete visit asks in a modal confirmation named with the patient and time; it waits for checkout; one completion; focus follows",
+   "status": "passed"
+  }
+ ]
+}

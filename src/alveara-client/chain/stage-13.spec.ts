@@ -1,5 +1,5 @@
 import { test, expect } from "./harness";   // G9 R01: every step runs under the 14.e / 14.f checks
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { ADMIN, ADMIN_PASSWORD, call, clockNow, signIn } from "./stage3-support";
 import { R05_PASSWORD } from "./r05Accounts";
 import { searchPatients } from "./patientSearch";
@@ -70,12 +70,18 @@ async function tabsShown(login: Login) {
   await page.goto(`/patients/${ids.alice}`);
   const top = page.getByRole("tablist", { name: "Patient workspace sections" }).getByRole("tab");
   await expect(top.first()).toBeVisible();
-  expect(await top.allTextContents(), `${login}: the groups`).toEqual(expected.map(([g]) => g));
+  await expectTabNames(top, expected.map(([g]) => g), `${login}: the groups`);
   for (const [group, tabs] of expected) {
     await page.getByRole("tablist", { name: "Patient workspace sections" }).getByRole("tab", { name: group, exact: true }).click();
-    if (tabs.length > 1) await expect(page.getByRole("tablist", { name: `${group} sections` }).getByRole("tab"), `${login}: ${group}`).toHaveText(tabs);
+    if (tabs.length > 1) await expectTabNames(page.getByRole("tablist", { name: `${group} sections` }).getByRole("tab"), tabs, `${login}: ${group}`);
     else await expect(page.getByRole("tablist", { name: `${group} sections` }), `${login}: ${group} has one tab, so no second row`).toHaveCount(0);
   }
+}
+// ALV-N039 Phase B: a tab may carry a count pill (aria-hidden, announced through aria-describedby), so its text is not its name. Compare the exact
+// accessible names, in order, and the exact number of tabs.
+async function expectTabNames(tabs: Locator, names: readonly string[], what: string) {
+  await expect(tabs, `${what}: the number of tabs`).toHaveCount(names.length);
+  for (let i = 0; i < names.length; i++) await expect(tabs.nth(i), `${what}: tab ${i + 1}`).toHaveAccessibleName(names[i]);
 }
 
 // One probe per permission guarded by [RequirePermission] (generated from the controllers, then checked by hand): an allowed role is anything but 403 permission_denied; a refused one is

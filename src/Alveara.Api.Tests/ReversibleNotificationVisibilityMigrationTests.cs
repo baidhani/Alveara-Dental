@@ -17,13 +17,17 @@ namespace Alveara.Api.Tests;
 /// (547, the check constraint). Down: re-creates the ORIGINAL trigger text exactly and unconditionally (read back from sys.sql_modules and compared with the
 /// text of 20261023035521), reads no row and no audit history, and leaves every notification and audit row as it was; the original rule then applies
 /// again (showing again is refused 51199, deleting still 51200). Up again restores the new rule. The trigger texts are compared character for character; the
-/// one normalisation is the line break EF Core appends to the end of every SQL batch it sends (the original migration's trigger carries it too), so only
-/// trailing line breaks after END are trimmed.
+/// normalisations are the line break EF Core appends to the end of every SQL batch it sends (the original migration's trigger carries it too), so only
+/// trailing line breaks after END are trimmed, and the line-break form: RC-PRE-N013 found the stored text carries CRLF where the source constants carry LF
+/// in a byte-exact checkout, so CRLF is read as LF on both sides of every stored-text comparison (<see cref="Lf"/>). Every other character stays exact.
 /// </summary>
 public class ReversibleNotificationVisibilityMigrationTests : SafetyTestBase
 {
     private const string ThisMigration = "_ReversibleNotificationVisibility";
     private static readonly string Hash = new('a', 64);
+
+    /// <summary>RC-PRE-N013: CRLF read as LF, nothing else changed - the line-break form of a trigger text is incidental, every other character is compared exactly.</summary>
+    private static string Lf(string text) => text.Replace("\r\n", "\n", StringComparison.Ordinal);
 
     private static string SourceDirectory([CallerFilePath] string path = "") => Path.GetDirectoryName(path)!;
 
@@ -124,11 +128,11 @@ public class ReversibleNotificationVisibilityMigrationTests : SafetyTestBase
         // ALV-N028 preflight G8: U-125's RepairMergeGuardDrift then puts the merge stand-aside line back straight after the trigger's AS (owner decision
         // 2026-12-13); the guard is exactly ALV-N032's text plus that one line, once, at that place, and nothing else.
         var standAside = "\n" + RepairMergeGuardDrift.StandAside.Replace("''", "'");
-        var guard = await GuardDefinitionAsync();
+        var guard = Lf(await GuardDefinitionAsync());                                                    // normalised before any position is taken
         var at = guard.IndexOf(" AS", guard.IndexOf(" ON ", StringComparison.Ordinal), StringComparison.Ordinal) + 3;
         Assert.Equal(standAside, guard.Substring(at, standAside.Length));
-        Assert.Equal(AddLateArrivalAndNoShow.GuardWithLateStart, guard.Remove(at, standAside.Length));
-        Assert.Equal(SecondRule(ReversibleNotificationVisibility.ReversibleGuard), SecondRule(await GuardDefinitionAsync()));
+        Assert.Equal(Lf(AddLateArrivalAndNoShow.GuardWithLateStart), guard.Remove(at, standAside.Length));
+        Assert.Equal(SecondRule(Lf(ReversibleNotificationVisibility.ReversibleGuard)), SecondRule(Lf(await GuardDefinitionAsync())));
         var id = await NoticeAsync();
         var read = DateTimeOffset.UtcNow.AddSeconds(1);
         var hidden = read.AddSeconds(1);
@@ -174,7 +178,7 @@ public class ReversibleNotificationVisibilityMigrationTests : SafetyTestBase
 
         await MigrateToAsync(await MigrationBeforeThisAsync());
 
-        Assert.Equal(ReversibleNotificationVisibility.OriginalGuard, await GuardDefinitionAsync());          // the original text, exactly
+        Assert.Equal(Lf(ReversibleNotificationVisibility.OriginalGuard), Lf(await GuardDefinitionAsync()));  // the original text, exactly (line-break form aside)
         Assert.Equal(before, await AllRowsAsync());                                                          // no notification or audit row changed
         Assert.Equal((read, (DateTimeOffset?)null), await TimesAsync(shown));
         Assert.Equal((read, read.AddSeconds(1)), await TimesAsync(stillHidden));
@@ -186,7 +190,7 @@ public class ReversibleNotificationVisibilityMigrationTests : SafetyTestBase
         await SqlAsync($"UPDATE [Notifications] SET [DeletedAtUtc] = {read.AddSeconds(2)} WHERE [Id] = {shown}");                  // a shown row may still be hidden once
 
         await MigrateToAsync(await ThisMigrationIdAsync());                                                 // ALV-N031: up to this migration, whose guard is under test
-        Assert.Equal(ReversibleNotificationVisibility.ReversibleGuard, await GuardDefinitionAsync());
+        Assert.Equal(Lf(ReversibleNotificationVisibility.ReversibleGuard), Lf(await GuardDefinitionAsync()));
         await SqlAsync($"UPDATE [Notifications] SET [DeletedAtUtc] = NULL WHERE [Id] = {stillHidden}");                            // shown again under the new rule
         Assert.Equal((read, (DateTimeOffset?)null), await TimesAsync(stillHidden));
     }

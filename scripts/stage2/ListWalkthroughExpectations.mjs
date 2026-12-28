@@ -1,6 +1,8 @@
 // ALV-N028 Stage 1 R02 (contract F-3): freeze the expected test identities of every real-backend walkthrough run in the Stage 2 plan (W01-W63, the
 // F-<browser>-Wnn runs and V-2) from `npx playwright test --config <config> --list --reporter=json` on the final pre-freeze tree, with the browser set as the run sets it.
-//   node scripts/stage2/ListWalkthroughExpectations.mjs [--only <stepId>]
+//   node scripts/stage2/ListWalkthroughExpectations.mjs [--only <stepId>] [--plan <plan.json>] [--expectations <dir>]
+// --plan and --expectations (RC-PRE-N013, owner decision FR-2): a later candidate's plan and expectations folder; defaults the ALV-N028 ones, unchanged.
+// Relative paths resolve against the repository. The folder must already hold walkthrough-skips.json.
 // Every listed test is expected to PASS, except the database-state skips named in expectations/walkthrough-skips.json (W02/W03/W55/W56): each named title
 // must exist in the listing (a stale name is refused), and in the run it must be skipped, no more and no fewer.
 // Writes expectations/<stepId>.json (refuses to overwrite) via the same rules as BuildStage2Expectations.mjs. Read-only for the product; each listing takes a few seconds.
@@ -11,10 +13,11 @@ import { fileURLToPath } from "node:url";
 import { playwrightTests } from "./stage2Checks.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const EXP = path.join(repo, "docs/design/evidence/ALV-N028/stage1/expectations");
-const plan = JSON.parse(readFileSync(path.join(repo, "docs/design/evidence/ALV-N028/stage1/stage2-plan.json"), "utf8"));
+const arg = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
+const EXP = path.resolve(repo, arg("--expectations") ?? "docs/design/evidence/ALV-N028/stage1/expectations");
+const plan = JSON.parse(readFileSync(path.resolve(repo, arg("--plan") ?? "docs/design/evidence/ALV-N028/stage1/stage2-plan.json"), "utf8"));
 const skips = JSON.parse(readFileSync(path.join(EXP, "walkthrough-skips.json"), "utf8")).skips;
-const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] : null;
+const only = arg("--only") ?? null;
 const runs = plan.steps.filter((s) => s.script?.endsWith("Invoke-RealBackendWalkthrough.ps1") && (!only || s.id === only));
 let failures = 0;
 for (const s of runs) {

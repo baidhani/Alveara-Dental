@@ -1,0 +1,93 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W10",
+ "config": "playwright.bulk-import.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "bulk-import-real-backend.spec.ts",
+   "title": "SETUP: the practice is configured and three patients are registered",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "bulk-import-real-backend.spec.ts",
+   "title": "PERMISSION: a dentist has no menu entry, is refused the page by address, and every call is refused",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "bulk-import-real-backend.spec.ts",
+   "title": "FILE: a malformed file is refused whole with its place in the file, and no batch is made",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "bulk-import-real-backend.spec.ts",
+   "title": "PATIENTS: mapping, a dry-run that writes nothing, a duplicate decided by a person, the commit, the reconciliation and the error report",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "bulk-import-real-backend.spec.ts",
+   "title": "PATIENTS AGAIN: the same file sent a second time registers nobody",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "bulk-import-real-backend.spec.ts",
+   "title": "APPOINTMENTS: valid rows go through the real scheduler; a clash, an unknown provider and a past date are rejected; nothing is double-booked",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "bulk-import-real-backend.spec.ts",
+   "title": "BALANCES: valid rows become the first ledger entries and the real ledger agrees with the batch; a credit and an unknown patient are rejected",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "bulk-import-real-backend.spec.ts",
+   "title": "BALANCES AGAIN: a second balance for a patient who now has a ledger entry is refused, never added",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "bulk-import-real-backend.spec.ts",
+   "title": "PERMISSION GATE: a front-desk user granted only BulkImportData prepares a balance batch but cannot commit it, on the screen or by the API",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "bulk-import-real-backend.spec.ts",
+   "title": "RETRY: a commit that stopped is shown as stopped and finishes when retried from the screen",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "bulk-import-real-backend.spec.ts",
+   "title": "SWEEP: the sweep keeps every batch's file and, when it can reach the storage folder, removes only an old file no batch refers to",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "bulk-import-real-backend.spec.ts",
+   "title": "AUDIT: the log names who and when for every import step and carries no patient, no date of birth and no file value",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "bulk-import-real-backend.spec.ts",
+   "title": "INDEPENDENT CHECK: the database itself agrees with everything the screens showed",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "bulk-import-real-backend.spec.ts",
+   "title": "SLICE 5 PART C: an import by an administrator without a staff profile is named by username, not 'Unknown staff member'",
+   "status": "passed"
+  }
+ ]
+}

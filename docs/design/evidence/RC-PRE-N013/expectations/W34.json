@@ -1,0 +1,75 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W34",
+ "config": "playwright.odontogram.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "odontogram-real-backend.spec.ts",
+   "title": "SETUP: two patients",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "odontogram-real-backend.spec.ts",
+   "title": "NOTHING INVENTED: an empty chart draws the 32 permanent teeth, says nothing is recorded (never healthy), and the patient-safety strip stays in view",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "odontogram-real-backend.spec.ts",
+   "title": "ACCEPTANCE 1: a condition recorded on a selected tooth is saved with exactly the lifecycle state chosen, and the tooth is stored as its FDI key whatever number is shown",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "odontogram-real-backend.spec.ts",
+   "title": "ACCEPTANCE 2: a completed treatment updates the odontogram, and the history shows each step with who and when",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "odontogram-real-backend.spec.ts",
+   "title": "A WRONG ENTRY is withdrawn with a reason: it leaves the chart, the reason is required, and the history keeps it",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "odontogram-real-backend.spec.ts",
+   "title": "FAILURE PATHS: a wrong tooth, a surface that does not exist, a surface on a whole-tooth condition and an unknown state are each refused with the field named, and nothing is stored",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "odontogram-real-backend.spec.ts",
+   "title": "CONCURRENCY: a stale change is refused with the conflict banner, the other person's change stands, and a reload lets the first person finish",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "odontogram-real-backend.spec.ts",
+   "title": "KEYBOARD: a tooth is selected and a finding planned with the keyboard alone",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "odontogram-real-backend.spec.ts",
+   "title": "ACCESS: front desk and billing cannot read or change the chart; an assistant reads it but cannot change anything",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "odontogram-real-backend.spec.ts",
+   "title": "TRUST: every record, state change and withdrawal is in the audit log with the user and a time, and nothing clinical is in it",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "odontogram-real-backend.spec.ts",
+   "title": "ACCESSIBILITY: the chart, a tooth with its record and withdraw forms open, and the tablet layout have no critical or serious axe violations in light and dark",
+   "status": "passed"
+  }
+ ]
+}

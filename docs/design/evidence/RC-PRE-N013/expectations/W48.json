@@ -1,0 +1,57 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W48",
+ "config": "playwright.prescriptions.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "prescriptions-real-backend.spec.ts",
+   "title": "SETUP: Ann has her allergies reviewed (penicillin and latex); Bo's allergies were never reviewed",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescriptions-real-backend.spec.ts",
+   "title": "THE LIST: the one Prescriptions page has no quick form; the safety panel says what is recorded and what is NOT checked; an empty list says what that means",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescriptions-real-backend.spec.ts",
+   "title": "CRITERION 1 and TRUST (legacy API): a correct entry is checked for allergies, saved, logged with the user and the time, and listed on the one Prescriptions page",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescriptions-real-backend.spec.ts",
+   "title": "ALLERGY RULES (legacy API): a match or an unreviewed list is refused until the prescriber's own words are given, then saved with them",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescriptions-real-backend.spec.ts",
+   "title": "FAILURE PATH (legacy API): when the log is unavailable nothing is saved and no internals are returned, and the same request works once it is back",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescriptions-real-backend.spec.ts",
+   "title": "REPLAY and APPEND-ONLY: the same request again changes nothing, a changed one under the same key is a conflict, and a prescription can be neither changed nor deleted",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescriptions-real-backend.spec.ts",
+   "title": "READ-ONLY: a hygienist reads the prescriptions and the safety panel on the one list, cannot prescribe and is refused by the server; front desk has no tab and is refused",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "prescriptions-real-backend.spec.ts",
+   "title": "TRUST: every saved prescription is in the audit log with the dentist's id and a time, and none of it names a medication, a dose or an allergy",
+   "status": "passed"
+  }
+ ]
+}

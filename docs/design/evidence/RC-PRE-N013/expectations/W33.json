@@ -1,0 +1,81 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W33",
+ "config": "playwright.odontogram-longitudinal.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "odontogram-longitudinal-real-backend.spec.ts",
+   "title": "SETUP: a child with mixed teeth and an adult",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "odontogram-longitudinal-real-backend.spec.ts",
+   "title": "MIXED DENTITION: one patient has findings on permanent and primary teeth, drawn as permanent, primary or mixed, and switching the view loses nothing",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "odontogram-longitudinal-real-backend.spec.ts",
+   "title": "TOOTH-STATE VALIDATION: an implant is not placed in a primary tooth; a missing tooth takes no other finding; a tooth cannot become missing beside other findings (in sequence and under concurrency)",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "odontogram-longitudinal-real-backend.spec.ts",
+   "title": "EXTENSIBLE CONDITIONS: a dentist adds a condition, a hygienist records it but cannot change the catalogue, and retiring it stops new findings while old ones read as they did",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "odontogram-longitudinal-real-backend.spec.ts",
+   "title": "LONGITUDINAL HISTORY: a tooth's history lists every finding and change, withdrawn ones too, in order, and stays complete after later changes",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "odontogram-longitudinal-real-backend.spec.ts",
+   "title": "LINKS: a finding is linked to a diagnosis, a treatment plan and a procedure, shown beside it and in the history; linking again is quiet and does not change the finding",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "odontogram-longitudinal-real-backend.spec.ts",
+   "title": "A STALE CATALOGUE CHANGE: the conflict banner names a condition type, the other person's change stands, and a reload lets the first person finish",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "odontogram-longitudinal-real-backend.spec.ts",
+   "title": "KEYBOARD: arrow keys move around the mixed chart without selecting, and Enter selects",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "odontogram-longitudinal-real-backend.spec.ts",
+   "title": "SCROLLED CHART: the save line stays above the chart in the page flow and covers no tooth after scrolling",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "odontogram-longitudinal-real-backend.spec.ts",
+   "title": "ACCESS: the catalogue is read by the clinical team, changed only by a dentist or administrator, and not seen by front desk or the practice manager",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "odontogram-longitudinal-real-backend.spec.ts",
+   "title": "TRUST AND NUMBERING: catalogue changes and links are in the audit log with the user and a time and nothing clinical is in it; the stored tooth is the FDI key, never a display number",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "odontogram-longitudinal-real-backend.spec.ts",
+   "title": "ACCESSIBILITY: the mixed chart, a tooth's history with its links, the catalogue with its add form, and the tablet layout have no critical or serious axe violations in light and dark",
+   "status": "passed"
+  }
+ ]
+}

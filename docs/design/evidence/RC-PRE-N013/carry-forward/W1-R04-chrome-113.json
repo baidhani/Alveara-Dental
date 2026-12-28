@@ -1,0 +1,50 @@
+{
+ "schema": "alv-rc-stage2-carry-forward/1",
+ "note": "RC-PRE-N013 DRAFT for independent review (prepared 2026-12-22 on the owner's order; not frozen, not approved). Chrome updated itself from 159.0.8154.112 to 159.0.8154.113 at 2026-12-22 01:13:10 local, during batch B06 of the R04 Window 1 run, after that run's E1 had checked the .112 pin. No Window 1 step launches installed Chrome: E1 only reads chrome.exe's ProductVersion; R-5 uses Playwright's bundled Chromium (no channel); C-5 runs in jsdom; no Window 1 log names Google Chrome. Window 2's F-chrome steps launch it through Playwright channel chrome (playwright.browsers.ts), and E2 checks its version. This record lets Window 2 of the successor name the R04 Window 1 run, which stays labelled R04.",
+ "authority": "Owner order 2026-12-22 (Chrome .113 compatibility check and Window 1 carry-forward change); independent review required before freeze or use.",
+ "sourceLabel": "R04",
+ "successorLabel": "R05",
+ "sourceCandidate": "77a17a55d36fcc3b56549ff54b9fdf0a8b1d991e",
+ "planSha256": "f819a42dc085e08180286ce42b82d59b4e7185dc4ba85a0a3e32c57ae1b83685",
+ "successorPlan": {
+  "path": "docs/design/evidence/RC-PRE-N013/stage2-plan-R05-w2.json",
+  "sha256": "d164c0c30a7a774a6f9c42f8bf7f25bab9b37c8e3936785e6c5a81a8f371eb4b",
+  "step": "X",
+  "appendArg": "-SkipBuild",
+  "reason": "Option A (owner order 2026-12-22): X otherwise rebuilds the chain host, and the build embeds the commit (AssemblyInformationalVersion 1.0.0+<sha>), so on a successor X would test new binaries and build-identity-end could never equal window 1. With -SkipBuild X runs the verified R04 build, checked by build-identity before and build-identity-end after it."
+ },
+ "firstWindow": {
+  "run": "20261221-225159-w1-fdc1f361",
+  "steps": 34,
+  "verdict": "PASS window 1: 34 of 34 steps recorded",
+  "sha256": {
+   "window.json": "437526b99c7d75079d1c46b97f519344d5061f111214c9adf376c4c55e9bbc61",
+   "window-verdict.json": "b856e08ed37b8eb859bcad45ae77db7287fbfaebf8bab34dc1006061b0a195ea",
+   "steps.jsonl": "594dfda736f13a691858ba402ef13b758e57a3b9da24a8a6e9bdc4f750127e53",
+   "reports/environment.json": "3053c588b8a14613c7e09373da0113ff4130ce071eace09642ac60334cffb11a",
+   "reports/build-identity.json": "6580c76f27e5b9bd31be469d97bf3d5d285d274e03316c523177b0963e114580",
+   "reports/build-identity-end.json": "d3c281150e4313a0579ba59343048aaf137eb5ae63c684998e7d9fd2deed3bb4",
+   "reports/leak-start.json": "5ec6e3765cdcb22e409b3b0201eede7cf912eccdaf8746b3f061d075c207fa60",
+   "reports/leak-end.json": "6ddd796528e5d9d034b8e6140237a75ed9f5a56b500728e29afb368be35afe7b"
+  }
+ },
+ "environmentChange": {
+  "path": "docs/design/evidence/RC-PRE-N013/expectations/environment.json",
+  "versionKey": "chrome",
+  "from": "159.0.8154.112",
+  "to": "159.0.8154.113"
+ },
+ "allowedChangedPaths": [
+  "docs/design/evidence/RC-PRE-N013/expectations/environment.json",
+  "docs/design/evidence/RC-PRE-N013/stage2-plan-R05-w2.json",
+  "docs/design/evidence/RC-PRE-N013/carry-forward/W1-R04-chrome-113.json",
+  "scripts/stage2/carryForward.mjs",
+  "scripts/stage2/Invoke-Stage2Window.ps1",
+  "scripts/stage2/Evaluate-Stage2.mjs",
+  "scripts/stage2/stage2Checks.mjs",
+  "scripts/stage2/selftest/carry-forward.test.mjs",
+  "docs/design/evidence/RC-PRE-N013/FREEZE_RECORD_R05.md",
+  "PROGRESS.md"
+ ],
+ "toolingNote": "The driver, evaluator and stage2Checks changes are additive and opt-in (-CarryForward, --carry-forward, carry-forward mode); without them every code path is the R04 one. Window 1 step R-2 runs tests/stabilization (unchanged), which exercise this tooling; those tests are rerun on the successor as a diagnostic, and the Window 1 step verdicts are re-evaluated read-only with the successor evaluator before review."
+}

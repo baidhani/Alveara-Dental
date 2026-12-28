@@ -1,0 +1,51 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W43",
+ "config": "playwright.permission-policy.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "permission-policy-real-backend.spec.ts",
+   "title": "DEFAULTS: with no stored policy the matrix, the effective view and the health match the code defaults and the user list is as before",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "permission-policy-real-backend.spec.ts",
+   "title": "REVOKE: a stored revoke takes effect on the very next request, on screen and in the API, and a revert restores it",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "permission-policy-real-backend.spec.ts",
+   "title": "INVALID DATA: a stored grant of a protected permission denies its role with its own code until an administrator removes the row with a reason",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "permission-policy-real-backend.spec.ts",
+   "title": "LAST ADMINISTRATOR: the only enabled administrator cannot be demoted or disabled, through the API or raw SQL",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "permission-policy-real-backend.spec.ts",
+   "title": "TARGET RULES: an office manager who has been granted account administration can act only on accounts the rules allow, and the user list never shows an administrator",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "permission-policy-real-backend.spec.ts",
+   "title": "DATABASE: the policy history cannot be changed or deleted and the policy version only moves forward by one",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "permission-policy-real-backend.spec.ts",
+   "title": "ACCESSIBILITY: the permission matrix screen passes an axe scan in both themes",
+   "status": "passed"
+  }
+ ]
+}

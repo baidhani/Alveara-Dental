@@ -2,6 +2,9 @@
 //   node scripts/stage2/Evaluate-Stage2.mjs step   --plan <plan.json> --step <id> --out <S> --exit <code> --candidate <sha> [--write <verdict.json>] [--leak-baseline <json>] [--first-window <folder>]
 //   node scripts/stage2/Evaluate-Stage2.mjs window --plan <plan.json> --window <n> --out <S>
 //   node scripts/stage2/Evaluate-Stage2.mjs stage2 --plan <plan.json> --windows <S1>,<S2>,<S3>   (C3: the final integrated check over all window runs)
+//        [--carry-forward <repo-relative record>]   RC-PRE-N013: window 1 ran on the record's source candidate and is carried forward (scripts/stage2/carryForward.mjs)
+//   node scripts/stage2/Evaluate-Stage2.mjs carry-forward --plan <plan.json> --record <repo-relative record> --candidate <successor sha> --first-window <folder>
+//        RC-PRE-N013: the driver's fail-closed check before a later window may name a window 1 run on another candidate. Without these options nothing changes.
 // Exit 0 = PASS, 1 = FAIL, 2 = usage error. It reads only the files the step produced under <S> and the expectation files the plan names; it changes nothing else.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -9,6 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkLog, checkTrx, checkVitest, checkPlaywright, checkNodeJunit, checkChain, compareLeak, checkWindow, checkStage2 } from "./stage2Checks.mjs";
 import { checkTrxBatch, checkTrxUnion, checkBatchIdentity, checkListed } from "./backendBatches.mjs";
+import { verifyCarryForward } from "./carryForward.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const args = process.argv.slice(2);
@@ -20,7 +24,7 @@ const fail = (msg) => { console.error(msg); process.exit(2); };
 
 const planPath = opt("plan") ?? fail("--plan is required");
 const plan = readJson(planPath) ?? fail(`cannot read the plan ${planPath}`);
-const S = opt("out") ?? (mode === "stage2" ? "" : fail("--out is required"));
+const S = opt("out") ?? (mode === "stage2" || mode === "carry-forward" ? "" : fail("--out is required"));
 const W1 = opt("first-window");
 const expand = (s) => s.replaceAll("{S}", S).replaceAll("{REPO}", repo).replaceAll("{W1}", W1 ?? "{W1}");
 const expectation = (rel) => readJson(path.join(repo, rel)) ?? { missing: rel };
@@ -107,8 +111,23 @@ if (mode === "step") {
     steps: (readText(path.join(f, "steps.jsonl")) ?? "").split("\n").filter(Boolean).map((l) => JSON.parse(l)),
     identity: readJson(path.join(f, "reports", "build-identity.json")),
   }));
-  const r = checkStage2(plan, planSha, windows);
+  const recordPath = opt("carry-forward");
+  let carry = null;
+  if (recordPath) {
+    const successor = windows[1]?.record?.candidate;
+    const v = verifyCarryForward({ repo, recordPath, successor, firstWindowFolder: windows[0]?.folder, planPath });
+    const problems = [...v.problems];
+    for (const w of windows.slice(1)) if (w.record?.carryForward?.record !== recordPath) problems.push(`window ${w.record?.window} (${w.folder}) was not run with the carry-forward record ${recordPath}`);
+    carry = { ok: problems.length === 0, problems, sourceCandidate: v.record?.sourceCandidate, successorCandidate: successor, firstWindowPlanSha256: v.record?.planSha256, summary: v.summary };
+  }
+  const r = checkStage2(plan, planSha, windows, carry);
   for (const p of r.problems) console.log(`  ${p}`);
   console.log(`${r.ok ? "PASS" : "FAIL"} stage 2: ${r.summary}`);
   process.exit(r.ok ? 0 : 1);
-} else fail("usage: Evaluate-Stage2.mjs step|window|stage2 ...");
+} else if (mode === "carry-forward") {
+  const recordPath = opt("record") ?? fail("--record is required");
+  const v = verifyCarryForward({ repo, recordPath, successor: opt("candidate"), firstWindowFolder: opt("first-window"), planPath });
+  for (const p of v.problems) console.log(`  ${p}`);
+  console.log(`${v.ok ? "PASS" : "FAIL"} carry-forward: ${v.summary}`);
+  process.exit(v.ok ? 0 : 1);
+} else fail("usage: Evaluate-Stage2.mjs step|window|stage2|carry-forward ...");

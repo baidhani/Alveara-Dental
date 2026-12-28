@@ -1,0 +1,87 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W40",
+ "config": "playwright.perio-sessions.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "perio-sessions-real-backend.spec.ts",
+   "title": "SETUP: five patients",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "perio-sessions-real-backend.spec.ts",
+   "title": "NOTHING INVENTED AND THE FIRST SITE: no chart is in progress until one is started; starting shows the first site of the order with the depth box focused and the safety strip in view",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "perio-sessions-real-backend.spec.ts",
+   "title": "KEYBOARD FLOW: depth, Enter, recession, Enter saves a site and lands on the next in the documented order; a tooth's sites are saved when the cursor leaves it; the six sites read differently",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "perio-sessions-real-backend.spec.ts",
+   "title": "MEASURES AND TEETH: pus and plaque are recorded only when asked for; B toggles bleeding; mobility and furcation are set per tooth (furcation only on a molar); X marks a tooth not charted and the order goes on",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "perio-sessions-real-backend.spec.ts",
+   "title": "MISSING IN THE ODONTOGRAM: a tooth recorded missing there is skipped and listed; the server refuses a reading on it; marking it not charted is the way out",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "perio-sessions-real-backend.spec.ts",
+   "title": "A WRONG ENTRY IS REFUSED WITHOUT LOSING WHAT WAS TYPED: the server refuses a tooth that became missing; the entries stay, the cursor goes to the entry to correct, and X is the way out",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "perio-sessions-real-backend.spec.ts",
+   "title": "STALE DRAFT: a draft changed by someone else shows the conflict banner and keeps what was typed; after reloading the save goes through",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "perio-sessions-real-backend.spec.ts",
+   "title": "A WHOLE MOUTH WITHOUT THE MOUSE: all 192 sites typed from the keyboard, the cursor never losing its place, and finishing makes one immutable chart",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "perio-sessions-real-backend.spec.ts",
+   "title": "COMPARISON AND LINKS: a chart is compared with the one before it in words, the draft is compared live, and a link to a diagnosis is chosen from the patient's diagnoses",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "perio-sessions-real-backend.spec.ts",
+   "title": "TRUST: every start, save, finalize and link is in the audit log with the user and a time, and nothing clinical is in it; each chart has exactly one chart entry",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "perio-sessions-real-backend.spec.ts",
+   "title": "ROLES: the hygienist charts; the assistant only reads; front desk and billing cannot see it; anonymous callers are refused; nothing is saved without a token",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "perio-sessions-real-backend.spec.ts",
+   "title": "ACCESSIBILITY AND TABLET: axe finds no critical or serious issue on the entry screen, with problems shown, with the comparison open and with charts on record, in both themes; at 768 px the page does not scroll sideways",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "perio-sessions-real-backend.spec.ts",
+   "title": "DISCARD: Keep charting and Escape keep the chart in progress and its reading; Discard closes it, no chart is in progress and none is on record",
+   "status": "passed"
+  }
+ ]
+}

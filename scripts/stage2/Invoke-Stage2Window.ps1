@@ -29,6 +29,10 @@ param(
     [ValidatePattern('^[A-Za-z]:\\[^*?"<>|]+$')][string]$FirstWindowFolder,
     # C3 (R02 review): windows after the second also name the passed run of the window just before (window n-1), on the same candidate and plan.
     [ValidatePattern('^[A-Za-z]:\\[^*?"<>|]+$')][string]$PreviousWindowFolder,
+    # RC-PRE-N013 (owner order 2026-12-22, reviewed record only): the window directly after window 1 may name a passed window 1 run on ANOTHER candidate
+    # only through this repo-relative carry-forward record (docs/design/evidence/RC-PRE-N013/carry-forward/*.json), which scripts/stage2/carryForward.mjs
+    # verifies fail-closed against git and the window 1 folder before anything runs. Without it the same-candidate rule below is unchanged.
+    [ValidatePattern('^docs/design/evidence/RC-PRE-N013/carry-forward/[A-Za-z0-9._-]+\.json$')][string]$CarryForward,
     [switch]$DryRun
 )
 
@@ -46,8 +50,21 @@ if ($Window -ne $planJson.firstWindow) {
     $fw = Get-Content -LiteralPath (Join-Path $FirstWindowFolder 'window-verdict.json') -Raw | ConvertFrom-Json
     if ($fw.verdict -ne 'PASS' -or $fw.dryRun) { throw "The first window run $FirstWindowFolder did not pass." }
     $fwRecord = Get-Content -LiteralPath (Join-Path $FirstWindowFolder 'window.json') -Raw | ConvertFrom-Json
-    if ($fwRecord.candidate -ne $Candidate) { throw "The first window ran on $($fwRecord.candidate), not on $Candidate." }
-    if ($fwRecord.planSha256 -ne $planSha) { throw "The first window ran plan $($fwRecord.planSha256), not this plan $planSha." }
+    if ($CarryForward) {
+        if (($Window - 1) -ne [int]$planJson.firstWindow) { throw "-CarryForward is only for the window directly after window $($planJson.firstWindow)." }
+        $ErrorActionPreference = 'Continue'
+        $cfOut = & node (Join-Path $repo 'scripts\stage2\Evaluate-Stage2.mjs') carry-forward --plan $Plan --record $CarryForward --candidate $Candidate --first-window $FirstWindowFolder 2>&1
+        $cfExit = $LASTEXITCODE
+        $ErrorActionPreference = 'Stop'
+        foreach ($line in @($cfOut)) { Write-Host "$line" }
+        if ($cfExit -ne 0) { throw "The Window 1 carry-forward $CarryForward was refused (exit $cfExit); nothing was run." }
+        $cfDoc = Get-Content -LiteralPath (Join-Path $repo $CarryForward) -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($fwRecord.candidate -ne $cfDoc.sourceCandidate) { throw "The first window ran on $($fwRecord.candidate), not on the carry-forward source $($cfDoc.sourceCandidate)." }
+    }
+    elseif ($fwRecord.candidate -ne $Candidate) { throw "The first window ran on $($fwRecord.candidate), not on $Candidate." }
+    # Under a carry-forward window 1 ran the original plan the record pins; this window runs the record's successor plan (checked by the verifier).
+    $firstPlanSha = $(if ($CarryForward) { $cfDoc.planSha256 } else { $planSha })
+    if ($fwRecord.planSha256 -ne $firstPlanSha) { throw "The first window ran plan $($fwRecord.planSha256), not this plan $firstPlanSha." }
     if ([int]$fwRecord.window -ne [int]$planJson.firstWindow) { throw "$FirstWindowFolder is a window $($fwRecord.window) run, not window $($planJson.firstWindow)." }
     $prevNumber = $Window - 1
     if ($prevNumber -eq [int]$planJson.firstWindow) {
@@ -65,6 +82,7 @@ if ($Window -ne $planJson.firstWindow) {
     $LeakBaseline = Join-Path $FirstWindowFolder 'reports\leak-start.json'
 }
 elseif ($FirstWindowFolder) { throw "-FirstWindowFolder is only for windows after window $($planJson.firstWindow)." }
+if ($CarryForward -and $Window -eq $planJson.firstWindow) { throw "-CarryForward is only for windows after window $($planJson.firstWindow)." }
 if ($PreviousWindowFolder -and $Window -eq $planJson.firstWindow) { throw "-PreviousWindowFolder is only for windows after window $($planJson.firstWindow)." }
 
 $run = '{0}-w{1}-{2}' -f (Get-Date -Format 'yyyyMMdd-HHmmss'), $Window, ([Guid]::NewGuid().ToString('N').Substring(0, 8))
@@ -88,6 +106,14 @@ $windowRecord = [ordered]@{
     schema = 'alv-n028-stage2-window/1'; window = $Window; run = $run; folder = $S; candidate = $Candidate
     plan = $Plan; planSha256 = $planSha; dryRun = [bool]$DryRun; firstWindowFolder = $FirstWindowFolder; leakBaseline = $LeakBaseline
     startedUtc = (Get-Date).ToUniversalTime().ToString('o'); steps = @($steps | ForEach-Object { $_.id })
+}
+if ($CarryForward) {
+    # Only when used, so a normal window.json is unchanged. The window 1 run keeps its own record and label; this names what it was accepted from.
+    $windowRecord['carryForward'] = [ordered]@{
+        record = $CarryForward; note = 'Window 1 accepted from ' + $cfDoc.sourceLabel; sourceCandidate = $cfDoc.sourceCandidate
+        firstWindowRun = $cfDoc.firstWindow.run; firstWindowPlanSha256 = $cfDoc.planSha256; successorPlan = $cfDoc.successorPlan
+        environmentChange = $cfDoc.environmentChange
+    }
 }
 [IO.File]::WriteAllText((Join-Path $S 'window.json'), ($windowRecord | ConvertTo-Json -Depth 4) + "`n", $utf8)
 Write-Host "Stage 2 window $Window run $run on candidate $Candidate ($($steps.Count) steps) -> $S"

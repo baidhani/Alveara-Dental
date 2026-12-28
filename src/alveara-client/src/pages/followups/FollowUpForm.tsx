@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Button } from "../../components/Button";
 import { followUpErrorMessage, isStaleFollowUp, newFollowUpKey, NOTE_MAX, TITLE_MAX, INTERVAL_MAX } from "../../services/followUpsApi";
@@ -33,8 +33,19 @@ export function FollowUpForm({ initial, assignees, defaultAssignee, onSubmit, on
   const [stale, setStale] = useState(false);
   const [busy, setBusy] = useState(false);
   const key = useRef(newFollowUpKey());
+  const assigneeTouched = useRef(false);
 
-  const set = (name: keyof FormValues) => (e: { target: { value: string } }) => { key.current = newFollowUpKey(); setValues((v) => ({ ...v, [name]: e.target.value })); };
+  // U-149: the signed-in person may arrive in the assignee list after a new form opened. Apply that default late, but only to a new
+  // form whose Responsible person is still empty and untouched: never over a choice or a clear, never on an edit.
+  useEffect(() => {
+    if (initial || !defaultAssignee || assigneeTouched.current) return;
+    setValues((v) => (v.assignee === "" ? { ...v, assignee: defaultAssignee } : v));
+  }, [initial, defaultAssignee]);
+
+  const set = (name: keyof FormValues) => (e: { target: { value: string } }) => {
+    if (name === "assignee") assigneeTouched.current = true;
+    key.current = newFollowUpKey(); setValues((v) => ({ ...v, [name]: e.target.value }));
+  };
   const describe = (name: keyof FormValues) => (errors[name] ? `fu-${name}-error` : undefined);
   const known = assignees.some((a) => a.id === values.assignee);
 

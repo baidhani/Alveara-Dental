@@ -1,0 +1,81 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W24",
+ "config": "playwright.flow.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "patient-flow-real-backend.spec.ts",
+   "title": "SETUP: the practice (two providers, the dentist linked to Dr. Rivera, two operatories, an exam type) and patients",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-flow-real-backend.spec.ts",
+   "title": "CHECK-IN: the receptionist confirms and checks a patient in from the calendar; the status shows on the drawer, the calendar and the server",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-flow-real-backend.spec.ts",
+   "title": "COMPLETE: the dentist treats, the receptionist resolves the checkout in the drawer and completes; a finished visit still holds its time",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-flow-real-backend.spec.ts",
+   "title": "NO SHORTCUTS: STORY-011's 'check in, then complete' and 'skip treatment' are refused on every route, and nothing changes",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-flow-real-backend.spec.ts",
+   "title": "REFUSALS: repeats, a missing or stale version, a cancelled appointment and an unknown one behave and change nothing",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-flow-real-backend.spec.ts",
+   "title": "STALE EDIT: a second user moves the patient first; a repeat of their move is a quiet no-op, a different move is reported and not applied, and Reload shows the real state",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-flow-real-backend.spec.ts",
+   "title": "RACE: six people pressing Check in at once produce exactly one check-in",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-flow-real-backend.spec.ts",
+   "title": "PERMISSIONS: the dentist sees where the patient is and may not do front-desk moves (403, also on the legacy route); billing has no Calendar and no way in",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-flow-real-backend.spec.ts",
+   "title": "KEYBOARD: a patient can be confirmed and checked in without a mouse",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-flow-real-backend.spec.ts",
+   "title": "ACCEPTANCE: every status change is in the audit log with the user, and in the appointment's history, with no patient details",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-flow-real-backend.spec.ts",
+   "title": "REASON STEPS: undo check-in and cancel are steps of the drawer; a typed reason is kept; a conflict is said inside and Reload keeps the step; Back stores nothing",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-flow-real-backend.spec.ts",
+   "title": "DRAWER STEPS: Complete visit and Change provider or room are steps of the drawer; Complete waits for checkout; Back stores nothing; each change is stored once",
+   "status": "passed"
+  }
+ ]
+}
