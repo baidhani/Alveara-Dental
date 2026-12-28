@@ -335,7 +335,7 @@ test("[S07.0160] Step 159 a past target date is saved only after confirming; it 
   const row = exam.locator("li.alv-tp__item", { has: dentist.getByText("L5000", { exact: true }) });
   await expect(row.getByText("Overdue")).toBeVisible();
   await expect(row.getByTestId("booking")).toHaveText(/Not booked\.|so it is not booked\./);
-  await exam.getByRole("button", { name: "Show patient copy" }).click();
+  await exam.getByRole("button", { name: "Patient copy", exact: true }).click();   // ALV-N038 (b18cf2d1): was "Show patient copy"
   await expect(dentist.getByRole("region", { name: /Patient copy/ })).toContainText("Plan reference: ALICE-EXAM-1");
 
   await expect.poll(async () => (await followUps()).filter((f) => f.sourcePlanItemId === l5000.id && f.status === "Open").length,

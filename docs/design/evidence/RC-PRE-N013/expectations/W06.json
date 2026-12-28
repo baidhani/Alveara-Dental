@@ -1,0 +1,75 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W06",
+ "config": "playwright.billing-ledger.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "billing-ledger-real-backend.spec.ts",
+   "title": "SETUP: Ann has two completed procedures (PERIO-1 at 120 and SCALE-1 at 70) and Bo is a second patient",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "billing-ledger-real-backend.spec.ts",
+   "title": "PAYMENT ALLOCATION: a payment is applied to the charge chosen and the rest stays unapplied; an over-allocation is refused beside its charge",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "billing-ledger-real-backend.spec.ts",
+   "title": "APPLYING THE REST: what a payment still holds goes to the oldest open charge, and nothing already recorded changes",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "billing-ledger-real-backend.spec.ts",
+   "title": "REVERSAL: a payment is reversed by a new entry, its allocations are released, and the original stays in the history marked as reversed",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "billing-ledger-real-backend.spec.ts",
+   "title": "A charge that payments are applied to cannot be reversed until they are; then the history is verified from the preserved entries",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "billing-ledger-real-backend.spec.ts",
+   "title": "RESPONSIBILITY: a registered guarantor is followed until billing records one; the two stay independent; the guarantor sees the account and can be recorded as the payer",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "billing-ledger-real-backend.spec.ts",
+   "title": "PAYMENT METHODS: billing adds a named method, uses it, then stops using it; the old payment keeps showing it",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "billing-ledger-real-backend.spec.ts",
+   "title": "a payment made from an out-of-date second screen is a conflict that records nothing",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "billing-ledger-real-backend.spec.ts",
+   "title": "FAILURE PATH: when the log cannot be written nothing is recorded and billing is told so, then the same reversal works",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "billing-ledger-real-backend.spec.ts",
+   "title": "a dentist reads the ledger with what each entry stands for but is offered no way to change it; a hygienist has no billing tab",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "billing-ledger-real-backend.spec.ts",
+   "title": "the API refuses what the screen does not offer: a missing CSRF token, reversing a reversal or twice, and a payment applied for more than it holds",
+   "status": "passed"
+  }
+ ]
+}

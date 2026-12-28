@@ -1,0 +1,15 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "F-msedge-W31",
+ "config": "playwright.mfa-qr.config.ts",
+ "browser": "msedge",
+ "tests": [
+  {
+   "project": "msedge",
+   "file": "mfa-qr-enrolment-real-backend.spec.ts",
+   "title": "S48/S52 a recovered Deployment Administrator must enrol with the QR, then signs in with a code",
+   "status": "passed"
+  }
+ ]
+}

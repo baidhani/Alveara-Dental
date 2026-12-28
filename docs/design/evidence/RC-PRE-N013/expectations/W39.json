@@ -1,0 +1,51 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W39",
+ "config": "playwright.patients.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "patient-registration-real-backend.spec.ts",
+   "title": "front desk reaches Register Patient from the nav; the form marks required fields and scans clean in both themes",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-registration-real-backend.spec.ts",
+   "title": "ACCEPTANCE 2: an incomplete registration prompts for each required field and stores nothing",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-registration-real-backend.spec.ts",
+   "title": "ACCEPTANCE 1: a valid registration captures demographics and contact details (read back from the real API)",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-registration-real-backend.spec.ts",
+   "title": "FAILURE PATH: registering the same person again is refused and names the existing record",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-registration-real-backend.spec.ts",
+   "title": "keyboard-only: the whole form can be completed and submitted without a mouse",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-registration-real-backend.spec.ts",
+   "title": "ACCEPTANCE 3: the audit trail records each registration with the user and a timestamp (and no patient details)",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-registration-real-backend.spec.ts",
+   "title": "a dentist (no RegisterPatients) has no nav link and is denied the page and the API",
+   "status": "passed"
+  }
+ ]
+}

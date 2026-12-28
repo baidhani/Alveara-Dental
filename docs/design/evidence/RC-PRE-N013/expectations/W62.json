@@ -1,0 +1,57 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W62",
+ "config": "playwright.work-queue.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "work-queue-real-backend.spec.ts",
+   "title": "SETUP: a practice, a patient whose last completed visit was months ago",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "work-queue-real-backend.spec.ts",
+   "title": "OFF BY DEFAULT: with recall off the queue stays empty however many passes run, and the settings page says so",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "work-queue-real-backend.spec.ts",
+   "title": "PERMISSION: a role that may not manage recall is turned away from the settings page and the API",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "work-queue-real-backend.spec.ts",
+   "title": "TURN ON: the office manager checks the numbers, turns recall on, and the system makes ONE recall task for the lapsed patient",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "work-queue-real-backend.spec.ts",
+   "title": "WORK QUEUE: the dentist finds the unassigned recall, takes it, raises its priority and completes it",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "work-queue-real-backend.spec.ts",
+   "title": "STALE: a change made on an out-of-date view is explained and nothing is overwritten",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "work-queue-real-backend.spec.ts",
+   "title": "TIMELINE: the patient's follow-ups page tells the whole story, the system's part as the system's",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "work-queue-real-backend.spec.ts",
+   "title": "AUDIT: a role without follow-up access is refused the timeline, and the audit trail names every action",
+   "status": "passed"
+  }
+ ]
+}

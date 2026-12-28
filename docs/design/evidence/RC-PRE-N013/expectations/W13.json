@@ -1,0 +1,63 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W13",
+ "config": "playwright.clinical.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "clinical-real-backend.spec.ts",
+   "title": "ACCESS: the clinical team sees the Clinical tab; front desk, billing and the practice manager do not and cannot read it; an assistant reads but cannot write",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "clinical-real-backend.spec.ts",
+   "title": "ACCEPTANCE 1: a dentist documents an encounter - medical and dental history, an allergy and a medication - each saved as it is made",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "clinical-real-backend.spec.ts",
+   "title": "INCOMPLETE DOCUMENTATION: a note with sections still not addressed cannot be finalized; 'reviewed - none reported' completes it without inventing an entry",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "clinical-real-backend.spec.ts",
+   "title": "ACCEPTANCE 2: a finalized encounter cannot be changed, and an addendum is added beside the untouched original",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "clinical-real-backend.spec.ts",
+   "title": "DATA LOSS: a response lost after the server stored an addendum keeps the typed text and a retry cannot add it twice",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "clinical-real-backend.spec.ts",
+   "title": "CONCURRENCY: a second clinician's stale screen is refused with the conflict banner; what they typed survives the reload and then saves",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "clinical-real-backend.spec.ts",
+   "title": "KEYBOARD: an allergy can be recorded without a mouse",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "clinical-real-backend.spec.ts",
+   "title": "SCOPE: another patient's list never shows this patient's encounters, and an encounter opened under the wrong patient is not found",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "clinical-real-backend.spec.ts",
+   "title": "TRUST: every change is in the audit log with the user and a time, and no clinical content is in it",
+   "status": "passed"
+  }
+ ]
+}

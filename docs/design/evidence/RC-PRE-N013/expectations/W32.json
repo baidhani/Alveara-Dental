@@ -1,0 +1,87 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W32",
+ "config": "playwright.notifications.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "notifications-real-backend.spec.ts",
+   "title": "SETUP: a patient exists",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "notifications-real-backend.spec.ts",
+   "title": "BELL: a Normal message is counted by the bell and raises no banner",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "notifications-real-backend.spec.ts",
+   "title": "BANNER: an Urgent message raises a generic, dismissible banner that carries no subject and returns after sign-in",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "notifications-real-backend.spec.ts",
+   "title": "RECEIPT: opening a message shows the sender when it was read, and the message stays unchanged",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "notifications-real-backend.spec.ts",
+   "title": "HISTORY: a read notice moves to history, can be hidden, and stays in the administrator's metadata history without any text",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "notifications-real-backend.spec.ts",
+   "title": "LINK: a patient link resolves through the server and opens the patient",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "notifications-real-backend.spec.ts",
+   "title": "DUPLICATE: a confirmed duplicate import reaches the administrator and the office manager exactly once, and not the dentist",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "notifications-real-backend.spec.ts",
+   "title": "BREAK-GLASS: one message opens only with a reason and a confirmation, every attempt is audited, and no text reaches the audit log",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "notifications-real-backend.spec.ts",
+   "title": "BREAK-GLASS DIALOG: the review opens through a dialog; a refusal is said inside; Escape asks; the result shows on the page once",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "notifications-real-backend.spec.ts",
+   "title": "DB: the database itself refuses to change or delete a message or a notification, and to hide an unread one",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "notifications-real-backend.spec.ts",
+   "title": "ACCESSIBILITY: the bell, notifications, messages, thread, compose and administrator screens pass an axe scan in both themes",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "notifications-real-backend.spec.ts",
+   "title": "SLICE 5 PART A: the Sent row names recipients and readers, Reply is addressed to the sender, and the thread reads as a conversation",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "notifications-real-backend.spec.ts",
+   "title": "SLICE 5 PART B: hidden notices are listed and shown again, Clear history asks first, and the bell follows the page at once",
+   "status": "passed"
+  }
+ ]
+}

@@ -146,8 +146,8 @@ test("restore page: at a 375 px phone width there is no horizontal scroll", asyn
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
-// ALV-N027 F6 row 12: Details is read-only; Edit details opens /patients/{id}/details/edit. Save returns to Details with focus on its heading; Cancel
-// focuses Edit details; a deep link and a refresh load the form; 375 px has no horizontal scroll. Other workspace reads get empty answers (not under test).
+// ALV-N027 F6 row 12: Details is read-only; Edit details opens /patients/{id}/details/edit. Save and Cancel return to Details with focus on
+// Edit details (ALV-N039 addendum R02); a deep link and a refresh load the form; 375 px has no horizontal scroll. Other workspace reads get empty answers (not under test).
 const PATIENT = "aaaaaaaa-0000-0000-0000-000000000001";
 async function mockPatient(page: Page, puts: unknown[]) {
   const patient = { id: PATIENT, mrn: 1001, firstName: "Ann", middleName: "", lastName: "Lee", dateOfBirth: "1985-03-09", sex: "Female", phone: "555-010-0100", email: "",
@@ -166,7 +166,7 @@ async function mockPatient(page: Page, puts: unknown[]) {
   });
 }
 
-test("patient details: Edit details opens its own page; Save is sent once and returns with focus on the Details heading", async ({ page }) => {
+test("patient details: Edit details opens its own page; Save is sent once and returns with focus on Edit details", async ({ page }) => {
   const puts: unknown[] = [];
   await mockPatient(page, puts);
   await page.goto(`/patients/${PATIENT}`);
@@ -177,7 +177,7 @@ test("patient details: Edit details opens its own page; Save is sent once and re
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page).toHaveURL(new RegExp(`/patients/${PATIENT}$`));
   await expect(page.getByText("Patient details saved.")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Details", exact: true })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Edit details" })).toBeFocused();   // ALV-N039 addendum R02: Save, like Cancel, returns focus to Edit details
   expect(puts).toHaveLength(1);
   expect(puts[0]).toMatchObject({ city: "Dallas", rowVersion: "v1" });
 });

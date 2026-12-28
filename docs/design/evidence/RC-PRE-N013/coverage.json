@@ -1,0 +1,329 @@
+{
+  "generator": "docs/design/evidence/RC-PRE-N013/build_coverage.py",
+  "n028Rows": 121,
+  "newRows": 15,
+  "automated": 10,
+  "manual": 5,
+  "chain": {
+    "step": "X",
+    "window": 2,
+    "script": "scripts\\Invoke-AccumulatedChain.ps1",
+    "expect": "docs/design/evidence/RC-PRE-N013/expectations/X.json",
+    "manifestSteps": 209,
+    "stage08Steps": 5,
+    "stage13Steps": 19
+  },
+  "rows": [
+    {
+      "id": "N38-1",
+      "story": "ALV-N038",
+      "evidence": "automated",
+      "steps": [
+        "C-1",
+        "C-2",
+        "C-3",
+        "C-4",
+        "C-5",
+        "M"
+      ],
+      "manual": "",
+      "windows": [
+        1,
+        2
+      ],
+      "note": "client checks and the full mocked suite",
+      "obligation": "N38-1. Client on the integrated candidate: full vitest, `tsc -b`, oxlint, production build; the full mocked Playwright suite where it reaches the treatment-plan tab"
+    },
+    {
+      "id": "N38-2",
+      "story": "ALV-N038",
+      "evidence": "automated",
+      "steps": [
+        "W60",
+        "W59",
+        "W61",
+        "W15",
+        "W14",
+        "W23",
+        "W18",
+        "W17",
+        "W05",
+        "W06",
+        "W07",
+        "W08",
+        "V-2",
+        "W36",
+        "X"
+      ],
+      "manual": "",
+      "windows": [
+        2
+      ],
+      "note": "treatment-plans-complete, treatment-plan-integrity, treatment-plans; completion, completion-adoption, finalized-encounter, diagnoses, diagnoses-structure, billing*, slice2-matrix (V-2), patient-export-package; chain",
+      "obligation": "N38-2. Real-backend walkthroughs on the candidate's own build: `treatment-plans-complete`, `treatment-plan-integrity`, `treatment-plans` and their neighbours (`completion`, `completion-adoption`, `finalized-encounter`, `diagnoses`, `diagnoses-structure`, `billing*`, `slice2-matrix`, `patient-export-package`) and the accumulated chain"
+    },
+    {
+      "id": "N38-3",
+      "story": "ALV-N038",
+      "evidence": "manual",
+      "steps": [],
+      "manual": "O-2: treatment-plan steps (1)-(6) as reworded in the ledger row",
+      "windows": [],
+      "note": "owner's final manual E2E",
+      "obligation": "N38-3. Final manual E2E: treatment-plan steps reworded for the new layout. (1) \"Show revision history\" -> open the plan's **Versions** tab; (2) \"Show activity\" -> open the **Activity** tab; (3) \"Show patient copy\" -> **Patient copy** in the plan header, and closing it returns to the tab you were on; (4) rationale, explanation for the patient, who created the plan and the full estimate wording -> open **Plan details**; (5) all plan actions are in the plan header, above the tabs; (6) new phone-width step: move along the tabs with the arrow keys, press Enter, and check that the focused tab stays visible; also: after a failed Activity or Versions load, selecting another tab and then that tab again retries"
+    },
+    {
+      "id": "N42-1",
+      "story": "ALV-N042",
+      "evidence": "automated",
+      "steps": [
+        "C-1",
+        "C-2",
+        "C-3",
+        "C-4",
+        "C-5",
+        "M"
+      ],
+      "manual": "",
+      "windows": [
+        1,
+        2
+      ],
+      "note": "client checks and the full mocked suite",
+      "obligation": "N42-1. Client on the integrated candidate: full vitest, `tsc -b`, oxlint, production build; the full mocked Playwright suite where it reaches the patient workspace tabs or prescriptions"
+    },
+    {
+      "id": "N42-2",
+      "story": "ALV-N042",
+      "evidence": "automated",
+      "steps": [
+        "W47",
+        "W48",
+        "W01",
+        "X"
+      ],
+      "manual": "",
+      "windows": [
+        2
+      ],
+      "note": "prescription-workflow, prescriptions, a3-display; chain with stages 8 and 13",
+      "obligation": "N42-2. Real-backend walkthroughs on the candidate's own build: `prescription-workflow`, `prescriptions` (now the legacy-API proof) and `a3-display`; plus the accumulated chain with the changed stages **8** (both list visits now `/prescriptions`) and **13** (the TABS group is one tab; the old `prescription-composer` URL lands on `/prescriptions`). Stages 8 and 13 are type- and lint-checked but not yet run"
+    },
+    {
+      "id": "N42-3",
+      "story": "ALV-N042",
+      "evidence": "manual",
+      "steps": [],
+      "manual": "O-2: prescription steps (1)-(8) as reworded in the ledger row",
+      "windows": [],
+      "note": "owner's final manual E2E",
+      "obligation": "N42-3. Final manual E2E: prescription steps reworded. (1) \"Write a prescription\" -> **Prescriptions -> New prescription**, or **Continue draft {medication}**; (2) remove the quick-form steps; check that an existing quick entry shows \"Amend it to add them; it cannot be printed until then.\"; (3) save a new draft and see the address change to `/drafts/...`, then reload it; (4) an old `/prescription-composer` bookmark lands on the list; (5) as a hygienist, a draft link lands on the list; (6) another patient's draft link shows \"This draft does not belong to this patient.\"; (7) after Finalize, the new record is focused; (8) a 390 px pass over the list and the composer: Tab and Shift+Tab through the list with nothing focused hidden, and reach \"I have read the changes\" and the own-words box by keyboard; (9) press Amend, move to another patient before it opens: you stay there, and the draft is in the first patient's Drafts"
+    },
+    {
+      "id": "N37-1",
+      "story": "ALV-N037",
+      "evidence": "automated",
+      "steps": [
+        "C-1",
+        "C-2",
+        "C-3",
+        "C-4",
+        "C-5",
+        "M"
+      ],
+      "manual": "",
+      "windows": [
+        1,
+        2
+      ],
+      "note": "client checks and the full mocked suite",
+      "obligation": "N37-1. Client on the integrated candidate: full vitest, `tsc -b`, oxlint, production build; the mocked Playwright suite where it reaches patient Safety"
+    },
+    {
+      "id": "N37-2",
+      "story": "ALV-N037",
+      "evidence": "automated",
+      "steps": [
+        "W53",
+        "W21",
+        "X"
+      ],
+      "manual": "",
+      "windows": [
+        2
+      ],
+      "note": "safety, encounter-chart; chain (stages 5 and 11 run as part of the whole chain)",
+      "obligation": "N37-2. Real-backend walkthroughs on the candidate's own build: `safety` and `encounter-chart`; plus the accumulated chain, whose stages **5** (Safety content on default Alerts) and **11** (\"Resolved alerts (n)\" in default Alerts) are unaffected by analysis and not run"
+    },
+    {
+      "id": "N37-3",
+      "story": "ALV-N037",
+      "evidence": "manual",
+      "steps": [],
+      "manual": "O-2: Safety steps (1)-(7), base script step 4.06",
+      "windows": [],
+      "note": "owner's final manual E2E",
+      "obligation": "N37-3. Final manual E2E: Safety steps reworded. (1) step 4.06: add an alert on **Alerts**; open **Clearances** and request a clearance; (2) the tab counts \"Alerts (n active)\" and \"Clearances (n open)\" match the safety strip and follow a resolve; (3) with Clearances open, refresh: Clearances stays; (4) Back leaves Safety; (5) \"Open safety details\" opens Alerts; (6) arrow keys move between the tabs and Enter or Space selects; (7) a 390 px pass over both tabs: no sideways scroll, and Tab and Shift+Tab never put focus under the status line"
+    },
+    {
+      "id": "N39-1",
+      "story": "ALV-N039 Phase A",
+      "evidence": "automated",
+      "steps": [
+        "C-1",
+        "C-2",
+        "C-3",
+        "C-4",
+        "C-5",
+        "M"
+      ],
+      "manual": "",
+      "windows": [
+        1,
+        2
+      ],
+      "note": "client checks and the full mocked suite",
+      "obligation": "N39-1. Client on the integrated candidate: full vitest, `tsc -b`, oxlint, production build; the mocked Playwright suite where it reaches the shell menu or patient Details"
+    },
+    {
+      "id": "N39-2",
+      "story": "ALV-N039 Phase A",
+      "evidence": "automated",
+      "steps": [
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "W05",
+        "W06",
+        "W07",
+        "W08",
+        "W09",
+        "W10",
+        "W11",
+        "W12",
+        "W13",
+        "W14",
+        "W15",
+        "W16",
+        "W17",
+        "W18",
+        "W19",
+        "W20",
+        "W21",
+        "W22",
+        "W23",
+        "W24",
+        "W25",
+        "W26",
+        "W27",
+        "W28",
+        "W29",
+        "W30",
+        "W31",
+        "W32",
+        "W33",
+        "W34",
+        "W35",
+        "W36",
+        "W37",
+        "W38",
+        "W39",
+        "W40",
+        "W41",
+        "W42",
+        "W43",
+        "W44",
+        "W45",
+        "W46",
+        "W47",
+        "W48",
+        "W49",
+        "W50",
+        "W51",
+        "W52",
+        "W53",
+        "W54",
+        "W55",
+        "W56",
+        "W57",
+        "W58",
+        "W59",
+        "W60",
+        "W61",
+        "W62",
+        "W63",
+        "X"
+      ],
+      "manual": "",
+      "windows": [
+        2
+      ],
+      "note": "patient-workspace (W63), patient-registration (W39, patients config) and every walkthrough that opens a sidebar group: all W01-W63; chain",
+      "obligation": "N39-2. Real-backend walkthroughs on the candidate's own build: `patient-workspace`, `patient-registration`, and every walkthrough that opens a sidebar group (the groups now start closed except the current page's group); plus the accumulated chain"
+    },
+    {
+      "id": "N39-3",
+      "story": "ALV-N039 Phase A",
+      "evidence": "manual",
+      "steps": [],
+      "manual": "O-2: actual 200 % browser zoom on Details and the sidebar; items (2)-(5)",
+      "windows": [],
+      "note": "owner's final manual E2E",
+      "obligation": "N39-3. Final manual E2E: (1) the **actual 200 % browser zoom** check on patient Details and the sidebar (only viewport reflow was checked); (2) Details: MRN and Edit details on one row, Personal and Contact cards, and Patient status with its Active/Inactive badge inside Personal details; (3) after Save, focus is on Edit details; (4) Reactivate by keyboard: focus returns to Deactivate patient, but stays on any control you moved to while it was saving; (5) sidebar: groups open only for the current page, the Dashboard-row toggle, and the current-page marker on a closed group"
+    },
+    {
+      "id": "N39-4",
+      "story": "ALV-N039 Phase B",
+      "evidence": "automated",
+      "steps": [
+        "C-1",
+        "C-2",
+        "C-3",
+        "C-4",
+        "C-5",
+        "M"
+      ],
+      "manual": "",
+      "windows": [
+        1,
+        2
+      ],
+      "note": "client checks and the full mocked suite",
+      "obligation": "N39-4. Client on the integrated candidate (Phase B): full vitest, `tsc -b`, oxlint, production build; the mocked Playwright suite where it reaches the patient workspace tabs"
+    },
+    {
+      "id": "N39-5",
+      "story": "ALV-N039 Phase B",
+      "evidence": "automated",
+      "steps": [
+        "W63",
+        "W47",
+        "W25",
+        "W48",
+        "W53",
+        "W05",
+        "W06",
+        "W07",
+        "W08",
+        "X"
+      ],
+      "manual": "",
+      "windows": [
+        2
+      ],
+      "note": "patient-workspace, prescription-workflow, follow-ups, prescriptions, safety, billing walkthroughs; chain",
+      "obligation": "N39-5. Real-backend walkthroughs on the candidate's own build (Phase B): `patient-workspace`, `prescription-workflow`, `follow-ups`, `prescriptions`, `safety` and the billing walkthroughs; plus the accumulated chain"
+    },
+    {
+      "id": "N39-6",
+      "story": "ALV-N039 Phase B",
+      "evidence": "manual",
+      "steps": [],
+      "manual": "O-2: actual 200 % browser zoom on the sub-tab strip and pills; items (2)-(5), including the screen-reader check",
+      "windows": [],
+      "note": "owner's final manual E2E",
+      "obligation": "N39-6. Final manual E2E (Phase B): (1) the **actual 200 % browser zoom** check on the sub-tab strip and count pills; (2) Grouped and All tabs at 1440 and 390 px, light and dark: tinted strip, selected fill and accent line, decorative rule, focus outline distinct from selection; (3) complete a follow-up and finalize a prescription: the counts update without a reload, and the tab names are read unchanged by a screen reader; (4) an exact multi-digit count (for example 12) displays on one line (unit-covered only); (5) Hygienist sees the Prescriptions tab with no count; FrontDesk has no Prescriptions tab"
+    }
+  ]
+}

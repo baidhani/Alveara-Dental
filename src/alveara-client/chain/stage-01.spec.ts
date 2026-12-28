@@ -5,6 +5,7 @@ import path from "node:path";
 import { test, expect } from "./harness";   // G9 R01: every step runs under the 14.e / 14.f checks
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import { createAccount } from "../e2e/support/testAccounts";
+import { openMenuGroupOf, openShellMenuIfFolded } from "../e2e/support/shellMenu";
 
 // ALV-N020 stage 1 (sign-in, accounts and session) and the minimal part of stage 2 (two patients) of the accumulated chain (R05 PKG-02/PKG-03, cases
 // 1.01-1.06, 1.10-1.12, F-021, F-037, and the outage case 13.05: since R02 the runner really stops and restarts its own API on the step's request). Runs only through scripts/Invoke-AccumulatedChain.ps1, after stage 0 created
@@ -105,6 +106,8 @@ test("[S01.0020] 1.02 a wrong password and an unknown name get the same plain re
 test("[S01.0030] 1.03 the administrator signs in (with spaces around the name, F-151) and sees the admin menu", async () => {
   await signIn(admin, `  ${ADMIN} `, ADMIN_PASSWORD);
   await expect(admin.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  await openShellMenuIfFolded(admin);                               // ALV-N039: the menu groups load closed; the entry sits in Administration
+  await openMenuGroupOf(admin, "Security administration");
   await expect(admin.getByRole("link", { name: "Security Administration" })).toBeVisible();
   ids.dentist = await createUser("chain-dentist", "Dentist");
   ids.front = await createUser("chain-front", "FrontDesk");

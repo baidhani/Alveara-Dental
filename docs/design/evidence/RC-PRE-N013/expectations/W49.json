@@ -1,0 +1,75 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W49",
+ "config": "playwright.procedures.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "procedures-real-backend.spec.ts",
+   "title": "billing finds the catalog in the navigation and adds a procedure with its fee",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "procedures-real-backend.spec.ts",
+   "title": "a fee change is a new version: the old fee stays readable, and the history says who and why",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "procedures-real-backend.spec.ts",
+   "title": "inactivating needs a reason, removes it from planning, and reactivating restores it",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "procedures-real-backend.spec.ts",
+   "title": "a dentist can read the catalog but is offered no way to change it",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "procedures-real-backend.spec.ts",
+   "title": "a hygienist has no catalog link and is told permission is needed at the address",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "procedures-real-backend.spec.ts",
+   "title": "the API refuses what the screen does not offer",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "procedures-real-backend.spec.ts",
+   "title": "a CDT code must name the licensed source it came from: refused without one on screen and at the API, accepted with one",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "procedures-real-backend.spec.ts",
+   "title": "STORY-014 failure path: when the change cannot be logged nothing is saved and billing is told so, what was typed is kept, and the same save works once the log is back",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "procedures-real-backend.spec.ts",
+   "title": "PART C: Add a procedure sits above the list; a duplicate code is refused naming the code system as the form does",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "procedures-real-backend.spec.ts",
+   "title": "PART E: the CDT hint follows the code system; a negative fee is refused with its own message on screen and at the API",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "procedures-real-backend.spec.ts",
+   "title": "PART F: deactivating through the screen keeps the /inactivate route, the ProcedureInactivated audit name and the stored Inactivated value",
+   "status": "passed"
+  }
+ ]
+}

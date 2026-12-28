@@ -1,0 +1,39 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W03",
+ "config": "playwright.account-bootstrap.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "account-bootstrap-real-backend.spec.ts",
+   "title": "S14-a an administrator of an upgraded practice designates the Practice Owner through the transition notice",
+   "status": "skipped"
+  },
+  {
+   "project": "chromium",
+   "file": "account-bootstrap-real-backend.spec.ts",
+   "title": "S14-b first-run setup: the installer's token on the setup page creates the Deployment Administrator, the server restarts, then sign-in",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "account-bootstrap-real-backend.spec.ts",
+   "title": "S14-c the setup page refuses once setup is complete",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "account-bootstrap-real-backend.spec.ts",
+   "title": "S14-d the Deployment Administrator adds the Practice Owner as a staff member and gets a temporary password once",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "account-bootstrap-real-backend.spec.ts",
+   "title": "S14-e the new staff member's first sign-in requires choosing a password, then the app opens",
+   "status": "passed"
+  }
+ ]
+}

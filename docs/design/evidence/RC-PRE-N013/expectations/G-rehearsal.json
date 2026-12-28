@@ -1,0 +1,22 @@
+{
+ "note": "ALV-N028 Stage 1 R02: what the S2-G rehearsal (scripts/stage2/Invoke-MigrationRehearsal.ps1) must find. Every value is derived from the migrations themselves; the derivation of the guarded refusal is in docs/design/evidence/ALV-N028/stage1/f2/F2_REHEARSAL_DERIVATION.md.",
+ "sqlInstance": ".\\SQLEXPRESS",
+ "baselineCommit": "115821d",
+ "baseline": "20261029043602_AddReportBaselines",
+ "baselineCount": 61,
+ "head": "20261213204153_RepairMergeGuardDrift",
+ "headCount": 106,
+ "phases": [
+  { "name": "a-baseline", "at": "20261029043602_AddReportBaselines", "script": "phase-a-baseline.sql", "changes": [] },
+  { "name": "b-before-u108", "at": "20261211161237_AddLateArrivalAndNoShow", "script": "phase-b-before-u108.sql", "changes": ["UserAccounts.b", "StaffProfiles.b"] }
+ ],
+ "minimumPostconditions": 30,
+ "roundTrip": { "target": "20261211161237_AddLateArrivalAndNoShow", "migrations": ["20261212040610_AddStaffCreateRequestHash", "20261213164657_AddHistoryRecordSequence", "20261213204153_RepairMergeGuardDrift"] },
+ "guardedRollback": {
+  "useScript": "head-use.sql",
+  "use": "an administrator grants a staff member a permission after the upgrade (one AccountPermissionGrants row)",
+  "migration": "20261112210440_AddLoginPresentation",
+  "errorNumber": 51276,
+  "source": "src/Alveara.Api/Migrations/20261112210440_AddLoginPresentation.cs, Down: IF EXISTS (SELECT 1 FROM [AccountPermissionGrants]) OR EXISTS (SELECT 1 FROM [LoginBackgroundImages]) THROW 51276"
+ }
+}

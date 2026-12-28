@@ -1,0 +1,39 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W28",
+ "config": "playwright.late-no-show.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "late-no-show-real-backend.spec.ts",
+   "title": "SETUP: practice, provider with weekday hours, two patients booked at 08:00 and 09:00 today",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "late-no-show-real-backend.spec.ts",
+   "title": "CHECK 1: automatic no-show and the fee are opt-in, and turning them on never reaches back to an appointment that had already started",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "late-no-show-real-backend.spec.ts",
+   "title": "CHECK 2: a late arrival shows the Late badge on the calendar and the visit board, and the desk's notice is Open and Important",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "late-no-show-real-backend.spec.ts",
+   "title": "CHECK 3: the automatic no-show is recorded by System, the notice resolves, and the fee is posted to the patient's account",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "late-no-show-real-backend.spec.ts",
+   "title": "CHECK 4: the fee is reversed with a reason and the ledger stays consistent",
+   "status": "passed"
+  }
+ ]
+}

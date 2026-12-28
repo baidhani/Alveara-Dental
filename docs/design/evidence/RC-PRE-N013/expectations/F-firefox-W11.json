@@ -1,0 +1,87 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "F-firefox-W11",
+ "config": "playwright.calendar.config.ts",
+ "browser": "firefox",
+ "tests": [
+  {
+   "project": "firefox",
+   "file": "calendar-real-backend.spec.ts",
+   "title": "SETUP: the practice (two providers, two operatories, two types, a blocked lunch) and six patients",
+   "status": "passed"
+  },
+  {
+   "project": "firefox",
+   "file": "calendar-real-backend.spec.ts",
+   "title": "CALENDAR: the day view shows the practice's real provider and operatory assignments at the right time and size, with working hours and filters",
+   "status": "passed"
+  },
+  {
+   "project": "firefox",
+   "file": "calendar-real-backend.spec.ts",
+   "title": "BOOK + CONFLICTS: the drawer books an appointment; provider, operatory, patient, hours and blocked-time conflicts are each explained and nothing is booked",
+   "status": "passed"
+  },
+  {
+   "project": "firefox",
+   "file": "calendar-real-backend.spec.ts",
+   "title": "RESCHEDULE: moving an appointment through the drawer, a refused move, and the history that remembers where it went from and to",
+   "status": "passed"
+  },
+  {
+   "project": "firefox",
+   "file": "calendar-real-backend.spec.ts",
+   "title": "STALE EDIT: a second user moves the appointment first; the first user's change is reported and NOT applied, and Reload shows the real state",
+   "status": "passed"
+  },
+  {
+   "project": "firefox",
+   "file": "calendar-real-backend.spec.ts",
+   "title": "CONCURRENT EDITS: six appointments racing into one slot produce one winner; two users rescheduling the same appointment produce one change; no double booking",
+   "status": "passed"
+  },
+  {
+   "project": "firefox",
+   "file": "calendar-real-backend.spec.ts",
+   "title": "CANCEL: a cancellation needs a category (ALV-N021 A2; the note is optional), the appointment stays on the calendar marked cancelled (and holds no time), and its history is kept",
+   "status": "passed"
+  },
+  {
+   "project": "firefox",
+   "file": "calendar-real-backend.spec.ts",
+   "title": "NO-SHOW: not before the start time; once the start has passed the appointment is marked no-show, shown distinctly, and stays on the record",
+   "status": "passed"
+  },
+  {
+   "project": "firefox",
+   "file": "calendar-real-backend.spec.ts",
+   "title": "PATIENT OVERLAP + WEEK VIEW: a patient cannot be in two places at once; the week view puts overlapping providers side by side",
+   "status": "passed"
+  },
+  {
+   "project": "firefox",
+   "file": "calendar-real-backend.spec.ts",
+   "title": "PERMISSIONS: a dentist sees the calendar and appointment details but cannot change anything (the API returns 403); billing has no Calendar",
+   "status": "passed"
+  },
+  {
+   "project": "firefox",
+   "file": "calendar-real-backend.spec.ts",
+   "title": "KEYBOARD: an appointment can be rescheduled without a mouse",
+   "status": "passed"
+  },
+  {
+   "project": "firefox",
+   "file": "calendar-real-backend.spec.ts",
+   "title": "ACCEPTANCE: the audit trail holds every create, reschedule, cancel, no-show and refusal with user and time, and no patient details or reasons",
+   "status": "passed"
+  },
+  {
+   "project": "firefox",
+   "file": "calendar-real-backend.spec.ts",
+   "title": "DRAWER STEPS: Reschedule is a step of the drawer and the Note is protected; Back and discard store nothing; the move is stored once at the new time",
+   "status": "passed"
+  }
+ ]
+}

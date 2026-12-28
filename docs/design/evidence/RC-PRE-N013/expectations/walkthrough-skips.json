@@ -1,0 +1,14 @@
+{
+ "note": "ALV-N028 Stage 1 R02: the only walkthrough skips Stage 2 accepts, by exact title (contract 3.9 and 7). Each is a database-state skip declared by test.skip in the spec: account-bootstrap-real-backend.spec.ts lines 75, 104, 129, 138, 174 and server-states-real-backend.spec.ts lines 10, 21.",
+ "skips": {
+  "W02": [
+   "S14-b first-run setup: the installer's token on the setup page creates the Deployment Administrator, the server restarts, then sign-in",
+   "S14-c the setup page refuses once setup is complete",
+   "S14-d the Deployment Administrator adds the Practice Owner as a staff member and gets a temporary password once",
+   "S14-e the new staff member's first sign-in requires choosing a password, then the app opens"
+  ],
+  "W03": ["S14-a an administrator of an upgraded practice designates the Practice Owner through the transition notice"],
+  "W55": ["S21 upgrade required: only the upgrade message, no sign-in"],
+  "W56": ["S21 not installed: only the installer message, no sign-in"]
+ }
+}

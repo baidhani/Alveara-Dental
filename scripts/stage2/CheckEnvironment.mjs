@@ -1,5 +1,6 @@
 // ALV-N028 Stage 2 component S2-E (contract R02 section 3.1): read-only precondition check at the start of every window.
-//   node scripts/stage2/CheckEnvironment.mjs --candidate <40-hex sha> --pins <environment.json> --out <result.json>
+//   node scripts/stage2/CheckEnvironment.mjs --candidate <40-hex sha> --pins <environment.json> --out <result.json> [--coverage <repo-relative script.py>]
+// --coverage (RC-PRE-N013, owner decision FR-2): the coverage generator whose --check this window requires; default the ALV-N028 one, unchanged.
 // Checks: HEAD = candidate and a clean tree; the product paths byte-equal to the approved preflight implementation, except owner-authorized files pinned by sha256; only allowed paths changed since it;
 // every pinned version; the PDF engine files' sha256; the register, chain manifest and ledger committed sha256 and register status counts; the coverage map --check;
 // no Alveara API, chain host, Vite, Playwright, Vitest or test-host process and the ports free; the npm registry answers (an unreachable audit source is a stop, not a pass).
@@ -14,6 +15,9 @@ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".
 const a = process.argv.slice(2);
 const opt = (n) => { const i = a.indexOf(`--${n}`); return i >= 0 ? a[i + 1] : undefined; };
 const candidate = opt("candidate"), pinsPath = opt("pins"), out = opt("out");
+const DEFAULT_COVERAGE = "docs/design/evidence/ALV-N028/stage1/build_stage1_coverage.py";
+const coverage = opt("coverage") ?? DEFAULT_COVERAGE;
+if (path.isAbsolute(coverage) || coverage.includes("\\") || coverage.split("/").includes("..") || !existsSync(path.join(repo, coverage))) { console.error(`--coverage must name a repo-relative script that exists: ${coverage}`); process.exit(2); }
 if (!/^[0-9a-f]{40}$/.test(candidate ?? "") || !pinsPath || !out) { console.error("usage: --candidate <sha> --pins <json> --out <json>"); process.exit(2); }
 const pins = JSON.parse(readFileSync(path.isAbsolute(pinsPath) ? pinsPath : path.join(repo, pinsPath), "utf8"));
 const checks = [];
@@ -75,8 +79,8 @@ const register = JSON.parse(execFileSync("git", ["show", `${candidate}:docs/stab
 const entries = register.entries ?? register.exceptions ?? register;
 const counts = {}; for (const e of entries) counts[e.status] = (counts[e.status] ?? 0) + 1;
 record("register status counts", JSON.stringify(counts) === JSON.stringify(pins.registerCounts), counts, pins.registerCounts);
-const cov = run("python", ["-I", "docs/design/evidence/ALV-N028/stage1/build_stage1_coverage.py", "--check"]);
-record("coverage map --check", cov.code === 0, firstLine(cov.out.split(/\r?\n/).slice(-1)[0] ?? ""), "exit 0");
+const cov = run("python", ["-I", coverage, "--check"]);
+record(coverage === DEFAULT_COVERAGE ? "coverage map --check" : `coverage map --check (${coverage})`, cov.code === 0, firstLine(cov.out.split(/\r?\n/).slice(-1)[0] ?? ""), "exit 0");
 
 // 5. Machine state.
 // Only the programs a run starts (node, dotnet, the test host, an API executable), never the shells that launched this check.

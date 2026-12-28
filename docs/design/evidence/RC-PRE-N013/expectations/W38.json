@@ -1,0 +1,51 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W38",
+ "config": "playwright.patient-portability.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "patient-portability-real-backend.spec.ts",
+   "title": "SETUP: the front desk registers a patient",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-portability-real-backend.spec.ts",
+   "title": "WHO MAY: only the administrator is offered the export; the administrator and the office manager are offered the import; the API refuses everyone else",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-portability-real-backend.spec.ts",
+   "title": "EXPORT: the administrator downloads the patient's file in the documented JSON layout",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-portability-real-backend.spec.ts",
+   "title": "INCORRECT FILE: the office manager's import of a broken file is rejected with every problem listed and nothing is stored",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-portability-real-backend.spec.ts",
+   "title": "CORRECTED FILE: the same file, correct and as another person, imports and links to the new record; the same file again creates nothing",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-portability-real-backend.spec.ts",
+   "title": "ALREADY REGISTERED: a file for a patient who is already in the system is refused with a link to the record",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-portability-real-backend.spec.ts",
+   "title": "THE LOG: the audit log shows every export and import action with the user and the time",
+   "status": "passed"
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "note": "RC-PRE-N013 DRAFT (2026-12-20, not frozen): the pinned environment S2-E checks at the start of each window of the pre-N013 regression. Derived from the ALV-N028 R26 pins (docs/design/evidence/ALV-N028/stage1/expectations/environment.json, unchanged). Owner FR-1: product paths must be byte-identical to 8361b154, so there are no authorized product exceptions. Owner FR-3: Edge and Chrome re-pinned to the versions read at preparation; re-read and confirm at the final preflight. Committed sha256 values are of the committed bytes; recompute .alveara/PROGRAM_REGRESSION_LEDGER.md on the final clean candidate if the freeze commit changes it.",
+ "approvedImplementation": "8361b154b5b1ee1fe8830821619e2f7193ce0487",
+ "productPaths": [
+  "src/Alveara.Api",
+  "src/Alveara.slnx",
+  "src/alveara-client/src",
+  "src/alveara-client/public",
+  "src/alveara-client/index.html",
+  "src/alveara-client/package.json",
+  "src/alveara-client/package-lock.json",
+  "src/alveara-client/vite.config.ts",
+  "src/alveara-client/tsconfig.json",
+  "src/alveara-client/tsconfig.app.json",
+  "src/alveara-client/tsconfig.node.json",
+  "src/alveara-client/.oxlintrc.json",
+  "build"
+ ],
+ "allowedChangedPrefixes": [
+  ".alveara/",
+  "PROGRESS.md",
+  "docs/",
+  "scripts/",
+  "tests/",
+  "src/alveara-client/e2e/",
+  "src/Alveara.Api.Tests/",
+  "src/alveara-client/playwright.",
+  "src/Alveara.Api.ChainHost/",
+  "src/alveara-client/chain/stage-01.spec.ts",
+  "src/alveara-client/chain/stage-05.spec.ts",
+  "src/alveara-client/chain/stage-07.spec.ts",
+  "src/alveara-client/chain/stage-13.spec.ts"
+ ],
+ "versions": {
+  "dotnetSdk": "11.0.101",
+  "dotnetEf": "10.0.12",
+  "node": "v24.19.0",
+  "npm": "11.17.0",
+  "playwright": "1.63.0",
+  "vitest": "5.0.2",
+  "playwrightBrowsers": "chromium-1243,chromium_headless_shell-1243,firefox-1543",
+  "edge": "159.0.4402.72",
+  "chrome": "159.0.8154.113",
+  "sqlServer": "17.0.1165.4|Express Edition (64-bit)",
+  "os": "Microsoft Windows 11 Pro 10.0.26300"
+ },
+ "sqlInstance": ".\\SQLEXPRESS",
+ "pdfEngineFolder": "C:\\.alvera-data\\Test-Data\\PdfEngine",
+ "committedSha256": {
+  "docs/stabilization/TRACKED_EXCEPTIONS.json": "144ec783a14510668ed17987c78c894d1ace735c79fbf4c4995ebd5e472d5ce7",
+  "docs/design/evidence/ALV-N028/g9/ALV-N028_G9_CHAIN_MANIFEST.json": "79963a7ba201987123c5bc0841ba92baf46cb11a95b3aafed9f914df09ead250",
+  "build/pdf-engine.manifest.json": "b9dfe4b0c34837abb1500b13087281aa2ddf466238fa93d668721e4344100fa3",
+  ".alveara/PROGRAM_REGRESSION_LEDGER.md": "c9707b45dce97c7f70d3c590339088434802e248d8cfe87d0bb8044d6af1d689"
+ },
+ "registerCounts": {
+  "CLOSED": 22
+ },
+ "ports": [
+  5072,
+  5173,
+  4173,
+  4174
+ ],
+ "authorizedProductExceptions": {
+  "src/alveara-client/src/pages/followups/FollowUpForm.tsx": {
+   "sha256": "440ce76a642ebb4f68ff2215f845487d9762f82ec1df4e4bd58c446fd728637d",
+   "authority": "U-149 late default-assignee fix; owner approval 2026-12-21 to carry it in RC-PRE-N013 R04"
+  },
+  "src/alveara-client/src/pages/followups/FollowUpScreens.test.tsx": {
+   "sha256": "e54209b8d402befa74e297cc0582ef462d1de11f2f9f1bb25cb9949fc6b05974",
+   "authority": "U-149 regression tests; owner approval 2026-12-21 to carry them in RC-PRE-N013 R04"
+  }
+ }
+}

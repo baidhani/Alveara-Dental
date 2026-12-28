@@ -263,9 +263,14 @@ export function multisetDiff(got, expected) {
  * given in the order the windows were run. PASS only if every planned window has exactly one passed, non-dry run, all on the same candidate and on the
  * frozen plan (planSha), each holding exactly its planned steps in plan order, all PASS, the windows in order in time, and the build identity of every
  * window (chain host, test assemblies, client build) non-empty in every part and equal to each other.
+ * carry (RC-PRE-N013, optional; null = the rule above unchanged): the verified Window 1 carry-forward from Evaluate-Stage2.mjs (carryForward.mjs) -
+ * { ok, problems, sourceCandidate, successorCandidate, firstWindowPlanSha256, summary }. Then window 1 must be on sourceCandidate with the original plan
+ * firstWindowPlanSha256 and every later window on successorCandidate with planSha (the successor plan),
+ * each build identity taken for its own window's candidate; the identity parts must still be equal, and any carry-forward problem fails the stage.
  */
-export function checkStage2(plan, planSha, windows) {
+export function checkStage2(plan, planSha, windows, carry = null) {
   const problems = [];
+  if (carry) for (const p of carry.ok ? [] : carry.problems.length ? carry.problems : ["carry-forward refused"]) problems.push(`carry-forward: ${p}`);
   // ALV-N028 two-window plan: the backend batches and their union are planned together (backendBatches.mjs); each step's own verdict is checked below.
   for (const p of checkBatchPlan(plan.steps).problems) problems.push(`plan: ${p}`);
   const numbers = [...new Set(plan.steps.map((s) => s.window))].sort((a, b) => a - b);
@@ -282,8 +287,13 @@ export function checkStage2(plan, planSha, windows) {
     if (w.verdict.verdict !== "PASS") problems.push(`${tag}: verdict ${w.verdict.verdict}`);
     if (w.verdict.stoppedAt) problems.push(`${tag}: stopped at ${w.verdict.stoppedAt}`);
     if (!/^[0-9a-f]{40}$/.test(w.record.candidate ?? "")) problems.push(`${tag}: no full candidate sha`);
+    else if (carry) {
+      const want = i === 0 ? carry.sourceCandidate : carry.successorCandidate;
+      if (w.record.candidate !== want) problems.push(`${tag}: candidate ${w.record.candidate}, the carry-forward expects ${want}`);
+    }
     else if (w.record.candidate !== candidate) problems.push(`${tag}: candidate ${w.record.candidate}, window ${numbers[0]} ran ${candidate}`);
-    if (w.record.planSha256 !== planSha) problems.push(`${tag}: plan ${w.record.planSha256}, the frozen plan is ${planSha}`);
+    const wantPlan = carry && i === 0 ? carry.firstWindowPlanSha256 : planSha;   // carry-forward: window 1 ran the original plan, later windows the successor plan
+    if (w.record.planSha256 !== wantPlan) problems.push(`${tag}: plan ${w.record.planSha256}, the frozen plan is ${wantPlan}`);
     const planned = plan.steps.filter((s) => s.window === n).map((s) => s.id);
     const got = (w.steps ?? []).map((r) => r.stepId);
     if (got.length !== planned.length || got.some((id, k) => id !== planned[k])) problems.push(`${tag}: ${got.length} step records, expected the ${planned.length} planned steps in plan order`);
@@ -299,11 +309,13 @@ export function checkStage2(plan, planSha, windows) {
       const v = parts?.[k];
       if (!v || (typeof v === "object" && Object.keys(v).length === 0)) problems.push(`build identity of window ${w.record?.window}: ${k} is empty or missing`);
     }
-    if (w.identity && w.identity.candidate !== candidate) problems.push(`build identity of window ${w.record?.window}: taken for ${w.identity.candidate}, not ${candidate}`);
+    const own = carry ? w.record?.candidate : candidate;
+    if (w.identity && w.identity.candidate !== own) problems.push(`build identity of window ${w.record?.window}: taken for ${w.identity.candidate}, not ${own}`);
   }
   for (const w of windows.slice(1))
     if (windows[0]?.identity?.parts && w?.identity?.parts && JSON.stringify(windows[0].identity.parts) !== JSON.stringify(w.identity.parts))
       problems.push(`build identity of window ${w.record?.window} differs from window ${windows[0].record?.window}`);
   const total = windows.reduce((n, w) => n + (w?.steps?.length ?? 0), 0);
+  if (carry) return result(problems, `${windows.length} windows, ${total} of ${plan.steps.length} steps (${numbers.map((n) => plan.steps.filter((s) => s.window === n).length).join("/")}); ${carry.summary}; ${windows.slice(1).map((w) => `window ${w?.record?.window} run ${w?.record?.run} on ${w?.record?.candidate}`).join("; ")}`);
   return result(problems, `${windows.length} windows, ${total} of ${plan.steps.length} steps (${numbers.map((n) => plan.steps.filter((s) => s.window === n).length).join("/")}) on ${candidate ?? "?"}`);
 }

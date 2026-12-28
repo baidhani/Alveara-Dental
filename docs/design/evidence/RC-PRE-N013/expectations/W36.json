@@ -1,0 +1,75 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W36",
+ "config": "playwright.patient-export-package.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "patient-export-package-real-backend.spec.ts",
+   "title": "SETUP: three patients, real document files, and one record merged into another",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-export-package-real-backend.spec.ts",
+   "title": "WHO MAY: the API refuses an anonymous caller and a dentist on every export route, and the dentist has no menu entry and no screen",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-export-package-real-backend.spec.ts",
+   "title": "SCREEN: the administrator sees what a package holds and leaves out, the limits, how the database is read and the empty history",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-export-package-real-backend.spec.ts",
+   "title": "ONE PATIENT: the administrator creates a package from the screen; it is saved, logged and listed in the history",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-export-package-real-backend.spec.ts",
+   "title": "READABLE RECORD: from the patient's page and from the screen; the saved page opens in the browser, runs no script and makes no outside request",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-export-package-real-backend.spec.ts",
+   "title": "ALL PATIENTS: the administrator creates every patient's package from the screen and the time it took is recorded",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-export-package-real-backend.spec.ts",
+   "title": "PERMISSIONS: granting the dentist only the readable-record permission gives the dentist exactly that and nothing more",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-export-package-real-backend.spec.ts",
+   "title": "OD-10 REFUSALS: a dentist granted the package permission but not every part of the record is refused a package and a clinical record copy, with the reason on screen",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-export-package-real-backend.spec.ts",
+   "title": "HISTORY AND AUDIT: every export names who and when and no patient, and the audit log holds the three kinds of event",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-export-package-real-backend.spec.ts",
+   "title": "STORY-018 STILL WORKS: the original Export patient file button downloads the JSON file in the documented layout",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "patient-export-package-real-backend.spec.ts",
+   "title": "TIMING: 200 patients are registered and the real time of a one-patient and an all-patients package is recorded",
+   "status": "passed"
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+{
+ "generator": "scripts/stage2/ListWalkthroughExpectations.mjs",
+ "kind": "playwright-list",
+ "step": "W29",
+ "config": "playwright.login-theme.config.ts",
+ "browser": "chromium",
+ "tests": [
+  {
+   "project": "chromium",
+   "file": "login-theme-rotation-real-backend.spec.ts",
+   "title": "R0 fixture: an administrator with the presentation permission adds four backgrounds",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "login-theme-rotation-real-backend.spec.ts",
+   "title": "R1 Daily Random starting tomorrow: the fixed background still shows",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "login-theme-rotation-real-backend.spec.ts",
+   "title": "R2 cross into the start date: the rotation's first theme shows and the fixed background's link still loads",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "login-theme-rotation-real-backend.spec.ts",
+   "title": "R3 cross the next midnight: a different theme, and yesterday's link still loads",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "login-theme-rotation-real-backend.spec.ts",
+   "title": "R4 a newly started backend process on the same database shows the same theme",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "login-theme-rotation-real-backend.spec.ts",
+   "title": "R5 Weekly Sequential: the fixed background until the start, then the list in order across two week starts",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "login-theme-rotation-real-backend.spec.ts",
+   "title": "R6 inactivating a listed image drops it out at once",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "login-theme-rotation-real-backend.spec.ts",
+   "title": "R7 with the usable set held steady, three more boundaries without a consecutive repeat",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "login-theme-rotation-real-backend.spec.ts",
+   "title": "R8 Random, then Shuffle again: the background stays until the next boundary, then the new order applies; the outgoing link still loads",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "login-theme-rotation-real-backend.spec.ts",
+   "title": "R9 the fixed background cannot be made unavailable",
+   "status": "passed"
+  },
+  {
+   "project": "chromium",
+   "file": "login-theme-rotation-real-backend.spec.ts",
+   "title": "R10 back to Manual: the fixed background shows",
+   "status": "passed"
+  }
+ ]
+}
